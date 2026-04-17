@@ -3,58 +3,33 @@ using Apia;
 
 namespace Apia.File;
 
-/// <summary>File-backed IMemory that stores records as JSON files on disk, keyed by type.</summary>
-public sealed class FileMemory : IMemory
+/// <summary>File-backed IMemory. Stores records as JSON files on disk, one file per entity type.</summary>
+public sealed class FileMemory(
+    ConcurrentDictionary<Type, object> stores,
+    ConcurrentDictionary<Type, object> aggregateSources,
+    ConcurrentDictionary<Type, object> projectionSources)
+    : IMemory
 {
-    private readonly DirectoryInfo directory;
-    private readonly ConcurrentDictionary<Type, object> entities;
-    private readonly ConcurrentDictionary<Type, object> vaults;
-    private readonly ConcurrentDictionary<(Type, Type), object> sources;
-
-    public FileMemory(
-        string directory,
-        ConcurrentDictionary<Type, object> entities,
-        ConcurrentDictionary<Type, object> vaults,
-        ConcurrentDictionary<(Type, Type), object> sources)
+    public IAggregateSource<T> Aggregate<T>()
     {
-        this.directory = new DirectoryInfo(directory);
-        this.entities  = entities;
-        this.vaults    = vaults;
-        this.sources   = sources;
+        if (!aggregateSources.TryGetValue(typeof(T), out var src))
+            throw new InvalidOperationException($"No store registered for {typeof(T).Name}.");
+        return (IAggregateSource<T>)src;
     }
 
-    public IEntities<TEntity> Entities<TEntity>() where TEntity : notnull
+    public IProjectionSource<T> Projection<T>()
     {
-        if (!entities.TryGetValue(typeof(TEntity), out var entry))
-            throw new InvalidOperationException($"No IEntities<{typeof(TEntity).Name}> registered.");
-        return (IEntities<TEntity>)entry;
+        if (!projectionSources.TryGetValue(typeof(T), out var src))
+            throw new InvalidOperationException($"No store registered for {typeof(T).Name}.");
+        return (IProjectionSource<T>)src;
     }
 
-    public IVault<TResult> Vault<TResult>() where TResult : notnull
+    public IVault<T> Vault<T>()
     {
-        if (!vaults.TryGetValue(typeof(TResult), out var vault))
-            throw new InvalidOperationException($"No IVault<{typeof(TResult).Name}> registered.");
-        return (IVault<TResult>)vault;
+        if (!stores.TryGetValue(typeof(T), out var store))
+            throw new InvalidOperationException($"No store registered for {typeof(T).Name}.");
+        return new FileVault<T>((FileEntityStore<T>)store);
     }
 
-    public OneOf.OneOf<IViewStream<TResult, TQuery>, NotFound> TryViewStream<TResult, TQuery>()
-        where TQuery : Query<TResult>
-    {
-        if (!sources.TryGetValue((typeof(TResult), typeof(TQuery)), out var source))
-            return OneOf.OneOf<IViewStream<TResult, TQuery>, NotFound>.FromT1(new NotFound());
-        return OneOf.OneOf<IViewStream<TResult, TQuery>, NotFound>.FromT0(
-            ((IViewStreamOrigin<TResult, TQuery, IMemory>)source).From(this));
-    }
-
-    public OneOf.OneOf<IView<TResult, TQuery>, NotFound> TryView<TResult, TQuery>()
-        where TQuery : Query<TResult>
-    {
-        if (!sources.TryGetValue((typeof(TResult), typeof(TQuery)), out var source))
-            return OneOf.OneOf<IView<TResult, TQuery>, NotFound>.FromT1(new NotFound());
-        return OneOf.OneOf<IView<TResult, TQuery>, NotFound>.FromT0(
-            ((IViewOrigin<TResult, TQuery, IMemory>)source).Assemble(this));
-    }
-
-    public ITransaction Begin()
-        => new FileTransaction(directory, entities, vaults, sources);
+    public IBranch Branch() => new FileBranch(stores, aggregateSources, projectionSources);
 }
