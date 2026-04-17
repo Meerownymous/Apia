@@ -1,0 +1,48 @@
+using System.Collections.Concurrent;
+using Apia;
+
+namespace Apia.File;
+
+/// <summary>File-backed unit of work. Save/Delete stage operations; Commit flushes them to disk.</summary>
+public sealed class FileBranch(
+    ConcurrentDictionary<Type, object> stores,
+    ConcurrentDictionary<Type, object> aggregateSources,
+    ConcurrentDictionary<Type, object> projectionSources)
+    : IBranch
+{
+    private readonly List<Func<Task>> staged = new();
+
+    public IAggregateSource<T> Aggregate<T>()
+        => aggregateSources.TryGetValue(typeof(T), out var src)
+            ? (IAggregateSource<T>)src
+            : throw new InvalidOperationException($"No store registered for {typeof(T).Name}.");
+
+    public IProjectionSource<T> Projection<T>()
+        => projectionSources.TryGetValue(typeof(T), out var src)
+            ? (IProjectionSource<T>)src
+            : throw new InvalidOperationException($"No store registered for {typeof(T).Name}.");
+
+    public Task Save<T>(T entity)
+    {
+        staged.Add(() => Store<T>().Set(entity));
+        return Task.CompletedTask;
+    }
+
+    public Task Delete<T>(Guid id)
+    {
+        staged.Add(() => Store<T>().Remove(id));
+        return Task.CompletedTask;
+    }
+
+    public async Task Commit()
+    {
+        foreach (var op in staged)
+            await op();
+        staged.Clear();
+    }
+
+    private FileEntityStore<T> Store<T>()
+        => stores.TryGetValue(typeof(T), out var store)
+            ? (FileEntityStore<T>)store
+            : throw new InvalidOperationException($"No store registered for {typeof(T).Name}.");
+}
