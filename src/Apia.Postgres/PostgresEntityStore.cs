@@ -42,9 +42,9 @@ public sealed class PostgresEntityStore<T>(IDocumentSession session) : IEntitySt
             yield return entity;
     }
 
-    public async IAsyncEnumerable<T> Matching(Expression<Func<T, bool>> condition)
+    public async IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
     {
-        foreach (var entity in await session.Query<T>().Where(condition).ToListAsync())
+        foreach (var entity in await Narrowed(session.Query<T>(), conditions).ToListAsync())
             yield return entity;
     }
 
@@ -56,6 +56,15 @@ public sealed class PostgresEntityStore<T>(IDocumentSession session) : IEntitySt
             session.Delete<T>(id);
         return Task.CompletedTask;
     }
+
+    /// <summary>
+    /// The query these conditions narrow, every one of them handed to Marten to translate, so that a
+    /// read filtered by a caller and by a scope at once is one statement the database answers.
+    /// </summary>
+    private static IQueryable<T> Narrowed(
+        IQueryable<T> queried,
+        IEnumerable<Expression<Func<T, bool>>> conditions)
+        => conditions.Aggregate(queried, (narrowed, condition) => narrowed.Where(condition));
 
     /// <summary>
     /// The version every one of these ids is stored at, read from the type's own table in one query.

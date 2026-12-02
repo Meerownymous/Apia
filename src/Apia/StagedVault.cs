@@ -30,10 +30,10 @@ public sealed class StagedVault<T>(IEntityStore<T> store, Staged<T> staged, IIde
             .Match<OneOf<T, NotFound>>(stored => NotedEntity(stored), _ => NotedAbsence(id));
     }
 
-    public IAsyncEnumerable<T> All() => Overlay(store.All());
+    public IAsyncEnumerable<T> All() => Overlay(store.All(), _ => true);
 
-    public IAsyncEnumerable<T> Matching(Expression<Func<T, bool>> condition)
-        => Overlay(store.Matching(condition)).Where(condition.Compile());
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
+        => Overlay(store.Matching(conditions), Satisfying(conditions));
 
     private T NotedEntity(Versioned<T> stored)
     {
@@ -47,7 +47,17 @@ public sealed class StagedVault<T>(IEntityStore<T> store, Staged<T> staged, IIde
         return new NotFound();
     }
 
-    private async IAsyncEnumerable<T> Overlay(IAsyncEnumerable<T> stored)
+    /// <summary>
+    /// The conditions as one test, every one of them compiled once. What the store sent back already
+    /// satisfies them, so only what this branch staged over it is tested here.
+    /// </summary>
+    private static Func<T, bool> Satisfying(IReadOnlyCollection<Expression<Func<T, bool>>> conditions)
+    {
+        var compiled = conditions.Select(condition => condition.Compile()).ToList();
+        return entity => compiled.All(satisfied => satisfied(entity));
+    }
+
+    private async IAsyncEnumerable<T> Overlay(IAsyncEnumerable<T> stored, Func<T, bool> satisfied)
     {
         var saved = new LatestSaved<T>(staged, identity).Entities();
         var seen = new HashSet<Guid>();
@@ -57,10 +67,13 @@ public sealed class StagedVault<T>(IEntityStore<T> store, Staged<T> staged, IIde
             if (staged.Removed.Contains(id) && !saved.ContainsKey(id))
                 continue;
             seen.Add(id);
-            yield return saved.TryGetValue(id, out var replacement) ? replacement : entity;
+            if (!saved.TryGetValue(id, out var replacement))
+                yield return entity;
+            else if (satisfied(replacement))
+                yield return replacement;
         }
         foreach (var addition in saved)
-            if (!seen.Contains(addition.Key))
+            if (!seen.Contains(addition.Key) && satisfied(addition.Value))
                 yield return addition.Value;
     }
 }
