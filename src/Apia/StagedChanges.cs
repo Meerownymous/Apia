@@ -1,7 +1,7 @@
 namespace Apia;
 
 /// <summary>The changes a branch staged for entities of type T.</summary>
-public sealed class StagedChanges<T>(IEntityStore<T> store, Staged<T> staged, IIdentity<T> identity)
+public sealed class StagedChanges<T>(IEntityStore<T> store, Staged<T> staged)
     : IStagedChanges where T : notnull
 {
     public async Task<IReadOnlyCollection<Changed>> StaleReads()
@@ -26,7 +26,7 @@ public sealed class StagedChanges<T>(IEntityStore<T> store, Staged<T> staged, II
         return stale.Select(id => new Changed(typeof(T), id)).ToList();
     }
 
-    public IResolvedChanges Resolution() => Resolution(new LatestSaved<T>(staged, identity).Entities());
+    public IResolvedChanges Resolution() => Resolution(staged.Latest.Entities());
 
     private IResolvedChanges Resolution(IReadOnlyDictionary<Guid, T> saved)
         => new ResolvedChanges<T>(

@@ -19,7 +19,7 @@ public sealed class StagedVault<T>(IEntityStore<T> store, Staged<T> staged, IIde
 {
     public async Task<OneOf<T, NotFound>> Entity(Guid id)
     {
-        if (new LatestSaved<T>(staged, identity).Entities().TryGetValue(id, out var entity))
+        if (staged.Latest.Entities().TryGetValue(id, out var entity))
             return entity;
         // A removal the branch staged itself is absence of its own making, and the store still holds the
         // entity until the commit writes. Noting it would make every branch that reads back its own
@@ -59,7 +59,9 @@ public sealed class StagedVault<T>(IEntityStore<T> store, Staged<T> staged, IIde
 
     private async IAsyncEnumerable<T> Overlay(IAsyncEnumerable<T> stored, Func<T, bool> satisfied)
     {
-        var saved = new LatestSaved<T>(staged, identity).Entities();
+        // Taken as it stands when the stream opens, so that a branch staging entities while it streams
+        // sees what it had staged by the time the stream opened.
+        var saved = staged.Latest.Entities().ToDictionary(entry => entry.Key, entry => entry.Value);
         var seen = new HashSet<Guid>();
         await foreach (var entity in stored)
         {
