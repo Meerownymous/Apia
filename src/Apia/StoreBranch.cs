@@ -23,21 +23,21 @@ public sealed class StoreBranch(
 
     public Task Save<T>(T entity) where T : notnull
     {
-        stagings.Entries<T>().Saved.Add(entity);
+        stagings.Entries<T>().Latest.Stage(entity);
         return Task.CompletedTask;
     }
 
     public Task Delete<T>(Guid id) where T : notnull
     {
-        Remove(stagings.Entries<T>(), new GivenIdentity<T>(identities), id);
+        Remove(stagings.Entries<T>(), id);
         return Task.CompletedTask;
     }
 
     public Task<OneOf<Committed, Stale>> Commit() => step.Outcome(stagings);
 
-    private static void Remove<T>(Staged<T> staged, IIdentity<T> identity, Guid id) where T : notnull
+    private static void Remove<T>(Staged<T> staged, Guid id) where T : notnull
     {
-        staged.Saved.RemoveAll(entity => identity.Of(entity) == id);
+        staged.Latest.Drop(id);
         staged.Removed.Add(id);
     }
 }

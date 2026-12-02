@@ -10,10 +10,13 @@ public sealed class Stagings(IIdentities identities) : IStagings
     {
         if (entries.TryGetValue(typeof(T), out var touched))
             return (Staged<T>)touched;
-        var created =
-            new Staged<T>(new List<T>(), new HashSet<Guid>(), new Dictionary<Guid, Guid>(), new HashSet<Guid>());
+        var created = new Staged<T>(
+            new LatestSaved<T>(new GivenIdentity<T>(identities)),
+            new HashSet<Guid>(),
+            new Dictionary<Guid, Guid>(),
+            new HashSet<Guid>());
         entries[typeof(T)] = created;
-        staged.Add(new StagedEntries<T>(created, new GivenIdentity<T>(identities)));
+        staged.Add(new StagedEntries<T>(created));
         return created;
     }
 
