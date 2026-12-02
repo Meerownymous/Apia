@@ -1,0 +1,60 @@
+using Apia.Postgres;
+using Apia.Tests.Counting;
+using Apia.Tests.Entities;
+using Apia.Tests.Identity;
+using JasperFx;
+using Marten;
+using Xunit;
+
+namespace Apia.Tests.Postgres;
+
+/// <summary>
+/// What a commit costs Postgres in round trips. A commit used to load each id its branch had read and
+/// then ask for that entity's metadata, two round trips per id, all of them inside the serializable
+/// transaction and holding its predicate locks for as long as they took. The cost is counted in
+/// commands sent rather than in milliseconds, because a commit on another machine takes another number
+/// of milliseconds and the same number of round trips.
+/// </summary>
+public sealed class PostgresCommitRoundTripTests
+{
+    [SkippableFact]
+    public async Task Commit_SendsAsManyCommands_AfterFiftyReadsAsAfterOne()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(
+            connection.Length == 0,
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+        var counted = new List<int>();
+        foreach (var read in new[] { 1, 50 })
+        {
+            var executed = new List<string>();
+            var memory = new PostgresMemory(
+                DocumentStore.For(options =>
+                {
+                    options.Connection(connection);
+                    options.AutoCreateSchemaObjects = AutoCreate.All;
+                    options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
+                    options.Schema.For<Post>().Identity(post => post.PostId);
+                    options.Logger(new RecordedCommands(executed));
+                }),
+                new ExampleIdentities(),
+                new Overrides());
+            var posts = Enumerable.Range(0, read)
+                .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+                .ToList();
+            var seeding = memory.Branch();
+            foreach (var post in posts)
+                await seeding.Save(post);
+            await seeding.Commit();
+            var branch = memory.Branch();
+            foreach (var post in posts)
+                await branch.Memory().Vault<Post>().Entity(post.PostId);
+            await branch.Save(posts[0] with { Content = "rewritten" });
+            executed.Clear();
+            await branch.Commit();
+            counted.Add(executed.Count);
+        }
+
+        Assert.Equal(counted[0], counted[1]);
+    }
+}
