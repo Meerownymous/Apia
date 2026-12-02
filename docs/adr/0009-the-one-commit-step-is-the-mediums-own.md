@@ -15,7 +15,7 @@ are one step, and that what makes the step indivisible belongs to the backend:
   database refuses one of two commits whose reads and writes cannot be ordered. A refusal names nothing,
   so the branch's reads are asked once more in a transaction of their own to find which of them the
   winning commit moved. That a refusal means **Stale** is amended by
-  [ADR-0010](0010-a-refusal-is-asked-about-not-reported.md): the database also refuses commits that
+  [ADR-0010](0010-a-refusal-is-asked-about.md): the database also refuses commits that
   contradict nothing, and those are tried again.
 
 The branch's own session stays outside that transaction, so reading through a branch holds nothing open.
