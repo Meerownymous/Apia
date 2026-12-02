@@ -12,11 +12,16 @@ namespace Apia.File;
 /// therefore leaves the previously stored entities untouched, and so does a commit that fails while
 /// writing a later type.
 /// <para>
-/// Exclusion is the turn's, not this store's: every read and every commit of the memory holds the
-/// directory's turn, so nothing here guards against another caller of its own.
+/// Exclusion is the turn's. Reading the type's file holds the turn the publication of this directory
+/// goes out under, shared with every other read, so a read waits for the moves of a commit alone. A
+/// commit takes the directory's own turn, which no read touches.
 /// </para>
 /// </summary>
-public sealed class FileEntityStore<T>(string directory, IIdentity<T> identity, IPublication publication)
+public sealed class FileEntityStore<T>(
+    string directory,
+    IIdentity<T> identity,
+    IPublication publication,
+    ITurn turn)
     : IEntityStore<T> where T : notnull
 {
     private readonly string path = Path.Combine(directory, $"{typeof(T).Name}.json");
@@ -45,8 +50,15 @@ public sealed class FileEntityStore<T>(string directory, IIdentity<T> identity, 
     private async Task<Dictionary<Guid, Versioned<T>>> Read()
     {
         // A publication an earlier run left unfinished is finished before anything is read from this
-        // type's file, so a read never answers from a commit that was only half published.
+        // type's file, so a read never answers from a commit that was only half published. It is
+        // finished before the turn below is taken, because finishing one takes that same turn alone.
         await publication.Resume();
+        return await turn.Outcome(Parsed);
+    }
+
+    /// <summary>The entities the type's file holds, or none where it holds no file yet.</summary>
+    private async Task<Dictionary<Guid, Versioned<T>>> Parsed()
+    {
         if (!System.IO.File.Exists(path))
             return new Dictionary<Guid, Versioned<T>>();
         await using var stream = System.IO.File.OpenRead(path);

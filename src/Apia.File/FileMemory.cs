@@ -19,24 +19,34 @@ namespace Apia.File;
 /// commits competing for one entity end as one committed and one stale.
 /// </para>
 /// <para>
-/// Reads take that same turn, so a read waits for a running commit and sees every entity type as it
-/// stood before the commit or as it stands after, never one type changed and another not.
+/// Reads take a turn of their own, which they all hold together and which the publication takes alone.
+/// A read therefore sees every entity type as one commit left it, before the commit or after it, and it
+/// waits for the moves that make a commit visible — see
+/// docs/adr/0011-a-read-waits-for-a-publication.md.
 /// </para>
 /// </summary>
 public sealed class FileMemory : IMemory
 {
+    private const string Turn = ".apia.turn";
+    private const string Visible = ".apia.visible";
+
     private readonly IMemory memory;
 
     public FileMemory(string directory, IIdentities identities, IOverrides overrides)
     {
-        var publication = new FilePublication(directory);
-        var stores = new FileStores(directory, identities, publication);
-        var turn = new DirectoryTurn(directory, new SemaphoreSlim(1, 1));
-        var queued = new QueuedStores(turn, stores);
+        var publication = new SolePublication(
+            new DirectoryTurn(directory, Visible, new SemaphoreSlim(1, 1)),
+            new FilePublication(directory));
+        var stores = new FileStores(
+            directory,
+            identities,
+            publication,
+            new SharedDirectoryTurn(directory, Visible));
+        var turn = new DirectoryTurn(directory, Turn, new SemaphoreSlim(1, 1));
         memory = new Memory(
-            new StoreVaults(queued),
+            new StoreVaults(stores),
             new StoreBranches(
-                queued,
+                stores,
                 identities,
                 overrides,
                 new QueuedCommitStep(turn, new FileCommitStep(publication, new CommitStep(stores)))),

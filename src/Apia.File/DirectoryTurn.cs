@@ -3,13 +3,14 @@ using Apia;
 namespace Apia.File;
 
 /// <summary>
-/// A turn spanning one directory. A semaphore orders the memories of this process and a lock file
-/// orders everything else holding the same directory, so two memories over one directory, and two
-/// processes over it, commit one after another rather than over each other. The operating system drops
-/// the lock file's handle when a process ends, so a process that died holding the turn leaves none
-/// behind.
+/// A turn over one of a directory's lock files, held by one holder alone. A semaphore orders the
+/// memories of this process and the lock file orders everything else holding the same directory, so two
+/// memories over one directory, and two processes over it, take the turn one after another. A
+/// <see cref="SharedDirectoryTurn"/> over the same file is kept out for as long as
+/// this is held, and keeps this out while it is held itself. The operating system drops the lock file's
+/// handle when a process ends, so a process that died holding the turn leaves none behind.
 /// </summary>
-public sealed class DirectoryTurn(string directory, SemaphoreSlim turn) : ITurn
+public sealed class DirectoryTurn(string directory, string name, SemaphoreSlim turn) : ITurn
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
@@ -18,7 +19,7 @@ public sealed class DirectoryTurn(string directory, SemaphoreSlim turn) : ITurn
         await turn.WaitAsync();
         try
         {
-            await using var held = await Held(Path.Combine(directory, ".apia.turn"));
+            await using var held = await Held(Path.Combine(directory, name));
             return await work();
         }
         finally
@@ -37,7 +38,7 @@ public sealed class DirectoryTurn(string directory, SemaphoreSlim turn) : ITurn
                 return held;
             if (waited >= Patience)
                 throw new TimeoutException(
-                    $"Another holder of {directory} has kept its turn for longer than {Patience}. A commit "
+                    $"Another holder of {directory} has kept {name} for longer than {Patience}. A commit "
                     + "or a read of this directory is waiting on it.");
             await Task.Delay(TimeSpan.FromMilliseconds(5));
             waited += TimeSpan.FromMilliseconds(5);
