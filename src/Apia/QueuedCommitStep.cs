@@ -5,20 +5,10 @@ namespace Apia;
 /// <summary>
 /// A commit step the commits of one memory take in turn. The turn is held across the comparison and
 /// the write alike, which is what leaves no instant for another commit to pass through, and what makes
-/// a commit touching several entity types indivisible as well.
+/// a commit touching several entity types indivisible as well. Reads of the same memory take the turn
+/// too, so none of them falls between the writes of one commit.
 /// </summary>
-public sealed class QueuedCommitStep(SemaphoreSlim turn, ICommitStep inner) : ICommitStep
+public sealed class QueuedCommitStep(ITurn turn, ICommitStep inner) : ICommitStep
 {
-    public async Task<OneOf<Committed, Stale>> Outcome(IStagings staged)
-    {
-        await turn.WaitAsync();
-        try
-        {
-            return await inner.Outcome(staged);
-        }
-        finally
-        {
-            turn.Release();
-        }
-    }
+    public Task<OneOf<Committed, Stale>> Outcome(IStagings staged) => turn.Outcome(() => inner.Outcome(staged));
 }

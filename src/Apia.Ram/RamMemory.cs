@@ -11,6 +11,10 @@ namespace Apia.Ram;
 /// the comparison of what its branch read and the write, so two commits competing for one entity end
 /// as one committed and one stale.
 /// </para>
+/// <para>
+/// Reads take that same turn, so a read waits for a running commit and sees every entity type as it
+/// stood before the commit or as it stands after, never one type changed and another not.
+/// </para>
 /// </summary>
 public sealed class RamMemory : IMemory
 {
@@ -19,13 +23,15 @@ public sealed class RamMemory : IMemory
     public RamMemory(IIdentities identities, IOverrides overrides)
     {
         var stores = new RamStores(identities);
+        var turn = new ProcessTurn(new SemaphoreSlim(1, 1));
+        var queued = new QueuedStores(turn, stores);
         memory = new Memory(
-            new StoreVaults(stores),
+            new StoreVaults(queued),
             new StoreBranches(
-                stores,
+                queued,
                 identities,
                 overrides,
-                new QueuedCommitStep(new SemaphoreSlim(1, 1), new CommitStep(stores))),
+                new QueuedCommitStep(turn, new CommitStep(stores))),
             overrides);
     }
 

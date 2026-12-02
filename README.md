@@ -235,25 +235,32 @@ decides:
 | Backend | What a commit guarantees |
 |---|---|
 | `Apia.Ram` | All or nothing. Applying resolved changes in process cannot fail |
-| `Apia.File` | Each entity type's file is written once and replaced by a rename, so an interrupted write cannot empty or half-write a type. Atomicity **across** entity types is not reachable on this medium and is not attempted |
+| `Apia.File` | All or nothing, across entity types as well. Every type is serialised into a file beside its own, and only once all of them are written are the moves recorded and made. A commit that fails on a later type publishes none of the earlier ones, and a run interrupted between two moves is finished by the next one to open the directory |
 | `Apia.Postgres` | All or nothing. A commit is one Marten transaction across every type it touches |
 
 Each row is held to its word by a test. The contract suite asserts on every backend that a commit
 carrying an entity no identity was given for stores none of what it carried, which is the resolve-first
-promise above. `FileWriteTests` asserts that a write that throws leaves the earlier entity where it was.
-`PostgresWriteTests` asserts that a commit tells the session to store what was staged and then saves it,
-which is where the single transaction comes from.
+promise above. `FileWriteTests` asserts that a write that throws leaves the earlier entity where it was, and that a
+commit failing on a later entity type leaves none of the earlier one. `PostgresWriteTests` asserts that
+a commit tells the serializable session it opened to store what was staged and then saves it, which is
+where the single transaction comes from.
 
 ### Racing commits, per backend
 
 | Backend | What keeps comparing and writing one step |
 |---|---|
 | `Apia.Ram` | The commits of one memory take their turn, and a commit holds its turn across the comparison and the write alike |
-| `Apia.File` | The same turn, held by the memory the branches came from. Two memories over one directory are two turns, and commits in them can still overlap |
+| `Apia.File` | The same turn, held by the directory rather than the memory: a lock file beside the entities orders two memories over one directory, and two processes over it, as well as the branches of one memory |
 | `Apia.Postgres` | A serializable transaction the commit opens for itself, holding the comparison and the write. No lock, so commits that compete for nothing never wait for each other: the database refuses one of two commits whose reads and writes cannot be ordered, and that refusal becomes `Stale`. The branch's own session stays outside it, so reading through a branch holds nothing open |
 
 `RacingCommitTests` drives the race on every backend: branches released together, over enough rounds
-that a backend letting two commits through cannot stay green by luck.
+that a backend letting two commits through cannot stay green by luck. `FileWriteTests` drives it across
+two memories over one directory, which is the case only this backend can have.
+
+Reads take the turn too, on `Apia.Ram` and `Apia.File` alike, so a read waits for a running commit and
+never answers from half of one — finding one entity type already changed while another is not. On
+`Apia.Postgres` the commit's transaction gives a reader the same. `CommitVisibilityTests` holds all
+three to it, with a reader running beside a commit over two entity types.
 
 What a commit reads without writing it is covered too, on every backend: the comparison reads it inside
 the same step as the write, so a commit that reads one entity to decide and writes another is held to
