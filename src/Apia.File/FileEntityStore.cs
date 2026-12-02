@@ -7,13 +7,19 @@ namespace Apia.File;
 
 /// <summary>
 /// The on-disk persistence of entities of type T, as JSON in a single file per type. A write serialises
-/// the whole type into a pending file beside it and renames that over the type's file, so a write that
-/// fails leaves the previously stored entities untouched.
+/// the whole type into a file beside the type's own and hands that to the memory's publication, which
+/// moves it over the type's file once every type the commit touched has one written. A write that fails
+/// therefore leaves the previously stored entities untouched, and so does a commit that fails while
+/// writing a later type.
+/// <para>
+/// Exclusion is the turn's, not this store's: every read and every commit of the memory holds the
+/// directory's turn, so nothing here guards against another caller of its own.
+/// </para>
 /// </summary>
-public sealed class FileEntityStore<T>(string directory, IIdentity<T> identity) : IEntityStore<T> where T : notnull
+public sealed class FileEntityStore<T>(string directory, IIdentity<T> identity, IPublication publication)
+    : IEntityStore<T> where T : notnull
 {
     private readonly string path = Path.Combine(directory, $"{typeof(T).Name}.json");
-    private readonly SemaphoreSlim fileLock = new(1, 1);
     private static readonly JsonSerializerOptions JsonOptions =
         new() { WriteIndented = true, PropertyNameCaseInsensitive = true };
 
@@ -31,21 +37,13 @@ public sealed class FileEntityStore<T>(string directory, IIdentity<T> identity) 
     public IAsyncEnumerable<T> Matching(Expression<Func<T, bool>> condition) => All().Where(condition.Compile());
 
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
-    {
-        await fileLock.WaitAsync();
-        try { await WriteUnsafe(Entities(await ReadUnsafe(), saved, removed)); }
-        finally { fileLock.Release(); }
-    }
+        => publication.Stage(new PendingMove(await Written(Entities(await Read(), saved, removed)), path));
 
     private async Task<Dictionary<Guid, Versioned<T>>> Read()
     {
-        await fileLock.WaitAsync();
-        try { return await ReadUnsafe(); }
-        finally { fileLock.Release(); }
-    }
-
-    private async Task<Dictionary<Guid, Versioned<T>>> ReadUnsafe()
-    {
+        // A publication an earlier run left unfinished is finished before anything is read from this
+        // type's file, so a read never answers from a commit that was only half published.
+        await publication.Resume();
         if (!System.IO.File.Exists(path))
             return new Dictionary<Guid, Versioned<T>>();
         await using var stream = System.IO.File.OpenRead(path);
@@ -66,14 +64,15 @@ public sealed class FileEntityStore<T>(string directory, IIdentity<T> identity) 
         return stored;
     }
 
-    private async Task WriteUnsafe(Dictionary<Guid, Versioned<T>> stored)
+    /// <summary>The file these entities were serialised into, beside the one it is to replace.</summary>
+    private async Task<string> Written(Dictionary<Guid, Versioned<T>> stored)
     {
         Directory.CreateDirectory(directory);
         var pending = Path.Combine(directory, $"{typeof(T).Name}.{Guid.NewGuid():N}.pending");
         try
         {
             await Serialize(stored, pending);
-            System.IO.File.Move(pending, path, overwrite: true);
+            return pending;
         }
         catch
         {
@@ -91,8 +90,15 @@ public sealed class FileEntityStore<T>(string directory, IIdentity<T> identity) 
 
     private static void Discard(string target)
     {
-        try { System.IO.File.Delete(target); }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
+        try
+        {
+            System.IO.File.Delete(target);
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
     }
 }

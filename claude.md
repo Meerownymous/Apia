@@ -57,8 +57,9 @@ Single-context: `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/
 
 ### Verifying an issue
 
-An issue is done when a real Postgres ran the whole suite, a measurement picked the design, and the race
-failed against the old code. See `docs/agents/verifying-an-issue.md`.
+Backends behave the same for a use case, and that is carried in every change, never deferred. An issue is
+done when every observable difference is closed, a real Postgres ran the whole suite, a measurement
+picked the design, and the new tests failed against the old code. See `docs/agents/verifying-an-issue.md`.
 
 ### Build and test
 

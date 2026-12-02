@@ -20,6 +20,24 @@ The branch's own session stays outside that transaction, so reading through a br
 Guardrail 1 of ADR-0004 is what this implements; guardrail 7 of the same ADR is amended by it, because
 reads by id are no longer checked by conditional writes per entity.
 
+Two further decisions follow from ADR-0005, because the step alone left differences a use case could
+observe between backends:
+
+- **Reads take the turn.** In process a commit writes one entity type after another, so a read falling
+  between two of those writes answered from half a commit — one type already changed, another not. On
+  Postgres the commit's transaction never allowed that. Reads of a Ram or File memory therefore take the
+  same turn its commits take, and a read waits for a running commit. The comparison inside a commit goes
+  to the stores underneath the turn, because the commit already holds it.
+- **A File turn belongs to the directory.** A turn held by the memory left two memories over one
+  directory, and two processes over it, committing over each other. Two Ram memories cannot share
+  entities at all and two Postgres memories are ordered by the database, so File was alone in this. Its
+  turn is now a lock file beside the entities as well as a semaphore. The operating system drops the
+  handle when a process ends, so a process that died holding the turn leaves none behind.
+
+Publishing every entity type together is what makes the File commit all or nothing across types, which
+ADR-0005 also required: each type is serialised into a file beside its own, the moves are recorded, and
+only then made. A run that finds a record finishes it before reading anything.
+
 ## Considered Options
 
 - **Conditional writes per entity**, through Marten's expected-version write. Rejected after measuring
@@ -40,6 +58,11 @@ reads by id are no longer checked by conditional writes per entity.
 Two commits racing for one entity end as one commit and one **Stale** on every backend, and
 `RacingCommitTests` holds all three to it. An entity a commit read without writing it, and an entity it
 removes, are covered on Postgres as well, because the comparison that reads them runs inside the same
-transaction as the write. In process, every commit of one memory takes the turn whatever entity types it
-touches, so commits competing for nothing still wait for each other; the turn belongs to the memory, so
-two memories built over one File directory hold two turns and can still overlap.
+transaction as the write. `CommitVisibilityTests` holds every backend to answering a read from a whole
+commit or none of it.
+
+What this costs is paid in process. Every commit of a Ram or File memory takes the turn whatever entity
+types it touches, so commits competing for nothing wait for each other, and so does every read. Postgres
+has them wait for nothing. That difference is throughput rather than a different answer to a use case,
+which is where ADR-0005 draws its line. On File every read also opens the directory's lock file, which
+is the price of a turn that spans more than this process.

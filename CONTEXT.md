@@ -55,6 +55,11 @@ A unit of work, and the only way to write. Changes staged on it are layered over
 anyone reading through it, and reach the stores only on commit. A use case that writes reads only through
 its branch, so every decision it makes is one a commit can protect.
 
+**Turn**:
+Exclusive access to the stores of one memory. A commit holds it across its comparison and its write, and
+a read holds it too, so no read falls between the writes of one commit. What it spans is the medium's: a
+process for a memory held in it, a directory for one on disk.
+
 **Commit step**:
 What holds a commit's comparison and its write together so that nothing comes between them. One per
 backend, because the medium is what makes it indivisible: a turn the commits of one memory take in
