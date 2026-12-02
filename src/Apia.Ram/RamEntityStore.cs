@@ -16,6 +16,12 @@ public sealed class RamEntityStore<T>(IIdentity<T> identity) : IEntityStore<T> w
                 ? OneOf<Versioned<T>, NotFound>.FromT0(stored)
                 : new NotFound());
 
+    public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
+        => Task.FromResult<IReadOnlyDictionary<Guid, Guid>>(
+            ids.Distinct()
+                .Where(entities.ContainsKey)
+                .ToDictionary(id => id, id => entities[id].Version));
+
     public IAsyncEnumerable<T> All()
         => entities.Values.Select(stored => stored.Entity).ToAsyncEnumerable();
 

@@ -28,6 +28,9 @@ public sealed class FileEntityStore<T>(string directory, IIdentity<T> identity, 
             ? OneOf<Versioned<T>, NotFound>.FromT0(stored)
             : new NotFound();
 
+    public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
+        => Found(await Read(), ids);
+
     public async IAsyncEnumerable<T> All()
     {
         foreach (var stored in (await Read()).Values)
@@ -37,7 +40,7 @@ public sealed class FileEntityStore<T>(string directory, IIdentity<T> identity, 
     public IAsyncEnumerable<T> Matching(Expression<Func<T, bool>> condition) => All().Where(condition.Compile());
 
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
-        => publication.Stage(new PendingMove(await Written(Entities(await Read(), saved, removed)), path));
+        => publication.Stage(new PendingMove(await Written(Applied(await Read(), saved, removed)), path));
 
     private async Task<Dictionary<Guid, Versioned<T>>> Read()
     {
@@ -51,8 +54,16 @@ public sealed class FileEntityStore<T>(string directory, IIdentity<T> identity, 
                ?? new Dictionary<Guid, Versioned<T>>();
     }
 
+    /// <summary>The versions of the given ids the store holds, from one reading of the type's file.</summary>
+    private static IReadOnlyDictionary<Guid, Guid> Found(
+        Dictionary<Guid, Versioned<T>> stored,
+        IReadOnlyCollection<Guid> ids)
+        => ids.Distinct()
+            .Where(stored.ContainsKey)
+            .ToDictionary(id => id, id => stored[id].Version);
+
     /// <summary>The stored entities as they stand once these changes are applied to them.</summary>
-    private Dictionary<Guid, Versioned<T>> Entities(
+    private Dictionary<Guid, Versioned<T>> Applied(
         Dictionary<Guid, Versioned<T>> stored,
         IEnumerable<T> saved,
         IEnumerable<Guid> removed)

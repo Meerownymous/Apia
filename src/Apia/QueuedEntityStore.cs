@@ -17,6 +17,9 @@ public sealed class QueuedEntityStore<T>(ITurn turn, IEntityStore<T> inner) : IE
 {
     public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => turn.Outcome(() => inner.Entity(id));
 
+    public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
+        => turn.Outcome(() => inner.Versions(ids));
+
     public async IAsyncEnumerable<T> All()
     {
         foreach (var entity in await turn.Outcome(() => Settled(inner.All())))
