@@ -1,6 +1,8 @@
 ---
-status: accepted
+status: superseded by ADR-0006
 ---
+
+> Superseded by [ADR-0006](0006-scopes-hold-for-overrides.md). Kept until the code that cites it changes (#45, #12), then deleted.
 
 # Backend query overrides bypass scopes
 
