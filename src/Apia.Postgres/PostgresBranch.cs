@@ -8,7 +8,8 @@ namespace Apia.Postgres;
 /// A unit of work over one Marten session. Reads through the branch go to that session, which holds no
 /// transaction open between them. The commit runs in a serializable transaction of its own, opened by
 /// the commit step, so a commit on this backend is all or nothing and cannot interleave with another.
-/// The read session is closed when the branch commits, whatever the outcome.
+/// A transaction the database refuses is tried again while the branch's reads all stand as they were
+/// read. The read session is closed when the branch commits, whatever the outcome.
 /// </summary>
 public sealed class PostgresBranch : IBranch
 {
@@ -23,7 +24,7 @@ public sealed class PostgresBranch : IBranch
             identities,
             overrides,
             branches,
-            new PostgresCommitStep(store));
+            new PatientCommitStep(store, new PostgresCommitStep(store)));
     }
 
     public IMemory Memory() => inner.Memory();

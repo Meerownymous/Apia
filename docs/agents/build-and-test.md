@@ -52,3 +52,9 @@ docker run -d --name apia-pg -p 5432:5432 -e POSTGRES_USER=apia -e POSTGRES_PASS
 ```bash
 APIA_POSTGRES_CONNECTION='Host=localhost;Port=5432;Database=apia;Username=apia;Password=apia' dotnet test tests/Apia.Tests
 ```
+
+A run that reports `53300: sorry, too many clients already` has run the server out of connections
+rather than found a defect. Every memory in the suite brings a Marten store with a pool of its own, and
+a stock `postgres:16` takes a hundred clients in all. `PostgresBackend` bounds each pool and prunes its
+idle connections within the second, which is what keeps the concurrent cases inside that budget — a new
+case that releases many branches at once is the thing to look at when the message returns.

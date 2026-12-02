@@ -12,9 +12,11 @@ are one step, and that what makes the step indivisible belongs to the backend:
 - **In process** (Ram, File) the commits of one memory take their turn, and a commit holds its turn
   across the comparison and the write alike.
 - **On Postgres** the commit opens a serializable transaction of its own and does both inside it. The
-  database refuses one of two commits whose reads and writes cannot be ordered, and that refusal becomes
-  **Stale**. A refusal names nothing, so the branch's reads are asked once more in a transaction of their
-  own to find which of them the winning commit moved.
+  database refuses one of two commits whose reads and writes cannot be ordered. A refusal names nothing,
+  so the branch's reads are asked once more in a transaction of their own to find which of them the
+  winning commit moved. That a refusal means **Stale** is amended by
+  [ADR-0010](0010-a-refusal-is-asked-about-not-reported.md): the database also refuses commits that
+  contradict nothing, and those are tried again.
 
 The branch's own session stays outside that transaction, so reading through a branch holds nothing open.
 Guardrail 1 of ADR-0004 is what this implements; guardrail 7 of the same ADR is amended by it, because
