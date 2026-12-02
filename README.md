@@ -251,12 +251,12 @@ where the single transaction comes from.
 |---|---|
 | `Apia.Ram` | The commits of one memory take their turn, and a commit holds its turn across the comparison and the write alike |
 | `Apia.File` | The same turn, held by the directory rather than the memory: a lock file beside the entities orders two memories over one directory, and two processes over it, as well as the branches of one memory |
-| `Apia.Postgres` | A serializable transaction the commit opens for itself, holding the comparison and the write. No lock, so commits that compete for nothing never wait for each other. A refusal is asked about rather than reported: a read of the branch another commit has moved makes it `Stale`, and a refusal contradicting none of its reads leaves a commit that still stands and is tried again, for up to thirty seconds. The branch's own session stays outside it, so reading through a branch holds nothing open |
+| `Apia.Postgres` | A serializable transaction the commit opens for itself, holding the comparison and the write. No lock, so commits that compete for nothing never wait for each other. A refusal is asked about: a read of the branch another commit has moved makes it `Stale`, and a refusal contradicting none of its reads leaves a commit that still stands and is tried again, for up to thirty seconds. The branch's own session stays outside it, so reading through a branch holds nothing open |
 
 `RacingCommitTests` drives the race on every backend: branches released together, over enough rounds
 that a backend letting two commits through, or refusing one that contradicts nothing, cannot stay green
 by luck. Commits that compete for nothing are a case of their own there, because serializable isolation
-refuses them and in-process turns do not — [ADR-0010](docs/adr/0010-a-refusal-is-asked-about-not-reported.md)
+refuses them and in-process turns do not — [ADR-0010](docs/adr/0010-a-refusal-is-asked-about.md)
 is what they end as. `FileWriteTests` drives the race across two memories over one directory, which is
 the case only this backend can have.
 

@@ -2,7 +2,7 @@
 status: accepted
 ---
 
-# A refusal is asked about, not reported
+# A refusal is asked about
 
 ADR-0009 made the refusal of a serializable transaction mean **Stale**. Measured against a real
 Postgres, that reading is wrong twice over, and a use case could tell the backends apart by it.
@@ -22,7 +22,7 @@ that happen:
   nowhere in the exception chain. Apia does not configure Marten (ADR-0003: a memory is constructed),
   so the store it is handed carries whatever pipeline its caller set, and the default one does this.
 
-We decided that a refused commit is **asked about rather than reported**:
+We decided that a refused commit is **asked about**:
 
 - A read of the branch that another commit has moved makes the commit **Stale**, named as before.
 - A refusal that contradicts none of the branch's reads leaves a commit that still stands, and it is
@@ -51,4 +51,4 @@ what File does when a turn is held too long.
   one entity. It failed against the reading ADR-0009 gave, with the exception above, on Postgres alone.
 - Every memory in the test suite brings a Marten store with a pool of its own, and a stock `postgres:16`
   takes a hundred clients in all. The suite bounds each pool and prunes its idle connections within the
-  second, or the racing cases exhaust the database rather than the behaviour under test.
+  second, which is what keeps the racing cases inside that budget.

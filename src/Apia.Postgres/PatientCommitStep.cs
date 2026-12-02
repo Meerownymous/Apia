@@ -10,14 +10,13 @@ namespace Apia.Postgres;
 /// A commit on Postgres as serializable isolation makes it: one that outlasts the database's own
 /// refusals. Postgres refuses a transaction whose reads and writes it could not order, and it refuses
 /// transactions that contradict nothing — two commits inserting different entities of one type take
-/// the same predicate lock, and one of them loses it. A refused commit is therefore asked about rather
-/// than reported: a read of the branch that has moved makes it stale, and a refusal that contradicts
-/// none of its reads makes it a commit that still stands and is tried again.
+/// the same predicate lock, and one of them loses it. A refused commit is therefore asked about: a
+/// read of the branch that has moved makes it stale, and a refusal that contradicts none of its reads
+/// leaves a commit that still stands, which is tried again.
 /// <para>
 /// Trying again is what keeps a use case from telling the backends apart. Ram and File order their
 /// commits through a turn, so a commit there waits and then happens; on Postgres nobody waits, and the
-/// waiting shows up as a refusal instead. Both end the same way, and both give up after the same
-/// patience.
+/// waiting arrives as a refusal. Both end the same way, and both give up after the same patience.
 /// </para>
 /// </summary>
 public sealed class PatientCommitStep(IDocumentStore store, ICommitStep inner) : ICommitStep
