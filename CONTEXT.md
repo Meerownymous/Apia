@@ -1,34 +1,67 @@
 # Apia
 
-A storage abstraction for application code. Use cases are written against one container so that the
-storage technique can be swapped, and faked wholesale in tests, without the use case changing.
+Apia implements the **External Memory Pattern**. All state of an application, persistent or volatile,
+goes through one object, the **Memory**, with one memory per bounded context. Use cases model the problem
+domain and nothing else. Everything they store is an **Entity**. Speed, caching, locking and the choice of
+storage are infrastructure, and Apia owns them.
+
+Every **Backend** behaves the same for a use case, so a test prepares its state in RAM and the same
+behaviour holds on disk or in a database. An application starts in RAM and moves to files and then to a
+database by changing its composition alone. When it hits a bottleneck, it replaces single parts at
+**Seams**, and no use case changes. The promise holds up to what one database primary carries: one
+memory, one transaction.
 
 ## Language
 
 **Entity**:
-The thing that is stored, identified by a Guid.
+Everything a **Memory** stores, identified by a Guid. Seen from a use case there is no other kind of
+stored state: speed, caching and locking are the memory's own concern, never something a use case sees.
 _Avoid_: Record, document, item, content
 
+**Blob**:
+An **Entity** whose content is opaque raw data of any size, video included, read and written as a stream
+and never searched by condition. Names a shape, not a role: a blob may be the main content or a side
+note. Each kind of blob is an entity type of its own. Stands on its own: other entities refer to it by
+its id, and it outlives them until it is deleted itself.
+_Avoid_: Attachment (names a role), streamable, asset, file, binary
+
 **Memory**:
-The storage abstraction an application is written against. One container per application.
+The single object all state of one bounded context goes through, and that every use case of that
+context is written against. One per bounded context; a use case that has to write through two memories
+has its context boundary in the wrong place.
 _Avoid_: Repository, context, store (store is narrower, see below)
+
+**Backend**:
+The technique a **Memory** keeps its entities with: in process, on disk or in a database. Every backend
+behaves the same for a use case; they differ only in speed, durability and scale.
+_Avoid_: Provider, adapter, storage technique
+
+**Seam**:
+A place beneath the **Memory** where one part can be replaced by a specialised one, for speed or for a
+backend's strengths, without any use case noticing. There are four: the **Backend**, the **Store** of one
+entity type, a **Query** (through an **Override**) and the **Scope**. A seam may have further seams
+beneath it. Writing has no seam: a use case only ever saves.
+_Avoid_: Theme, hook, plug-in point
 
 **Vault**:
 Read access to the entities of a single type within a memory.
 
 **Store**:
 The persistence of a single entity type inside one backend. Below the vault, never seen by a use case.
+Commits in one transaction with every other store of its memory: one memory, one transaction.
 
 **Branch**:
-A unit of work. Changes staged on it are layered over the committed state for anyone reading through
-it, and reach the stores only on commit.
+A unit of work, and the only way to write. Changes staged on it are layered over the committed state for
+anyone reading through it, and reach the stores only on commit. A use case that writes reads only through
+its branch, so every decision it makes is one a commit can protect.
 
 **Commit**:
 The flush of a branch. Either every staged change takes effect or none does.
 
 **Stale**:
-The outcome of a commit whose branch read an entity that changed underneath it, or read an id as absent
-that has since been given one. Names every read that went stale.
+The outcome of a commit whose branch read an entity that changed underneath it, read an id as absent
+that has since been given one, or asked a query whose answer would now be different. Names every read
+that went stale. A domain outcome the use case answers: a memory never repeats a branch on its own.
 
 **Changed**:
 An entity a branch read that another branch has written since, named by entity type and id. What a
@@ -40,16 +73,21 @@ An id a branch read that held no entity. Remembered as read, so that an entity a
 the branch commits goes stale like any other change.
 _Avoid_: Missing, empty, not found (NotFound is what a read answers, not what a branch remembers)
 
+**Query**:
+A question asked of a **Memory**, carrying its own storage-agnostic implementation: an **Aggregate** or a
+**Projection**. Names the entity types it reads; reading any other type is an error, not a leak.
+
 **Aggregate**:
-A query returning many results. Carries its own storage-agnostic implementation.
+A **Query** returning many results.
 
 **Projection**:
-A query returning exactly one computed result. Has no identity and is never written.
+A **Query** returning exactly one computed result. Has no identity and is never written.
 _Avoid_: View
 
 **Override**:
-An optional backend-specific implementation of an aggregate or projection, chosen when the memory is
-composed. Never visible to a use case.
+An optional backend-specific implementation of an **Aggregate** or **Projection**, chosen when the memory
+is composed. Never visible to a use case: it answers within every **Scope** in force, exactly as the query
+it replaces would.
 
 **Scope**:
 The rule deciding which entities are visible, writable and deletable for a given filter value.
