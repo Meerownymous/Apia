@@ -3,18 +3,20 @@ using OneOf;
 namespace Apia;
 
 /// <summary>
-/// A unit of work over the stores of one backend. Every staged change is resolved to the id it will be
-/// written under before any store is touched, so an entity that cannot be identified costs the commit
-/// nothing rather than half of it.
+/// A unit of work over the stores of one backend. Reads and staging happen over the stores the branch
+/// was built on. Comparing what the branch read against the stores and writing its changes belongs to
+/// the backend's <see cref="ICommitStep"/>, which keeps the two one step and names the stores it runs
+/// them on.
 /// </summary>
 public sealed class StoreBranch(
     IStores stores,
     IIdentities identities,
     IOverrides overrides,
-    IBranches branches)
+    IBranches branches,
+    ICommitStep step)
     : IBranch
 {
-    private readonly IStagings stagings = new Stagings(stores, identities);
+    private readonly IStagings stagings = new Stagings(identities);
 
     public IMemory Memory()
         => new Memory(new StagedVaults(stores, stagings, identities), branches, overrides);
@@ -31,30 +33,7 @@ public sealed class StoreBranch(
         return Task.CompletedTask;
     }
 
-    public async Task<OneOf<Committed, Stale>> Commit()
-    {
-        // Resolving every change first is what makes the commit all or nothing: an entity that cannot
-        // be identified throws here, before the first store has been written to.
-        var resolved = stagings.Changes().Select(changes => changes.Resolution()).ToList();
-        var stale = await StaleReads(stagings.Changes());
-        if (stale.Count > 0)
-            return new Stale(stale);
-        foreach (var write in resolved)
-            await write.Write();
-        return new Committed();
-    }
-
-    /// <summary>
-    /// Every read that went stale, across every entity type the branch touched, so that the outcome
-    /// names all of what changed rather than the first type that noticed.
-    /// </summary>
-    private static async Task<IReadOnlyCollection<Changed>> StaleReads(IEnumerable<IStagedChanges> staged)
-    {
-        var stale = new List<Changed>();
-        foreach (var changes in staged)
-            stale.AddRange(await changes.StaleReads());
-        return stale;
-    }
+    public Task<OneOf<Committed, Stale>> Commit() => step.Outcome(stagings);
 
     private static void Remove<T>(Staged<T> staged, IIdentity<T> identity, Guid id) where T : notnull
     {

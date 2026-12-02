@@ -1,10 +1,10 @@
 namespace Apia;
 
-/// <summary>The staged changes of one branch over the stores of one backend.</summary>
-public sealed class Stagings(IStores stores, IIdentities identities) : IStagings
+/// <summary>The staged changes of one branch, each entity type kept until a commit names the stores.</summary>
+public sealed class Stagings(IIdentities identities) : IStagings
 {
     private readonly Dictionary<Type, object> entries = new();
-    private readonly List<IStagedChanges> changes = new();
+    private readonly List<IStagedEntries> staged = new();
 
     public Staged<T> Entries<T>() where T : notnull
     {
@@ -13,9 +13,10 @@ public sealed class Stagings(IStores stores, IIdentities identities) : IStagings
         var created =
             new Staged<T>(new List<T>(), new HashSet<Guid>(), new Dictionary<Guid, Guid>(), new HashSet<Guid>());
         entries[typeof(T)] = created;
-        changes.Add(new StagedChanges<T>(stores.Store<T>(), created, new GivenIdentity<T>(identities)));
+        staged.Add(new StagedEntries<T>(created, new GivenIdentity<T>(identities)));
         return created;
     }
 
-    public IEnumerable<IStagedChanges> Changes() => changes;
+    public IReadOnlyCollection<IStagedChanges> Changes(IStores stores)
+        => staged.Select(entry => entry.Changes(stores)).ToList();
 }

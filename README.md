@@ -221,9 +221,10 @@ A read by id is what a commit compares. Streaming a type through `All` or `Match
 a branch that walked a type commits even when an entity it streamed changed, or a new one arrived in it,
 meanwhile.
 
-A commit compares what it read against what the stores hold and then writes, which catches a branch that
-read before another branch committed. It is not a lock: two commits running at the very same instant can
-both pass the comparison, and the later write wins.
+A commit compares what it read against what the stores hold and then writes, and the two are one step:
+no other commit gets in between them. Two commits that read the same entity and write it at the very
+same instant end as one `Committed` and one `Stale`, never as two `Committed`. What keeps the step
+indivisible is the backend's own, and is written down with commit atomicity below.
 
 ### Commit atomicity, per backend
 
@@ -242,6 +243,25 @@ carrying an entity no identity was given for stores none of what it carried, whi
 promise above. `FileWriteTests` asserts that a write that throws leaves the earlier entity where it was.
 `PostgresWriteTests` asserts that a commit tells the session to store what was staged and then saves it,
 which is where the single transaction comes from.
+
+### Racing commits, per backend
+
+| Backend | What keeps comparing and writing one step |
+|---|---|
+| `Apia.Ram` | The commits of one memory take their turn, and a commit holds its turn across the comparison and the write alike |
+| `Apia.File` | The same turn, held by the memory the branches came from. Two memories over one directory are two turns, and commits in them can still overlap |
+| `Apia.Postgres` | A serializable transaction the commit opens for itself, holding the comparison and the write. No lock, so commits that compete for nothing never wait for each other: the database refuses one of two commits whose reads and writes cannot be ordered, and that refusal becomes `Stale`. The branch's own session stays outside it, so reading through a branch holds nothing open |
+
+`RacingCommitTests` drives the race on every backend: branches released together, over enough rounds
+that a backend letting two commits through cannot stay green by luck.
+
+What a commit reads without writing it is covered too, on every backend: the comparison reads it inside
+the same step as the write, so a commit that reads one entity to decide and writes another is held to
+what it read. So is a removal. Why the mechanism differs per backend, and what was measured on Marten
+before settling on it, is [ADR-0009](docs/adr/0009-the-one-commit-step-is-the-mediums-own.md).
+
+Commits of one `Apia.Ram` or `Apia.File` memory take the turn whatever entity types they touch, so two
+commits competing for nothing still wait for each other. `Apia.Postgres` has them wait for nothing.
 
 ---
 
