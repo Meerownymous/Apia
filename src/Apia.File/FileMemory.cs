@@ -11,6 +11,12 @@ namespace Apia.File;
 /// entity types is not reachable on this medium and is not attempted: a commit touching two types that
 /// fails while writing the second leaves the first written.
 /// </para>
+/// <para>
+/// Racing commits: the commits of one memory take their turn, and a commit holds its turn across both
+/// the comparison of what its branch read and the write, so two commits competing for one entity end
+/// as one committed and one stale. The turn belongs to this memory: two memories built over one
+/// directory hold two turns, and their commits can still overlap.
+/// </para>
 /// </summary>
 public sealed class FileMemory : IMemory
 {
@@ -21,7 +27,11 @@ public sealed class FileMemory : IMemory
         var stores = new FileStores(directory, identities);
         memory = new Memory(
             new StoreVaults(stores),
-            new StoreBranches(stores, identities, overrides),
+            new StoreBranches(
+                stores,
+                identities,
+                overrides,
+                new QueuedCommitStep(new SemaphoreSlim(1, 1), new CommitStep(stores))),
             overrides);
     }
 

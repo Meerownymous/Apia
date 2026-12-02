@@ -1,0 +1,54 @@
+# Build and test
+
+In a sandboxed agent session, build and run the suite with:
+
+```bash
+dotnet build Apia.sln --no-restore /nodeReuse:false /m:1
+dotnet test tests/Apia.Tests --no-restore /nodeReuse:false /m:1
+```
+
+CI runs `dotnet test --configuration Release` with none of these flags, and that is correct: each one
+works around a restriction on the agent's machine, not a property of this repo.
+
+## What each flag answers
+
+| Flag | Without it |
+| --- | --- |
+| `/nodeReuse:false /m:1` | MSBuild's parallel worker nodes never come up, and the build sits there until the tool times out. Single-node, the whole solution builds in under a second. |
+| `--no-restore` | `dotnet restore` reaches for `api.nuget.org`, hangs for exactly five minutes — NuGet's HTTP timeout — and then prints `Build FAILED` above `0 Error(s)`. There is no error line at all, so at low verbosity the failure reads as a hang. Every package is already in `~/.nuget/packages`, and both `project.assets.json` files exist. |
+
+## Running the tests needs local port binding
+
+VSTest opens a local TCP port to reach its testhost, so where local port binding is off the run aborts
+at `Socket.Bind` with `Permission denied` before a single test executes — including every test that was
+already green. `RunConfiguration.InIsolation=false` does not avoid it, and no substitute runner can be
+fetched while restore is blocked.
+
+`sandbox.network.allowLocalBinding: true` in the user's Claude Code settings opens it, and it applies
+without a restart. The decision is the user's: ask for it, and say plainly that no test runs until it
+is made.
+
+## Postgres is skipped unless a database is running
+
+`APIA_POSTGRES_CONNECTION` names the database the Postgres third of the contract suite runs against.
+Where it is unset, that third reports as skipped by name, which is the design the
+[readme's Testing section](../../README.md#testing) describes. Say which backends a local run actually
+covered rather than reporting it as full coverage.
+
+A sandboxed session cannot start one: the docker socket is denied, and `colima start` needs to bind
+ports and create a VM. The user can, from their own terminal, and the harness asks nothing more of the
+database than a reachable server — `PostgresBackend` sets `AutoCreateSchemaObjects` and gives every
+memory a schema of its own, so a throwaway container is enough. Hand them these, which mirror CI's
+service exactly:
+
+```bash
+colima start
+```
+
+```bash
+docker run -d --name apia-pg -p 5432:5432 -e POSTGRES_USER=apia -e POSTGRES_PASSWORD=apia -e POSTGRES_DB=apia postgres:16
+```
+
+```bash
+APIA_POSTGRES_CONNECTION='Host=localhost;Port=5432;Database=apia;Username=apia;Password=apia' dotnet test tests/Apia.Tests
+```

@@ -11,8 +11,9 @@ namespace Apia.Postgres;
 /// here must be configured so that it agrees with the identities — Apia does not configure Marten.
 /// </para>
 /// <para>
-/// Commit atomicity: a commit is one Marten transaction across every entity type it touches, so it
-/// either happens entirely or not at all.
+/// Commit atomicity: a commit is one serializable Marten transaction across every entity type it
+/// touches, so it either happens entirely or not at all, and two commits competing for one entity end
+/// as one committed and one stale. Reads through a branch stay outside that transaction.
 /// </para>
 /// </summary>
 public sealed class PostgresMemory : IMemory

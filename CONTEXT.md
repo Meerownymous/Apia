@@ -55,8 +55,15 @@ A unit of work, and the only way to write. Changes staged on it are layered over
 anyone reading through it, and reach the stores only on commit. A use case that writes reads only through
 its branch, so every decision it makes is one a commit can protect.
 
+**Commit step**:
+What holds a commit's comparison and its write together so that nothing comes between them. One per
+backend, because the medium is what makes it indivisible: a turn the commits of one memory take in
+process, a serializable transaction on Postgres.
+
 **Commit**:
-The flush of a branch. Either every staged change takes effect or none does.
+The flush of a branch. Either every staged change takes effect or none does. Comparing what the branch
+read against what is stored and writing its changes are one step, so two commits competing for the same
+entity end as one commit and one **Stale**, never as two commits.
 
 **Stale**:
 The outcome of a commit whose branch read an entity that changed underneath it, read an id as absent
