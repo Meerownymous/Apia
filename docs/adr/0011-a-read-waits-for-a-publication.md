@@ -54,3 +54,7 @@ file, which costs it an open and a close it did not pay before. A publication ta
 a read still waits for the moves of a commit. A commit now takes both lock files, always in the same
 order — the commit's turn first, the publication's within it — so neither waits on the other. Ram keeps
 its reads on the commits' turn: the writes a Ram commit makes are the moves themselves.
+
+What a read *reads* is priced separately, and was still the whole of its type's file when this was
+decided — see docs/adr/0012-a-point-read-costs-the-index-and-the-entity.md, which keeps the turn this
+ADR gives a read and holds nothing between reads for that turn to have to invalidate.
