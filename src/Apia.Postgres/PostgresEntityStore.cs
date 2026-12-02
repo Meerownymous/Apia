@@ -19,6 +19,14 @@ public sealed class PostgresEntityStore<T>(IDocumentSession session) : IEntitySt
             : OneOf<Versioned<T>, NotFound>.FromT0(new Versioned<T>(found, await Version(found)));
     }
 
+    public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
+    {
+        var versions = new Dictionary<Guid, Guid>();
+        foreach (var id in ids.Distinct())
+            (await Entity(id)).Switch(stored => versions[id] = stored.Version, _ => { });
+        return versions;
+    }
+
     public async IAsyncEnumerable<T> All()
     {
         foreach (var entity in await session.Query<T>().ToListAsync())
