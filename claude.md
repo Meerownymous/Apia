@@ -55,6 +55,11 @@ The five canonical triage roles, used verbatim as label strings. See `docs/agent
 
 Single-context: `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+### Verifying an issue
+
+An issue is done when a real Postgres ran the whole suite, a measurement picked the design, and the race
+failed against the old code. See `docs/agents/verifying-an-issue.md`.
+
 ### Build and test
 
 Build single-node and without restore: `dotnet build Apia.sln --no-restore /nodeReuse:false /m:1`. `dotnet test` additionally needs local port binding allowed. See `docs/agents/build-and-test.md`.
