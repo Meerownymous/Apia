@@ -11,5 +11,6 @@ public sealed class StoreVault<T>(IEntityStore<T> store) : IVault<T> where T : n
 
     public IAsyncEnumerable<T> All() => store.All();
 
-    public IAsyncEnumerable<T> Matching(Expression<Func<T, bool>> condition) => store.Matching(condition);
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
+        => store.Matching(conditions);
 }

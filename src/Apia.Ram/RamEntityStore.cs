@@ -25,8 +25,12 @@ public sealed class RamEntityStore<T>(IIdentity<T> identity) : IEntityStore<T> w
     public IAsyncEnumerable<T> All()
         => entities.Values.Select(stored => stored.Entity).ToAsyncEnumerable();
 
-    public IAsyncEnumerable<T> Matching(Expression<Func<T, bool>> condition)
-        => entities.Values.Select(stored => stored.Entity).Where(condition.Compile()).ToAsyncEnumerable();
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
+        => conditions
+            .Aggregate(
+                entities.Values.Select(stored => stored.Entity),
+                (narrowed, condition) => narrowed.Where(condition.Compile()))
+            .ToAsyncEnumerable();
 
     public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
     {

@@ -21,8 +21,11 @@ public interface IEntityStore<T> where T : notnull
     /// <summary>Every stored entity of type T.</summary>
     IAsyncEnumerable<T> All();
 
-    /// <summary>Every stored entity of type T satisfying the given condition.</summary>
-    IAsyncEnumerable<T> Matching(Expression<Func<T, bool>> condition);
+    /// <summary>
+    /// Every stored entity of type T satisfying every one of the given conditions, and every stored
+    /// entity of type T where none is given.
+    /// </summary>
+    IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 
     /// <summary>
     /// Stores the given entities and removes the given ids in a single write, giving every stored

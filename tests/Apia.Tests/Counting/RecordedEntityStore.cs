@@ -25,7 +25,8 @@ public sealed class RecordedEntityStore<T>(IEntityStore<T> inner, List<IReadOnly
 
     public IAsyncEnumerable<T> All() => inner.All();
 
-    public IAsyncEnumerable<T> Matching(Expression<Func<T, bool>> condition) => inner.Matching(condition);
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
+        => inner.Matching(conditions);
 
     public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
         => inner.Write(saved, removed);

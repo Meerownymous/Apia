@@ -42,7 +42,8 @@ public sealed class FileEntityStore<T>(
             yield return stored.Entity;
     }
 
-    public IAsyncEnumerable<T> Matching(Expression<Func<T, bool>> condition) => All().Where(condition.Compile());
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
+        => conditions.Aggregate(All(), (narrowed, condition) => narrowed.Where(condition.Compile()));
 
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
         => publication.Stage(new PendingMove(await Written(Applied(await Read(), saved, removed)), path));

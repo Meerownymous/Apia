@@ -26,9 +26,9 @@ public sealed class QueuedEntityStore<T>(ITurn turn, IEntityStore<T> inner) : IE
             yield return entity;
     }
 
-    public async IAsyncEnumerable<T> Matching(Expression<Func<T, bool>> condition)
+    public async IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
     {
-        foreach (var entity in await turn.Outcome(() => Settled(inner.Matching(condition))))
+        foreach (var entity in await turn.Outcome(() => Settled(inner.Matching(conditions))))
             yield return entity;
     }
 
