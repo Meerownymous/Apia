@@ -17,7 +17,9 @@ That project already carries what a harness needs:
   own with `AutoCreateSchemaObjects`, so call it **once per case**, never per round.
 - `Apia.Tests.Entities` — `User(UserId, Username)`, `Post(PostId, AuthorId, Content, LikeCount, CreatedAt)`,
   `Comment`, `Measurement(MeasurementId, Value)`, `Note(NoteId, Text)`.
-- `Apia.Tests.Identity.ExampleIdentities` — the identities of all five.
+- `Apia.Tests.Identity.ExampleIdentities` — the identities of `User`, `Post`, `Comment` and `Measurement`.
+  **`Note` is deliberately absent**: it is the entity a commit cannot identify, so a harness built on it
+  throws `No identity was given for Note` on its first commit. Measure with the other four.
 
 Run it from the user's own terminal, not a sandboxed shell: `dotnet test` needs to bind a local port for
 its testhost and a sandbox refuses that.
@@ -105,7 +107,10 @@ Measure each against every backend in scope, at each workload size, warm-up disc
    type's file and opens the directory's lock file, so this is the number ADR-0009 priced in.
 6. **`Vault<T>().All()`** over M entities. Entities per second.
 7. **`Vault<T>().Matching(condition)`** over M entities, a condition matching one percent. Compare against
-   `All()`: on Postgres the condition should reach the database, in process it cannot.
+   `All()`: on Postgres the condition should reach the database, in process it cannot. Settle every
+   operand in a local before the lambda — Marten raises `BadLinqExpressionException: Unsupported nested
+   operator 'Divide'` for arithmetic inside a where clause, which is the harness's fault and not a
+   finding.
 8. **Point reads while a commit stream runs**, reader and committer released together. Reads per second
    against case 5's idle number: the ratio is what reads pay for the turn.
 
