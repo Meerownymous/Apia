@@ -13,8 +13,8 @@ namespace Apia.Tests.Cost;
 /// How much of a scoped read reaches the vault beneath the scope. A scope that states its rule as a
 /// condition used to hand only the caller's condition down and apply its own to what came back, so a
 /// backend that could have narrowed the read itself sent every entity of the type and the process
-/// discarded most of them. The cost is counted in conditions handed down rather than in milliseconds,
-/// because what the process has to discard is what the backend was never told.
+/// discarded most of them. The cost is counted in conditions handed down, because what the process has
+/// to discard is what the backend was never told.
 /// </summary>
 public sealed class ScopedMatchingTests
 {

@@ -12,10 +12,9 @@ namespace Apia.Postgres;
 /// The persistence of entities of type T inside one Marten session. A write reaches the session
 /// immediately and the database when the session saves, which is what makes a commit one transaction.
 /// <para>
-/// Asked for the versions of many ids, it makes two round trips however many ids it is given: one batch
-/// in which Marten answers which of them it holds an entity for, and one query reading those entities'
-/// versions from the type's own table. Marten is left to decide what it holds, so an entity it hides
-/// stays hidden from a commit's comparison exactly as it is from a read.
+/// Asked for the versions of many ids, it reads them in one query against the type's own table,
+/// however many ids it is given. The table and its columns are the ones Marten's own mapping names, so
+/// a store told to lay its documents out differently is read as it laid them out.
 /// </para>
 /// </summary>
 public sealed class PostgresEntityStore<T>(IDocumentSession session) : IEntityStore<T> where T : notnull

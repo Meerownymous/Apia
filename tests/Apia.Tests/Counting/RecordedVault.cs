@@ -6,7 +6,7 @@ namespace Apia.Tests.Counting;
 /// <summary>
 /// A vault that writes the conditions of every narrowed read it is asked for into the given list, one
 /// entry per read. What a test counts is therefore how much of a read's narrowing reached the vault
-/// beneath it, rather than how long the read took.
+/// beneath it, which is the thing the fix changed.
 /// </summary>
 public sealed class RecordedVault<T>(
     IVault<T> inner,

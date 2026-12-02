@@ -5,8 +5,8 @@ namespace Apia.Tests.Counting;
 
 /// <summary>
 /// A store that writes every question it is asked for stored entities into the given list, one entry
-/// per question naming the ids it carried. What a test counts is therefore questions, not milliseconds:
-/// a cost that grows with the stored count shows as a count that grows with the ids a branch read.
+/// per question naming the ids it carried. What a test counts is therefore questions: a cost that grows
+/// with the stored count shows as a count that grows with the ids a branch read.
 /// </summary>
 public sealed class RecordedEntityStore<T>(IEntityStore<T> inner, List<IReadOnlyCollection<Guid>> asked)
     : IEntityStore<T> where T : notnull
