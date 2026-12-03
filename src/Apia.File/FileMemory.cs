@@ -31,15 +31,15 @@ public sealed class FileMemory : IMemory
     {
         var publication = new FilePublication(directory);
         var stores = new FileStores(directory, identities, publication);
-        var turn = new DirectoryTurn(directory, new SemaphoreSlim(1, 1));
-        var queued = new QueuedStores(turn, stores);
+        var use = new DirectoryExclusiveUse(directory, new SemaphoreSlim(1, 1));
+        var queued = new QueuedStores(use, stores);
         memory = new Memory(
             new StoreVaults(queued),
             new StoreBranches(
                 queued,
                 identities,
                 overrides,
-                new QueuedCommitStep(turn, new FileCommitStep(publication, new StoreCommitStep(stores)))),
+                new QueuedCommitStep(use, new FileCommitStep(publication, new StoreCommitStep(stores)))),
             overrides);
     }
 
