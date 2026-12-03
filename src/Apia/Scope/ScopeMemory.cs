@@ -19,13 +19,13 @@ public sealed class ScopeMemory<TFilter>(
     TFilter filter)
     : IMemory
 {
-    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) where T : notnull
+    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query)
         => overrides.Results(query, this).Match(results => results, _ => query.Results(this));
 
-    public Task<T> Projection<T>(IProjectionQuery<T> query) where T : notnull
+    public Task<T> Projection<T>(IProjectionQuery<T> query)
         => overrides.Result(query, this).Match(result => result, _ => query.Result(this));
 
-    public IVault<T> Vault<T>() where T : notnull
+    public IVault<T> Vault<T>()
         => scopes.Scope<T>().Match<IVault<T>>(
             scope => new ScopedVault<T, TFilter>(inner.Vault<T>(), scope, filter),
             _ => inner.Vault<T>());

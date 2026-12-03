@@ -1,7 +1,7 @@
 namespace Apia;
 
 /// <summary>The last entity staged under each id, so that a second save of an id replaces the first.</summary>
-public sealed class LatestSaved<T>(Staged<T> staged, IIdentity<T> identity) : ILatestSaved<T> where T : notnull
+public sealed class LatestSaved<T>(Staged<T> staged, IIdentity<T> identity) : IEntitiesById<T>
 {
     public IReadOnlyDictionary<Guid, T> Entities()
     {
