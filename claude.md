@@ -15,11 +15,11 @@
 - No internal classes, only allowed for in-class (nested) classes
 - No scope hacks by populating internal members or invoking functions across classes within the library
 - All interface methods are documented at the interface level
-- Naming is strict: objects are named by what they ARE, not what they DO
+- Naming is strict: an object's name says what it IS
 - An interface is named for how it behaves, never for what one caller puts it to: a shape whose members hold one entity under each id is IEntitiesById, whatever is kept there. The purpose belongs to the class, which is why LatestSaved implements it.
 - Names of methods that return something are nouns, except methods returning bool: those state a fact and read as assertions (Includes, CanWrite)
 - Names of methods that perform actions are verbs
-- All classes are given a name that describes what they are/represent, not what they do (result oriented)
+- All classes are given a name that describes what they are/represent (result oriented)
 - Names liker handler, producer, factory are to be avoided
 - A class never carries its interface's name with the I dropped: the interface names a general behaviour, the class a special one, so the class name says what is special about it (StoreCommitStep over ICommitStep). AsCommitStep is the one allowed shape, for a class that does nothing but wrap.
 - No public internal classes that rely on protected method call scope hacks
@@ -36,14 +36,14 @@
 - Do not declare a variable when it is not used in more than one place, prefer combined objects and fluent calls, object and method names should always present the intent
 - Prefer breaking things up into private static methods, well named, over long hard to read code blocks
 - Prefer flat control flows over nested ones
-- Prose in this repo states a fact in the affirmative and names no alternative it excludes. The forms "X, not Y", "X rather than Y" and "X statt Y" are out, in doc comments, commit messages and ADR headings as much as in a report: a statement already excludes everything else by saying itself, so naming one of the things it excludes costs the reader a parse and settles nothing.
+- Prose in this repo states a fact in the affirmative, and a sentence carries only what holds. The forms "X, not Y", "X rather than Y" and "X statt Y" are out, in doc comments, commit messages and ADR headings as much as in a report: a statement already excludes everything else by saying itself, so naming one of the things it excludes costs the reader a parse and settles nothing. Where the excluded half carries the information, say it as a fact of its own: "A record, where the other outcomes are record structs". A quotation keeps its source's words.
 - No `where T : notnull`. Null does not exist in this API, so the library spends no syntax guarding against it, and a caller who passes one has what it has coming. The constraint stays only at a border where a third-party API demands it.
 - Do not use NULL; do not use NULL as a marker. Null is only relevant when required by a third-party API, and then it must be eliminated as quickly as possible and replaced with other patterns.
 - Prefer OneOf with different outcomes to null
 - Avoid the OneOf.IsTo0...9 methods and prefer the Match method
 - Do not cast values to OneOf when not necessary (use implicit conversions)
 - A test class is named after the class it tests, with Tests appended: PostgresBranchTests for PostgresBranch. A suite that drives an interface across every backend, or holds a surface to its promises, is named for what it holds to instead.
-- Test classes have only methods that are tests, not more
+- Test classes have only methods that are tests
 - Test classes have no private methods that are no tests
 - If records are needed for tests, place them by what the types are: entity types in `Entities`, a query's result type beside the query that produces it. Never in a folder named for the language construct
 - One Assert per test

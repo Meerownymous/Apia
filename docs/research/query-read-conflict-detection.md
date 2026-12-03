@@ -21,10 +21,10 @@ this worktree (`src/Apia/StoreBranch.cs`, `StagedVault.cs`, `StagedTypeChanges.c
   set* and repeat every index scan at commit
   ([Diaconu et al., SIGMOD 2013, §6.2.1](https://www.microsoft.com/en-us/research/wp-content/uploads/2013/06/Hekaton-Sigmod2013-final.pdf);
   [Larson et al., PVLDB 5(4) 2011, §1, §3.2](https://vldb.org/pvldb/vol5/p298_per-akelarson_vldb2012.pdf)).
-  Comparing *values* rather than versions is "value-based validation" (VBV) in software transactional
+  Comparing *values*, where the techniques above compare versions, is "value-based validation" (VBV) in software transactional
   memory. NOrec is the reference design
   ([Dalessandro, Spear, Scott, PPoPP 2010, §2.1](https://www.cs.rochester.edu/u/scott/papers/2010_ppopp_NOrec.pdf)).
-  Comparing a query's *computed result* (a count, a projection) instead of the rows it scanned is a
+  Comparing a query's *computed result* (a count, a projection) in place of the rows it scanned is a
   small generalisation. I found no production database that does exactly that. Calvin's OLLP is the
   closest: it re-checks the results of a "reconnaissance query" before running the real transaction
   ([Thomson et al., SIGMOD 2012, §3.2.1](http://cs.yale.edu/homes/thomson/publications/calvin-sigmod12.pdf)).
@@ -133,7 +133,7 @@ this worktree (`src/Apia/StoreBranch.cs`, `StagedVault.cs`, `StagedTypeChanges.c
     removed within the ranges examined".
   - A failed lookup adds "the node that would contain the missing key" (§4.6). Apia's "absent" memory is
     the per-id analogue of this.
-  - Node-set validation compares *structure versions*, not answers. It is sound but coarser than the
+  - Node-set validation compares *structure versions*. It is sound but coarser than the
     predicate: any insert into the same leaf counts as a conflict.
 - **Hekaton** (SQL Server In-Memory OLTP):
   - Read validation "checks that the versions it read are visible as of the transaction's end time".
@@ -156,7 +156,7 @@ this worktree (`src/Apia/StoreBranch.cs`, `StagedVault.cs`, `StagedTypeChanges.c
   was inserted and another deleted would fail Hekaton validation, but would pass answer comparison
   (§3.3).
 
-### 1.3 Value-based validation (NOrec and predecessors): comparing values, not versions
+### 1.3 Value-based validation (NOrec and predecessors): comparing values where others compare versions
 
 - NOrec logs "the address of the location and the value read". "Validation consists of re-reading the
   addresses and verifying that there exists a time (namely now) at which all of the transaction's reads
@@ -269,7 +269,7 @@ of both (§3.3). I found no named production system that does it, which is where
     ([MySQL 8.4, §17.7.4](https://dev.mysql.com/doc/refman/8.4/en/innodb-next-key-locking.html)).
 - **Cost and precision:**
   - Pessimistic, so blocking and deadlocks are possible.
-  - Precision depends on the index: a range scan locks key ranges, not predicates.
+  - Precision depends on the index: a range scan locks key ranges, so its reach is the index's.
   - Needs an ordered index on the predicate's attribute.
   - Not available in PostgreSQL, which uses SIREAD index-range locks for SSI instead (§2.4).
 - **Fit for Apia:** none of the three backends has an ordered index Apia controls. It also conflicts
@@ -306,7 +306,7 @@ of both (§3.3). I found no named production system that does it, which is where
   2PL on read-heavy workloads (§9). The docs advise keeping transactions short ("Don't leave connections
   dangling 'idle in transaction'") and declaring `READ ONLY` where possible (§13.2.3).
 - **When aborts surface:** dangerous structures are resolved when detected, with an extra check at
-  commit (§5.4). A serialization failure can therefore surface on an ordinary statement, not only at
+  commit (§5.4). A serialization failure can therefore surface on an ordinary statement as well as at
   `COMMIT`. **[unverified in the docs text]**: the docs page itself does not say on which statements
   40001 can appear. This rests on the §5.4 rules.
 
@@ -353,7 +353,7 @@ of both (§3.3). I found no named production system that does it, which is where
 
 - **Mechanism:** "invent a new data item that materializes the conflict, and add to each program
   involved a statement that updates this item". This "works particularly well for predicate conflicts".
-- The item should be factored by parameters, for example a `TotalHours(eid, day, total)` row instead of
+- The item should be factored by parameters, for example a `TotalHours(eid, day, total)` row in place of
   one global row. Inserting that row when absent lets "the system-enforced primary key constraint …
   guarantee that there are no cases of write skew".
 - *Promotion* turns a read into an identity write, or `SELECT FOR UPDATE` in Oracle
@@ -441,7 +441,7 @@ of both (§3.3). I found no named production system that does it, which is where
   - Which types a default-implementation query touches can be observed by running it against a
     recording `IMemory` decorator. An override may read past the memory, so it must either declare its
     types or always be re-run.
-  - This is a design proposal, not a cited technique.
+  - This is a design proposal of mine, carrying no citation.
 
 ### 3.2 False positives: the answer changed but the decision would not have
 
@@ -454,7 +454,7 @@ of both (§3.3). I found no named production system that does it, which is where
 - It still fires when the answer is finer than the decision needed. A query returning the full list of
   bookings goes Stale on any new booking, even at 10 of 100 seats.
 - Mitigation: tell query authors to return what the decision needs, for example
-  `HasFreeSeat: bool` or a count rather than the list.
+  `HasFreeSeat: bool` or a count in place of the list.
 
 ### 3.3 ABA: the answer returns to the same value. Is it safe?
 
@@ -466,7 +466,7 @@ of both (§3.3). I found no named production system that does it, which is where
   had it run entirely at *t*. The commit history is then equivalent to a serial one in which the branch
   runs at *t*. An answer going 99 → 100 → 99 in between is harmless, because the branch's decision is a
   function of the answer.
-- This is my argument, an application of NOrec's, not a theorem I found stated for query-level answers.
+- This is my argument, an application of NOrec's, and it carries no citation for query-level answers.
   Its conditions:
   1. **All** reads the decision used are remembered: `Entity(id)`, `All`, `Matching`, and queries,
      overrides included. A read that is not remembered breaks the argument, as with `All()` today.
@@ -479,8 +479,8 @@ of both (§3.3). I found no named production system that does it, which is where
   A before another commit and query B after it. Such a branch is "doomed" and will go Stale at commit.
   Before that, it may hit an exception or take an odd path. NOrec validates after every read to prevent
   this ("Opacity is crucial for unmanaged … languages", §2.1). Apia would only check at commit. The
-  likely effect is a spurious exception in a doomed use case, not a wrong commit. This is my
-  assessment, not tested.
+  likely effect is a spurious exception in a doomed use case, with the commit itself staying correct.
+  This is my assessment, untested.
 
 ### 3.4 The branch's own staged writes (Apia-specific)
 
@@ -555,9 +555,9 @@ of both (§3.3). I found no named production system that does it, which is where
 - **Ram and File (single process):** a single asynchronous mutex per memory around "re-check
   everything, then write everything" is the Kung & Robinson critical section. The File store's per-type
   `SemaphoreSlim` is not enough, because a commit spans types.
-- **Side observation, not part of the question:** File writes one file per type in sequence, so a crash
+- **Side observation, beside the question:** File writes one file per type in sequence, so a crash
   between two type files leaves a partial commit. `StoreBranch`'s "all or nothing" covers identification
-  failures, not crashes.
+  failures, and a crash is outside what it promises.
 - **Postgres:** the re-runs, the comparison and the writes must happen in **one** database transaction,
   with either:
   - **(i)** a global `pg_advisory_xact_lock` taken by every Apia commit. Transaction-level advisory
@@ -657,7 +657,7 @@ is unchanged. The query contract tightens: deterministic, comparable results.
 - **Default-implementation queries:** covered for free, because their vault reads are recorded
   underneath.
 - **Precision:** entity-level, so it produces more false positives than A on aggregates.
-- **Cost:** validation is proportional to concurrent writes, not to data size (HyPer §2.3). It is
+- **Cost:** validation is proportional to concurrent writes, independent of data size (HyPer §2.3). It is
   better than A for big scans and needs no value equality.
 - API unchanged.
 
@@ -674,7 +674,7 @@ is unchanged. The query contract tightens: deterministic, comparable results.
 - Precision is exact and cost is minimal.
 - The burden falls on domain modelling. It does not protect a query that a use-case author forgot to
   materialise.
-- API unchanged. This is a guideline, not a mechanism.
+- API unchanged. This is a guideline for domain modelling.
 
 **E. Pessimistic predicate or next-key locks** (§2.1, §2.3).
 - Ram and File only, in theory: an in-process predicate lock manager. PostgreSQL has no gap locks, and

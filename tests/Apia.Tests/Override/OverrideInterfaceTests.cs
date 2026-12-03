@@ -8,7 +8,7 @@ namespace Apia.Tests.Override;
 /// <summary>
 /// The override interfaces themselves, and the <c>With</c> that supplies one: the query an override
 /// answers is constrained to the query interface returning the override's own result type, so a pair
-/// that does not match is a build error rather than something a user discovers.
+/// that does not match is a build error, caught before anything ships.
 /// </summary>
 public sealed class OverrideInterfaceTests
 {

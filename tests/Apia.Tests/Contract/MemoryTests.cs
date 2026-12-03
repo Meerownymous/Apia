@@ -12,7 +12,7 @@ namespace Apia.Tests.Contract;
 
 /// <summary>
 /// The promises a use case relies on, exercised through the memory on every backend. A backend that
-/// cannot run here is named as skipped rather than silently absent.
+/// cannot run here is named as skipped, so a run says which backends it covered.
 /// </summary>
 public sealed class MemoryTests
 {

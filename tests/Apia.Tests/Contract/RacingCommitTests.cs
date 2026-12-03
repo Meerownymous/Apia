@@ -32,7 +32,7 @@ public sealed class RacingCommitTests
                 await branch.Save(user with { Username = "racer" });
             }
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Held in a variable rather than inlined: the commits have to be scheduled and waiting
+            // Held in a variable: the commits have to be scheduled and waiting
             // before the gate opens, or they start one after another and never race at all.
             var commits = racing
                 .Select(branch => Task.Run(async () =>
@@ -65,7 +65,7 @@ public sealed class RacingCommitTests
                 await branch.Save(user);
             }
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Held in a variable rather than inlined: the commits have to be scheduled and waiting
+            // Held in a variable: the commits have to be scheduled and waiting
             // before the gate opens, or they start one after another and never race at all.
             var commits = racing
                 .Select(branch => Task.Run(async () =>
@@ -93,7 +93,7 @@ public sealed class RacingCommitTests
             foreach (var branch in racing)
                 await branch.Save(new User(Guid.NewGuid(), $"round-{round}"));
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Held in a variable rather than inlined: the commits have to be scheduled and waiting
+            // Held in a variable: the commits have to be scheduled and waiting
             // before the gate opens, or they start one after another and never race at all.
             var commits = racing
                 .Select(branch => Task.Run(async () =>

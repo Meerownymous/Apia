@@ -16,8 +16,7 @@ namespace Apia.Tests.Backend;
 /// <para>
 /// Every memory brings a pool of its own, and a suite running its classes in parallel holds as many
 /// pools as it has memories. A stock postgres:16 takes a hundred clients in all, so each pool is kept
-/// small and its idle connections are given back within the second rather than standing until the
-/// store is collected.
+/// small and its idle connections are given back within the second.
 /// </para>
 /// </summary>
 public sealed class PostgresBackend(string connection) : IBackend

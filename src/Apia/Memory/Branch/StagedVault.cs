@@ -11,7 +11,7 @@ namespace Apia.Memory.Branch;
 /// store holds. Reading by id notes what the store answered — the version of the entity it held, or
 /// that it held none — which is what a commit compares against. An id answered as absent is noted the
 /// same way a found one is, so that two branches creating the same entity is a stale commit for the
-/// second rather than a silent overwrite.
+/// second.
 /// <para>
 /// Reading through <see cref="All"/> or <see cref="Matching"/> notes nothing, so streaming a type does
 /// not make every entity of it a candidate for a stale commit, nor every entity that arrives in it.
