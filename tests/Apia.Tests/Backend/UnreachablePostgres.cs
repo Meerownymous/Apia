@@ -8,7 +8,7 @@ namespace Apia.Tests.Backend;
 /// </summary>
 public sealed class UnreachablePostgres(string reason) : IBackend
 {
-    public IMemory Memory() => Memory(new Overrides());
+    public IMemory Memory() => Memory(new NoOverrides());
 
     public IMemory Memory(IOverrides overrides)
         => throw new SkipException($"Postgres was not exercised: {reason}");

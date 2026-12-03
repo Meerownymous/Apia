@@ -22,7 +22,7 @@ Postgres write path was a silent no-op.
 | 8 | Verb-named accessors | `Build` → `Memory`, `Load`/`Get` → `Entity`, `AsLinq` → `Condition`. Bool methods state a fact and stay verbs |
 | 9 | The stored thing | **Entity**. `record` leaves the vocabulary, `PostRecord` becomes `Post`. See CONTEXT.md |
 | 10 | Default interface implementations | Forbidden. Every scope states its own write and delete policy |
-| 11 | The memory map | Gone. A memory is constructed from `Identities` and `Overrides`, both fluent through extension methods over decorators. See ADR-0003 |
+| 11 | The memory map | Gone. A memory is constructed from `NoIdentities` and `NoOverrides`, both fluent through extension methods over decorators. See ADR-0003 |
 | 12 | Tonga | Style only, no dependency. The async gap is tracked in Meerownymous/Tonga#52 |
 | 13 | Backend coverage | One contract suite over all three backends, Postgres in CI, a faked `IDocumentSession` as the immediate guard |
 | 14 | Dead code | Three scope mechanisms exist and one is alive. The other two go, along with `Conflict.cs`. The blog article is marked stale now and rewritten after the rebuild |
@@ -61,10 +61,10 @@ public interface IProjectionQuery<T> { Task<T> Result(IMemory memory); }
 Composition, the same identities across every backend:
 
 ```csharp
-var identities = new Identities().With(new UserId()).With(new PostId()).With(new CommentId());
+var identities = new NoIdentities().With(new UserId()).With(new PostId()).With(new CommentId());
 
-var ram = new RamMemory(identities, new Overrides());
-var pg  = new PostgresMemory(documentStore, identities, new Overrides().With(new PostgresUserFeed(documentStore)));
+var ram = new RamMemory(identities, new NoOverrides());
+var pg  = new PostgresMemory(documentStore, identities, new NoOverrides().With(new PostgresUserFeed(documentStore)));
 ```
 
 ## Landed

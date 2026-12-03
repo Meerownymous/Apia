@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia;
 
-/// <summary>Overrides extended by a backend-specific implementation of one projection query.</summary>
+/// <summary>NoOverrides extended by a backend-specific implementation of one projection query.</summary>
 public sealed class OverridesWithProjection<TQuery, TResult>(
     IOverrides inner,
     IProjectionOverride<TQuery, TResult> given)

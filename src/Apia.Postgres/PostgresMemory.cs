@@ -21,7 +21,7 @@ public sealed class PostgresMemory : IMemory
     private readonly IMemory memory;
 
     public PostgresMemory(IDocumentStore store, IIdentities identities, IOverrides overrides)
-        => memory = new Memory(
+        => memory = new ComposedMemory(
             new PostgresVaults(store),
             new PostgresBranches(store, identities, overrides),
             overrides);

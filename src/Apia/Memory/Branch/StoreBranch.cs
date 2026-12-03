@@ -16,10 +16,10 @@ public sealed class StoreBranch(
     ICommitStep step)
     : IBranch
 {
-    private readonly IStagings stagings = new Stagings(identities);
+    private readonly IStagings stagings = new BranchStagings(identities);
 
     public IMemory Memory()
-        => new Memory(new StagedVaults(stores, stagings, identities), branches, overrides);
+        => new ComposedMemory(new StagedVaults(stores, stagings, identities), branches, overrides);
 
     public Task Save<T>(T entity)
     {
