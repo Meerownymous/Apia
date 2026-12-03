@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
 using Apia;
+using Apia.Identity;
+using Apia.Memory.Store;
 
 namespace Apia.Ram;
 
@@ -8,6 +10,6 @@ public sealed class RamStores(IIdentities identities) : IStores
 {
     private readonly ConcurrentDictionary<Type, object> stores = new();
 
-    public IEntityStore<T> Store<T>() where T : notnull
-        => (IEntityStore<T>)stores.GetOrAdd(typeof(T), _ => new RamEntityStore<T>(new GivenIdentity<T>(identities)));
+    public IStore<T> Store<T>()
+        => (IStore<T>)stores.GetOrAdd(typeof(T), _ => new RamStore<T>(new GivenIdentity<T>(identities)));
 }

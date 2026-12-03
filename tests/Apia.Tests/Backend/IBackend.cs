@@ -1,3 +1,6 @@
+using Apia.Memory;
+using Apia.Query;
+
 namespace Apia.Tests.Backend;
 
 /// <summary>One storage technique the contract suite runs against.</summary>

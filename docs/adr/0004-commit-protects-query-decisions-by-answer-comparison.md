@@ -27,9 +27,10 @@ The comparison is sound only within eight guardrails, and they are part of this 
 5. **Stale names the query.** Stale carries a second kind of entry that names the query.
 6. **Postgres overrides.** On Postgres, an override that is asked again runs inside the commit
    transaction.
-7. **Locks follow reads.** Reads by id and fresh ids take no lock. They are checked by conditional writes
-   per entity. Only query decisions lock, and only the entity types their queries declare, in a fixed
-   order.
+7. **Locks follow reads.** Reads by id and fresh ids take no lock of their own. Only query decisions
+   lock, and only the entity types their queries declare, in a fixed order. How the commit holds its
+   comparison and its write together is the medium's, and ADR-0009 amends this guardrail with what that
+   turned out to be: conditional writes per entity are not available on Marten.
 8. **Two stages.** Questions are asked again before the lock. Inside it, only commit counters are
    compared.
 

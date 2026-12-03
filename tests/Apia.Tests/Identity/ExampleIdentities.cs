@@ -1,3 +1,5 @@
+using Apia.Composition;
+using Apia.Identity;
 using Apia.Tests.Entities;
 using OneOf;
 
@@ -10,11 +12,11 @@ namespace Apia.Tests.Identity;
 public sealed class ExampleIdentities : IIdentities
 {
     private readonly IIdentities identities =
-        new Identities()
+        new EmptyIdentities()
             .With(new UserId())
             .With(new PostId())
             .With(new CommentId())
             .With(new MeasurementId());
 
-    public OneOf<IIdentity<T>, None> Identity<T>() where T : notnull => identities.Identity<T>();
+    public OneOf<IIdentity<T>, None> Identity<T>() => identities.Identity<T>();
 }

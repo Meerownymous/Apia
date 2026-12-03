@@ -1,4 +1,9 @@
 using Apia;
+using Apia.Identity;
+using Apia.Memory;
+using Apia.Memory.Branch;
+using Apia.Memory.Vault;
+using Apia.Query;
 using Marten;
 
 namespace Apia.Postgres;
@@ -11,8 +16,9 @@ namespace Apia.Postgres;
 /// here must be configured so that it agrees with the identities — Apia does not configure Marten.
 /// </para>
 /// <para>
-/// Commit atomicity: a commit is one Marten transaction across every entity type it touches, so it
-/// either happens entirely or not at all.
+/// Commit atomicity: a commit is one serializable Marten transaction across every entity type it
+/// touches, so it either happens entirely or not at all, and two commits competing for one entity end
+/// as one committed and one stale. Reads through a branch stay outside that transaction.
 /// </para>
 /// </summary>
 public sealed class PostgresMemory : IMemory
@@ -20,16 +26,16 @@ public sealed class PostgresMemory : IMemory
     private readonly IMemory memory;
 
     public PostgresMemory(IDocumentStore store, IIdentities identities, IOverrides overrides)
-        => memory = new Memory(
+        => memory = new ComposedMemory(
             new PostgresVaults(store),
             new PostgresBranches(store, identities, overrides),
             overrides);
 
-    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) where T : notnull => memory.Aggregate(query);
+    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => memory.Aggregate(query);
 
-    public Task<T> Projection<T>(IProjectionQuery<T> query) where T : notnull => memory.Projection(query);
+    public Task<T> Projection<T>(IProjectionQuery<T> query) => memory.Projection(query);
 
-    public IVault<T> Vault<T>() where T : notnull => memory.Vault<T>();
+    public IVault<T> Vault<T>() => memory.Vault<T>();
 
     public IBranch Branch() => memory.Branch();
 }

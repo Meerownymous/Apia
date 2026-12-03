@@ -1,4 +1,11 @@
 using Apia;
+using Apia.Identity;
+using Apia.Memory;
+using Apia.Memory.Branch;
+using Apia.Memory.Branch.Commit;
+using Apia.Memory.Store;
+using Apia.Memory.Vault;
+using Apia.Query;
 
 namespace Apia.File;
 
@@ -6,10 +13,21 @@ namespace Apia.File;
 /// A memory holding its entities on disk, one JSON file per entity type. Moving a prototype here is a
 /// change of composition and nothing else.
 /// <para>
-/// Commit atomicity: each entity type's file is written once per commit and replaced by a rename, so a
-/// commit that fails part-way cannot leave a type's file half written or emptied. Atomicity across
-/// entity types is not reachable on this medium and is not attempted: a commit touching two types that
-/// fails while writing the second leaves the first written.
+/// Commit atomicity: all or nothing, across entity types as well. Every type a commit touches is
+/// serialised into a file beside its own, and only once all of them are written does the publication
+/// move them over the type files, having recorded the moves first. A commit that fails while writing a
+/// later type publishes none of the earlier ones, and a run interrupted between two moves is finished
+/// by the next one to open the directory.
+/// </para>
+/// <para>
+/// Racing commits: the turn belongs to the directory, held by a lock file as well as a semaphore, so
+/// the commits of two memories over one directory and of two processes over it run one after another.
+/// A commit holds the turn across the comparison of what its branch read and the write alike, so two
+/// commits competing for one entity end as one committed and one stale.
+/// </para>
+/// <para>
+/// Reads take that same turn, so a read waits for a running commit and sees every entity type as it
+/// stood before the commit or as it stands after, never one type changed and another not.
 /// </para>
 /// </summary>
 public sealed class FileMemory : IMemory
@@ -18,18 +36,25 @@ public sealed class FileMemory : IMemory
 
     public FileMemory(string directory, IIdentities identities, IOverrides overrides)
     {
-        var stores = new FileStores(directory, identities);
-        memory = new Memory(
-            new StoreVaults(stores),
-            new StoreBranches(stores, identities, overrides),
+        var publication = new FilePublication(directory);
+        var stores = new FileStores(directory, identities, publication);
+        var guard = new DirectoryGuard(directory, new SemaphoreSlim(1, 1));
+        var queued = new QueuedStores(guard, stores);
+        memory = new ComposedMemory(
+            new StoreVaults(queued),
+            new StoreBranches(
+                queued,
+                identities,
+                overrides,
+                new QueuedCommitStep(guard, new FileCommitStep(publication, new StoreCommitStep(stores)))),
             overrides);
     }
 
-    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) where T : notnull => memory.Aggregate(query);
+    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => memory.Aggregate(query);
 
-    public Task<T> Projection<T>(IProjectionQuery<T> query) where T : notnull => memory.Projection(query);
+    public Task<T> Projection<T>(IProjectionQuery<T> query) => memory.Projection(query);
 
-    public IVault<T> Vault<T>() where T : notnull => memory.Vault<T>();
+    public IVault<T> Vault<T>() => memory.Vault<T>();
 
     public IBranch Branch() => memory.Branch();
 }

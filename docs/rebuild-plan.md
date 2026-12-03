@@ -22,7 +22,7 @@ Postgres write path was a silent no-op.
 | 8 | Verb-named accessors | `Build` → `Memory`, `Load`/`Get` → `Entity`, `AsLinq` → `Condition`. Bool methods state a fact and stay verbs |
 | 9 | The stored thing | **Entity**. `record` leaves the vocabulary, `PostRecord` becomes `Post`. See CONTEXT.md |
 | 10 | Default interface implementations | Forbidden. Every scope states its own write and delete policy |
-| 11 | The memory map | Gone. A memory is constructed from `Identities` and `Overrides`, both fluent through extension methods over decorators. See ADR-0003 |
+| 11 | The memory map | Gone. A memory is constructed from `EmptyIdentities` and `EmptyOverrides`, both fluent through extension methods over decorators. See ADR-0003 |
 | 12 | Tonga | Style only, no dependency. The async gap is tracked in Meerownymous/Tonga#52 |
 | 13 | Backend coverage | One contract suite over all three backends, Postgres in CI, a faked `IDocumentSession` as the immediate guard |
 | 14 | Dead code | Three scope mechanisms exist and one is alive. The other two go, along with `Conflict.cs`. The blog article is marked stale now and rewritten after the rebuild |
@@ -61,10 +61,10 @@ public interface IProjectionQuery<T> { Task<T> Result(IMemory memory); }
 Composition, the same identities across every backend:
 
 ```csharp
-var identities = new Identities().With(new UserId()).With(new PostId()).With(new CommentId());
+var identities = new EmptyIdentities().With(new UserId()).With(new PostId()).With(new CommentId());
 
-var ram = new RamMemory(identities, new Overrides());
-var pg  = new PostgresMemory(documentStore, identities, new Overrides().With(new PostgresUserFeed(documentStore)));
+var ram = new RamMemory(identities, new EmptyOverrides());
+var pg  = new PostgresMemory(documentStore, identities, new EmptyOverrides().With(new PostgresUserFeed(documentStore)));
 ```
 
 ## Landed
@@ -74,7 +74,7 @@ All four steps below are in the source tree.
 ### 1. Heal and clear out — landed
 
 Pure subtraction: the variance error removed so the solution builds, the truncate-then-write in
-`FileEntityStore` replaced by a pending file and a rename, `src/Apia.Scoped/` and the parallel policy
+`FileStore` replaced by a pending file and a rename, `src/Apia.Scoped/` and the parallel policy
 mechanism and `Conflict.cs` deleted, dead `<see cref>` tags removed and documentation generation
 switched on so they cannot come back, the readme corrected and the blog article marked stale.
 
@@ -84,19 +84,19 @@ switched on so they cannot come back, the readme corrected and the blog article 
 extension methods, `StagedVault` so a branch reads its own writes, versions in every store, `Stale` on
 commit, `IScope` with `Condition` and no default implementations — with one deviation from the plan
 above: rollback on Ram is delivered by resolving every staged change to its id before the first store
-is written, rather than by snapshotting and restoring. Applying already-resolved changes in process
-cannot fail, so the snapshot had nothing left to protect, the entity vocabulary, and the
+is written. Applying already-resolved changes in process cannot fail, so the snapshot the plan called
+for had nothing left to protect, the entity vocabulary, and the
 contract suite as a `[SkippableTheory]` over a `ClassData` backend provider.
 
 ### 3. File — landed
 
-Shrunk to `FileEntityStore` plus `FileStores` and `FileMemory`. One write per type per commit, rename
+Shrunk to `FileStore` plus `FileStores` and `FileMemory`. One write per type per commit, rename
 atomicity per type, and the note that atomicity across types is not reachable on this medium written
 into `FileMemory`'s own documentation. Joined the contract suite.
 
 ### 4. Postgres — landed
 
-Rewritten against the Marten session: `PostgresEntityStore` writes into the session and
+Rewritten against the Marten session: `PostgresStore` writes into the session and
 `PostgresBranch` saves it, so a commit is one transaction. A substituted `IDocumentSession` guards the
 class of bug that shipped — a call built into a value and never invoked — without Docker; the contract
 entry runs wherever `APIA_POSTGRES_CONNECTION` is set, and is reported as skipped by name where it is

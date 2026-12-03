@@ -1,10 +1,12 @@
+using Apia.Memory;
+using Apia.Query;
 using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
 /// <summary>
 /// How many posts one author has written. The author it asks about is readable, so that an override
-/// supplied for this query can answer what was asked rather than only that it was asked.
+/// supplied for this query can answer what was asked.
 /// </summary>
 public sealed record PostCount(Guid AuthorId) : IProjectionQuery<int>
 {
