@@ -20,7 +20,7 @@ _Avoid_: Record, document, item, content
 
 **Blob**:
 An **Entity** whose content is opaque raw data of any size, video included, read and written as a stream
-and never searched by condition. Names a shape, not a role: a blob may be the main content or a side
+and never searched by condition. Names a shape: a blob may be the main content or a side
 note. Each kind of blob is an entity type of its own. Stands on its own: other entities refer to it by
 its id, and it outlives them until it is deleted itself.
 _Avoid_: Attachment (names a role), streamable, asset, file, binary
@@ -94,11 +94,11 @@ version.
 **Absent**:
 An id a branch read that held no entity. Remembered as read, so that an entity arriving under it before
 the branch commits goes stale like any other change.
-_Avoid_: Missing, empty, not found (NotFound is what a read answers, not what a branch remembers)
+_Avoid_: Missing, empty, not found (NotFound is what a read answers; Absent is what a branch remembers)
 
 **Query**:
 A question asked of a **Memory**, carrying its own storage-agnostic implementation: an **Aggregate** or a
-**Projection**. Names the entity types it reads; reading any other type is an error, not a leak.
+**Projection**. Names the entity types it reads; reading any other type is an error the RAM test raises.
 
 **Aggregate**:
 A **Query** returning many results.

@@ -14,8 +14,8 @@ namespace Apia.Tests.Postgres;
 /// The Postgres write path, guarded without a database. A save and a delete once built a value carrying
 /// the call and never invoked it, so the session never heard of the change and the commit flushed
 /// nothing. These tests ask the session what it was actually told, and they ask the serializable session
-/// the commit opens for itself rather than the one the branch reads through: that the write lands there
-/// is what puts it in the same transaction as the comparison before it.
+/// the commit opens for itself: that the write lands in that session is what puts it in the same
+/// transaction as the comparison before it.
 /// </summary>
 public sealed class PostgresBranchTests
 {
