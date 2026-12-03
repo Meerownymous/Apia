@@ -69,7 +69,7 @@ read is kept clear of: the publication takes a lock file of its own alone — `D
 read takes that file together with every other read — `SharedDirectoryGuard` — so any number of reads
 run at once and the half-published directory exists only while no read can be in it. On Postgres a read
 takes nothing at all, because a commit's writes are invisible until its transaction commits. See
-[ADR-0011](docs/adr/0011-a-read-waits-for-a-publication.md).
+[ADR-0012](docs/adr/0012-a-read-waits-for-a-publication.md).
 
 **Commit step**:
 What holds a commit's comparison and its write together so that nothing comes between them. One per
