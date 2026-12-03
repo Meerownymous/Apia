@@ -19,6 +19,7 @@
 - Names of methods that perform actions are verbs
 - All classes are given a name that describes what they are/represent, not what they do (result oriented)
 - Names liker handler, producer, factory are to be avoided
+- A class never carries its interface's name with the I dropped: the interface names a general behaviour, the class a special one, so the class name says what is special about it (StoreCommitStep over ICommitStep). AsCommitStep is the one allowed shape, for a class that does nothing but wrap.
 - No public internal classes that rely on protected method call scope hacks
 - internal modifiers are strictly forbidden
 - protected modifiers are strictly forbidden

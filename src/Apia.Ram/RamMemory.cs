@@ -31,7 +31,7 @@ public sealed class RamMemory : IMemory
                 queued,
                 identities,
                 overrides,
-                new QueuedCommitStep(turn, new CommitStep(stores))),
+                new QueuedCommitStep(turn, new StoreCommitStep(stores))),
             overrides);
     }
 
