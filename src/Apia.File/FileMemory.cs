@@ -43,7 +43,7 @@ public sealed class FileMemory : IMemory
             publication,
             new SharedDirectoryGuard(directory, Visible));
         var guard = new DirectoryGuard(directory, Turn, new SemaphoreSlim(1, 1));
-        memory = new Memory(
+        memory = new ComposedMemory(
             new StoreVaults(stores),
             new StoreBranches(
                 stores,
