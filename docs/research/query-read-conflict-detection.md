@@ -8,8 +8,8 @@ the alternatives for Apia's three backends.
 Each claim is cited inline. Claims I could not check against the primary source are marked
 **[unverified]**, along with what they rest on instead. "Apia today" statements come from the source in
 this worktree (`src/Apia/StoreBranch.cs`, `StagedVault.cs`, `StagedChanges.cs`,
-`src/Apia.Postgres/PostgresBranch.cs`, `PostgresEntityStore.cs`, `src/Apia.Ram/RamEntityStore.cs`,
-`src/Apia.File/FileEntityStore.cs`).
+`src/Apia.Postgres/PostgresBranch.cs`, `PostgresStore.cs`, `src/Apia.Ram/RamStore.cs`,
+`src/Apia.File/FileStore.cs`).
 
 ---
 
@@ -431,7 +431,7 @@ of both (§3.3). I found no named production system that does it, which is where
   ([2010, §2.1](https://www.cs.rochester.edu/u/scott/papers/2010_ppopp_NOrec.pdf)). Hekaton measured
   the repeated scans as the main serializability overhead
   ([Larson et al. 2011, §5.1](https://vldb.org/pvldb/vol5/p298_per-akelarson_vldb2012.pdf)).
-- **Apia-specific:** `FileEntityStore.Read` deserialises the whole type file on every `Entity`, `All` or
+- **Apia-specific:** `FileStore.Read` deserialises the whole type file on every `Entity`, `All` or
   `Matching` call, so re-running a File query costs a full file read per type it touches.
 - **Mitigation, modelled on NOrec's sequence number and Kung & Robinson's `tnc`:**
   - Keep a commit counter per entity type, incremented inside the commit section.
@@ -503,9 +503,9 @@ of both (§3.3). I found no named production system that does it, which is where
 ### 3.5 Nondeterministic queries
 
 - **Ordering:** the stores do not define an order.
-  - `RamEntityStore.All` enumerates a `ConcurrentDictionary`.
-  - `FileEntityStore` enumerates a deserialised `Dictionary`.
-  - `PostgresEntityStore` issues no `ORDER BY`.
+  - `RamStore.All` enumerates a `ConcurrentDictionary`.
+  - `FileStore` enumerates a deserialised `Dictionary`.
+  - `PostgresStore` issues no `ORDER BY`.
   - Comparing answers in sequence order gives false Stale outcomes. Compare unordered results as
     multisets, or require queries to impose an order.
 - **Time and randomness:** `DateTime.Now` or `Guid.NewGuid()` inside a query changes the answer on every

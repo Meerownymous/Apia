@@ -21,7 +21,7 @@ namespace Apia.Postgres;
 /// a store told to lay its documents out differently is read as it laid them out.
 /// </para>
 /// </summary>
-public sealed class PostgresEntityStore<T>(IDocumentSession session) : IEntityStore<T>
+public sealed class PostgresStore<T>(IDocumentSession session) : IStore<T>
 {
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {

@@ -57,7 +57,7 @@ public sealed class PointReadTests
         await seeding.Commit();
         // Composed by hand rather than read through the memory, so that what the file hands to a parse
         // is counted where it happens.
-        var store = new FileEntityStore<User>(
+        var store = new FileStore<User>(
             new GivenIdentity<User>(new ExampleIdentities()),
             new SolePublication(
                 new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1)),
