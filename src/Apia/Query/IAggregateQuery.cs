@@ -1,4 +1,6 @@
-namespace Apia;
+using Apia.Memory;
+
+namespace Apia.Query;
 
 /// <summary>A query returning many results, carrying its own storage-agnostic implementation.</summary>
 public interface IAggregateQuery<T>

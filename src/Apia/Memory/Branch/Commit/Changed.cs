@@ -1,4 +1,4 @@
-namespace Apia;
+namespace Apia.Memory.Branch.Commit;
 
 /// <summary>
 /// An entity a branch read and another branch has written since, named by its type and its id. A

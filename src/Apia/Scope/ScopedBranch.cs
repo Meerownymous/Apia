@@ -1,3 +1,7 @@
+using Apia.Memory;
+using Apia.Memory.Branch;
+using Apia.Memory.Branch.Commit;
+using Apia.Query;
 using OneOf;
 
 namespace Apia.Scope;

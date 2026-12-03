@@ -1,4 +1,8 @@
-namespace Apia;
+using Apia.Identity;
+using Apia.Memory.Branch.Commit;
+using Apia.Memory.Store;
+
+namespace Apia.Memory.Branch;
 
 /// <summary>The staged changes of one branch, each entity type kept until a commit names the stores.</summary>
 public sealed class BranchStagings(IIdentities identities) : IStagings

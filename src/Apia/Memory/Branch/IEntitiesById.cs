@@ -1,4 +1,4 @@
-namespace Apia;
+namespace Apia.Memory.Branch;
 
 /// <summary>One entity held under each id, whatever a caller keeps there.</summary>
 public interface IEntitiesById<T>

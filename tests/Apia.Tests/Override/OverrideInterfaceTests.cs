@@ -1,4 +1,6 @@
 using System.Reflection;
+using Apia.Composition;
+using Apia.Query;
 using Xunit;
 
 namespace Apia.Tests.Override;

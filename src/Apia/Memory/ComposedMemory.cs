@@ -1,4 +1,8 @@
-namespace Apia;
+using Apia.Memory.Branch;
+using Apia.Memory.Vault;
+using Apia.Query;
+
+namespace Apia.Memory;
 
 /// <summary>
 /// A memory finished the moment it is constructed. A query runs against this memory, so a query reads

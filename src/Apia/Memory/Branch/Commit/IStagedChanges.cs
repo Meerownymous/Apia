@@ -1,4 +1,4 @@
-namespace Apia;
+namespace Apia.Memory.Branch.Commit;
 
 /// <summary>The changes a branch staged, ready to be checked and written.</summary>
 public interface IStagedChanges

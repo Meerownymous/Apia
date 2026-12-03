@@ -1,6 +1,7 @@
+using Apia.Memory.Branch.Commit;
 using OneOf;
 
-namespace Apia;
+namespace Apia.Memory.Branch;
 
 /// <summary>A unit of work. Changes staged on it reach the stores only on commit.</summary>
 public interface IBranch

@@ -1,7 +1,8 @@
 using System.Linq.Expressions;
+using Apia.Memory.Branch.Commit;
 using OneOf;
 
-namespace Apia;
+namespace Apia.Memory.Store;
 
 /// <summary>
 /// A store reached only while holding a turn. A commit of the same memory holds that turn across every

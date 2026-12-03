@@ -1,4 +1,6 @@
-namespace Apia;
+using Apia.Memory.Store;
+
+namespace Apia.Memory.Branch.Commit;
 
 /// <summary>The changes of one entity type resolved to the ids they will be written under.</summary>
 public sealed class ResolvedChanges<T>(
