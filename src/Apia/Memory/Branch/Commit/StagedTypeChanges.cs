@@ -1,7 +1,7 @@
 namespace Apia;
 
 /// <summary>The changes a branch staged for entities of type T.</summary>
-public sealed class StagedChanges<T>(IStore<T> store, Staged<T> staged, IIdentity<T> identity)
+public sealed class StagedTypeChanges<T>(IStore<T> store, Staged<T> staged, IIdentity<T> identity)
     : IStagedChanges
 {
     public async Task<IReadOnlyCollection<Changed>> StaleReads()

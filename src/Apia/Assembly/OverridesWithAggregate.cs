@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia;
 
-/// <summary>Overrides extended by a backend-specific implementation of one aggregate query.</summary>
+/// <summary>NoOverrides extended by a backend-specific implementation of one aggregate query.</summary>
 public sealed class OverridesWithAggregate<TQuery, TResult>(
     IOverrides inner,
     IAggregateOverride<TQuery, TResult> given)

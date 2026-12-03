@@ -33,7 +33,7 @@ public sealed class FileMemory : IMemory
         var stores = new FileStores(directory, identities, publication);
         var guard = new DirectoryGuard(directory, new SemaphoreSlim(1, 1));
         var queued = new QueuedStores(guard, stores);
-        memory = new Memory(
+        memory = new ComposedMemory(
             new StoreVaults(queued),
             new StoreBranches(
                 queued,
