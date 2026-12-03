@@ -7,7 +7,7 @@ namespace Apia.Composition;
 /// lives on these generic methods, so overrides reach a memory through a composition — see
 /// docs/adr/0003-memory-is-constructed-not-built.md.
 /// </summary>
-public static class OverridesSmarts
+public static class OverrideSmarts
 {
     /// <summary>These overrides, extended by a backend-specific implementation of one aggregate query.</summary>
     public static IOverrides With<TQuery, T>(this IOverrides overrides, IAggregateOverride<TQuery, T> given)

@@ -39,7 +39,7 @@ public sealed class QuerySurfaceTests
             assembly.GetTypes()
                 .Where(type => !typeof(IMemory).IsAssignableFrom(type) && !typeof(IOverrides).IsAssignableFrom(type))
                 .Where(type => type != typeof(IAggregateOverride<,>) && type != typeof(IProjectionOverride<,>))
-                .Where(type => type != typeof(OverridesSmarts))
+                .Where(type => type != typeof(OverrideSmarts))
                 .Where(type => type
                     .GetMethods(
                         BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
