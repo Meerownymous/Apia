@@ -3,7 +3,7 @@ namespace Apia.Identity;
 /// <summary>
 /// The identity given for entities of type T, refusing a type no identity was given for and an entity
 /// whose id identifies nothing. An id of all zeroes is such an id — see
-/// docs/adr/0013-an-id-of-all-zeroes-identifies-nothing.md — and it is refused here, where every
+/// docs/adr/0014-an-id-of-all-zeroes-identifies-nothing.md — and it is refused here, where every
 /// backend reads the id of what a branch staged, so that none of them stores one.
 /// </summary>
 public sealed class GivenIdentity<T>(IIdentities identities) : IIdentity<T>

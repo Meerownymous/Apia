@@ -30,5 +30,5 @@ and extend, and no longer whatever Marten happens to translate.
 
 Two further divergences were found later, both where an entity's id or a condition's times reached
 Postgres differently, and both closed under this ADR — see
-docs/adr/0013-an-id-of-all-zeroes-identifies-nothing.md and
-docs/adr/0014-a-conditions-times-reach-a-backend-without-a-zone.md.
+docs/adr/0014-an-id-of-all-zeroes-identifies-nothing.md and
+docs/adr/0015-a-conditions-times-reach-a-backend-without-a-zone.md.
