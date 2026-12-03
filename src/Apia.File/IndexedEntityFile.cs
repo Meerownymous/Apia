@@ -17,7 +17,7 @@ namespace Apia.File;
 /// </para>
 /// </summary>
 public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
-    : IEntityFile<T> where T : notnull
+    : IEntityFile<T>
 {
     // The count line: ten digits, an int's widest, and a newline.
     private const int Head = 11;

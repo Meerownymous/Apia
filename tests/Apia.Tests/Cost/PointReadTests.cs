@@ -48,7 +48,7 @@ public sealed class PointReadTests
     public async Task Vault_Entity_ParsesOneEntity_HoweverManyAreStoredUnderTheType(int stored)
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var parsed = new List<object>();
+        var parsed = new List<int>();
         var seeding = new FileMemory(directory, new ExampleIdentities(), new Overrides()).Branch();
         foreach (var index in Enumerable.Range(0, stored))
             await seeding.Save(new User(Guid.ParseExact($"{index:x32}", "N"), $"user-{index}"));

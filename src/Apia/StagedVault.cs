@@ -15,7 +15,7 @@ namespace Apia;
 /// </para>
 /// </summary>
 public sealed class StagedVault<T>(IEntityStore<T> store, Staged<T> staged, IIdentity<T> identity)
-    : IVault<T> where T : notnull
+    : IVault<T>
 {
     public async Task<OneOf<T, NotFound>> Entity(Guid id)
     {

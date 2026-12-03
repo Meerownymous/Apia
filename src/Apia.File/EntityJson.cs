@@ -7,7 +7,7 @@ namespace Apia.File;
 /// line is what the index at the head of a type's file points at, and an entity spread over several
 /// lines would make the file's own structure unreadable to anything but a parse of all of it.
 /// </summary>
-public sealed class EntityJson<T> : IEntityJson<T> where T : notnull
+public sealed class EntityJson<T> : IEntityJson<T>
 {
     private readonly JsonSerializerOptions options = new() { PropertyNameCaseInsensitive = true };
 

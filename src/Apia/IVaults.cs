@@ -4,5 +4,5 @@ namespace Apia;
 public interface IVaults
 {
     /// <summary>Read access to the entities of type T.</summary>
-    IVault<T> Vault<T>() where T : notnull;
+    IVault<T> Vault<T>();
 }

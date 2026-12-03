@@ -11,7 +11,7 @@ namespace Apia.Scope;
 /// question. Where the scope states no condition, it is applied to what the backend sent.
 /// </summary>
 public sealed class ScopedVault<T, TFilter>(IVault<T> inner, IScope<T, TFilter> scope, TFilter filter)
-    : IVault<T> where T : notnull
+    : IVault<T>
 {
     public async Task<OneOf<T, NotFound>> Entity(Guid id)
         => (await inner.Entity(id)).Match<OneOf<T, NotFound>>(

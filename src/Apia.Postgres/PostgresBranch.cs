@@ -29,9 +29,9 @@ public sealed class PostgresBranch : IBranch
 
     public IMemory Memory() => inner.Memory();
 
-    public Task Save<T>(T entity) where T : notnull => inner.Save(entity);
+    public Task Save<T>(T entity) => inner.Save(entity);
 
-    public Task Delete<T>(Guid id) where T : notnull => inner.Delete<T>(id);
+    public Task Delete<T>(Guid id) => inner.Delete<T>(id);
 
     public async Task<OneOf<Committed, Stale>> Commit()
     {

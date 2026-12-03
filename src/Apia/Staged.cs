@@ -13,7 +13,7 @@ namespace Apia;
 /// </para>
 /// </summary>
 public sealed record Staged<T>(
-    ILatestSaved<T> Latest,
+    IEntitiesById<T> Latest,
     HashSet<Guid> Removed,
     Dictionary<Guid, Guid> Read,
-    HashSet<Guid> Absent) where T : notnull;
+    HashSet<Guid> Absent);

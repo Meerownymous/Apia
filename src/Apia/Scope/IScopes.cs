@@ -6,5 +6,5 @@ namespace Apia.Scope;
 public interface IScopes<TFilter>
 {
     /// <summary>The scope given for entities of type T, or <see cref="None"/> when none was given.</summary>
-    OneOf<IScope<T, TFilter>, None> Scope<T>() where T : notnull;
+    OneOf<IScope<T, TFilter>, None> Scope<T>();
 }
