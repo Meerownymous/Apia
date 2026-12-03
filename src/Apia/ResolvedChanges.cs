@@ -5,7 +5,7 @@ public sealed class ResolvedChanges<T>(
     IEntityStore<T> store,
     IReadOnlyCollection<T> saved,
     IReadOnlyCollection<Guid> removed)
-    : IResolvedChanges
+    : IWriting
 {
     public Task Write()
         => saved.Count == 0 && removed.Count == 0

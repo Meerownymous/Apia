@@ -12,7 +12,7 @@ public sealed class FileStores(
     string directory,
     IIdentities identities,
     IPublication publication,
-    ITurn turn)
+    IHeldWork turn)
     : IStores
 {
     private readonly ConcurrentDictionary<Type, object> stores = new();

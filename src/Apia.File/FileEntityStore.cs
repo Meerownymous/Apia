@@ -21,7 +21,7 @@ namespace Apia.File;
 public sealed class FileEntityStore<T>(
     IIdentity<T> identity,
     IPublication publication,
-    ITurn turn,
+    IHeldWork turn,
     IEntityFile<T> file)
     : IEntityStore<T>
 {
