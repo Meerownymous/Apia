@@ -8,7 +8,7 @@ A read of one id on the file backend deserialised the whole of its type's file t
 fifty thousand stored posts of two hundred and eighty characters, two hundred point reads cost 10 699 ms
 with the directory idle, where Postgres answered the same two hundred in 51 ms and Ram in under a
 millisecond. The cost grew with everything else stored under the type, on the commonest read there is,
-and no decision had ever chosen that: ADR-0009 and ADR-0011 priced what a read *waits* for and left what
+and no decision had ever chosen that: ADR-0009 and ADR-0012 priced what a read *waits* for and left what
 it *reads* as it found it.
 
 We decided that a point read costs the type's index and the one entity's own bytes, and nothing that
@@ -24,7 +24,7 @@ ids, and halves, so it reads about seventeen lines of ninety-seven bytes over fi
 and then the one entity. A comparison by version — what a commit asks `Versions` for — is answered from
 the index alone and reads no entity at all.
 
-Nothing is held between reads. That is what keeps ADR-0011 untouched: a read takes the publication's
+Nothing is held between reads. That is what keeps ADR-0012 untouched: a read takes the publication's
 turn, shared with every other read, and a publication moving a new file over this one has no cache to
 invalidate, here or in another process over the same directory.
 
