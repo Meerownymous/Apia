@@ -12,17 +12,17 @@ namespace Apia.File;
 /// therefore leaves the previously stored entities untouched, and so does a commit that fails while
 /// writing a later type.
 /// <para>
-/// Exclusion is the directory's. Reading the type's file takes shared use of the lock file the
-/// publication of this directory goes out under, so a read runs beside every other read and waits for
-/// the moves of a commit alone. A commit takes sole use of the directory's own lock file, which no read
-/// touches.
+/// Exclusion is the directory's. Reading the type's file takes the lock file the publication of this
+/// directory goes out under, held together with every other reader — a <see cref="SharedDirectoryGuard"/>
+/// — so a read runs beside every other read and waits for the moves of a commit alone. A commit takes
+/// the directory's own lock file alone, which no read touches.
 /// </para>
 /// </summary>
 public sealed class FileEntityStore<T>(
     string directory,
     IIdentity<T> identity,
     IPublication publication,
-    ISharedUse use)
+    IGuard guard)
     : IEntityStore<T>
 {
     private readonly string path = Path.Combine(directory, $"{typeof(T).Name}.json");
@@ -55,7 +55,7 @@ public sealed class FileEntityStore<T>(
         // type's file, so a read never answers from a commit that was only half published. It is
         // finished before the turn below is taken, because finishing one takes that same turn alone.
         await publication.Resume();
-        return await use.Outcome(Parsed);
+        return await guard.Outcome(Parsed);
     }
 
     /// <summary>The entities the type's file holds, or none where it holds no file yet.</summary>

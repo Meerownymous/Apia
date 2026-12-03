@@ -9,7 +9,7 @@ namespace Apia.File;
 /// commit alone, where the serialising of a whole entity type and the flush to disk come before them,
 /// and still never falls between the moves of one commit.
 /// </summary>
-public sealed class SolePublication(IExclusiveUse turn, IPublication inner) : IPublication
+public sealed class SolePublication(IGuard turn, IPublication inner) : IPublication
 {
     public void Stage(PendingMove move) => inner.Stage(move);
 

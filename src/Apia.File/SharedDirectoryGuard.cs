@@ -3,11 +3,13 @@ using Apia;
 namespace Apia.File;
 
 /// <summary>
-/// Shared use of one of a directory's lock files. Any number of callers have it at once and none waits
-/// for another, while a <see cref="DirectoryExclusiveUse"/> of the same file has it alone: it is kept
-/// out while this is held, and keeps this out while it has the file itself.
+/// One of a directory's lock files, taken together with every other reader: any number of callers hold
+/// it at the same instant and none waits for another. A <see cref="DirectoryGuard"/> over the same file
+/// takes it alone, and the two keep each other out — readers wait while that one has the file, and it
+/// waits while any reader has it. That is what lets work whose one constraint is to stay clear of an
+/// indivisible step wait for that step and run freely beside everything else.
 /// </summary>
-public sealed class DirectorySharedUse(string directory, string name) : ISharedUse
+public sealed class SharedDirectoryGuard(string directory, string name) : IGuard
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
