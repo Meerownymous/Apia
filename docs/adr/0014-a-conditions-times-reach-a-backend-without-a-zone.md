@@ -13,10 +13,10 @@ meaning to compare against, and Npgsql refuses to guess. A condition every .NET 
 `post.CreatedAt > cutoff`, with `cutoff` from `DateTime.UtcNow` — therefore passed in tests and threw in
 production, which is the very pair ADR-0005 was written about.
 
-A `DateTime` compares by its clock and not by its zone: .NET's own comparison reads the ticks and
-ignores the kind, in RAM and over what a file deserialises alike. RAM is the backend the contract is
-read off, so the answer the other backends owe is the one RAM gives. We decided that a condition's
-times reach every backend stated the way RAM already reads them:
+A `DateTime` compares by its clock: .NET's own comparison reads the ticks and ignores the kind, in RAM
+and over what a file deserialises alike. RAM is the backend the contract is read off, so the answer
+the other backends owe is the one RAM gives. We decided that a condition's times reach every backend
+stated the way RAM already reads them:
 
 - Before a condition goes down to a backend, every time in it that the entity read is not named in is
   evaluated and restated as the clock time it stands for, with its kind dropped.
@@ -50,7 +50,7 @@ instant gets the comparison RAM always gave them, and no zone arithmetic happens
 
 A time that stands on its own is evaluated once, where a condition compiled in RAM used to evaluate it
 once per entity: `post.CreatedAt > DateTime.UtcNow` now names one instant for the whole read on every
-backend rather than a fresh one per entity in RAM.
+backend.
 
 `ZonelessCondition` walks the shapes a condition written as a C# lambda can hold. A node of any other
 shape is left as it stands and counted as naming the entity, so it is never evaluated — a condition
