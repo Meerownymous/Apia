@@ -13,7 +13,7 @@ namespace Apia.Postgres;
 /// The persistence of entities of type T inside one Marten session. A write reaches the session
 /// immediately and the database when the session saves, which is what makes a commit one transaction.
 /// </summary>
-public sealed class PostgresEntityStore<T>(IDocumentSession session) : IEntityStore<T>
+public sealed class PostgresStore<T>(IDocumentSession session) : IStore<T>
 {
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {

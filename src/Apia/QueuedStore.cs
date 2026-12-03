@@ -13,7 +13,7 @@ namespace Apia;
 /// entities a caller receives are all from one moment.
 /// </para>
 /// </summary>
-public sealed class QueuedEntityStore<T>(IGuard guard, IEntityStore<T> inner) : IEntityStore<T>
+public sealed class QueuedStore<T>(IGuard guard, IStore<T> inner) : IStore<T>
 {
     public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => guard.Outcome(() => inner.Entity(id));
 
