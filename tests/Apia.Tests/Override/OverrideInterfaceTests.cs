@@ -25,7 +25,7 @@ public sealed class OverrideInterfaceTests
     [Fact]
     public void With_TakesOnlyAnOverrideOfAQueryReturningTheSameResultType()
         => Assert.Empty(
-            typeof(OverridesExtensions)
+            typeof(OverridesSmarts)
                 .GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
                 .Where(supplying =>
                     supplying.GetGenericArguments()[0].GetGenericParameterConstraints().Single()

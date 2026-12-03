@@ -12,8 +12,8 @@ compile-time checked: the constraint tying a query to its result type lives on a
 constructor cannot carry one.
 
 Extension methods need a static class to live in, which the project's design rules otherwise forbid.
-The rules make an exception for extensions, and this is where it is spent: `IdentitiesExtensions`,
-`OverridesExtensions` and `ScopesExtensions` hold the `With` methods and nothing else.
+The rules make an exception for extensions, and this is where it is spent: `IdentitiesSmarts`,
+`OverridesSmarts` and `ScopesSmarts` hold the `With` methods and nothing else.
 
 ## Consequences
 
