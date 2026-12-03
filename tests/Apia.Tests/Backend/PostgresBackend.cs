@@ -1,4 +1,6 @@
+using Apia.Memory;
 using Apia.Postgres;
+using Apia.Query;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using JasperFx;

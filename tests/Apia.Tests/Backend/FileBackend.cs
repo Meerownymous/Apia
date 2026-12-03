@@ -1,4 +1,6 @@
 using Apia.File;
+using Apia.Memory;
+using Apia.Query;
 using Apia.Tests.Identity;
 
 namespace Apia.Tests.Backend;

@@ -1,4 +1,5 @@
 using Apia;
+using Apia.Memory.Store;
 using Marten;
 
 namespace Apia.Postgres;

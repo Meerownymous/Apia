@@ -1,4 +1,6 @@
-namespace Apia;
+using Apia.Memory.Store;
+
+namespace Apia.Memory.Branch.Commit;
 
 /// <summary>
 /// Changes that take their shape once stores are named. What a branch staged for one entity type waits

@@ -1,4 +1,4 @@
-namespace Apia;
+namespace Apia.Memory.Branch;
 
 /// <summary>
 /// The changes staged on a branch for entities of one type, and what it read by id. <c>Latest</c> holds

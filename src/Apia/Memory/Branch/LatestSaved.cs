@@ -1,4 +1,6 @@
-namespace Apia;
+using Apia.Identity;
+
+namespace Apia.Memory.Branch;
 
 /// <summary>
 /// The last entity staged under each id, so that a second save of an id replaces the first. What is

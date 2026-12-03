@@ -1,4 +1,6 @@
 using System.Reflection;
+using Apia.Composition;
+using Apia.Query;
 using Xunit;
 
 namespace Apia.Tests.Override;
@@ -25,7 +27,7 @@ public sealed class OverrideInterfaceTests
     [Fact]
     public void With_TakesOnlyAnOverrideOfAQueryReturningTheSameResultType()
         => Assert.Empty(
-            typeof(OverridesExtensions)
+            typeof(OverrideSmarts)
                 .GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
                 .Where(supplying =>
                     supplying.GetGenericArguments()[0].GetGenericParameterConstraints().Single()

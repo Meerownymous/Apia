@@ -1,4 +1,7 @@
-namespace Apia;
+using Apia.Memory.Branch.Commit;
+using Apia.Memory.Store;
+
+namespace Apia.Memory.Branch;
 
 /// <summary>The staged changes of a branch, one entry per entity type it has touched.</summary>
 public interface IStagings
