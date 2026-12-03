@@ -20,7 +20,7 @@ public sealed class StagedReadTests
     [InlineData(50)]
     public async Task Branch_ResolvesEachStagedEntityOnce_HoweverManyIdsItReads(int read)
     {
-        var resolved = new List<object>();
+        var resolved = new List<Guid>();
         var branch = new RamMemory(
                 new RecordedIdentities(new ExampleIdentities(), resolved),
                 new Overrides())

@@ -14,7 +14,7 @@ namespace Apia;
 /// docs/adr/0014-a-conditions-times-reach-a-backend-without-a-zone.md.
 /// </para>
 /// </summary>
-public sealed class ZonelessCondition<T>(Expression<Func<T, bool>> condition) : ICondition<T> where T : notnull
+public sealed class ZonelessCondition<T>(Expression<Func<T, bool>> condition) : ICondition<T>
 {
     public Expression<Func<T, bool>> Statement()
         => Expression.Lambda<Func<T, bool>>(Restated(condition.Body).Expression, condition.Parameters);

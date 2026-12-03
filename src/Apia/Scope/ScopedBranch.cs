@@ -16,7 +16,7 @@ public sealed class ScopedBranch<TFilter>(
 {
     public IMemory Memory() => new ScopeMemory<TFilter>(inner.Memory(), overrides, scopes, filter);
 
-    public Task Save<T>(T entity) where T : notnull
+    public Task Save<T>(T entity)
         => scopes.Scope<T>().Match(
             scope => scope.CanWrite(entity, filter)
                 ? inner.Save(entity)
@@ -24,7 +24,7 @@ public sealed class ScopedBranch<TFilter>(
                     $"Cannot save {typeof(T).Name}: the scope in force does not permit writing it."),
             _ => inner.Save(entity));
 
-    public async Task Delete<T>(Guid id) where T : notnull
+    public async Task Delete<T>(Guid id)
     {
         await scopes.Scope<T>().Match(
             scope => Refuse(scope, id),
@@ -34,7 +34,7 @@ public sealed class ScopedBranch<TFilter>(
 
     public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
 
-    private async Task Refuse<T>(IScope<T, TFilter> scope, Guid id) where T : notnull
+    private async Task Refuse<T>(IScope<T, TFilter> scope, Guid id)
         => (await inner.Memory().Vault<T>().Entity(id)).Switch(
             entity =>
             {

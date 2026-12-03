@@ -11,13 +11,13 @@ namespace Apia;
 /// </summary>
 public sealed class Memory(IVaults vaults, IBranches branches, IOverrides overrides) : IMemory
 {
-    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) where T : notnull
+    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query)
         => overrides.Results(query, this).Match(results => results, _ => query.Results(this));
 
-    public Task<T> Projection<T>(IProjectionQuery<T> query) where T : notnull
+    public Task<T> Projection<T>(IProjectionQuery<T> query)
         => overrides.Result(query, this).Match(result => result, _ => query.Result(this));
 
-    public IVault<T> Vault<T>() where T : notnull => new ZonelessVault<T>(vaults.Vault<T>());
+    public IVault<T> Vault<T>() => new ZonelessVault<T>(vaults.Vault<T>());
 
     public IBranch Branch() => branches.Branch();
 }

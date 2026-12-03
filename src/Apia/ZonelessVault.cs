@@ -8,7 +8,7 @@ namespace Apia;
 /// backend beneath reads a time the way every other backend reads it. A read by id and a read of every
 /// entity narrow by nothing and go down as they came.
 /// </summary>
-public sealed class ZonelessVault<T>(IVault<T> inner) : IVault<T> where T : notnull
+public sealed class ZonelessVault<T>(IVault<T> inner) : IVault<T>
 {
     public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);
 

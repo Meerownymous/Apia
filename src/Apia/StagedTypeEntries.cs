@@ -1,7 +1,7 @@
 namespace Apia;
 
 /// <summary>What a branch staged for entities of type T, waiting for the stores to compare and write against.</summary>
-public sealed class StagedEntries<T>(Staged<T> staged) : IStagedEntries where T : notnull
+public sealed class StagedTypeEntries<T>(Staged<T> staged) : IStagedEntries
 {
     public IStagedChanges Changes(IStores stores) => new StagedChanges<T>(stores.Store<T>(), staged);
 }
