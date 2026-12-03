@@ -19,12 +19,12 @@ namespace Apia.File;
 /// the directory's own lock file alone, which no read touches.
 /// </para>
 /// </summary>
-public sealed class FileEntityStore<T>(
+public sealed class FileStore<T>(
     IIdentity<T> identity,
     IPublication publication,
     IGuard guard,
     IEntityFile<T> file)
-    : IEntityStore<T>
+    : IStore<T>
 {
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {
