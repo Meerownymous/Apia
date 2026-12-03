@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 
-namespace Apia;
+namespace Apia.Memory.Vault;
 
 /// <summary>
 /// A condition whose instants name no time zone: every time in it the entity read is not named in is

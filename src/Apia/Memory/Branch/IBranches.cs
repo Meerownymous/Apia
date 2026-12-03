@@ -1,4 +1,4 @@
-namespace Apia;
+namespace Apia.Memory.Branch;
 
 /// <summary>The units of work a memory hands out.</summary>
 public interface IBranches

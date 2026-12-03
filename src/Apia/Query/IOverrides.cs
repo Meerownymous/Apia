@@ -1,6 +1,7 @@
+using Apia.Memory;
 using OneOf;
 
-namespace Apia;
+namespace Apia.Query;
 
 /// <summary>The backend-specific query implementations a memory was composed with.</summary>
 public interface IOverrides

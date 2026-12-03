@@ -1,6 +1,7 @@
+using Apia.Memory.Store;
 using OneOf;
 
-namespace Apia;
+namespace Apia.Memory.Branch.Commit;
 
 /// <summary>
 /// A commit step the commits of one memory take in turn. The turn is held across the comparison and

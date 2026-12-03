@@ -1,4 +1,4 @@
-namespace Apia;
+namespace Apia.Memory.Store;
 
 /// <summary>
 /// Something taken for the span of a piece of work and given back when that work ends, with the work

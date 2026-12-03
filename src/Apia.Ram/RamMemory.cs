@@ -1,4 +1,11 @@
 using Apia;
+using Apia.Identity;
+using Apia.Memory;
+using Apia.Memory.Branch;
+using Apia.Memory.Branch.Commit;
+using Apia.Memory.Store;
+using Apia.Memory.Vault;
+using Apia.Query;
 
 namespace Apia.Ram;
 

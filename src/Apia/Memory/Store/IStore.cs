@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using OneOf;
 
-namespace Apia;
+namespace Apia.Memory.Store;
 
 /// <summary>The persistence of a single entity type inside one backend. Below the vault, never seen by a use case.</summary>
 public interface IStore<T>

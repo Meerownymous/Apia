@@ -1,8 +1,9 @@
+using Apia.Identity;
 using OneOf;
 
-namespace Apia;
+namespace Apia.Composition;
 
-/// <summary>NoIdentities extended by the identity of one further entity type.</summary>
+/// <summary>The given identities, extended by the identity of one further entity type.</summary>
 public sealed class IdentitiesWith<TEntity>(IIdentities inner, IIdentity<TEntity> identity)
     : IIdentities
 {

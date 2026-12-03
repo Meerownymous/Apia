@@ -1,7 +1,8 @@
 using System.Linq.Expressions;
+using Apia.Memory.Store;
 using OneOf;
 
-namespace Apia;
+namespace Apia.Memory.Vault;
 
 /// <summary>Read access to the entities of a single type within a memory.</summary>
 public interface IVault<T>
