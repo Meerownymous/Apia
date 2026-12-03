@@ -49,7 +49,7 @@ public sealed class FileMemory : IMemory
                 stores,
                 identities,
                 overrides,
-                new QueuedCommitStep(turn, new FileCommitStep(publication, new CommitStep(stores)))),
+                new QueuedCommitStep(turn, new FileCommitStep(publication, new StoreCommitStep(stores)))),
             overrides);
     }
 
