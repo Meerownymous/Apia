@@ -16,8 +16,8 @@ namespace Apia.File;
 /// directory's turn, so nothing here guards against another caller of its own.
 /// </para>
 /// </summary>
-public sealed class FileEntityStore<T>(string directory, IIdentity<T> identity, IPublication publication)
-    : IEntityStore<T>
+public sealed class FileStore<T>(string directory, IIdentity<T> identity, IPublication publication)
+    : IStore<T>
 {
     private readonly string path = Path.Combine(directory, $"{typeof(T).Name}.json");
     private static readonly JsonSerializerOptions JsonOptions =

@@ -14,7 +14,7 @@ namespace Apia;
 /// not make every entity of it a candidate for a stale commit, nor every entity that arrives in it.
 /// </para>
 /// </summary>
-public sealed class StagedVault<T>(IEntityStore<T> store, Staged<T> staged, IIdentity<T> identity)
+public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<T> identity)
     : IVault<T>
 {
     public async Task<OneOf<T, NotFound>> Entity(Guid id)
