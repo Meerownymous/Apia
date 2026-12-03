@@ -23,11 +23,11 @@ public sealed class CommitComparisonTests
         var identities = new ExampleIdentities();
         var overrides = new Overrides();
         var stores = new RecordedStores(new RamStores(identities), asked);
-        var use = new ProcessExclusiveUse(new SemaphoreSlim(1, 1));
-        var queued = new QueuedStores(use, stores);
+        var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
+        var queued = new QueuedStores(guard, stores);
         var memory = new Memory(
             new StoreVaults(queued),
-            new StoreBranches(queued, identities, overrides, new QueuedCommitStep(use, new StoreCommitStep(stores))),
+            new StoreBranches(queued, identities, overrides, new QueuedCommitStep(guard, new StoreCommitStep(stores))),
             overrides);
         var posts = Enumerable.Range(0, read)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
