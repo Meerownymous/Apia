@@ -25,9 +25,9 @@ public sealed class StagedChanges<T>(IEntityStore<T> store, Staged<T> staged) : 
         return stale.Select(id => new Changed(typeof(T), id)).ToList();
     }
 
-    public IResolvedChanges Resolution() => Resolution(staged.Latest.Entities());
+    public IWriting Resolution() => Resolution(staged.Latest.Entities());
 
-    private IResolvedChanges Resolution(IReadOnlyDictionary<Guid, T> saved)
+    private IWriting Resolution(IReadOnlyDictionary<Guid, T> saved)
         => new ResolvedChanges<T>(
             store,
             saved.Values.ToList(),

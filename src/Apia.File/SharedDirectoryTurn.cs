@@ -8,7 +8,7 @@ namespace Apia.File;
 /// holds it alone. That is what lets work whose only constraint is to stay clear of one indivisible
 /// step wait for that step and run freely beside everything else.
 /// </summary>
-public sealed class SharedDirectoryTurn(string directory, string name) : ITurn
+public sealed class SharedDirectoryTurn(string directory, string name) : IHeldWork
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
