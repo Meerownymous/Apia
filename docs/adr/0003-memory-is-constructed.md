@@ -6,7 +6,7 @@ types and the optional backend overrides. There is no memory map and no `Build()
 The two-phase construction existed only to break a circular dependency: a registered query source
 needed the memory, and the memory needed its sources. ADR-0002 removed that circularity, leaving a
 half-built object with no reason to exist. The collections stay fluent through extension methods over
-decorators: `IdentitiesWith`, `OverridesWithAggregate`, `OverridesWithProjection` and `ScopesWith`,
+decorators: `IdentityWith`, `OverrideWithAggregate`, `OverrideWithProjection` and `ScopeWith`,
 each reached through a `With` extension method. That is what keeps the supplying of overrides
 compile-time checked: the constraint tying a query to its result type lives on a generic method, and a
 constructor cannot carry one.
