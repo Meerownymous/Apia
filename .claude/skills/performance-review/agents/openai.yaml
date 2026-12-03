@@ -1,0 +1,3 @@
+interface:
+  display_name: "Performance Review"
+  short_description: "Hunt bottlenecks under real load"

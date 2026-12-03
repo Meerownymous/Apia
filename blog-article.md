@@ -167,11 +167,11 @@ public sealed class PostId : IIdentity<Post>
     public Guid Of(Post entity) => entity.PostId;
 }
 
-var identities = new Identities().With(new UserId()).With(new PostId()).With(new CommentId());
+var identities = new EmptyIdentities().With(new UserId()).With(new PostId()).With(new CommentId());
 
-var prototype  = new RamMemory(identities, new Overrides());
-var onDisk     = new FileMemory("/var/lib/myapp", identities, new Overrides());
-var inPostgres = new PostgresMemory(documentStore, identities, new Overrides());
+var prototype  = new RamMemory(identities, new EmptyOverrides());
+var onDisk     = new FileMemory("/var/lib/myapp", identities, new EmptyOverrides());
+var inPostgres = new PostgresMemory(documentStore, identities, new EmptyOverrides());
 ```
 
 The same identities compose all three. Starting a project on `RamMemory` costs nothing, and moving it
@@ -180,7 +180,7 @@ changes.
 
 There is no `Build()` step to forget, because there is nothing to resolve at build time any more — the
 two-phase construction existed to break a circular dependency that ADR-0002 removed. That history is in
-[ADR-0003](docs/adr/0003-memory-is-constructed-not-built.md).
+[ADR-0003](docs/adr/0003-memory-is-constructed.md).
 
 ---
 
@@ -200,7 +200,7 @@ public sealed class PostgresUserFeed(IDocumentStore store) : IAggregateOverride<
 var memory = new PostgresMemory(
     documentStore,
     identities,
-    new Overrides().With(new PostgresUserFeed(documentStore)));
+    new EmptyOverrides().With(new PostgresUserFeed(documentStore)));
 ```
 
 The use case still calls `memory.Aggregate(new UserFeed(userId, 20))`. It never names the override and
@@ -279,7 +279,7 @@ both pass the version comparison, and the later write wins.
 ### What a commit guarantees, per backend
 
 Every staged change is resolved to the id it will be written under before any store is touched, so an
-entity no identity was given for costs a commit nothing rather than half of it. Beyond that, the medium
+entity no identity was given for stops a commit before it writes anything. Beyond that, the medium
 decides:
 
 | Backend | What a commit guarantees |
@@ -311,11 +311,11 @@ public sealed class ConditionedAuthorScope : IScope<Post, Guid>
 }
 
 var scoped = new ScopeMemory<Guid>(
-    memory, new Overrides(), new Scopes<Guid>().With(new ConditionedAuthorScope()), signedInUserId);
+    memory, new EmptyOverrides(), new EmptyScopes<Guid>().With(new ConditionedAuthorScope()), signedInUserId);
 ```
 
 Every scope states all three rules. There are no default interface implementations in this library, so
-"anything you can see, you can change" is a sentence someone wrote rather than a default nobody read.
+"anything you can see, you can change" is a sentence someone wrote out.
 
 `ScopeMemory` is an `IMemory`, so a use case takes it without knowing. An id outside the scope reads as
 `NotFound`, indistinguishable from a genuine miss. A query's own implementation reads through the
@@ -325,7 +325,7 @@ reads the entity a removal names without the scope, because an entity the scope 
 a removal must not reach.
 
 `Condition` is the optional half. Where a scope can state its rule as an expression, the backend pushes
-it into its own query language instead of fetching everything and discarding most of it. Where it
+it into its own query language, so the medium does the filtering. Where it
 cannot, the scope answers `None` and the filtering happens in process. The test project holds the author
 rule both ways: the class above, and `AuthorScope`, which states the same three rules and answers `None`.
 The contract suite asks each of them.
@@ -343,8 +343,8 @@ Every use case can be exercised against `RamMemory`. No mocks, no containers, no
 public async Task PostAppearsInFeed()
 {
     var memory = new RamMemory(
-        new Identities().With(new UserId()).With(new PostId()).With(new CommentId()),
-        new Overrides());
+        new EmptyIdentities().With(new UserId()).With(new PostId()).With(new CommentId()),
+        new EmptyOverrides());
     var user = new User(Guid.NewGuid(), "alice");
     var branch = memory.Branch();
     await branch.Save(user);

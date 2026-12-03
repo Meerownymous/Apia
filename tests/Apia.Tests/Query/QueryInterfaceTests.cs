@@ -1,3 +1,5 @@
+using Apia.Memory;
+using Apia.Query;
 using Xunit;
 
 namespace Apia.Tests.Query;
@@ -5,7 +7,7 @@ namespace Apia.Tests.Query;
 /// <summary>
 /// The query interfaces themselves: one member each, answering from a memory they are handed, and a
 /// result type the memory's own signature takes from the query, so that a mismatched pair is a build
-/// error rather than something a user discovers.
+/// error, caught before anything ships.
 /// </summary>
 public sealed class QueryInterfaceTests
 {

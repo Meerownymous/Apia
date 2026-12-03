@@ -1,4 +1,6 @@
 using System.Linq.Expressions;
+using Apia.Memory.Store;
+using Apia.Memory.Vault;
 using OneOf;
 
 namespace Apia.Scope;
@@ -10,7 +12,7 @@ namespace Apia.Scope;
 /// condition and applies the scope in process.
 /// </summary>
 public sealed class ScopedVault<T, TFilter>(IVault<T> inner, IScope<T, TFilter> scope, TFilter filter)
-    : IVault<T> where T : notnull
+    : IVault<T>
 {
     public async Task<OneOf<T, NotFound>> Entity(Guid id)
         => (await inner.Entity(id)).Match<OneOf<T, NotFound>>(

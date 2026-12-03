@@ -20,7 +20,7 @@ _Avoid_: Record, document, item, content
 
 **Blob**:
 An **Entity** whose content is opaque raw data of any size, video included, read and written as a stream
-and never searched by condition. Names a shape, not a role: a blob may be the main content or a side
+and never searched by condition. Names a shape: a blob may be the main content or a side
 note. Each kind of blob is an entity type of its own. Stands on its own: other entities refer to it by
 its id, and it outlives them until it is deleted itself.
 _Avoid_: Attachment (names a role), streamable, asset, file, binary
@@ -55,8 +55,22 @@ A unit of work, and the only way to write. Changes staged on it are layered over
 anyone reading through it, and reach the stores only on commit. A use case that writes reads only through
 its branch, so every decision it makes is one a commit can protect.
 
+**Turn**:
+Sole use of the stores of one memory, for the span of a piece of work. A commit has it across its
+comparison and its write, and a read has it too, so no read falls between the writes of one commit. What
+it spans is the medium's: a process for a memory held in it, a directory for one on disk. In code it is
+`IGuard`, which says what it does for the work handed to it; `ProcessGuard` and `DirectoryGuard` say
+what is taken and who may hold it at once.
+
+**Commit step**:
+What holds a commit's comparison and its write together so that nothing comes between them. One per
+backend, because the medium is what makes it indivisible: a turn the commits of one memory take in
+process, a serializable transaction on Postgres.
+
 **Commit**:
-The flush of a branch. Either every staged change takes effect or none does.
+The flush of a branch. Either every staged change takes effect or none does. Comparing what the branch
+read against what is stored and writing its changes are one step, so two commits competing for the same
+entity end as one commit and one **Stale**, never as two commits.
 
 **Stale**:
 The outcome of a commit whose branch read an entity that changed underneath it, read an id as absent
@@ -71,11 +85,11 @@ version.
 **Absent**:
 An id a branch read that held no entity. Remembered as read, so that an entity arriving under it before
 the branch commits goes stale like any other change.
-_Avoid_: Missing, empty, not found (NotFound is what a read answers, not what a branch remembers)
+_Avoid_: Missing, empty, not found (NotFound is what a read answers; Absent is what a branch remembers)
 
 **Query**:
 A question asked of a **Memory**, carrying its own storage-agnostic implementation: an **Aggregate** or a
-**Projection**. Names the entity types it reads; reading any other type is an error, not a leak.
+**Projection**. Names the entity types it reads; reading any other type is an error the RAM test raises.
 
 **Aggregate**:
 A **Query** returning many results.

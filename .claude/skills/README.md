@@ -1,7 +1,20 @@
-# Vendored skills
+# Skills
 
-These skills are a copy of the `mattpocock-skills` plugin, checked in so every
-clone of this repo has them without a local plugin install.
+Project skills must sit directly under `.claude/skills/<name>/`, so this one
+directory holds both the vendored plugin and the skills this repo wrote.
+
+## This repo's own skills
+
+| Skill | What it does |
+|---|---|
+| `performance-review` | Reviews the library for bottlenecks along two axes, Shape and Load, and measures large workloads and concurrency on every backend against fake data it generates itself. |
+
+These are ours to edit, and the update procedure below leaves them alone.
+
+## Vendored skills
+
+Every other directory here is a copy of the `mattpocock-skills` plugin, checked
+in so every clone of this repo has them without a local plugin install.
 
 | | |
 |---|---|
@@ -20,5 +33,6 @@ not included.
 ## Updating
 
 Re-copy the manifest's skills from a newer checkout of the upstream repo and
-update the version and commit above. Do not hand-edit the skill bodies — local
-changes would be lost on the next update.
+update the version and commit above. Replace only the 25 directories the
+manifest declares, leaving this repo's own skills in place. Do not hand-edit a
+vendored skill body — those changes would be lost on the next update.
