@@ -1,0 +1,20 @@
+using System.Linq.Expressions;
+using OneOf;
+
+namespace Apia;
+
+/// <summary>
+/// Read access to the entities of type T through conditions whose times name no time zone, so that the
+/// backend beneath reads a time the way every other backend reads it. A read by id and a read of every
+/// entity narrow by nothing and go down as they came.
+/// </summary>
+public sealed class ZonelessVault<T>(IVault<T> inner) : IVault<T> where T : notnull
+{
+    public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);
+
+    public IAsyncEnumerable<T> All() => inner.All();
+
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
+        => inner.Matching(
+            conditions.Select(condition => new ZonelessCondition<T>(condition).Statement()).ToArray());
+}
