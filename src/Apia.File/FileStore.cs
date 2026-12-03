@@ -10,7 +10,7 @@ namespace Apia.File;
 /// The on-disk persistence of entities of type T, in the one file their type is stored in. A read of one
 /// id asks that file for that id alone, which costs the file's index and the entity's own bytes rather
 /// than everything stored under the type — see
-/// docs/adr/0012-a-point-read-costs-the-index-and-the-entity.md. A write serialises the whole type into
+/// docs/adr/0013-a-point-read-costs-the-index-and-the-entity.md. A write serialises the whole type into
 /// a file beside the type's own and hands the move to the memory's publication, which makes it once
 /// every type the commit touched has one written. A write that fails therefore leaves the previously
 /// stored entities untouched, and so does a commit that fails while writing a later type.
