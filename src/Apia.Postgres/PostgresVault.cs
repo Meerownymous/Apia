@@ -1,5 +1,7 @@
 using System.Linq.Expressions;
 using Apia;
+using Apia.Memory.Store;
+using Apia.Memory.Vault;
 using Marten;
 using OneOf;
 

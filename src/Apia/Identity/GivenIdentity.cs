@@ -1,4 +1,4 @@
-namespace Apia;
+namespace Apia.Identity;
 
 /// <summary>The identity given for entities of type T, refusing a type no identity was given for.</summary>
 public sealed class GivenIdentity<T>(IIdentities identities) : IIdentity<T>

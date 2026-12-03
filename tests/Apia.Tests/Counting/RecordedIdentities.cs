@@ -1,3 +1,4 @@
+using Apia.Identity;
 using OneOf;
 
 namespace Apia.Tests.Counting;

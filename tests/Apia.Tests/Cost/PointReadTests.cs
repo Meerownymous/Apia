@@ -1,5 +1,7 @@
 using System.Text;
 using Apia.File;
+using Apia.Identity;
+using Apia.Query;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;

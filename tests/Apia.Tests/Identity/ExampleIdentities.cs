@@ -1,3 +1,5 @@
+using Apia.Composition;
+using Apia.Identity;
 using Apia.Tests.Entities;
 using OneOf;
 

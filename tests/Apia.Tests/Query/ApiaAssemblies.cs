@@ -1,5 +1,6 @@
 using System.Reflection;
 using Apia.File;
+using Apia.Memory;
 using Apia.Postgres;
 using Apia.Ram;
 using Xunit;

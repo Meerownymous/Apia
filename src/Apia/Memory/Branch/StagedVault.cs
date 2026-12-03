@@ -1,7 +1,10 @@
 using System.Linq.Expressions;
+using Apia.Identity;
+using Apia.Memory.Store;
+using Apia.Memory.Vault;
 using OneOf;
 
-namespace Apia;
+namespace Apia.Memory.Branch;
 
 /// <summary>
 /// Read access to the entities of type T as a branch sees them: what it staged, layered over what the
