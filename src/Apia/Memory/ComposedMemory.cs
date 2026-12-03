@@ -4,7 +4,7 @@ namespace Apia;
 /// A memory finished the moment it is constructed. A query runs against this memory, so a query reads
 /// whatever this memory reads — the branch overlay and the scope decorator included.
 /// </summary>
-public sealed class Memory(IVaults vaults, IBranches branches, IOverrides overrides) : IMemory
+public sealed class ComposedMemory(IVaults vaults, IBranches branches, IOverrides overrides) : IMemory
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query)
         => overrides.Results(query, this).Match(results => results, _ => query.Results(this));
