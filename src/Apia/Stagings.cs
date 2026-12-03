@@ -4,7 +4,7 @@ namespace Apia;
 public sealed class Stagings(IIdentities identities) : IStagings
 {
     private readonly Dictionary<Type, object> entries = new();
-    private readonly List<IStagedEntries> staged = new();
+    private readonly List<IChangesOverStores> staged = new();
 
     public Staged<T> Entries<T>()
     {

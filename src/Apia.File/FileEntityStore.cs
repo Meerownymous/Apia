@@ -21,7 +21,7 @@ public sealed class FileEntityStore<T>(
     string directory,
     IIdentity<T> identity,
     IPublication publication,
-    ITurn turn)
+    IHeldWork turn)
     : IEntityStore<T>
 {
     private readonly string path = Path.Combine(directory, $"{typeof(T).Name}.json");
