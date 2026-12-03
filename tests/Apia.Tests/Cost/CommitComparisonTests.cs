@@ -27,7 +27,7 @@ public sealed class CommitComparisonTests
     {
         var asked = new List<IReadOnlyCollection<Guid>>();
         var identities = new ExampleIdentities();
-        var overrides = new NoOverrides();
+        var overrides = new EmptyOverrides();
         var stores = new RecordedStores(new RamStores(identities), asked);
         var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
         var queued = new QueuedStores(guard, stores);

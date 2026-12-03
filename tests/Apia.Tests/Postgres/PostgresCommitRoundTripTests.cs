@@ -39,7 +39,7 @@ public sealed class PostgresCommitRoundTripTests
                     options.Logger(new RecordedCommands(executed));
                 }),
                 new ExampleIdentities(),
-                new NoOverrides());
+                new EmptyOverrides());
             var posts = Enumerable.Range(0, read)
                 .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
                 .ToList();
