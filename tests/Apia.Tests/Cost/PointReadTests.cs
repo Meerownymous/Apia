@@ -50,7 +50,9 @@ public sealed class PointReadTests
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var parsed = new List<object>();
         var seeding = new FileMemory(directory, new ExampleIdentities(), new Overrides()).Branch();
-        foreach (var index in Enumerable.Range(0, stored))
+        // Counted from one: an id of all zeroes identifies nothing and no backend stores one, which
+        // docs/adr/0013-an-id-of-all-zeroes-identifies-nothing.md states.
+        foreach (var index in Enumerable.Range(1, stored))
             await seeding.Save(new User(Guid.ParseExact($"{index:x32}", "N"), $"user-{index}"));
         await seeding.Commit();
         // Composed by hand rather than read through the memory, so that what the file hands to a parse
@@ -62,7 +64,7 @@ public sealed class PointReadTests
                 new FilePublication(directory)),
             new SharedDirectoryTurn(directory, ".apia.visible"),
             new IndexedEntityFile<User>(directory, new RecordedEntityJson<User>(new EntityJson<User>(), parsed)));
-        await store.Entity(Guid.ParseExact($"{stored - 1:x32}", "N"));
+        await store.Entity(Guid.ParseExact($"{stored:x32}", "N"));
 
         Assert.Single(parsed);
     }
