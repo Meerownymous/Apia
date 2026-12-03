@@ -13,5 +13,5 @@ public interface IStagedChanges
     Task<IReadOnlyCollection<Changed>> StaleReads();
 
     /// <summary>These changes resolved to the ids they will be written under.</summary>
-    IResolvedChanges Resolution();
+    IWriting Resolution();
 }
