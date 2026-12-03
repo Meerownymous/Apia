@@ -5,7 +5,7 @@ using OneOf;
 namespace Apia.Composition;
 
 /// <summary>The given overrides, extended by a backend-specific implementation of one aggregate query.</summary>
-public sealed class OverridesWithAggregate<TQuery, TResult>(
+public sealed class OverrideWithAggregate<TQuery, TResult>(
     IOverrides inner,
     IAggregateOverride<TQuery, TResult> given)
     : IOverrides where TQuery : IAggregateQuery<TResult>

@@ -33,6 +33,7 @@
 - Reflection is forbidden, exception: type inspection
 - Public static methods that are not extensions are forbidde
 - An extension class is a Smarts, named in the singular for the one thing it composes: IdentitySmarts, OverrideSmarts, ScopeSmarts. A smart wraps and does nothing besides: each method's body is one constructor call, or one call to a method that itself wraps. The behaviour belongs to the class a smart constructs.
+- A decorator that adds one more of something is named in the singular for that one thing as well: IdentityWith, OverrideWithAggregate, OverrideWithProjection, ScopeWith. The plural stays with the interface they implement.
 - Do not declare a variable when it is not used in more than one place, prefer combined objects and fluent calls, object and method names should always present the intent
 - Prefer breaking things up into private static methods, well named, over long hard to read code blocks
 - Prefer flat control flows over nested ones
