@@ -4,5 +4,5 @@ namespace Apia;
 public interface IStores
 {
     /// <summary>The store holding entities of type T.</summary>
-    IEntityStore<T> Store<T>();
+    IStore<T> Store<T>();
 }

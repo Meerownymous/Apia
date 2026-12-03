@@ -8,8 +8,8 @@ namespace Apia.Tests.Counting;
 /// per question naming the ids it carried. What a test counts is therefore questions: a cost that grows
 /// with the stored count shows as a count that grows with the ids a branch read.
 /// </summary>
-public sealed class RecordedEntityStore<T>(IEntityStore<T> inner, List<IReadOnlyCollection<Guid>> asked)
-    : IEntityStore<T>
+public sealed class RecordedStore<T>(IStore<T> inner, List<IReadOnlyCollection<Guid>> asked)
+    : IStore<T>
 {
     public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {
