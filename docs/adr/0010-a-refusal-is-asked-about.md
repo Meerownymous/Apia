@@ -43,9 +43,10 @@ what File does when a turn is held too long.
   means is `PatientCommitStep`'s, which decorates it.
 - A commit under contention can cost several attempts, each a transaction of its own, and a refusal
   costs one further read of the branch's reads outside any transaction. The throughput of competing
-  commits on Postgres is therefore bounded by how often the database refuses, not by a lock.
+  commits on Postgres is therefore bounded by how often the database refuses, and a commit competing
+  for nothing waits for nothing.
 - Recognising a refusal rests on Npgsql's assembly name for the exception it raises from a completed
-  transaction. A narrower signal would need Apia to own the transaction instead of Marten, which
+  transaction. A narrower signal would need Apia to own the transaction in Marten's place, which
   ADR-0008 keeps on the backend seam and no measurement has yet asked for.
 - `RacingCommitTests` drives commits that compete for nothing, beside the two cases that compete for
   one entity. It failed against the reading ADR-0009 gave, with the exception above, on Postgres alone.

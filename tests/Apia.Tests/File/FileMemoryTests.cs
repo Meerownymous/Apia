@@ -84,7 +84,7 @@ public sealed class FileMemoryTests
                 await branch.Save(user with { Username = $"round-{round}" });
             }
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Held in a variable rather than inlined: the commits have to be scheduled and waiting
+            // Held in a variable: the commits have to be scheduled and waiting
             // before the gate opens, or they start one after another and never race at all.
             var commits = racing
                 .Select(branch => Task.Run(async () =>

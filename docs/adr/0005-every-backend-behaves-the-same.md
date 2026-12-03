@@ -11,7 +11,7 @@ that promise:
 - RAM evaluated a `Matching` condition as code in process, while Postgres had Marten translate it, so a
   condition Marten cannot translate passed in tests and threw in production.
 
-We decided that behavioural equivalence is a promise, not a wish, and that every divergence is a defect.
+We decided that behavioural equivalence is a promise, and that every divergence is a defect.
 File becomes atomic across entity types. Apia owns its condition language, the subset every backend
 translates. A condition outside it fails the same way on every backend, RAM included. RAM, as the test
 backend, is deliberately stricter than it needs to be: it also asks every query twice and fails when the

@@ -8,7 +8,7 @@ dotnet test tests/Apia.Tests --no-restore /nodeReuse:false /m:1
 ```
 
 CI runs `dotnet test --configuration Release` with none of these flags, and that is correct: each one
-works around a restriction on the agent's machine, not a property of this repo.
+works around a restriction on the agent's machine, and the repo itself needs none of them.
 
 ## What each flag answers
 
@@ -33,7 +33,7 @@ is made.
 `APIA_POSTGRES_CONNECTION` names the database the Postgres third of the contract suite runs against.
 Where it is unset, that third reports as skipped by name, which is the design the
 [readme's Testing section](../../README.md#testing) describes. Say which backends a local run actually
-covered rather than reporting it as full coverage.
+covered.
 
 A sandboxed session cannot start one: the docker socket is denied, and `colima start` needs to bind
 ports and create a VM. The user can, from their own terminal, and the harness asks nothing more of the
@@ -54,7 +54,7 @@ APIA_POSTGRES_CONNECTION='Host=localhost;Port=5432;Database=apia;Username=apia;P
 ```
 
 A run that reports `53300: sorry, too many clients already` has run the server out of connections
-rather than found a defect. Every memory in the suite brings a Marten store with a pool of its own, and
+Every memory in the suite brings a Marten store with a pool of its own, and
 a stock `postgres:16` takes a hundred clients in all. `PostgresBackend` bounds each pool and prunes its
 idle connections within the second, which is what keeps the concurrent cases inside that budget — a new
 case that releases many branches at once is the thing to look at when the message returns.

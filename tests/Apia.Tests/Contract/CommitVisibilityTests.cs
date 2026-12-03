@@ -32,7 +32,7 @@ public sealed class CommitVisibilityTests
             await writing.Save(new Post(postId, userId, written, round, DateTime.UnixEpoch));
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             // Both sides are scheduled and waiting before the gate opens, so the reader runs beside
-            // the commit rather than after it.
+            // the commit.
             var committing = Task.Run(async () =>
             {
                 await released.Task;
