@@ -6,6 +6,10 @@ using Marten.Storage;
 using Npgsql;
 using OneOf;
 
+// Marten's own members take a notnull type. Saying so in this class's signature would make every
+// caller say it too, all the way up through IStores and IVaults, so the border answers for
+// itself here and the library above stays free of it.
+#pragma warning disable CS8714
 namespace Apia.Postgres;
 
 /// <summary>
@@ -17,7 +21,7 @@ namespace Apia.Postgres;
 /// a store told to lay its documents out differently is read as it laid them out.
 /// </para>
 /// </summary>
-public sealed class PostgresEntityStore<T>(IDocumentSession session) : IEntityStore<T> where T : notnull
+public sealed class PostgresEntityStore<T>(IDocumentSession session) : IEntityStore<T>
 {
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {

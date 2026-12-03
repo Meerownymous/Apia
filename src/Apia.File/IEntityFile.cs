@@ -10,7 +10,7 @@ namespace Apia.File;
 /// alone, so what it costs is the depth of the halving and the size of the one entity, whatever else
 /// the type holds.
 /// </summary>
-public interface IEntityFile<T> where T : notnull
+public interface IEntityFile<T>
 {
     /// <summary>
     /// The entity stored under this id at the version it is stored at, or <see cref="NotFound"/> where
