@@ -16,7 +16,7 @@ public sealed class Stagings(IIdentities identities) : IStagings
             new Dictionary<Guid, Guid>(),
             new HashSet<Guid>());
         entries[typeof(T)] = created;
-        staged.Add(new StagedEntries<T>(created));
+        staged.Add(new StagedTypeEntries<T>(created));
         return created;
     }
 

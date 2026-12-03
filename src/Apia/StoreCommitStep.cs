@@ -7,7 +7,7 @@ namespace Apia;
 /// far as the stores it is given are: a backend composes it inside whatever its medium offers to keep
 /// another commit out of the gap.
 /// </summary>
-public sealed class CommitStep(IStores stores) : ICommitStep
+public sealed class StoreCommitStep(IStores stores) : ICommitStep
 {
     public async Task<OneOf<Committed, Stale>> Outcome(IStagings staged)
     {
