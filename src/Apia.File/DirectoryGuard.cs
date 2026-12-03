@@ -3,13 +3,13 @@ using Apia;
 namespace Apia.File;
 
 /// <summary>
-/// Sole use of one directory. A semaphore orders the memories of this process and a lock file
+/// One directory, taken alone. A semaphore orders the memories of this process and a lock file
 /// orders everything else holding the same directory, so two memories over one directory, and two
 /// processes over it, commit one after another rather than over each other. The operating system drops
 /// the lock file's handle when a process ends, so a process that died holding the directory leaves none
 /// behind.
 /// </summary>
-public sealed class DirectoryExclusiveUse(string directory, SemaphoreSlim gate) : IExclusiveUse
+public sealed class DirectoryGuard(string directory, SemaphoreSlim gate) : IGuard
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
