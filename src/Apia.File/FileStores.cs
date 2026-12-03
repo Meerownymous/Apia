@@ -12,7 +12,7 @@ public sealed class FileStores(
     string directory,
     IIdentities identities,
     IPublication publication,
-    IHeldWork turn)
+    ISharedUse use)
     : IStores
 {
     private readonly ConcurrentDictionary<Type, object> stores = new();
@@ -23,6 +23,6 @@ public sealed class FileStores(
             _ => new FileEntityStore<T>(
                 new GivenIdentity<T>(identities),
                 publication,
-                turn,
+                use,
                 new IndexedEntityFile<T>(directory, new EntityJson<T>())));
 }

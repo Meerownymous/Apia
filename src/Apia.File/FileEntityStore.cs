@@ -13,28 +13,29 @@ namespace Apia.File;
 /// every type the commit touched has one written. A write that fails therefore leaves the previously
 /// stored entities untouched, and so does a commit that fails while writing a later type.
 /// <para>
-/// Exclusion is the turn's. Reading the type's file holds the turn the publication of this directory
-/// goes out under, shared with every other read, so a read waits for the moves of a commit alone. A
-/// commit takes the directory's own turn, which no read touches.
+/// Exclusion is the directory's. Reading the type's file takes shared use of the lock file the
+/// publication of this directory goes out under, so a read runs beside every other read and waits for
+/// the moves of a commit alone. A commit takes sole use of the directory's own lock file, which no read
+/// touches.
 /// </para>
 /// </summary>
 public sealed class FileEntityStore<T>(
     IIdentity<T> identity,
     IPublication publication,
-    IHeldWork turn,
+    ISharedUse use,
     IEntityFile<T> file)
     : IEntityStore<T>
 {
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {
         await Resumed();
-        return await turn.Outcome(() => file.Entity(id));
+        return await use.Outcome(() => file.Entity(id));
     }
 
     public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
     {
         await Resumed();
-        return await turn.Outcome(() => file.Versions(ids));
+        return await use.Outcome(() => file.Versions(ids));
     }
 
     public async IAsyncEnumerable<T> All()
@@ -53,7 +54,7 @@ public sealed class FileEntityStore<T>(
     private async Task<IReadOnlyDictionary<Guid, Versioned<T>>> Stored()
     {
         await Resumed();
-        return await turn.Outcome(file.Entities);
+        return await use.Outcome(file.Entities);
     }
 
     /// <summary>
