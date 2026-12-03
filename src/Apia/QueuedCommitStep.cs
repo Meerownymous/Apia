@@ -8,7 +8,7 @@ namespace Apia;
 /// a commit touching several entity types indivisible as well. Reads of the same memory take the turn
 /// too, so none of them falls between the writes of one commit.
 /// </summary>
-public sealed class QueuedCommitStep(IHeldWork turn, ICommitStep inner) : ICommitStep
+public sealed class QueuedCommitStep(IExclusiveUse use, ICommitStep inner) : ICommitStep
 {
-    public Task<OneOf<Committed, Stale>> Outcome(IStagings staged) => turn.Outcome(() => inner.Outcome(staged));
+    public Task<OneOf<Committed, Stale>> Outcome(IStagings staged) => use.Outcome(() => inner.Outcome(staged));
 }
