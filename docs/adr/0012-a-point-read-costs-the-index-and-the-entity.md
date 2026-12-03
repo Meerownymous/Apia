@@ -70,7 +70,7 @@ after every commit — which is why the held parse wins the idle column and lose
 A point read of a file memory now costs 12 ms per two hundred reads over fifty thousand stored entities
 against 10 699 ms, and the file backend answers them faster than Postgres does (51 ms), because it
 reaches no network. A commit comparing fifty ids its branch read costs 198 ms against 2770 ms, as
-`Versions` reads index lines rather than every entity.
+`Versions` now reads index lines, where it read every entity before.
 
 What it costs is paid where the whole type is read anyway. `All()` over fifty thousand entities costs
 90 ms against 57 ms, and a scoped or conditioned read over all of them the same, because fifty thousand
@@ -78,13 +78,13 @@ one-line parses cost more than one parse of one document. A commit writing fifty
 127 ms against 103 ms, for sorting the ids and writing the index. Both were measured; neither grows worse
 than linearly with what is stored.
 
-The file a type is stored in is no longer a JSON document, and is named `<Type>.entities` rather than
-`<Type>.json` to say so. Its entities are still JSON, one readable object per line. A directory an
-earlier version of this backend wrote is refused rather than read as empty and written over:
+The file a type is stored in holds one readable JSON object per line, and is named `<Type>.entities`
+to say so, where the document it replaces was named `<Type>.json`. A directory an earlier version of
+this backend wrote is refused, so that it stays as it stands:
 `IndexedEntityFile` throws where it finds `<Type>.json` beside no `<Type>.entities`, and names both.
 
 Ram and Postgres are untouched: neither ever read more than the entity asked for.
-`tests/Apia.Tests/Cost/PointReadTests.cs` holds the decision to a count rather than a clock — one point
+`tests/Apia.Tests/Cost/PointReadTests.cs` holds the decision to a count of parses — one point
 read parses one entity, whether the type's file holds one or a thousand — and it also holds the file to
 answering for one id while another entity's stored bytes are unparseable, which is what fails against a
 backend that reads the whole file to answer.
