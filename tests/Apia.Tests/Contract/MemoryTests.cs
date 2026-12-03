@@ -703,4 +703,14 @@ public sealed class MemoryTests
             (await memory.Vault<User>().Entity(user.UserId))
                 .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound")));
     }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Branch_Commit_Fails_WhenAnEntitysIdIdentifiesNothing(IBackend backend)
+    {
+        var branch = backend.Memory().Branch();
+        await branch.Save(new User(Guid.Empty, "Miro"));
+
+        await Assert.ThrowsAnyAsync<InvalidOperationException>(() => branch.Commit());
+    }
 }
