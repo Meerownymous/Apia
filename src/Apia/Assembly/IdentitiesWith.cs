@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia;
 
-/// <summary>Identities extended by the identity of one further entity type.</summary>
+/// <summary>NoIdentities extended by the identity of one further entity type.</summary>
 public sealed class IdentitiesWith<TEntity>(IIdentities inner, IIdentity<TEntity> identity)
     : IIdentities
 {

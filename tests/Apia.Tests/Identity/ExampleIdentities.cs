@@ -10,7 +10,7 @@ namespace Apia.Tests.Identity;
 public sealed class ExampleIdentities : IIdentities
 {
     private readonly IIdentities identities =
-        new Identities()
+        new NoIdentities()
             .With(new UserId())
             .With(new PostId())
             .With(new CommentId())
