@@ -48,7 +48,7 @@ public sealed class PointReadTests
     public async Task Vault_Entity_ParsesOneEntity_HoweverManyAreStoredUnderTheType(int stored)
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var parsed = new List<object>();
+        var parsed = new List<int>();
         var seeding = new FileMemory(directory, new ExampleIdentities(), new Overrides()).Branch();
         // Counted from one: an id of all zeroes identifies nothing and no backend stores one, which
         // docs/adr/0013-an-id-of-all-zeroes-identifies-nothing.md states.

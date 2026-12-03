@@ -21,13 +21,13 @@ public sealed class StoreBranch(
     public IMemory Memory()
         => new Memory(new StagedVaults(stores, stagings, identities), branches, overrides);
 
-    public Task Save<T>(T entity) where T : notnull
+    public Task Save<T>(T entity)
     {
-        stagings.Entries<T>().Latest.Stage(entity);
+        stagings.Entries<T>().Latest.Hold(entity);
         return Task.CompletedTask;
     }
 
-    public Task Delete<T>(Guid id) where T : notnull
+    public Task Delete<T>(Guid id)
     {
         Remove(stagings.Entries<T>(), id);
         return Task.CompletedTask;
@@ -35,7 +35,7 @@ public sealed class StoreBranch(
 
     public Task<OneOf<Committed, Stale>> Commit() => step.Outcome(stagings);
 
-    private static void Remove<T>(Staged<T> staged, Guid id) where T : notnull
+    private static void Remove<T>(Staged<T> staged, Guid id)
     {
         staged.Latest.Drop(id);
         staged.Removed.Add(id);

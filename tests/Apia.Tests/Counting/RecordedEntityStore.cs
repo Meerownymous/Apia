@@ -9,7 +9,7 @@ namespace Apia.Tests.Counting;
 /// with the stored count shows as a count that grows with the ids a branch read.
 /// </summary>
 public sealed class RecordedEntityStore<T>(IEntityStore<T> inner, List<IReadOnlyCollection<Guid>> asked)
-    : IEntityStore<T> where T : notnull
+    : IEntityStore<T>
 {
     public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {

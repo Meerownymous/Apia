@@ -5,7 +5,7 @@ namespace Apia;
 /// newly staged waits here until something asks, and is then folded into the entities already
 /// resolved: a branch resolves the id of each entity it stages once, however often it is read from.
 /// </summary>
-public sealed class LatestSaved<T>(IIdentity<T> identity) : ILatestSaved<T> where T : notnull
+public sealed class LatestSaved<T>(IIdentity<T> identity) : IEntitiesById<T>
 {
     private readonly Queue<T> waiting = new();
     private readonly Dictionary<Guid, T> resolved = new();
@@ -17,7 +17,7 @@ public sealed class LatestSaved<T>(IIdentity<T> identity) : ILatestSaved<T> wher
         return resolved;
     }
 
-    public void Stage(T entity) => waiting.Enqueue(entity);
+    public void Hold(T entity) => waiting.Enqueue(entity);
 
     public void Drop(Guid id)
     {

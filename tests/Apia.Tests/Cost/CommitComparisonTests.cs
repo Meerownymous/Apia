@@ -27,7 +27,7 @@ public sealed class CommitComparisonTests
         var queued = new QueuedStores(turn, stores);
         var memory = new Memory(
             new StoreVaults(queued),
-            new StoreBranches(queued, identities, overrides, new QueuedCommitStep(turn, new CommitStep(stores))),
+            new StoreBranches(queued, identities, overrides, new QueuedCommitStep(turn, new StoreCommitStep(stores))),
             overrides);
         var posts = Enumerable.Range(0, read)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))

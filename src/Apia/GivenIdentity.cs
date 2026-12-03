@@ -6,7 +6,7 @@ namespace Apia;
 /// docs/adr/0013-an-id-of-all-zeroes-identifies-nothing.md — and it is refused here, where every
 /// backend reads the id of what a branch staged, so that none of them stores one.
 /// </summary>
-public sealed class GivenIdentity<T>(IIdentities identities) : IIdentity<T> where T : notnull
+public sealed class GivenIdentity<T>(IIdentities identities) : IIdentity<T>
 {
     public Guid Of(T entity)
         => identities.Identity<T>().Match(

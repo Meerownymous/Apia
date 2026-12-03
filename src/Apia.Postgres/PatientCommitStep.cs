@@ -34,7 +34,8 @@ public sealed class PatientCommitStep(IDocumentStore store, ICommitStep inner) :
             }
             catch (Exception refused) when (Refusal(refused))
             {
-                if (await Overtaken(staged) is { Count: > 0 } changed)
+                var changed = await Overtaken(staged);
+                if (changed.Count > 0)
                     return new Stale(changed);
                 if (waited.Elapsed >= Patience)
                     throw new TimeoutException(

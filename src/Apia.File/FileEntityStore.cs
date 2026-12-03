@@ -23,7 +23,7 @@ public sealed class FileEntityStore<T>(
     IPublication publication,
     ITurn turn,
     IEntityFile<T> file)
-    : IEntityStore<T> where T : notnull
+    : IEntityStore<T>
 {
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {
