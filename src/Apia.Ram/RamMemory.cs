@@ -23,15 +23,15 @@ public sealed class RamMemory : IMemory
     public RamMemory(IIdentities identities, IOverrides overrides)
     {
         var stores = new RamStores(identities);
-        var use = new ProcessExclusiveUse(new SemaphoreSlim(1, 1));
-        var queued = new QueuedStores(use, stores);
+        var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
+        var queued = new QueuedStores(guard, stores);
         memory = new Memory(
             new StoreVaults(queued),
             new StoreBranches(
                 queued,
                 identities,
                 overrides,
-                new QueuedCommitStep(use, new StoreCommitStep(stores))),
+                new QueuedCommitStep(guard, new StoreCommitStep(stores))),
             overrides);
     }
 
