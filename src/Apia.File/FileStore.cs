@@ -18,12 +18,12 @@ namespace Apia.File;
 /// the directory's own lock file alone, which no read touches.
 /// </para>
 /// </summary>
-public sealed class FileEntityStore<T>(
+public sealed class FileStore<T>(
     string directory,
     IIdentity<T> identity,
     IPublication publication,
     IGuard guard)
-    : IEntityStore<T>
+    : IStore<T>
 {
     private readonly string path = Path.Combine(directory, $"{typeof(T).Name}.json");
     private static readonly JsonSerializerOptions JsonOptions =
