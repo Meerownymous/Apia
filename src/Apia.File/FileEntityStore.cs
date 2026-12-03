@@ -22,7 +22,7 @@ public sealed class FileEntityStore<T>(
     IIdentity<T> identity,
     IPublication publication,
     ITurn turn)
-    : IEntityStore<T> where T : notnull
+    : IEntityStore<T>
 {
     private readonly string path = Path.Combine(directory, $"{typeof(T).Name}.json");
     private static readonly JsonSerializerOptions JsonOptions =

@@ -6,7 +6,7 @@ public sealed class Stagings(IIdentities identities) : IStagings
     private readonly Dictionary<Type, object> entries = new();
     private readonly List<IStagedEntries> staged = new();
 
-    public Staged<T> Entries<T>() where T : notnull
+    public Staged<T> Entries<T>()
     {
         if (entries.TryGetValue(typeof(T), out var touched))
             return (Staged<T>)touched;

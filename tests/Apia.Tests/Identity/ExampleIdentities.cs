@@ -16,5 +16,5 @@ public sealed class ExampleIdentities : IIdentities
             .With(new CommentId())
             .With(new MeasurementId());
 
-    public OneOf<IIdentity<T>, None> Identity<T>() where T : notnull => identities.Identity<T>();
+    public OneOf<IIdentity<T>, None> Identity<T>() => identities.Identity<T>();
 }

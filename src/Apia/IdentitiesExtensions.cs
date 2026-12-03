@@ -4,6 +4,6 @@ namespace Apia;
 public static class IdentitiesExtensions
 {
     /// <summary>These identities, extended by the given one.</summary>
-    public static IIdentities With<T>(this IIdentities identities, IIdentity<T> identity) where T : notnull
+    public static IIdentities With<T>(this IIdentities identities, IIdentity<T> identity)
         => new IdentitiesWith<T>(identities, identity);
 }

@@ -6,5 +6,5 @@ namespace Apia;
 /// </summary>
 public sealed class QueuedStores(ITurn turn, IStores inner) : IStores
 {
-    public IEntityStore<T> Store<T>() where T : notnull => new QueuedEntityStore<T>(turn, inner.Store<T>());
+    public IEntityStore<T> Store<T>() => new QueuedEntityStore<T>(turn, inner.Store<T>());
 }

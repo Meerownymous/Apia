@@ -1,7 +1,7 @@
 namespace Apia;
 
 /// <summary>The identity given for entities of type T, refusing a type no identity was given for.</summary>
-public sealed class GivenIdentity<T>(IIdentities identities) : IIdentity<T> where T : notnull
+public sealed class GivenIdentity<T>(IIdentities identities) : IIdentity<T>
 {
     public Guid Of(T entity)
         => identities.Identity<T>().Match(
