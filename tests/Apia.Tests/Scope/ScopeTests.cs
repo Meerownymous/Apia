@@ -18,9 +18,9 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var branch =
             new ScopeMemory<Guid>(
-                    new RamMemory(new ExampleIdentities(), new NoOverrides()),
-                    new NoOverrides(),
-                    new NoScopes<Guid>().With(new ReadOnlyAuthorScope()),
+                    new RamMemory(new ExampleIdentities(), new EmptyOverrides()),
+                    new EmptyOverrides(),
+                    new EmptyScopes<Guid>().With(new ReadOnlyAuthorScope()),
                     author)
                 .Branch();
 
@@ -35,9 +35,9 @@ public sealed class ScopeTests
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var branch =
             new ScopeMemory<Guid>(
-                    new RamMemory(new ExampleIdentities(), new NoOverrides()),
-                    new NoOverrides(),
-                    new NoScopes<Guid>().With(new AuthorScope()),
+                    new RamMemory(new ExampleIdentities(), new EmptyOverrides()),
+                    new EmptyOverrides(),
+                    new EmptyScopes<Guid>().With(new AuthorScope()),
                     author)
                 .Branch();
         await branch.Save(post);
@@ -51,12 +51,12 @@ public sealed class ScopeTests
     {
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
-        var memory = new RamMemory(new ExampleIdentities(), new NoOverrides());
+        var memory = new RamMemory(new ExampleIdentities(), new EmptyOverrides());
         var seeding = memory.Branch();
         await seeding.Save(post);
         await seeding.Commit();
         var branch =
-            new ScopeMemory<Guid>(memory, new NoOverrides(), new NoScopes<Guid>().With(new ReadOnlyAuthorScope()), author)
+            new ScopeMemory<Guid>(memory, new EmptyOverrides(), new EmptyScopes<Guid>().With(new ReadOnlyAuthorScope()), author)
                 .Branch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<Post>(post.PostId));
@@ -66,12 +66,12 @@ public sealed class ScopeTests
     public async Task Branch_Delete_Throws_WhenTheEntityIsOutsideTheScope()
     {
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
-        var memory = new RamMemory(new ExampleIdentities(), new NoOverrides());
+        var memory = new RamMemory(new ExampleIdentities(), new EmptyOverrides());
         var seeding = memory.Branch();
         await seeding.Save(post);
         await seeding.Commit();
         var branch =
-            new ScopeMemory<Guid>(memory, new NoOverrides(), new NoScopes<Guid>().With(new AuthorScope()), Guid.NewGuid())
+            new ScopeMemory<Guid>(memory, new EmptyOverrides(), new EmptyScopes<Guid>().With(new AuthorScope()), Guid.NewGuid())
                 .Branch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<Post>(post.PostId));
@@ -84,9 +84,9 @@ public sealed class ScopeTests
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var branch =
             new ScopeMemory<Guid>(
-                    new RamMemory(new ExampleIdentities(), new NoOverrides()),
-                    new NoOverrides(),
-                    new NoScopes<Guid>().With(new IndelibleAuthorScope()),
+                    new RamMemory(new ExampleIdentities(), new EmptyOverrides()),
+                    new EmptyOverrides(),
+                    new EmptyScopes<Guid>().With(new IndelibleAuthorScope()),
                     author)
                 .Branch();
         await branch.Save(post);
@@ -100,12 +100,12 @@ public sealed class ScopeTests
     {
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
-        var memory = new RamMemory(new ExampleIdentities(), new NoOverrides());
+        var memory = new RamMemory(new ExampleIdentities(), new EmptyOverrides());
         var seeding = memory.Branch();
         await seeding.Save(post);
         await seeding.Commit();
         var branch =
-            new ScopeMemory<Guid>(memory, new NoOverrides(), new NoScopes<Guid>().With(new IndelibleAuthorScope()), author)
+            new ScopeMemory<Guid>(memory, new EmptyOverrides(), new EmptyScopes<Guid>().With(new IndelibleAuthorScope()), author)
                 .Branch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<Post>(post.PostId));

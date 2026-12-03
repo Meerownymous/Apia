@@ -14,7 +14,7 @@ namespace Apia.Scope;
 /// The overrides answering here are the ones handed to this memory; the wrapped memory keeps the ones
 /// it was composed with to itself. Which overrides read past this scope is therefore a decision the
 /// composition states: handing over the same collection keeps them answering inside the
-/// scope, and handing over <see cref="NoOverrides"/> leaves every query to answer itself.
+/// scope, and handing over <see cref="EmptyOverrides"/> leaves every query to answer itself.
 /// </para>
 /// </summary>
 public sealed class ScopeMemory<TFilter>(

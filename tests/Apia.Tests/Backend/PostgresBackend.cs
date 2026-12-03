@@ -21,7 +21,7 @@ namespace Apia.Tests.Backend;
 /// </summary>
 public sealed class PostgresBackend(string connection) : IBackend
 {
-    public IMemory Memory() => Memory(new NoOverrides());
+    public IMemory Memory() => Memory(new EmptyOverrides());
 
     public IMemory Memory(IOverrides overrides)
         => new PostgresMemory(
