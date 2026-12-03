@@ -17,7 +17,7 @@ scope holds for overrides:
 
 This needs every query to name the entity types it reads. A query that answers itself is handed a
 memory that exposes only the vaults it named, and reading any other type fails, naming the query and the
-type. An undeclared read is therefore an error in the RAM test, not a leak in production. The declared
+type. An undeclared read is therefore an error the RAM test raises before production sees it. The declared
 types also give ADR-0004 its fast path and its lock set.
 
 ## Considered Options

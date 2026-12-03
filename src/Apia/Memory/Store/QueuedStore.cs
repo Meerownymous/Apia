@@ -10,8 +10,8 @@ namespace Apia.Memory.Store;
 /// commit itself compares goes to the store underneath this one, because the commit already holds the
 /// turn and would otherwise wait on itself.
 /// <para>
-/// A stream is settled while the turn is held rather than handed out to be pulled later, so that the
-/// entities a caller receives are all from one moment.
+/// A stream is settled while the turn is held, so that the entities a caller receives are all from one
+/// moment.
 /// </para>
 /// </summary>
 public sealed class QueuedStore<T>(IGuard guard, IStore<T> inner) : IStore<T>

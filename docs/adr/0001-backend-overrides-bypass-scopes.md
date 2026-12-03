@@ -30,7 +30,7 @@ business, and a hand-written statement will not.
 
 ## Consequences
 
-Supplying an override for a query that reads scope-protected entities is a security decision, not a
+Supplying an override for a query that reads scope-protected entities is a security decision as much as a
 performance decision. `ScopeMemory` must not be documented as if it were a complete boundary, and its
 own documentation says so. Revisiting this is tracked as issue #12.
 
