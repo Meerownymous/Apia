@@ -59,8 +59,8 @@ its branch, so every decision it makes is one a commit can protect.
 Sole use of the stores of one memory, for the span of a piece of work. A commit has it across its
 comparison and its write, and a read has it too, so no read falls between the writes of one commit. What
 it spans is the medium's: a process for a memory held in it, a directory for one on disk. In code it is
-`IExclusiveUse`, which says what it does for the work handed to it; `ProcessExclusiveUse` and
-`DirectoryExclusiveUse` say what is used.
+`IGuard`, which says what it does for the work handed to it; `ProcessGuard` and `DirectoryGuard` say
+what is taken and who may hold it at once.
 
 **Commit step**:
 What holds a commit's comparison and its write together so that nothing comes between them. One per

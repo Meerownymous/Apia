@@ -13,24 +13,24 @@ namespace Apia;
 /// entities a caller receives are all from one moment.
 /// </para>
 /// </summary>
-public sealed class QueuedEntityStore<T>(IExclusiveUse use, IEntityStore<T> inner) : IEntityStore<T>
+public sealed class QueuedEntityStore<T>(IGuard guard, IEntityStore<T> inner) : IEntityStore<T>
 {
-    public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => use.Outcome(() => inner.Entity(id));
+    public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => guard.Outcome(() => inner.Entity(id));
 
     public async IAsyncEnumerable<T> All()
     {
-        foreach (var entity in await use.Outcome(() => Settled(inner.All())))
+        foreach (var entity in await guard.Outcome(() => Settled(inner.All())))
             yield return entity;
     }
 
     public async IAsyncEnumerable<T> Matching(Expression<Func<T, bool>> condition)
     {
-        foreach (var entity in await use.Outcome(() => Settled(inner.Matching(condition))))
+        foreach (var entity in await guard.Outcome(() => Settled(inner.Matching(condition))))
             yield return entity;
     }
 
     public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
-        => use.Outcome(async () =>
+        => guard.Outcome(async () =>
         {
             await inner.Write(saved, removed);
             return new Written();

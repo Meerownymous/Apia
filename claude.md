@@ -2,6 +2,7 @@
 - No static classes
 - No public static methods, ever
 - No more than 5 methods per interface
+- The library keeps few interfaces, because they are what a reader learns it through. Two shapes with the same member stay one interface even where they promise different things, and the classes carry the difference in their names: ProcessGuard, DirectoryGuard and SharedDirectoryGuard are all IGuard. Classes may be many.
 - No null, ever
 - No getters
 - No setters
