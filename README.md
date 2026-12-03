@@ -240,8 +240,8 @@ decides:
 
 Each row is held to its word by a test. The contract suite asserts on every backend that a commit
 carrying an entity no identity was given for stores none of what it carried, which is the resolve-first
-promise above. `FileWriteTests` asserts that a write that throws leaves the earlier entity where it was, and that a
-commit failing on a later entity type leaves none of the earlier one. `PostgresWriteTests` asserts that
+promise above. `FileMemoryTests` asserts that a write that throws leaves the earlier entity where it was, and that a
+commit failing on a later entity type leaves none of the earlier one. `PostgresBranchTests` asserts that
 a commit tells the serializable session it opened to store what was staged and then saves it, which is
 where the single transaction comes from.
 
@@ -257,7 +257,7 @@ where the single transaction comes from.
 that a backend letting two commits through, or refusing one that contradicts nothing, cannot stay green
 by luck. Commits that compete for nothing are a case of their own there, because serializable isolation
 refuses them and in-process turns do not — [ADR-0010](docs/adr/0010-a-refusal-is-asked-about.md)
-is what they end as. `FileWriteTests` drives the race across two memories over one directory, which is
+is what they end as. `FileMemoryTests` drives the race across two memories over one directory, which is
 the case only this backend can have.
 
 Reads take the turn too, on `Apia.Ram` and `Apia.File` alike, so a read waits for a running commit and
