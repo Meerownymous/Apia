@@ -3,20 +3,20 @@ using Apia;
 namespace Apia.File;
 
 /// <summary>
-/// A turn over one of a directory's lock files, held by one holder alone. A semaphore orders the
-/// memories of this process and the lock file orders everything else holding the same directory, so two
-/// memories over one directory, and two processes over it, take the turn one after another. A
-/// <see cref="SharedDirectoryTurn"/> over the same file is kept out for as long as
-/// this is held, and keeps this out while it is held itself. The operating system drops the lock file's
-/// handle when a process ends, so a process that died holding the turn leaves none behind.
+/// Sole use of one of a directory's lock files. A semaphore orders the memories of this process and the
+/// lock file orders everything else holding the same directory, so two memories over one directory, and
+/// two processes over it, commit one after another rather than over each other. A
+/// <see cref="DirectorySharedUse"/> of the same file is kept out for as long as this is held, and keeps
+/// this out while it is held itself. The operating system drops the lock file's handle when a process
+/// ends, so a process that died holding the directory leaves none behind.
 /// </summary>
-public sealed class DirectoryTurn(string directory, string name, SemaphoreSlim turn) : IHeldWork
+public sealed class DirectoryExclusiveUse(string directory, string name, SemaphoreSlim gate) : IExclusiveUse
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
     public async Task<TOutcome> Outcome<TOutcome>(Func<Task<TOutcome>> work)
     {
-        await turn.WaitAsync();
+        await gate.WaitAsync();
         try
         {
             await using var held = await Held(Path.Combine(directory, name));
@@ -24,7 +24,7 @@ public sealed class DirectoryTurn(string directory, string name, SemaphoreSlim t
         }
         finally
         {
-            turn.Release();
+            gate.Release();
         }
     }
 
