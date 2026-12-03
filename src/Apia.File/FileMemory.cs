@@ -36,21 +36,21 @@ public sealed class FileMemory : IMemory
     public FileMemory(string directory, IIdentities identities, IOverrides overrides)
     {
         var publication = new SolePublication(
-            new DirectoryExclusiveUse(directory, Visible, new SemaphoreSlim(1, 1)),
+            new DirectoryGuard(directory, Visible, new SemaphoreSlim(1, 1)),
             new FilePublication(directory));
         var stores = new FileStores(
             directory,
             identities,
             publication,
-            new DirectorySharedUse(directory, Visible));
-        var use = new DirectoryExclusiveUse(directory, Turn, new SemaphoreSlim(1, 1));
+            new SharedDirectoryGuard(directory, Visible));
+        var guard = new DirectoryGuard(directory, Turn, new SemaphoreSlim(1, 1));
         memory = new Memory(
             new StoreVaults(stores),
             new StoreBranches(
                 stores,
                 identities,
                 overrides,
-                new QueuedCommitStep(use, new FileCommitStep(publication, new StoreCommitStep(stores)))),
+                new QueuedCommitStep(guard, new FileCommitStep(publication, new StoreCommitStep(stores)))),
             overrides);
     }
 

@@ -57,10 +57,19 @@ its branch, so every decision it makes is one a commit can protect.
 
 **Turn**:
 Sole use of the stores of one memory, for the span of a piece of work. A commit has it across its
-comparison and its write, and a read has it too, so no read falls between the writes of one commit. What
-it spans is the medium's: a process for a memory held in it, a directory for one on disk. In code it is
-`IExclusiveUse`, which says what it does for the work handed to it; `ProcessExclusiveUse` and
-`DirectoryExclusiveUse` say what is used.
+comparison and its write, so nothing comes between them. What it spans is the medium's: a process for a
+memory held in it, a directory for one on disk. In code it is `IGuard`, which says what it does for the
+work handed to it; `ProcessGuard`, `DirectoryGuard` and `SharedDirectoryGuard` say what is taken and who
+may hold it at once.
+
+Reads reach the stores on the terms their medium sets, and every medium owes a read the same answer: one
+commit's changes whole, or none of them. In process a read takes that same sole use, because the writes
+of a commit there are what makes it visible. On disk the moves that make a commit visible are what a
+read is kept clear of: the publication takes a lock file of its own alone — `DirectoryGuard` — and a
+read takes that file together with every other read — `SharedDirectoryGuard` — so any number of reads
+run at once and the half-published directory exists only while no read can be in it. On Postgres a read
+takes nothing at all, because a commit's writes are invisible until its transaction commits. See
+[ADR-0011](docs/adr/0011-a-read-waits-for-a-publication.md).
 
 **Commit step**:
 What holds a commit's comparison and its write together so that nothing comes between them. One per
