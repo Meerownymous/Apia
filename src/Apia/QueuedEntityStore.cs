@@ -13,27 +13,27 @@ namespace Apia;
 /// entities a caller receives are all from one moment.
 /// </para>
 /// </summary>
-public sealed class QueuedEntityStore<T>(IHeldWork turn, IEntityStore<T> inner) : IEntityStore<T>
+public sealed class QueuedEntityStore<T>(IExclusiveUse use, IEntityStore<T> inner) : IEntityStore<T>
 {
-    public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => turn.Outcome(() => inner.Entity(id));
+    public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => use.Outcome(() => inner.Entity(id));
 
     public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
-        => turn.Outcome(() => inner.Versions(ids));
+        => use.Outcome(() => inner.Versions(ids));
 
     public async IAsyncEnumerable<T> All()
     {
-        foreach (var entity in await turn.Outcome(() => Settled(inner.All())))
+        foreach (var entity in await use.Outcome(() => Settled(inner.All())))
             yield return entity;
     }
 
     public async IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
     {
-        foreach (var entity in await turn.Outcome(() => Settled(inner.Matching(conditions))))
+        foreach (var entity in await use.Outcome(() => Settled(inner.Matching(conditions))))
             yield return entity;
     }
 
     public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
-        => turn.Outcome(async () =>
+        => use.Outcome(async () =>
         {
             await inner.Write(saved, removed);
             return new Written();

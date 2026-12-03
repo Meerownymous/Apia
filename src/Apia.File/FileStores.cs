@@ -11,7 +11,7 @@ public sealed class FileStores(
     string directory,
     IIdentities identities,
     IPublication publication,
-    IHeldWork turn)
+    ISharedUse use)
     : IStores
 {
     private readonly ConcurrentDictionary<Type, object> stores = new();
@@ -19,5 +19,5 @@ public sealed class FileStores(
     public IEntityStore<T> Store<T>()
         => (IEntityStore<T>)stores.GetOrAdd(
             typeof(T),
-            _ => new FileEntityStore<T>(directory, new GivenIdentity<T>(identities), publication, turn));
+            _ => new FileEntityStore<T>(directory, new GivenIdentity<T>(identities), publication, use));
 }
