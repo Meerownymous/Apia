@@ -12,7 +12,7 @@ public interface IPublication
 
     /// <summary>
     /// Moves every staged file over its target. The moves are recorded on disk before the first of them,
-    /// so a publication interrupted part-way is finished rather than left half visible.
+    /// so a publication interrupted part-way is finished by the next publication of that directory.
     /// </summary>
     Task Publish();
 

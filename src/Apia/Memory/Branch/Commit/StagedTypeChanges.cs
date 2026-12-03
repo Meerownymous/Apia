@@ -16,8 +16,8 @@ public sealed class StagedTypeChanges<T>(IStore<T> store, Staged<T> staged) : IS
             return Array.Empty<Changed>();
         var stored = await store.Versions(remembered);
         // A branch can hold both memories of one id — read at a version and read as absent, in either
-        // order — and both can answer stale at once. Collecting ids rather than appending to a list of
-        // outcomes is what keeps such an id named once.
+        // order — and both can answer stale at once. The ids go into a set, so such an id is named
+        // once.
         var stale = new HashSet<Guid>();
         foreach (var read in staged.Read)
             if (HasChanged(stored, read.Key, read.Value))

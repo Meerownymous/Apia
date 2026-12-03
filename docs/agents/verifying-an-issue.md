@@ -9,7 +9,7 @@ The acceptance criterion above all others, carried in every change: a use case c
 apart (ADR-0005). #41 was asked for racing commits and the mechanism it introduced left three further
 differences — a read answering from half a commit in process, a File commit failing on a later entity
 type leaving an earlier one written, and two File memories over one directory committing over each
-other. All three were part of the same change, not follow-ups.
+other. All three landed in the same change.
 
 Done when each difference a use case could observe is either closed or driven by a test that names it.
 Throughput is not such a difference; a different answer is.
@@ -32,7 +32,7 @@ on and reading which six tests broke said what it actually does, and that is wha
 elsewhere.
 
 Where behaviour decides a design, change one thing, run the suite, read the failures. Done when a
-failure list, not an argument, picked the design.
+failure list picked the design.
 
 ## 4. Drive a race over many rounds, behind a gate
 
