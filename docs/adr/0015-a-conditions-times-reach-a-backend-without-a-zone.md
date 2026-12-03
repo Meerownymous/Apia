@@ -33,7 +33,7 @@ stated the way RAM already reads them:
   RAM gives it is the right one. Refusing what every author writes closes the divergence by taking the
   feature away.
 - **Catch Marten's refusal and filter in process.** Rejected: it answers correctly and reads the whole
-  type to do it, so a condition over a time quietly costs what ADR-0012 just stopped a point read from
+  type to do it, so a condition over a time quietly costs what ADR-0013 just stopped a point read from
   costing.
 - **Have the use case store `DateTimeOffset`**, as Npgsql's own note suggests. Rejected: the stored
   types are the use case's, and a backend may not dictate them. It stays open to an author who wants

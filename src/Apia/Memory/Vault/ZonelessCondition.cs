@@ -11,7 +11,7 @@ namespace Apia.Memory.Vault;
 /// Marten stores a DateTime as a timestamp without a time zone and Npgsql refuses to compare one
 /// against an instant that says it is UTC, which left a condition over a UTC time answering in RAM and
 /// from a file and throwing on Postgres — see
-/// docs/adr/0014-a-conditions-times-reach-a-backend-without-a-zone.md.
+/// docs/adr/0015-a-conditions-times-reach-a-backend-without-a-zone.md.
 /// </para>
 /// </summary>
 public sealed class ZonelessCondition<T>(Expression<Func<T, bool>> condition) : ICondition<T>
