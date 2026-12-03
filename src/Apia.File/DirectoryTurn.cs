@@ -10,7 +10,7 @@ namespace Apia.File;
 /// this is held, and keeps this out while it is held itself. The operating system drops the lock file's
 /// handle when a process ends, so a process that died holding the turn leaves none behind.
 /// </summary>
-public sealed class DirectoryTurn(string directory, string name, SemaphoreSlim turn) : ITurn
+public sealed class DirectoryTurn(string directory, string name, SemaphoreSlim turn) : IHeldWork
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
