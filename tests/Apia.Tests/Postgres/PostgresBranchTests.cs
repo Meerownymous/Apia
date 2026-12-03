@@ -15,7 +15,7 @@ namespace Apia.Tests.Postgres;
 /// the commit opens for itself rather than the one the branch reads through: that the write lands there
 /// is what puts it in the same transaction as the comparison before it.
 /// </summary>
-public sealed class PostgresWriteTests
+public sealed class PostgresBranchTests
 {
     [Fact]
     public async Task Commit_TellsItsOwnSession_ToStoreTheSavedEntity()

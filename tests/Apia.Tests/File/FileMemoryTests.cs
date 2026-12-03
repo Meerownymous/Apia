@@ -11,7 +11,7 @@ namespace Apia.Tests.File;
 /// type's file before it ever wrote into it, and once left an earlier type of the same commit written
 /// while a later one was not.
 /// </summary>
-public sealed class FileWriteTests
+public sealed class FileMemoryTests
 {
     [Fact]
     public async Task Commit_Throws_WhenAnEntityCannotBeSerialised()
