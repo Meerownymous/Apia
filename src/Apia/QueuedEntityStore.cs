@@ -13,7 +13,7 @@ namespace Apia;
 /// entities a caller receives are all from one moment.
 /// </para>
 /// </summary>
-public sealed class QueuedEntityStore<T>(ITurn turn, IEntityStore<T> inner) : IEntityStore<T>
+public sealed class QueuedEntityStore<T>(IHeldWork turn, IEntityStore<T> inner) : IEntityStore<T>
 {
     public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => turn.Outcome(() => inner.Entity(id));
 
