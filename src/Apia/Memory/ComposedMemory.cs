@@ -9,7 +9,7 @@ namespace Apia;
 /// docs/adr/0014-a-conditions-times-reach-a-backend-without-a-zone.md.
 /// </para>
 /// </summary>
-public sealed class Memory(IVaults vaults, IBranches branches, IOverrides overrides) : IMemory
+public sealed class ComposedMemory(IVaults vaults, IBranches branches, IOverrides overrides) : IMemory
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query)
         => overrides.Results(query, this).Match(results => results, _ => query.Results(this));

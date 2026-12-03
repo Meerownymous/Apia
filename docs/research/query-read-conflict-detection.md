@@ -7,7 +7,7 @@ the alternatives for Apia's three backends.
 
 Each claim is cited inline. Claims I could not check against the primary source are marked
 **[unverified]**, along with what they rest on instead. "Apia today" statements come from the source in
-this worktree (`src/Apia/StoreBranch.cs`, `StagedVault.cs`, `StagedChanges.cs`,
+this worktree (`src/Apia/StoreBranch.cs`, `StagedVault.cs`, `StagedTypeChanges.cs`,
 `src/Apia.Postgres/PostgresBranch.cs`, `PostgresStore.cs`, `src/Apia.Ram/RamStore.cs`,
 `src/Apia.File/FileStore.cs`).
 
@@ -125,7 +125,7 @@ this worktree (`src/Apia/StoreBranch.cs`, `StagedVault.cs`, `StagedChanges.cs`,
     is locked by a different transaction". Phase 3 writes.
   - Serializability is argued by reduction to strict two-phase locking
     ([Tu et al., "Speedy Transactions in Multicore In-Memory Databases", SOSP 2013, §4.4](https://people.csail.mit.edu/stephentu/papers/silo.pdf)).
-  - This is Apia's `StagedChanges.StaleReads` with the locking that Apia lacks.
+  - This is Apia's `StagedTypeChanges.StaleReads` with the locking that Apia lacks.
 - **Silo phantoms (node-set validation):**
   - A range scan adds the B+-tree leaf nodes that overlap the range, with their version numbers, to a
     *node-set*.

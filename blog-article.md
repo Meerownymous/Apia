@@ -167,11 +167,11 @@ public sealed class PostId : IIdentity<Post>
     public Guid Of(Post entity) => entity.PostId;
 }
 
-var identities = new Identities().With(new UserId()).With(new PostId()).With(new CommentId());
+var identities = new NoIdentities().With(new UserId()).With(new PostId()).With(new CommentId());
 
-var prototype  = new RamMemory(identities, new Overrides());
-var onDisk     = new FileMemory("/var/lib/myapp", identities, new Overrides());
-var inPostgres = new PostgresMemory(documentStore, identities, new Overrides());
+var prototype  = new RamMemory(identities, new NoOverrides());
+var onDisk     = new FileMemory("/var/lib/myapp", identities, new NoOverrides());
+var inPostgres = new PostgresMemory(documentStore, identities, new NoOverrides());
 ```
 
 The same identities compose all three. Starting a project on `RamMemory` costs nothing, and moving it
@@ -200,7 +200,7 @@ public sealed class PostgresUserFeed(IDocumentStore store) : IAggregateOverride<
 var memory = new PostgresMemory(
     documentStore,
     identities,
-    new Overrides().With(new PostgresUserFeed(documentStore)));
+    new NoOverrides().With(new PostgresUserFeed(documentStore)));
 ```
 
 The use case still calls `memory.Aggregate(new UserFeed(userId, 20))`. It never names the override and
@@ -311,7 +311,7 @@ public sealed class ConditionedAuthorScope : IScope<Post, Guid>
 }
 
 var scoped = new ScopeMemory<Guid>(
-    memory, new Overrides(), new Scopes<Guid>().With(new ConditionedAuthorScope()), signedInUserId);
+    memory, new NoOverrides(), new NoScopes<Guid>().With(new ConditionedAuthorScope()), signedInUserId);
 ```
 
 Every scope states all three rules. There are no default interface implementations in this library, so
@@ -343,8 +343,8 @@ Every use case can be exercised against `RamMemory`. No mocks, no containers, no
 public async Task PostAppearsInFeed()
 {
     var memory = new RamMemory(
-        new Identities().With(new UserId()).With(new PostId()).With(new CommentId()),
-        new Overrides());
+        new NoIdentities().With(new UserId()).With(new PostId()).With(new CommentId()),
+        new NoOverrides());
     var user = new User(Guid.NewGuid(), "alice");
     var branch = memory.Branch();
     await branch.Save(user);

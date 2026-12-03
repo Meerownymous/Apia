@@ -168,7 +168,7 @@ public sealed class MemoryTests
     public async Task Aggregate_Results_ComeFromTheOverride_WhenOneWasGiven(IBackend backend)
     {
         var author = new User(Guid.NewGuid(), "Ada");
-        var memory = backend.Memory(new Overrides().With(new HandWrittenUserFeed()));
+        var memory = backend.Memory(new NoOverrides().With(new HandWrittenUserFeed()));
         var branch = memory.Branch();
         await branch.Save(author);
         await branch.Save(new Post(Guid.NewGuid(), author.UserId, "from the store", 0, DateTime.UtcNow));
@@ -182,7 +182,7 @@ public sealed class MemoryTests
     public async Task Projection_Result_ComesFromTheOverride_WhenOneWasGiven(IBackend backend)
     {
         var author = Guid.NewGuid();
-        var memory = backend.Memory(new Overrides().With(new HandWrittenPostCount(41)));
+        var memory = backend.Memory(new NoOverrides().With(new HandWrittenPostCount(41)));
         var branch = memory.Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "from the store", 0, DateTime.UtcNow));
         await branch.Commit();
@@ -198,7 +198,7 @@ public sealed class MemoryTests
         var latest = new Post(Guid.NewGuid(), author.UserId, "Great unit test discovered", 1, DateTime.UtcNow);
         var earlier = new Post(Guid.NewGuid(), author.UserId, "written first", 0, DateTime.UtcNow.AddMinutes(-1));
         var plain = backend.Memory();
-        var overridden = backend.Memory(new Overrides().With(new ConditionedUserFeed()));
+        var overridden = backend.Memory(new NoOverrides().With(new ConditionedUserFeed()));
         foreach (var memory in new[] { plain, overridden })
         {
             var branch = memory.Branch();
@@ -221,7 +221,7 @@ public sealed class MemoryTests
     {
         var author = Guid.NewGuid();
         var plain = backend.Memory();
-        var overridden = backend.Memory(new Overrides().With(new ConditionedPostCount()));
+        var overridden = backend.Memory(new NoOverrides().With(new ConditionedPostCount()));
         foreach (var memory in new[] { plain, overridden })
         {
             var branch = memory.Branch();
@@ -241,7 +241,7 @@ public sealed class MemoryTests
     public async Task Projection_Result_ComesFromTheQuery_WhenTheOverrideGivenIsForAnotherQuery(IBackend backend)
     {
         var author = Guid.NewGuid();
-        var memory = backend.Memory(new Overrides().With(new ConditionedUserFeed()));
+        var memory = backend.Memory(new NoOverrides().With(new ConditionedUserFeed()));
         var branch = memory.Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "one", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), author, "two", 0, DateTime.UtcNow));
@@ -526,7 +526,7 @@ public sealed class MemoryTests
         await branch.Commit();
 
         Assert.True(
-            (await new ScopeMemory<Guid>(memory, new Overrides(), new Scopes<Guid>().With(new AuthorScope()), Guid.NewGuid())
+            (await new ScopeMemory<Guid>(memory, new NoOverrides(), new NoScopes<Guid>().With(new AuthorScope()), Guid.NewGuid())
                 .Vault<Post>()
                 .Entity(post.PostId))
             .Match(_ => false, _ => true));
@@ -546,7 +546,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             2,
-            (await new ScopeMemory<Guid>(memory, new Overrides(), new Scopes<Guid>().With(new AuthorScope()), author)
+            (await new ScopeMemory<Guid>(memory, new NoOverrides(), new NoScopes<Guid>().With(new AuthorScope()), author)
                 .Vault<Post>()
                 .All()
                 .ToListAsync())
@@ -566,7 +566,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             "mine",
-            (await new ScopeMemory<Guid>(memory, new Overrides(), new Scopes<Guid>().With(new AuthorScope()), author)
+            (await new ScopeMemory<Guid>(memory, new NoOverrides(), new NoScopes<Guid>().With(new AuthorScope()), author)
                 .Aggregate(new AllPosts())
                 .ToListAsync())
             .Single().Content);
@@ -586,7 +586,7 @@ public sealed class MemoryTests
         await branch.Commit();
 
         Assert.Empty(
-            await new ScopeMemory<Guid>(memory, new Overrides(), new Scopes<Guid>().With(new AuthorScope()), reader)
+            await new ScopeMemory<Guid>(memory, new NoOverrides(), new NoScopes<Guid>().With(new AuthorScope()), reader)
                 .Aggregate(new UserFeed(stranger.UserId, 20))
                 .ToListAsync());
     }
@@ -602,7 +602,7 @@ public sealed class MemoryTests
         await seeding.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
         await seeding.Commit();
         var branch =
-            new ScopeMemory<Guid>(memory, new Overrides(), new Scopes<Guid>().With(new AuthorScope()), author).Branch();
+            new ScopeMemory<Guid>(memory, new NoOverrides(), new NoScopes<Guid>().With(new AuthorScope()), author).Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine, staged", 0, DateTime.UtcNow));
 
         Assert.Equal(
@@ -625,7 +625,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             0,
-            await new ScopeMemory<Guid>(memory, new Overrides(), new Scopes<Guid>().With(new AuthorScope()), Guid.NewGuid())
+            await new ScopeMemory<Guid>(memory, new NoOverrides(), new NoScopes<Guid>().With(new AuthorScope()), Guid.NewGuid())
                 .Branch()
                 .Memory()
                 .Projection(new PostCount(stranger)));
@@ -646,7 +646,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             0,
-            await new ScopeMemory<Guid>(memory, new Overrides(), new Scopes<Guid>().With(new AuthorScope()), author)
+            await new ScopeMemory<Guid>(memory, new NoOverrides(), new NoScopes<Guid>().With(new AuthorScope()), author)
                 .Projection(new PostCount(stranger)));
     }
 
@@ -663,7 +663,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             "mine",
-            (await new ScopeMemory<Guid>(memory, new Overrides(), new Scopes<Guid>().With(new ConditionedAuthorScope()), author)
+            (await new ScopeMemory<Guid>(memory, new NoOverrides(), new NoScopes<Guid>().With(new ConditionedAuthorScope()), author)
                 .Vault<Post>()
                 .All()
                 .ToListAsync())

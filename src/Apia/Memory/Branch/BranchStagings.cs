@@ -1,7 +1,7 @@
 namespace Apia;
 
 /// <summary>The staged changes of one branch, each entity type kept until a commit names the stores.</summary>
-public sealed class Stagings(IIdentities identities) : IStagings
+public sealed class BranchStagings(IIdentities identities) : IStagings
 {
     private readonly Dictionary<Type, object> entries = new();
     private readonly List<IChangesOverStores> staged = new();
