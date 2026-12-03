@@ -11,7 +11,7 @@ namespace Apia.Tests.Counting;
 public sealed class RecordedVault<T>(
     IVault<T> inner,
     List<IReadOnlyCollection<Expression<Func<T, bool>>>> asked)
-    : IVault<T> where T : notnull
+    : IVault<T>
 {
     public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);
 

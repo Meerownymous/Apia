@@ -8,7 +8,7 @@ namespace Apia.Scope;
 /// deletable for a given filter value of type <typeparamref name="TFilter"/>. Every rule is stated:
 /// "anything you can see, you can change" is a decision, not a default.
 /// </summary>
-public interface IScope<T, TFilter> where T : notnull
+public interface IScope<T, TFilter>
 {
     /// <summary>Whether the given entity is visible for the given filter value.</summary>
     bool Includes(T entity, TFilter filter);
