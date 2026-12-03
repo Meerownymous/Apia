@@ -25,7 +25,7 @@ public sealed class RamMemory : IMemory
         var stores = new RamStores(identities);
         var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
         var queued = new QueuedStores(guard, stores);
-        memory = new Memory(
+        memory = new ComposedMemory(
             new StoreVaults(queued),
             new StoreBranches(
                 queued,
