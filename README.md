@@ -44,11 +44,11 @@ A memory is finished the moment it is constructed. There is no build step to for
 configuration is the identities of the stored types, which are backend-neutral and reused everywhere:
 
 ```csharp
-var identities = new NoIdentities().With(new UserId()).With(new PostId()).With(new CommentId());
+var identities = new EmptyIdentities().With(new UserId()).With(new PostId()).With(new CommentId());
 
-var prototype  = new RamMemory(identities, new NoOverrides());
-var onDisk     = new FileMemory("/var/lib/myapp", identities, new NoOverrides());
-var inPostgres = new PostgresMemory(documentStore, identities, new NoOverrides());
+var prototype  = new RamMemory(identities, new EmptyOverrides());
+var onDisk     = new FileMemory("/var/lib/myapp", identities, new EmptyOverrides());
+var inPostgres = new PostgresMemory(documentStore, identities, new EmptyOverrides());
 ```
 
 An identity says where an entity keeps its id:
@@ -133,7 +133,7 @@ public sealed class PostgresUserFeed(IDocumentStore store) : IAggregateOverride<
 var memory = new PostgresMemory(
     documentStore,
     identities,
-    new NoOverrides().With(new PostgresUserFeed(documentStore)));
+    new EmptyOverrides().With(new PostgresUserFeed(documentStore)));
 ```
 
 An override is handed the query it answers, which is how it learns what was asked. A query that carries
@@ -292,7 +292,7 @@ public sealed class ConditionedAuthorScope : IScope<Post, Guid>
 }
 
 var scoped = new ScopeMemory<Guid>(
-    memory, new NoOverrides(), new NoScopes<Guid>().With(new ConditionedAuthorScope()), signedInUserId);
+    memory, new EmptyOverrides(), new EmptyScopes<Guid>().With(new ConditionedAuthorScope()), signedInUserId);
 ```
 
 A query's own implementation reads through the vault, so the scope holds inside it. `Condition` lets a
@@ -339,8 +339,8 @@ the memory in production — a use case, an endpoint, a command — takes `RamMe
 public async Task PostAppearsInFeed()
 {
     var memory = new RamMemory(
-        new NoIdentities().With(new UserId()).With(new PostId()).With(new CommentId()),
-        new NoOverrides());
+        new EmptyIdentities().With(new UserId()).With(new PostId()).With(new CommentId()),
+        new EmptyOverrides());
     var user = new User(Guid.NewGuid(), "alice");
     var branch = memory.Branch();
     await branch.Save(user);
