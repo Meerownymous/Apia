@@ -21,7 +21,7 @@ public sealed class PostgresCommitStep(IDocumentStore store) : ICommitStep
     public async Task<OneOf<Committed, Stale>> Outcome(IStagings staged)
     {
         await using var session = store.LightweightSession(IsolationLevel.Serializable);
-        var outcome = await new CommitStep(new PostgresStores(session)).Outcome(staged);
+        var outcome = await new StoreCommitStep(new PostgresStores(session)).Outcome(staged);
         // A stale outcome stages nothing, so saving here writes only what a committed one wrote.
         await session.SaveChangesAsync();
         return outcome;
