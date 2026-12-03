@@ -5,7 +5,7 @@ using OneOf;
 namespace Apia.Composition;
 
 /// <summary>The given overrides, extended by a backend-specific implementation of one projection query.</summary>
-public sealed class OverrideWithProjection<TQuery, TResult>(
+public sealed class OverridesWithProjection<TQuery, TResult>(
     IOverrides inner,
     IProjectionOverride<TQuery, TResult> given)
     : IOverrides where TQuery : IProjectionQuery<TResult>

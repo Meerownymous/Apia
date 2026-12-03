@@ -4,7 +4,7 @@ using OneOf;
 namespace Apia.Composition;
 
 /// <summary>The given identities, extended by the identity of one further entity type.</summary>
-public sealed class IdentityWith<TEntity>(IIdentities inner, IIdentity<TEntity> identity)
+public sealed class IdentitiesWith<TEntity>(IIdentities inner, IIdentity<TEntity> identity)
     : IIdentities
 {
     public OneOf<IIdentity<T>, None> Identity<T>()
