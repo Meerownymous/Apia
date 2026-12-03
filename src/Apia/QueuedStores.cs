@@ -6,5 +6,5 @@ namespace Apia;
 /// </summary>
 public sealed class QueuedStores(IGuard guard, IStores inner) : IStores
 {
-    public IEntityStore<T> Store<T>() => new QueuedEntityStore<T>(guard, inner.Store<T>());
+    public IStore<T> Store<T>() => new QueuedStore<T>(guard, inner.Store<T>());
 }

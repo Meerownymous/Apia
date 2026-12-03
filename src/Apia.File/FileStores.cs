@@ -17,10 +17,10 @@ public sealed class FileStores(
 {
     private readonly ConcurrentDictionary<Type, object> stores = new();
 
-    public IEntityStore<T> Store<T>()
-        => (IEntityStore<T>)stores.GetOrAdd(
+    public IStore<T> Store<T>()
+        => (IStore<T>)stores.GetOrAdd(
             typeof(T),
-            _ => new FileEntityStore<T>(
+            _ => new FileStore<T>(
                 new GivenIdentity<T>(identities),
                 publication,
                 guard,

@@ -74,7 +74,7 @@ All four steps below are in the source tree.
 ### 1. Heal and clear out — landed
 
 Pure subtraction: the variance error removed so the solution builds, the truncate-then-write in
-`FileEntityStore` replaced by a pending file and a rename, `src/Apia.Scoped/` and the parallel policy
+`FileStore` replaced by a pending file and a rename, `src/Apia.Scoped/` and the parallel policy
 mechanism and `Conflict.cs` deleted, dead `<see cref>` tags removed and documentation generation
 switched on so they cannot come back, the readme corrected and the blog article marked stale.
 
@@ -90,13 +90,13 @@ contract suite as a `[SkippableTheory]` over a `ClassData` backend provider.
 
 ### 3. File — landed
 
-Shrunk to `FileEntityStore` plus `FileStores` and `FileMemory`. One write per type per commit, rename
+Shrunk to `FileStore` plus `FileStores` and `FileMemory`. One write per type per commit, rename
 atomicity per type, and the note that atomicity across types is not reachable on this medium written
 into `FileMemory`'s own documentation. Joined the contract suite.
 
 ### 4. Postgres — landed
 
-Rewritten against the Marten session: `PostgresEntityStore` writes into the session and
+Rewritten against the Marten session: `PostgresStore` writes into the session and
 `PostgresBranch` saves it, so a commit is one transaction. A substituted `IDocumentSession` guards the
 class of bug that shipped — a call built into a value and never invoked — without Docker; the contract
 entry runs wherever `APIA_POSTGRES_CONNECTION` is set, and is reported as skipped by name where it is
