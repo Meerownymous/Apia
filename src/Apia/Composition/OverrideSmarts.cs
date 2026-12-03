@@ -12,10 +12,10 @@ public static class OverrideSmarts
     /// <summary>These overrides, extended by a backend-specific implementation of one aggregate query.</summary>
     public static IOverrides With<TQuery, T>(this IOverrides overrides, IAggregateOverride<TQuery, T> given)
         where TQuery : IAggregateQuery<T>
-        => new OverrideWithAggregate<TQuery, T>(overrides, given);
+        => new OverridesWithAggregate<TQuery, T>(overrides, given);
 
     /// <summary>These overrides, extended by a backend-specific implementation of one projection query.</summary>
     public static IOverrides With<TQuery, T>(this IOverrides overrides, IProjectionOverride<TQuery, T> given)
         where TQuery : IProjectionQuery<T>
-        => new OverrideWithProjection<TQuery, T>(overrides, given);
+        => new OverridesWithProjection<TQuery, T>(overrides, given);
 }
