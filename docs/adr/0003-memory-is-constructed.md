@@ -1,4 +1,4 @@
-# Memory is constructed, not built
+# Memory is constructed
 
 A memory is created by its constructor from two immutable collections, the identities of the stored
 types and the optional backend overrides. There is no memory map and no `Build()` step.

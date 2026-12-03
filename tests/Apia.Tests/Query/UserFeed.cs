@@ -7,7 +7,7 @@ namespace Apia.Tests.Query;
 /// <summary>
 /// The user's personal feed — posts by the user, most recent first, with comment counts. The user and
 /// the limit it asks for are readable, so that an override supplied for this query can answer what was
-/// asked rather than only that it was asked.
+/// asked.
 /// </summary>
 public sealed record UserFeed(Guid UserId, int Limit) : IAggregateQuery<UserPostSummary>
 {

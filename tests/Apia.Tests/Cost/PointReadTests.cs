@@ -14,8 +14,8 @@ namespace Apia.Tests.Cost;
 /// of its type's file to answer for one id, so the commonest read there is grew with everything else
 /// stored under the type: two hundred reads over fifty thousand stored entities cost ten seconds, where
 /// Postgres answered the same two hundred in forty-seven milliseconds. The cost is counted in the
-/// entities a read has to parse rather than in milliseconds, because a clock ticks differently on
-/// another machine and a parse does not.
+/// entities a read has to parse, which counts the same on every machine, where a clock ticks
+/// differently on each.
 /// </summary>
 public sealed class PointReadTests
 {
@@ -57,8 +57,7 @@ public sealed class PointReadTests
         foreach (var index in Enumerable.Range(1, stored))
             await seeding.Save(new User(Guid.ParseExact($"{index:x32}", "N"), $"user-{index}"));
         await seeding.Commit();
-        // Composed by hand rather than read through the memory, so that what the file hands to a parse
-        // is counted where it happens.
+        // Composed by hand, so that what the file hands to a parse is counted where it happens.
         var store = new FileStore<User>(
             new GivenIdentity<User>(new ExampleIdentities()),
             new SolePublication(

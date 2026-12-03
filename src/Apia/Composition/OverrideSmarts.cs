@@ -5,7 +5,7 @@ namespace Apia.Composition;
 /// <summary>
 /// Fluent composition of <see cref="IOverrides"/>. The constraint tying a query to the type it returns
 /// lives on these generic methods, so overrides reach a memory through a composition — see
-/// docs/adr/0003-memory-is-constructed-not-built.md.
+/// docs/adr/0003-memory-is-constructed.md.
 /// </summary>
 public static class OverrideSmarts
 {
