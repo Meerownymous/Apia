@@ -9,6 +9,6 @@ namespace Apia.Query;
 /// </summary>
 public interface IAggregateOverride<in TQuery, T> where TQuery : IAggregateQuery<T>
 {
-    /// <summary>The results of the given query, produced by this backend rather than by the query itself.</summary>
+    /// <summary>The results of the given query, produced by this backend in the query's place.</summary>
     IAsyncEnumerable<T> Results(TQuery query, IMemory memory);
 }
