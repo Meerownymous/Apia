@@ -19,7 +19,7 @@ public sealed class FileMemoryTests
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
             new ExampleIdentities(),
-            new Overrides());
+            new NoOverrides());
         var branch = memory.Branch();
         await branch.Save(new Measurement(Guid.NewGuid(), double.NaN));
 
@@ -32,7 +32,7 @@ public sealed class FileMemoryTests
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
             new ExampleIdentities(),
-            new Overrides());
+            new NoOverrides());
         var measured = new Measurement(Guid.NewGuid(), 21.5);
         var earlier = memory.Branch();
         await earlier.Save(measured);
@@ -53,7 +53,7 @@ public sealed class FileMemoryTests
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
             new ExampleIdentities(),
-            new Overrides());
+            new NoOverrides());
         var user = new User(Guid.NewGuid(), "Miro");
         var branch = memory.Branch();
         await branch.Save(user);
@@ -68,14 +68,14 @@ public sealed class FileMemoryTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var user = new User(Guid.NewGuid(), "seeded");
-        var seeding = new FileMemory(directory, new ExampleIdentities(), new Overrides()).Branch();
+        var seeding = new FileMemory(directory, new ExampleIdentities(), new NoOverrides()).Branch();
         await seeding.Save(user);
         await seeding.Commit();
         var committed = new List<int>();
         foreach (var round in Enumerable.Range(0, 10))
         {
             var racing = Enumerable.Range(0, 4)
-                .Select(_ => new FileMemory(directory, new ExampleIdentities(), new Overrides()).Branch())
+                .Select(_ => new FileMemory(directory, new ExampleIdentities(), new NoOverrides()).Branch())
                 .ToList();
             foreach (var branch in racing)
             {

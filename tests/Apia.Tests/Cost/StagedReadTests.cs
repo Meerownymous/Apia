@@ -23,7 +23,7 @@ public sealed class StagedReadTests
         var resolved = new List<Guid>();
         var branch = new RamMemory(
                 new RecordedIdentities(new ExampleIdentities(), resolved),
-                new Overrides())
+                new NoOverrides())
             .Branch();
         var staged = Enumerable.Range(0, 50)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))

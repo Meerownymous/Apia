@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.Scope;
 
-/// <summary>Scopes extended by the rule for one further entity type.</summary>
+/// <summary>NoScopes extended by the rule for one further entity type.</summary>
 public sealed class ScopesWith<TEntity, TFilter>(IScopes<TFilter> inner, IScope<TEntity, TFilter> scope)
     : IScopes<TFilter>
 {

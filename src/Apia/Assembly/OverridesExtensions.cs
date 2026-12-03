@@ -2,8 +2,8 @@ namespace Apia;
 
 /// <summary>
 /// Fluent composition of <see cref="IOverrides"/>. The constraint tying a query to the type it returns
-/// lives on these generic methods, which is why overrides are composed rather than passed as a
-/// constructor argument — see docs/adr/0003-memory-is-constructed-not-built.md.
+/// lives on these generic methods, so overrides reach a memory through a composition — see
+/// docs/adr/0003-memory-is-constructed-not-built.md.
 /// </summary>
 public static class OverridesExtensions
 {

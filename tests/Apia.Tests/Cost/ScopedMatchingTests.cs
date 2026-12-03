@@ -24,7 +24,7 @@ public sealed class ScopedMatchingTests
         var asked = new List<IReadOnlyCollection<Expression<Func<Post, bool>>>>();
         new ScopedVault<Post, Guid>(
                 new RecordedVault<Post>(
-                    new RamMemory(new ExampleIdentities(), new Overrides()).Vault<Post>(),
+                    new RamMemory(new ExampleIdentities(), new NoOverrides()).Vault<Post>(),
                     asked),
                 new ConditionedAuthorScope(),
                 Guid.NewGuid())
