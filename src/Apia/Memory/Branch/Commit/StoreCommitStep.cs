@@ -1,6 +1,7 @@
+using Apia.Memory.Store;
 using OneOf;
 
-namespace Apia;
+namespace Apia.Memory.Branch.Commit;
 
 /// <summary>
 /// Comparing what a branch read against the given stores and writing its changes. Indivisible only as

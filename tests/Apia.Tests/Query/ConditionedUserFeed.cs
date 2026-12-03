@@ -1,3 +1,5 @@
+using Apia.Memory;
+using Apia.Query;
 using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;

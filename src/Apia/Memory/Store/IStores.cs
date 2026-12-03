@@ -1,4 +1,4 @@
-namespace Apia;
+namespace Apia.Memory.Store;
 
 /// <summary>The stores of one backend, one per entity type.</summary>
 public interface IStores

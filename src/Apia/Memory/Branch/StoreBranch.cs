@@ -1,6 +1,10 @@
+using Apia.Identity;
+using Apia.Memory.Branch.Commit;
+using Apia.Memory.Store;
+using Apia.Query;
 using OneOf;
 
-namespace Apia;
+namespace Apia.Memory.Branch;
 
 /// <summary>
 /// A unit of work over the stores of one backend. Reads and staging happen over the stores the branch

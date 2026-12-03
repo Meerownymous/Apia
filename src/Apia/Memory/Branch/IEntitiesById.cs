@@ -1,4 +1,4 @@
-namespace Apia;
+namespace Apia.Memory.Branch;
 
 /// <summary>
 /// One entity held under each id, whatever a caller keeps there. An id is resolved once, when the

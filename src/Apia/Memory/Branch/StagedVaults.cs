@@ -1,4 +1,8 @@
-namespace Apia;
+using Apia.Identity;
+using Apia.Memory.Store;
+using Apia.Memory.Vault;
+
+namespace Apia.Memory.Branch;
 
 /// <summary>The vaults of a branch's memory: staged changes layered over what the stores hold.</summary>
 public sealed class StagedVaults(IStores stores, IStagings stagings, IIdentities identities) : IVaults
