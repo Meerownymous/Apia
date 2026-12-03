@@ -1,7 +1,7 @@
 namespace Apia;
 
-/// <summary>Sole use of this process, which is the whole of a memory held in it.</summary>
-public sealed class ProcessExclusiveUse(SemaphoreSlim gate) : IExclusiveUse
+/// <summary>This process, taken alone, which is the whole of a memory held in it.</summary>
+public sealed class ProcessGuard(SemaphoreSlim gate) : IGuard
 {
     public async Task<TOutcome> Outcome<TOutcome>(Func<Task<TOutcome>> work)
     {

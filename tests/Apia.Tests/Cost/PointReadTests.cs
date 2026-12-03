@@ -58,9 +58,9 @@ public sealed class PointReadTests
         var store = new FileEntityStore<User>(
             new GivenIdentity<User>(new ExampleIdentities()),
             new SolePublication(
-                new DirectoryExclusiveUse(directory, ".apia.visible", new SemaphoreSlim(1, 1)),
+                new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1)),
                 new FilePublication(directory)),
-            new DirectorySharedUse(directory, ".apia.visible"),
+            new SharedDirectoryGuard(directory, ".apia.visible"),
             new IndexedEntityFile<User>(directory, new RecordedEntityJson<User>(new EntityJson<User>(), parsed)));
         await store.Entity(Guid.ParseExact($"{stored - 1:x32}", "N"));
 
