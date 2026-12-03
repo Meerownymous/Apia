@@ -1,4 +1,6 @@
-namespace Apia;
+using Apia.Query;
+
+namespace Apia.Composition;
 
 /// <summary>
 /// Fluent composition of <see cref="IOverrides"/>. The constraint tying a query to the type it returns

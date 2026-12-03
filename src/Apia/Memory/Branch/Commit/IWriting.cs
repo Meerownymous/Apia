@@ -1,4 +1,4 @@
-namespace Apia;
+namespace Apia.Memory.Branch.Commit;
 
 /// <summary>
 /// A write that is ready to happen: everything it needs is already resolved, so what is left can fail

@@ -1,4 +1,4 @@
-namespace Apia;
+namespace Apia.Memory.Store;
 
 /// <summary>This process, taken alone, which is the whole of a memory held in it.</summary>
 public sealed class ProcessGuard(SemaphoreSlim gate) : IGuard

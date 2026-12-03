@@ -1,4 +1,6 @@
 using System.Linq.Expressions;
+using Apia.Memory.Store;
+using Apia.Memory.Vault;
 using OneOf;
 
 namespace Apia.Scope;

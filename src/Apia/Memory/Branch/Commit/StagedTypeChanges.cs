@@ -1,4 +1,7 @@
-namespace Apia;
+using Apia.Identity;
+using Apia.Memory.Store;
+
+namespace Apia.Memory.Branch.Commit;
 
 /// <summary>The changes a branch staged for entities of type T.</summary>
 public sealed class StagedTypeChanges<T>(IStore<T> store, Staged<T> staged, IIdentity<T> identity)

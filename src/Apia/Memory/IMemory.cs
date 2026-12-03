@@ -1,4 +1,8 @@
-namespace Apia;
+using Apia.Memory.Branch;
+using Apia.Memory.Vault;
+using Apia.Query;
+
+namespace Apia.Memory;
 
 /// <summary>The storage abstraction an application is written against. One container per application.</summary>
 public interface IMemory

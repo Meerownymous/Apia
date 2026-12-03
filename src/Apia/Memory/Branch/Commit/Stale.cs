@@ -1,4 +1,4 @@
-namespace Apia;
+namespace Apia.Memory.Branch.Commit;
 
 /// <summary>
 /// The outcome of a commit whose branch read an entity that changed underneath it, naming every read

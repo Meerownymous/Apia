@@ -1,4 +1,6 @@
-namespace Apia;
+using Apia.Identity;
+
+namespace Apia.Composition;
 
 /// <summary>Fluent composition of <see cref="IIdentities"/> out of <see cref="IdentitiesWith{TEntity}"/>.</summary>
 public static class IdentitiesSmarts
