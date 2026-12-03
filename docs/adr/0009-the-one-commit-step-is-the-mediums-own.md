@@ -68,5 +68,5 @@ types it touches, so commits competing for nothing wait for each other. Postgres
 nothing. That difference is throughput, and every backend still gives a use case the same answer, which
 is where ADR-0005 draws its line. Reads waited on that same turn here, and on File a read now takes the
 publication's own turn, which is the only part of a commit it has to wait for, and which every other
-read holds with it — see [ADR-0011](0011-a-read-waits-for-a-publication.md). On File a read still opens
+read holds with it — see [ADR-0012](0012-a-read-waits-for-a-publication.md). On File a read still opens
 a lock file, which is the price of a turn that spans more than this process.
