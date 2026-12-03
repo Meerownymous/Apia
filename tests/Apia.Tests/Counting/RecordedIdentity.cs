@@ -1,3 +1,5 @@
+using Apia.Identity;
+
 namespace Apia.Tests.Counting;
 
 /// <summary>

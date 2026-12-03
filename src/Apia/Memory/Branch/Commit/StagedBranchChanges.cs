@@ -1,4 +1,4 @@
-namespace Apia;
+namespace Apia.Memory.Branch.Commit;
 
 /// <summary>
 /// Everything a branch staged, across every entity type it touched, as one set of changes. A commit

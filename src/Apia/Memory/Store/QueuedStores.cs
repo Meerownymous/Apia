@@ -1,4 +1,4 @@
-namespace Apia;
+namespace Apia.Memory.Store;
 
 /// <summary>
 /// The stores of a backend whose reads take the turn its commits take, so that no read falls between

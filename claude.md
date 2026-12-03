@@ -32,9 +32,11 @@
 - Marker interfaces are forbidden
 - Reflection is forbidden, exception: type inspection
 - Public static methods that are not extensions are forbidde
+- An extension class is a Smarts, named in the singular for the one thing it composes: IdentitySmarts, OverrideSmarts, ScopeSmarts. A smart wraps and does nothing besides: each method's body is one constructor call, or one call to a method that itself wraps. The behaviour belongs to the class a smart constructs.
 - Do not declare a variable when it is not used in more than one place, prefer combined objects and fluent calls, object and method names should always present the intent
 - Prefer breaking things up into private static methods, well named, over long hard to read code blocks
 - Prefer flat control flows over nested ones
+- Prose in this repo states a fact in the affirmative and names no alternative it excludes. The forms "X, not Y", "X rather than Y" and "X statt Y" are out, in doc comments, commit messages and ADR headings as much as in a report: a statement already excludes everything else by saying itself, so naming one of the things it excludes costs the reader a parse and settles nothing.
 - No `where T : notnull`. Null does not exist in this API, so the library spends no syntax guarding against it, and a caller who passes one has what it has coming. The constraint stays only at a border where a third-party API demands it.
 - Do not use NULL; do not use NULL as a marker. Null is only relevant when required by a third-party API, and then it must be eliminated as quickly as possible and replaced with other patterns.
 - Prefer OneOf with different outcomes to null

@@ -1,3 +1,6 @@
+using Apia.Memory;
+using Apia.Query;
+
 namespace Apia.Tests.Query;
 
 /// <summary>A backend's own answer to <see cref="PostCount"/>, standing in for a counting statement.</summary>
