@@ -1,4 +1,4 @@
-namespace Apia;
+namespace Apia.Memory.Vault;
 
 /// <summary>The vaults a memory reads through, one per entity type.</summary>
 public interface IVaults

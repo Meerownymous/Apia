@@ -1,10 +1,11 @@
-using System.Linq.Expressions;
+using Apia.Query;
 using Apia.Ram;
 using Apia.Scope;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Scoping;
+using System.Linq.Expressions;
 using Xunit;
 
 namespace Apia.Tests.Cost;

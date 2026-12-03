@@ -1,3 +1,5 @@
+using Apia.Memory;
+using Apia.Query;
 using Xunit;
 
 namespace Apia.Tests.Query;

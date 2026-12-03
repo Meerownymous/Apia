@@ -1,5 +1,7 @@
 using System.Data;
 using Apia;
+using Apia.Memory.Branch;
+using Apia.Memory.Branch.Commit;
 using Marten;
 using OneOf;
 

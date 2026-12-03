@@ -1,4 +1,6 @@
-namespace Apia;
+using Apia.Memory;
+
+namespace Apia.Query;
 
 /// <summary>
 /// A backend-specific implementation of one projection query, chosen when the memory is composed and

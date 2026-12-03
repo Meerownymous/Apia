@@ -1,4 +1,5 @@
 using Apia.File;
+using Apia.Query;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Xunit;

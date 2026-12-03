@@ -1,8 +1,10 @@
+using Apia.Memory;
+using Apia.Query;
 using OneOf;
 
-namespace Apia;
+namespace Apia.Composition;
 
-/// <summary>NoOverrides extended by a backend-specific implementation of one projection query.</summary>
+/// <summary>The given overrides, extended by a backend-specific implementation of one projection query.</summary>
 public sealed class OverridesWithProjection<TQuery, TResult>(
     IOverrides inner,
     IProjectionOverride<TQuery, TResult> given)

@@ -1,6 +1,6 @@
 using OneOf;
 
-namespace Apia;
+namespace Apia.Identity;
 
 /// <summary>
 /// The identities of the stored entity types. Backend-neutral: the same collection composes a memory

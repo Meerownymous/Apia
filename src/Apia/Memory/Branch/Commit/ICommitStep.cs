@@ -1,6 +1,6 @@
 using OneOf;
 
-namespace Apia;
+namespace Apia.Memory.Branch.Commit;
 
 /// <summary>
 /// The one step of a commit: what the branch read is compared against the stores, and the branch's

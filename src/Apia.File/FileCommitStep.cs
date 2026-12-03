@@ -1,4 +1,6 @@
 using Apia;
+using Apia.Memory.Branch;
+using Apia.Memory.Branch.Commit;
 using OneOf;
 
 namespace Apia.File;
