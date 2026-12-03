@@ -17,7 +17,7 @@ namespace Apia.File;
 /// </para>
 /// </summary>
 public sealed class FileEntityStore<T>(string directory, IIdentity<T> identity, IPublication publication)
-    : IEntityStore<T> where T : notnull
+    : IEntityStore<T>
 {
     private readonly string path = Path.Combine(directory, $"{typeof(T).Name}.json");
     private static readonly JsonSerializerOptions JsonOptions =

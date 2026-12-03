@@ -4,7 +4,7 @@ using OneOf;
 namespace Apia;
 
 /// <summary>Read access to the entities of a single type within a memory.</summary>
-public interface IVault<T> where T : notnull
+public interface IVault<T>
 {
     /// <summary>The entity with the given id, or <see cref="NotFound"/> when the memory holds none.</summary>
     Task<OneOf<T, NotFound>> Entity(Guid id);

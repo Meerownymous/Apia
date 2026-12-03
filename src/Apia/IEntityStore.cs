@@ -4,7 +4,7 @@ using OneOf;
 namespace Apia;
 
 /// <summary>The persistence of a single entity type inside one backend. Below the vault, never seen by a use case.</summary>
-public interface IEntityStore<T> where T : notnull
+public interface IEntityStore<T>
 {
     /// <summary>The stored entity with the given id at the version it is stored at, or <see cref="NotFound"/>.</summary>
     Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id);

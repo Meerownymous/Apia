@@ -16,4 +16,4 @@ public sealed record Staged<T>(
     List<T> Saved,
     HashSet<Guid> Removed,
     Dictionary<Guid, Guid> Read,
-    HashSet<Guid> Absent) where T : notnull;
+    HashSet<Guid> Absent);

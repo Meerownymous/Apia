@@ -3,13 +3,17 @@ using Apia;
 using Marten;
 using OneOf;
 
+// Marten's own members take a notnull type. Saying so in this class's signature would make every
+// caller say it too, all the way up through IStores and IVaults, so the border answers for
+// itself here and the library above stays free of it.
+#pragma warning disable CS8714
 namespace Apia.Postgres;
 
 /// <summary>
 /// The persistence of entities of type T inside one Marten session. A write reaches the session
 /// immediately and the database when the session saves, which is what makes a commit one transaction.
 /// </summary>
-public sealed class PostgresEntityStore<T>(IDocumentSession session) : IEntityStore<T> where T : notnull
+public sealed class PostgresEntityStore<T>(IDocumentSession session) : IEntityStore<T>
 {
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {

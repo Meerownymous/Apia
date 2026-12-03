@@ -6,7 +6,7 @@ using Apia;
 namespace Apia.Ram;
 
 /// <summary>The in-memory persistence of entities of type T, keyed by id and versioned on every write.</summary>
-public sealed class RamEntityStore<T>(IIdentity<T> identity) : IEntityStore<T> where T : notnull
+public sealed class RamEntityStore<T>(IIdentity<T> identity) : IEntityStore<T>
 {
     private readonly ConcurrentDictionary<Guid, Versioned<T>> entities = new();
 

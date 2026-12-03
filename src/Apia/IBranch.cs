@@ -12,10 +12,10 @@ public interface IBranch
     IMemory Memory();
 
     /// <summary>Stages the given entity, replacing any staged or stored entity with the same id.</summary>
-    Task Save<T>(T entity) where T : notnull;
+    Task Save<T>(T entity);
 
     /// <summary>Stages the removal of the entity of type T with the given id.</summary>
-    Task Delete<T>(Guid id) where T : notnull;
+    Task Delete<T>(Guid id);
 
     /// <summary>
     /// Writes every staged change, or reports <see cref="Stale"/> naming every entity this branch read

@@ -4,7 +4,7 @@ namespace Apia;
 public interface IStagings
 {
     /// <summary>The changes staged for entities of type T, empty until the branch touches the type.</summary>
-    Staged<T> Entries<T>() where T : notnull;
+    Staged<T> Entries<T>();
 
     /// <summary>
     /// The staged changes of every entity type the branch has touched, over the given stores. A commit

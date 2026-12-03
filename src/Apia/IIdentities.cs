@@ -9,5 +9,5 @@ namespace Apia;
 public interface IIdentities
 {
     /// <summary>The identity given for entities of type T, or <see cref="None"/> when none was given.</summary>
-    OneOf<IIdentity<T>, None> Identity<T>() where T : notnull;
+    OneOf<IIdentity<T>, None> Identity<T>();
 }

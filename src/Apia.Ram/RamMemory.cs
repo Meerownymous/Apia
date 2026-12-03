@@ -35,11 +35,11 @@ public sealed class RamMemory : IMemory
             overrides);
     }
 
-    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) where T : notnull => memory.Aggregate(query);
+    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => memory.Aggregate(query);
 
-    public Task<T> Projection<T>(IProjectionQuery<T> query) where T : notnull => memory.Projection(query);
+    public Task<T> Projection<T>(IProjectionQuery<T> query) => memory.Projection(query);
 
-    public IVault<T> Vault<T>() where T : notnull => memory.Vault<T>();
+    public IVault<T> Vault<T>() => memory.Vault<T>();
 
     public IBranch Branch() => memory.Branch();
 }
