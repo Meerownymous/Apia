@@ -78,8 +78,8 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     }
 
     /// <summary>
-    /// Whether the type has no file here yet, refusing a directory an earlier version of this backend
-    /// wrote rather than reading it as empty and writing over it.
+    /// Whether the type has no file here yet. A directory an earlier version of this backend wrote is
+    /// refused, so that it stays as it stands.
     /// </summary>
     private bool Absent()
     {
@@ -118,7 +118,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     /// <summary>
     /// Where the index says this id lies, or nothing where it names no such id. The index is sorted by
     /// id and every line is the same width, so the line an id would stand on is found by halving what is
-    /// left rather than by reading from the first line on.
+    /// left.
     /// </summary>
     private static async Task<OneOf<EntityPlace, NotFound>> Halved(Stream file, int count, Guid id)
     {
