@@ -3,12 +3,11 @@ using Apia;
 namespace Apia.File;
 
 /// <summary>
-/// A turn over one of a directory's lock files that every holder takes together. Any number of them
-/// hold it at once and none waits for another, while a <see cref="DirectoryTurn"/> over the same file
-/// holds it alone. That is what lets work whose only constraint is to stay clear of one indivisible
-/// step wait for that step and run freely beside everything else.
+/// Shared use of one of a directory's lock files. Any number of callers have it at once and none waits
+/// for another, while a <see cref="DirectoryExclusiveUse"/> of the same file has it alone: it is kept
+/// out while this is held, and keeps this out while it has the file itself.
 /// </summary>
-public sealed class SharedDirectoryTurn(string directory, string name) : IHeldWork
+public sealed class DirectorySharedUse(string directory, string name) : ISharedUse
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
