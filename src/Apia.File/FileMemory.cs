@@ -29,7 +29,7 @@ namespace Apia.File;
 /// Reads take a turn of their own, which they all hold together and which the publication takes alone.
 /// A read therefore sees every entity type as one commit left it, before the commit or after it, and it
 /// waits for the moves that make a commit visible — see
-/// docs/adr/0011-a-read-waits-for-a-publication.md.
+/// docs/adr/0012-a-read-waits-for-a-publication.md.
 /// </para>
 /// </summary>
 public sealed class FileMemory : IMemory
