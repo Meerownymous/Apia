@@ -3,6 +3,11 @@ namespace Apia;
 /// <summary>
 /// A memory finished the moment it is constructed. A query runs against this memory, so a query reads
 /// whatever this memory reads — the branch overlay and the scope decorator included.
+/// <para>
+/// Every vault it hands out narrows by conditions whose times name no time zone, which is where the
+/// backends are held to one answer for a condition over a time — see
+/// docs/adr/0014-a-conditions-times-reach-a-backend-without-a-zone.md.
+/// </para>
 /// </summary>
 public sealed class Memory(IVaults vaults, IBranches branches, IOverrides overrides) : IMemory
 {
@@ -12,7 +17,7 @@ public sealed class Memory(IVaults vaults, IBranches branches, IOverrides overri
     public Task<T> Projection<T>(IProjectionQuery<T> query) where T : notnull
         => overrides.Result(query, this).Match(result => result, _ => query.Result(this));
 
-    public IVault<T> Vault<T>() where T : notnull => vaults.Vault<T>();
+    public IVault<T> Vault<T>() where T : notnull => new ZonelessVault<T>(vaults.Vault<T>());
 
     public IBranch Branch() => branches.Branch();
 }

@@ -713,4 +713,22 @@ public sealed class MemoryTests
 
         await Assert.ThrowsAnyAsync<InvalidOperationException>(() => branch.Commit());
     }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_Matching_StreamsOnlyEntitiesSatisfyingTheCondition_WhenItNamesAnInstantInUtc(
+        IBackend backend)
+    {
+        var memory = backend.Memory();
+        var cutoff = DateTime.UtcNow;
+        var branch = memory.Branch();
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "after", 0, cutoff.AddMinutes(1)));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "before", 0, cutoff.AddMinutes(-1)));
+        await branch.Commit();
+
+        Assert.Equal(
+            "after",
+            (await memory.Vault<Post>().Matching(post => post.CreatedAt > cutoff).ToListAsync())
+                .Single().Content);
+    }
 }
