@@ -29,6 +29,6 @@ RAM refuses some conditions it could run perfectly well. The condition language 
 and extend, and no longer whatever Marten happens to translate.
 
 Two further divergences were found later, both where an entity's id or a condition's times reached
-Postgres differently, and both closed under this ADR rather than written down as limits — see
+Postgres differently, and both closed under this ADR — see
 docs/adr/0013-an-id-of-all-zeroes-identifies-nothing.md and
 docs/adr/0014-a-conditions-times-reach-a-backend-without-a-zone.md.

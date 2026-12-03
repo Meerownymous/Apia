@@ -6,8 +6,8 @@ namespace Apia.Memory.Vault;
 /// A condition whose instants name no time zone: every time in it the entity read is not named in is
 /// restated as the clock time it stands for.
 /// <para>
-/// A DateTime compares by its clock and not by its kind, in process and in a file alike, so dropping
-/// the kind changes no answer there. On Postgres it is the difference between an answer and none:
+/// A DateTime compares by its clock, in process and in a file alike, so dropping the kind changes no
+/// answer there. On Postgres it is the difference between an answer and none:
 /// Marten stores a DateTime as a timestamp without a time zone and Npgsql refuses to compare one
 /// against an instant that says it is UTC, which left a condition over a UTC time answering in RAM and
 /// from a file and throwing on Postgres — see
