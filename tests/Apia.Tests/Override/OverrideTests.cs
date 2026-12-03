@@ -20,7 +20,7 @@ public sealed class OverrideTests
     public async Task Aggregate_Results_ComeFromTheOverride_WhenOneWasGiven()
     {
         var answer = new Post(Guid.NewGuid(), Guid.NewGuid(), "from the backend", 0, DateTime.UtcNow);
-        var memory = new RamMemory(new ExampleIdentities(), new NoOverrides().With(new HandWrittenAllPosts(answer)));
+        var memory = new RamMemory(new ExampleIdentities(), new EmptyOverrides().With(new HandWrittenAllPosts(answer)));
         var branch = memory.Branch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "from the store", 0, DateTime.UtcNow));
         await branch.Commit();
@@ -31,7 +31,7 @@ public sealed class OverrideTests
     [Fact]
     public async Task Aggregate_Results_ComeFromTheQuery_WhenNoOverrideWasGiven()
     {
-        var memory = new RamMemory(new ExampleIdentities(), new NoOverrides());
+        var memory = new RamMemory(new ExampleIdentities(), new EmptyOverrides());
         var stored = new Post(Guid.NewGuid(), Guid.NewGuid(), "from the store", 0, DateTime.UtcNow);
         var branch = memory.Branch();
         await branch.Save(stored);
@@ -44,7 +44,7 @@ public sealed class OverrideTests
     public async Task Aggregate_Results_AnswerTheUserAndTheLimitTheQueryNamed()
     {
         var user = Guid.NewGuid();
-        var memory = new RamMemory(new ExampleIdentities(), new NoOverrides().With(new HandWrittenUserFeed()));
+        var memory = new RamMemory(new ExampleIdentities(), new EmptyOverrides().With(new HandWrittenUserFeed()));
 
         Assert.Equal(
             new[] { user.ToString(), user.ToString(), user.ToString() },
@@ -54,7 +54,7 @@ public sealed class OverrideTests
     [Fact]
     public async Task Projection_Result_ComesFromTheOverride_WhenOneWasGiven()
     {
-        var memory = new RamMemory(new ExampleIdentities(), new NoOverrides().With(new HandWrittenPostCount(41)));
+        var memory = new RamMemory(new ExampleIdentities(), new EmptyOverrides().With(new HandWrittenPostCount(41)));
 
         Assert.Equal(41, await memory.Projection(new PostCount(Guid.NewGuid())));
     }
@@ -64,9 +64,9 @@ public sealed class OverrideTests
         => Assert.Equal(
             41,
             await new ScopeMemory<Guid>(
-                    new RamMemory(new ExampleIdentities(), new NoOverrides()),
-                    new NoOverrides().With(new HandWrittenPostCount(41)),
-                    new NoScopes<Guid>().With(new AuthorScope()),
+                    new RamMemory(new ExampleIdentities(), new EmptyOverrides()),
+                    new EmptyOverrides().With(new HandWrittenPostCount(41)),
+                    new EmptyScopes<Guid>().With(new AuthorScope()),
                     Guid.NewGuid())
                 .Projection(new PostCount(Guid.NewGuid())));
 
@@ -75,9 +75,9 @@ public sealed class OverrideTests
         => Assert.Equal(
             0,
             await new ScopeMemory<Guid>(
-                    new RamMemory(new ExampleIdentities(), new NoOverrides().With(new HandWrittenPostCount(41))),
-                    new NoOverrides(),
-                    new NoScopes<Guid>().With(new AuthorScope()),
+                    new RamMemory(new ExampleIdentities(), new EmptyOverrides().With(new HandWrittenPostCount(41))),
+                    new EmptyOverrides(),
+                    new EmptyScopes<Guid>().With(new AuthorScope()),
                     Guid.NewGuid())
                 .Projection(new PostCount(Guid.NewGuid())));
 }
