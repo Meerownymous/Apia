@@ -6,9 +6,9 @@ namespace Apia.File;
 /// <summary>
 /// One directory, taken alone. A semaphore orders the memories of this process and a lock file
 /// orders everything else holding the same directory, so two memories over one directory, and two
-/// processes over it, commit one after another rather than over each other. The operating system drops
-/// the lock file's handle when a process ends, so a process that died holding the directory leaves none
-/// behind.
+/// processes over it, commit one after another, each finding the directory as the one before it left
+/// it. The operating system drops the lock file's handle when a process ends, so a process that died
+/// holding the directory leaves none behind.
 /// </summary>
 public sealed class DirectoryGuard(string directory, SemaphoreSlim gate) : IGuard
 {

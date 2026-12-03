@@ -65,6 +65,7 @@ commit or none of it.
 
 What this costs is paid in process. Every commit of a Ram or File memory takes the turn whatever entity
 types it touches, so commits competing for nothing wait for each other, and so does every read. Postgres
-has them wait for nothing. That difference is throughput rather than a different answer to a use case,
+has them wait for nothing. That difference is throughput, and every backend still gives a use case the
+same answer,
 which is where ADR-0005 draws its line. On File every read also opens the directory's lock file, which
 is the price of a turn that spans more than this process.

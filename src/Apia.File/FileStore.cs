@@ -14,8 +14,8 @@ namespace Apia.File;
 /// therefore leaves the previously stored entities untouched, and so does a commit that fails while
 /// writing a later type.
 /// <para>
-/// Exclusion is the turn's, not this store's: every read and every commit of the memory holds the
-/// directory's turn, so nothing here guards against another caller of its own.
+/// Exclusion is the turn's: every read and every commit of the memory holds the directory's turn, so
+/// nothing here guards against another caller of its own.
 /// </para>
 /// </summary>
 public sealed class FileStore<T>(string directory, IIdentity<T> identity, IPublication publication)

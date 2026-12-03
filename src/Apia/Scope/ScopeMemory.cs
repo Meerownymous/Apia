@@ -11,9 +11,9 @@ namespace Apia.Scope;
 /// not read through the vault and therefore reads past the scope — see
 /// docs/adr/0001-backend-overrides-bypass-scopes.md. This is not a complete boundary.
 /// <para>
-/// The overrides answering here are the ones handed to this memory, not the ones the wrapped memory was
-/// composed with, which it does not publish. Which overrides read past this scope is therefore a
-/// decision the composition states: handing over the same collection keeps them answering inside the
+/// The overrides answering here are the ones handed to this memory; the wrapped memory keeps the ones
+/// it was composed with to itself. Which overrides read past this scope is therefore a decision the
+/// composition states: handing over the same collection keeps them answering inside the
 /// scope, and handing over <see cref="NoOverrides"/> leaves every query to answer itself.
 /// </para>
 /// </summary>

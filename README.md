@@ -141,13 +141,13 @@ values therefore states them as values anyone holding it can read — the record
 kept in a private field is reachable only by the query's own implementation.
 
 The constraint tying a query to the type it returns lives on `With`, so a wiring mistake is a build
-error rather than a production one. Asking a query no override was supplied for is not a failure: it
+error, caught before anything ships. Asking a query no override was supplied for is not a failure: it
 runs its own implementation, which is what every query does until a project has a reason to do
 otherwise.
 
 An override reads past the vault, and therefore past any scope. That is accepted and written down in
 [ADR-0001](docs/adr/0001-backend-overrides-bypass-scopes.md): registering one for a query that touches
-scope-protected entities is a security decision, not only a performance decision.
+scope-protected entities is a security decision as much as a performance one.
 
 ---
 
@@ -183,7 +183,7 @@ await branch.Commit();
 
 A commit reports `Stale` when the store no longer answers a read by id the way it answered it: an entity
 changed underneath the branch, or an id it was told held nothing now holds one. The outcome is in the
-return type rather than thrown, so handling it is something the compiler reminds you about:
+return type, so handling it is something the compiler reminds you about:
 
 ```csharp
 (await branch.Commit()).Match(
@@ -194,14 +194,13 @@ return type rather than thrown, so handling it is something the compiler reminds
 ```
 
 `Stale` carries a `Changed` per read that went stale, each naming the entity type and the id, so a
-branch that read a user and a post is told about both rather than about the first one noticed.
+branch that read a user and a post is told about both.
 
 Nothing is written when a commit reports `Stale`: the entity keeps the value the other branch gave it.
 
 An id read as absent counts as read. A branch told there is no entity under an id, which then stages
 one under it, goes stale when another branch got there first — so two branches creating the same entity
-ends the same way as two branches editing one, rather than with the second overwriting the first in
-silence:
+ends the same way as two branches editing one — the second goes stale:
 
 ```csharp
 var branch = memory.Branch();
@@ -229,7 +228,7 @@ indivisible is the backend's own, and is written down with commit atomicity belo
 ### Commit atomicity, per backend
 
 Every staged change is resolved to the id it will be written under before any store is touched, so an
-entity that cannot be identified costs a commit nothing rather than half of it. Beyond that, the medium
+entity that cannot be identified stops a commit before it writes anything. Beyond that, the medium
 decides:
 
 | Backend | What a commit guarantees |
@@ -250,7 +249,7 @@ where the single transaction comes from.
 | Backend | What keeps comparing and writing one step |
 |---|---|
 | `Apia.Ram` | The commits of one memory take their turn, and a commit holds its turn across the comparison and the write alike |
-| `Apia.File` | The same turn, held by the directory rather than the memory: a lock file beside the entities orders two memories over one directory, and two processes over it, as well as the branches of one memory |
+| `Apia.File` | The same turn, held by the directory: a lock file beside the entities orders two memories over one directory, and two processes over it, as well as the branches of one memory |
 | `Apia.Postgres` | A serializable transaction the commit opens for itself, holding the comparison and the write. No lock, so commits that compete for nothing never wait for each other. A refusal is asked about: a read of the branch another commit has moved makes it `Stale`, and a refusal contradicting none of its reads leaves a commit that still stands and is tried again, for up to thirty seconds. The branch's own session stays outside it, so reading through a branch holds nothing open |
 
 `RacingCommitTests` drives the race on every backend: branches released together, over enough rounds
@@ -279,7 +278,7 @@ commits competing for nothing still wait for each other. `Apia.Postgres` has the
 
 A scope decides what is visible, writable and deletable for one filter value — the id of the signed-in
 user, say. Every scope states all three rules: "anything you can see, you can change" is a decision
-someone made rather than a default nobody read.
+someone made and wrote out.
 
 ```csharp
 public sealed class ConditionedAuthorScope : IScope<Post, Guid>
@@ -297,8 +296,8 @@ var scoped = new ScopeMemory<Guid>(
 ```
 
 A query's own implementation reads through the vault, so the scope holds inside it. `Condition` lets a
-backend push the rule into its own query language instead of fetching everything and discarding most of
-it. Where a rule cannot be stated as an expression, `Condition` answers `None` and the filtering happens
+backend push the rule into its own query language, so the medium does the filtering. Where a rule
+cannot be stated as an expression, `Condition` answers `None` and the filtering happens
 in process. The test project holds the author rule both ways: the class above, in
 [`ConditionedAuthorScope`](tests/Apia.Tests/Scoping/ConditionedAuthorScope.cs), and
 [`AuthorScope`](tests/Apia.Tests/Scoping/AuthorScope.cs), which states the same three rules and answers
@@ -308,7 +307,7 @@ An id outside the scope reads as `NotFound`, indistinguishable from a genuine mi
 
 A branch taken from a scoped memory refuses what the scope does not permit: a save of an entity
 `CanWrite` denies, and a removal of an entity `CanDelete` denies, each throwing
-`UnauthorizedAccessException` at the moment it is staged rather than at the commit. A removal reads the
+`UnauthorizedAccessException` at the moment it is staged. A removal reads the
 entity it is about to remove without the scope, because an entity the scope hides is exactly the one a
 removal must not reach.
 
