@@ -25,7 +25,7 @@ public sealed class StagedReadTests
         var branch = new RamMemory(
                 new RecordedIdentities(new ExampleIdentities(), resolved),
                 new EmptyOverrides())
-            .Branch();
+            .Branches().Branch();
         var staged = Enumerable.Range(0, 50)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
@@ -33,7 +33,7 @@ public sealed class StagedReadTests
             await branch.Save(post);
         resolved.Clear();
         foreach (var look in Enumerable.Range(0, read))
-            await branch.Memory().Vault<Post>().Entity(Guid.NewGuid());
+            await branch.Recall().Vault<Post>().Entity(Guid.NewGuid());
 
         Assert.Equal(staged.Count, resolved.Count);
     }

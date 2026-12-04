@@ -43,13 +43,13 @@ public sealed class PostgresCommitRoundTripTests
             var posts = Enumerable.Range(0, read)
                 .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
                 .ToList();
-            var seeding = memory.Branch();
+            var seeding = memory.Branches().Branch();
             foreach (var post in posts)
                 await seeding.Save(post);
             await seeding.Commit();
-            var branch = memory.Branch();
+            var branch = memory.Branches().Branch();
             foreach (var post in posts)
-                await branch.Memory().Vault<Post>().Entity(post.PostId);
+                await branch.Recall().Vault<Post>().Entity(post.PostId);
             await branch.Save(posts[0] with { Content = "rewritten" });
             executed.Clear();
             await branch.Commit();

@@ -11,19 +11,19 @@ namespace Apia.Tests.Query;
 /// </summary>
 public sealed record UserFeed(Guid UserId, int Limit) : IAggregateQuery<UserPostSummary>
 {
-    public async IAsyncEnumerable<UserPostSummary> Results(IMemory memory)
+    public async IAsyncEnumerable<UserPostSummary> Results(IRecall recall)
     {
         await foreach (var summary in
-            (await memory.Vault<User>().Entity(UserId)).Match(
-                author => Summaries(author, memory),
+            (await recall.Vault<User>().Entity(UserId)).Match(
+                author => Summaries(author, recall),
                 _ => AsyncEnumerable.Empty<UserPostSummary>()))
             yield return summary;
     }
 
-    private async IAsyncEnumerable<UserPostSummary> Summaries(User author, IMemory memory)
+    private async IAsyncEnumerable<UserPostSummary> Summaries(User author, IRecall recall)
     {
-        var posts = await memory.Vault<Post>().All().Where(post => post.AuthorId == UserId).ToListAsync();
-        var comments = await memory.Vault<Comment>().All().ToListAsync();
+        var posts = await recall.Vault<Post>().All().Where(post => post.AuthorId == UserId).ToListAsync();
+        var comments = await recall.Vault<Comment>().All().ToListAsync();
         foreach (var post in posts.OrderByDescending(post => post.CreatedAt).Take(Limit))
             yield return new UserPostSummary(
                 PostId: post.PostId,

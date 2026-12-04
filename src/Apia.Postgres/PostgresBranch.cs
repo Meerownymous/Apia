@@ -21,18 +21,17 @@ public sealed class PostgresBranch : IBranch
     private readonly IDocumentSession session;
     private readonly IBranch inner;
 
-    public PostgresBranch(IDocumentStore store, IIdentities identities, IOverrides overrides, IBranches branches)
+    public PostgresBranch(IDocumentStore store, IIdentities identities, IOverrides overrides)
     {
         session = store.LightweightSession();
         inner = new StoreBranch(
             new PostgresStores(session),
             identities,
             overrides,
-            branches,
             new PatientCommitStep(store, new PostgresCommitStep(store)));
     }
 
-    public IMemory Memory() => inner.Memory();
+    public IRecall Recall() => inner.Recall();
 
     public Task Save<T>(T entity) => inner.Save(entity);
 

@@ -10,11 +10,11 @@ public sealed class OverridesWithAggregate<TQuery, TResult>(
     IAggregateOverride<TQuery, TResult> given)
     : IOverrides where TQuery : IAggregateQuery<TResult>
 {
-    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IMemory memory)
-        => query is TQuery asked && given.Results(asked, memory) is IAsyncEnumerable<T> results
+    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall)
+        => query is TQuery asked && given.Results(asked, recall) is IAsyncEnumerable<T> results
             ? OneOf<IAsyncEnumerable<T>, None>.FromT0(results)
-            : inner.Results(query, memory);
+            : inner.Results(query, recall);
 
-    public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IMemory memory)
-        => inner.Result(query, memory);
+    public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall)
+        => inner.Result(query, recall);
 }

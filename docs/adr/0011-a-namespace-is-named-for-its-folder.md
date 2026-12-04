@@ -15,7 +15,7 @@ Each file now declares the namespace its folder spells, so a type's namespace le
 | `Apia` | `None` |
 | `Apia.Composition` | the `With` smarts and the decorators they construct |
 | `Apia.Identity` | `IIdentity`, `IIdentities` and their root |
-| `Apia.Memory` | `IMemory`, `ComposedMemory` |
+| `Apia.Memory` | `IMemory`, `IRecall`, `ComposedRecall` |
 | `Apia.Memory.Branch` | the branch, its stagings and its overlay |
 | `Apia.Memory.Branch.Commit` | the commit step, the staged changes and the outcomes |
 | `Apia.Memory.Store` | the store, its guards and what a read answers |

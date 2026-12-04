@@ -1,20 +1,15 @@
 using Apia.Memory;
 using Apia.Memory.Branch;
-using Apia.Memory.Vault;
 using Apia.Query;
 
 namespace Apia.Scope;
 
 /// <summary>
-/// A memory that reads and writes only what the scopes in force permit for one filter value. A query's
-/// own implementation runs against this memory, so the scope holds inside it. A backend override does
-/// not read through the vault and therefore reads past the scope — see
-/// docs/adr/0001-backend-overrides-bypass-scopes.md. This is not a complete boundary.
+/// A memory whose two sides read and write only what the scopes in force permit for one filter value.
+/// Both sides carry the same rule, so a use case handed one of them has no way around the other.
 /// <para>
-/// The overrides answering here are the ones handed to this memory; the wrapped memory keeps the ones
-/// it was composed with to itself. Which overrides read past this scope is therefore a decision the
-/// composition states: handing over the same collection keeps them answering inside the
-/// scope, and handing over <see cref="EmptyOverrides"/> leaves every query to answer itself.
+/// A backend override reads past the scope on the reading side — see
+/// docs/adr/0001-backend-overrides-bypass-scopes.md — so this is not a complete boundary.
 /// </para>
 /// </summary>
 public sealed class ScopeMemory<TFilter>(
@@ -24,16 +19,7 @@ public sealed class ScopeMemory<TFilter>(
     TFilter filter)
     : IMemory
 {
-    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query)
-        => overrides.Results(query, this).Match(results => results, _ => query.Results(this));
+    public IRecall Recall() => new ScopeRecall<TFilter>(inner.Recall(), overrides, scopes, filter);
 
-    public Task<T> Projection<T>(IProjectionQuery<T> query)
-        => overrides.Result(query, this).Match(result => result, _ => query.Result(this));
-
-    public IVault<T> Vault<T>()
-        => scopes.Scope<T>().Match<IVault<T>>(
-            scope => new ScopedVault<T, TFilter>(inner.Vault<T>(), scope, filter),
-            _ => inner.Vault<T>());
-
-    public IBranch Branch() => new ScopedBranch<TFilter>(inner.Branch(), overrides, scopes, filter);
+    public IBranches Branches() => new ScopeBranches<TFilter>(inner.Branches(), overrides, scopes, filter);
 }

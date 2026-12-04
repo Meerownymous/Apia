@@ -22,13 +22,13 @@ public sealed class RacingCommitTests
         foreach (var round in Enumerable.Range(0, 20))
         {
             var user = new User(Guid.NewGuid(), $"round-{round}");
-            var seeding = memory.Branch();
+            var seeding = memory.Branches().Branch();
             await seeding.Save(user);
             await seeding.Commit();
-            var racing = Enumerable.Range(0, 8).Select(_ => memory.Branch()).ToList();
+            var racing = Enumerable.Range(0, 8).Select(_ => memory.Branches().Branch()).ToList();
             foreach (var branch in racing)
             {
-                await branch.Memory().Vault<User>().Entity(user.UserId);
+                await branch.Recall().Vault<User>().Entity(user.UserId);
                 await branch.Save(user with { Username = "racer" });
             }
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -58,10 +58,10 @@ public sealed class RacingCommitTests
         foreach (var round in Enumerable.Range(0, 20))
         {
             var user = new User(Guid.NewGuid(), $"round-{round}");
-            var racing = Enumerable.Range(0, 8).Select(_ => memory.Branch()).ToList();
+            var racing = Enumerable.Range(0, 8).Select(_ => memory.Branches().Branch()).ToList();
             foreach (var branch in racing)
             {
-                await branch.Memory().Vault<User>().Entity(user.UserId);
+                await branch.Recall().Vault<User>().Entity(user.UserId);
                 await branch.Save(user);
             }
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -89,7 +89,7 @@ public sealed class RacingCommitTests
         var committed = new List<int>();
         foreach (var round in Enumerable.Range(0, 20))
         {
-            var racing = Enumerable.Range(0, 8).Select(_ => memory.Branch()).ToList();
+            var racing = Enumerable.Range(0, 8).Select(_ => memory.Branches().Branch()).ToList();
             foreach (var branch in racing)
                 await branch.Save(new User(Guid.NewGuid(), $"round-{round}"));
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
