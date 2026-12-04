@@ -26,10 +26,19 @@ its id, and it outlives them until it is deleted itself.
 _Avoid_: Attachment (names a role), streamable, asset, file, binary
 
 **Memory**:
-The single object all state of one bounded context goes through, and that every use case of that
-context is written against. One per bounded context; a use case that has to write through two memories
-has its context boundary in the wrong place.
+The single object all state of one bounded context goes through. One per bounded context; a use case
+that has to write through two memories has its context boundary in the wrong place. Composed once and
+handed out as its two sides, the **Recall** and the units of work; a use case is given one of them and
+states by that which it is. In code it is `IMemory`; `RamMemory`, `FileMemory` and `PostgresMemory` say
+which medium holds the entities.
 _Avoid_: Repository, context, store (store is narrower, see below)
+
+**Recall**:
+What a **Memory** gives back: everything it holds, asked as a **Query** or read through a **Vault**.
+What a use case that only reads is given, and what a **Branch** hands one that writes. It writes nothing
+and opens no unit of work, so a writing use case has no read its commit cannot protect. See
+[ADR-0007](docs/adr/0007-writing-has-its-own-entry.md).
+_Avoid_: Reader, read model, read side, query side
 
 **Backend**:
 The technique a **Memory** keeps its entities with: in process, on disk or in a database. Every backend
@@ -52,8 +61,9 @@ Commits in one transaction with every other store of its memory: one memory, one
 
 **Branch**:
 A unit of work, and the only way to write. Changes staged on it are layered over the committed state for
-anyone reading through it, and reach the stores only on commit. A use case that writes reads only through
-its branch, so every decision it makes is one a commit can protect.
+anyone reading through it, and reach the stores only on commit. A use case that writes is given the
+memory's source of branches and reads only through the branch it opens, so every decision it makes is
+one a commit can protect. That source is `IBranches`, a memory's write entry.
 
 **Turn**:
 Sole use of the stores of one memory, for the span of a piece of work. A commit has it across its

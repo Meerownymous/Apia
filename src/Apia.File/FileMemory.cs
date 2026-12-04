@@ -10,7 +10,8 @@ using Apia.Query;
 namespace Apia.File;
 
 /// <summary>
-/// A memory holding its entities on disk, one file per entity type: an index of every id at the file's
+/// A memory holding its entities on disk, its reading side and its write entry over one set of stores,
+/// one file per entity type: an index of every id at the file's
 /// head and one entity's JSON per line after it, so that a read of one entity costs that entity alone.
 /// Moving a prototype here is a change of composition and nothing else.
 /// <para>
@@ -38,7 +39,8 @@ public sealed class FileMemory : IMemory
     private const string Turn = ".apia.turn";
     private const string Visible = ".apia.visible";
 
-    private readonly IMemory memory;
+    private readonly IRecall recall;
+    private readonly IBranches branches;
 
     public FileMemory(string directory, IIdentities identities, IOverrides overrides)
     {
@@ -50,22 +52,17 @@ public sealed class FileMemory : IMemory
             identities,
             publication,
             new SharedDirectoryGuard(directory, Visible));
-        var guard = new DirectoryGuard(directory, Turn, new SemaphoreSlim(1, 1));
-        memory = new ComposedMemory(
-            new StoreVaults(stores),
-            new StoreBranches(
-                stores,
-                identities,
-                overrides,
-                new QueuedCommitStep(guard, new FileCommitStep(publication, new StoreCommitStep(stores)))),
-            overrides);
+        recall = new ComposedRecall(new StoreVaults(stores), overrides);
+        branches = new StoreBranches(
+            stores,
+            identities,
+            overrides,
+            new QueuedCommitStep(
+                new DirectoryGuard(directory, Turn, new SemaphoreSlim(1, 1)),
+                new FileCommitStep(publication, new StoreCommitStep(stores))));
     }
 
-    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => memory.Aggregate(query);
+    public IRecall Recall() => recall;
 
-    public Task<T> Projection<T>(IProjectionQuery<T> query) => memory.Projection(query);
-
-    public IVault<T> Vault<T>() => memory.Vault<T>();
-
-    public IBranch Branch() => memory.Branch();
+    public IBranches Branches() => branches;
 }

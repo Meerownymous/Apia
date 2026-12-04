@@ -7,5 +7,5 @@ namespace Apia.Tests.Query;
 /// <summary>Every post there is, read through the vault and therefore through any scope in force.</summary>
 public sealed class AllPosts : IAggregateQuery<Post>
 {
-    public IAsyncEnumerable<Post> Results(IMemory memory) => memory.Vault<Post>().All();
+    public IAsyncEnumerable<Post> Results(IRecall recall) => recall.Vault<Post>().All();
 }

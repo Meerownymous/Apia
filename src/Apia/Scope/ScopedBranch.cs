@@ -18,7 +18,7 @@ public sealed class ScopedBranch<TFilter>(
     TFilter filter)
     : IBranch
 {
-    public IMemory Memory() => new ScopeMemory<TFilter>(inner.Memory(), overrides, scopes, filter);
+    public IRecall Recall() => new ScopeRecall<TFilter>(inner.Recall(), overrides, scopes, filter);
 
     public Task Save<T>(T entity)
         => scopes.Scope<T>().Match(
@@ -39,7 +39,7 @@ public sealed class ScopedBranch<TFilter>(
     public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
 
     private async Task Refuse<T>(IScope<T, TFilter> scope, Guid id)
-        => (await inner.Memory().Vault<T>().Entity(id)).Switch(
+        => (await inner.Recall().Vault<T>().Entity(id)).Switch(
             entity =>
             {
                 if (!scope.CanDelete(entity, filter))

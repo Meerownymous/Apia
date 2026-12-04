@@ -12,19 +12,19 @@ namespace Apia.Tests.Query;
 /// </summary>
 public sealed class ConditionedUserFeed : IAggregateOverride<UserFeed, UserPostSummary>
 {
-    public async IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IMemory memory)
+    public async IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall)
     {
         await foreach (var summary in
-            (await memory.Vault<User>().Entity(query.UserId)).Match(
-                author => Summaries(author, query, memory),
+            (await recall.Vault<User>().Entity(query.UserId)).Match(
+                author => Summaries(author, query, recall),
                 _ => AsyncEnumerable.Empty<UserPostSummary>()))
             yield return summary;
     }
 
-    private static async IAsyncEnumerable<UserPostSummary> Summaries(User author, UserFeed query, IMemory memory)
+    private static async IAsyncEnumerable<UserPostSummary> Summaries(User author, UserFeed query, IRecall recall)
     {
-        var posts = await memory.Vault<Post>().Matching(post => post.AuthorId == query.UserId).ToListAsync();
-        var comments = await memory.Vault<Comment>().All().ToListAsync();
+        var posts = await recall.Vault<Post>().Matching(post => post.AuthorId == query.UserId).ToListAsync();
+        var comments = await recall.Vault<Comment>().All().ToListAsync();
         foreach (var post in posts.OrderByDescending(post => post.CreatedAt).Take(query.Limit))
             yield return new UserPostSummary(
                 PostId: post.PostId,
