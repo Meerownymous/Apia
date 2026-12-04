@@ -108,7 +108,7 @@ _Avoid_: Missing, empty, not found (NotFound is what a read answers; Absent is w
 
 **Query**:
 A question asked of a **Memory**, carrying its own storage-agnostic implementation: an **Aggregate** or a
-**Projection**. Names the entity types it reads; reading any other type is an error the RAM test raises.
+**Projection**. Names the entity types it reads; reading any other type is an error on every backend.
 
 **Aggregate**:
 A **Query** returning many results.

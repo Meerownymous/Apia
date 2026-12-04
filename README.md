@@ -88,20 +88,34 @@ var postsAnEntry   = new PostsAnEntry(prototype.Branches());
 
 ## Queries
 
-A query states the type it returns and carries its own implementation, reading through whatever memory
-it is handed. Nothing is registered, so forgetting a registration is not a class of bug that exists,
-and the compiler rejects a query paired with the wrong result type.
+A query states the type it returns, names the entity types it reads, and carries its own
+implementation, reading through whatever memory it is handed. Nothing is registered, so forgetting a
+registration is not a class of bug that exists, and the compiler rejects a query paired with the wrong
+result type.
 
 ```csharp
-public interface IAggregateQuery<T>  { IAsyncEnumerable<T> Results(IRecall recall); }
-public interface IProjectionQuery<T> { Task<T> Result(IRecall recall); }
+public interface IAggregateQuery<T>
+{
+    IEnumerable<Type> ReadTypes();
+    IAsyncEnumerable<T> Results(IRecall recall);
+}
+
+public interface IProjectionQuery<T>
+{
+    IEnumerable<Type> ReadTypes();
+    Task<T> Result(IRecall recall);
+}
 ```
 
-An aggregate returns many results; a projection returns exactly one computed result.
+An aggregate returns many results; a projection returns exactly one computed result. The recall a
+query answers through exposes the vaults of the types it named and those alone, so a read of a type it
+left unnamed stops with a message naming the query and the type.
 
 ```csharp
 public sealed record UserFeed(Guid UserId, int Limit) : IAggregateQuery<UserPostSummary>
 {
+    public IEnumerable<Type> ReadTypes() => new[] { typeof(User), typeof(Post), typeof(Comment) };
+
     public async IAsyncEnumerable<UserPostSummary> Results(IRecall recall)
     {
         await foreach (var summary in

@@ -6,7 +6,7 @@ namespace Apia.Query;
 /// A query returning exactly one computed result, carrying its own storage-agnostic implementation.
 /// <para>
 /// Name every entity type the implementation reads in <see cref="ReadTypes"/>. The recall a query
-/// answers through holds out the vaults of those types alone, so a read of a type left unnamed fails
+/// answers through exposes the vaults of those types alone, so a read of a type left unnamed fails
 /// at once, naming the query and the type — see docs/adr/0006-scopes-hold-for-overrides.md.
 /// </para>
 /// </summary>
@@ -21,7 +21,7 @@ public interface IProjectionQuery<T>
     IEnumerable<Type> ReadTypes();
 
     /// <summary>
-    /// The result of this query, read through the given recall. That recall holds out the vaults of
+    /// The result of this query, read through the given recall. That recall exposes the vaults of
     /// the types <see cref="ReadTypes"/> names, and it reads whatever the recall the query was asked
     /// through reads: a branch's staged changes and every scope in force included.
     /// </summary>
