@@ -17,25 +17,17 @@ namespace Apia.Tests.Contract;
 /// </summary>
 public sealed class UndeclaredReadTests
 {
-    private const string AggregateMessage =
-        "UnnamedMeasurements reads Measurement. Name typeof(Measurement) in " +
-        "UnnamedMeasurements.ReadTypes(), which lists every entity type a query reads.";
-
-    private const string ProjectionMessage =
-        "UnnamedMeasurementCount reads Measurement. Name typeof(Measurement) in " +
-        "UnnamedMeasurementCount.ReadTypes(), which lists every entity type a query reads.";
-
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Aggregate_Results_NameTheQueryAndTheType_WhenTheQueryReadsATypeItLeftUnnamed(
         IBackend backend)
     {
-        var memory = backend.Memory();
-
         Assert.Equal(
-            AggregateMessage,
+            "UnnamedMeasurements reads Measurement. Name typeof(Measurement) in " +
+            "UnnamedMeasurements.ReadTypes(), which lists every entity type a query reads.",
             (await Assert.ThrowsAsync<InvalidOperationException>(
-                async () => await memory.Recall().Aggregate(new UnnamedMeasurements()).ToListAsync())).Message);
+                async () =>
+                    await backend.Memory().Recall().Aggregate(new UnnamedMeasurements()).ToListAsync())).Message);
     }
 
     [SkippableTheory]
@@ -43,12 +35,12 @@ public sealed class UndeclaredReadTests
     public async Task Projection_Result_NamesTheQueryAndTheType_WhenTheQueryReadsATypeItLeftUnnamed(
         IBackend backend)
     {
-        var memory = backend.Memory();
-
         Assert.Equal(
-            ProjectionMessage,
+            "UnnamedMeasurementCount reads Measurement. Name typeof(Measurement) in " +
+            "UnnamedMeasurementCount.ReadTypes(), which lists every entity type a query reads.",
             (await Assert.ThrowsAsync<InvalidOperationException>(
-                async () => await memory.Recall().Projection(new UnnamedMeasurementCount()))).Message);
+                async () =>
+                    await backend.Memory().Recall().Projection(new UnnamedMeasurementCount()))).Message);
     }
 
     [SkippableTheory]
@@ -56,12 +48,12 @@ public sealed class UndeclaredReadTests
     public async Task Branch_Recall_Aggregate_Results_NameTheQueryAndTheType_WhenTheQueryReadsATypeItLeftUnnamed(
         IBackend backend)
     {
-        var branch = backend.Memory().Branches().Branch();
-
         Assert.Equal(
-            AggregateMessage,
+            "UnnamedMeasurements reads Measurement. Name typeof(Measurement) in " +
+            "UnnamedMeasurements.ReadTypes(), which lists every entity type a query reads.",
             (await Assert.ThrowsAsync<InvalidOperationException>(
-                async () => await branch.Recall().Aggregate(new UnnamedMeasurements()).ToListAsync())).Message);
+                async () => await backend.Memory().Branches().Branch()
+                    .Recall().Aggregate(new UnnamedMeasurements()).ToListAsync())).Message);
     }
 
     [SkippableTheory]
@@ -69,16 +61,16 @@ public sealed class UndeclaredReadTests
     public async Task Scoped_Recall_Projection_Result_NamesTheQueryAndTheType_WhenTheQueryReadsATypeItLeftUnnamed(
         IBackend backend)
     {
-        var memory = new ScopeMemory<Guid>(
-            backend.Memory(),
-            new EmptyOverrides(),
-            new EmptyScopes<Guid>().With(new AuthorScope()),
-            Guid.NewGuid());
-
         Assert.Equal(
-            ProjectionMessage,
+            "UnnamedMeasurementCount reads Measurement. Name typeof(Measurement) in " +
+            "UnnamedMeasurementCount.ReadTypes(), which lists every entity type a query reads.",
             (await Assert.ThrowsAsync<InvalidOperationException>(
-                async () => await memory.Recall().Projection(new UnnamedMeasurementCount()))).Message);
+                async () => await new ScopeMemory<Guid>(
+                        backend.Memory(),
+                        new EmptyOverrides(),
+                        new EmptyScopes<Guid>().With(new AuthorScope()),
+                        Guid.NewGuid())
+                    .Recall().Projection(new UnnamedMeasurementCount()))).Message);
     }
 
     [SkippableTheory]
@@ -116,8 +108,8 @@ public sealed class UndeclaredReadTests
     [ClassData(typeof(Backends))]
     public async Task Aggregate_Results_ComeFromTheOverride_WhenTheQueryReadsATypeItLeftUnnamed(IBackend backend)
     {
-        var memory = backend.Memory(new EmptyOverrides().With(new HandWrittenMeasurements()));
-
-        Assert.Single(await memory.Recall().Aggregate(new UnnamedMeasurements()).ToListAsync());
+        Assert.Single(
+            await backend.Memory(new EmptyOverrides().With(new HandWrittenMeasurements()))
+                .Recall().Aggregate(new UnnamedMeasurements()).ToListAsync());
     }
 }
