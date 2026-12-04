@@ -70,3 +70,14 @@ is where ADR-0005 draws its line. Reads waited on that same turn here, and on Fi
 publication's own turn, which is the only part of a commit it has to wait for, and which every other
 read holds with it — see [ADR-0012](0012-a-read-waits-for-a-publication.md). On File a read still opens
 a lock file, which is the price of a turn that spans more than this process.
+
+On Ram the turn is held exclusively for the length of what a read copies, so a commit beside a reader
+of a whole entity type waits behind that copy. Measured with one committer and one reader released
+together over three seconds, Debug build, a commit keeps 0,33× to 0,38× of its idle rate — the same
+share over 5 000 stored entities and over 200 000, because the turn alternates between an asker that
+wants microseconds and one that wants milliseconds. What grows with the stored count is the wait of a
+single commit: 2,66 ms over 5 000 entities, 3,33 ms over 50 000 and 49,93 ms over 200 000. The reader
+keeps 0,84× to 0,94× of its own idle rate, so the writer pays for both. A commit therefore waits for
+how much another entity type's worth of data someone else reads, and how often, which is a bound this
+decision names nowhere else. Whether a read of a whole type takes the turn at all is open: issue #75
+carries the question, the four candidates and this measurement.
