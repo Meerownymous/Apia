@@ -52,6 +52,11 @@ A time that stands on its own is evaluated once, where a condition compiled in R
 once per entity: `post.CreatedAt > DateTime.UtcNow` now names one instant for the whole read on every
 backend.
 
-`ZonelessCondition` walks the shapes a condition written as a C# lambda can hold. A node of any other
+`ValuedCondition` walks the shapes a condition written as a C# lambda can hold. A node of any other
 shape is left as it stands and counted as naming the entity, so it is never evaluated — a condition
 built by hand out of such a node keeps whatever zone it carries, and Postgres will refuse it as before.
+
+The class was called `ZonelessCondition` while a time was the one value it restated.
+docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md widened it to every piece the
+entity read is not named in, because Marten parses such a piece where it can read no value, and
+dropping a time's zone is now what happens to one kind of value among all of them.

@@ -55,6 +55,15 @@ _Avoid_: Theme, hook, plug-in point
 **Vault**:
 Read access to the entities of a single type within a memory.
 
+**Condition**:
+What a read of a **Vault** narrows by, written in Apia's **Condition language**: a member of the entity
+read, a value — any piece naming no parameter, which reaches every backend as the value it evaluates to
+— comparisons of those joined with `&&`, `||` and `!`, and the narrowing reads of a string beside a
+containment test over a collection of values. A construct outside the language stops the read naming it,
+on every backend alike, so that green in RAM means green on Postgres. A **Scope** states its rule in the
+same language.
+_Avoid_: Predicate, filter, expression, where clause
+
 **Store**:
 The persistence of a single entity type inside one backend. Below the vault, never seen by a use case.
 Commits in one transaction with every other store of its memory: one memory, one transaction.
