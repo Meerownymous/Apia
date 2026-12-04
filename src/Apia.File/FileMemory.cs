@@ -10,11 +10,12 @@ using Apia.Query;
 namespace Apia.File;
 
 /// <summary>
-/// A memory holding its entities on disk, one JSON file per entity type. Moving a prototype here is a
-/// change of composition and nothing else.
+/// A memory holding its entities on disk, one file per entity type: an index of every id at the file's
+/// head and one entity's JSON per line after it, so that a read of one entity costs that entity alone.
+/// Moving a prototype here is a change of composition and nothing else.
 /// <para>
 /// Commit atomicity: all or nothing, across entity types as well. Every type a commit touches is
-/// serialised into a file beside its own, and only once all of them are written does the publication
+/// written into a file beside its own, and only once all of them are written does the publication
 /// move them over the type files, having recorded the moves first. A commit that fails while writing a
 /// later type publishes none of the earlier ones, and a run interrupted between two moves is finished
 /// by the next one to open the directory.
