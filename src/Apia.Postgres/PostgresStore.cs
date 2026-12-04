@@ -17,19 +17,30 @@ namespace Apia.Postgres;
 /// The persistence of entities of type T inside one Marten session. A write reaches the session
 /// immediately and the database when the session saves, which is what makes a commit one transaction.
 /// <para>
-/// Asked for the versions of many ids, it reads them in one query against the type's own table,
-/// however many ids it is given. The table and its columns are the ones Marten's own mapping names, so
-/// a store told to lay its documents out differently is read as it laid them out.
+/// A read reaches the type's own table in one query, the entity and the version it is stored at
+/// together, and the versions of many ids come back in one query however many ids are asked about. The
+/// table and its columns are the ones Marten's own mapping names, so a store told to lay its documents
+/// out differently is read as it laid them out, and a type held per tenant answers for the session's
+/// tenant alone.
 /// </para>
 /// </summary>
 public sealed class PostgresStore<T>(IDocumentSession session) : IStore<T>
 {
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {
-        var found = await session.LoadAsync<T>(id);
-        return found is null
-            ? new NotFound()
-            : OneOf<Versioned<T>, NotFound>.FromT0(new Versioned<T>(found, await Version(found)));
+        var mapping = await Mapping();
+        await using var rows = await session.ExecuteReaderAsync(
+            Asked(
+                $"select d.data, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d "
+                + $"where d.id = @id{Tenanted(mapping)}",
+                mapping,
+                id));
+        return await rows.ReadAsync()
+            ? OneOf<Versioned<T>, NotFound>.FromT0(
+                new Versioned<T>(
+                    session.DocumentStore.Options.Serializer().FromJson<T>(rows, 0),
+                    rows.GetGuid(1)))
+            : new NotFound();
     }
 
     public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
@@ -78,7 +89,7 @@ public sealed class PostgresStore<T>(IDocumentSession session) : IStore<T>
     /// </summary>
     private async Task<IReadOnlyDictionary<Guid, Guid>> Stored(Guid[] ids)
     {
-        var mapping = session.DocumentStore.Options.FindOrResolveDocumentType(typeof(T));
+        var mapping = await Mapping();
         var query = new NpgsqlCommand(
             $"select d.id, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d "
             + $"where d.id = any(@ids){Tenanted(mapping)}");
@@ -98,11 +109,28 @@ public sealed class PostgresStore<T>(IDocumentSession session) : IStore<T>
             ? $" and d.{mapping.Metadata.TenantId.Name} = @tenant"
             : string.Empty;
 
-    private async Task<Guid> Version(T entity)
-        => await session.MetadataForAsync(entity) is { } metadata
-            ? metadata.CurrentVersion
-            : throw new InvalidOperationException(
-                $"Marten reported no metadata for the {typeof(T).Name} it had just loaded, so the version "
-                + "it is stored at is unknown. A commit could not tell whether it changed underneath the "
-                + "branch, and silently reporting it unchanged would be worse than failing here.");
+    /// <summary>
+    /// That statement with the id it asks about, and with the session's tenant where the type is held
+    /// per tenant.
+    /// </summary>
+    private NpgsqlCommand Asked(string statement, IDocumentType mapping, Guid id)
+    {
+        var query = new NpgsqlCommand(statement);
+        query.Parameters.AddWithValue("id", id);
+        if (mapping.TenancyStyle == TenancyStyle.Conjoined)
+            query.Parameters.AddWithValue("tenant", session.TenantId);
+        return query;
+    }
+
+    /// <summary>
+    /// How Marten lays the documents of type T out: the table it holds them in and its columns, that
+    /// table brought into existence first. A query written here reaches the table itself, where Marten's
+    /// own loading would have created it on the way, and Marten answers the second ask from what it
+    /// checked the first time.
+    /// </summary>
+    private async Task<IDocumentType> Mapping()
+    {
+        await session.Database.EnsureStorageExistsAsync(typeof(T));
+        return session.DocumentStore.Options.FindOrResolveDocumentType(typeof(T));
+    }
 }
