@@ -6,9 +6,10 @@ namespace Apia.Scope;
 
 /// <summary>
 /// What a memory gives back within the scopes in force for one filter value. A query's own
-/// implementation runs against this recall, so the scope holds inside it. A backend override does not
-/// read through the vault and therefore reads past the scope — see
-/// docs/adr/0001-backend-overrides-bypass-scopes.md. This is not a complete boundary.
+/// implementation runs against this recall, through the vaults of the entity types it named and those
+/// alone, so the scope holds inside it. A backend override does not read through the vault and
+/// therefore reads past the scope — see docs/adr/0001-backend-overrides-bypass-scopes.md. This is not
+/// a complete boundary.
 /// <para>
 /// The overrides answering here are the ones handed to this recall; the wrapped recall keeps the ones
 /// it was composed with to itself. Which overrides read past this scope is therefore a decision the
@@ -24,10 +25,14 @@ public sealed class ScopeRecall<TFilter>(
     : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query)
-        => overrides.Results(query, this).Match(results => results, _ => query.Results(this));
+        => overrides.Results(query, this).Match(
+            results => results,
+            _ => query.Results(new DeclaredRecall(this, query.GetType(), query.ReadTypes())));
 
     public Task<T> Projection<T>(IProjectionQuery<T> query)
-        => overrides.Result(query, this).Match(result => result, _ => query.Result(this));
+        => overrides.Result(query, this).Match(
+            result => result,
+            _ => query.Result(new DeclaredRecall(this, query.GetType(), query.ReadTypes())));
 
     public IVault<T> Vault<T>()
         => scopes.Scope<T>().Match<IVault<T>>(
