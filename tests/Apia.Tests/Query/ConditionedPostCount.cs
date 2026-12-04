@@ -12,6 +12,6 @@ namespace Apia.Tests.Query;
 /// </summary>
 public sealed class ConditionedPostCount : IProjectionOverride<PostCount, int>
 {
-    public async Task<int> Result(PostCount query, IMemory memory)
-        => await memory.Vault<Post>().Matching(post => post.AuthorId == query.AuthorId).CountAsync();
+    public async Task<int> Result(PostCount query, IRecall recall)
+        => await recall.Vault<Post>().Matching(post => post.AuthorId == query.AuthorId).CountAsync();
 }

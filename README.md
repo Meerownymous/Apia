@@ -4,17 +4,30 @@ A storage abstraction for .NET 9. A use case is written against one container �
 knows nor cares which backend holds the entities. Swapping the storage technique, and faking it wholesale
 in tests, is a change of composition and nothing else.
 
+A memory has two sides, and a use case is given one: `IRecall` to read, `IBranches` to write. What a
+writing use case reads, it reads through its branch, so its commit can protect every decision it took —
+[ADR-0007](docs/adr/0007-writing-has-its-own-entry.md).
+
 ---
 
-## The read surface
+## The two sides
 
 ```csharp
 public interface IMemory
 {
+    IRecall   Recall();
+    IBranches Branches();
+}
+```
+
+## The read surface
+
+```csharp
+public interface IRecall
+{
     IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query);
     Task<T>             Projection<T>(IProjectionQuery<T> query);
     IVault<T>           Vault<T>();
-    IBranch             Branch();
 }
 
 public interface IVault<T>
@@ -29,7 +42,7 @@ public interface IVault<T>
 by `Match`, so the absent case is answered where the read happens:
 
 ```csharp
-var greeting = (await memory.Vault<User>().Entity(id)).Match(
+var greeting = (await recall.Vault<User>().Entity(id)).Match(
     user => $"Hello, {user.Username}",
     _    => "Nobody here by that id");
 ```
@@ -63,7 +76,13 @@ public sealed class PostId : IIdentity<Post>
 ```
 
 Starting on `RamMemory` costs nothing, and moving to disk or to SQL touches the composition and no use
-case.
+case. Both sides come from that one composition, over one set of stores, so a commit through the write
+entry is visible through the recall:
+
+```csharp
+var showsATimeline = new ShowsATimeline(prototype.Recall());
+var postsAnEntry   = new PostsAnEntry(prototype.Branches());
+```
 
 ---
 
@@ -74,8 +93,8 @@ it is handed. Nothing is registered, so forgetting a registration is not a class
 and the compiler rejects a query paired with the wrong result type.
 
 ```csharp
-public interface IAggregateQuery<T>  { IAsyncEnumerable<T> Results(IMemory memory); }
-public interface IProjectionQuery<T> { Task<T> Result(IMemory memory); }
+public interface IAggregateQuery<T>  { IAsyncEnumerable<T> Results(IRecall recall); }
+public interface IProjectionQuery<T> { Task<T> Result(IRecall recall); }
 ```
 
 An aggregate returns many results; a projection returns exactly one computed result.
@@ -83,19 +102,19 @@ An aggregate returns many results; a projection returns exactly one computed res
 ```csharp
 public sealed record UserFeed(Guid UserId, int Limit) : IAggregateQuery<UserPostSummary>
 {
-    public async IAsyncEnumerable<UserPostSummary> Results(IMemory memory)
+    public async IAsyncEnumerable<UserPostSummary> Results(IRecall recall)
     {
         await foreach (var summary in
-            (await memory.Vault<User>().Entity(UserId)).Match(
-                author => Summaries(author, memory),
+            (await recall.Vault<User>().Entity(UserId)).Match(
+                author => Summaries(author, recall),
                 _      => AsyncEnumerable.Empty<UserPostSummary>()))
             yield return summary;
     }
 
-    private async IAsyncEnumerable<UserPostSummary> Summaries(User author, IMemory memory)
+    private async IAsyncEnumerable<UserPostSummary> Summaries(User author, IRecall recall)
     {
-        var posts = await memory.Vault<Post>().All().Where(post => post.AuthorId == UserId).ToListAsync();
-        var comments = await memory.Vault<Comment>().All().ToListAsync();
+        var posts = await recall.Vault<Post>().All().Where(post => post.AuthorId == UserId).ToListAsync();
+        var comments = await recall.Vault<Comment>().All().ToListAsync();
         foreach (var post in posts.OrderByDescending(post => post.CreatedAt).Take(Limit))
             yield return new UserPostSummary(
                 PostId: post.PostId,
@@ -107,7 +126,7 @@ public sealed record UserFeed(Guid UserId, int Limit) : IAggregateQuery<UserPost
     }
 }
 
-await foreach (var summary in memory.Aggregate(new UserFeed(userId, 20)))
+await foreach (var summary in memory.Recall().Aggregate(new UserFeed(userId, 20)))
     Console.WriteLine(summary.Content);
 ```
 
@@ -129,7 +148,7 @@ type. A missing override is the normal case and falls through to the query's own
 public sealed class PostgresUserFeed(IDocumentStore store) : IAggregateOverride<UserFeed, UserPostSummary>
 {
     // one statement, joined and grouped in the database, for the user and the limit the query names
-    public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IMemory memory) => ...;
+    public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall) => ...;
 }
 
 var memory = new PostgresMemory(
@@ -155,28 +174,35 @@ scope-protected entities is a security decision as much as a performance one.
 
 ## Branches
 
-A branch is a unit of work, and it is a memory you can read.
+A branch is a unit of work, and the only way to write. `IBranches` hands them out, and is the whole of
+what a writing use case receives.
 
 ```csharp
+public interface IBranches
+{
+    IBranch Branch();
+}
+
 public interface IBranch
 {
-    IMemory Memory();
+    IRecall Recall();
     Task Save<T>(T entity);
     Task Delete<T>(Guid id);
     Task<OneOf<Committed, Stale>> Commit();
 }
 ```
 
-`Memory()` hands back a memory whose vaults answer from what the branch staged, layered over what is
-committed — so writing and then reading inside one unit of work returns what was just written, and any
-query you already have runs inside the branch unchanged.
+`Recall()` hands back a read of what the branch staged, layered over what is committed — so writing and
+then reading inside one unit of work returns what was just written, and any query you already have runs
+inside the branch unchanged. It opens no further unit of work, so a writing use case has no read its
+commit cannot protect.
 
 ```csharp
-var branch = memory.Branch();
+var branch = memory.Branches().Branch();
 await branch.Save(post with { LikeCount = post.LikeCount + 1 });
 
 // reads the like it just staged
-await foreach (var summary in branch.Memory().Aggregate(new UserFeed(userId, 20))) { }
+await foreach (var summary in branch.Recall().Aggregate(new UserFeed(userId, 20))) { }
 
 await branch.Commit();
 ```
@@ -205,10 +231,10 @@ one under it, goes stale when another branch got there first — so two branches
 ends the same way as two branches editing one — the second goes stale:
 
 ```csharp
-var branch = memory.Branch();
+var branch = memory.Branches().Branch();
 
 // nothing under this id yet
-await branch.Memory().Vault<User>().Entity(id);
+await branch.Recall().Vault<User>().Entity(id);
 await branch.Save(new User(id, "Miro"));
 
 // Stale, naming User id, if another branch committed a user under that id meanwhile
@@ -307,11 +333,14 @@ in process. The test project holds the author rule both ways: the class above, i
 
 An id outside the scope reads as `NotFound`, indistinguishable from a genuine miss.
 
-A branch taken from a scoped memory refuses what the scope does not permit: a save of an entity
+A branch from a scoped memory's write entry refuses what the scope does not permit: a save of an entity
 `CanWrite` denies, and a removal of an entity `CanDelete` denies, each throwing
 `UnauthorizedAccessException` at the moment it is staged. A removal reads the
 entity it is about to remove without the scope, because an entity the scope hides is exactly the one a
 removal must not reach.
+
+A scoped memory carries the rule on both sides, a scoped read and a scoped write entry, so neither has
+a way around the other.
 
 `ScopeMemory` is not a complete boundary: a backend override reads past it. See
 [ADR-0001](docs/adr/0001-backend-overrides-bypass-scopes.md).
@@ -344,18 +373,19 @@ public async Task PostAppearsInFeed()
         new EmptyIdentities().With(new UserId()).With(new PostId()).With(new CommentId()),
         new EmptyOverrides());
     var user = new User(Guid.NewGuid(), "alice");
-    var branch = memory.Branch();
+    var branch = memory.Branches().Branch();
     await branch.Save(user);
     await branch.Save(new Post(Guid.NewGuid(), user.UserId, "Hello, world", LikeCount: 0, DateTime.UtcNow));
     await branch.Commit();
 
-    Assert.Single(await memory.Aggregate(new UserFeed(user.UserId, 10)).ToListAsync());
+    Assert.Single(await memory.Recall().Aggregate(new UserFeed(user.UserId, 10)).ToListAsync());
 }
 ```
 
-The library's own suite works the same way: one contract suite runs through the memory against every
-backend, so a backend that does not actually write cannot be green. A backend this machine cannot reach
-is reported as skipped by name, so a green local run cannot be mistaken for full coverage. Set
+The library's own suite works the same way: one contract suite runs through both sides of a memory
+against every backend, writing only through the write entry, so a backend that does not actually write
+cannot be green. A backend this machine cannot reach is reported as skipped by name, so a green local
+run cannot be mistaken for full coverage. Set
 `APIA_POSTGRES_CONNECTION` to include Postgres; CI sets it against a Postgres service.
 
 Every promise this readme makes is one the suite keeps. The reads, the queries, the overrides, the
@@ -368,8 +398,9 @@ a scope refuses to write or to remove is held in
 
 ## Vocabulary
 
-The word for the thing that is stored is **entity**. The full glossary — memory, vault, store, branch,
-commit, stale, aggregate, projection, override, scope, filter — lives in [CONTEXT.md](CONTEXT.md).
+The word for the thing that is stored is **entity**. The full glossary — memory, recall, vault, store,
+branch, commit, stale, aggregate, projection, override, scope, filter — lives in
+[CONTEXT.md](CONTEXT.md).
 
 ---
 

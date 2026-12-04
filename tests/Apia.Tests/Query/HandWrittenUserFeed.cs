@@ -9,7 +9,7 @@ namespace Apia.Tests.Query;
 /// </summary>
 public sealed class HandWrittenUserFeed : IAggregateOverride<UserFeed, UserPostSummary>
 {
-    public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IMemory memory)
+    public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall)
         => Enumerable
             .Range(0, query.Limit)
             .Select(_ => new UserPostSummary(

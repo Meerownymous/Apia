@@ -19,7 +19,7 @@ public sealed class CommitVisibilityTests
         var memory = backend.Memory();
         var userId = Guid.NewGuid();
         var postId = Guid.NewGuid();
-        var seeding = memory.Branch();
+        var seeding = memory.Branches().Branch();
         await seeding.Save(new User(userId, "seeded"));
         await seeding.Save(new Post(postId, userId, "seeded", 0, DateTime.UnixEpoch));
         await seeding.Commit();
@@ -27,7 +27,7 @@ public sealed class CommitVisibilityTests
         foreach (var round in Enumerable.Range(0, 20))
         {
             var written = $"round-{round}";
-            var writing = memory.Branch();
+            var writing = memory.Branches().Branch();
             await writing.Save(new User(userId, written));
             await writing.Save(new Post(postId, userId, written, round, DateTime.UnixEpoch));
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -46,9 +46,9 @@ public sealed class CommitVisibilityTests
                     // The user is read first, so finding it written means the commit it belongs to has
                     // gone out. The post, read after that, can only still be unchanged where a commit
                     // became visible one entity type at a time.
-                    seen |= (await memory.Vault<User>().Entity(userId))
+                    seen |= (await memory.Recall().Vault<User>().Entity(userId))
                                 .Match(found => found.Username == written, _ => false)
-                            && (await memory.Vault<Post>().Entity(postId))
+                            && (await memory.Recall().Vault<Post>().Entity(postId))
                                 .Match(found => found.Content != written, _ => true);
                 return seen;
             });

@@ -27,7 +27,7 @@ public sealed class PostgresBranchTests
         store.LightweightSession().Returns(Substitute.For<IDocumentSession>());
         store.LightweightSession(IsolationLevel.Serializable).Returns(committing);
         var user = new User(Guid.NewGuid(), "Miro");
-        var branch = new PostgresBranch(store, new ExampleIdentities(), new EmptyOverrides(), Substitute.For<IBranches>());
+        var branch = new PostgresBranch(store, new ExampleIdentities(), new EmptyOverrides());
         await branch.Save(user);
         await branch.Commit();
 
@@ -42,7 +42,7 @@ public sealed class PostgresBranchTests
         store.LightweightSession().Returns(Substitute.For<IDocumentSession>());
         store.LightweightSession(IsolationLevel.Serializable).Returns(committing);
         var id = Guid.NewGuid();
-        var branch = new PostgresBranch(store, new ExampleIdentities(), new EmptyOverrides(), Substitute.For<IBranches>());
+        var branch = new PostgresBranch(store, new ExampleIdentities(), new EmptyOverrides());
         await branch.Delete<User>(id);
         await branch.Commit();
 
@@ -56,7 +56,7 @@ public sealed class PostgresBranchTests
         var store = Substitute.For<IDocumentStore>();
         store.LightweightSession().Returns(Substitute.For<IDocumentSession>());
         store.LightweightSession(IsolationLevel.Serializable).Returns(committing);
-        var branch = new PostgresBranch(store, new ExampleIdentities(), new EmptyOverrides(), Substitute.For<IBranches>());
+        var branch = new PostgresBranch(store, new ExampleIdentities(), new EmptyOverrides());
         await branch.Save(new User(Guid.NewGuid(), "Miro"));
         await branch.Commit();
 
@@ -69,7 +69,7 @@ public sealed class PostgresBranchTests
         var store = Substitute.For<IDocumentStore>();
         store.LightweightSession().Returns(Substitute.For<IDocumentSession>());
         store.LightweightSession(IsolationLevel.Serializable).Returns(Substitute.For<IDocumentSession>());
-        var branch = new PostgresBranch(store, new ExampleIdentities(), new EmptyOverrides(), Substitute.For<IBranches>());
+        var branch = new PostgresBranch(store, new ExampleIdentities(), new EmptyOverrides());
         await branch.Save(new User(Guid.NewGuid(), "Miro"));
         await branch.Commit();
 
@@ -83,7 +83,7 @@ public sealed class PostgresBranchTests
         var store = Substitute.For<IDocumentStore>();
         store.LightweightSession().Returns(Substitute.For<IDocumentSession>());
         store.LightweightSession(IsolationLevel.Serializable).Returns(committing);
-        var branch = new PostgresBranch(store, new ExampleIdentities(), new EmptyOverrides(), Substitute.For<IBranches>());
+        var branch = new PostgresBranch(store, new ExampleIdentities(), new EmptyOverrides());
         await branch.Commit();
 
         committing.DidNotReceive().Store(Arg.Any<User>());

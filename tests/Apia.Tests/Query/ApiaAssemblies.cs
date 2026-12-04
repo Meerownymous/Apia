@@ -12,7 +12,7 @@ public sealed class ApiaAssemblies : TheoryData<Assembly>
 {
     public ApiaAssemblies()
     {
-        Add(typeof(IMemory).Assembly);
+        Add(typeof(IRecall).Assembly);
         Add(typeof(RamMemory).Assembly);
         Add(typeof(FileMemory).Assembly);
         Add(typeof(PostgresMemory).Assembly);
