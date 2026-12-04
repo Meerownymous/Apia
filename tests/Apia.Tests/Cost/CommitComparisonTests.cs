@@ -31,20 +31,18 @@ public sealed class CommitComparisonTests
         var stores = new RecordedStores(new RamStores(identities), asked);
         var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
         var queued = new QueuedStores(guard, stores);
-        var memory = new ComposedMemory(
-            new StoreVaults(queued),
-            new StoreBranches(queued, identities, overrides, new QueuedCommitStep(guard, new StoreCommitStep(stores))),
-            overrides);
+        var branches = new StoreBranches(
+            queued, identities, overrides, new QueuedCommitStep(guard, new StoreCommitStep(stores)));
         var posts = Enumerable.Range(0, read)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seeding = memory.Branch();
+        var seeding = branches.Branch();
         foreach (var post in posts)
             await seeding.Save(post);
         await seeding.Commit();
-        var branch = memory.Branch();
+        var branch = branches.Branch();
         foreach (var post in posts)
-            await branch.Memory().Vault<Post>().Entity(post.PostId);
+            await branch.Recall().Vault<Post>().Entity(post.PostId);
         await branch.Save(posts[0] with { Content = "rewritten" });
         asked.Clear();
         await branch.Commit();

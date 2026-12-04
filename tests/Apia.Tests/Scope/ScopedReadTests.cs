@@ -21,7 +21,7 @@ public sealed class ScopedReadTests
     {
         var author = Guid.NewGuid();
         var memory = new RamMemory(new ExampleIdentities(), new EmptyOverrides());
-        var seeding = memory.Branch();
+        var seeding = memory.Branches().Branch();
         await seeding.Save(new Post(Guid.NewGuid(), author, "mine, liked", 7, DateTime.UnixEpoch));
         await seeding.Save(new Post(Guid.NewGuid(), author, "mine, unliked", 1, DateTime.UnixEpoch));
         await seeding.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's, liked", 9, DateTime.UnixEpoch));
@@ -29,7 +29,7 @@ public sealed class ScopedReadTests
 
         Assert.Equal(
             new[] { "mine, liked" },
-            await new ScopedVault<Post, Guid>(memory.Vault<Post>(), scope, author)
+            await new ScopedVault<Post, Guid>(memory.Recall().Vault<Post>(), scope, author)
                 .Matching(post => post.LikeCount > 3)
                 .Select(post => post.Content)
                 .ToListAsync());

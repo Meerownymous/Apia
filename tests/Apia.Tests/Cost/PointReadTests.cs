@@ -25,7 +25,7 @@ public sealed class PointReadTests
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyOverrides());
         var sought = new User(Guid.NewGuid(), "sought");
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(sought);
         await branch.Save(new User(Guid.NewGuid(), "spoiled"));
         await branch.Commit();
@@ -40,7 +40,7 @@ public sealed class PointReadTests
 
         Assert.Equal(
             sought,
-            (await memory.Vault<User>().Entity(sought.UserId))
+            (await memory.Recall().Vault<User>().Entity(sought.UserId))
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound")));
     }
 
@@ -51,7 +51,7 @@ public sealed class PointReadTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var parsed = new List<int>();
-        var seeding = new FileMemory(directory, new ExampleIdentities(), new EmptyOverrides()).Branch();
+        var seeding = new FileMemory(directory, new ExampleIdentities(), new EmptyOverrides()).Branches().Branch();
         // Counted from one: an id of all zeroes identifies nothing and no backend stores one, which
         // docs/adr/0014-an-id-of-all-zeroes-identifies-nothing.md states.
         foreach (var index in Enumerable.Range(1, stored))

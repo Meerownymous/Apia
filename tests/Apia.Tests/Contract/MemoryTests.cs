@@ -22,13 +22,13 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var user = new User(Guid.NewGuid(), "Ada");
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(user);
         await branch.Commit();
 
         Assert.Equal(
             user,
-            (await memory.Vault<User>().Entity(user.UserId))
+            (await memory.Recall().Vault<User>().Entity(user.UserId))
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound")));
     }
 
@@ -38,9 +38,9 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var user = new User(Guid.NewGuid(), "Ada");
-        await memory.Branch().Save(user);
+        await memory.Branches().Branch().Save(user);
 
-        Assert.True((await memory.Vault<User>().Entity(user.UserId)).Match(_ => false, _ => true));
+        Assert.True((await memory.Recall().Vault<User>().Entity(user.UserId)).Match(_ => false, _ => true));
     }
 
     [SkippableTheory]
@@ -49,14 +49,14 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var user = new User(Guid.NewGuid(), "Ada");
-        var saving = memory.Branch();
+        var saving = memory.Branches().Branch();
         await saving.Save(user);
         await saving.Commit();
-        var deleting = memory.Branch();
+        var deleting = memory.Branches().Branch();
         await deleting.Delete<User>(user.UserId);
         await deleting.Commit();
 
-        Assert.True((await memory.Vault<User>().Entity(user.UserId)).Match(_ => false, _ => true));
+        Assert.True((await memory.Recall().Vault<User>().Entity(user.UserId)).Match(_ => false, _ => true));
     }
 
     [SkippableTheory]
@@ -65,16 +65,16 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var user = new User(Guid.NewGuid(), "Ada");
-        var first = memory.Branch();
+        var first = memory.Branches().Branch();
         await first.Save(user);
         await first.Commit();
-        var second = memory.Branch();
+        var second = memory.Branches().Branch();
         await second.Save(user with { Username = "Ralph" });
         await second.Commit();
 
         Assert.Equal(
             "Ralph",
-            (await memory.Vault<User>().Entity(user.UserId))
+            (await memory.Recall().Vault<User>().Entity(user.UserId))
                 .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound")));
     }
 
@@ -83,12 +83,12 @@ public sealed class MemoryTests
     public async Task Vault_All_StreamsEveryEntity(IBackend backend)
     {
         var memory = backend.Memory();
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(new User(Guid.NewGuid(), "Ada"));
         await branch.Save(new User(Guid.NewGuid(), "Ralph"));
         await branch.Commit();
 
-        Assert.Equal(2, (await memory.Vault<User>().All().ToListAsync()).Count);
+        Assert.Equal(2, (await memory.Recall().Vault<User>().All().ToListAsync()).Count);
     }
 
     [SkippableTheory]
@@ -96,14 +96,14 @@ public sealed class MemoryTests
     public async Task Vault_Matching_StreamsOnlyEntitiesSatisfyingTheCondition(IBackend backend)
     {
         var memory = backend.Memory();
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UtcNow));
         await branch.Commit();
 
         Assert.Equal(
             "liked",
-            (await memory.Vault<Post>().Matching(post => post.LikeCount > 3).ToListAsync()).Single().Content);
+            (await memory.Recall().Vault<Post>().Matching(post => post.LikeCount > 3).ToListAsync()).Single().Content);
     }
 
     [SkippableTheory]
@@ -113,7 +113,7 @@ public sealed class MemoryTests
         var memory = backend.Memory();
         var author = new User(Guid.NewGuid(), "Ada");
         var post = new Post(Guid.NewGuid(), author.UserId, "Great unit test discovered", 1, DateTime.UtcNow);
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(author);
         await branch.Save(post);
         await branch.Save(new Comment(Guid.NewGuid(), post.PostId, Guid.NewGuid(), "Mine smells like cat food", DateTime.UtcNow));
@@ -121,7 +121,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             new UserPostSummary(post.PostId, "Ada", post.Content, 1, 1, post.CreatedAt),
-            (await memory.Aggregate(new UserFeed(author.UserId, 20)).ToListAsync()).Single());
+            (await memory.Recall().Aggregate(new UserFeed(author.UserId, 20)).ToListAsync()).Single());
     }
 
     [SkippableTheory]
@@ -130,12 +130,12 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var author = new User(Guid.NewGuid(), "Ada");
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(author);
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
         await branch.Commit();
 
-        Assert.Empty(await memory.Aggregate(new UserFeed(author.UserId, 20)).ToListAsync());
+        Assert.Empty(await memory.Recall().Aggregate(new UserFeed(author.UserId, 20)).ToListAsync());
     }
 
     [SkippableTheory]
@@ -144,11 +144,11 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var unstoredAuthor = Guid.NewGuid();
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), unstoredAuthor, "written by nobody the memory holds", 0, DateTime.UtcNow));
         await branch.Commit();
 
-        Assert.Empty(await memory.Aggregate(new UserFeed(unstoredAuthor, 20)).ToListAsync());
+        Assert.Empty(await memory.Recall().Aggregate(new UserFeed(unstoredAuthor, 20)).ToListAsync());
     }
 
     [SkippableTheory]
@@ -157,13 +157,13 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var author = Guid.NewGuid();
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "one", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), author, "two", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
         await branch.Commit();
 
-        Assert.Equal(2, await memory.Projection(new PostCount(author)));
+        Assert.Equal(2, await memory.Recall().Projection(new PostCount(author)));
     }
 
     [SkippableTheory]
@@ -172,12 +172,12 @@ public sealed class MemoryTests
     {
         var author = new User(Guid.NewGuid(), "Ada");
         var memory = backend.Memory(new EmptyOverrides().With(new HandWrittenUserFeed()));
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(author);
         await branch.Save(new Post(Guid.NewGuid(), author.UserId, "from the store", 0, DateTime.UtcNow));
         await branch.Commit();
 
-        Assert.Equal(3, (await memory.Aggregate(new UserFeed(author.UserId, 3)).ToListAsync()).Count);
+        Assert.Equal(3, (await memory.Recall().Aggregate(new UserFeed(author.UserId, 3)).ToListAsync()).Count);
     }
 
     [SkippableTheory]
@@ -186,11 +186,11 @@ public sealed class MemoryTests
     {
         var author = Guid.NewGuid();
         var memory = backend.Memory(new EmptyOverrides().With(new HandWrittenPostCount(41)));
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "from the store", 0, DateTime.UtcNow));
         await branch.Commit();
 
-        Assert.Equal(41, await memory.Projection(new PostCount(author)));
+        Assert.Equal(41, await memory.Recall().Projection(new PostCount(author)));
     }
 
     [SkippableTheory]
@@ -204,7 +204,7 @@ public sealed class MemoryTests
         var overridden = backend.Memory(new EmptyOverrides().With(new ConditionedUserFeed()));
         foreach (var memory in new[] { plain, overridden })
         {
-            var branch = memory.Branch();
+            var branch = memory.Branches().Branch();
             await branch.Save(author);
             await branch.Save(latest);
             await branch.Save(earlier);
@@ -214,8 +214,8 @@ public sealed class MemoryTests
         }
 
         Assert.Equal(
-            (await plain.Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single(),
-            (await overridden.Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single());
+            (await plain.Recall().Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single(),
+            (await overridden.Recall().Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single());
     }
 
     [SkippableTheory]
@@ -227,7 +227,7 @@ public sealed class MemoryTests
         var overridden = backend.Memory(new EmptyOverrides().With(new ConditionedPostCount()));
         foreach (var memory in new[] { plain, overridden })
         {
-            var branch = memory.Branch();
+            var branch = memory.Branches().Branch();
             await branch.Save(new Post(Guid.NewGuid(), author, "one", 0, DateTime.UtcNow));
             await branch.Save(new Post(Guid.NewGuid(), author, "two", 0, DateTime.UtcNow));
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
@@ -235,8 +235,8 @@ public sealed class MemoryTests
         }
 
         Assert.Equal(
-            await plain.Projection(new PostCount(author)),
-            await overridden.Projection(new PostCount(author)));
+            await plain.Recall().Projection(new PostCount(author)),
+            await overridden.Recall().Projection(new PostCount(author)));
     }
 
     [SkippableTheory]
@@ -245,66 +245,66 @@ public sealed class MemoryTests
     {
         var author = Guid.NewGuid();
         var memory = backend.Memory(new EmptyOverrides().With(new ConditionedUserFeed()));
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "one", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), author, "two", 0, DateTime.UtcNow));
         await branch.Commit();
 
-        Assert.Equal(2, await memory.Projection(new PostCount(author)));
+        Assert.Equal(2, await memory.Recall().Projection(new PostCount(author)));
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Branch_Memory_ReadsItsOwnStagedSave(IBackend backend)
+    public async Task Branch_Recall_ReadsItsOwnStagedSave(IBackend backend)
     {
         var memory = backend.Memory();
         var user = new User(Guid.NewGuid(), "Ada");
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(user);
 
         Assert.Equal(
             user,
-            (await branch.Memory().Vault<User>().Entity(user.UserId))
+            (await branch.Recall().Vault<User>().Entity(user.UserId))
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound")));
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Branch_Memory_ReadsItsOwnStagedDelete(IBackend backend)
+    public async Task Branch_Recall_ReadsItsOwnStagedDelete(IBackend backend)
     {
         var memory = backend.Memory();
         var user = new User(Guid.NewGuid(), "Ada");
-        var saving = memory.Branch();
+        var saving = memory.Branches().Branch();
         await saving.Save(user);
         await saving.Commit();
-        var deleting = memory.Branch();
+        var deleting = memory.Branches().Branch();
         await deleting.Delete<User>(user.UserId);
 
-        Assert.True((await deleting.Memory().Vault<User>().Entity(user.UserId)).Match(_ => false, _ => true));
+        Assert.True((await deleting.Recall().Vault<User>().Entity(user.UserId)).Match(_ => false, _ => true));
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Branch_Memory_ReadsItsOwnStagedSave_ThroughAQuery(IBackend backend)
+    public async Task Branch_Recall_ReadsItsOwnStagedSave_ThroughAQuery(IBackend backend)
     {
         var memory = backend.Memory();
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "staged", 0, DateTime.UtcNow));
 
-        Assert.Single(await branch.Memory().Aggregate(new AllPosts()).ToListAsync());
+        Assert.Single(await branch.Recall().Aggregate(new AllPosts()).ToListAsync());
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Branch_Memory_CountsItsOwnStagedSaves_ThroughAQuery(IBackend backend)
+    public async Task Branch_Recall_CountsItsOwnStagedSaves_ThroughAQuery(IBackend backend)
     {
         var author = Guid.NewGuid();
-        var branch = backend.Memory().Branch();
+        var branch = backend.Memory().Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "staged", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), author, "also staged", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
 
-        Assert.Equal(2, await branch.Memory().Projection(new PostCount(author)));
+        Assert.Equal(2, await branch.Recall().Projection(new PostCount(author)));
     }
 
     [SkippableTheory]
@@ -313,12 +313,14 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var measurement = new Measurement(Guid.NewGuid(), 21.5);
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(measurement);
         await branch.Save(new Note(Guid.NewGuid(), "an entity no identity was given for"));
         try { await branch.Commit(); } catch (InvalidOperationException) { }
 
-        Assert.True((await memory.Vault<Measurement>().Entity(measurement.MeasurementId)).Match(_ => false, _ => true));
+        Assert.True(
+            (await memory.Recall().Vault<Measurement>().Entity(measurement.MeasurementId))
+            .Match(_ => false, _ => true));
     }
 
     [SkippableTheory]
@@ -327,11 +329,11 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var user = new User(Guid.NewGuid(), "Ada");
-        var seeding = memory.Branch();
+        var seeding = memory.Branches().Branch();
         await seeding.Save(user);
         await seeding.Commit();
-        var reading = memory.Branch();
-        await reading.Memory().Vault<User>().Entity(user.UserId);
+        var reading = memory.Branches().Branch();
+        await reading.Recall().Vault<User>().Entity(user.UserId);
         await reading.Save(user with { Username = "Bart" });
 
         Assert.True((await reading.Commit()).Match(_ => true, _ => false));
@@ -343,12 +345,12 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var user = new User(Guid.NewGuid(), "Ada");
-        var seeding = memory.Branch();
+        var seeding = memory.Branches().Branch();
         await seeding.Save(user);
         await seeding.Commit();
-        var reading = memory.Branch();
-        await reading.Memory().Vault<User>().Entity(user.UserId);
-        var meddling = memory.Branch();
+        var reading = memory.Branches().Branch();
+        await reading.Recall().Vault<User>().Entity(user.UserId);
+        var meddling = memory.Branches().Branch();
         await meddling.Save(user with { Username = "Ralph" });
         await meddling.Commit();
         await reading.Save(user with { Username = "Bart" });
@@ -367,14 +369,14 @@ public sealed class MemoryTests
         var memory = backend.Memory();
         var user = new User(Guid.NewGuid(), "Ada");
         var post = new Post(Guid.NewGuid(), user.UserId, "a thought", 0, DateTime.UtcNow);
-        var seeding = memory.Branch();
+        var seeding = memory.Branches().Branch();
         await seeding.Save(user);
         await seeding.Save(post);
         await seeding.Commit();
-        var reading = memory.Branch();
-        await reading.Memory().Vault<User>().Entity(user.UserId);
-        await reading.Memory().Vault<Post>().Entity(post.PostId);
-        var meddling = memory.Branch();
+        var reading = memory.Branches().Branch();
+        await reading.Recall().Vault<User>().Entity(user.UserId);
+        await reading.Recall().Vault<Post>().Entity(post.PostId);
+        var meddling = memory.Branches().Branch();
         await meddling.Save(user with { Username = "Ralph" });
         await meddling.Save(post with { LikeCount = 1 });
         await meddling.Commit();
@@ -396,12 +398,12 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var user = new User(Guid.NewGuid(), "Ada");
-        var seeding = memory.Branch();
+        var seeding = memory.Branches().Branch();
         await seeding.Save(user);
         await seeding.Commit();
-        var streaming = memory.Branch();
-        await streaming.Memory().Vault<User>().All().ToListAsync();
-        var meddling = memory.Branch();
+        var streaming = memory.Branches().Branch();
+        await streaming.Recall().Vault<User>().All().ToListAsync();
+        var meddling = memory.Branches().Branch();
         await meddling.Save(user with { Username = "Ralph" });
         await meddling.Commit();
         await streaming.Save(new Post(Guid.NewGuid(), user.UserId, "a thought", 0, DateTime.UtcNow));
@@ -415,9 +417,9 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var user = new User(Guid.NewGuid(), "Ada");
-        var reading = memory.Branch();
-        await reading.Memory().Vault<User>().Entity(user.UserId);
-        var meddling = memory.Branch();
+        var reading = memory.Branches().Branch();
+        await reading.Recall().Vault<User>().Entity(user.UserId);
+        var meddling = memory.Branches().Branch();
         await meddling.Save(user);
         await meddling.Commit();
         await reading.Save(user with { Username = "Bart" });
@@ -436,12 +438,12 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var user = new User(Guid.NewGuid(), "Ada");
-        var reading = memory.Branch();
-        await reading.Memory().Vault<User>().Entity(user.UserId);
-        var meddling = memory.Branch();
+        var reading = memory.Branches().Branch();
+        await reading.Recall().Vault<User>().Entity(user.UserId);
+        var meddling = memory.Branches().Branch();
         await meddling.Save(user);
         await meddling.Commit();
-        await reading.Memory().Vault<User>().Entity(user.UserId);
+        await reading.Recall().Vault<User>().Entity(user.UserId);
         await reading.Save(user with { Username = "Bart" });
 
         Assert.Equal(
@@ -457,8 +459,8 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var user = new User(Guid.NewGuid(), "Ada");
-        var reading = memory.Branch();
-        await reading.Memory().Vault<User>().Entity(user.UserId);
+        var reading = memory.Branches().Branch();
+        await reading.Recall().Vault<User>().Entity(user.UserId);
         await reading.Save(user);
 
         Assert.True((await reading.Commit()).Match(_ => true, _ => false));
@@ -469,9 +471,9 @@ public sealed class MemoryTests
     public async Task Commit_ReportsCommitted_WhenOnlyAStreamedTypeGainedAnEntitySince(IBackend backend)
     {
         var memory = backend.Memory();
-        var streaming = memory.Branch();
-        await streaming.Memory().Vault<User>().All().ToListAsync();
-        var meddling = memory.Branch();
+        var streaming = memory.Branches().Branch();
+        await streaming.Recall().Vault<User>().All().ToListAsync();
+        var meddling = memory.Branches().Branch();
         await meddling.Save(new User(Guid.NewGuid(), "Ralph"));
         await meddling.Commit();
         await streaming.Save(new User(Guid.NewGuid(), "Bart"));
@@ -485,12 +487,12 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var user = new User(Guid.NewGuid(), "Ada");
-        var seeding = memory.Branch();
+        var seeding = memory.Branches().Branch();
         await seeding.Save(user);
         await seeding.Commit();
-        var deleting = memory.Branch();
+        var deleting = memory.Branches().Branch();
         await deleting.Delete<User>(user.UserId);
-        await deleting.Memory().Vault<User>().Entity(user.UserId);
+        await deleting.Recall().Vault<User>().Entity(user.UserId);
 
         Assert.True((await deleting.Commit()).Match(_ => true, _ => false));
     }
@@ -501,12 +503,12 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var user = new User(Guid.NewGuid(), "Ada");
-        var seeding = memory.Branch();
+        var seeding = memory.Branches().Branch();
         await seeding.Save(user);
         await seeding.Commit();
-        var reading = memory.Branch();
-        await reading.Memory().Vault<User>().Entity(user.UserId);
-        var meddling = memory.Branch();
+        var reading = memory.Branches().Branch();
+        await reading.Recall().Vault<User>().Entity(user.UserId);
+        var meddling = memory.Branches().Branch();
         await meddling.Save(user with { Username = "Ralph" });
         await meddling.Commit();
         await reading.Save(user with { Username = "Bart" });
@@ -514,7 +516,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             "Ralph",
-            (await memory.Vault<User>().Entity(user.UserId))
+            (await memory.Recall().Vault<User>().Entity(user.UserId))
                 .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound")));
     }
 
@@ -524,13 +526,13 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(post);
         await branch.Commit();
 
         Assert.True(
             (await new ScopeMemory<Guid>(memory, new EmptyOverrides(), new EmptyScopes<Guid>().With(new AuthorScope()), Guid.NewGuid())
-                .Vault<Post>()
+                .Recall().Vault<Post>()
                 .Entity(post.PostId))
             .Match(_ => false, _ => true));
     }
@@ -541,7 +543,7 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var author = Guid.NewGuid();
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), author, "also mine", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
@@ -550,7 +552,7 @@ public sealed class MemoryTests
         Assert.Equal(
             2,
             (await new ScopeMemory<Guid>(memory, new EmptyOverrides(), new EmptyScopes<Guid>().With(new AuthorScope()), author)
-                .Vault<Post>()
+                .Recall().Vault<Post>()
                 .All()
                 .ToListAsync())
             .Count);
@@ -562,7 +564,7 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var author = Guid.NewGuid();
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
         await branch.Commit();
@@ -570,7 +572,7 @@ public sealed class MemoryTests
         Assert.Equal(
             "mine",
             (await new ScopeMemory<Guid>(memory, new EmptyOverrides(), new EmptyScopes<Guid>().With(new AuthorScope()), author)
-                .Aggregate(new AllPosts())
+                .Recall().Aggregate(new AllPosts())
                 .ToListAsync())
             .Single().Content);
     }
@@ -582,7 +584,7 @@ public sealed class MemoryTests
         var memory = backend.Memory();
         var reader = Guid.NewGuid();
         var stranger = new User(Guid.NewGuid(), "Ralph");
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(stranger);
         await branch.Save(new Post(Guid.NewGuid(), stranger.UserId, "someone else's", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UtcNow));
@@ -590,38 +592,41 @@ public sealed class MemoryTests
 
         Assert.Empty(
             await new ScopeMemory<Guid>(memory, new EmptyOverrides(), new EmptyScopes<Guid>().With(new AuthorScope()), reader)
-                .Aggregate(new UserFeed(stranger.UserId, 20))
+                .Recall().Aggregate(new UserFeed(stranger.UserId, 20))
                 .ToListAsync());
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Branch_Memory_StreamsOnlyEntitiesInsideTheScope_ThroughAQuery(IBackend backend)
+    public async Task Branch_Recall_StreamsOnlyEntitiesInsideTheScope_ThroughAQuery(IBackend backend)
     {
         var memory = backend.Memory();
         var author = Guid.NewGuid();
-        var seeding = memory.Branch();
+        var seeding = memory.Branches().Branch();
         await seeding.Save(new Post(Guid.NewGuid(), author, "mine, committed", 0, DateTime.UtcNow));
         await seeding.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
         await seeding.Commit();
         var branch =
-            new ScopeMemory<Guid>(memory, new EmptyOverrides(), new EmptyScopes<Guid>().With(new AuthorScope()), author).Branch();
+            new ScopeMemory<Guid>(
+                    memory, new EmptyOverrides(), new EmptyScopes<Guid>().With(new AuthorScope()), author)
+                .Branches()
+                .Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine, staged", 0, DateTime.UtcNow));
 
         Assert.Equal(
             new[] { "mine, committed", "mine, staged" },
-            (await branch.Memory().Aggregate(new AllPosts()).ToListAsync())
+            (await branch.Recall().Aggregate(new AllPosts()).ToListAsync())
                 .Select(post => post.Content)
                 .Order());
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Branch_Memory_CountsOnlyEntitiesInsideTheScope_ThroughAQuery(IBackend backend)
+    public async Task Branch_Recall_CountsOnlyEntitiesInsideTheScope_ThroughAQuery(IBackend backend)
     {
         var memory = backend.Memory();
         var stranger = Guid.NewGuid();
-        var seeding = memory.Branch();
+        var seeding = memory.Branches().Branch();
         await seeding.Save(new Post(Guid.NewGuid(), stranger, "someone else's", 0, DateTime.UtcNow));
         await seeding.Save(new Post(Guid.NewGuid(), stranger, "also someone else's", 0, DateTime.UtcNow));
         await seeding.Commit();
@@ -629,9 +634,8 @@ public sealed class MemoryTests
         Assert.Equal(
             0,
             await new ScopeMemory<Guid>(memory, new EmptyOverrides(), new EmptyScopes<Guid>().With(new AuthorScope()), Guid.NewGuid())
-                .Branch()
-                .Memory()
-                .Projection(new PostCount(stranger)));
+                .Branches().Branch()
+                .Recall().Projection(new PostCount(stranger)));
     }
 
     [SkippableTheory]
@@ -641,7 +645,7 @@ public sealed class MemoryTests
         var memory = backend.Memory();
         var author = Guid.NewGuid();
         var stranger = Guid.NewGuid();
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), stranger, "someone else's", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), stranger, "also someone else's", 0, DateTime.UtcNow));
@@ -650,7 +654,7 @@ public sealed class MemoryTests
         Assert.Equal(
             0,
             await new ScopeMemory<Guid>(memory, new EmptyOverrides(), new EmptyScopes<Guid>().With(new AuthorScope()), author)
-                .Projection(new PostCount(stranger)));
+                .Recall().Projection(new PostCount(stranger)));
     }
 
     [SkippableTheory]
@@ -659,7 +663,7 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var author = Guid.NewGuid();
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
         await branch.Commit();
@@ -667,7 +671,7 @@ public sealed class MemoryTests
         Assert.Equal(
             "mine",
             (await new ScopeMemory<Guid>(memory, new EmptyOverrides(), new EmptyScopes<Guid>().With(new ConditionedAuthorScope()), author)
-                .Vault<Post>()
+                .Recall().Vault<Post>()
                 .All()
                 .ToListAsync())
             .Single().Content);
@@ -679,12 +683,12 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var user = new User(Guid.NewGuid(), "Ada");
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(user);
         await branch.Delete<User>(user.UserId);
         await branch.Commit();
 
-        Assert.True((await memory.Vault<User>().Entity(user.UserId)).Match(_ => false, _ => true));
+        Assert.True((await memory.Recall().Vault<User>().Entity(user.UserId)).Match(_ => false, _ => true));
     }
 
     [SkippableTheory]
@@ -693,17 +697,17 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var user = new User(Guid.NewGuid(), "Ada");
-        var seeding = memory.Branch();
+        var seeding = memory.Branches().Branch();
         await seeding.Save(user);
         await seeding.Commit();
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Delete<User>(user.UserId);
         await branch.Save(user with { Username = "Ralph" });
         await branch.Commit();
 
         Assert.Equal(
             "Ralph",
-            (await memory.Vault<User>().Entity(user.UserId))
+            (await memory.Recall().Vault<User>().Entity(user.UserId))
                 .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound")));
     }
 
@@ -711,7 +715,7 @@ public sealed class MemoryTests
     [ClassData(typeof(Backends))]
     public async Task Branch_Commit_Fails_WhenAnEntitysIdIdentifiesNothing(IBackend backend)
     {
-        var branch = backend.Memory().Branch();
+        var branch = backend.Memory().Branches().Branch();
         await branch.Save(new User(Guid.Empty, "Ada"));
 
         await Assert.ThrowsAnyAsync<InvalidOperationException>(() => branch.Commit());
@@ -724,14 +728,14 @@ public sealed class MemoryTests
     {
         var memory = backend.Memory();
         var cutoff = DateTime.UtcNow;
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "after", 0, cutoff.AddMinutes(1)));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "before", 0, cutoff.AddMinutes(-1)));
         await branch.Commit();
 
         Assert.Equal(
             "after",
-            (await memory.Vault<Post>().Matching(post => post.CreatedAt > cutoff).ToListAsync())
+            (await memory.Recall().Vault<Post>().Matching(post => post.CreatedAt > cutoff).ToListAsync())
                 .Single().Content);
     }
 }

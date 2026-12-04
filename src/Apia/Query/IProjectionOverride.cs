@@ -10,5 +10,5 @@ namespace Apia.Query;
 public interface IProjectionOverride<in TQuery, T> where TQuery : IProjectionQuery<T>
 {
     /// <summary>The result of the given query, produced by this backend in the query's place.</summary>
-    Task<T> Result(TQuery query, IMemory memory);
+    Task<T> Result(TQuery query, IRecall recall);
 }

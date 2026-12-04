@@ -21,7 +21,7 @@ public sealed class FileMemoryTests
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
             new ExampleIdentities(),
             new EmptyOverrides());
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(new Measurement(Guid.NewGuid(), double.NaN));
 
         await Assert.ThrowsAnyAsync<ArgumentException>(async () => await branch.Commit());
@@ -35,16 +35,16 @@ public sealed class FileMemoryTests
             new ExampleIdentities(),
             new EmptyOverrides());
         var measured = new Measurement(Guid.NewGuid(), 21.5);
-        var earlier = memory.Branch();
+        var earlier = memory.Branches().Branch();
         await earlier.Save(measured);
         await earlier.Commit();
-        var later = memory.Branch();
+        var later = memory.Branches().Branch();
         await later.Save(new Measurement(Guid.NewGuid(), double.NaN));
         try { await later.Commit(); } catch (ArgumentException) { }
 
         Assert.Equal(
             measured,
-            (await memory.Vault<Measurement>().Entity(measured.MeasurementId))
+            (await memory.Recall().Vault<Measurement>().Entity(measured.MeasurementId))
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound")));
     }
 
@@ -56,12 +56,12 @@ public sealed class FileMemoryTests
             new ExampleIdentities(),
             new EmptyOverrides());
         var user = new User(Guid.NewGuid(), "Ada");
-        var branch = memory.Branch();
+        var branch = memory.Branches().Branch();
         await branch.Save(user);
         await branch.Save(new Measurement(Guid.NewGuid(), double.NaN));
         try { await branch.Commit(); } catch (ArgumentException) { }
 
-        Assert.True((await memory.Vault<User>().Entity(user.UserId)).Match(_ => false, _ => true));
+        Assert.True((await memory.Recall().Vault<User>().Entity(user.UserId)).Match(_ => false, _ => true));
     }
 
     [Fact]
@@ -69,18 +69,21 @@ public sealed class FileMemoryTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var user = new User(Guid.NewGuid(), "seeded");
-        var seeding = new FileMemory(directory, new ExampleIdentities(), new EmptyOverrides()).Branch();
+        var seeding = new FileMemory(directory, new ExampleIdentities(), new EmptyOverrides()).Branches().Branch();
         await seeding.Save(user);
         await seeding.Commit();
         var committed = new List<int>();
         foreach (var round in Enumerable.Range(0, 10))
         {
             var racing = Enumerable.Range(0, 4)
-                .Select(_ => new FileMemory(directory, new ExampleIdentities(), new EmptyOverrides()).Branch())
+                .Select(_ =>
+                    new FileMemory(directory, new ExampleIdentities(), new EmptyOverrides())
+                        .Branches()
+                        .Branch())
                 .ToList();
             foreach (var branch in racing)
             {
-                await branch.Memory().Vault<User>().Entity(user.UserId);
+                await branch.Recall().Vault<User>().Entity(user.UserId);
                 await branch.Save(user with { Username = $"round-{round}" });
             }
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
