@@ -1,9 +1,9 @@
 namespace Apia.Memory.Branch;
 
 /// <summary>
-/// The changes staged on a branch for entities of one type, and what it read by id. A later entry in
-/// <c>Saved</c> replaces an earlier one carrying the same id; staging a removal drops any entry already
-/// saved under that id, and saving after a removal outweighs it, so the later call wins either way
+/// The changes staged on a branch for entities of one type, and what it read by id. <c>Latest</c> holds
+/// one entity per id, so a later save of an id replaces an earlier one; staging a removal drops what
+/// stands under that id, and saving after a removal outweighs it, so the later call wins either way
 /// round.
 /// <para>
 /// <c>Read</c> names the ids the store answered with an entity and the version it answered at;
@@ -13,7 +13,7 @@ namespace Apia.Memory.Branch;
 /// </para>
 /// </summary>
 public sealed record Staged<T>(
-    List<T> Saved,
+    IEntitiesById<T> Latest,
     HashSet<Guid> Removed,
     Dictionary<Guid, Guid> Read,
     HashSet<Guid> Absent);

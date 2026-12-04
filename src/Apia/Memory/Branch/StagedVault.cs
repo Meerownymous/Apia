@@ -22,7 +22,7 @@ public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<
 {
     public async Task<OneOf<T, NotFound>> Entity(Guid id)
     {
-        if (new LatestSaved<T>(staged, identity).Entities().TryGetValue(id, out var entity))
+        if (staged.Latest.Entities().TryGetValue(id, out var entity))
             return entity;
         // A removal the branch staged itself is absence of its own making, and the store still holds the
         // entity until the commit writes. Noting it would make every branch that reads back its own
@@ -33,10 +33,10 @@ public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<
             .Match<OneOf<T, NotFound>>(stored => NotedEntity(stored), _ => NotedAbsence(id));
     }
 
-    public IAsyncEnumerable<T> All() => Overlay(store.All());
+    public IAsyncEnumerable<T> All() => Overlay(store.All(), _ => true);
 
-    public IAsyncEnumerable<T> Matching(Expression<Func<T, bool>> condition)
-        => Overlay(store.Matching(condition)).Where(condition.Compile());
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
+        => Overlay(store.Matching(conditions), Satisfying(conditions));
 
     private T NotedEntity(Versioned<T> stored)
     {
@@ -50,9 +50,21 @@ public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<
         return new NotFound();
     }
 
-    private async IAsyncEnumerable<T> Overlay(IAsyncEnumerable<T> stored)
+    /// <summary>
+    /// The conditions as one test, every one of them compiled once. What the store sent back already
+    /// satisfies them, so only what this branch staged over it is tested here.
+    /// </summary>
+    private static Func<T, bool> Satisfying(IReadOnlyCollection<Expression<Func<T, bool>>> conditions)
     {
-        var saved = new LatestSaved<T>(staged, identity).Entities();
+        var compiled = conditions.Select(condition => condition.Compile()).ToList();
+        return entity => compiled.All(satisfied => satisfied(entity));
+    }
+
+    private async IAsyncEnumerable<T> Overlay(IAsyncEnumerable<T> stored, Func<T, bool> satisfied)
+    {
+        // Taken as it stands when the stream opens, so that a branch staging entities while it streams
+        // sees what it had staged by the time the stream opened.
+        var saved = staged.Latest.Entities().ToDictionary(entry => entry.Key, entry => entry.Value);
         var seen = new HashSet<Guid>();
         await foreach (var entity in stored)
         {
@@ -60,10 +72,13 @@ public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<
             if (staged.Removed.Contains(id) && !saved.ContainsKey(id))
                 continue;
             seen.Add(id);
-            yield return saved.TryGetValue(id, out var replacement) ? replacement : entity;
+            if (!saved.TryGetValue(id, out var replacement))
+                yield return entity;
+            else if (satisfied(replacement))
+                yield return replacement;
         }
         foreach (var addition in saved)
-            if (!seen.Contains(addition.Key))
+            if (!seen.Contains(addition.Key) && satisfied(addition.Value))
                 yield return addition.Value;
     }
 }

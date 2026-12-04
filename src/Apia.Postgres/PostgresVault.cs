@@ -30,10 +30,16 @@ public sealed class PostgresVault<T>(IDocumentStore store) : IVault<T>
             yield return entity;
     }
 
-    public async IAsyncEnumerable<T> Matching(Expression<Func<T, bool>> condition)
+    public async IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
     {
         await using var session = store.QuerySession();
-        foreach (var entity in await session.Query<T>().Where(condition).ToListAsync())
+        foreach (var entity in await Narrowed(session.Query<T>(), conditions).ToListAsync())
             yield return entity;
     }
+
+    /// <summary>The query these conditions narrow, every one of them handed to Marten to translate.</summary>
+    private static IQueryable<T> Narrowed(
+        IQueryable<T> queried,
+        IEnumerable<Expression<Func<T, bool>>> conditions)
+        => conditions.Aggregate(queried, (narrowed, condition) => narrowed.Where(condition));
 }

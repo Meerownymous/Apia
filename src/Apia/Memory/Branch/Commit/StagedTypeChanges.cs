@@ -4,25 +4,31 @@ using Apia.Memory.Store;
 namespace Apia.Memory.Branch.Commit;
 
 /// <summary>The changes a branch staged for entities of type T.</summary>
-public sealed class StagedTypeChanges<T>(IStore<T> store, Staged<T> staged, IIdentity<T> identity)
-    : IStagedChanges
+public sealed class StagedTypeChanges<T>(IStore<T> store, Staged<T> staged) : IStagedChanges
 {
     public async Task<IReadOnlyCollection<Changed>> StaleReads()
     {
+        // Every id the branch read is asked for in one question, so that the comparison costs the
+        // store one parse or one round trip however many ids a branch remembered. A branch that read
+        // nothing of this type asks nothing at all.
+        var remembered = staged.Read.Keys.Concat(staged.Absent).ToList();
+        if (remembered.Count == 0)
+            return Array.Empty<Changed>();
+        var stored = await store.Versions(remembered);
         // A branch can hold both memories of one id — read at a version and read as absent, in either
         // order — and both can answer stale at once. The ids go into a set, so such an id is named
         // once.
         var stale = new HashSet<Guid>();
         foreach (var read in staged.Read)
-            if (await HasChanged(read.Key, read.Value))
+            if (HasChanged(stored, read.Key, read.Value))
                 stale.Add(read.Key);
         foreach (var absent in staged.Absent)
-            if (await HasArrived(absent))
+            if (stored.ContainsKey(absent))
                 stale.Add(absent);
         return stale.Select(id => new Changed(typeof(T), id)).ToList();
     }
 
-    public IWriting Resolution() => Resolution(new LatestSaved<T>(staged, identity).Entities());
+    public IWriting Resolution() => Resolution(staged.Latest.Entities());
 
     private IWriting Resolution(IReadOnlyDictionary<Guid, T> saved)
         => new ResolvedChanges<T>(
@@ -30,9 +36,6 @@ public sealed class StagedTypeChanges<T>(IStore<T> store, Staged<T> staged, IIde
             saved.Values.ToList(),
             staged.Removed.Where(id => !saved.ContainsKey(id)).ToList());
 
-    private async Task<bool> HasChanged(Guid id, Guid version)
-        => (await store.Entity(id)).Match(stored => stored.Version != version, _ => true);
-
-    private async Task<bool> HasArrived(Guid id)
-        => (await store.Entity(id)).Match(_ => true, _ => false);
+    private static bool HasChanged(IReadOnlyDictionary<Guid, Guid> stored, Guid id, Guid version)
+        => !stored.TryGetValue(id, out var found) || found != version;
 }

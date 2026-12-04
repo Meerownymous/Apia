@@ -18,11 +18,21 @@ public sealed class RamStore<T>(IIdentity<T> identity) : IStore<T>
                 ? OneOf<Versioned<T>, NotFound>.FromT0(stored)
                 : new NotFound());
 
+    public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
+        => Task.FromResult<IReadOnlyDictionary<Guid, Guid>>(
+            ids.Distinct()
+                .Where(entities.ContainsKey)
+                .ToDictionary(id => id, id => entities[id].Version));
+
     public IAsyncEnumerable<T> All()
         => entities.Values.Select(stored => stored.Entity).ToAsyncEnumerable();
 
-    public IAsyncEnumerable<T> Matching(Expression<Func<T, bool>> condition)
-        => entities.Values.Select(stored => stored.Entity).Where(condition.Compile()).ToAsyncEnumerable();
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
+        => conditions
+            .Aggregate(
+                entities.Values.Select(stored => stored.Entity),
+                (narrowed, condition) => narrowed.Where(condition.Compile()))
+            .ToAsyncEnumerable();
 
     public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
     {
