@@ -32,7 +32,7 @@ We decided that a refused commit is **asked about**:
 
 Trying again is what ADR-0005 asks for. In process a commit waits for its turn and then happens; on
 Postgres nobody waits, and the waiting arrives as a refusal instead. Both end the same way, and both
-give up after the same patience: thirty seconds, as `DirectoryTurn` already waited for a lock file. A
+give up after the same patience: thirty seconds, as `DirectoryGuard` already waited for a lock file. A
 commit that Postgres keeps refusing while contradicting nothing ends in a `TimeoutException`, which is
 what File does when a turn is held too long.
 
