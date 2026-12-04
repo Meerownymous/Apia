@@ -18,10 +18,10 @@ public sealed class MemoryTests
 {
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsTheEntity_WhenSavedAndCommitted(IBackend backend)
+    public async Task Vault_Entity_ReturnsTheEntity_WhenSavedAndCommitted(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var user = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var user = new User(Guid.NewGuid(), "Ada");
         var branch = memory.Branches().Branch();
         await branch.Save(user);
         await branch.Commit();
@@ -34,10 +34,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsNotFound_WhenSavedAndNotCommitted(IBackend backend)
+    public async Task Vault_Entity_ReturnsNotFound_WhenSavedAndNotCommitted(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var user = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var user = new User(Guid.NewGuid(), "Ada");
         await memory.Branches().Branch().Save(user);
 
         Assert.True((await memory.Recall().Vault<User>().Entity(user.UserId)).Match(_ => false, _ => true));
@@ -45,10 +45,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsNotFound_WhenDeleted(IBackend backend)
+    public async Task Vault_Entity_ReturnsNotFound_WhenDeleted(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var user = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var user = new User(Guid.NewGuid(), "Ada");
         var saving = memory.Branches().Branch();
         await saving.Save(user);
         await saving.Commit();
@@ -61,10 +61,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsTheLaterEntity_WhenSavedTwice(IBackend backend)
+    public async Task Vault_Entity_ReturnsTheLaterEntity_WhenSavedTwice(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var user = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var user = new User(Guid.NewGuid(), "Ada");
         var first = memory.Branches().Branch();
         await first.Save(user);
         await first.Commit();
@@ -80,11 +80,11 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_All_StreamsEveryEntity(IBackend backend)
+    public async Task Vault_All_StreamsEveryEntity(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var branch = memory.Branches().Branch();
-        await branch.Save(new User(Guid.NewGuid(), "Miro"));
+        await branch.Save(new User(Guid.NewGuid(), "Ada"));
         await branch.Save(new User(Guid.NewGuid(), "Ralph"));
         await branch.Commit();
 
@@ -93,9 +93,9 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Matching_StreamsOnlyEntitiesSatisfyingTheCondition(IBackend backend)
+    public async Task Vault_Matching_StreamsOnlyEntitiesSatisfyingTheCondition(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UtcNow));
@@ -108,10 +108,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Aggregate_Results_AreTheSameOnEveryBackend(IBackend backend)
+    public async Task Aggregate_Results_AreTheSameOnEveryBackend(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var author = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var author = new User(Guid.NewGuid(), "Ada");
         var post = new Post(Guid.NewGuid(), author.UserId, "Great unit test discovered", 1, DateTime.UtcNow);
         var branch = memory.Branches().Branch();
         await branch.Save(author);
@@ -120,16 +120,16 @@ public sealed class MemoryTests
         await branch.Commit();
 
         Assert.Equal(
-            new UserPostSummary(post.PostId, "Miro", post.Content, 1, 1, post.CreatedAt),
+            new UserPostSummary(post.PostId, "Ada", post.Content, 1, 1, post.CreatedAt),
             (await memory.Recall().Aggregate(new UserFeed(author.UserId, 20)).ToListAsync()).Single());
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Aggregate_Results_AreEmpty_WhenTheAuthorWroteNothing(IBackend backend)
+    public async Task Aggregate_Results_AreEmpty_WhenTheAuthorWroteNothing(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var author = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var author = new User(Guid.NewGuid(), "Ada");
         var branch = memory.Branches().Branch();
         await branch.Save(author);
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
@@ -140,9 +140,9 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Aggregate_Results_AreEmpty_WhenTheAuthorIsNotStored(IBackend backend)
+    public async Task Aggregate_Results_AreEmpty_WhenTheAuthorIsNotStored(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var unstoredAuthor = Guid.NewGuid();
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), unstoredAuthor, "written by nobody the memory holds", 0, DateTime.UtcNow));
@@ -153,9 +153,9 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Projection_Result_IsTheSameOnEveryBackend(IBackend backend)
+    public async Task Projection_Result_IsTheSameOnEveryBackend(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var author = Guid.NewGuid();
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "one", 0, DateTime.UtcNow));
@@ -168,10 +168,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Aggregate_Results_ComeFromTheOverride_WhenOneWasGiven(IBackend backend)
+    public async Task Aggregate_Results_ComeFromTheOverride_WhenOneWasGiven(ITheoryMemories memories)
     {
-        var author = new User(Guid.NewGuid(), "Miro");
-        var memory = backend.Memory(new EmptyOverrides().With(new HandWrittenUserFeed()));
+        var author = new User(Guid.NewGuid(), "Ada");
+        var memory = memories.Memory(new EmptyOverrides().With(new HandWrittenUserFeed()));
         var branch = memory.Branches().Branch();
         await branch.Save(author);
         await branch.Save(new Post(Guid.NewGuid(), author.UserId, "from the store", 0, DateTime.UtcNow));
@@ -182,10 +182,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Projection_Result_ComesFromTheOverride_WhenOneWasGiven(IBackend backend)
+    public async Task Projection_Result_ComesFromTheOverride_WhenOneWasGiven(ITheoryMemories memories)
     {
         var author = Guid.NewGuid();
-        var memory = backend.Memory(new EmptyOverrides().With(new HandWrittenPostCount(41)));
+        var memory = memories.Memory(new EmptyOverrides().With(new HandWrittenPostCount(41)));
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "from the store", 0, DateTime.UtcNow));
         await branch.Commit();
@@ -195,13 +195,13 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Aggregate_Results_AreTheSame_WithAndWithoutAnOverride(IBackend backend)
+    public async Task Aggregate_Results_AreTheSame_WithAndWithoutAnOverride(ITheoryMemories memories)
     {
-        var author = new User(Guid.NewGuid(), "Miro");
+        var author = new User(Guid.NewGuid(), "Ada");
         var latest = new Post(Guid.NewGuid(), author.UserId, "Great unit test discovered", 1, DateTime.UtcNow);
         var earlier = new Post(Guid.NewGuid(), author.UserId, "written first", 0, DateTime.UtcNow.AddMinutes(-1));
-        var plain = backend.Memory();
-        var overridden = backend.Memory(new EmptyOverrides().With(new ConditionedUserFeed()));
+        var plain = memories.Memory(new EmptyOverrides());
+        var overridden = memories.Memory(new EmptyOverrides().With(new ConditionedUserFeed()));
         foreach (var memory in new[] { plain, overridden })
         {
             var branch = memory.Branches().Branch();
@@ -220,11 +220,11 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Projection_Result_IsTheSame_WithAndWithoutAnOverride(IBackend backend)
+    public async Task Projection_Result_IsTheSame_WithAndWithoutAnOverride(ITheoryMemories memories)
     {
         var author = Guid.NewGuid();
-        var plain = backend.Memory();
-        var overridden = backend.Memory(new EmptyOverrides().With(new ConditionedPostCount()));
+        var plain = memories.Memory(new EmptyOverrides());
+        var overridden = memories.Memory(new EmptyOverrides().With(new ConditionedPostCount()));
         foreach (var memory in new[] { plain, overridden })
         {
             var branch = memory.Branches().Branch();
@@ -241,10 +241,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Projection_Result_ComesFromTheQuery_WhenTheOverrideGivenIsForAnotherQuery(IBackend backend)
+    public async Task Projection_Result_ComesFromTheQuery_WhenTheOverrideGivenIsForAnotherQuery(ITheoryMemories memories)
     {
         var author = Guid.NewGuid();
-        var memory = backend.Memory(new EmptyOverrides().With(new ConditionedUserFeed()));
+        var memory = memories.Memory(new EmptyOverrides().With(new ConditionedUserFeed()));
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "one", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), author, "two", 0, DateTime.UtcNow));
@@ -255,10 +255,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Branch_Recall_ReadsItsOwnStagedSave(IBackend backend)
+    public async Task Branch_Recall_ReadsItsOwnStagedSave(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var user = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var user = new User(Guid.NewGuid(), "Ada");
         var branch = memory.Branches().Branch();
         await branch.Save(user);
 
@@ -270,10 +270,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Branch_Recall_ReadsItsOwnStagedDelete(IBackend backend)
+    public async Task Branch_Recall_ReadsItsOwnStagedDelete(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var user = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var user = new User(Guid.NewGuid(), "Ada");
         var saving = memory.Branches().Branch();
         await saving.Save(user);
         await saving.Commit();
@@ -285,9 +285,9 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Branch_Recall_ReadsItsOwnStagedSave_ThroughAQuery(IBackend backend)
+    public async Task Branch_Recall_ReadsItsOwnStagedSave_ThroughAQuery(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "staged", 0, DateTime.UtcNow));
 
@@ -296,10 +296,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Branch_Recall_CountsItsOwnStagedSaves_ThroughAQuery(IBackend backend)
+    public async Task Branch_Recall_CountsItsOwnStagedSaves_ThroughAQuery(ITheoryMemories memories)
     {
         var author = Guid.NewGuid();
-        var branch = backend.Memory().Branches().Branch();
+        var branch = memories.Memory(new EmptyOverrides()).Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "staged", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), author, "also staged", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
@@ -309,9 +309,9 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsNotFound_WhenTheCommitFailed(IBackend backend)
+    public async Task Vault_Entity_ReturnsNotFound_WhenTheCommitFailed(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var measurement = new Measurement(Guid.NewGuid(), 21.5);
         var branch = memory.Branches().Branch();
         await branch.Save(measurement);
@@ -325,10 +325,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsCommitted_WhenNothingItReadChanged(IBackend backend)
+    public async Task Commit_ReportsCommitted_WhenNothingItReadChanged(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var user = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var user = new User(Guid.NewGuid(), "Ada");
         var seeding = memory.Branches().Branch();
         await seeding.Save(user);
         await seeding.Commit();
@@ -341,10 +341,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsStaleNamingTheEntity_WhenAnEntityItReadChangedSince(IBackend backend)
+    public async Task Commit_ReportsStaleNamingTheEntity_WhenAnEntityItReadChangedSince(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var user = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var user = new User(Guid.NewGuid(), "Ada");
         var seeding = memory.Branches().Branch();
         await seeding.Save(user);
         await seeding.Commit();
@@ -364,10 +364,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsStaleNamingEveryEntity_WhenEntitiesOfTwoTypesChangedSince(IBackend backend)
+    public async Task Commit_ReportsStaleNamingEveryEntity_WhenEntitiesOfTwoTypesChangedSince(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var user = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var user = new User(Guid.NewGuid(), "Ada");
         var post = new Post(Guid.NewGuid(), user.UserId, "a thought", 0, DateTime.UtcNow);
         var seeding = memory.Branches().Branch();
         await seeding.Save(user);
@@ -394,10 +394,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsCommitted_WhenOnlyAStreamedEntityChangedSince(IBackend backend)
+    public async Task Commit_ReportsCommitted_WhenOnlyAStreamedEntityChangedSince(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var user = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var user = new User(Guid.NewGuid(), "Ada");
         var seeding = memory.Branches().Branch();
         await seeding.Save(user);
         await seeding.Commit();
@@ -413,10 +413,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsStaleNamingTheEntity_WhenAnIdItReadAsAbsentExistsSince(IBackend backend)
+    public async Task Commit_ReportsStaleNamingTheEntity_WhenAnIdItReadAsAbsentExistsSince(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var user = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var user = new User(Guid.NewGuid(), "Ada");
         var reading = memory.Branches().Branch();
         await reading.Recall().Vault<User>().Entity(user.UserId);
         var meddling = memory.Branches().Branch();
@@ -434,10 +434,10 @@ public sealed class MemoryTests
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Commit_ReportsStaleNamingTheEntityOnce_WhenAnIdItReadAsAbsentIsFoundOnASecondRead(
-        IBackend backend)
+        ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var user = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var user = new User(Guid.NewGuid(), "Ada");
         var reading = memory.Branches().Branch();
         await reading.Recall().Vault<User>().Entity(user.UserId);
         var meddling = memory.Branches().Branch();
@@ -455,10 +455,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsCommitted_WhenAnIdItReadAsAbsentIsStillAbsent(IBackend backend)
+    public async Task Commit_ReportsCommitted_WhenAnIdItReadAsAbsentIsStillAbsent(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var user = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var user = new User(Guid.NewGuid(), "Ada");
         var reading = memory.Branches().Branch();
         await reading.Recall().Vault<User>().Entity(user.UserId);
         await reading.Save(user);
@@ -468,9 +468,9 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsCommitted_WhenOnlyAStreamedTypeGainedAnEntitySince(IBackend backend)
+    public async Task Commit_ReportsCommitted_WhenOnlyAStreamedTypeGainedAnEntitySince(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var streaming = memory.Branches().Branch();
         await streaming.Recall().Vault<User>().All().ToListAsync();
         var meddling = memory.Branches().Branch();
@@ -483,10 +483,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsCommitted_WhenTheBranchReadBackItsOwnRemoval(IBackend backend)
+    public async Task Commit_ReportsCommitted_WhenTheBranchReadBackItsOwnRemoval(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var user = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var user = new User(Guid.NewGuid(), "Ada");
         var seeding = memory.Branches().Branch();
         await seeding.Save(user);
         await seeding.Commit();
@@ -499,10 +499,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsWhatTheOtherBranchWrote_WhenTheCommitWentStale(IBackend backend)
+    public async Task Vault_Entity_ReturnsWhatTheOtherBranchWrote_WhenTheCommitWentStale(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var user = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var user = new User(Guid.NewGuid(), "Ada");
         var seeding = memory.Branches().Branch();
         await seeding.Save(user);
         await seeding.Commit();
@@ -522,9 +522,9 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsNotFound_WhenOutsideTheScope(IBackend backend)
+    public async Task Vault_Entity_ReturnsNotFound_WhenOutsideTheScope(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
         var branch = memory.Branches().Branch();
         await branch.Save(post);
@@ -539,9 +539,9 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_All_StreamsOnlyEntitiesInsideTheScope(IBackend backend)
+    public async Task Vault_All_StreamsOnlyEntitiesInsideTheScope(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var author = Guid.NewGuid();
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
@@ -560,9 +560,9 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Aggregate_Results_StreamOnlyEntitiesInsideTheScope(IBackend backend)
+    public async Task Aggregate_Results_StreamOnlyEntitiesInsideTheScope(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var author = Guid.NewGuid();
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
@@ -579,9 +579,9 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Aggregate_Results_AreEmpty_WhenTheAuthorsPostsAreOutsideTheScope(IBackend backend)
+    public async Task Aggregate_Results_AreEmpty_WhenTheAuthorsPostsAreOutsideTheScope(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var reader = Guid.NewGuid();
         var stranger = new User(Guid.NewGuid(), "Ralph");
         var branch = memory.Branches().Branch();
@@ -598,9 +598,9 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Branch_Recall_StreamsOnlyEntitiesInsideTheScope_ThroughAQuery(IBackend backend)
+    public async Task Branch_Recall_StreamsOnlyEntitiesInsideTheScope_ThroughAQuery(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var author = Guid.NewGuid();
         var seeding = memory.Branches().Branch();
         await seeding.Save(new Post(Guid.NewGuid(), author, "mine, committed", 0, DateTime.UtcNow));
@@ -622,9 +622,9 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Branch_Recall_CountsOnlyEntitiesInsideTheScope_ThroughAQuery(IBackend backend)
+    public async Task Branch_Recall_CountsOnlyEntitiesInsideTheScope_ThroughAQuery(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var stranger = Guid.NewGuid();
         var seeding = memory.Branches().Branch();
         await seeding.Save(new Post(Guid.NewGuid(), stranger, "someone else's", 0, DateTime.UtcNow));
@@ -640,9 +640,9 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Projection_Result_CountsNothing_WhenTheEntitiesAreOutsideTheScope(IBackend backend)
+    public async Task Projection_Result_CountsNothing_WhenTheEntitiesAreOutsideTheScope(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var author = Guid.NewGuid();
         var stranger = Guid.NewGuid();
         var branch = memory.Branches().Branch();
@@ -659,9 +659,9 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_All_PushesTheScopeCondition_WhenTheScopeStatesOne(IBackend backend)
+    public async Task Vault_All_PushesTheScopeCondition_WhenTheScopeStatesOne(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var author = Guid.NewGuid();
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
@@ -679,10 +679,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsNotFound_WhenTheBranchDeletedWhatItHadSaved(IBackend backend)
+    public async Task Vault_Entity_ReturnsNotFound_WhenTheBranchDeletedWhatItHadSaved(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var user = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var user = new User(Guid.NewGuid(), "Ada");
         var branch = memory.Branches().Branch();
         await branch.Save(user);
         await branch.Delete<User>(user.UserId);
@@ -693,10 +693,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsTheEntity_WhenTheBranchSavedWhatItHadDeleted(IBackend backend)
+    public async Task Vault_Entity_ReturnsTheEntity_WhenTheBranchSavedWhatItHadDeleted(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
-        var user = new User(Guid.NewGuid(), "Miro");
+        var memory = memories.Memory(new EmptyOverrides());
+        var user = new User(Guid.NewGuid(), "Ada");
         var seeding = memory.Branches().Branch();
         await seeding.Save(user);
         await seeding.Commit();
@@ -713,10 +713,10 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Branch_Commit_Fails_WhenAnEntitysIdIdentifiesNothing(IBackend backend)
+    public async Task Branch_Commit_Fails_WhenAnEntitysIdIdentifiesNothing(ITheoryMemories memories)
     {
-        var branch = backend.Memory().Branches().Branch();
-        await branch.Save(new User(Guid.Empty, "Miro"));
+        var branch = memories.Memory(new EmptyOverrides()).Branches().Branch();
+        await branch.Save(new User(Guid.Empty, "Ada"));
 
         await Assert.ThrowsAnyAsync<InvalidOperationException>(() => branch.Commit());
     }
@@ -724,9 +724,9 @@ public sealed class MemoryTests
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Vault_Matching_StreamsOnlyEntitiesSatisfyingTheCondition_WhenItNamesAnInstantInUtc(
-        IBackend backend)
+        ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var cutoff = DateTime.UtcNow;
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "after", 0, cutoff.AddMinutes(1)));

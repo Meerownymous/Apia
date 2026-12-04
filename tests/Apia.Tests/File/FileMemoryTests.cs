@@ -55,7 +55,7 @@ public sealed class FileMemoryTests
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
             new ExampleIdentities(),
             new EmptyOverrides());
-        var user = new User(Guid.NewGuid(), "Miro");
+        var user = new User(Guid.NewGuid(), "Ada");
         var branch = memory.Branches().Branch();
         await branch.Save(user);
         await branch.Save(new Measurement(Guid.NewGuid(), double.NaN));

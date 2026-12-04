@@ -249,7 +249,7 @@ var branch = memory.Branches().Branch();
 
 // nothing under this id yet
 await branch.Recall().Vault<User>().Entity(id);
-await branch.Save(new User(id, "Miro"));
+await branch.Save(new User(id, "Ada"));
 
 // Stale, naming User id, if another branch committed a user under that id meanwhile
 await branch.Commit();

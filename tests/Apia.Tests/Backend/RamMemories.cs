@@ -6,9 +6,7 @@ using Apia.Tests.Identity;
 namespace Apia.Tests.Backend;
 
 /// <summary>The in-memory backend.</summary>
-public sealed class RamBackend : IBackend
+public sealed class RamMemories : ITheoryMemories
 {
-    public IMemory Memory() => Memory(new EmptyOverrides());
-
     public IMemory Memory(IOverrides overrides) => new RamMemory(new ExampleIdentities(), overrides);
 }
