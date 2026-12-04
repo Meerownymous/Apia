@@ -21,4 +21,10 @@ public interface IPublication
 
     /// <summary>Finishes a publication an earlier run recorded and did not complete.</summary>
     Task Resume();
+
+    /// <summary>
+    /// Whether a publication stands recorded and unfinished. Asked before resuming, so that the turn
+    /// finishing one needs is taken where there is one to finish.
+    /// </summary>
+    bool Unfinished();
 }

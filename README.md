@@ -21,7 +21,7 @@ public interface IVault<T>
 {
     Task<OneOf<T, NotFound>> Entity(Guid id);
     IAsyncEnumerable<T>      All();
-    IAsyncEnumerable<T>      Matching(Expression<Func<T, bool>> condition);
+    IAsyncEnumerable<T>      Matching(params Expression<Func<T, bool>>[] conditions);
 }
 ```
 
@@ -35,6 +35,8 @@ var greeting = (await memory.Vault<User>().Entity(id)).Match(
 ```
 
 `Matching` is the single channel through which a backend pushes filtering into its own query language.
+It takes several conditions, so everything which narrows one read goes down it together — a caller's
+condition and the condition a scope states alike.
 
 ---
 

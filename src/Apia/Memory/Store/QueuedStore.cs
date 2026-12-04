@@ -18,15 +18,18 @@ public sealed class QueuedStore<T>(IGuard guard, IStore<T> inner) : IStore<T>
 {
     public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => guard.Outcome(() => inner.Entity(id));
 
+    public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
+        => guard.Outcome(() => inner.Versions(ids));
+
     public async IAsyncEnumerable<T> All()
     {
         foreach (var entity in await guard.Outcome(() => Settled(inner.All())))
             yield return entity;
     }
 
-    public async IAsyncEnumerable<T> Matching(Expression<Func<T, bool>> condition)
+    public async IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
     {
-        foreach (var entity in await guard.Outcome(() => Settled(inner.Matching(condition))))
+        foreach (var entity in await guard.Outcome(() => Settled(inner.Matching(conditions))))
             yield return entity;
     }
 

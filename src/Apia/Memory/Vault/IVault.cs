@@ -14,8 +14,10 @@ public interface IVault<T>
     IAsyncEnumerable<T> All();
 
     /// <summary>
-    /// Every entity of type T satisfying the given condition. This is the single channel through which
-    /// a backend pushes filtering into its own query language.
+    /// Every entity of type T satisfying every one of the given conditions, and every entity of type T
+    /// where none is given. This is the single channel through which a backend pushes filtering into
+    /// its own query language, and it takes several conditions so that everything which narrows a read
+    /// goes down it together: a caller's condition and the condition a scope states alike.
     /// </summary>
-    IAsyncEnumerable<T> Matching(Expression<Func<T, bool>> condition);
+    IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 }

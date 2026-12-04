@@ -9,11 +9,23 @@ public interface IStore<T>
     /// <summary>The stored entity with the given id at the version it is stored at, or <see cref="NotFound"/>.</summary>
     Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id);
 
+    /// <summary>
+    /// The version each of the given ids is stored at, by id, an id the store holds no entity for left
+    /// out. The whole set is asked for at once, so that a store pays what its medium charges for one
+    /// question: one parse of a file, a fixed number of round trips to a database. This is what a commit
+    /// compares what its branch read against, and a comparison by version reads versions, so versions
+    /// are all it asks for.
+    /// </summary>
+    Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids);
+
     /// <summary>Every stored entity of type T.</summary>
     IAsyncEnumerable<T> All();
 
-    /// <summary>Every stored entity of type T satisfying the given condition.</summary>
-    IAsyncEnumerable<T> Matching(Expression<Func<T, bool>> condition);
+    /// <summary>
+    /// Every stored entity of type T satisfying every one of the given conditions, and every stored
+    /// entity of type T where none is given.
+    /// </summary>
+    IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 
     /// <summary>
     /// Stores the given entities and removes the given ids in a single writing, giving every stored

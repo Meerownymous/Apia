@@ -45,6 +45,8 @@ public sealed class FilePublication(string directory) : IPublication
         Forget();
     }
 
+    public bool Unfinished() => System.IO.File.Exists(record);
+
     private async Task Record(IEnumerable<PendingMove> moves)
     {
         Directory.CreateDirectory(directory);

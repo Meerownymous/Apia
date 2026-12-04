@@ -2,6 +2,9 @@ using System.Linq.Expressions;
 using Apia;
 using Apia.Memory.Store;
 using Marten;
+using Marten.Schema;
+using Marten.Storage;
+using Npgsql;
 using OneOf;
 
 // Marten's own members take a notnull type. Saying so in this class's signature would make every
@@ -13,6 +16,11 @@ namespace Apia.Postgres;
 /// <summary>
 /// The persistence of entities of type T inside one Marten session. A write reaches the session
 /// immediately and the database when the session saves, which is what makes a commit one transaction.
+/// <para>
+/// Asked for the versions of many ids, it reads them in one query against the type's own table,
+/// however many ids it is given. The table and its columns are the ones Marten's own mapping names, so
+/// a store told to lay its documents out differently is read as it laid them out.
+/// </para>
 /// </summary>
 public sealed class PostgresStore<T>(IDocumentSession session) : IStore<T>
 {
@@ -24,15 +32,23 @@ public sealed class PostgresStore<T>(IDocumentSession session) : IStore<T>
             : OneOf<Versioned<T>, NotFound>.FromT0(new Versioned<T>(found, await Version(found)));
     }
 
+    public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
+    {
+        var wanted = ids.Distinct().ToArray();
+        return wanted.Length == 0
+            ? new Dictionary<Guid, Guid>()
+            : await Stored(wanted);
+    }
+
     public async IAsyncEnumerable<T> All()
     {
         foreach (var entity in await session.Query<T>().ToListAsync())
             yield return entity;
     }
 
-    public async IAsyncEnumerable<T> Matching(Expression<Func<T, bool>> condition)
+    public async IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
     {
-        foreach (var entity in await session.Query<T>().Where(condition).ToListAsync())
+        foreach (var entity in await Narrowed(session.Query<T>(), conditions).ToListAsync())
             yield return entity;
     }
 
@@ -44,6 +60,43 @@ public sealed class PostgresStore<T>(IDocumentSession session) : IStore<T>
             session.Delete<T>(id);
         return Task.CompletedTask;
     }
+
+    /// <summary>
+    /// The query these conditions narrow, every one of them handed to Marten to translate, so that a
+    /// read filtered by a caller and by a scope at once is one statement the database answers.
+    /// </summary>
+    private static IQueryable<T> Narrowed(
+        IQueryable<T> queried,
+        IEnumerable<Expression<Func<T, bool>>> conditions)
+        => conditions.Aggregate(queried, (narrowed, condition) => narrowed.Where(condition));
+
+    /// <summary>
+    /// The version every one of these ids is stored at, read from the type's own table in one query.
+    /// The table, the version's column and the tenant's are the ones Marten's own mapping names, so a
+    /// store told to lay its documents out differently is read as it laid them out, and a type held per
+    /// tenant answers for the session's tenant alone.
+    /// </summary>
+    private async Task<IReadOnlyDictionary<Guid, Guid>> Stored(Guid[] ids)
+    {
+        var mapping = session.DocumentStore.Options.FindOrResolveDocumentType(typeof(T));
+        var query = new NpgsqlCommand(
+            $"select d.id, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d "
+            + $"where d.id = any(@ids){Tenanted(mapping)}");
+        query.Parameters.AddWithValue("ids", ids);
+        if (mapping.TenancyStyle == TenancyStyle.Conjoined)
+            query.Parameters.AddWithValue("tenant", session.TenantId);
+        var versions = new Dictionary<Guid, Guid>();
+        await using var rows = await session.ExecuteReaderAsync(query);
+        while (await rows.ReadAsync())
+            versions[rows.GetGuid(0)] = rows.GetGuid(1);
+        return versions;
+    }
+
+    /// <summary>The clause confining the query to the session's tenant, empty for a type held once.</summary>
+    private static string Tenanted(IDocumentType mapping)
+        => mapping.TenancyStyle == TenancyStyle.Conjoined
+            ? $" and d.{mapping.Metadata.TenantId.Name} = @tenant"
+            : string.Empty;
 
     private async Task<Guid> Version(T entity)
         => await session.MetadataForAsync(entity) is { } metadata

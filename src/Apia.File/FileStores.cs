@@ -9,12 +9,17 @@ namespace Apia.File;
 /// The on-disk stores of one memory, one file per entity type, under one directory. Every one of them
 /// writes into the memory's publication, which is what makes a commit over several types one step.
 /// </summary>
-public sealed class FileStores(string directory, IIdentities identities, IPublication publication) : IStores
+public sealed class FileStores(
+    string directory,
+    IIdentities identities,
+    IPublication publication,
+    IGuard guard)
+    : IStores
 {
     private readonly ConcurrentDictionary<Type, object> stores = new();
 
     public IStore<T> Store<T>()
         => (IStore<T>)stores.GetOrAdd(
             typeof(T),
-            _ => new FileStore<T>(directory, new GivenIdentity<T>(identities), publication));
+            _ => new FileStore<T>(directory, new GivenIdentity<T>(identities), publication, guard));
 }
