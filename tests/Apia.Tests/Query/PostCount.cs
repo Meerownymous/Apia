@@ -10,6 +10,8 @@ namespace Apia.Tests.Query;
 /// </summary>
 public sealed record PostCount(Guid AuthorId) : IProjectionQuery<int>
 {
+    public IEnumerable<Type> ReadTypes() => new[] { typeof(Post) };
+
     public async Task<int> Result(IRecall recall)
         => await recall.Vault<Post>().All().CountAsync(post => post.AuthorId == AuthorId);
 }
