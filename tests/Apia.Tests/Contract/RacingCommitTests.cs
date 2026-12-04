@@ -1,3 +1,4 @@
+using Apia.Query;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Xunit;
@@ -15,9 +16,9 @@ public sealed class RacingCommitTests
 {
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsOneCommitted_WhenBranchesRaceToWriteOneEntity(IBackend backend)
+    public async Task Commit_ReportsOneCommitted_WhenBranchesRaceToWriteOneEntity(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var committed = new List<int>();
         foreach (var round in Enumerable.Range(0, 20))
         {
@@ -51,9 +52,9 @@ public sealed class RacingCommitTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsOneCommitted_WhenBranchesRaceToCreateOneId(IBackend backend)
+    public async Task Commit_ReportsOneCommitted_WhenBranchesRaceToCreateOneId(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var committed = new List<int>();
         foreach (var round in Enumerable.Range(0, 20))
         {
@@ -83,9 +84,9 @@ public sealed class RacingCommitTests
     }
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsEveryOneCommitted_WhenBranchesRaceToWriteDistinctEntities(IBackend backend)
+    public async Task Commit_ReportsEveryOneCommitted_WhenBranchesRaceToWriteDistinctEntities(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var committed = new List<int>();
         foreach (var round in Enumerable.Range(0, 20))
         {

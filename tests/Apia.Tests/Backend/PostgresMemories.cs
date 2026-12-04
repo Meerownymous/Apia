@@ -19,10 +19,8 @@ namespace Apia.Tests.Backend;
 /// small and its idle connections are given back within the second.
 /// </para>
 /// </summary>
-public sealed class PostgresBackend(string connection) : IBackend
+public sealed class PostgresMemories(string connection) : ITheoryMemories
 {
-    public IMemory Memory() => Memory(new EmptyOverrides());
-
     public IMemory Memory(IOverrides overrides)
         => new PostgresMemory(
             DocumentStore.For(options =>

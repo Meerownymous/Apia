@@ -1,3 +1,4 @@
+using Apia.Query;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Xunit;
@@ -14,9 +15,9 @@ public sealed class CommitVisibilityTests
 {
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_NeverShowsOneTypeOfACommit_WhileAnotherIsStillUnchanged(IBackend backend)
+    public async Task Vault_Entity_NeverShowsOneTypeOfACommit_WhileAnotherIsStillUnchanged(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var userId = Guid.NewGuid();
         var postId = Guid.NewGuid();
         var seeding = memory.Branches().Branch();

@@ -20,53 +20,53 @@ public sealed class UndeclaredReadTests
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Aggregate_Results_NameTheQueryAndTheType_WhenTheQueryReadsATypeItLeftUnnamed(
-        IBackend backend)
+        ITheoryMemories memories)
     {
         Assert.Equal(
             "UnnamedMeasurements reads Measurement. Name typeof(Measurement) in " +
             "UnnamedMeasurements.ReadTypes(), which lists every entity type a query reads.",
             (await Assert.ThrowsAsync<InvalidOperationException>(
                 async () =>
-                    await backend.Memory().Recall().Aggregate(new UnnamedMeasurements()).ToListAsync())).Message);
+                    await memories.Memory(new EmptyOverrides()).Recall().Aggregate(new UnnamedMeasurements()).ToListAsync())).Message);
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Projection_Result_NamesTheQueryAndTheType_WhenTheQueryReadsATypeItLeftUnnamed(
-        IBackend backend)
+        ITheoryMemories memories)
     {
         Assert.Equal(
             "UnnamedMeasurementCount reads Measurement. Name typeof(Measurement) in " +
             "UnnamedMeasurementCount.ReadTypes(), which lists every entity type a query reads.",
             (await Assert.ThrowsAsync<InvalidOperationException>(
                 async () =>
-                    await backend.Memory().Recall().Projection(new UnnamedMeasurementCount()))).Message);
+                    await memories.Memory(new EmptyOverrides()).Recall().Projection(new UnnamedMeasurementCount()))).Message);
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Branch_Recall_Aggregate_Results_NameTheQueryAndTheType_WhenTheQueryReadsATypeItLeftUnnamed(
-        IBackend backend)
+        ITheoryMemories memories)
     {
         Assert.Equal(
             "UnnamedMeasurements reads Measurement. Name typeof(Measurement) in " +
             "UnnamedMeasurements.ReadTypes(), which lists every entity type a query reads.",
             (await Assert.ThrowsAsync<InvalidOperationException>(
-                async () => await backend.Memory().Branches().Branch()
+                async () => await memories.Memory(new EmptyOverrides()).Branches().Branch()
                     .Recall().Aggregate(new UnnamedMeasurements()).ToListAsync())).Message);
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Scoped_Recall_Projection_Result_NamesTheQueryAndTheType_WhenTheQueryReadsATypeItLeftUnnamed(
-        IBackend backend)
+        ITheoryMemories memories)
     {
         Assert.Equal(
             "UnnamedMeasurementCount reads Measurement. Name typeof(Measurement) in " +
             "UnnamedMeasurementCount.ReadTypes(), which lists every entity type a query reads.",
             (await Assert.ThrowsAsync<InvalidOperationException>(
                 async () => await new ScopeMemory<Guid>(
-                        backend.Memory(),
+                        memories.Memory(new EmptyOverrides()),
                         new EmptyOverrides(),
                         new EmptyScopes<Guid>().With(new AuthorScope()),
                         Guid.NewGuid())
@@ -75,12 +75,12 @@ public sealed class UndeclaredReadTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Branch_Recall_Aggregate_Results_ReadEveryTypeTheBranchStaged(IBackend backend)
+    public async Task Branch_Recall_Aggregate_Results_ReadEveryTypeTheBranchStaged(ITheoryMemories memories)
     {
         var staged = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var author = new User(Guid.NewGuid(), "Ada");
         var post = new Post(Guid.NewGuid(), author.UserId, "staged", 3, staged);
-        var branch = backend.Memory().Branches().Branch();
+        var branch = memories.Memory(new EmptyOverrides()).Branches().Branch();
         await branch.Save(author);
         await branch.Save(post);
         await branch.Save(new Comment(Guid.NewGuid(), post.PostId, author.UserId, "staged too", staged));
@@ -92,9 +92,9 @@ public sealed class UndeclaredReadTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Projection_Result_CountsItsOwnTypeAndTheTypeOfTheQueryItAsks(IBackend backend)
+    public async Task Projection_Result_CountsItsOwnTypeAndTheTypeOfTheQueryItAsks(ITheoryMemories memories)
     {
-        var memory = backend.Memory();
+        var memory = memories.Memory(new EmptyOverrides());
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "counted", 0, DateTime.UtcNow));
         await branch.Save(new Measurement(Guid.NewGuid(), 21.5));
@@ -106,10 +106,10 @@ public sealed class UndeclaredReadTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Aggregate_Results_ComeFromTheOverride_WhenTheQueryReadsATypeItLeftUnnamed(IBackend backend)
+    public async Task Aggregate_Results_ComeFromTheOverride_WhenTheQueryReadsATypeItLeftUnnamed(ITheoryMemories memories)
     {
         Assert.Single(
-            await backend.Memory(new EmptyOverrides().With(new HandWrittenMeasurements()))
+            await memories.Memory(new EmptyOverrides().With(new HandWrittenMeasurements()))
                 .Recall().Aggregate(new UnnamedMeasurements()).ToListAsync());
     }
 }
