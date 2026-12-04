@@ -1,5 +1,4 @@
 using System.Linq.Expressions;
-using System.Text.Json;
 using Apia;
 using Apia.Identity;
 using Apia.Memory.Store;
@@ -8,11 +7,13 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// The on-disk persistence of entities of type T, as JSON in a single file per type. A write serialises
-/// the whole type into a file beside the type's own and hands that to the memory's publication, which
-/// moves it over the type's file once every type the commit touched has one written. A write that fails
-/// therefore leaves the previously stored entities untouched, and so does a commit that fails while
-/// writing a later type.
+/// The on-disk persistence of entities of type T, in the one file their type is stored in. A read of one
+/// id asks that file for that id alone, which costs the file's index and the entity's own bytes rather
+/// than everything stored under the type — see
+/// docs/adr/0013-a-point-read-costs-the-index-and-the-entity.md. A write serialises the whole type into
+/// a file beside the type's own and hands the move to the memory's publication, which makes it once
+/// every type the commit touched has one written. A write that fails therefore leaves the previously
+/// stored entities untouched, and so does a commit that fails while writing a later type.
 /// <para>
 /// Exclusion is the directory's. Reading the type's file takes the lock file the publication of this
 /// directory goes out under, held together with every other reader — a <see cref="SharedDirectoryGuard"/>
@@ -21,27 +22,27 @@ namespace Apia.File;
 /// </para>
 /// </summary>
 public sealed class FileStore<T>(
-    string directory,
     IIdentity<T> identity,
     IPublication publication,
-    IGuard guard)
+    IGuard guard,
+    IEntityFile<T> file)
     : IStore<T>
 {
-    private readonly string path = Path.Combine(directory, $"{typeof(T).Name}.json");
-    private static readonly JsonSerializerOptions JsonOptions =
-        new() { WriteIndented = true, PropertyNameCaseInsensitive = true };
-
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
-        => (await Read()).TryGetValue(id, out var stored)
-            ? OneOf<Versioned<T>, NotFound>.FromT0(stored)
-            : new NotFound();
+    {
+        await Resumed();
+        return await guard.Outcome(() => file.Entity(id));
+    }
 
     public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
-        => Found(await Read(), ids);
+    {
+        await Resumed();
+        return await guard.Outcome(() => file.Versions(ids));
+    }
 
     public async IAsyncEnumerable<T> All()
     {
-        foreach (var stored in (await Read()).Values)
+        foreach (var stored in (await Stored()).Values)
             yield return stored.Entity;
     }
 
@@ -49,83 +50,33 @@ public sealed class FileStore<T>(
         => conditions.Aggregate(All(), (narrowed, condition) => narrowed.Where(condition.Compile()));
 
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
-        => publication.Stage(new PendingMove(await Written(Applied(await Read(), saved, removed)), path));
+        => publication.Stage(await file.Written(Applied(await Stored(), saved, removed)));
 
-    private async Task<Dictionary<Guid, Versioned<T>>> Read()
+    /// <summary>Every entity the type's file holds, read under the turn a publication is kept out of.</summary>
+    private async Task<IReadOnlyDictionary<Guid, Versioned<T>>> Stored()
     {
-        // A publication an earlier run left unfinished is finished before anything is read from this
-        // type's file, so a read never answers from a commit that was only half published. It is
-        // finished before the turn below is taken, because finishing one takes that same turn alone.
-        await publication.Resume();
-        return await guard.Outcome(Parsed);
+        await Resumed();
+        return await guard.Outcome(file.Entities);
     }
 
-    /// <summary>The entities the type's file holds, or none where it holds no file yet.</summary>
-    private async Task<Dictionary<Guid, Versioned<T>>> Parsed()
-    {
-        if (!System.IO.File.Exists(path))
-            return new Dictionary<Guid, Versioned<T>>();
-        await using var stream = System.IO.File.OpenRead(path);
-        return await JsonSerializer.DeserializeAsync<Dictionary<Guid, Versioned<T>>>(stream, JsonOptions)
-               ?? new Dictionary<Guid, Versioned<T>>();
-    }
-
-    /// <summary>The versions of the given ids the store holds, from one reading of the type's file.</summary>
-    private static IReadOnlyDictionary<Guid, Guid> Found(
-        Dictionary<Guid, Versioned<T>> stored,
-        IReadOnlyCollection<Guid> ids)
-        => ids.Distinct()
-            .Where(stored.ContainsKey)
-            .ToDictionary(id => id, id => stored[id].Version);
+    /// <summary>
+    /// A publication an earlier run left unfinished, finished before anything is read, so that a read
+    /// never answers from a commit that was only half published. It is finished before the turn a read
+    /// takes, because finishing one takes that same turn alone.
+    /// </summary>
+    private Task Resumed() => publication.Resume();
 
     /// <summary>The stored entities as they stand once these changes are applied to them.</summary>
     private Dictionary<Guid, Versioned<T>> Applied(
-        Dictionary<Guid, Versioned<T>> stored,
+        IReadOnlyDictionary<Guid, Versioned<T>> stored,
         IEnumerable<T> saved,
         IEnumerable<Guid> removed)
     {
+        var applied = new Dictionary<Guid, Versioned<T>>(stored);
         foreach (var entity in saved)
-            stored[identity.Of(entity)] = new Versioned<T>(entity, Guid.NewGuid());
+            applied[identity.Of(entity)] = new Versioned<T>(entity, Guid.NewGuid());
         foreach (var id in removed)
-            stored.Remove(id);
-        return stored;
-    }
-
-    /// <summary>The file these entities were serialised into, beside the one it is to replace.</summary>
-    private async Task<string> Written(Dictionary<Guid, Versioned<T>> stored)
-    {
-        Directory.CreateDirectory(directory);
-        var pending = Path.Combine(directory, $"{typeof(T).Name}.{Guid.NewGuid():N}.pending");
-        try
-        {
-            await Serialize(stored, pending);
-            return pending;
-        }
-        catch
-        {
-            Discard(pending);
-            throw;
-        }
-    }
-
-    private static async Task Serialize(Dictionary<Guid, Versioned<T>> stored, string target)
-    {
-        await using var stream = System.IO.File.Open(target, FileMode.Create, FileAccess.Write);
-        await JsonSerializer.SerializeAsync(stream, stored, JsonOptions);
-        stream.Flush(flushToDisk: true);
-    }
-
-    private static void Discard(string target)
-    {
-        try
-        {
-            System.IO.File.Delete(target);
-        }
-        catch (IOException)
-        {
-        }
-        catch (UnauthorizedAccessException)
-        {
-        }
+            applied.Remove(id);
+        return applied;
     }
 }
