@@ -14,14 +14,14 @@ public interface IRecall
     /// <summary>
     /// The results of the given aggregate query. A backend override registered for the query answers
     /// it; otherwise the query answers itself, reading through this recall by way of the vaults of the
-    /// entity types it named, and a read beyond them fails naming the query and the type.
+    /// entity types it named, and a read beyond them fails, naming the query and the type.
     /// </summary>
     IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query);
 
     /// <summary>
     /// The single computed result of the given projection query. A backend override registered for the
     /// query answers it; otherwise the query answers itself, reading through this recall by way of the
-    /// vaults of the entity types it named, and a read beyond them fails naming the query and the type.
+    /// vaults of the entity types it named, and a read beyond them fails, naming the query and the type.
     /// </summary>
     Task<T> Projection<T>(IProjectionQuery<T> query);
 
