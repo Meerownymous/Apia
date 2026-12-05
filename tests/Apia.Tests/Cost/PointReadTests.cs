@@ -16,7 +16,7 @@ public sealed class PointReadTests
     public async Task Vault_Entity_Answers_WhenAnotherEntitysStoredFormCannotBeParsed()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyOverrides());
+        var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
         var sought = new User(Guid.NewGuid(), "sought");
         var branch = memory.Branches().Branch();
         await branch.Save(sought);
@@ -44,7 +44,7 @@ public sealed class PointReadTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var parsed = new List<int>();
-        var seeding = new FileMemory(directory, new ExampleIdentities(), new EmptyOverrides()).Branches().Branch();
+        var seeding = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps()).Branches().Branch();
         // Counted from one: an id of all zeroes identifies nothing and no backend stores one, which
         // docs/adr/0014-an-id-of-all-zeroes-identifies-nothing.md states.
         foreach (var index in Enumerable.Range(1, stored))

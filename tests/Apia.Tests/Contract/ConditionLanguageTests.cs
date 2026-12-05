@@ -16,7 +16,7 @@ public sealed class ConditionLanguageTests
     public async Task Vault_Matching_StreamsTheEntitiesOfOneAuthor_WhenTheConditionComparesAMemberToAValue(
         ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyOverrides());
+        var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 7, DateTime.UnixEpoch));
@@ -34,7 +34,7 @@ public sealed class ConditionLanguageTests
     public async Task Vault_Matching_StreamsTheOtherEntities_WhenTheConditionComparesAMemberAgainstAValue(
         ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyOverrides());
+        var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch));
@@ -51,7 +51,7 @@ public sealed class ConditionLanguageTests
     public async Task Vault_Matching_StreamsTheEntitiesUpToABound_WhenTheConditionOrdersAMember(
         ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyOverrides());
+        var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 1, DateTime.UnixEpoch));
@@ -68,7 +68,7 @@ public sealed class ConditionLanguageTests
     public async Task Vault_Matching_StreamsTheEntitiesSatisfyingBoth_WhenTheConditionJoinsTwoComparisons(
         ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyOverrides());
+        var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine, liked", 7, DateTime.UnixEpoch));
@@ -88,7 +88,7 @@ public sealed class ConditionLanguageTests
     public async Task Vault_Matching_StreamsTheEntitiesSatisfyingEither_WhenTheConditionOffersTwoComparisons(
         ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyOverrides());
+        var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "named", 0, DateTime.UnixEpoch));
@@ -106,7 +106,7 @@ public sealed class ConditionLanguageTests
     public async Task Vault_Matching_StreamsTheEntitiesFailingAComparison_WhenTheConditionNegatesIt(
         ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyOverrides());
+        var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 1, DateTime.UnixEpoch));
@@ -123,7 +123,7 @@ public sealed class ConditionLanguageTests
     public async Task Vault_Matching_StreamsTheEntitiesHoldingASubstring_WhenTheConditionAsksContains(
         ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyOverrides());
+        var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "wanted", 1, DateTime.UnixEpoch));
@@ -140,7 +140,7 @@ public sealed class ConditionLanguageTests
     public async Task Vault_Matching_StreamsTheEntitiesOpeningWithAString_WhenTheConditionAsksStartsWith(
         ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyOverrides());
+        var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "wanted", 1, DateTime.UnixEpoch));
@@ -157,7 +157,7 @@ public sealed class ConditionLanguageTests
     public async Task Vault_Matching_StreamsTheEntitiesClosingWithAString_WhenTheConditionAsksEndsWith(
         ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyOverrides());
+        var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "wanted", 1, DateTime.UnixEpoch));
@@ -174,7 +174,7 @@ public sealed class ConditionLanguageTests
     public async Task Vault_Matching_StreamsTheEntitiesACollectionNames_WhenTheConditionAsksContains(
         ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyOverrides());
+        var memory = memories.Memory(new EmptyWarps());
         var wanted = Guid.NewGuid();
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), wanted, "wanted", 7, DateTime.UnixEpoch));
@@ -198,9 +198,9 @@ public sealed class ConditionLanguageTests
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, and a containment test over a collection of values. Narrow by what " +
             "the language holds and work the rest out over what the read returns, or give the query " +
-            "an override.",
+            "a warp.",
             Assert.Throws<InvalidOperationException>(
-                () => memories.Memory(new EmptyOverrides()).Recall().Vault<Post>()
+                () => memories.Memory(new EmptyWarps()).Recall().Vault<Post>()
                     .Matching(post => post.Content.Length > 5)).Message);
 
     [SkippableTheory]
@@ -212,9 +212,9 @@ public sealed class ConditionLanguageTests
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, and a containment test over a collection of values. Narrow by what " +
             "the language holds and work the rest out over what the read returns, or give the query " +
-            "an override.",
+            "a warp.",
             Assert.Throws<InvalidOperationException>(
-                () => memories.Memory(new EmptyOverrides()).Recall().Vault<Post>()
+                () => memories.Memory(new EmptyWarps()).Recall().Vault<Post>()
                     .Matching(post => post.LikeCount + 1 > 4)).Message);
 
     [SkippableTheory]
@@ -227,9 +227,9 @@ public sealed class ConditionLanguageTests
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, and a containment test over a collection of values. Narrow by what " +
             "the language holds and work the rest out over what the read returns, or give the query " +
-            "an override.",
+            "a warp.",
             Assert.Throws<InvalidOperationException>(
-                () => memories.Memory(new EmptyOverrides()).Recall().Vault<Post>()
+                () => memories.Memory(new EmptyWarps()).Recall().Vault<Post>()
                     .Matching(post => post.Content.ToUpper() == "LIKED")).Message);
 
     [SkippableTheory]
@@ -243,9 +243,9 @@ public sealed class ConditionLanguageTests
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, and a containment test over a collection of values. Narrow by what " +
             "the language holds and work the rest out over what the read returns, or give the query " +
-            "an override.",
+            "a warp.",
             Assert.Throws<InvalidOperationException>(
-                () => memories.Memory(new EmptyOverrides()).Recall().Vault<Post>()
+                () => memories.Memory(new EmptyWarps()).Recall().Vault<Post>()
                     .Matching(post => new[] { "liked" }.Any(content => content == post.Content)))
                 .Message);
 
@@ -259,11 +259,11 @@ public sealed class ConditionLanguageTests
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, and a containment test over a collection of values. Narrow by what " +
             "the language holds and work the rest out over what the read returns, or give the query " +
-            "an override.",
+            "a warp.",
             Assert.Throws<InvalidOperationException>(
                 () => new ScopeMemory<Guid>(
-                        memories.Memory(new EmptyOverrides()),
-                        new EmptyOverrides(),
+                        memories.Memory(new EmptyWarps()),
+                        new EmptyWarps(),
                         new EmptyScopes<Guid>().With(new UntranslatableAuthorScope()),
                         Guid.NewGuid())
                     .Recall().Vault<Post>().All()).Message);
@@ -273,7 +273,7 @@ public sealed class ConditionLanguageTests
     public async Task Vault_Matching_StreamsTheEntitiesAWiderValueNames_WhenTheConditionConvertsAMember(
         ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyOverrides());
+        var memory = memories.Memory(new EmptyWarps());
         long liked = 7;
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
@@ -291,7 +291,7 @@ public sealed class ConditionLanguageTests
     public async Task Vault_Matching_StreamsTheEntitiesHoldingOneValueTwice_WhenTheConditionComparesTwoMembers(
         ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyOverrides());
+        var memory = memories.Memory(new EmptyWarps());
         var shared = Guid.NewGuid();
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(shared, shared, "its own author", 0, DateTime.UnixEpoch));
@@ -318,9 +318,9 @@ public sealed class ConditionLanguageTests
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, and a containment test over a collection of values. Narrow by what " +
             "the language holds and work the rest out over what the read returns, or give the query " +
-            "an override.",
+            "a warp.",
             Assert.Throws<InvalidOperationException>(
-                () => memories.Memory(new EmptyOverrides()).Recall().Vault<Post>()
+                () => memories.Memory(new EmptyWarps()).Recall().Vault<Post>()
                     .Matching(post => post.AuthorId == authors.First(named => named != Guid.Empty)))
                 .Message);
     }
@@ -330,7 +330,7 @@ public sealed class ConditionLanguageTests
     public async Task Vault_Matching_StreamsTheEntitiesAListNames_WhenTheConditionAsksContains(
         ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyOverrides());
+        var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var wanted = new List<Guid> { author };
         var alsoWanted = new HashSet<Guid> { author };
@@ -359,9 +359,9 @@ public sealed class ConditionLanguageTests
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, and a containment test over a collection of values. Narrow by what " +
             "the language holds and work the rest out over what the read returns, or give the query " +
-            "an override.",
+            "a warp.",
             Assert.Throws<InvalidOperationException>(
-                () => memories.Memory(new EmptyOverrides()).Recall().Vault<Post>()
+                () => memories.Memory(new EmptyWarps()).Recall().Vault<Post>()
                     .Matching(post => post.Content.StartsWith("li", StringComparison.Ordinal)))
                 .Message);
 }

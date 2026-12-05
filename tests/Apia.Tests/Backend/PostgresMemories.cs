@@ -13,7 +13,7 @@ namespace Apia.Tests.Backend;
 /// <summary>The Postgres backend at the given connection, each memory in a schema and a small pool of its own, committing as widely as that pool.</summary>
 public sealed class PostgresMemories(string connection, int pool = 12) : ITheoryMemories
 {
-    public IMemory Memory(IOverrides overrides)
+    public IMemory Memory(IWarps warps)
         => new PostgresMemory(
             DocumentStore.For(options =>
             {
@@ -27,7 +27,7 @@ public sealed class PostgresMemories(string connection, int pool = 12) : ITheory
                 options.Schema.For<Note>().Identity(note => note.NoteId);
             }),
             new ExampleIdentities(),
-            overrides,
+            warps,
             new ProcessGuard(new SemaphoreSlim(pool, pool)));
 
     private static string Pooled(string connection, int pool)

@@ -26,7 +26,7 @@ public sealed class PostgresBranchTests
         var branch = new PostgresBranch(
             store,
             new ExampleIdentities(),
-            new EmptyOverrides(),
+            new EmptyWarps(),
             new ProcessGuard(new SemaphoreSlim(1, 1)));
         await branch.Save(user);
         await branch.Commit();
@@ -45,7 +45,7 @@ public sealed class PostgresBranchTests
         var branch = new PostgresBranch(
             store,
             new ExampleIdentities(),
-            new EmptyOverrides(),
+            new EmptyWarps(),
             new ProcessGuard(new SemaphoreSlim(1, 1)));
         await branch.Delete<User>(id);
         await branch.Commit();
@@ -63,7 +63,7 @@ public sealed class PostgresBranchTests
         var branch = new PostgresBranch(
             store,
             new ExampleIdentities(),
-            new EmptyOverrides(),
+            new EmptyWarps(),
             new ProcessGuard(new SemaphoreSlim(1, 1)));
         await branch.Save(new User(Guid.NewGuid(), "Ada"));
         await branch.Commit();
@@ -80,7 +80,7 @@ public sealed class PostgresBranchTests
         var branch = new PostgresBranch(
             store,
             new ExampleIdentities(),
-            new EmptyOverrides(),
+            new EmptyWarps(),
             new ProcessGuard(new SemaphoreSlim(1, 1)));
         await branch.Save(new User(Guid.NewGuid(), "Ada"));
         await branch.Commit();
@@ -98,7 +98,7 @@ public sealed class PostgresBranchTests
         var branch = new PostgresBranch(
             store,
             new ExampleIdentities(),
-            new EmptyOverrides(),
+            new EmptyWarps(),
             new ProcessGuard(new SemaphoreSlim(1, 1)));
         await branch.Commit();
 
@@ -115,7 +115,7 @@ public sealed class PostgresBranchTests
         var branch = new PostgresBranch(
             store,
             new ExampleIdentities(),
-            new EmptyOverrides(),
+            new EmptyWarps(),
             new RecordedGuard(new ProcessGuard(new SemaphoreSlim(1, 1)), flight));
         await branch.Save(new User(Guid.NewGuid(), "Ada"));
         await branch.Commit();
@@ -135,7 +135,7 @@ public sealed class PostgresBranchTests
         var branches = new PostgresBranches(
             store,
             new ExampleIdentities(),
-            new EmptyOverrides(),
+            new EmptyWarps(),
             new RecordedGuard(new ProcessGuard(new SemaphoreSlim(2, 2)), flight));
         await Task.WhenAll(Enumerable.Range(0, 16).Select(async index =>
         {

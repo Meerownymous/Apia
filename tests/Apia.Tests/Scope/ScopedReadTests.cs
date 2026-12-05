@@ -16,7 +16,7 @@ public sealed class ScopedReadTests
     public async Task Vault_Matching_StreamsTheScopesEntitiesSatisfyingTheCondition(IScope<Post, Guid> scope)
     {
         var author = Guid.NewGuid();
-        var memory = new RamMemory(new ExampleIdentities(), new EmptyOverrides());
+        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
         var seeding = memory.Branches().Branch();
         await seeding.Save(new Post(Guid.NewGuid(), author, "mine, liked", 7, DateTime.UnixEpoch));
         await seeding.Save(new Post(Guid.NewGuid(), author, "mine, unliked", 1, DateTime.UnixEpoch));

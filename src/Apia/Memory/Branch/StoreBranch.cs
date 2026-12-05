@@ -10,14 +10,14 @@ namespace Apia.Memory.Branch;
 public sealed class StoreBranch(
     IStores stores,
     IIdentities identities,
-    IOverrides overrides,
+    IWarps warps,
     ICommitStep step)
     : IBranch
 {
     private readonly IStagings stagings = new BranchStagings(identities);
 
     public IRecall Recall()
-        => new ComposedRecall(new StagedVaults(stores, stagings, identities), overrides);
+        => new ComposedRecall(new StagedVaults(stores, stagings, identities), warps);
 
     public Task Save<T>(T entity)
     {

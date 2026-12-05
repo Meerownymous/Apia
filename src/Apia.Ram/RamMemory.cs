@@ -18,16 +18,16 @@ public sealed class RamMemory : IMemory
     private readonly IRecall recall;
     private readonly IBranches branches;
 
-    public RamMemory(IIdentities identities, IOverrides overrides)
+    public RamMemory(IIdentities identities, IWarps warps)
     {
         var stores = new RamStores(identities);
         var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
         var queued = new QueuedStores(guard, stores);
-        recall = new ComposedRecall(new StoreVaults(queued), overrides);
+        recall = new ComposedRecall(new StoreVaults(queued), warps);
         branches = new StoreBranches(
             queued,
             identities,
-            overrides,
+            warps,
             new QueuedCommitStep(guard, new StoreCommitStep(stores)));
     }
 

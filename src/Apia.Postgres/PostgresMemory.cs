@@ -20,10 +20,10 @@ public sealed class PostgresMemory : IMemory
     private readonly IBranches branches;
 
     public PostgresMemory(
-        IDocumentStore store, IIdentities identities, IOverrides overrides, IGuard commits)
+        IDocumentStore store, IIdentities identities, IWarps warps, IGuard commits)
     {
-        recall = new ComposedRecall(new PostgresVaults(store), overrides);
-        branches = new PostgresBranches(store, identities, overrides, commits);
+        recall = new ComposedRecall(new PostgresVaults(store), warps);
+        branches = new PostgresBranches(store, identities, warps, commits);
     }
 
     public IRecall Recall() => recall;

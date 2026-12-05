@@ -9,12 +9,12 @@ namespace Apia.Scope;
 /// <summary>A unit of work refusing the saves and removals the scope forbids, reading through a scoped recall.</summary>
 public sealed class ScopedBranch<TFilter>(
     IBranch inner,
-    IOverrides overrides,
+    IWarps warps,
     IScopes<TFilter> scopes,
     TFilter filter)
     : IBranch
 {
-    public IRecall Recall() => new ScopeRecall<TFilter>(inner.Recall(), overrides, scopes, filter);
+    public IRecall Recall() => new ScopeRecall<TFilter>(inner.Recall(), warps, scopes, filter);
 
     public Task Save<T>(T entity)
         => scopes.Scope<T>().Match(

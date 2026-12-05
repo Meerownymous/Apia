@@ -4,11 +4,9 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>The user's feed: their posts, most recent first, with comment counts; user and limit are readable for an override.</summary>
+/// <summary>The user's feed: their posts, most recent first, with comment counts; user and limit are readable for a warp.</summary>
 public sealed record UserFeed(Guid UserId, int Limit) : IAggregateQuery<UserPostSummary>
 {
-    public IEnumerable<Type> ReadTypes() => new[] { typeof(User), typeof(Post), typeof(Comment) };
-
     public async IAsyncEnumerable<UserPostSummary> Results(IRecall recall)
     {
         await foreach (var summary in

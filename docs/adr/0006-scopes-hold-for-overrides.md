@@ -4,6 +4,9 @@ status: accepted
 
 # Scopes hold for overrides, and queries name the types they read
 
+[ADR-0018](0018-a-query-is-observed-and-a-warp-names-its-types.md) replaces the naming of read types: a
+memory records what a query opens, and a warp, as an override is now called, names its types.
+
 A scope holds for overrides, replacing ADR-0001:
 
 - An aggregate override's results pass through the scope's inclusion rule. The override is offered the scope's condition as an optimisation.
