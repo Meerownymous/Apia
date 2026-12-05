@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Apia.Composition;
 using Apia.Query;
 using Apia.Scope;
@@ -9,8 +10,8 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>Behind a scope a query answers the same with and without a warp, on every backend; an unreachable backend shows as skipped.</summary>
-public sealed class ScopedWarpTests
+/// <summary>A scoped memory is a complete boundary: behind a scope a query answers the same with and without a warp, on every backend; an unreachable backend shows as skipped.</summary>
+public sealed class ScopeBoundaryTests
 {
     [SkippableTheory]
     [ClassData(typeof(Backends))]
@@ -135,15 +136,19 @@ public sealed class ScopedWarpTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Projection_Warp_IsOfferedTheScopesCondition_WhenTheScopeStatesOne(ITheoryMemories memories)
-        => Assert.False(
-            await new ScopeMemory<Guid>(
-                    memories.Memory(new EmptyWarps()),
-                    new EmptyWarps().With(new OfferedPostVisibility()),
-                    new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
-                    Guid.NewGuid())
-                .Recall().Projection(
-                    new PostVisibility(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow))));
+    public async Task Aggregate_Warp_IsOfferedTheScopesCondition_WhenTheScopeStatesOne(ITheoryMemories memories)
+    {
+        var offered = new List<Expression<Func<Post, bool>>>();
+        await new ScopeMemory<Guid>(
+                memories.Memory(new EmptyWarps()),
+                new EmptyWarps().With(new ConditionRecordingAllPosts(offered)),
+                new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
+                Guid.NewGuid())
+            .Recall().Aggregate(new AllPosts()).ToListAsync();
+
+        Assert.False(
+            offered.Single().Compile()(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)));
+    }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]

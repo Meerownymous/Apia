@@ -16,8 +16,8 @@ public sealed class WarpsWithAggregate<TQuery, TResult>(
             ? OneOf<IAsyncEnumerable<T>, None>.FromT0(results)
             : inner.Results(query, recall, conditions);
 
-    public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IConditions conditions)
-        => inner.Result(query, recall, conditions);
+    public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall)
+        => inner.Result(query, recall);
 
     public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IAggregateQuery<T> query)
         => query is TQuery

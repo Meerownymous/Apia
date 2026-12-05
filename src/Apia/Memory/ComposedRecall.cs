@@ -12,7 +12,7 @@ public sealed class ComposedRecall(IVaults vaults, IWarps warps) : IRecall
             _ => query.Results(this));
 
     public Task<T> Projection<T>(IProjectionQuery<T> query)
-        => warps.Result(query, this, new UnscopedConditions()).Match(
+        => warps.Result(query, this).Match(
             result => result,
             _ => query.Result(this));
 

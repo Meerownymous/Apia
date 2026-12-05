@@ -1,5 +1,4 @@
 using Apia.Memory;
-using Apia.Memory.Vault;
 using Apia.Query;
 using Apia.Tests.Entities;
 
@@ -10,6 +9,6 @@ public sealed class ConditionedPostCount : IProjectionWarp<PostCount, int>
 {
     public IEnumerable<Type> ReadTypes() => [];
 
-    public async Task<int> Result(PostCount query, IRecall recall, IConditions conditions)
+    public async Task<int> Result(PostCount query, IRecall recall)
         => await recall.Vault<Post>().Matching(post => post.AuthorId == query.AuthorId).CountAsync();
 }

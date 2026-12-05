@@ -21,7 +21,7 @@ public sealed class ScopeRecall<TFilter>(
 
     public Task<T> Projection<T>(IProjectionQuery<T> query)
         => new ScopedWarps<TFilter>(warps, scopes, filter)
-            .Result(query, this, new ScopeConditions<TFilter>(scopes, filter))
+            .Result(query, this)
             .Match(
                 result => result,
                 _ => query.Result(this));

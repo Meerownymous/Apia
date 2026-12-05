@@ -1,5 +1,4 @@
 using Apia.Memory;
-using Apia.Memory.Vault;
 using Apia.Query;
 using Apia.Tests.Entities;
 
@@ -10,5 +9,5 @@ public sealed class HandWrittenMeasurementCount(int count) : IProjectionWarp<Mea
 {
     public IEnumerable<Type> ReadTypes() => [typeof(Measurement)];
 
-    public Task<int> Result(MeasurementCount query, IRecall recall, IConditions conditions) => Task.FromResult(count);
+    public Task<int> Result(MeasurementCount query, IRecall recall) => Task.FromResult(count);
 }

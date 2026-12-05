@@ -1,5 +1,4 @@
 using Apia.Memory;
-using Apia.Memory.Vault;
 using Apia.Query;
 using Apia.Tests.Entities;
 
@@ -10,5 +9,5 @@ public sealed class HandWrittenPostCount(int count) : IProjectionWarp<PostCount,
 {
     public IEnumerable<Type> ReadTypes() => [typeof(Post)];
 
-    public Task<int> Result(PostCount query, IRecall recall, IConditions conditions) => Task.FromResult(count);
+    public Task<int> Result(PostCount query, IRecall recall) => Task.FromResult(count);
 }

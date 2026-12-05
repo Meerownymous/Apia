@@ -14,7 +14,7 @@ public sealed class TypeObservingRecall(IRecall inner, IWarps warps, IProducerCo
             _ => query.Results(this));
 
     public Task<T> Projection<T>(IProjectionQuery<T> query)
-        => warps.Result(query, this, new UnscopedConditions()).Match(
+        => warps.Result(query, this).Match(
             result => Recorded(result, Named(warps.ReadTypes(query)), opened),
             _ => query.Result(this));
 

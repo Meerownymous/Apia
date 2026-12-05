@@ -5,10 +5,7 @@ using OneOf;
 
 namespace Apia.Scope;
 
-/// <summary>
-/// The given warps as they answer within the scopes for one filter value: an aggregate's results pass the scope of the
-/// type they are, and a warp naming a scoped type whose answer cannot be filtered leaves the query to answer itself.
-/// </summary>
+/// <summary>The given warps answering within the scopes for one filter value, as far as the scope can test what they return.</summary>
 public sealed class ScopedWarps<TFilter>(IWarps inner, IScopes<TFilter> scopes, TFilter filter) : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions)
@@ -18,8 +15,8 @@ public sealed class ScopedWarps<TFilter>(IWarps inner, IScopes<TFilter> scopes, 
                 none => none)
             : new None();
 
-    public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IConditions conditions)
-        => Answers(query) ? inner.Result(query, recall, conditions) : new None();
+    public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall)
+        => Answers(query) ? inner.Result(query, recall) : new None();
 
     public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IAggregateQuery<T> query)
         => Answers(query) ? inner.ReadTypes(query) : new None();
@@ -27,13 +24,13 @@ public sealed class ScopedWarps<TFilter>(IWarps inner, IScopes<TFilter> scopes, 
     public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IProjectionQuery<T> query)
         => Answers(query) ? inner.ReadTypes(query) : new None();
 
-    /// <summary>Whether the aggregate's warp names no scoped type besides the one its results are, which the scope filters.</summary>
+    /// <summary>Whether every scoped type the aggregate's warp names is the type of its results, which the scope tests one by one.</summary>
     private bool Answers<T>(IAggregateQuery<T> query)
         => inner.ReadTypes(query).Match(
             named => !named.Any(type => type != typeof(T) && scopes.Covers(type)),
             _ => true);
 
-    /// <summary>Whether the projection's warp names no scoped type, since a computed result cannot be filtered.</summary>
+    /// <summary>Whether the projection's warp names only unscoped types, since the scope tests entities and a projection computes a value.</summary>
     private bool Answers<T>(IProjectionQuery<T> query)
         => inner.ReadTypes(query).Match(named => !named.Any(scopes.Covers), _ => true);
 

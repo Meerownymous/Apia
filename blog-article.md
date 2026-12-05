@@ -220,7 +220,7 @@ for the wrong result type is a build error. Supplying none is not an error at al
 
 An override answers within every scope, exactly as the query it replaces would. Its results pass the
 scope's inclusion rule, it is offered the scope's condition to read less, and a query whose override
-names a scoped type it cannot filter answers through its own implementation inside that scope. That is
+names a scoped type the scope cannot test in its answer answers through its own implementation inside that scope. That is
 written down in [ADR-0006](docs/adr/0006-scopes-hold-for-overrides.md): a scoped memory is a complete
 boundary.
 
