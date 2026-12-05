@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Apia.Tests.Query;
 
-/// <summary>The query interfaces: each names its read types and answers from a recall, its result type checked at build time.</summary>
+/// <summary>The query interfaces: each answers from a recall, its result type checked at build time.</summary>
 public sealed class QueryInterfaceTests
 {
     [Fact]
@@ -28,24 +28,6 @@ public sealed class QueryInterfaceTests
                 .GetParameters()
                 .Single()
                 .ParameterType);
-
-    [Fact]
-    public void AggregateQuery_NamesTheEntityTypesItReads()
-        => Assert.Equal(
-            typeof(IEnumerable<Type>),
-            typeof(IAggregateQuery<>)
-                .GetMethods()
-                .Single(member => member.Name == nameof(IAggregateQuery<object>.ReadTypes))
-                .ReturnType);
-
-    [Fact]
-    public void ProjectionQuery_NamesTheEntityTypesItReads()
-        => Assert.Equal(
-            typeof(IEnumerable<Type>),
-            typeof(IProjectionQuery<>)
-                .GetMethods()
-                .Single(member => member.Name == nameof(IProjectionQuery<object>.ReadTypes))
-                .ReturnType);
 
     [Fact]
     public void Aggregate_StreamsTheTypeItsQueryDeclares()

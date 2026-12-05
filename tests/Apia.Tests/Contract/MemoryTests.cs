@@ -306,6 +306,37 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
+    public async Task Branch_Recall_ReadsEveryTypeItStaged_ThroughAQuery(ITheoryMemories memories)
+    {
+        var staged = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var author = new User(Guid.NewGuid(), "Ada");
+        var post = new Post(Guid.NewGuid(), author.UserId, "staged", 3, staged);
+        var branch = memories.Memory(new EmptyWarps()).Branches().Branch();
+        await branch.Save(author);
+        await branch.Save(post);
+        await branch.Save(new Comment(Guid.NewGuid(), post.PostId, author.UserId, "staged too", staged));
+
+        Assert.Equal(
+            new UserPostSummary(post.PostId, author.Username, post.Content, post.LikeCount, 1, staged),
+            (await branch.Recall().Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Projection_Result_CountsItsOwnTypeAndTheTypeOfTheQueryItAsks(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var branch = memory.Branches().Branch();
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "counted", 0, DateTime.UtcNow));
+        await branch.Save(new Measurement(Guid.NewGuid(), 21.5));
+        await branch.Save(new Measurement(Guid.NewGuid(), 23.0));
+        await branch.Commit();
+
+        Assert.Equal(3, await memory.Recall().Projection(new AskedMeasurementCount()));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
     public async Task Vault_Entity_ReturnsNotFound_WhenTheCommitFailed(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
