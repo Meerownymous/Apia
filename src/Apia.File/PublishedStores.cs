@@ -11,4 +11,6 @@ public sealed class PublishedStores(IStoresIn<IPublication> inner, IGuard guard)
         => inner.Store<T>(transaction).Match<OneOf<IStore<T>, None>>(
             store => new PublishedStore<T>(transaction, guard, store),
             none => none);
+
+    public bool Includes<T>() => inner.Includes<T>();
 }

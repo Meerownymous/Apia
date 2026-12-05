@@ -18,4 +18,7 @@ public interface IStoresIn<in TTransaction>
     /// this holds no store for T.
     /// </summary>
     OneOf<IStore<T>, None> Store<T>(TTransaction transaction);
+
+    /// <summary>Whether this holds a store for T, answered without a transaction.</summary>
+    bool Includes<T>();
 }

@@ -6,4 +6,6 @@ namespace Apia.Memory.Store;
 public sealed class EmptyStores<TTransaction> : IStoresIn<TTransaction>
 {
     public OneOf<IStore<T>, None> Store<T>(TTransaction transaction) => new None();
+
+    public bool Includes<T>() => false;
 }

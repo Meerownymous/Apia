@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using OneOf;
 
 namespace Apia.Memory.Store;
 
@@ -15,6 +14,8 @@ public sealed class SpecialisedStores<TTransaction>(
     private readonly ConcurrentDictionary<Type, object> made = new();
 
     public IStore<T> Store<T>()
-        => ((OneOf<IStore<T>, None>)made.GetOrAdd(typeof(T), _ => specialised.Store<T>(transaction)))
-            .Match(store => store, _ => own.Store<T>());
+        => (IStore<T>)made.GetOrAdd(typeof(T), static (_, stores) => stores.Resolved<T>(), this);
+
+    /// <summary>The specialised store of type T where one was composed, the backend's own otherwise.</summary>
+    private IStore<T> Resolved<T>() => specialised.Store<T>(transaction).Match(store => store, _ => own.Store<T>());
 }

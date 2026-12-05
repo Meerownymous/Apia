@@ -1,0 +1,38 @@
+using System.Linq.Expressions;
+using Apia;
+using Apia.Memory.Store;
+using Apia.Memory.Vault;
+using Marten;
+using OneOf;
+
+namespace Apia.Postgres;
+
+/// <summary>
+/// Read access to the entities of type T that a specialised store keeps, made in a session of its own for
+/// each read; conditions reach that store whole.
+/// </summary>
+public sealed class SpecialisedPostgresVault<T>(IDocumentStore store, IStoresIn<IDocumentSession> stores) : IVault<T>
+{
+    public async Task<OneOf<T, NotFound>> Entity(Guid id)
+    {
+        await using var session = store.LightweightSession();
+        return await Vault(session).Entity(id);
+    }
+
+    public async IAsyncEnumerable<T> All()
+    {
+        await using var session = store.LightweightSession();
+        await foreach (var entity in Vault(session).All())
+            yield return entity;
+    }
+
+    public async IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
+    {
+        await using var session = store.LightweightSession();
+        await foreach (var entity in Vault(session).Matching(conditions))
+            yield return entity;
+    }
+
+    /// <summary>The vault of type T over the store the session holds it in.</summary>
+    private IVault<T> Vault(IDocumentSession session) => new StoreVault<T>(new PostgresStores(session, stores).Store<T>());
+}
