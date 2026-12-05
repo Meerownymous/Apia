@@ -109,6 +109,20 @@ Streaming `All()` from a fixed state against reading the type into one dictionar
 Neither shape makes a commit wait for a reader: the dictionary is filled before the first entity goes out,
 the stream holds no turn while it reads.
 
+Settling after the moves with one listing of marks per type, against settling inside the moves with one
+listing per generation; 400 one-entity commits on 1 000 users, three alternating runs, milliseconds:
+
+| | Inside the moves | After the moves |
+| --- | --- | --- |
+| Median commit, first 50, an `All()` open throughout | 18–19 | 12–13 |
+| Median commit, last 50, an `All()` open throughout | 33–34 | 14–15 |
+| All 400 commits, an `All()` open throughout | 10 247–10 499 | 4 858–5 028 |
+| All 400 commits, no `All()` open | 6 383–7 059 | 6 376–6 722 |
+| `All()` over 50 000 posts | 73–76 | 54–62 |
+
+Inside the moves every commit beside an open stream grew by one listing; after them it costs the same from
+the first commit to the last.
+
 ## Consequences
 
 - A commit parses and serialises the entities it changed alone. It still copies the index, 97 bytes per
