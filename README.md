@@ -49,10 +49,10 @@ every backend:
 ```csharp
 var identities = new EmptyIdentities().With(new UserId()).With(new PostId()).With(new CommentId());
 
-var prototype  = new RamMemory(identities, new EmptyOverrides());
-var onDisk     = new FileMemory("/var/lib/myapp", identities, new EmptyOverrides());
+var prototype  = new RamMemory(identities, new EmptyWarps());
+var onDisk     = new FileMemory("/var/lib/myapp", identities, new EmptyWarps());
 var inPostgres = new PostgresMemory(
-    documentStore, identities, new EmptyOverrides(), new ProcessGuard(new SemaphoreSlim(20, 20)));
+    documentStore, identities, new EmptyWarps(), new ProcessGuard(new SemaphoreSlim(20, 20)));
 
 public sealed class PostId : IIdentity<Post>
 {
@@ -66,14 +66,13 @@ document store is configured to agree with the identities.
 
 ## Queries
 
-A query names the types it reads and carries its own implementation. An aggregate yields many results, a
-projection one. A query reads only the types it names.
+A query carries its own implementation. An aggregate yields many results, a projection one. The entity
+types a query reads are recorded while it answers
+([ADR-0018](docs/adr/0018-a-query-is-observed-and-a-warp-names-its-types.md)).
 
 ```csharp
 public sealed record UserFeed(Guid UserId, int Limit) : IAggregateQuery<UserPostSummary>
 {
-    public IEnumerable<Type> ReadTypes() => [typeof(User), typeof(Post), typeof(Comment)];
-
     public IAsyncEnumerable<UserPostSummary> Results(IRecall recall) => ...;
 }
 
@@ -84,22 +83,28 @@ await foreach (var summary in memory.Recall().Aggregate(new UserFeed(userId, 20)
 The full query is [`tests/Apia.Tests/Query/UserFeed.cs`](tests/Apia.Tests/Query/UserFeed.cs). It runs
 unchanged on every backend.
 
-## Backend overrides
+## Warps
 
-The composition may give a backend a faster answer to a query. The override receives the query, so a
-query keeps its values public, as the record above does. A query without an override runs its own
-implementation.
+The composition may give a backend a shorter way to a query's answer: a warp. The warp receives the
+query, so a query keeps its values public, as the record above does. A warp names the entity types its
+own statement reads. A query without a warp runs its own implementation.
 
 ```csharp
-public sealed class PostgresUserFeed(IDocumentStore store) : IAggregateOverride<UserFeed, UserPostSummary>
+public sealed class PostgresUserFeed(IDocumentStore store) : IAggregateWarp<UserFeed, UserPostSummary>
 {
+    public IEnumerable<Type> ReadTypes() => [typeof(User), typeof(Post), typeof(Comment)];
+
     public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall) => ...;
 }
 
-var overrides = new EmptyOverrides().With(new PostgresUserFeed(documentStore));
+var warps = new EmptyWarps().With(new PostgresUserFeed(documentStore));
 ```
 
-An override reads past scopes ([ADR-0001](docs/adr/0001-backend-overrides-bypass-scopes.md)).
+A warp reads past scopes ([ADR-0001](docs/adr/0001-backend-overrides-bypass-scopes.md)).
+
+An application's tests compose its warps into `VerifiedWarps`, which answers every warped question by
+the query's own implementation as well and fails when the two answers differ or the query read a type
+the warp leaves out.
 
 ## Branches
 
@@ -147,7 +152,7 @@ public sealed class ConditionedAuthorScope : IScope<Post, Guid>
 }
 
 var scoped = new ScopeMemory<Guid>(
-    memory, new EmptyOverrides(), new EmptyScopes<Guid>().With(new ConditionedAuthorScope()), signedInUserId);
+    memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new ConditionedAuthorScope()), signedInUserId);
 ```
 
 `Condition` hands the rule to the backend as an expression, or answers `None`. An id outside the scope reads as
@@ -167,7 +172,7 @@ denies.
 A use case under test takes a `RamMemory`:
 
 ```csharp
-var memory = new RamMemory(new EmptyIdentities().With(new UserId()).With(new PostId()), new EmptyOverrides());
+var memory = new RamMemory(new EmptyIdentities().With(new UserId()).With(new PostId()), new EmptyWarps());
 var branch = memory.Branches().Branch();
 await branch.Save(new User(userId, "alice"));
 await branch.Commit();
