@@ -1,4 +1,5 @@
 using Apia.Memory;
+using Apia.Memory.Vault;
 using OneOf;
 
 namespace Apia.Query;
@@ -6,10 +7,10 @@ namespace Apia.Query;
 /// <summary>Warps holding nothing yet, so every query answers itself; the root a composition extends with <c>With</c>.</summary>
 public sealed class EmptyWarps : IWarps
 {
-    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall)
+    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions)
         => new None();
 
-    public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall)
+    public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IConditions conditions)
         => new None();
 
     public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IAggregateQuery<T> query)

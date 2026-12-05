@@ -9,7 +9,8 @@ memory records what a query opens, and a warp, as an override is now called, nam
 
 A scope holds for overrides, replacing ADR-0001:
 
-- An aggregate override's results pass through the scope's inclusion rule. The override is offered the scope's condition as an optimisation.
+- An aggregate override's results pass through the scope's inclusion rule. The override is offered the scope's condition as an optimisation, through the `IConditions` it is handed.
+- An aggregate whose override names a scoped type other than the type of its results answers through its own implementation inside that scope, since those results cannot be filtered.
 - A projection whose read types include a scoped type answers through its own implementation inside that scope, since its computed value cannot be filtered.
 
 Every query names the entity types it reads. A query answering itself sees only those types; reading another fails, naming the query and the type, so RAM tests catch it. The declared types also give [ADR-0004](0004-commit-protects-query-decisions-by-answer-comparison.md) its fast path and lock set.
@@ -28,4 +29,4 @@ A leaking override breaks behavioural equivalence (ADR-0005) and the seam promis
 
 - Every query gains a member.
 - A scoped memory is a complete boundary and documented as one.
-- ADR-0001 is deleted when the code citing it changes (#45, #12).
+- ADR-0001 is deleted (#53).

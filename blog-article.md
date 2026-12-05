@@ -218,10 +218,11 @@ exactly this.
 The constraint tying a query to its result type lives on the `With` method, so supplying an override
 for the wrong result type is a build error. Supplying none is not an error at all.
 
-One thing an override does not do is respect a scope. It reads past the vault, and therefore past every
-rule a scope states. That is accepted and written down in
-[ADR-0001](docs/adr/0001-backend-overrides-bypass-scopes.md): supplying an override for a query that
-touches scope-protected entities is a security decision as much as a performance decision.
+An override answers within every scope, exactly as the query it replaces would. Its results pass the
+scope's inclusion rule, it is offered the scope's condition to read less, and a query whose override
+names a scoped type it cannot filter answers through its own implementation inside that scope. That is
+written down in [ADR-0006](docs/adr/0006-scopes-hold-for-overrides.md): a scoped memory is a complete
+boundary.
 
 ---
 

@@ -14,7 +14,7 @@ Postgres write path was a silent no-op.
 |---|---|---|
 | 1 | Breaking changes | Free. No consumers, no published package |
 | 2 | Untyped `object query` | A query carries its result type and its own storage-agnostic implementation. Backend overrides are optional and registered where the memory is composed. See ADR-0002 |
-| 3 | Scope versus override | Orthogonal. An override reads past every scope and its author is responsible. See ADR-0001 and issue #12 |
+| 3 | Scope versus override | A scope holds for overrides, and a scoped memory is a complete boundary. See ADR-0006 and issue #12 |
 | 4 | Reading inside a branch | `IBranch.Memory()` returns a memory whose vaults layer staged changes over committed state |
 | 5 | Commit atomicity | Delivered per backend as far as the medium allows, with the limits written down |
 | 6 | Concurrent branches | Optimistic. Stores carry versions, `Commit` returns `OneOf<Committed, Stale>`, `Conflict<T>` is replaced |

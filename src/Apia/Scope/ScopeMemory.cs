@@ -4,7 +4,10 @@ using Apia.Query;
 
 namespace Apia.Scope;
 
-/// <summary>A memory whose two sides read and write what the scopes permit for one filter value; backend warps read past the scope.</summary>
+/// <summary>
+/// A memory whose two sides read and write what the scopes permit for one filter value, a complete boundary: the warps
+/// handed to it answer within the scopes as the queries they replace would.
+/// </summary>
 public sealed class ScopeMemory<TFilter>(
     IMemory inner,
     IWarps warps,
