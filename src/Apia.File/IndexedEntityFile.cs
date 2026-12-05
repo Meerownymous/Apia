@@ -17,8 +17,8 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     // An index line: id, version, a 19-digit offset (a long's widest), a 10-digit length, three spaces and a newline.
     private const int Entry = 32 + 1 + 32 + 1 + 19 + 1 + 10 + 1;
 
-    private readonly string path = Path.Combine(directory, $"{typeof(T).Name}.entities");
-    private readonly string earlier = Path.Combine(directory, $"{typeof(T).Name}.json");
+    private readonly string path = Path.Combine(directory, $"{Named(typeof(T))}.entities");
+    private readonly string earlier = Path.Combine(directory, $"{Named(typeof(T))}.json");
 
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {
@@ -55,7 +55,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     {
         Directory.CreateDirectory(directory);
         var sorted = entities.OrderBy(stored => stored.Key.ToString("N"), StringComparer.Ordinal).ToList();
-        var pending = Path.Combine(directory, $"{typeof(T).Name}.{Guid.NewGuid():N}.pending");
+        var pending = Path.Combine(directory, $"{Named(typeof(T))}.{Guid.NewGuid():N}.pending");
         try
         {
             await Serialized(sorted, sorted.Select(stored => json.Body(stored.Value.Entity)).ToList(), pending);
@@ -67,6 +67,12 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
             throw;
         }
     }
+
+    /// <summary>The type's name as its file carries it, a generic type's arguments spelled out so that two of its kinds keep files apart.</summary>
+    private static string Named(Type type)
+        => type.IsGenericType
+            ? $"{type.Name[..type.Name.IndexOf('`')]}-{string.Join("-", type.GetGenericArguments().Select(Named))}"
+            : type.Name;
 
     /// <summary>Whether the type has no file here yet; a file in the earlier backend's format throws.</summary>
     private bool Absent()

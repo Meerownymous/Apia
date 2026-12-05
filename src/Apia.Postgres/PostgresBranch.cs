@@ -1,4 +1,5 @@
 using Apia;
+using Apia.Blobs;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
@@ -21,13 +22,20 @@ public sealed class PostgresBranch : IBranch
 
     /// <summary>A branch over the document store, committing through the shared turn of the given guard.</summary>
     public PostgresBranch(
-        IDocumentStore store, IIdentities identities, IWarps warps, IGuard commits)
+        IDocumentStore store,
+        IIdentities identities,
+        IWarps warps,
+        IBlobs blobs,
+        IContents contents,
+        IGuard commits)
     {
         session = store.LightweightSession();
         inner = new StoreBranch(
             new PostgresStores(session),
             identities,
             warps,
+            blobs,
+            contents,
             new PatientCommitStep(store, new QueuedCommitStep(commits, new PostgresCommitStep(store))));
     }
 

@@ -1,3 +1,4 @@
+using Apia.Blobs;
 using Apia.Identity;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
@@ -8,25 +9,47 @@ namespace Apia.Memory.Branch;
 
 /// <summary>
 /// A unit of work over the stores of one backend, committing through that backend's <see cref="ICommitStep"/>;
-/// a memory hands it out through <c>Branches()</c>.
+/// a memory hands it out through <c>Branches()</c>. A blob's raw data goes into the contents as the blob is
+/// saved, and the commit's outcome keeps or removes it.
 /// </summary>
-public sealed class StoreBranch(
-    IStores stores,
-    IIdentities identities,
-    IWarps warps,
-    ICommitStep step)
-    : IBranch
+public sealed class StoreBranch : IBranch
 {
-    private readonly IStagings stagings = new BranchStagings(identities);
+    private readonly IStores stores;
+    private readonly IIdentities identities;
+    private readonly IWarps warps;
+    private readonly IBlobs blobs;
+    private readonly IContents contents;
+    private readonly ICommitStep step;
+    private readonly IStagedContents staged;
+    private readonly IStagings stagings;
+
+    /// <summary>A unit of work over the given stores, staging raw data in the given contents and committing through the given step.</summary>
+    public StoreBranch(
+        IStores stores,
+        IIdentities identities,
+        IWarps warps,
+        IBlobs blobs,
+        IContents contents,
+        ICommitStep step)
+    {
+        this.stores = stores;
+        this.identities = identities;
+        this.warps = warps;
+        this.blobs = blobs;
+        this.contents = contents;
+        this.step = step;
+        staged = new BranchContents(contents);
+        stagings = new BranchStagings(identities, blobs, contents, staged);
+    }
 
     public IRecall Recall()
-        => new ComposedRecall(new StagedVaults(stores, stagings, identities), warps);
+        => new ComposedRecall(
+            new StagedVaults(new BlobStores(blobs, contents, staged, stores), stagings, identities),
+            warps);
 
-    public Task Save<T>(T entity)
-    {
-        stagings.Entries<T>().Latest.Hold(entity);
-        return Task.CompletedTask;
-    }
+    public async Task Save<T>(T entity)
+        => stagings.Entries<T>().Latest.Hold(
+            await blobs.Type<T>().Match(type => type.Staged(entity, staged), _ => Task.FromResult(entity)));
 
     public Task Delete<T>(Guid id)
     {
@@ -34,7 +57,20 @@ public sealed class StoreBranch(
         return Task.CompletedTask;
     }
 
-    public Task<OneOf<Committed, Stale>> Commit() => step.Outcome(stagings);
+    public async Task<OneOf<Committed, Stale>> Commit()
+    {
+        try
+        {
+            var outcome = await step.Outcome(stagings);
+            await outcome.Match(_ => staged.Keep(), _ => staged.Discard());
+            return outcome;
+        }
+        catch
+        {
+            await staged.Discard();
+            throw;
+        }
+    }
 
     private static void Remove<T>(Staged<T> staged, Guid id)
     {

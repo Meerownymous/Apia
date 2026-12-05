@@ -1,4 +1,5 @@
 using Apia;
+using Apia.Blobs;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
@@ -15,24 +16,34 @@ namespace Apia.Ram;
 /// </summary>
 /// <remarks>
 /// Entities stay in memory as the instances saved, so give the use case immutable entities. Commits run one at
-/// a time and a read sees the state before or after a commit.
+/// a time and a read sees the state before or after a commit. Name the blob types it keeps through the
+/// constructor that takes <see cref="IBlobs"/>.
 /// </remarks>
 public sealed class RamMemory : IMemory
 {
     private readonly IRecall recall;
     private readonly IBranches branches;
 
-    /// <summary>A memory over the given identities and warps.</summary>
-    public RamMemory(IIdentities identities, IWarps warps)
+    /// <summary>A memory over the given identities and warps, keeping no blobs.</summary>
+    public RamMemory(IIdentities identities, IWarps warps) : this(identities, warps, new EmptyBlobs())
     {
-        var stores = new RamStores(identities);
+    }
+
+    /// <summary>A memory over the given identities and warps, keeping blobs of the given blob types.</summary>
+    public RamMemory(IIdentities identities, IWarps warps, IBlobs blobs)
+    {
+        var identified = new BlobIdentities(blobs, identities);
+        var stores = new RamStores(identified);
+        var contents = new RamContents();
         var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
         var queued = new QueuedStores(guard, stores);
-        recall = new ComposedRecall(new StoreVaults(queued), warps);
+        recall = new ComposedRecall(new BlobVaults(blobs, contents, new StoreVaults(queued)), warps);
         branches = new StoreBranches(
             queued,
-            identities,
+            identified,
             warps,
+            blobs,
+            contents,
             new QueuedCommitStep(guard, new StoreCommitStep(stores)));
     }
 

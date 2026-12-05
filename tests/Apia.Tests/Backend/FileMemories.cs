@@ -1,3 +1,4 @@
+using Apia.Tests.Blobs;
 using Apia.File;
 using Apia.Memory;
 using Apia.Query;
@@ -12,5 +13,6 @@ public sealed class FileMemories : ITheoryMemories
         => new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
             new ExampleIdentities(),
-            warps);
+            warps,
+            new ExampleBlobs());
 }
