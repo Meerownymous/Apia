@@ -4,7 +4,20 @@ using Apia.Query;
 
 namespace Apia.Scope;
 
-/// <summary>A memory whose two sides read and write what its scopes permit for one filter value, a complete boundary for the warps handed to it.</summary>
+/// <summary>
+/// A memory whose two sides read and write what the scopes permit for one filter value, a complete boundary; create
+/// one per signed-in user over the shared memory.
+/// </summary>
+/// <remarks>
+/// An id outside the scope reads as NotFound, and a branch throws UnauthorizedAccessException on a save or
+/// removal the scope denies. A warp answers inside the scope: an aggregate warp's results pass the scope's
+/// inclusion rule, and a query whose warp names a scoped type the scope cannot test in its answer answers through
+/// its own implementation.
+/// </remarks>
+/// <param name="inner">The memory whose entities the scopes narrow.</param>
+/// <param name="warps">The backend's answers to queries.</param>
+/// <param name="scopes">The rules for the entity types that need one.</param>
+/// <param name="filter">The value the scopes are evaluated against, such as the signed-in user's id.</param>
 public sealed class ScopeMemory<TFilter>(
     IMemory inner,
     IWarps warps,

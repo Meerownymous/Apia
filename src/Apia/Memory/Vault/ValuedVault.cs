@@ -4,7 +4,9 @@ using OneOf;
 
 namespace Apia.Memory.Vault;
 
-/// <summary>Read access to the entities of type T that hands the backend every condition with its values evaluated.</summary>
+/// <summary>
+/// Read access to the entities of type T that hands the backend every condition with its values evaluated.
+/// </summary>
 public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
 {
     public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);

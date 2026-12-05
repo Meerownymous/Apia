@@ -2,7 +2,10 @@ using System.Linq.Expressions;
 
 namespace Apia.Memory.Vault;
 
-/// <summary>A condition whose every piece free of the entity stands as the value it evaluates to, times without a zone, so every backend reads values alike.</summary>
+/// <summary>
+/// A condition whose every piece free of the entity stands as the value it evaluates to, times without a zone,
+/// so every backend reads values alike; <c>post.CreatedAt &gt; DateTime.UtcNow</c> names one instant per read.
+/// </summary>
 public sealed class ValuedCondition<T>(Expression<Func<T, bool>> condition) : ICondition<T>
 {
     public Expression<Func<T, bool>> Statement() => Stated(Restated(condition.Body).Expression);

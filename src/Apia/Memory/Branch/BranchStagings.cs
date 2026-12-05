@@ -4,7 +4,10 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>The staged changes of one branch, each entity type kept until a commit names the stores.</summary>
+/// <summary>
+/// The staged changes of one branch, one entry per entity type the branch touches; a use case stages through
+/// <see cref="IBranch"/>.
+/// </summary>
 public sealed class BranchStagings(IIdentities identities) : IStagings
 {
     private readonly Dictionary<Type, object> entries = new();

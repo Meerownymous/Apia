@@ -7,8 +7,8 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// Entities of type T kept in their type's file; writes become visible when the memory's publication
-/// goes out, and reads run beside each other.
+/// Entities of type T kept in their type's file; writes become visible when the memory's publication goes out,
+/// and reads run beside each other.
 /// </summary>
 public sealed class FileStore<T>(
     IIdentity<T> identity,

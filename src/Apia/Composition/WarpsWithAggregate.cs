@@ -5,7 +5,9 @@ using OneOf;
 
 namespace Apia.Composition;
 
-/// <summary>The given warps, extended by a backend-specific implementation of one aggregate query.</summary>
+/// <summary>
+/// The given warps combined with one more aggregate warp; the one added last answers a query given twice.
+/// </summary>
 public sealed class WarpsWithAggregate<TQuery, TResult>(
     IWarps inner,
     IAggregateWarp<TQuery, TResult> given)

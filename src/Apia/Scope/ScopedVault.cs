@@ -5,7 +5,10 @@ using OneOf;
 
 namespace Apia.Scope;
 
-/// <summary>Read access to the entities of type T a scope lets through; an id outside the scope reads as <see cref="NotFound"/>.</summary>
+/// <summary>
+/// Read access to the entities of type T a scope lets through; an id outside the scope reads as <see
+/// cref="NotFound"/>.
+/// </summary>
 public sealed class ScopedVault<T, TFilter>(IVault<T> inner, IScope<T, TFilter> scope, TFilter filter)
     : IVault<T>
 {

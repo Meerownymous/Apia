@@ -1,6 +1,9 @@
 namespace Apia.File;
 
-/// <summary>The publication of one directory, which the next run finishes when one is interrupted part-way.</summary>
+/// <summary>
+/// The publication of one directory: staged files move over their targets together, and the next run finishes
+/// or discards an interrupted publication.
+/// </summary>
 public sealed class FilePublication(string directory) : IPublication
 {
     private const string Complete = ".";

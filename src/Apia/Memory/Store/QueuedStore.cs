@@ -4,7 +4,10 @@ using OneOf;
 
 namespace Apia.Memory.Store;
 
-/// <summary>A store reached while holding the memory's turn, so a reader sees a commit whole and a stream from one moment.</summary>
+/// <summary>
+/// A store reached while holding the memory's turn, so a reader sees a commit whole and a stream from one
+/// moment.
+/// </summary>
 public sealed class QueuedStore<T>(IGuard guard, IStore<T> inner) : IStore<T>
 {
     public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => guard.Outcome(() => inner.Entity(id));

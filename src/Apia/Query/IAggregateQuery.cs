@@ -2,7 +2,14 @@ using Apia.Memory;
 
 namespace Apia.Query;
 
-/// <summary>A query returning many results, carrying its own storage-agnostic implementation.</summary>
+/// <summary>
+/// A question with many answers, carrying its own implementation so that it runs unchanged on every backend.
+/// </summary>
+/// <remarks>
+/// Write it as a record whose values are public, since a warp reads them, and read only through the recall it
+/// is given. Feeds and listings are aggregates. Ask it through <c>recall.Aggregate(query)</c>. A slow backend
+/// gets its own answer through an <see cref="IAggregateWarp{TQuery,T}"/>.
+/// </remarks>
 public interface IAggregateQuery<T>
 {
     /// <summary>The results of this query, read through the given recall.</summary>
