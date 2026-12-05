@@ -1,0 +1,80 @@
+using System.Collections.Immutable;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Diagnostics;
+
+namespace Apia.Rules.Types;
+
+/// <summary>
+/// Reports a type or member that is internal or protected, an accessor included. A top-level type without a modifier is
+/// internal. A member that redeclares an inherited one passes, since it repeats that member's accessibility.
+/// </summary>
+[DiagnosticAnalyzer(LanguageNames.CSharp)]
+public sealed class AccessibilityRule : DiagnosticAnalyzer
+{
+    private static readonly DiagnosticDescriptor Descriptor = new(
+        "APIA1007",
+        "A type or member is public or private",
+        "'{0}' is {1}. Types and members are public or private: make a type public, and give a member that reaches across classes an interface of its own.",
+        "Types",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Descriptor);
+
+    public override void Initialize(AnalysisContext context)
+    {
+        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        context.EnableConcurrentExecution();
+        context.RegisterSymbolAction(
+            Analyze,
+            SymbolKind.NamedType,
+            SymbolKind.Method,
+            SymbolKind.Property,
+            SymbolKind.Field,
+            SymbolKind.Event
+        );
+    }
+
+    private static void Analyze(SymbolAnalysisContext context)
+    {
+        var symbol = context.Symbol;
+        if (IsAuthored(symbol) && Hidden(symbol) is var hidden && hidden != Accessibility.NotApplicable)
+            context.ReportDiagnostic(Diagnostic.Create(Descriptor, symbol.Locations[0], symbol.Name, Keyword(hidden)));
+    }
+
+    private static bool IsAuthored(ISymbol symbol) =>
+        !symbol.IsImplicitlyDeclared &&
+        !symbol.IsOverride &&
+        symbol is not IMethodSymbol { AssociatedSymbol: not null };
+
+    /// <summary>The first internal or protected accessibility of the symbol and its accessors, NotApplicable where none is.</summary>
+    private static Accessibility Hidden(ISymbol symbol) =>
+        IsHidden(symbol.DeclaredAccessibility)
+            ? symbol.DeclaredAccessibility
+            : symbol is IPropertySymbol property
+                ? HiddenAccessor(property)
+                : Accessibility.NotApplicable;
+
+    private static Accessibility HiddenAccessor(IPropertySymbol property) =>
+        property.GetMethod is { } getter && IsHidden(getter.DeclaredAccessibility)
+            ? getter.DeclaredAccessibility
+            : property.SetMethod is { } setter && IsHidden(setter.DeclaredAccessibility)
+                ? setter.DeclaredAccessibility
+                : Accessibility.NotApplicable;
+
+    private static bool IsHidden(Accessibility accessibility) =>
+        accessibility is Accessibility.Internal
+            or Accessibility.Protected
+            or Accessibility.ProtectedOrInternal
+            or Accessibility.ProtectedAndInternal;
+
+    private static string Keyword(Accessibility accessibility) =>
+        accessibility switch
+        {
+            Accessibility.Internal => "internal",
+            Accessibility.Protected => "protected",
+            Accessibility.ProtectedOrInternal => "protected internal",
+            _ => "private protected"
+        };
+}
