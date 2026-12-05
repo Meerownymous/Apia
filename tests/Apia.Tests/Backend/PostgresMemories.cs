@@ -17,19 +17,18 @@ namespace Apia.Tests.Backend;
 /// <para>
 /// Every memory brings a pool of its own, and a suite running its classes in parallel holds as many
 /// pools as it has memories. A stock postgres:16 takes a hundred clients in all, so each pool is kept
-/// small and its idle connections are given back within the second. The turn each memory commits
-/// through is as wide as that pool, which is what the pool can carry.
+/// small by default and its idle connections are given back within the second. The turn each memory
+/// commits through is as wide as its pool, which is what the pool can carry; a suite that wants another
+/// width states another pool.
 /// </para>
 /// </summary>
-public sealed class PostgresMemories(string connection) : ITheoryMemories
+public sealed class PostgresMemories(string connection, int pool = 12) : ITheoryMemories
 {
-    private const int Pool = 12;
-
     public IMemory Memory(IOverrides overrides)
         => new PostgresMemory(
             DocumentStore.For(options =>
             {
-                options.Connection(Pooled(connection));
+                options.Connection(Pooled(connection, pool));
                 options.AutoCreateSchemaObjects = AutoCreate.All;
                 options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
                 options.Schema.For<User>().Identity(user => user.UserId);
@@ -40,12 +39,12 @@ public sealed class PostgresMemories(string connection) : ITheoryMemories
             }),
             new ExampleIdentities(),
             overrides,
-            new ProcessGuard(new SemaphoreSlim(Pool, Pool)));
+            new ProcessGuard(new SemaphoreSlim(pool, pool)));
 
-    private static string Pooled(string connection)
+    private static string Pooled(string connection, int pool)
         => new NpgsqlConnectionStringBuilder(connection)
         {
-            MaxPoolSize = Pool,
+            MaxPoolSize = pool,
             ConnectionIdleLifetime = 1,
             ConnectionPruningInterval = 1
         }.ConnectionString;

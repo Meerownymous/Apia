@@ -3,8 +3,9 @@ using Apia.Memory.Store;
 namespace Apia.Tests.Counting;
 
 /// <summary>
-/// A turn writing into the given list how many pieces of work it held at the instant each one of them
-/// started, so a suite can say how many a composition runs at once.
+/// What the one beneath it takes, taken and given back exactly as that one takes it, with the number
+/// holding it at the instant each piece of work starts written into the given list, so a suite can say
+/// how many a composition runs at once.
 /// </summary>
 public sealed class RecordedGuard(IGuard inner, List<int> flight) : IGuard
 {
