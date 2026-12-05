@@ -59,11 +59,18 @@ public sealed class StoreBranch : IBranch
 
     public async Task<OneOf<Committed, Stale>> Commit()
     {
+        var outcome = await Outcome();
+        // Settled after the outcome is known, so tidying up after a commit that went through never undoes it.
+        await outcome.Match(_ => staged.Keep(), _ => staged.Discard());
+        return outcome;
+    }
+
+    /// <summary>The commit step's outcome; a commit that throws removes the raw data this branch staged.</summary>
+    private async Task<OneOf<Committed, Stale>> Outcome()
+    {
         try
         {
-            var outcome = await step.Outcome(stagings);
-            await outcome.Match(_ => staged.Keep(), _ => staged.Discard());
-            return outcome;
+            return await step.Outcome(stagings);
         }
         catch
         {

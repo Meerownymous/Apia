@@ -29,29 +29,31 @@ public sealed class BlobStore<TDetails>(
     public async Task Write(IReadOnlyCollection<Blob<TDetails>> saved, IReadOnlyCollection<Guid> removed)
     {
         var written = saved.Select(blob => new StoredBlob<TDetails>(blob.Id, blob.Details, Located(blob.Id))).ToList();
-        foreach (var blob in written)
-            await Released(blob.Id, blob.Content);
+        await Release(written.Select(blob => blob.Content).ToHashSet(), written.Select(blob => blob.Id).Concat(removed));
         foreach (var id in removed)
-        {
-            await Released(id, Guid.Empty);
-            staged.Location(id).Switch(staged.Release, _ => { });
-        }
+            staged.Location<Blob<TDetails>>(id).Switch(staged.Release, _ => { });
         await details.Write(written, removed);
     }
 
-    /// <summary>Releases the raw data the stored blob with this id names, unless the write names it still.</summary>
-    private async Task Released(Guid id, Guid kept)
-        => (await details.Entity(id)).Switch(
-            stored =>
-            {
-                if (stored.Entity.Content != kept)
-                    staged.Release(stored.Entity.Content);
-            },
-            _ => { });
+    /// <summary>
+    /// Releases the raw data the stored blobs with these ids name where the write keeps none of it; one question
+    /// finds which ids are stored, so a new blob costs no read of its own.
+    /// </summary>
+    private async Task Release(IReadOnlySet<Guid> kept, IEnumerable<Guid> ids)
+    {
+        foreach (var id in (await details.Versions(ids.ToList())).Keys)
+            (await details.Entity(id)).Switch(
+                stored =>
+                {
+                    if (!kept.Contains(stored.Entity.Content))
+                        staged.Release(stored.Entity.Content);
+                },
+                _ => { });
+    }
 
     /// <summary>Where the raw data staged for the blob with this id lies.</summary>
     private Guid Located(Guid id)
-        => staged.Location(id).Match(
+        => staged.Location<Blob<TDetails>>(id).Match(
             location => location,
             _ => throw new InvalidOperationException(
                 $"A Blob<{typeof(TDetails).Name}> with id {id} reached a commit without raw data staged for it. "
@@ -60,10 +62,10 @@ public sealed class BlobStore<TDetails>(
     private static Blob<TDetails> Blob(StoredBlob<TDetails> stored, IContents contents)
         => new(stored.Id, stored.Details, new StoredContent(contents, stored.Content));
 
-    /// <summary>The refusal of a condition read, which a blob type never answers.</summary>
+    /// <summary>The refusal of a condition read of a blob type.</summary>
     private static InvalidOperationException Refusal()
         => new(
-            $"Blob<{typeof(TDetails).Name}> was read with a condition. A blob is read by id or as a whole and "
-            + "never matched by condition: keep what a use case searches by in an entity that refers to the "
-            + "blob by id, and give a scope over a blob type no condition, so that it decides by Includes.");
+            $"Blob<{typeof(TDetails).Name}> was read with a condition. A blob is read by id or as a whole: keep "
+            + "what a use case searches by in an entity that refers to the blob by id, and let a scope over a "
+            + "blob type answer None for its condition, so that it decides by Includes.");
 }

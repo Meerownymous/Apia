@@ -3,13 +3,14 @@ using System.IO.Pipelines;
 using Apia.Blobs;
 using Marten;
 using Npgsql;
+using NpgsqlTypes;
 
 namespace Apia.Postgres;
 
 /// <summary>
 /// The raw data of a memory's blobs in a table of the memory's schema, one row per bounded part. Raw data is
-/// written in a transaction of its own and streamed back part by part, so no more than a few parts are held
-/// in process at once.
+/// copied in with one statement and streamed back part by part, so no more than a few parts are held in
+/// process at once; an open stream holds a connection until it is read to its end or disposed.
 /// </summary>
 public sealed class PostgresContents(IDocumentStore store) : IContents
 {
@@ -20,8 +21,10 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
 
     public async Task Write(Guid location, Stream raw)
     {
+        // One copy statement streams every part; no transaction is held, since nothing names the location yet.
         await using var connection = await Opened();
-        await using var transaction = await connection.BeginTransactionAsync();
+        await using var import = await connection.BeginBinaryImportAsync(
+            $"copy {table} (id, part, data) from stdin (format binary)");
         var buffer = new byte[Part];
         var part = 0;
         int filled;
@@ -29,38 +32,61 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
         do
         {
             filled = await Filled(raw, buffer);
-            await Inserted(connection, location, part++, buffer.AsMemory(0, filled).ToArray());
+            await import.StartRowAsync();
+            await import.WriteAsync(location, NpgsqlDbType.Uuid);
+            await import.WriteAsync(part++, NpgsqlDbType.Integer);
+            await import.WriteAsync(new ArraySegment<byte>(buffer, 0, filled), NpgsqlDbType.Bytea);
         } while (filled == Part);
-        await transaction.CommitAsync();
+        await import.CompleteAsync();
     }
 
     public async Task<Stream> Content(Guid location)
     {
         var connection = await Opened();
-        var query = new NpgsqlCommand($"select data from {table} where id = @id order by part", connection);
-        query.Parameters.AddWithValue("id", location);
-        var rows = await query.ExecuteReaderAsync(CommandBehavior.SequentialAccess);
-        if (!await rows.ReadAsync())
+        try
         {
-            await rows.DisposeAsync();
-            await connection.DisposeAsync();
-            throw new InvalidOperationException(
-                $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
-                + "since that blob was read. Read the blob again.");
+            return await Streamed(connection, location);
         }
-        var pipe = new Pipe(new PipeOptions(pauseWriterThreshold: 4 * Part, resumeWriterThreshold: 2 * Part));
-        _ = Pumped(connection, rows, pipe.Writer);
-        return pipe.Reader.AsStream();
+        catch
+        {
+            await connection.DisposeAsync();
+            throw;
+        }
     }
 
     public async Task Remove(IReadOnlyCollection<Guid> locations)
     {
         if (locations.Count == 0)
             return;
-        await using var connection = await Opened();
-        var removal = new NpgsqlCommand($"delete from {table} where id = any(@ids)", connection);
-        removal.Parameters.AddWithValue("ids", locations.ToArray());
-        await removal.ExecuteNonQueryAsync();
+        try
+        {
+            await using var connection = await Opened();
+            var removal = new NpgsqlCommand($"delete from {table} where id = any(@ids)", connection);
+            removal.Parameters.AddWithValue("ids", locations.ToArray());
+            await removal.ExecuteNonQueryAsync();
+        }
+        catch (NpgsqlException)
+        {
+            // Raw data left behind is named by no blob and reached by nobody, as on the other backends.
+        }
+    }
+
+    /// <summary>The raw data under the location, its parts handed through a pipe that owns the connection from here.</summary>
+    private async Task<Stream> Streamed(NpgsqlConnection connection, Guid location)
+    {
+        var query = new NpgsqlCommand($"select data from {table} where id = @id order by part", connection);
+        query.Parameters.AddWithValue("id", location);
+        var rows = await query.ExecuteReaderAsync(CommandBehavior.SequentialAccess);
+        if (!await rows.ReadAsync())
+        {
+            await rows.DisposeAsync();
+            throw new InvalidOperationException(
+                $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
+                + "since that blob was read. Read the blob again.");
+        }
+        var pipe = new Pipe(new PipeOptions(pauseWriterThreshold: 4 * Part, resumeWriterThreshold: 2 * Part));
+        _ = Pump(connection, rows, pipe.Writer);
+        return pipe.Reader.AsStream();
     }
 
     /// <summary>A connection of the memory's database, the table created first where it is missing.</summary>
@@ -68,11 +94,11 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
     {
         var connection = store.Storage.Database.CreateConnection();
         await connection.OpenAsync();
-        await Ensured(connection);
+        await Ensure(connection);
         return connection;
     }
 
-    private async Task Ensured(NpgsqlConnection connection)
+    private async Task Ensure(NpgsqlConnection connection)
     {
         if (created)
             return;
@@ -81,7 +107,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
         {
             if (created)
                 return;
-            await Created(connection);
+            await Create(connection);
             created = true;
         }
         finally
@@ -91,7 +117,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
     }
 
     /// <summary>Creates the schema and the table, letting another memory's creation of the same stand.</summary>
-    private async Task Created(NpgsqlConnection connection)
+    private async Task Create(NpgsqlConnection connection)
     {
         try
         {
@@ -110,15 +136,6 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
         }
     }
 
-    private async Task Inserted(NpgsqlConnection connection, Guid location, int part, byte[] data)
-    {
-        var insertion = new NpgsqlCommand($"insert into {table} (id, part, data) values (@id, @part, @data)", connection);
-        insertion.Parameters.AddWithValue("id", location);
-        insertion.Parameters.AddWithValue("part", part);
-        insertion.Parameters.AddWithValue("data", data);
-        await insertion.ExecuteNonQueryAsync();
-    }
-
     /// <summary>How many bytes of the raw data fill the buffer, fewer only where the raw data ends.</summary>
     private static async Task<int> Filled(Stream raw, byte[] buffer)
     {
@@ -130,7 +147,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
     }
 
     /// <summary>Hands the rows' parts to the pipe one by one, ending where its reader stops reading.</summary>
-    private static async Task Pumped(NpgsqlConnection connection, NpgsqlDataReader rows, PipeWriter pipe)
+    private static async Task Pump(NpgsqlConnection connection, NpgsqlDataReader rows, PipeWriter pipe)
     {
         try
         {

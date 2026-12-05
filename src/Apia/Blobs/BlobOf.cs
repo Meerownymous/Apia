@@ -15,6 +15,6 @@ public sealed class BlobOf<TDetails> : IBlobType<Blob<TDetails>>
     public async Task<Blob<TDetails>> Staged(Blob<TDetails> blob, IStagedContents staged)
     {
         await using var raw = await blob.Content.Stream();
-        return blob with { Content = await staged.Content(blob.Id, raw) };
+        return blob with { Content = await staged.Content<Blob<TDetails>>(blob.Id, raw) };
     }
 }

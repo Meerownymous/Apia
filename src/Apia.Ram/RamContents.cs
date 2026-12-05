@@ -7,18 +7,19 @@ namespace Apia.Ram;
 public sealed class RamContents : IContents
 {
     private const int Chunk = 81920;
-    private readonly ConcurrentDictionary<Guid, byte[]> held = new();
+    private readonly ConcurrentDictionary<Guid, MemoryStream> held = new();
 
     public async Task Write(Guid location, Stream raw)
     {
-        await using var copy = new MemoryStream();
-        await Copied(raw, copy);
-        held[location] = copy.ToArray();
+        var copy = new MemoryStream();
+        await Copy(raw, copy);
+        // The copy itself is kept and read through its own buffer, so the raw data lies in process once.
+        held[location] = copy;
     }
 
     public Task<Stream> Content(Guid location)
         => held.TryGetValue(location, out var raw)
-            ? Task.FromResult<Stream>(new MemoryStream(raw, writable: false))
+            ? Task.FromResult<Stream>(new MemoryStream(raw.GetBuffer(), 0, (int)raw.Length, writable: false))
             : throw new InvalidOperationException(
                 $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
                 + "since that blob was read. Read the blob again.");
@@ -31,7 +32,7 @@ public sealed class RamContents : IContents
     }
 
     /// <summary>Copies the raw data in chunks of at most <see cref="Chunk"/> bytes.</summary>
-    private static async Task Copied(Stream raw, Stream target)
+    private static async Task Copy(Stream raw, Stream target)
     {
         var chunk = new byte[Chunk];
         int read;

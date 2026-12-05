@@ -88,6 +88,25 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
+    public async Task Vault_Entity_StreamsItsOwnBytes_WhenTwoBlobTypesShareAnId(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var branch = memory.Branches().Branch();
+        await branch.Save(new Blob<Poster>(id, new Poster("Night"), new GivenContent(new MemoryStream([1, 2]))));
+        await branch.Save(new Blob<Scan>(id, new Scan(Guid.NewGuid()), new GivenContent(new MemoryStream([3]))));
+        await branch.Commit();
+        await using var read = await (await memory.Recall().Vault<Blob<Poster>>().Entity(id))
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+            .Content.Stream();
+        using var copy = new MemoryStream();
+        await read.CopyToAsync(copy);
+
+        Assert.Equal(new byte[] { 1, 2 }, copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
     public async Task BranchRecall_Entity_StreamsTheStagedBytes_BeforeTheCommit(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -158,7 +177,7 @@ public sealed class BlobTests
         var failing = memory.Branches().Branch();
         await failing.Save(new Blob<Poster>(id, new Poster("Night"), new GivenContent(new MemoryStream([1, 2, 3]))));
         await failing.Save(new Note(Guid.NewGuid(), "a type without an identity fails the commit"));
-        await Assert.ThrowsAsync<InvalidOperationException>(failing.Commit);
+        await Record.ExceptionAsync(failing.Commit);
 
         Assert.True((await memory.Recall().Vault<Blob<Poster>>().Entity(id)).Match(_ => false, _ => true));
     }

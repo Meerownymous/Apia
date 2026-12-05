@@ -30,8 +30,8 @@ Apia constructs the record itself and the details stay plain values every serial
 
 ## Consequences
 
-- A scope over a blob type decides by `Includes` on the details and states no condition: a blob is never
-  matched by condition.
+- A scope over a blob type decides by `Includes` on the details and answers `None` for its condition,
+  since a blob type refuses every condition read.
 - Postgres keeps raw data in `apia_contents` of the memory's schema, one row per 64 KiB part.
 - Raw data a commit replaced is removed after the commit, so a reader still streaming it may find it gone
   and is told to read the blob again.

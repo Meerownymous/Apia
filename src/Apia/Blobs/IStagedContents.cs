@@ -6,13 +6,13 @@ namespace Apia.Blobs;
 public interface IStagedContents
 {
     /// <summary>
-    /// The given raw data as the content of the blob with the given id, written where no reader finds it until
-    /// a commit writes that blob; it replaces what this branch staged for the blob before.
+    /// The given raw data as the content of the blob of type T with the given id, written where no reader finds
+    /// it until a commit writes that blob; it replaces what this branch staged for the blob before.
     /// </summary>
-    Task<IContent> Content(Guid blob, Stream raw);
+    Task<IContent> Content<T>(Guid blob, Stream raw);
 
-    /// <summary>Where the raw data this branch last staged for the given blob lies, or <see cref="None"/> where it staged none.</summary>
-    OneOf<Guid, None> Location(Guid blob);
+    /// <summary>Where the raw data this branch last staged for the blob of type T with the given id lies, or <see cref="None"/> where it staged none.</summary>
+    OneOf<Guid, None> Location<T>(Guid blob);
 
     /// <summary>Takes note of raw data a commit's write leaves unnamed, removed once that commit has gone through.</summary>
     void Release(Guid location);

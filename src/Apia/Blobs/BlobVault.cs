@@ -22,10 +22,10 @@ public sealed class BlobVault<TDetails>(IVault<StoredBlob<TDetails>> details, IC
     private static Blob<TDetails> Blob(StoredBlob<TDetails> stored, IContents contents)
         => new(stored.Id, stored.Details, new StoredContent(contents, stored.Content));
 
-    /// <summary>The refusal of a condition read, which a blob type never answers.</summary>
+    /// <summary>The refusal of a condition read of a blob type.</summary>
     private static InvalidOperationException Refusal()
         => new(
-            $"Blob<{typeof(TDetails).Name}> was read with a condition. A blob is read by id or as a whole and "
-            + "never matched by condition: keep what a use case searches by in an entity that refers to the "
-            + "blob by id, and give a scope over a blob type no condition, so that it decides by Includes.");
+            $"Blob<{typeof(TDetails).Name}> was read with a condition. A blob is read by id or as a whole: keep "
+            + "what a use case searches by in an entity that refers to the blob by id, and let a scope over a "
+            + "blob type answer None for its condition, so that it decides by Includes.");
 }

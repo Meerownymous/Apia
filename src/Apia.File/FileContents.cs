@@ -12,7 +12,7 @@ public sealed class FileContents(string directory) : IContents
         Directory.CreateDirectory(directory);
         await using var file = new FileStream(
             Placed(location), FileMode.CreateNew, FileAccess.Write, FileShare.None, Chunk, useAsync: true);
-        await Copied(raw, file);
+        await Copy(raw, file);
         file.Flush(flushToDisk: true);
     }
 
@@ -41,13 +41,13 @@ public sealed class FileContents(string directory) : IContents
     public Task Remove(IReadOnlyCollection<Guid> locations)
     {
         foreach (var location in locations)
-            Deleted(Placed(location));
+            Delete(Placed(location));
         return Task.CompletedTask;
     }
 
     private string Placed(Guid location) => Path.Combine(directory, $"{location:N}.content");
 
-    private static void Deleted(string path)
+    private static void Delete(string path)
     {
         try
         {
@@ -62,7 +62,7 @@ public sealed class FileContents(string directory) : IContents
     }
 
     /// <summary>Copies the raw data in chunks of at most <see cref="Chunk"/> bytes.</summary>
-    private static async Task Copied(Stream raw, Stream target)
+    private static async Task Copy(Stream raw, Stream target)
     {
         var chunk = new byte[Chunk];
         int read;
