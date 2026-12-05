@@ -10,16 +10,17 @@ using Apia.Query;
 namespace Apia.File;
 
 /// <summary>
-/// A memory keeping its entities in files under one directory, for small apps, command-line tools, development
-/// and offline use.
+/// A memory for a single process keeping its entities in files under one directory, for small apps,
+/// command-line tools, development and offline use.
 /// </summary>
 /// <remarks>
-/// Memories and processes over one directory take turns safely. A commit is atomic across entity types, and a
-/// read sees the state before or after a commit. Each type lives in <c>&lt;Type&gt;.entities</c>, so a point
-/// read stays cheap as the type grows, and All, Matching and a commit read and write the whole type. Move to
-/// Postgres once those grow expensive; the use cases stay. One entity type takes a specialised store at
-/// composition, the seam that replaces it without touching a use case; the memory keeps one transaction, its
-/// publication, and every store stages its files there.
+/// Memories over one directory take turns. A commit is all or nothing across entity types and writes only the
+/// entities it changed, and a read sees the state before or after a commit. Each type lives in
+/// <c>&lt;Type&gt;.index</c> and <c>&lt;Type&gt;.bodies</c>, so a point read and a commit stay cheap as the type
+/// grows, and All and Matching read the whole type. A directory an earlier version of this backend wrote throws
+/// InvalidOperationException. Move to Postgres once those grow expensive; the use cases stay. One entity type
+/// takes a specialised store at composition, the seam that replaces it without touching a use case; the memory
+/// keeps one transaction, its publication, and every store stages its files there.
 /// </remarks>
 public sealed class FileMemory : IMemory
 {

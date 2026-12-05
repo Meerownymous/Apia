@@ -17,9 +17,12 @@ public sealed class FilePublication(string directory) : IPublication
         if (staged.Count == 0)
             return;
         await Record(staged);
-        Apply(staged);
-        Forget();
+        // Once recorded, the staged files belong to the record: a move that fails here leaves them for the
+        // next run to finish, and a discard that follows deletes none of them.
+        var recorded = staged.ToList();
         staged.Clear();
+        Apply(recorded);
+        Forget();
     }
 
     public Task Discard()
