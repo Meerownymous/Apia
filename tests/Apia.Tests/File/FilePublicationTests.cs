@@ -48,4 +48,24 @@ public sealed class FilePublicationTests
 
         Assert.Equal("visible       ", await System.IO.File.ReadAllTextAsync(kept));
     }
+
+    [Fact]
+    public async Task Resume_Throws_WhenTheRecordCannotBeDeleted()
+    {
+        var directory = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")).FullName;
+        var kept = Path.Combine(directory, "kept");
+        await System.IO.File.WriteAllTextAsync(kept, "visible secret");
+        // A finished record whose erasure is done once; left standing, it would erase again on every later run.
+        await System.IO.File.WriteAllTextAsync(Path.Combine(directory, ".apia.publication"), $"{kept}\t8\t6\n.\n");
+        // A directory that refuses to give up its entries keeps the record where it is.
+        System.IO.File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        try
+        {
+            await Assert.ThrowsAnyAsync<UnauthorizedAccessException>(() => new FilePublication(directory).Resume());
+        }
+        finally
+        {
+            System.IO.File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+    }
 }
