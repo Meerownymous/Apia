@@ -12,7 +12,9 @@ place until a compaction copies them. A type keeps two files:
 - `<Type>.bodies`: the entities, one JSON object per line.
 
 A commit appends its saved entities to `<Type>.bodies`, behind every byte the current index names, and
-writes the new index beside the current one. The publication moves the index into place together with
+writes the new index beside the current one. It walks the old index front to back a block of 4096 lines
+at a time, merges its changes in, which it sorts by id, and writes each block of the new index as it goes;
+the head with the count and the live bytes goes in last. The publication moves the index into place together with
 every other type's files ([ADR-0009](0009-the-one-commit-step-is-the-mediums-own.md),
 [ADR-0012](0012-a-read-waits-for-a-publication.md)), so a commit across entity types stays all or nothing.
 Until then a read follows the current index to the bytes it names. A commit that fails leaves bytes that
@@ -24,8 +26,8 @@ The publication records these erasures with its moves, so the next run finishes 
 part-way. A record the system refuses to delete throws: replayed after a compaction, its erasures would hit
 other entities' bytes.
 
-Once the bodies hold more than twice the bytes of the live entities, the commit copies the live bodies
-byte for byte into a new `<Type>.bodies` and publishes it with the index. Stored bytes come through a
+A commit that finds the bodies holding more than twice the bytes of the live entities copies the live
+bodies byte for byte into a new `<Type>.bodies`, in the same walk, and publishes it with the index. Stored bytes come through a
 compaction unchanged, and the cost of a change stays constant on average.
 
 This amends [ADR-0013](0013-a-point-read-costs-the-index-and-the-entity.md): its index moves into a file
@@ -66,10 +68,26 @@ commit; posts of about 280 characters, three alternating runs, median millisecon
 Eight commits at once: 44–46 commits per second without erasure, 35–37 with it, 22–24 with compaction;
 none came back stale. The erasure's cost is mostly its flush to the disk, about 6 ms.
 
+Walking the index in blocks against holding it as one array, the erasure in both; posts of about 240 bytes,
+three alternating runs, milliseconds per one-entity commit:
+
+| Entities | One array | Blocks of 256 lines | Blocks of 4096 lines | Blocks of 65 536 lines |
+| --- | --- | --- | --- | --- |
+| 5 000 | 18–20 | 17 | 16–17 | 16–17 |
+| 50 000 | 28–29 | 18–20 | 18–21 | 19–20 |
+| 200 000 | 63–66 | 30–32 | 28–33 | 30–33 |
+
+The block size barely moves a commit; seeding, point reads and `All()` stay within the runs' spread of
+the array. A commit no longer allocates two arrays of the whole index, which is what it saves.
+
 ## Consequences
 
 - A commit parses and serialises the entities it changed alone. It still copies the index, 97 bytes per
   entity of the type, which is what grows with the type; an index in two levels would end that.
+- A commit and `All()` hold one block of the index in memory, about 400 KB, however large the type. The
+  limits lie in the format: the head counts up to 9 999 999 999 entities, an entity's body takes up to
+  2 147 483 647 bytes, and an offset reaches 19 digits. `All()` hands back one dictionary, which holds
+  about two billion entries at most; a commit holds its own changes.
 - A commit that writes a whole type at once costs about twice what it did: it sorts its changes and merges
   them into the index.
 - Reads open two files: a point read costs about 0,05 ms more, and `All()`, which reads the bodies in the
