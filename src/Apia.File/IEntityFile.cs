@@ -14,17 +14,18 @@ public interface IEntityFile<T>
     Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids);
 
     /// <summary>
-    /// Every entity the file holds, by id, at the version each is stored at; the cost grows with the type.
+    /// Every entity the file holds, at the version each is stored at, as the file stands when the task
+    /// completes; the stream reads that state on while commits go ahead, and keeps it readable until it ends.
     /// </summary>
-    Task<IReadOnlyDictionary<Guid, Versioned<T>>> Entities();
+    Task<IAsyncEnumerable<Versioned<T>>> Entities();
 
     /// <summary>
     /// The steps that make the file hold these saved entities and lose these removed ids, written and left
-    /// pending until a publication takes them: moves, and erasures of the bytes the replaced and removed
-    /// entities took. Every entity the changes leave alone keeps its stored bytes, and a removed id wins over a
-    /// saved one.
+    /// pending until a publication takes them: moves, and the erasures and leftovers of the state they replace,
+    /// which wait for that state's readers. Every entity the changes leave alone keeps its stored bytes, and a
+    /// removed id wins over a saved one.
     /// </summary>
-    Task<IReadOnlyCollection<OneOf<PendingMove, Erasure>>> Written(
+    Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> Written(
         IReadOnlyDictionary<Guid, Versioned<T>> saved,
         IReadOnlyCollection<Guid> removed);
 }

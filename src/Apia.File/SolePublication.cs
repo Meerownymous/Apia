@@ -10,7 +10,7 @@ namespace Apia.File;
 /// </summary>
 public sealed class SolePublication(IGuard turn, IPublication inner) : IPublication
 {
-    public void Stage(OneOf<PendingMove, Erasure> step) => inner.Stage(step);
+    public void Stage(OneOf<PendingMove, Erasure, Leftover> step) => inner.Stage(step);
 
     public Task Publish() => turn.Outcome(async () => await Published(inner.Publish()));
 

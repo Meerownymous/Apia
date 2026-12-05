@@ -40,7 +40,7 @@ public sealed class FilePublicationTests
         await System.IO.File.WriteAllTextAsync(kept, "visible secret");
         await System.IO.File.WriteAllTextAsync(pending, "next");
         publication.Stage(new PendingMove(pending, blocked));
-        publication.Stage(new Erasure(kept, 8, 6));
+        publication.Stage(new Erasure(kept, 8, 6, new Readers("Kept", 1)));
         try { await publication.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         await publication.Discard();
         Directory.Delete(blocked);
@@ -57,7 +57,7 @@ public sealed class FilePublicationTests
         var kept = Path.Combine(directory, "kept");
         await System.IO.File.WriteAllTextAsync(kept, "visible secret");
         // A finished record whose erasure is done once; left standing, it would erase again on every later run.
-        await System.IO.File.WriteAllTextAsync(Path.Combine(directory, ".apia.publication"), $"{kept}\t8\t6\n.\n");
+        await System.IO.File.WriteAllTextAsync(Path.Combine(directory, ".apia.publication"), $"E\t{kept}\t8\t6\tKept\t1\n.\n");
         // A directory that refuses to give up its entries keeps the record where it is.
         System.IO.File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserExecute);
         try

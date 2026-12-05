@@ -6,14 +6,15 @@ namespace Apia.File;
 public interface IPublication
 {
     /// <summary>
-    /// Takes a file written for a target, to be moved over it when the publication goes out, or bytes to be
-    /// overwritten once every move is done.
+    /// Takes a file written for a target, to be moved over it when the publication goes out, bytes to be
+    /// overwritten or a file to be deleted once the readers they wait for have finished.
     /// </summary>
-    void Stage(OneOf<PendingMove, Erasure> step);
+    void Stage(OneOf<PendingMove, Erasure, Leftover> step);
 
     /// <summary>
-    /// Moves every staged file over its target, then overwrites every staged erasure; the next run finishes or
-    /// discards an interrupted publication.
+    /// Moves every staged file over its target, then overwrites and deletes what no reader waits on and keeps
+    /// the rest, recorded, for a later publication to finish; the next run finishes or discards an interrupted
+    /// publication.
     /// </summary>
     Task Publish();
 

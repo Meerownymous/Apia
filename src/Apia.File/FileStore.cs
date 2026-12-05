@@ -8,7 +8,7 @@ namespace Apia.File;
 
 /// <summary>
 /// Entities of type T kept in their type's file; a write changes what it changed and becomes visible when the
-/// memory's publication goes out, and reads run beside each other.
+/// memory's publication goes out, reads run beside each other, and All streams while commits go ahead.
 /// </summary>
 public sealed class FileStore<T>(
     IIdentity<T> identity,
@@ -31,7 +31,9 @@ public sealed class FileStore<T>(
 
     public async IAsyncEnumerable<T> All()
     {
-        foreach (var stored in (await Stored()).Values)
+        await Resumed();
+        // The state is taken under the guard; the stream reads it on after the guard is let go.
+        await foreach (var stored in await guard.Outcome(file.Entities))
             yield return stored.Entity;
     }
 
@@ -43,13 +45,6 @@ public sealed class FileStore<T>(
         await Resumed();
         foreach (var step in await guard.Outcome(() => file.Written(Stamped(saved), removed)))
             publication.Stage(step);
-    }
-
-    /// <summary>Every entity the type's file holds, read beside other readers and apart from any publication.</summary>
-    private async Task<IReadOnlyDictionary<Guid, Versioned<T>>> Stored()
-    {
-        await Resumed();
-        return await guard.Outcome(file.Entities);
     }
 
     /// <summary>Finishes a publication an earlier run left half done, before the read takes its turn.</summary>

@@ -1,4 +1,5 @@
 using Apia.File;
+using Apia.Memory.Branch.Commit;
 using Apia.Query;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -261,6 +262,142 @@ public sealed class FileMemoryTests
         Assert.Equal(
             users.OrderBy(user => user.Key).Select(user => new User(user.Key, user.Value)),
             (await memory.Recall().Vault<User>().All().ToListAsync()).OrderBy(user => user.UserId));
+    }
+
+    [Fact]
+    public async Task Vault_All_HandsOutTheFirstEntitiesBeforeReadingTheLast()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
+        var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var seeding = memory.Branches().Branch();
+        foreach (var (index, name) in new[] { (1, "first"), (2, "second"), (3, "third") })
+            await seeding.Save(new User(Guid.ParseExact($"{index:x32}", "N"), name));
+        await seeding.Commit();
+        // The last entity in index order is spoiled in place, so it cannot be parsed and nothing else moves.
+        foreach (var stored in Directory.EnumerateFiles(directory, "User.*.bodies"))
+            await System.IO.File.WriteAllTextAsync(
+                stored,
+                (await System.IO.File.ReadAllTextAsync(stored)).Replace("\"third\"}", "\"third\","));
+        var received = 0;
+        try
+        {
+            await foreach (var _ in memory.Recall().Vault<User>().All())
+                received++;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+        }
+
+        Assert.Equal(2, received);
+    }
+
+    [Fact]
+    public async Task Commit_GoesAhead_WhileAnAllIsOpen()
+    {
+        var memory = new FileMemory(
+            Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
+            new ExampleIdentities(),
+            new EmptyWarps());
+        var seeding = memory.Branches().Branch();
+        foreach (var index in Enumerable.Range(1, 10))
+            await seeding.Save(new User(Guid.ParseExact($"{index:x32}", "N"), $"seeded {index}"));
+        await seeding.Commit();
+        await using var reading = memory.Recall().Vault<User>().All().GetAsyncEnumerator();
+        await reading.MoveNextAsync();
+        var changing = memory.Branches().Branch();
+        await changing.Save(new User(Guid.ParseExact($"{5:x32}", "N"), "changed"));
+
+        Assert.IsType<Committed>((await changing.Commit().WaitAsync(TimeSpan.FromSeconds(5))).Value);
+    }
+
+    [Fact]
+    public async Task Vault_All_ReturnsTheStateItStarted_WhenACommitChangesAndDeletesDuringTheRead()
+    {
+        var memory = new FileMemory(
+            Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
+            new ExampleIdentities(),
+            new EmptyWarps());
+        var seeded = Enumerable.Range(1, 10)
+            .Select(index => new User(Guid.ParseExact($"{index:x32}", "N"), $"seeded {index}"))
+            .ToList();
+        var seeding = memory.Branches().Branch();
+        foreach (var user in seeded)
+            await seeding.Save(user);
+        await seeding.Commit();
+        var read = new List<User>();
+        await using (var reading = memory.Recall().Vault<User>().All().GetAsyncEnumerator())
+        {
+            await reading.MoveNextAsync();
+            read.Add(reading.Current);
+            // Both entities lie behind the reader: their old bytes have to stay readable until it ends.
+            var changing = memory.Branches().Branch();
+            await changing.Save(seeded[4] with { Username = "changed" });
+            await changing.Delete<User>(seeded[9].UserId);
+            await changing.Commit();
+            while (await reading.MoveNextAsync())
+                read.Add(reading.Current);
+        }
+
+        Assert.Equal(seeded, read.OrderBy(user => user.UserId));
+    }
+
+    [Fact]
+    public async Task Commit_LeavesNoTraceOfADeletedEntity_OnceTheReadersOfItsStateHaveFinished()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
+        var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var deleted = new User(Guid.NewGuid(), "a name to forget");
+        var seeding = memory.Branches().Branch();
+        await seeding.Save(deleted);
+        foreach (var kept in Enumerable.Range(0, 10))
+            await seeding.Save(new User(Guid.NewGuid(), $"a name that stays, number {kept}"));
+        await seeding.Commit();
+        await using (var reading = memory.Recall().Vault<User>().All().GetAsyncEnumerator())
+        {
+            await reading.MoveNextAsync();
+            var deleting = memory.Branches().Branch();
+            await deleting.Delete<User>(deleted.UserId);
+            await deleting.Commit();
+        }
+        var next = memory.Branches().Branch();
+        await next.Save(new User(Guid.NewGuid(), "a later entity"));
+        await next.Commit();
+
+        Assert.DoesNotContain(
+            "a name to forget",
+            string.Concat(
+                await Task.WhenAll(
+                    Directory.EnumerateFiles(directory, "User.*").Select(stored => System.IO.File.ReadAllTextAsync(stored)))));
+    }
+
+    [Fact]
+    public async Task Commit_LeavesNoTraceOfADeletedEntity_WhenAMemoryOverTheDirectoryStartsAfresh()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
+        var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var deleted = new User(Guid.NewGuid(), "a name to forget");
+        var seeding = memory.Branches().Branch();
+        await seeding.Save(deleted);
+        foreach (var kept in Enumerable.Range(0, 10))
+            await seeding.Save(new User(Guid.NewGuid(), $"a name that stays, number {kept}"));
+        await seeding.Commit();
+        await using (var reading = memory.Recall().Vault<User>().All().GetAsyncEnumerator())
+        {
+            await reading.MoveNextAsync();
+            var deleting = memory.Branches().Branch();
+            await deleting.Delete<User>(deleted.UserId);
+            await deleting.Commit();
+        }
+        // A fresh memory knows nothing of the first one: the erasure it owes stands in the directory alone.
+        var next = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps()).Branches().Branch();
+        await next.Save(new User(Guid.NewGuid(), "a later entity"));
+        await next.Commit();
+
+        Assert.DoesNotContain(
+            "a name to forget",
+            string.Concat(
+                await Task.WhenAll(
+                    Directory.EnumerateFiles(directory, "User.*").Select(stored => System.IO.File.ReadAllTextAsync(stored)))));
     }
 
     [Fact]

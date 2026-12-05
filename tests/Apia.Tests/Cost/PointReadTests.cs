@@ -22,7 +22,7 @@ public sealed class PointReadTests
         await branch.Save(sought);
         await branch.Save(new User(Guid.NewGuid(), "spoiled"));
         await branch.Commit();
-        var stored = Path.Combine(directory, "User.bodies");
+        var stored = Directory.EnumerateFiles(directory, "User.*.bodies").Single();
         // The spoiled entity's own bytes are made unparseable without moving any other entity's: a read
         // that answers for the sought id proves it never looked at the rest of the type's file.
         await System.IO.File.WriteAllBytesAsync(
