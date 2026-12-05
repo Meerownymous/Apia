@@ -34,7 +34,7 @@ pool of 12, 400 commits:
 | 32 | 1 441–1 777 | 269–322 | 1 513–1 732 |
 
 Commits a second, two or three runs each, with the session owning its transaction as it did before
-[ADR-0020](0020-a-postgres-commit-holds-its-own-transaction.md).
+[ADR-0020](0020-a-postgres-commit-owns-its-transaction.md).
 
 ## Consequences
 

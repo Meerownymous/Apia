@@ -10,8 +10,8 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// One attempt at a commit in a serializable transaction it holds itself, so only its own commit makes the write
-/// real; it throws when the database refuses it, so compose it inside a <see cref="PatientCommitStep"/>.
+/// One attempt at a commit in a serializable transaction, throwing when the database refuses it; compose it
+/// inside a <see cref="PatientCommitStep"/>.
 /// </summary>
 public sealed class PostgresCommitStep(IDocumentStore store, IStoresIn<IDocumentSession> stores) : ICommitStep
 {
@@ -22,7 +22,7 @@ public sealed class PostgresCommitStep(IDocumentStore store, IStoresIn<IDocument
     {
         await using var connection = store.Storage.Database.CreateConnection();
         await connection.OpenAsync();
-        // Held here, so a batch Marten retries after a refusal runs in the refused transaction and fails with it.
+        // The transaction belongs to this step, so whatever Marten writes lands only when this step commits it.
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.Serializable);
         await using var session = store.LightweightSession(SessionOptions.ForTransaction(transaction));
         var outcome = await new StoreCommitStep(new PostgresStores(session, stores), Spread).Outcome(staged);

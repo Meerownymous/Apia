@@ -29,4 +29,3 @@ For [ADR-0005](0005-every-backend-behaves-the-same.md), Ram and File also give:
 - Ram and File commits wait for each other whatever types they touch: a throughput cost, with equal answers. File reads wait for a publication alone ([ADR-0012](0012-a-read-waits-for-a-publication.md)).
 - On Ram a read of a whole type holds the turn while it copies. Beside such a reader a commit keeps 0,33–0,38× its idle rate; one commit waits 2,66 / 3,33 / 49,93 ms over 5 000 / 50 000 / 200 000 entities. Open in #75.
 - [ADR-0017](0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md) bounds Postgres commits by the connection pool.
-- [ADR-0020](0020-a-postgres-commit-holds-its-own-transaction.md) has the commit hold that transaction itself.
