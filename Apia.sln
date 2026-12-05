@@ -15,6 +15,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apia.Postgres", "src\Apia.P
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apia.File", "src\Apia.File\Apia.File.csproj", "{E5DF2C86-6190-4AB5-9CDA-C7340C22E97D}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Examples", "Examples", "{0DB07B76-A82D-4940-A29F-109F8F9A80F6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Timelines", "examples\Timelines\Timelines.csproj", "{843CFF1B-5326-4B99-A134-2E21CFC37213}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Timelines.Tests", "examples\Timelines.Tests\Timelines.Tests.csproj", "{27D6A2A4-4786-443F-A79B-183524105445}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -41,5 +47,17 @@ Global
 		{E5DF2C86-6190-4AB5-9CDA-C7340C22E97D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E5DF2C86-6190-4AB5-9CDA-C7340C22E97D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E5DF2C86-6190-4AB5-9CDA-C7340C22E97D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{843CFF1B-5326-4B99-A134-2E21CFC37213}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{843CFF1B-5326-4B99-A134-2E21CFC37213}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{843CFF1B-5326-4B99-A134-2E21CFC37213}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{843CFF1B-5326-4B99-A134-2E21CFC37213}.Release|Any CPU.Build.0 = Release|Any CPU
+		{27D6A2A4-4786-443F-A79B-183524105445}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{27D6A2A4-4786-443F-A79B-183524105445}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{27D6A2A4-4786-443F-A79B-183524105445}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{27D6A2A4-4786-443F-A79B-183524105445}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{843CFF1B-5326-4B99-A134-2E21CFC37213} = {0DB07B76-A82D-4940-A29F-109F8F9A80F6}
+		{27D6A2A4-4786-443F-A79B-183524105445} = {0DB07B76-A82D-4940-A29F-109F8F9A80F6}
 	EndGlobalSection
 EndGlobal
