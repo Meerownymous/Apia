@@ -6,10 +6,11 @@ using OneOf;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>
-/// Read access to the entities of type T as a branch sees them: its staged changes over the store.
-/// A read by id notes the version found or the absence, for the commit to check; streams note nothing.
-/// </summary>
+/// <summary>Read access to the entities of type T as a branch sees them: staged changes over the store.</summary>
+/// <remarks>
+/// A read by id notes the version found or the absence, which the commit checks. Reads through All and Matching
+/// note nothing.
+/// </remarks>
 public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<T> identity)
     : IVault<T>
 {

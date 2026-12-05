@@ -10,11 +10,15 @@ using Apia.Query;
 namespace Apia.Ram;
 
 /// <summary>
-/// A memory keeping its entities in process, configured by identities alone. Commits are atomic and run
-/// one at a time; a read sees the state before or after a commit. One entity type takes a specialised store
-/// at composition, the seam that replaces it without touching a use case; the memory keeps one transaction,
-/// its held-back writings, and every store writes through it.
+/// A memory in process for tests, prototypes and single-process state: a use case sees the behaviour it later
+/// gets on disk or in a database.
 /// </summary>
+/// <remarks>
+/// Entities stay in memory as the instances saved, so give the use case immutable entities. Commits run one at
+/// a time and a read sees the state before or after a commit. One entity type takes a specialised store at
+/// composition, the seam that replaces it without touching a use case; the memory keeps one transaction, its
+/// held-back writings, and every store writes through it.
+/// </remarks>
 public sealed class RamMemory : IMemory
 {
     private readonly IRecall recall;

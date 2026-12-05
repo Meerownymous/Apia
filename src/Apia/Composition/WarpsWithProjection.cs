@@ -4,7 +4,9 @@ using OneOf;
 
 namespace Apia.Composition;
 
-/// <summary>The given warps, extended by a backend-specific implementation of one projection query.</summary>
+/// <summary>
+/// The given warps combined with one more projection warp; the one added last answers a query given twice.
+/// </summary>
 public sealed class WarpsWithProjection<TQuery, TResult>(
     IWarps inner,
     IProjectionWarp<TQuery, TResult> given)

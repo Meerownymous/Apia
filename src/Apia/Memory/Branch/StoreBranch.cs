@@ -6,7 +6,10 @@ using OneOf;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>A unit of work over the stores of one backend, committing through the backend's <see cref="ICommitStep"/>.</summary>
+/// <summary>
+/// A unit of work over the stores of one backend, committing through that backend's <see cref="ICommitStep"/>;
+/// a memory hands it out through <c>Branches()</c>.
+/// </summary>
 public sealed class StoreBranch(
     IStores stores,
     IIdentities identities,

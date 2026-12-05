@@ -10,12 +10,16 @@ using Marten;
 namespace Apia.Postgres;
 
 /// <summary>
-/// A memory keeping its entities in Postgres through a Marten store whose id members agree with the
-/// identities. It runs as many commits at once as the guard admits: best as wide as the connection
-/// pool, narrower where commits of one entity type race. One entity type takes a specialised store at
-/// composition, the seam that replaces it without touching a use case; the memory keeps one transaction
-/// per commit, the session's, and every store writes through it.
+/// A memory keeping its entities in Postgres through a Marten store, for production and several instances over
+/// one database.
 /// </summary>
+/// <remarks>
+/// Configure the store so that its id members agree with the identities. The guard sets how many commits run at
+/// once: as wide as the connection pool carries, narrower where commits of one entity type race. Reads see
+/// committed state and run outside the guard. One entity type takes a specialised store at composition, the
+/// seam that replaces it without touching a use case; the memory keeps one transaction per commit, the
+/// session's, and every store writes through it.
+/// </remarks>
 public sealed class PostgresMemory : IMemory
 {
     private readonly IRecall recall;

@@ -10,12 +10,17 @@ using Apia.Query;
 namespace Apia.File;
 
 /// <summary>
-/// A memory keeping its entities in files under one directory, shared safely by memories and processes.
-/// Commits are atomic across entity types and run one at a time; a read sees the state before or
-/// after a commit. One entity type takes a specialised store at composition, the seam that replaces it
-/// without touching a use case; the memory keeps one transaction, its publication, and every store
-/// stages its files there.
+/// A memory keeping its entities in files under one directory, for small apps, command-line tools, development
+/// and offline use.
 /// </summary>
+/// <remarks>
+/// Memories and processes over one directory take turns safely. A commit is atomic across entity types, and a
+/// read sees the state before or after a commit. Each type lives in <c>&lt;Type&gt;.entities</c>, so a point
+/// read stays cheap as the type grows, and All, Matching and a commit read and write the whole type. Move to
+/// Postgres once those grow expensive; the use cases stay. One entity type takes a specialised store at
+/// composition, the seam that replaces it without touching a use case; the memory keeps one transaction, its
+/// publication, and every store stages its files there.
+/// </remarks>
 public sealed class FileMemory : IMemory
 {
     private const string Turn = ".apia.turn";

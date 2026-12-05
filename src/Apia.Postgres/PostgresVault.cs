@@ -9,7 +9,7 @@ namespace Apia.Postgres;
 
 /// <summary>
 /// Read access to the entities of type T held by Postgres, through a session per read and the store the
-/// memory keeps T in, a specialised one included.
+/// memory keeps T in, a specialised one included; conditions reach that store whole.
 /// </summary>
 public sealed class PostgresVault<T>(IDocumentStore store, IStoresIn<IDocumentSession> stores) : IVault<T>
 {

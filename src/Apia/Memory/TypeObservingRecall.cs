@@ -5,7 +5,10 @@ using OneOf;
 
 namespace Apia.Memory;
 
-/// <summary>A recall that records every entity type opened through it into the given collection; a query asked within answers through the given warps or through this recall, so its types are recorded too.</summary>
+/// <summary>
+/// A recall that records every entity type a query opens while it answers; a query asked within counts for the
+/// outer one, and a warp's types are the ones it names.
+/// </summary>
 public sealed class TypeObservingRecall(IRecall inner, IWarps warps, IProducerConsumerCollection<Type> opened) : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query)

@@ -9,7 +9,7 @@ itself, and the branch keeps them with the answer for [ADR-0004](0004-commit-pro
 fast path and lock set. A query asked inside another is part of its answer, so its types count for the
 outer question.
 
-An override is now called a warp: it reaches the same answer by a shorter way. A warp reads past the
+A warp reaches the same answer as a query by a shorter way. It reads past the
 vaults, so it names the types its own statement reads; what it reads through its recall is recorded.
 ADR-0006's choice whether a projection warp answers inside a scope arises only where a warp exists, and
 that warp has named its types.
