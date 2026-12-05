@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using Apia.Memory;
+using Apia.Memory.Vault;
 using OneOf;
 
 namespace Apia.Query;
@@ -8,10 +9,10 @@ namespace Apia.Query;
 /// <summary>The given warps, each warped question answered by its query's own implementation as well, failing when the two answers differ by canonical serialisation or the query opens a type the warp neither names nor opens through its recall; meant for an application's tests.</summary>
 public sealed class VerifiedWarps(IWarps inner) : IWarps
 {
-    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall)
+    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions)
     {
         var warpOpened = new ConcurrentBag<Type>();
-        return inner.Results(query, new TypeObservingRecall(recall, this, warpOpened))
+        return inner.Results(query, new TypeObservingRecall(recall, this, warpOpened), conditions)
             .Match<OneOf<IAsyncEnumerable<T>, None>>(
                 warped => OneOf<IAsyncEnumerable<T>, None>.FromT0(
                     Verified(query, warped, Named(inner.ReadTypes(query)).Concat(warpOpened), recall, this)),

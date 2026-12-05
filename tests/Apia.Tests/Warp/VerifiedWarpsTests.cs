@@ -1,4 +1,5 @@
 using Apia.Composition;
+using Apia.Memory.Vault;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Tests.Backend;
@@ -111,7 +112,10 @@ public sealed class VerifiedWarpsTests
     public void Results_AreNone_WhenNoWarpWasGiven()
         => Assert.True(
             new VerifiedWarps(new EmptyWarps())
-                .Results(new AllPosts(), new RamMemory(new ExampleIdentities(), new EmptyWarps()).Recall())
+                .Results(
+                    new AllPosts(),
+                    new RamMemory(new ExampleIdentities(), new EmptyWarps()).Recall(),
+                    new UnscopedConditions())
                 .Match(_ => false, _ => true));
 
     [Fact]
