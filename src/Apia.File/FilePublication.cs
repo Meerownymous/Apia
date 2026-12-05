@@ -81,7 +81,7 @@ public sealed class FilePublication(string directory) : IPublication
         foreach (var move in Moves(steps).Where(move => System.IO.File.Exists(move.Pending)))
             System.IO.File.Move(move.Pending, move.Target, overwrite: true);
         foreach (var erased in Erasures(steps).GroupBy(erasure => erasure.File).Where(erased => System.IO.File.Exists(erased.Key)))
-            Erase(erased.Key, erased);
+            Erase(erased.Key, erased.ToList());
     }
 
     private static IEnumerable<PendingMove> Moves(IEnumerable<OneOf<PendingMove, Erasure>> steps)
@@ -90,19 +90,25 @@ public sealed class FilePublication(string directory) : IPublication
     private static IEnumerable<Erasure> Erasures(IEnumerable<OneOf<PendingMove, Erasure>> steps)
         => steps.SelectMany(step => step.Match(_ => Array.Empty<Erasure>(), erasure => new[] { erasure }));
 
-    /// <summary>Overwrites these bytes of one file with spaces and flushes them to the disk.</summary>
-    private static void Erase(string file, IEnumerable<Erasure> erasures)
+    /// <summary>Overwrites these bytes of one file with spaces, front to back, and flushes them to the disk.</summary>
+    private static void Erase(string file, IReadOnlyCollection<Erasure> erasures)
     {
+        var spaces = new byte[erasures.Max(erasure => erasure.Length)];
+        Array.Fill(spaces, (byte)' ');
         using var stream = new FileStream(file, FileMode.Open, FileAccess.Write, FileShare.ReadWrite);
-        foreach (var erasure in erasures)
+        foreach (var erasure in erasures.OrderBy(erasure => erasure.Offset))
         {
             stream.Seek(erasure.Offset, SeekOrigin.Begin);
-            stream.Write(Enumerable.Repeat((byte)' ', erasure.Length).ToArray());
+            stream.Write(spaces, 0, erasure.Length);
         }
         stream.Flush(flushToDisk: true);
     }
 
-    private void Forget() => Delete(record);
+    /// <summary>
+    /// Deletes the record and throws where the system refuses: a record left standing would erase its bytes
+    /// again on every later run, and after a compaction those bytes belong to other entities.
+    /// </summary>
+    private void Forget() => System.IO.File.Delete(record);
 
     private static void Delete(string path)
     {
