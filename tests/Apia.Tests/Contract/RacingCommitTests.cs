@@ -12,7 +12,7 @@ public sealed class RacingCommitTests
     [ClassData(typeof(Backends))]
     public async Task Commit_ReportsOneCommitted_WhenBranchesRaceToWriteOneEntity(ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyOverrides());
+        var memory = memories.Memory(new EmptyWarps());
         var committed = new List<int>();
         foreach (var round in Enumerable.Range(0, 20))
         {
@@ -48,7 +48,7 @@ public sealed class RacingCommitTests
     [ClassData(typeof(Backends))]
     public async Task Commit_ReportsOneCommitted_WhenBranchesRaceToCreateOneId(ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyOverrides());
+        var memory = memories.Memory(new EmptyWarps());
         var committed = new List<int>();
         foreach (var round in Enumerable.Range(0, 20))
         {
@@ -80,7 +80,7 @@ public sealed class RacingCommitTests
     [ClassData(typeof(Backends))]
     public async Task Commit_ReportsEveryOneCommitted_WhenBranchesRaceToWriteDistinctEntities(ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyOverrides());
+        var memory = memories.Memory(new EmptyWarps());
         var committed = new List<int>();
         foreach (var round in Enumerable.Range(0, 20))
         {

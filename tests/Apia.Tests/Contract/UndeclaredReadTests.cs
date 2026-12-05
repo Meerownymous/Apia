@@ -22,7 +22,7 @@ public sealed class UndeclaredReadTests
             "UnnamedMeasurements.ReadTypes(), which lists every entity type a query reads.",
             (await Assert.ThrowsAsync<InvalidOperationException>(
                 async () =>
-                    await memories.Memory(new EmptyOverrides()).Recall().Aggregate(new UnnamedMeasurements()).ToListAsync())).Message);
+                    await memories.Memory(new EmptyWarps()).Recall().Aggregate(new UnnamedMeasurements()).ToListAsync())).Message);
     }
 
     [SkippableTheory]
@@ -35,7 +35,7 @@ public sealed class UndeclaredReadTests
             "UnnamedMeasurementCount.ReadTypes(), which lists every entity type a query reads.",
             (await Assert.ThrowsAsync<InvalidOperationException>(
                 async () =>
-                    await memories.Memory(new EmptyOverrides()).Recall().Projection(new UnnamedMeasurementCount()))).Message);
+                    await memories.Memory(new EmptyWarps()).Recall().Projection(new UnnamedMeasurementCount()))).Message);
     }
 
     [SkippableTheory]
@@ -47,7 +47,7 @@ public sealed class UndeclaredReadTests
             "UnnamedMeasurements reads Measurement. Name typeof(Measurement) in " +
             "UnnamedMeasurements.ReadTypes(), which lists every entity type a query reads.",
             (await Assert.ThrowsAsync<InvalidOperationException>(
-                async () => await memories.Memory(new EmptyOverrides()).Branches().Branch()
+                async () => await memories.Memory(new EmptyWarps()).Branches().Branch()
                     .Recall().Aggregate(new UnnamedMeasurements()).ToListAsync())).Message);
     }
 
@@ -61,8 +61,8 @@ public sealed class UndeclaredReadTests
             "UnnamedMeasurementCount.ReadTypes(), which lists every entity type a query reads.",
             (await Assert.ThrowsAsync<InvalidOperationException>(
                 async () => await new ScopeMemory<Guid>(
-                        memories.Memory(new EmptyOverrides()),
-                        new EmptyOverrides(),
+                        memories.Memory(new EmptyWarps()),
+                        new EmptyWarps(),
                         new EmptyScopes<Guid>().With(new AuthorScope()),
                         Guid.NewGuid())
                     .Recall().Projection(new UnnamedMeasurementCount()))).Message);
@@ -75,7 +75,7 @@ public sealed class UndeclaredReadTests
         var staged = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var author = new User(Guid.NewGuid(), "Ada");
         var post = new Post(Guid.NewGuid(), author.UserId, "staged", 3, staged);
-        var branch = memories.Memory(new EmptyOverrides()).Branches().Branch();
+        var branch = memories.Memory(new EmptyWarps()).Branches().Branch();
         await branch.Save(author);
         await branch.Save(post);
         await branch.Save(new Comment(Guid.NewGuid(), post.PostId, author.UserId, "staged too", staged));
@@ -89,7 +89,7 @@ public sealed class UndeclaredReadTests
     [ClassData(typeof(Backends))]
     public async Task Projection_Result_CountsItsOwnTypeAndTheTypeOfTheQueryItAsks(ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyOverrides());
+        var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "counted", 0, DateTime.UtcNow));
         await branch.Save(new Measurement(Guid.NewGuid(), 21.5));
@@ -101,10 +101,10 @@ public sealed class UndeclaredReadTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Aggregate_Results_ComeFromTheOverride_WhenTheQueryReadsATypeItLeftUnnamed(ITheoryMemories memories)
+    public async Task Aggregate_Results_ComeFromTheWarp_WhenTheQueryReadsATypeItLeftUnnamed(ITheoryMemories memories)
     {
         Assert.Single(
-            await memories.Memory(new EmptyOverrides().With(new HandWrittenMeasurements()))
+            await memories.Memory(new EmptyWarps().With(new HandWrittenMeasurements()))
                 .Recall().Aggregate(new UnnamedMeasurements()).ToListAsync());
     }
 }

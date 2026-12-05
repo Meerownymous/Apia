@@ -12,7 +12,7 @@ public sealed class CommitVisibilityTests
     [ClassData(typeof(Backends))]
     public async Task Vault_Entity_NeverShowsOneTypeOfACommit_WhileAnotherIsStillUnchanged(ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyOverrides());
+        var memory = memories.Memory(new EmptyWarps());
         var userId = Guid.NewGuid();
         var postId = Guid.NewGuid();
         var seeding = memory.Branches().Branch();

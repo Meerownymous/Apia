@@ -9,9 +9,9 @@ namespace Apia.Memory.Branch;
 public sealed class StoreBranches(
     IStores stores,
     IIdentities identities,
-    IOverrides overrides,
+    IWarps warps,
     ICommitStep step)
     : IBranches
 {
-    public IBranch Branch() => new StoreBranch(stores, identities, overrides, step);
+    public IBranch Branch() => new StoreBranch(stores, identities, warps, step);
 }

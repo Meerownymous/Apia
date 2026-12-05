@@ -5,7 +5,7 @@ using Apia.Tests.Entities;
 namespace Apia.Tests.Query;
 
 /// <summary>A backend's own answer to <see cref="UserFeed"/>, picking the user's posts by a condition every backend evaluates.</summary>
-public sealed class ConditionedUserFeed : IAggregateOverride<UserFeed, UserPostSummary>
+public sealed class ConditionedUserFeed : IAggregateWarp<UserFeed, UserPostSummary>
 {
     public async IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall)
     {

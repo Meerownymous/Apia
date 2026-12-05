@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Apia.Tests.Query;
 
-/// <summary>The library asks queries typed, through a recall or an override.</summary>
+/// <summary>The library asks queries typed, through a recall or a warp.</summary>
 public sealed class QuerySurfaceTests
 {
     [Theory]
@@ -28,12 +28,12 @@ public sealed class QuerySurfaceTests
 
     [Theory]
     [ClassData(typeof(ApiaAssemblies))]
-    public void Query_IsNamedOnlyByARecallOrByAnOverride(Assembly assembly)
+    public void Query_IsNamedOnlyByARecallOrByAWarp(Assembly assembly)
         => Assert.Empty(
             assembly.GetTypes()
-                .Where(type => !typeof(IRecall).IsAssignableFrom(type) && !typeof(IOverrides).IsAssignableFrom(type))
-                .Where(type => type != typeof(IAggregateOverride<,>) && type != typeof(IProjectionOverride<,>))
-                .Where(type => type != typeof(OverrideSmarts))
+                .Where(type => !typeof(IRecall).IsAssignableFrom(type) && !typeof(IWarps).IsAssignableFrom(type))
+                .Where(type => type != typeof(IAggregateWarp<,>) && type != typeof(IProjectionWarp<,>))
+                .Where(type => type != typeof(WarpSmarts))
                 .Where(type => type
                     .GetMethods(
                         BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)

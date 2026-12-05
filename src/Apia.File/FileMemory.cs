@@ -22,7 +22,7 @@ public sealed class FileMemory : IMemory
     private readonly IRecall recall;
     private readonly IBranches branches;
 
-    public FileMemory(string directory, IIdentities identities, IOverrides overrides)
+    public FileMemory(string directory, IIdentities identities, IWarps warps)
     {
         var publication = new SolePublication(
             new DirectoryGuard(directory, Visible, new SemaphoreSlim(1, 1)),
@@ -32,11 +32,11 @@ public sealed class FileMemory : IMemory
             identities,
             publication,
             new SharedDirectoryGuard(directory, Visible));
-        recall = new ComposedRecall(new StoreVaults(stores), overrides);
+        recall = new ComposedRecall(new StoreVaults(stores), warps);
         branches = new StoreBranches(
             stores,
             identities,
-            overrides,
+            warps,
             new QueuedCommitStep(
                 new DirectoryGuard(directory, Turn, new SemaphoreSlim(1, 1)),
                 new FileCommitStep(publication, new StoreCommitStep(stores))));

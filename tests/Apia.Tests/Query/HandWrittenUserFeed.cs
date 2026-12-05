@@ -4,7 +4,7 @@ using Apia.Query;
 namespace Apia.Tests.Query;
 
 /// <summary>A backend's own answer to <see cref="UserFeed"/>, answered from the question alone.</summary>
-public sealed class HandWrittenUserFeed : IAggregateOverride<UserFeed, UserPostSummary>
+public sealed class HandWrittenUserFeed : IAggregateWarp<UserFeed, UserPostSummary>
 {
     public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall)
         => Enumerable

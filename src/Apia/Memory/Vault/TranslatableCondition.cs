@@ -14,7 +14,7 @@ public sealed class TranslatableCondition<T>(Expression<Func<T, bool>> condition
                 "of the entity read, a value, comparisons of those joined by &&, || and !, the " +
                 "narrowing reads of a string, and a containment test over a collection of values. " +
                 "Narrow by what the language holds and work the rest out over what the read returns, " +
-                "or give the query an override."),
+                "or give the query a warp."),
             _ => condition);
 
     /// <summary>The first construct this piece holds outside the language, or <see cref="None"/> where the language holds them all.</summary>

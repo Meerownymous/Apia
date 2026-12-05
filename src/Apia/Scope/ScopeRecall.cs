@@ -4,21 +4,21 @@ using Apia.Query;
 
 namespace Apia.Scope;
 
-/// <summary>What a memory gives back within the scopes for one filter value, answering with the overrides handed to it, which read past the scope.</summary>
+/// <summary>What a memory gives back within the scopes for one filter value, answering with the warps handed to it, which read past the scope.</summary>
 public sealed class ScopeRecall<TFilter>(
     IRecall inner,
-    IOverrides overrides,
+    IWarps warps,
     IScopes<TFilter> scopes,
     TFilter filter)
     : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query)
-        => overrides.Results(query, this).Match(
+        => warps.Results(query, this).Match(
             results => results,
             _ => query.Results(new DeclaredRecall(this, query.GetType(), query.ReadTypes())));
 
     public Task<T> Projection<T>(IProjectionQuery<T> query)
-        => overrides.Result(query, this).Match(
+        => warps.Result(query, this).Match(
             result => result,
             _ => query.Result(new DeclaredRecall(this, query.GetType(), query.ReadTypes())));
 

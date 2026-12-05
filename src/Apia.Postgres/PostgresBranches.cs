@@ -9,7 +9,7 @@ namespace Apia.Postgres;
 
 /// <summary>The write entry of a Postgres memory, handing out branches that commit through one shared turn.</summary>
 public sealed class PostgresBranches(
-    IDocumentStore store, IIdentities identities, IOverrides overrides, IGuard commits) : IBranches
+    IDocumentStore store, IIdentities identities, IWarps warps, IGuard commits) : IBranches
 {
-    public IBranch Branch() => new PostgresBranch(store, identities, overrides, commits);
+    public IBranch Branch() => new PostgresBranch(store, identities, warps, commits);
 }

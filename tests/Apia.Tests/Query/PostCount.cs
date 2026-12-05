@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>How many posts one author has written; the author is readable for an override.</summary>
+/// <summary>How many posts one author has written; the author is readable for a warp.</summary>
 public sealed record PostCount(Guid AuthorId) : IProjectionQuery<int>
 {
     public IEnumerable<Type> ReadTypes() => new[] { typeof(Post) };

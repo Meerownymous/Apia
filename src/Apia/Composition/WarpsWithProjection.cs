@@ -4,11 +4,11 @@ using OneOf;
 
 namespace Apia.Composition;
 
-/// <summary>The given overrides, extended by a backend-specific implementation of one projection query.</summary>
-public sealed class OverridesWithProjection<TQuery, TResult>(
-    IOverrides inner,
-    IProjectionOverride<TQuery, TResult> given)
-    : IOverrides where TQuery : IProjectionQuery<TResult>
+/// <summary>The given warps, extended by a backend-specific implementation of one projection query.</summary>
+public sealed class WarpsWithProjection<TQuery, TResult>(
+    IWarps inner,
+    IProjectionWarp<TQuery, TResult> given)
+    : IWarps where TQuery : IProjectionQuery<TResult>
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall)
         => inner.Results(query, recall);

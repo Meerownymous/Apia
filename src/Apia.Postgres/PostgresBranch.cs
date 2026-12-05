@@ -17,13 +17,13 @@ public sealed class PostgresBranch : IBranch
     private readonly IBranch inner;
 
     public PostgresBranch(
-        IDocumentStore store, IIdentities identities, IOverrides overrides, IGuard commits)
+        IDocumentStore store, IIdentities identities, IWarps warps, IGuard commits)
     {
         session = store.LightweightSession();
         inner = new StoreBranch(
             new PostgresStores(session),
             identities,
-            overrides,
+            warps,
             new PatientCommitStep(store, new QueuedCommitStep(commits, new PostgresCommitStep(store))));
     }
 

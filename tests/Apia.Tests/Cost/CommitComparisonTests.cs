@@ -22,12 +22,12 @@ public sealed class CommitComparisonTests
     {
         var asked = new List<IReadOnlyCollection<Guid>>();
         var identities = new ExampleIdentities();
-        var overrides = new EmptyOverrides();
+        var warps = new EmptyWarps();
         var stores = new RecordedStores(new RamStores(identities), asked);
         var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
         var queued = new QueuedStores(guard, stores);
         var branches = new StoreBranches(
-            queued, identities, overrides, new QueuedCommitStep(guard, new StoreCommitStep(stores)));
+            queued, identities, warps, new QueuedCommitStep(guard, new StoreCommitStep(stores)));
         var posts = Enumerable.Range(0, read)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
