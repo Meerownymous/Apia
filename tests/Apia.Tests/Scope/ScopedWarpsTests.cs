@@ -28,10 +28,21 @@ public sealed class ScopedWarpsTests
             new ScopedWarps<Guid>(
                     new EmptyWarps().With(new HandWrittenAllPosts(
                         new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow))),
-                    new EmptyScopes<Guid>().With(new AuthorScope()),
+                    new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
                     Guid.NewGuid())
                 .ReadTypes(new AllPosts())
                 .Match(named => named, _ => Type.EmptyTypes));
+
+    [Fact]
+    public void ReadTypes_AreNone_WhenTheScopeOfTheResultTypeStatesNoCondition()
+        => Assert.True(
+            new ScopedWarps<Guid>(
+                    new EmptyWarps().With(new HandWrittenAllPosts(
+                        new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow))),
+                    new EmptyScopes<Guid>().With(new AuthorScope()),
+                    Guid.NewGuid())
+                .ReadTypes(new AllPosts())
+                .Match(_ => false, _ => true));
 
     [Fact]
     public void ReadTypes_AreNone_WhenTheAggregatesWarpNamesAScopedTypeItDoesNotReturn()

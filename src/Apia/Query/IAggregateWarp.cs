@@ -15,8 +15,8 @@ namespace Apia.Query;
 /// <para>
 /// A read through the recall stays inside every scope by itself. A statement past the recall applies the
 /// conditions itself, before any limit: the scope filters what the warp returns, so a warp that takes the first
-/// twenty and leaves the narrowing to the filter answers with fewer. Where a scope states no condition, the
-/// conditions admit every entity, and a limited warp answers short behind that scope.
+/// twenty and leaves the narrowing to the filter answers with fewer, and <see cref="VerifiedWarps"/> stops it in
+/// a test behind the scope. Behind a scope that states no condition for T, the query answers itself.
 /// </para>
 /// </remarks>
 /// <example>

@@ -10,6 +10,7 @@ memory records what a query opens, and a warp names its types.
 A scope holds for warps, replacing ADR-0001:
 
 - An aggregate warp's results pass through the scope's inclusion rule. The warp is offered the scope's condition as an optimisation, through the `IConditions` it is handed.
+- An aggregate warp answers behind a scope only where the scope of its result type states a condition. A warp that limits its read narrows by that condition first; behind a scope that states none, the query answers itself. `VerifiedWarps` holds a warp's answer, as far as the condition lets it through, to the query's own.
 - An aggregate whose warp names a scoped type other than the type of its results answers through its own implementation inside that scope, since the scope tests the entities of a type one by one.
 - A projection whose warp names a scoped type answers through its own implementation inside that scope, since the scope tests entities and a projection computes a value.
 
