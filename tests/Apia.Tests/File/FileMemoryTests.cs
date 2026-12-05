@@ -185,6 +185,85 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
+    public async Task Vault_All_ReturnsEveryEntity_WhenACommitChangesTheIndexAtItsBlockBorders()
+    {
+        var memory = new FileMemory(
+            Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
+            new ExampleIdentities(),
+            new EmptyWarps());
+        // Even ids in index order, ten thousand of them, so the index spans more than two blocks of 4096 lines
+        // and an odd id falls between two neighbours.
+        var users = Enumerable.Range(0, 10_000)
+            .ToDictionary(index => Guid.ParseExact($"{2 * index + 2:x32}", "N"), index => $"seeded {index}");
+        var seeding = memory.Branches().Branch();
+        foreach (var (id, name) in users)
+            await seeding.Save(new User(id, name));
+        await seeding.Commit();
+        var changing = memory.Branches().Branch();
+        foreach (var index in new[] { 0, 4095, 4096, 8191, 9999 })
+        {
+            users[Guid.ParseExact($"{2 * index + 2:x32}", "N")] = $"changed {index}";
+            await changing.Save(new User(Guid.ParseExact($"{2 * index + 2:x32}", "N"), $"changed {index}"));
+        }
+        foreach (var index in new[] { 4094, 8192 })
+        {
+            users.Remove(Guid.ParseExact($"{2 * index + 2:x32}", "N"));
+            await changing.Delete<User>(Guid.ParseExact($"{2 * index + 2:x32}", "N"));
+        }
+        foreach (var odd in new[] { 2 * 4096 + 1, 2 * 8192 + 1, 2 * 10_000 + 1 })
+        {
+            users[Guid.ParseExact($"{odd:x32}", "N")] = $"added {odd}";
+            await changing.Save(new User(Guid.ParseExact($"{odd:x32}", "N"), $"added {odd}"));
+        }
+        await changing.Commit();
+
+        Assert.Equal(
+            users.OrderBy(user => user.Key).Select(user => new User(user.Key, user.Value)),
+            (await memory.Recall().Vault<User>().All().ToListAsync()).OrderBy(user => user.UserId));
+    }
+
+    [Fact]
+    public async Task Vault_All_ReturnsEveryEntity_WhenACompactionChangesTheIndexAtItsBlockBorders()
+    {
+        var memory = new FileMemory(
+            Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
+            new ExampleIdentities(),
+            new EmptyWarps());
+        var users = Enumerable.Range(0, 10_000)
+            .ToDictionary(index => Guid.ParseExact($"{2 * index + 2:x32}", "N"), index => $"short {index}");
+        // Every entity is written long, then short, so the bodies hold more than twice the live bytes and the
+        // commit after compacts the type.
+        foreach (var round in new[] { "seeded with a name long enough to outweigh the short one", "" })
+        {
+            var writing = memory.Branches().Branch();
+            foreach (var (id, name) in users)
+                await writing.Save(new User(id, $"{name}{round}"));
+            await writing.Commit();
+        }
+        var changing = memory.Branches().Branch();
+        foreach (var index in new[] { 0, 4095, 4096, 8191, 9999 })
+        {
+            users[Guid.ParseExact($"{2 * index + 2:x32}", "N")] = $"changed {index}";
+            await changing.Save(new User(Guid.ParseExact($"{2 * index + 2:x32}", "N"), $"changed {index}"));
+        }
+        foreach (var index in new[] { 4094, 8192 })
+        {
+            users.Remove(Guid.ParseExact($"{2 * index + 2:x32}", "N"));
+            await changing.Delete<User>(Guid.ParseExact($"{2 * index + 2:x32}", "N"));
+        }
+        foreach (var odd in new[] { 2 * 4096 + 1, 2 * 8192 + 1, 2 * 10_000 + 1 })
+        {
+            users[Guid.ParseExact($"{odd:x32}", "N")] = $"added {odd}";
+            await changing.Save(new User(Guid.ParseExact($"{odd:x32}", "N"), $"added {odd}"));
+        }
+        await changing.Commit();
+
+        Assert.Equal(
+            users.OrderBy(user => user.Key).Select(user => new User(user.Key, user.Value)),
+            (await memory.Recall().Vault<User>().All().ToListAsync()).OrderBy(user => user.UserId));
+    }
+
+    [Fact]
     public async Task Vault_All_ReturnsTheEntitiesOfTheCommitsAroundAFailedOne()
     {
         var memory = new FileMemory(

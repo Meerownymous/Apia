@@ -50,6 +50,7 @@ public sealed class FilePublicationTests
     }
 
     [Fact]
+    [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
     public async Task Resume_Throws_WhenTheRecordCannotBeDeleted()
     {
         var directory = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")).FullName;

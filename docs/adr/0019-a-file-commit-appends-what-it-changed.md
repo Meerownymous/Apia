@@ -68,7 +68,7 @@ none came back stale. The erasure's cost is mostly its flush to the disk, about 
 
 ## Consequences
 
-- A commit parses and serialises the entities it changed alone. It still copies the index, 96 bytes per
+- A commit parses and serialises the entities it changed alone. It still copies the index, 97 bytes per
   entity of the type, which is what grows with the type; an index in two levels would end that.
 - A commit that writes a whole type at once costs about twice what it did: it sorts its changes and merges
   them into the index.
