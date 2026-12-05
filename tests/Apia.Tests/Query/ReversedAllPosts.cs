@@ -1,4 +1,5 @@
 using Apia.Memory;
+using Apia.Memory.Vault;
 using Apia.Query;
 using Apia.Tests.Entities;
 
@@ -9,5 +10,5 @@ public sealed class ReversedAllPosts : IAggregateWarp<AllPosts, Post>
 {
     public IEnumerable<Type> ReadTypes() => [];
 
-    public IAsyncEnumerable<Post> Results(AllPosts query, IRecall recall) => recall.Vault<Post>().All().Reverse();
+    public IAsyncEnumerable<Post> Results(AllPosts query, IRecall recall, IConditions conditions) => recall.Vault<Post>().All().Reverse();
 }

@@ -6,4 +6,6 @@ namespace Apia.Scope;
 public sealed class EmptyScopes<TFilter> : IScopes<TFilter>
 {
     public OneOf<IScope<T, TFilter>, None> Scope<T>() => new None();
+
+    public bool Covers(Type entityType) => false;
 }
