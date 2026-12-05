@@ -29,4 +29,5 @@ A leaking warp breaks behavioural equivalence (ADR-0005) and the seam promise, a
 
 - Every query gains a member.
 - A scoped memory is a complete boundary and documented as one.
+- A memory has one scoped memory holding every rule. Two rules on one type, such as tenant and author, are one scope over a filter carrying both values. A scoped memory over another holds warps to its own scopes alone, since it reaches the inner one only through its vaults.
 - ADR-0001 is deleted (#53).

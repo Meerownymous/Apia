@@ -13,11 +13,16 @@ namespace Apia.Scope;
 /// removal the scope denies. A warp answers inside the scope: an aggregate warp's results pass the scope's
 /// inclusion rule, and a query whose warp names a scoped type the scope cannot test in its answer answers through
 /// its own implementation.
+/// <para>
+/// Give a memory one ScopeMemory holding every rule. Where a type answers to two rules, such as tenant and author,
+/// state both in one scope over a filter that carries both values. A ScopeMemory over another holds warps to its
+/// own scopes alone, and a warp reading past its recall then reads past the inner ones.
+/// </para>
 /// </remarks>
 /// <param name="inner">The memory whose entities the scopes narrow.</param>
 /// <param name="warps">The backend's answers to queries.</param>
 /// <param name="scopes">The rules for the entity types that need one.</param>
-/// <param name="filter">The value the scopes are evaluated against, such as the signed-in user's id.</param>
+/// <param name="filter">The value the scopes are evaluated against, such as the signed-in user's id, or a record carrying every value the rules need.</param>
 public sealed class ScopeMemory<TFilter>(
     IMemory inner,
     IWarps warps,
