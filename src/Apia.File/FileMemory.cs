@@ -18,8 +18,8 @@ namespace Apia.File;
 /// entities it changed; the bytes of what it replaced or deleted are overwritten once no stream reads a state
 /// that named them. A read sees the state before or after a commit. Each type lives in
 /// <c>&lt;Type&gt;.index</c> and its bodies, so a point read and a commit stay cheap as the type grows, and
-/// All and Matching stream the whole type from one state while commits go ahead. A directory an earlier version of this backend wrote throws
-/// InvalidOperationException. Move to Postgres once those grow expensive; the use cases stay. One entity type
+/// All and Matching stream the whole type from one state while commits go ahead. A directory an earlier
+/// version of this backend wrote throws InvalidOperationException. Move to Postgres once those grow expensive; the use cases stay. One entity type
 /// takes a specialised store at composition, the seam that replaces it without touching a use case; the memory
 /// keeps one transaction, its publication, and every store stages its files there.
 /// </remarks>
@@ -40,9 +40,7 @@ public sealed class FileMemory : IMemory
     /// <summary>A memory in which the given types keep a specialised store, made once in the publication whose files become visible together.</summary>
     public FileMemory(string directory, IIdentities identities, IWarps warps, IStoresIn<IPublication> stores)
     {
-        var publication = new SolePublication(
-            new DirectoryGuard(directory, Visible, new SemaphoreSlim(1, 1)),
-            new FilePublication(directory));
+        var publication = new FilePublication(directory, new DirectoryGuard(directory, Visible, new SemaphoreSlim(1, 1)));
         var readers = new SharedDirectoryGuard(directory, Visible);
         var specialised = new SpecialisedStores<IPublication>(
             new FileStores(directory, identities, publication, readers),

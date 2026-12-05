@@ -53,9 +53,7 @@ public sealed class PointReadTests
         // Composed by hand, so that what the file hands to a parse is counted where it happens.
         var store = new FileStore<User>(
             new GivenIdentity<User>(new ExampleIdentities()),
-            new SolePublication(
-                new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1)),
-                new FilePublication(directory)),
+            new FilePublication(directory, new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1))),
             new SharedDirectoryGuard(directory, ".apia.visible"),
             new IndexedEntityFile<User>(directory, new RecordedEntityJson<User>(new EntityJson<User>(), parsed)));
         await store.Entity(Guid.ParseExact($"{stored:x32}", "N"));

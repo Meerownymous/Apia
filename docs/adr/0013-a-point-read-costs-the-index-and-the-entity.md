@@ -36,4 +36,4 @@ The index alone stays flat as the type grows: 8 ms at 50 000 entities, 6 ms at 5
   `<Type>.entities`.
 - `PointReadTests` holds a point read to one parse.
 - [ADR-0019](0019-a-file-commit-appends-what-it-changed.md) moves the index into `<Type>.index` and the
-  entities into `<Type>.bodies`, where a commit appends what it changed.
+  entities into `<Type>.<generation>.bodies`, where a commit appends what it changed.

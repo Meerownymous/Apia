@@ -10,7 +10,7 @@ public sealed class FilePublicationTests
     public async Task Resume_FinishesThePublication_WhenAMoveFailedPartWay()
     {
         var directory = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")).FullName;
-        var publication = new FilePublication(directory);
+        var publication = new FilePublication(directory, new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1)));
         var first = Path.Combine(directory, "first.pending");
         var second = Path.Combine(directory, "second.pending");
         // A directory stands where the second file lands, so the move onto it fails after the first has gone out.
@@ -29,10 +29,10 @@ public sealed class FilePublicationTests
     }
 
     [Fact]
-    public async Task Resume_ErasesTheNamedBytes_WhenAMoveFailedPartWay()
+    public async Task Publish_ErasesTheNamedBytes_WhenAnEarlierMoveFailedPartWay()
     {
         var directory = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")).FullName;
-        var publication = new FilePublication(directory);
+        var publication = new FilePublication(directory, new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1)));
         var kept = Path.Combine(directory, "kept");
         var pending = Path.Combine(directory, "next.pending");
         // A directory stands where the moved file lands, so the publication fails before it erases.
@@ -45,24 +45,28 @@ public sealed class FilePublicationTests
         await publication.Discard();
         Directory.Delete(blocked);
         await publication.Resume();
+        // The next commit's publication settles what the interrupted one kept.
+        await publication.Publish();
 
         Assert.Equal("visible       ", await System.IO.File.ReadAllTextAsync(kept));
     }
 
     [Fact]
     [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
-    public async Task Resume_Throws_WhenTheRecordCannotBeDeleted()
+    public async Task Resume_Throws_WhenTheRecordCannotBeMoved()
     {
         var directory = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")).FullName;
         var kept = Path.Combine(directory, "kept");
         await System.IO.File.WriteAllTextAsync(kept, "visible secret");
-        // A finished record whose erasure is done once; left standing, it would erase again on every later run.
+        // A finished record; left standing, it would finish its steps again on every later run.
         await System.IO.File.WriteAllTextAsync(Path.Combine(directory, ".apia.publication"), $"E\t{kept}\t8\t6\tKept\t1\n.\n");
-        // A directory that refuses to give up its entries keeps the record where it is.
+        // The lock file stands before the directory turns read-only, so the turn can still be taken.
+        await System.IO.File.WriteAllTextAsync(Path.Combine(directory, ".apia.visible"), "");
+        // A directory that refuses to change its entries keeps the record where it is.
         System.IO.File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserExecute);
         try
         {
-            await Assert.ThrowsAnyAsync<UnauthorizedAccessException>(() => new FilePublication(directory).Resume());
+            await Assert.ThrowsAnyAsync<UnauthorizedAccessException>(() => new FilePublication(directory, new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1))).Resume());
         }
         finally
         {

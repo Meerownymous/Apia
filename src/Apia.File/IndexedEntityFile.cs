@@ -1,3 +1,4 @@
+using System.Buffers.Text;
 using System.Text;
 using System.Runtime.CompilerServices;
 using System.Text.Unicode;
@@ -28,6 +29,9 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     // The most index lines a read or a commit holds at once.
     private const int Block = 4096;
 
+    // The head of a type with no index yet: no entities, the first generation's bodies.
+    private static readonly IndexHead EmptyHead = new(0, 0, 0, 1);
+
     private readonly string index = Path.Combine(directory, $"{typeof(T).Name}.index");
     private readonly string singleFile = Path.Combine(directory, $"{typeof(T).Name}.entities");
     private readonly string singleDocument = Path.Combine(directory, $"{typeof(T).Name}.json");
@@ -37,7 +41,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         if (Absent())
             return new NotFound();
         await using var stream = Opened(index);
-        var head = await Counted(stream);
+        var head = await Heading(stream);
         return (await Places(stream, head.Count, new[] { id })).TryGetValue(id, out var place)
             ? OneOf<Versioned<T>, NotFound>.FromT0(new Versioned<T>(json.Entity(await Body(place, head)), place.Version))
             : new NotFound();
@@ -48,7 +52,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         if (Absent())
             return new Dictionary<Guid, Guid>();
         await using var stream = Opened(index);
-        return (await Places(stream, (await Counted(stream)).Count, ids))
+        return (await Places(stream, (await Heading(stream)).Count, ids))
             .ToDictionary(place => place.Key, place => place.Value.Version);
     }
 
@@ -59,11 +63,14 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         var stream = Opened(index);
         try
         {
-            var head = await Counted(stream);
+            var head = await Heading(stream);
             // The mark tells a publication that this state is still read; its bodies stay as they are until
-            // the mark is let go.
-            var mark = new FileStream(Mark(head.Generation), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
-            return Streamed(stream, head, mark, Handle(Bodies(head.Bodies)));
+            // the mark is let go. Opened for reading, it is locked on every file system .NET locks at all.
+            return Streamed(
+                stream,
+                head,
+                new FileStream(Mark(head.Generation), FileMode.OpenOrCreate, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete),
+                Handle(Bodies(head.Bodies)));
         }
         catch
         {
@@ -81,9 +88,9 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         var changes = Changes(saved, removed);
         Directory.CreateDirectory(directory);
         if (Absent())
-            return await Appended(Stream.Null, new IndexHead(0, 0, 0, 1), changes);
+            return await Appended(Stream.Null, EmptyHead, changes);
         await using var old = Opened(index);
-        var head = await Counted(old);
+        var head = await Heading(old);
         // Rewrites leave the bytes they replaced behind; once those outweigh the live entities, the bodies
         // are copied afresh, byte for byte, which keeps the cost of a change constant on average.
         return (System.IO.File.Exists(Bodies(head.Bodies)) ? new FileInfo(Bodies(head.Bodies)).Length : 0) > 2 * head.Live
@@ -136,12 +143,17 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     {
         try
         {
+            var room = new byte[Chunk];
             await foreach (var block in Blocks(stream, head.Count))
             {
                 var places = Indexed(block);
                 foreach (var run in Runs(places))
-                    foreach (var (place, body) in Sliced(places, run, await Bytes(held, run.Offset, run.Length)))
+                {
+                    var read = Room(room, run.Length);
+                    await Fill(held, run.Offset, read);
+                    foreach (var (place, body) in Sliced(places, run, read))
                         yield return new Versioned<T>(json.Entity(body), place.Version);
+                }
             }
         }
         finally
@@ -153,16 +165,12 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     }
 
     /// <summary>The head of the index as its first line says.</summary>
-    private static async Task<IndexHead> Counted(Stream file)
+    private static async Task<IndexHead> Heading(Stream file)
     {
         var head = new byte[Head];
         file.Seek(0, SeekOrigin.Begin);
         await file.ReadExactlyAsync(head);
-        return new IndexHead(
-            long.Parse(Encoding.ASCII.GetString(head, 0, 19)),
-            long.Parse(Encoding.ASCII.GetString(head, 20, 19)),
-            long.Parse(Encoding.ASCII.GetString(head, 40, 19)),
-            long.Parse(Encoding.ASCII.GetString(head, 60, 19)));
+        return new IndexHead(Number(head.AsSpan(0, 19)), Number(head.AsSpan(20, 19)), Number(head.AsSpan(40, 19)), Number(head.AsSpan(60, 19)));
     }
 
     /// <summary>Where each of these ids lies, for the ids the index names.</summary>
@@ -180,7 +188,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     /// <summary>Where the index says this id lies, found by binary search, or <see cref="NotFound"/>.</summary>
     private static async Task<OneOf<EntityPlace, NotFound>> Halved(Stream file, long count, Guid id)
     {
-        var wanted = id.ToString("N");
+        var wanted = Encoding.ASCII.GetBytes(id.ToString("N"));
         var line = new byte[Entry];
         var first = 0L;
         var last = count - 1;
@@ -189,7 +197,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
             var middle = (first + last) / 2;
             file.Seek(Head + Entry * middle, SeekOrigin.Begin);
             await file.ReadExactlyAsync(line);
-            var against = string.CompareOrdinal(Encoding.ASCII.GetString(line, 0, 32), wanted);
+            var against = line.AsSpan(0, 32).SequenceCompareTo(wanted);
             if (against == 0)
                 return Place(line);
             if (against < 0)
@@ -223,36 +231,46 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
 
     /// <summary>The place an index line names.</summary>
     private static EntityPlace Place(ReadOnlySpan<byte> line)
-        => new(
-            Guid.ParseExact(Encoding.ASCII.GetString(line[..32]), "N"),
-            Guid.ParseExact(Encoding.ASCII.GetString(line.Slice(33, 32)), "N"),
-            Offset(line),
-            Length(line));
+        => new(Id(line[..32]), Id(line.Slice(33, 32)), Offset(line), Length(line));
 
     /// <summary>Where the bytes of the entity on this index line start.</summary>
-    private static long Offset(ReadOnlySpan<byte> line)
-        => long.Parse(Encoding.ASCII.GetString(line.Slice(Named, 19)));
+    private static long Offset(ReadOnlySpan<byte> line) => Number(line.Slice(Named, 19));
 
     /// <summary>How many bytes the entity on this index line takes.</summary>
-    private static int Length(ReadOnlySpan<byte> line)
-        => int.Parse(Encoding.ASCII.GetString(line.Slice(Named + 20, 10)));
+    private static int Length(ReadOnlySpan<byte> line) => (int)Number(line.Slice(Named + 20, 10));
+
+    /// <summary>The id these 32 hexadecimal digits spell; digits that spell none throw.</summary>
+    private static Guid Id(ReadOnlySpan<byte> digits)
+        => Utf8Parser.TryParse(digits, out Guid id, out var read, 'N') && read == digits.Length
+            ? id
+            : throw new InvalidOperationException($"The index of {typeof(T).Name} holds a line whose id is no id.");
+
+    /// <summary>The number these decimal digits spell; digits that spell none throw.</summary>
+    private static long Number(ReadOnlySpan<byte> digits)
+        => Utf8Parser.TryParse(digits, out long number, out var read) && read == digits.Length
+            ? number
+            : throw new InvalidOperationException($"The index of {typeof(T).Name} holds a number that is no number.");
 
     /// <summary>The bytes of the entity lying here, read from the bodies this state names.</summary>
     private async Task<byte[]> Body(EntityPlace place, IndexHead head)
     {
         using var held = Handle(Bodies(head.Bodies));
-        return await Bytes(held, place.Offset, place.Length);
+        var body = new byte[place.Length];
+        await Fill(held, place.Offset, body);
+        return body;
     }
 
-    /// <summary>The bytes lying here.</summary>
-    private static async Task<byte[]> Bytes(SafeFileHandle file, long offset, int length)
+    /// <summary>Fills these bytes with the ones lying from this offset on.</summary>
+    private static async Task Fill(SafeFileHandle file, long offset, Memory<byte> into)
     {
-        var bytes = new byte[length];
         var read = 0;
-        while (read < length)
-            read += await Brought(file, bytes.AsMemory(read), offset + read);
-        return bytes;
+        while (read < into.Length)
+            read += await Brought(file, into[read..], offset + read);
     }
+
+    /// <summary>The first bytes of the room that hold this many, or bytes of their own where it holds fewer.</summary>
+    private static Memory<byte> Room(byte[] room, int length)
+        => length <= room.Length ? room.AsMemory(0, length) : new byte[length];
 
     /// <summary>How many bytes one read brought; a file that ends before them throws.</summary>
     private static async Task<int> Brought(SafeFileHandle file, Memory<byte> into, long offset)
@@ -282,11 +300,11 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     private static IEnumerable<(EntityPlace Place, byte[] Body)> Sliced(
         IReadOnlyList<EntityPlace> places,
         StoredRun run,
-        byte[] read)
+        Memory<byte> read)
         => places
             .Skip(run.First)
             .Take(run.Count)
-            .Select(place => (place, read.AsSpan((int)(place.Offset - run.Offset), place.Length).ToArray()));
+            .Select(place => (place, read.Slice((int)(place.Offset - run.Offset), place.Length).ToArray()));
 
     /// <summary>Whether these bytes start where the run ends and still fit into its chunk.</summary>
     private static bool Adjoins(StoredRun run, long offset, int length)
@@ -301,11 +319,11 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         IReadOnlyDictionary<Guid, Versioned<T>> saved,
         IReadOnlyCollection<Guid> removed)
     {
-        var changes = new Dictionary<Guid, OneOf<FreshBody, Removal>>();
+        var changes = new Dictionary<Guid, OneOf<FreshBody, None>>();
         foreach (var (id, entity) in saved)
             changes[id] = new FreshBody(id, entity.Version, json.Body(entity.Entity));
         foreach (var id in removed)
-            changes[id] = new Removal();
+            changes[id] = new None();
         return changes
             .Select(change => (Id: change.Key.ToString("N"), Entry: change.Value))
             .OrderBy(change => change.Id, StringComparer.Ordinal)
@@ -344,16 +362,16 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
                     line = change < changes.Count ? line + 1 : lines;
                     continue;
                 }
-                await Kept(block, start, line, kept);
+                await Keep(block, start, line, kept);
                 if (against == 0)
                     replaced(block.Slice(Entry * line++, Entry));
-                await Emitted(changes[change++], fresh);
+                await Emit(changes[change++], fresh);
                 start = line;
             }
-            await Kept(block, start, lines, kept);
+            await Keep(block, start, lines, kept);
         }
         while (change < changes.Count)
-            await Emitted(changes[change++], fresh);
+            await Emit(changes[change++], fresh);
     }
 
     /// <summary>
@@ -364,11 +382,11 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         => change < changes.Count ? block.Span.Slice(Entry * line, 32).SequenceCompareTo(changes[change].Id) : -1;
 
     /// <summary>Hands the lines from start up to end to kept, where there are any.</summary>
-    private static Task Kept(ReadOnlyMemory<byte> block, int start, int end, Func<ReadOnlyMemory<byte>, Task> kept)
+    private static Task Keep(ReadOnlyMemory<byte> block, int start, int end, Func<ReadOnlyMemory<byte>, Task> kept)
         => end > start ? kept(block.Slice(Entry * start, Entry * (end - start))) : Task.CompletedTask;
 
     /// <summary>Hands a saved entity to fresh; a removal hands on nothing.</summary>
-    private static Task Emitted(IndexChange change, Func<FreshBody, Task> fresh)
+    private static Task Emit(IndexChange change, Func<FreshBody, Task> fresh)
         => change.Entry.Match(fresh, _ => Task.CompletedTask);
 
     /// <summary>
@@ -391,19 +409,24 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         }
         var spent = new List<Erasure>();
         var spelled = new byte[Entry];
-        var move = await Pending(
-            old,
-            head,
-            changes,
-            (written, lines) => written.WriteAsync(lines).AsTask(),
-            async (written, fresh) =>
-            {
-                await written.WriteAsync(Spelled(spelled, fresh, offset));
-                offset += fresh.Body.Length + 1;
-            },
-            line => spent.Add(new Erasure(Bodies(head.Bodies), Offset(line.Span), Length(line.Span), Readers(head))),
-            head.Bodies);
-        return [move, .. spent, new Leftover(Mark(head.Generation), Readers(head))];
+        // The index is written first: its walk gathers what the commit replaced.
+        return
+        [
+            await Pending(
+                old,
+                head,
+                changes,
+                (written, lines) => written.WriteAsync(lines).AsTask(),
+                async (written, fresh) =>
+                {
+                    await written.WriteAsync(Spelled(spelled, fresh, offset));
+                    offset += fresh.Body.Length + 1;
+                },
+                line => spent.Add(new Erasure(Bodies(head.Bodies), Offset(line.Span), Length(line.Span), Readers(head))),
+                head.Bodies),
+            .. spent,
+            new Leftover(Mark(head.Generation), Readers(head))
+        ];
     }
 
     /// <summary>
@@ -426,6 +449,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
                 var run = new StoredRun(0, 0, 0, 0);
                 var offset = 0L;
                 var relocated = new byte[Entry * Block];
+                var room = new byte[Chunk];
                 move = await Pending(
                     old,
                     head,
@@ -434,25 +458,30 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
                     {
                         foreach (var line in Enumerable.Range(0, lines.Length / Entry))
                         {
-                            var place = Place(lines.Span.Slice(Entry * line, Entry));
-                            if (!Adjoins(run, place.Offset, place.Length + 1))
-                                run = await Copied(copy, held, run, place.Offset);
-                            run = Extended(run, place.Length + 1);
+                            var stored = Offset(lines.Span.Slice(Entry * line, Entry));
+                            var length = Length(lines.Span.Slice(Entry * line, Entry)) + 1;
+                            if (!Adjoins(run, stored, length))
+                            {
+                                await Copy(copy, held, run, room);
+                                run = new StoredRun(stored, 0, 0, 0);
+                            }
+                            run = Extended(run, length);
                             Relocate(lines.Span.Slice(Entry * line, Entry), relocated.AsSpan(Entry * line, Entry), offset);
-                            offset += place.Length + 1;
+                            offset += length;
                         }
                         await written.WriteAsync(relocated.AsMemory(0, lines.Length));
                     },
                     async (written, fresh) =>
                     {
-                        run = await Copied(copy, held, run, 0);
+                        await Copy(copy, held, run, room);
+                        run = new StoredRun(0, 0, 0, 0);
                         await Append(copy, fresh.Body);
                         await written.WriteAsync(Spelled(relocated, fresh, offset));
                         offset += fresh.Body.Length + 1;
                     },
                     _ => { },
                     head.Generation + 1);
-                await Copied(copy, held, run, 0);
+                await Copy(copy, held, run, room);
                 copy.Flush(flushToDisk: true);
             }
             // The bodies this state replaces stay for its readers, and go once they have finished.
@@ -471,12 +500,12 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         }
     }
 
-    /// <summary>An empty run starting here, once the bytes of this run have gone from the bodies into the copy.</summary>
-    private static async Task<StoredRun> Copied(Stream copy, SafeFileHandle held, StoredRun run, long next)
+    /// <summary>Copies the bytes of this run from the bodies into the copy, through the room.</summary>
+    private static async Task Copy(Stream copy, SafeFileHandle held, StoredRun run, byte[] room)
     {
-        if (run.Length > 0)
-            await copy.WriteAsync(await Bytes(held, run.Offset, run.Length));
-        return new StoredRun(next, 0, 0, 0);
+        var read = Room(room, run.Length);
+        await Fill(held, run.Offset, read);
+        await copy.WriteAsync(read);
     }
 
     /// <summary>Copies an index line and spells the offset its entity takes in a compacted copy into it.</summary>
@@ -582,11 +611,8 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     /// <summary>The bytes of a saved entity, with the id and version it is stored under.</summary>
     private sealed record FreshBody(Guid Id, Guid Version, byte[] Body);
 
-    /// <summary>An id a commit removes.</summary>
-    private sealed record Removal;
-
     /// <summary>A changed id as the index spells it, with the bytes of its saved entity or as removed.</summary>
-    private sealed record IndexChange(byte[] Id, OneOf<FreshBody, Removal> Entry);
+    private sealed record IndexChange(byte[] Id, OneOf<FreshBody, None> Entry);
 
     /// <summary>
     /// Adjoining bytes of the bodies: where they start, how many they are, and which places, by their first

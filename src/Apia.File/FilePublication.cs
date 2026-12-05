@@ -1,31 +1,33 @@
+using Apia;
+using Apia.Memory.Branch.Commit;
+using Apia.Memory.Store;
 using OneOf;
 
 namespace Apia.File;
 
 /// <summary>
-/// The publication of one directory: staged files move over their targets together, then what no reader waits
-/// on is overwritten and deleted, and the rest stays recorded until a later publication finds its readers
-/// gone; the next run finishes or discards an interrupted publication.
+/// The publication of one directory: staged files move over their targets together while readers wait, then
+/// what no reader waits on is overwritten and deleted, and the rest stays recorded until a later publication
+/// finds its readers gone; the next run finishes or discards an interrupted publication.
 /// </summary>
-public sealed class FilePublication(string directory) : IPublication
+/// <param name="directory">The directory whose files the publication moves.</param>
+/// <param name="visible">The turn readers share and the moves take alone.</param>
+public sealed class FilePublication(string directory, IGuard visible) : IPublication
 {
     private const string Complete = ".";
     private readonly string record = Path.Combine(directory, ".apia.publication");
+    private readonly string recording = Path.Combine(directory, ".apia.publication.written");
     private readonly string deferred = Path.Combine(directory, ".apia.deferred");
+    private readonly string deferring = Path.Combine(directory, ".apia.deferred.written");
     private readonly List<OneOf<PendingMove, Erasure, Leftover>> staged = new();
 
     public void Stage(OneOf<PendingMove, Erasure, Leftover> step) => staged.Add(step);
 
     public async Task Publish()
     {
-        if (staged.Count == 0 && !System.IO.File.Exists(deferred))
-            return;
-        await Record(staged);
-        // Once recorded, the staged files belong to the record: a move that fails here leaves them for the
-        // next run to finish, and a discard that follows deletes none of them.
-        var recorded = staged.ToList();
-        staged.Clear();
-        await Finish(recorded);
+        if (staged.Count > 0)
+            await Move();
+        await Settle();
     }
 
     public Task Discard()
@@ -36,66 +38,91 @@ public sealed class FilePublication(string directory) : IPublication
         return Task.CompletedTask;
     }
 
-    public async Task Resume()
-    {
-        if (!System.IO.File.Exists(record))
-            return;
-        var recorded = await System.IO.File.ReadAllLinesAsync(record);
-        if (recorded.LastOrDefault() == Complete)
-        {
-            await Finish(Steps(recorded).ToList());
-            return;
-        }
-        foreach (var move in Moves(Steps(recorded)))
-            Delete(move.Pending);
-        Forget();
-    }
+    public Task Resume()
+        => Unfinished()
+            ? visible.Outcome(Finish)
+            : Task.CompletedTask;
 
     public bool Unfinished() => System.IO.File.Exists(record);
 
     /// <summary>
-    /// Moves every file, then settles what waits on readers, this publication's and what earlier ones kept,
-    /// records what still waits and forgets the publication.
+    /// Records the staged steps beside every step an earlier publication kept, then moves the files while
+    /// readers wait.
     /// </summary>
-    private async Task Finish(IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>> steps)
+    private async Task Move()
     {
-        foreach (var move in Moves(steps).Where(move => System.IO.File.Exists(move.Pending)))
-            System.IO.File.Move(move.Pending, move.Target, overwrite: true);
-        await Keep(Settled(Later(steps).Concat(await Kept()).Distinct().ToList()));
-        Forget();
+        await Write(
+            record,
+            recording,
+            staged.Select(Line).Concat(Later(Steps(await Lines(deferred))).Select(WaitingLine)).Append(Complete));
+        // Once recorded, the staged files belong to the record: a move that fails here leaves them for the
+        // next run to finish, and a discard that follows deletes none of them.
+        staged.Clear();
+        await visible.Outcome(Finish);
     }
 
     /// <summary>
-    /// The steps whose readers still read, once every step whose readers have finished is done: its bytes
-    /// overwritten or its file deleted.
+    /// Moves the files a complete record names and keeps its steps as the ones that wait on readers; an
+    /// incomplete record, which only an earlier version leaves, is discarded with its files.
     /// </summary>
-    private List<OneOf<Erasure, Leftover>> Settled(IReadOnlyCollection<OneOf<Erasure, Leftover>> steps)
+    private async Task<Written> Finish()
     {
-        var finished = steps
-            .Select(Waiting)
-            .Distinct()
-            .ToDictionary(readers => readers, Finished);
-        var due = steps.Where(step => finished[Waiting(step)]).ToList();
-        foreach (var erased in Erasures(due).GroupBy(erasure => erasure.File).Where(erased => System.IO.File.Exists(erased.Key)))
-            Erase(erased.Key, erased.ToList());
-        return steps
-            .Where(step => !finished[Waiting(step)])
-            .Concat(Leftovers(due).Where(leftover => !Deleted(leftover.File)).Select(OneOf<Erasure, Leftover>.FromT1))
-            .ToList();
+        if (!System.IO.File.Exists(record))
+            return new Written();
+        var recorded = await System.IO.File.ReadAllLinesAsync(record);
+        if (recorded.LastOrDefault() != Complete)
+        {
+            foreach (var move in Moves(Steps(recorded)))
+                Delete(move.Pending);
+            System.IO.File.Delete(record);
+            return new Written();
+        }
+        foreach (var move in Moves(Steps(recorded)).Where(move => System.IO.File.Exists(move.Pending)))
+            System.IO.File.Move(move.Pending, move.Target, overwrite: true);
+        // The record already holds every step that waits, so it becomes the list of them in one move; a
+        // record the system refuses to move throws, since left standing it would finish its steps again.
+        System.IO.File.Move(record, deferred, overwrite: true);
+        return new Written();
     }
 
-    /// <summary>Whether every reader of these states has let go of its mark; a missing mark has no reader.</summary>
-    private bool Finished(Readers readers)
-        => !Directory.Exists(directory)
-           || Directory.EnumerateFiles(directory, $"{readers.Type}.*.reading")
-               .Where(mark => Generation(mark, readers.Type) <= readers.Generation)
-               .All(Unheld);
+    /// <summary>
+    /// Overwrites and deletes what the steps that wait name, once their readers have finished, and records
+    /// the steps still waiting. Only a commit settles, inside its turn, so no two settle at once.
+    /// </summary>
+    private async Task Settle()
+    {
+        var waiting = Later(Steps(await Lines(deferred))).Distinct().ToList();
+        var held = waiting
+            .Select(Waiting)
+            .GroupBy(readers => readers.Type)
+            .ToDictionary(type => type.Key, type => Held(type.Key, type.Max(readers => readers.Generation)));
+        var due = waiting.Where(step => held[Waiting(step).Type].All(generation => generation > Waiting(step).Generation)).ToList();
+        if (due.Count == 0)
+            return;
+        foreach (var erased in Erasures(due).GroupBy(erasure => erasure.File).Where(erased => System.IO.File.Exists(erased.Key)))
+            Erase(erased.Key, erased.ToList());
+        foreach (var leftover in Leftovers(due))
+            Delete(leftover.File);
+        await Keep(
+            waiting
+                .Except(due)
+                .Concat(Leftovers(due).Where(leftover => System.IO.File.Exists(leftover.File)).Select<Leftover, OneOf<Erasure, Leftover>>(leftover => leftover))
+                .ToList());
+    }
 
-    /// <summary>The generation a mark file names, or past every generation where its name holds none.</summary>
-    private static long Generation(string mark, string type)
+    /// <summary>The generations up to this one whose marks a reader of the type holds open.</summary>
+    private IReadOnlyList<long> Held(string type, long last)
+        => Directory.Exists(directory)
+            ? Directory.EnumerateFiles(directory, $"{type}.*.reading")
+                .SelectMany(mark => Generations(mark, type).Where(generation => generation <= last && !Unheld(mark)))
+                .ToList()
+            : Array.Empty<long>();
+
+    /// <summary>The generation a mark file names, none where its name holds none.</summary>
+    private static IEnumerable<long> Generations(string mark, string type)
         => long.TryParse(Path.GetFileName(mark)[(type.Length + 1)..^".reading".Length], out var generation)
-            ? generation
-            : long.MaxValue;
+            ? new[] { generation }
+            : Array.Empty<long>();
 
     /// <summary>Whether no reader holds this mark open.</summary>
     private static bool Unheld(string mark)
@@ -119,37 +146,50 @@ public sealed class FilePublication(string directory) : IPublication
         }
     }
 
-    /// <summary>The steps an earlier publication kept for later.</summary>
-    private async Task<IEnumerable<OneOf<Erasure, Leftover>>> Kept()
-        => System.IO.File.Exists(deferred)
-            ? Later(Steps(await System.IO.File.ReadAllLinesAsync(deferred)))
-            : Array.Empty<OneOf<Erasure, Leftover>>();
+    /// <summary>The lines of a file, none where it is absent.</summary>
+    private static async Task<IReadOnlyList<string>> Lines(string path)
+        => System.IO.File.Exists(path)
+            ? await System.IO.File.ReadAllLinesAsync(path)
+            : Array.Empty<string>();
 
-    /// <summary>Records the steps that still wait, flushed to the disk, or deletes the record where none do.</summary>
-    private async Task Keep(IReadOnlyCollection<OneOf<Erasure, Leftover>> waiting)
+    /// <summary>Records the steps still waiting, or deletes the list where none do.</summary>
+    private Task Keep(IReadOnlyCollection<OneOf<Erasure, Leftover>> waiting)
     {
-        if (waiting.Count == 0)
-            System.IO.File.Delete(deferred);
-        else
-            await Written(deferred, waiting.Select(step => step.Match(erasure => Line(erasure), leftover => Line(leftover))));
+        if (waiting.Count > 0)
+            return Write(deferred, deferring, waiting.Select(WaitingLine));
+        System.IO.File.Delete(deferred);
+        return Task.CompletedTask;
     }
 
-    private async Task Record(IEnumerable<OneOf<PendingMove, Erasure, Leftover>> steps)
+    /// <summary>
+    /// Writes these lines beside a file, flushed to the disk, and moves them over it, so that the file holds
+    /// either all of them or what it held before.
+    /// </summary>
+    private async Task Write(string path, string beside, IEnumerable<string> lines)
     {
         Directory.CreateDirectory(directory);
-        await Written(record, steps.Select(Line).Append(Complete));
+        try
+        {
+            await using (var stream = System.IO.File.Open(beside, FileMode.Create, FileAccess.Write))
+            {
+                await using var writer = new StreamWriter(stream);
+                foreach (var line in lines)
+                    await writer.WriteLineAsync(line);
+                await writer.FlushAsync();
+                stream.Flush(flushToDisk: true);
+            }
+            System.IO.File.Move(beside, path, overwrite: true);
+        }
+        catch
+        {
+            Delete(beside);
+            throw;
+        }
     }
 
-    /// <summary>Writes these lines to a file, flushed to the disk.</summary>
-    private static async Task Written(string path, IEnumerable<string> lines)
-    {
-        await using var stream = System.IO.File.Open(path, FileMode.Create, FileAccess.Write);
-        await using var writer = new StreamWriter(stream);
-        foreach (var line in lines)
-            await writer.WriteLineAsync(line);
-        await writer.FlushAsync();
-        stream.Flush(flushToDisk: true);
-    }
+    /// <summary>The line a step that waits on readers is recorded as.</summary>
+    private static string WaitingLine(OneOf<Erasure, Leftover> step)
+        => step.Match(erasure => Line(erasure), leftover => Line(leftover));
 
     /// <summary>The line a step is recorded as, its kind in the first field.</summary>
     private static string Line(OneOf<PendingMove, Erasure, Leftover> step)
@@ -163,9 +203,9 @@ public sealed class FilePublication(string directory) : IPublication
         => lines
             .Select(line => line.Split('\t'))
             .Where(fields => fields is ["M", _, _] or ["E", _, _, _, _, _] or ["L", _, _, _])
-            .Select(fields => fields[0] switch
+            .Select<string[], OneOf<PendingMove, Erasure, Leftover>>(fields => fields[0] switch
             {
-                "M" => OneOf<PendingMove, Erasure, Leftover>.FromT0(new PendingMove(fields[1], fields[2])),
+                "M" => new PendingMove(fields[1], fields[2]),
                 "E" => new Erasure(fields[1], long.Parse(fields[2]), int.Parse(fields[3]), new Readers(fields[4], long.Parse(fields[5]))),
                 _ => new Leftover(fields[1], new Readers(fields[2], long.Parse(fields[3])))
             });
@@ -202,19 +242,6 @@ public sealed class FilePublication(string directory) : IPublication
         }
         stream.Flush(flushToDisk: true);
     }
-
-    /// <summary>Whether the file is gone, deleted here or before.</summary>
-    private static bool Deleted(string file)
-    {
-        Delete(file);
-        return !System.IO.File.Exists(file);
-    }
-
-    /// <summary>
-    /// Deletes the record and throws where the system refuses: a record left standing would finish its steps
-    /// again on every later run.
-    /// </summary>
-    private void Forget() => System.IO.File.Delete(record);
 
     private static void Delete(string path)
     {

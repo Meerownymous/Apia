@@ -26,16 +26,19 @@ no index names.
 state block by block while commits go ahead, and closes all three when the stream ends. A publication
 moves new files into place and leaves the files of every earlier state as they are.
 
-What a commit replaced or deleted waits for the readers of the states that named it. Once no reader holds
-the mark of that state's generation or of an earlier one, the publication overwrites the replaced bytes
-with spaces, deletes bodies a compaction replaced, and deletes the marks of states nobody reads. It learns
-that a mark is free by opening it alone, which fails while any reader holds it, in this process or
-another. Until then it keeps those steps in `.apia.deferred`, flushed to the disk, and every later
-publication, of this memory or of a fresh one over the directory, settles them first. An earlier state and
-a deleted entity therefore leave the files with the first commit after the last stream reading them ends;
-with no stream open, they leave with the commit that ends them. The publication records these steps with
-its moves, so the next run finishes them after a failure part-way or a crash, and a record the system
-refuses to delete throws.
+What a commit replaced or deleted waits for the readers of the states that named it. The publication
+writes a record of its moves and of every step that waits, its own and the ones kept before, beside its
+target, flushes it to the disk and moves it into place, so a record stands whole or not at all. Readers
+wait while it moves the files; the record then moves over `.apia.deferred` and becomes the list of steps
+that wait. A record the system refuses to move throws. After the readers go on, still inside the commit's
+turn, the publication settles that list: once no reader holds the mark of a step's generation or of an
+earlier one, it overwrites the replaced bytes with spaces, deletes bodies a compaction replaced, and
+deletes the marks of states nobody reads. It lists the marks of a type once and learns that a mark is free
+by opening it alone, which fails while any reader holds it, in this process or another. What still waits
+it writes beside the list and moves over it, so the list, too, stands whole. Every later commit, of this
+memory or of a fresh one over the directory, settles the list. An earlier state and a deleted entity
+therefore leave the files with the first commit after the last stream reading them ends; with no stream
+open, they leave with the commit that ends them. A run that finds a record finishes its moves first.
 
 A commit that finds the bodies holding more than twice the bytes of the live entities copies the live
 bodies byte for byte into bodies of the new generation, in the same walk, and publishes them with the
@@ -114,11 +117,12 @@ the stream holds no turn while it reads.
   `All()` holds the run of bodies it reads, up to a mebibyte. The format counts entities, bytes and
   generations in 19 digits, a long's widest, and an entity's body takes up to 2 147 483 647 bytes; beyond
   that the disk sets the limit. A commit holds its own changes.
-- A commit beside an open `All()` goes ahead; the reader holds no turn, only its mark.
+- A commit beside an open `All()` goes ahead; the reader holds its mark alone.
 - A stream left open keeps the bytes of its state on the disk, and a stream dropped without being disposed
   keeps them until the garbage collector closes its files.
-- Every publication with deferred steps tries their marks first, and a type with a stream open over many
-  commits gathers one deferred line per replaced entity until that stream ends.
+- Every commit with steps that wait lists the marks of their types once and tries the ones of their
+  generations, and a type with a stream open over many commits gathers one line per replaced entity in
+  `.apia.deferred` until that stream ends.
 - A commit that writes a whole type at once costs about twice what it did: it sorts its changes and merges
   them into the index.
 - Reads open two files: a point read costs about 0,05 ms more, and `All()`, which reads the bodies in the
@@ -127,8 +131,8 @@ the stream holds no turn while it reads.
   `<Type>.index`, the formats of ADR-0013 and of the backend before it.
 - `FileMemoryTests` holds a commit to the stored form of the entities it leaves alone, through compaction
   as well.
-- An erasure costs a write per replaced or deleted entity and one flush per type, inside the publication,
-  so point reads and the start of a stream wait for it.
+- An erasure costs a write per replaced or deleted entity and one flush per type, inside the commit's turn
+  and after the readers have gone on, so the next commit waits for it and a read does not.
 - Overwriting removes the bytes from the file. A copy-on-write file system or an SSD may keep the old blocks
   until it reuses them; the same holds for the bodies a compaction replaces.
 - A commit that fails leaves the bodies it appended in the file, named by no index, until a compaction.
@@ -141,7 +145,7 @@ the stream holds no turn while it reads.
 - Rewriting the type's file on every commit — the shape before, 413–434 ms per one-entity commit at 200 000.
 - A file per entity — `All()` took 4974 ms over 50 000 entities (ADR-0013).
 - Compacting the type on every commit that replaces or deletes — the old bytes leave the file as well, at
-  two to two and a half times the cost of erasing them (see below).
+  two to two and a half times the cost of erasing them.
 - An index in two levels, a small one rewritten per commit and merged into the large one now and then — a
   commit's cost would stop growing with the type; at 50 000 entities the index copy costs less than the
   commit's fixed cost of about 13 ms, so it waits for a type where it shows.
