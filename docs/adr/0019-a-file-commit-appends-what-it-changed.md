@@ -7,28 +7,41 @@ status: accepted
 On the file backend a commit appends the entities it changed, and the bodies of every other entity stay in
 place until a compaction copies them. A type keeps two files:
 
-- `<Type>.index`: a head line with the entity count and the bytes their bodies take, then one fixed-width
-  line per entity, sorted by id: id, version, offset, length.
-- `<Type>.bodies`: the entities, one JSON object per line.
+- `<Type>.index`: a head line with the entity count, the bytes their bodies take, the generation of this
+  state and the generation of the bodies it names, each in 19 digits, then one fixed-width line per entity,
+  sorted by id: id, version, offset, length.
+- `<Type>.<generation>.bodies`: the entities, one JSON object per line.
 
-A commit appends its saved entities to `<Type>.bodies`, behind every byte the current index names, and
-writes the new index beside the current one. It walks the old index front to back a block of 4096 lines
-at a time, merges its changes in, which it sorts by id, and writes each block of the new index as it goes;
-the head with the count and the live bytes goes in last. The publication moves the index into place together with
+A commit appends its saved entities to the bodies the current index names, behind every byte that index
+names, and writes the new index beside the current one, one generation on. It walks the old index front to
+back a block of 4096 lines at a time, merges its changes in, which it sorts by id, and writes each block of
+the new index as it goes; the head goes in last. The publication moves the index into place together with
 every other type's files ([ADR-0009](0009-the-one-commit-step-is-the-mediums-own.md),
 [ADR-0012](0012-a-read-waits-for-a-publication.md)), so a commit across entity types stays all or nothing.
 Until then a read follows the current index to the bytes it names. A commit that fails leaves bytes that
 no index names.
 
-Once the index is in place, the publication overwrites the bytes of every entity the commit replaced or
-deleted with spaces. An earlier state and a deleted entity leave the files with the commit that ends them.
-The publication records these erasures with its moves, so the next run finishes them after a failure
-part-way. A record the system refuses to delete throws: replayed after a compaction, its erasures would hit
-other entities' bytes.
+`All()` streams. Under the read turn it opens the index, the bodies that index names and a mark file,
+`<Type>.<generation>.reading`, for the state's generation, and lets go of the turn. It then reads that
+state block by block while commits go ahead, and closes all three when the stream ends. A publication
+moves new files into place and leaves the files of every earlier state as they are.
+
+What a commit replaced or deleted waits for the readers of the states that named it. Once no reader holds
+the mark of that state's generation or of an earlier one, the publication overwrites the replaced bytes
+with spaces, deletes bodies a compaction replaced, and deletes the marks of states nobody reads. It learns
+that a mark is free by opening it alone, which fails while any reader holds it, in this process or
+another. Until then it keeps those steps in `.apia.deferred`, flushed to the disk, and every later
+publication, of this memory or of a fresh one over the directory, settles them first. An earlier state and
+a deleted entity therefore leave the files with the first commit after the last stream reading them ends;
+with no stream open, they leave with the commit that ends them. The publication records these steps with
+its moves, so the next run finishes them after a failure part-way or a crash, and a record the system
+refuses to delete throws.
 
 A commit that finds the bodies holding more than twice the bytes of the live entities copies the live
-bodies byte for byte into a new `<Type>.bodies`, in the same walk, and publishes it with the index. Stored bytes come through a
-compaction unchanged, and the cost of a change stays constant on average.
+bodies byte for byte into bodies of the new generation, in the same walk, and publishes them with the
+index. Stored bytes come through a compaction unchanged, and the cost of a change stays constant on
+average. Bodies of their own generation keep every late erasure on the bodies its state named: a deferred
+erasure or a replayed record finds the same bytes, dead in every later state, or a file already gone.
 
 This amends [ADR-0013](0013-a-point-read-costs-the-index-and-the-entity.md): its index moves into a file
 of its own, and a point read still costs the index and the one entity.
@@ -80,14 +93,32 @@ three alternating runs, milliseconds per one-entity commit:
 The block size barely moves a commit; seeding, point reads and `All()` stay within the runs' spread of
 the array. A commit no longer allocates two arrays of the whole index, which is what it saves.
 
+Streaming `All()` from a fixed state against reading the type into one dictionary first; posts of about
+280 characters, 200 000 of them, three alternating runs, each measurement in a process of its own:
+
+| | Dictionary first | Streaming |
+| --- | --- | --- |
+| Memory `All()` holds halfway through | 145–149 MB | 10 MB |
+| `All()` over every post | 252–259 ms | 210–235 ms |
+| One-entity commit while an `All()` stands open, median | 30–32 ms | 31–32 ms |
+| One-entity commit, 5 000 / 50 000 / 200 000 posts | 17 / 18–19 / 28–31 ms | 16–17 / 19–20 / 27–32 ms |
+
+Neither shape makes a commit wait for a reader: the dictionary is filled before the first entity goes out,
+the stream holds no turn while it reads.
+
 ## Consequences
 
 - A commit parses and serialises the entities it changed alone. It still copies the index, 97 bytes per
   entity of the type, which is what grows with the type; an index in two levels would end that.
-- A commit and `All()` hold one block of the index in memory, about 400 KB, however large the type. The
-  limits lie in the format: the head counts up to 9 999 999 999 entities, an entity's body takes up to
-  2 147 483 647 bytes, and an offset reaches 19 digits. `All()` hands back one dictionary, which holds
-  about two billion entries at most; a commit holds its own changes.
+- A commit and `All()` hold one block of the index in memory, about 400 KB, however large the type, and
+  `All()` holds the run of bodies it reads, up to a mebibyte. The format counts entities, bytes and
+  generations in 19 digits, a long's widest, and an entity's body takes up to 2 147 483 647 bytes; beyond
+  that the disk sets the limit. A commit holds its own changes.
+- A commit beside an open `All()` goes ahead; the reader holds no turn, only its mark.
+- A stream left open keeps the bytes of its state on the disk, and a stream dropped without being disposed
+  keeps them until the garbage collector closes its files.
+- Every publication with deferred steps tries their marks first, and a type with a stream open over many
+  commits gathers one deferred line per replaced entity until that stream ends.
 - A commit that writes a whole type at once costs about twice what it did: it sorts its changes and merges
   them into the index.
 - Reads open two files: a point read costs about 0,05 ms more, and `All()`, which reads the bodies in the
@@ -97,7 +128,7 @@ the array. A commit no longer allocates two arrays of the whole index, which is 
 - `FileMemoryTests` holds a commit to the stored form of the entities it leaves alone, through compaction
   as well.
 - An erasure costs a write per replaced or deleted entity and one flush per type, inside the publication,
-  so readers wait for it.
+  so point reads and the start of a stream wait for it.
 - Overwriting removes the bytes from the file. A copy-on-write file system or an SSD may keep the old blocks
   until it reuses them; the same holds for the bodies a compaction replaces.
 - A commit that fails leaves the bodies it appended in the file, named by no index, until a compaction.
