@@ -10,10 +10,9 @@ public sealed record ListedPosts(IReadOnlyCollection<Post> Posts) : IAggregateQu
     public async IAsyncEnumerable<ListedPost> Results(IRecall recall)
     {
         var ids = Posts.Select(post => post.PostId).ToList();
-        var tags = await recall.Vault<Tag>().Matching(tag => ids.Contains(tag.PostId)).ToListAsync();
+        var labels = (await recall.Vault<Tag>().Matching(tag => ids.Contains(tag.PostId)).ToListAsync())
+            .ToLookup(tag => tag.PostId, tag => tag.Label);
         foreach (var post in Posts.OrderByDescending(post => post.PostedAt).ThenBy(post => post.PostId))
-            yield return new ListedPost(
-                post,
-                tags.Where(tag => tag.PostId == post.PostId).Select(tag => tag.Label).Order().ToList());
+            yield return new ListedPost(post, labels[post.PostId].Order().ToList());
     }
 }
