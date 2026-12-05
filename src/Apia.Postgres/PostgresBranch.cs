@@ -21,14 +21,21 @@ public sealed class PostgresBranch : IBranch
 
     /// <summary>A branch over the document store, committing through the shared turn of the given guard.</summary>
     public PostgresBranch(
-        IDocumentStore store, IIdentities identities, IWarps warps, IGuard commits)
+        IDocumentStore store,
+        IIdentities identities,
+        IWarps warps,
+        IGuard commits,
+        IStoresIn<IDocumentSession> stores)
     {
         session = store.LightweightSession();
         inner = new StoreBranch(
-            new PostgresStores(session),
+            new PostgresStores(session, stores),
             identities,
             warps,
-            new PatientCommitStep(store, new QueuedCommitStep(commits, new PostgresCommitStep(store))));
+            new PatientCommitStep(
+                store,
+                stores,
+                new QueuedCommitStep(commits, new PostgresCommitStep(store, stores))));
     }
 
     public IRecall Recall() => inner.Recall();
