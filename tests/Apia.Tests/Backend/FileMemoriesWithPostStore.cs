@@ -4,6 +4,7 @@ using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Store;
 using Apia.Query;
+using Apia.Tests.Blobs;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 
@@ -22,7 +23,12 @@ public sealed class FileMemoriesWithPostStore : ITheoryMemories
         string directory,
         IWarps warps,
         Func<IStoresIn<IPublication>, IStoresIn<IPublication>> extended)
-        => new FileMemory(directory, new ExampleIdentities(), warps, extended(PostStore(directory)));
+        => new FileMemory(
+            directory,
+            new ExampleIdentities(),
+            warps,
+            new ExampleBlobs(),
+            extended(PostStore(directory)));
 
     private static string Fresh() => Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
 
