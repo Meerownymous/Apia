@@ -31,7 +31,8 @@ public sealed class PostgresBranchTests
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new RecordedGuard(new ProcessGuard(new SemaphoreSlim(1, 1)), flight));
+            new RecordedGuard(new ProcessGuard(new SemaphoreSlim(1, 1)), flight),
+            new EmptyStores<IDocumentSession>());
         await branch.Save(new User(Guid.NewGuid(), "Ada"));
         await branch.Commit();
 
@@ -56,7 +57,8 @@ public sealed class PostgresBranchTests
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new RecordedGuard(new ProcessGuard(new SemaphoreSlim(2, 2)), flight));
+            new RecordedGuard(new ProcessGuard(new SemaphoreSlim(2, 2)), flight),
+            new EmptyStores<IDocumentSession>());
         await Task.WhenAll(Enumerable.Range(0, 16).Select(async index =>
         {
             var branch = branches.Branch();
