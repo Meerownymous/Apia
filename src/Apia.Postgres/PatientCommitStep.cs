@@ -53,18 +53,9 @@ public sealed class PatientCommitStep(IDocumentStore store, ICommitStep inner) :
     private static bool Refusal(Exception thrown)
         => Reports(thrown, PostgresErrorCodes.SerializationFailure)
            || Reports(thrown, PostgresErrorCodes.DeadlockDetected)
-           || Reports(thrown, PostgresErrorCodes.UniqueViolation)
-           || Ended(thrown);
+           || Reports(thrown, PostgresErrorCodes.UniqueViolation);
 
     private static bool Reports(Exception thrown, string state)
         => thrown is PostgresException refused && refused.SqlState == state
            || (thrown.InnerException is { } wrapped && Reports(wrapped, state));
-
-    /// <summary>
-    /// Whether Npgsql reports the transaction as already over, the shape a serialization failure takes
-    /// once Marten's resilience pipeline has retried the batch and swallowed the 40001.
-    /// </summary>
-    private static bool Ended(Exception thrown)
-        => thrown is InvalidOperationException && thrown.Source == typeof(NpgsqlTransaction).Assembly.GetName().Name
-           || (thrown.InnerException is { } wrapped && Ended(wrapped));
 }
