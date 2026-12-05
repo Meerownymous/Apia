@@ -7,21 +7,28 @@ using Apia.Tests.Entities;
 using Apia.Tests.Counting;
 using Apia.Tests.Identity;
 using Marten;
+using Marten.Services;
+using Npgsql;
 using NSubstitute;
 using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>The Postgres write path without a database: what the commit's session is told, and the turn it commits through.</summary>
+/// <summary>The Postgres write path with a session that records what it is told: the transaction it is enlisted in, what it is told, and the turn it commits through.</summary>
 public sealed class PostgresBranchTests
 {
-    [Fact]
+    [SkippableFact]
     public async Task Commit_TellsItsOwnSession_ToStoreTheSavedEntity()
     {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(
+            connection.Length == 0,
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
         var committing = Substitute.For<IDocumentSession>();
         var store = Substitute.For<IDocumentStore>();
         store.LightweightSession().Returns(Substitute.For<IDocumentSession>());
-        store.LightweightSession(IsolationLevel.Serializable).Returns(committing);
+        store.Storage.Database.CreateConnection().Returns(_ => new NpgsqlConnection(connection));
+        store.LightweightSession(Arg.Any<SessionOptions>()).Returns(committing);
         var user = new User(Guid.NewGuid(), "Ada");
         var branch = new PostgresBranch(
             store,
@@ -35,13 +42,18 @@ public sealed class PostgresBranchTests
         committing.Received().Store(user);
     }
 
-    [Fact]
+    [SkippableFact]
     public async Task Commit_TellsItsOwnSession_ToDeleteTheRemovedEntity()
     {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(
+            connection.Length == 0,
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
         var committing = Substitute.For<IDocumentSession>();
         var store = Substitute.For<IDocumentStore>();
         store.LightweightSession().Returns(Substitute.For<IDocumentSession>());
-        store.LightweightSession(IsolationLevel.Serializable).Returns(committing);
+        store.Storage.Database.CreateConnection().Returns(_ => new NpgsqlConnection(connection));
+        store.LightweightSession(Arg.Any<SessionOptions>()).Returns(committing);
         var id = Guid.NewGuid();
         var branch = new PostgresBranch(
             store,
@@ -55,13 +67,18 @@ public sealed class PostgresBranchTests
         committing.Received().Delete<User>(id);
     }
 
-    [Fact]
+    [SkippableFact]
     public async Task Commit_SavesTheSessionItOpened()
     {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(
+            connection.Length == 0,
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
         var committing = Substitute.For<IDocumentSession>();
         var store = Substitute.For<IDocumentStore>();
         store.LightweightSession().Returns(Substitute.For<IDocumentSession>());
-        store.LightweightSession(IsolationLevel.Serializable).Returns(committing);
+        store.Storage.Database.CreateConnection().Returns(_ => new NpgsqlConnection(connection));
+        store.LightweightSession(Arg.Any<SessionOptions>()).Returns(committing);
         var branch = new PostgresBranch(
             store,
             new ExampleIdentities(),
@@ -74,12 +91,20 @@ public sealed class PostgresBranchTests
         await committing.Received().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
-    [Fact]
-    public async Task Commit_OpensASerializableSession()
+    [SkippableFact]
+    public async Task Commit_EnlistsItsSessionInASerializableTransaction()
     {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(
+            connection.Length == 0,
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+        var isolations = new List<IsolationLevel>();
         var store = Substitute.For<IDocumentStore>();
         store.LightweightSession().Returns(Substitute.For<IDocumentSession>());
-        store.LightweightSession(IsolationLevel.Serializable).Returns(Substitute.For<IDocumentSession>());
+        store.Storage.Database.CreateConnection().Returns(_ => new NpgsqlConnection(connection));
+        // Marten declares the enlisted transaction nullable; this session is enlisted in one.
+        store.LightweightSession(Arg.Do<SessionOptions>(options => isolations.Add(options.Transaction!.IsolationLevel)))
+            .Returns(Substitute.For<IDocumentSession>());
         var branch = new PostgresBranch(
             store,
             new ExampleIdentities(),
@@ -89,16 +114,21 @@ public sealed class PostgresBranchTests
         await branch.Save(new User(Guid.NewGuid(), "Ada"));
         await branch.Commit();
 
-        store.Received().LightweightSession(IsolationLevel.Serializable);
+        Assert.Equal(new[] { IsolationLevel.Serializable }, isolations);
     }
 
-    [Fact]
+    [SkippableFact]
     public async Task Commit_TellsItsOwnSessionNothing_WhenNothingWasStaged()
     {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(
+            connection.Length == 0,
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
         var committing = Substitute.For<IDocumentSession>();
         var store = Substitute.For<IDocumentStore>();
         store.LightweightSession().Returns(Substitute.For<IDocumentSession>());
-        store.LightweightSession(IsolationLevel.Serializable).Returns(committing);
+        store.Storage.Database.CreateConnection().Returns(_ => new NpgsqlConnection(connection));
+        store.LightweightSession(Arg.Any<SessionOptions>()).Returns(committing);
         var branch = new PostgresBranch(
             store,
             new ExampleIdentities(),
@@ -110,13 +140,18 @@ public sealed class PostgresBranchTests
         committing.DidNotReceive().Store(Arg.Any<User>());
     }
 
-    [Fact]
+    [SkippableFact]
     public async Task Commit_RunsThroughTheTurnItWasGiven()
     {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(
+            connection.Length == 0,
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
         var flight = new List<int>();
         var store = Substitute.For<IDocumentStore>();
         store.LightweightSession().Returns(Substitute.For<IDocumentSession>());
-        store.LightweightSession(IsolationLevel.Serializable).Returns(Substitute.For<IDocumentSession>());
+        store.Storage.Database.CreateConnection().Returns(_ => new NpgsqlConnection(connection));
+        store.LightweightSession(Arg.Any<SessionOptions>()).Returns(Substitute.For<IDocumentSession>());
         var branch = new PostgresBranch(
             store,
             new ExampleIdentities(),
@@ -129,15 +164,20 @@ public sealed class PostgresBranchTests
         Assert.Single(flight);
     }
 
-    [Fact]
+    [SkippableFact]
     public async Task Commit_OpensNoMoreTransactionsAtOnce_ThanTheTurnAdmits()
     {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(
+            connection.Length == 0,
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
         var flight = new List<int>();
         var committing = Substitute.For<IDocumentSession>();
         committing.SaveChangesAsync(Arg.Any<CancellationToken>()).Returns(_ => Task.Delay(20));
         var store = Substitute.For<IDocumentStore>();
         store.LightweightSession().Returns(Substitute.For<IDocumentSession>());
-        store.LightweightSession(IsolationLevel.Serializable).Returns(committing);
+        store.Storage.Database.CreateConnection().Returns(_ => new NpgsqlConnection(connection));
+        store.LightweightSession(Arg.Any<SessionOptions>()).Returns(committing);
         var branches = new PostgresBranches(
             store,
             new ExampleIdentities(),

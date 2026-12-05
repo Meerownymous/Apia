@@ -8,18 +8,19 @@ namespace Apia.Memory.Branch;
 /// one Commit.
 /// </summary>
 /// <remarks>
-/// Protect a decision by reading what it rests on by id through this branch: the commit answers Stale when any
-/// entity read by id changed since, or an id read as empty has gained an entity. A decision made from All,
-/// Matching or a query's answer stays unprotected. Give a rule that must hold, such as seats left or a unique
-/// name, an entity of its own (the concert with its booked seats, the claim on the name) that every writer
-/// reads by id and saves, and racing writers meet on it. A branch serves one piece of work and commits once;
-/// take a new branch for the next.
+/// Read what a decision rests on through this branch, and the commit protects it: it answers Stale when an entity
+/// read by id changed since, an id read as empty has gained an entity, or All, Matching or a query that answers
+/// itself would answer differently now; a warp answers unremembered. A hot rule, such as
+/// seats left or a unique name, is cheapest on an entity of its own (the concert with its booked seats, the claim
+/// on the name) that every writer reads by id and saves, and racing writers meet on it. A branch serves one piece
+/// of work and commits once; take a new branch for the next.
 /// </remarks>
 public interface IBranch
 {
     /// <summary>
     /// What this branch gives back: its staged changes layered over the committed state. Read what a decision
-    /// rests on from here.
+    /// rests on from here: it remembers every read by id, every stream of a vault and every query that answers
+    /// itself, with the answer, for the commit to check.
     /// </summary>
     IRecall Recall();
 
@@ -41,8 +42,10 @@ public interface IBranch
     Task Delete<T>(Guid id);
 
     /// <summary>
-    /// Writes every staged change as one, or answers <see cref="Stale"/> naming each entity read by id that
-    /// changed since, with nothing written; call it once per branch and answer both outcomes with Match.
+    /// Writes every staged change as one, or answers <see cref="Stale"/> with nothing written, naming each entity
+    /// read by id that changed since and each question whose answer differs now; call it once per branch and
+    /// answer both outcomes with Match. A question is asked again where another commit wrote a type it opened,
+    /// the branch's own staged changes counting as they stood when it asked.
     /// </summary>
     Task<OneOf<Committed, Stale>> Commit();
 }

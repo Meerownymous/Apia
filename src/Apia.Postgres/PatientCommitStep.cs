@@ -56,6 +56,7 @@ public sealed class PatientCommitStep(
         => Reports(thrown, PostgresErrorCodes.SerializationFailure)
            || Reports(thrown, PostgresErrorCodes.DeadlockDetected)
            || Reports(thrown, PostgresErrorCodes.UniqueViolation)
+           || Reports(thrown, PostgresErrorCodes.InFailedSqlTransaction)
            || Ended(thrown);
 
     private static bool Reports(Exception thrown, string state)

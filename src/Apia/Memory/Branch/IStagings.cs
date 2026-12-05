@@ -3,7 +3,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>The staged changes of a branch, one entry per entity type it has touched; commit steps read them.</summary>
+/// <summary>The staged changes of a branch, one entry per entity type it has touched, and the questions it asked; commit steps read them.</summary>
 public interface IStagings
 {
     /// <summary>
@@ -16,4 +16,13 @@ public interface IStagings
     /// compares and writes them.
     /// </summary>
     IReadOnlyCollection<IStagedChanges> Changes(IStores stores);
+
+    /// <summary>The questions the branch asked, in the order asked, for the commit to ask again.</summary>
+    IReadOnlyCollection<IQuestion> Questions();
+
+    /// <summary>Keeps the given question among those the commit asks again.</summary>
+    void Remember(IQuestion question);
+
+    /// <summary>A copy of the staged changes as they stand now, untouched by what the branch stages later, holding no questions.</summary>
+    IStagings Snapshot();
 }

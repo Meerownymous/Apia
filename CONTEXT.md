@@ -65,10 +65,23 @@ The flush of a branch, all or nothing; of two commits racing for one entity, one
 **Stale**.
 
 **Stale**:
-The outcome of a commit whose reads went out of date, naming each one; the use case decides what follows.
+The outcome of a commit whose reads went out of date, naming each **Changed** entity and each **Changed answer**;
+the use case decides what follows, and Apia never repeats a branch.
 
 **Changed**:
 An entity a branch read that another branch has written since, named by type and id.
+
+**Question**:
+A **Query** that answers itself or a stream of a **Vault**, asked through a **Branch** and remembered with its answer
+and the entity types it opened, so the commit asks it again
+([ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md)).
+
+**Changed answer**:
+A **Question** whose answer differs at commit, named by its query as the query prints.
+
+**Type commit**:
+The latest commit that wrote one entity type, kept in the memory beside the entities; a **Question** is asked again
+where its types show a newer one ([ADR-0019](docs/adr/0019-a-type-commit-is-written-with-the-commit.md)).
 
 **Absent**:
 An id a branch read as empty, remembered so that an entity arriving under it makes the commit **Stale**.

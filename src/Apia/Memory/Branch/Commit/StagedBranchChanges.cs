@@ -14,4 +14,6 @@ public sealed class StagedBranchChanges(IReadOnlyCollection<IStagedChanges> chan
 
     public IWriting Resolution()
         => new ResolvedBranchChanges(changes.Select(staged => staged.Resolution()).ToList());
+
+    public IReadOnlyCollection<Type> WrittenTypes() => changes.SelectMany(staged => staged.WrittenTypes()).ToList();
 }

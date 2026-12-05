@@ -129,12 +129,16 @@ await branch.Save(post with { LikeCount = post.LikeCount + 1 });
     stale     => Log(string.Join(", ", stale.Changes.Select(c => $"{c.EntityType.Name} {c.Id}"))));
 ```
 
-A commit is `Stale` when an entity the branch read by id has changed since, or an id it read as empty
-now holds one. A stale commit leaves the stores as they were. Reads through `All` and `Matching` are left out of the
-comparison ([ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md)).
+A commit is `Stale` when an entity the branch read by id has changed since, an id it read as empty
+now holds one, or a stream through `All` or `Matching` or a query answering itself would now answer differently;
+`stale.Answers` names each such question by its query. The commit asks a question again only where another commit
+wrote a type it opened, beside the branch's own changes as they stood when it asked, and a stale commit leaves the
+stores as they were ([ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md),
+[ADR-0019](docs/adr/0019-a-type-commit-is-written-with-the-commit.md)). A query is deterministic: one that reads a
+clock or a random number answers Stale whenever it is asked again.
 
-Every commit is all or nothing. Two branches racing over one entity end as one `Committed` and one
-`Stale` ([ADR-0009](docs/adr/0009-the-one-commit-step-is-the-mediums-own.md)).
+Every commit is all or nothing. Two branches racing over one entity, or deciding on one answer, end as one
+`Committed` and one `Stale` ([ADR-0009](docs/adr/0009-the-one-commit-step-is-the-mediums-own.md)).
 
 ## Scopes
 
