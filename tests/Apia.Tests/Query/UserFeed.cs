@@ -4,11 +4,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>
-/// The user's personal feed — posts by the user, most recent first, with comment counts. The user and
-/// the limit it asks for are readable, so that an override supplied for this query can answer what was
-/// asked.
-/// </summary>
+/// <summary>The user's feed: their posts, most recent first, with comment counts; user and limit are readable for an override.</summary>
 public sealed record UserFeed(Guid UserId, int Limit) : IAggregateQuery<UserPostSummary>
 {
     public IEnumerable<Type> ReadTypes() => new[] { typeof(User), typeof(Post), typeof(Comment) };

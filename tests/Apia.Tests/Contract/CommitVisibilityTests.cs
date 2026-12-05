@@ -5,12 +5,7 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>
-/// What a read of one memory can see while a commit of that memory is running. Concurrent by nature: a
-/// reader runs beside a commit over two entity types and looks often enough to fall between its
-/// writes, over enough rounds that a backend making one type visible before the other cannot stay
-/// green by luck.
-/// </summary>
+/// <summary>A read beside a running commit sees that commit whole or none of it.</summary>
 public sealed class CommitVisibilityTests
 {
     [SkippableTheory]

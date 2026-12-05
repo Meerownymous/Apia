@@ -5,10 +5,7 @@ using OneOf;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>
-/// The identities of the example entity types, declared once and composed into every backend. Note is
-/// deliberately absent: it is the entity a commit cannot identify.
-/// </summary>
+/// <summary>The identities of the example entity types, shared by every backend; Note is left out on purpose.</summary>
 public sealed class ExampleIdentities : IIdentities
 {
     private readonly IIdentities identities =

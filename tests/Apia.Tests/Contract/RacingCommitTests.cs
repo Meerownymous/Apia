@@ -5,13 +5,7 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>
-/// What commits racing at the same instant end as: one committed where they compete for one entity,
-/// and every one committed where they compete for nothing. Concurrent by nature: each case releases
-/// its branches together, so that the comparison of one commit falls inside the window between
-/// another's comparison and its write, and repeats enough rounds that a backend letting two commits
-/// through, or refusing one that contradicts nothing, cannot stay green by luck.
-/// </summary>
+/// <summary>Commits racing at one instant: one commits per contested entity, and all commit where their entities are disjoint.</summary>
 public sealed class RacingCommitTests
 {
     [SkippableTheory]

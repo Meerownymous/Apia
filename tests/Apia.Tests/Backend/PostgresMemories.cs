@@ -10,18 +10,7 @@ using Npgsql;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>
-/// The Postgres backend, against the database the given connection string names. Marten is told which
-/// member of each example entity carries its id, and every memory gets a schema of its own so that two
-/// runs cannot read each other's entities.
-/// <para>
-/// Every memory brings a pool of its own, and a suite running its classes in parallel holds as many
-/// pools as it has memories. A stock postgres:16 takes a hundred clients in all, so each pool is kept
-/// small by default and its idle connections are given back within the second. The turn each memory
-/// commits through is as wide as its pool, which is what the pool can carry; a suite that wants another
-/// width states another pool.
-/// </para>
-/// </summary>
+/// <summary>The Postgres backend at the given connection, each memory in a schema and a small pool of its own, committing as widely as that pool.</summary>
 public sealed class PostgresMemories(string connection, int pool = 12) : ITheoryMemories
 {
     public IMemory Memory(IOverrides overrides)

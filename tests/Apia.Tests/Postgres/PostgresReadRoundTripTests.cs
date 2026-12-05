@@ -10,12 +10,7 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>
-/// What a read through a branch costs Postgres in round trips. A branch reads the entity and the version
-/// it is stored at, so that its commit can tell whether it changed underneath, and both come back in one
-/// query. The cost is counted in commands sent, because a read on another machine takes another number
-/// of milliseconds and the same number of round trips.
-/// </summary>
+/// <summary>What a read through a branch costs Postgres, counted in round trips.</summary>
 public sealed class PostgresReadRoundTripTests
 {
     [SkippableFact]

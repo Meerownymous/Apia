@@ -12,19 +12,7 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>
-/// The Postgres write path, guarded without a database. A save and a delete once built a value carrying
-/// the call and never invoked it, so the session never heard of the change and the commit flushed
-/// nothing. These tests ask the session what it was actually told, and they ask the serializable session
-/// the commit opens for itself: that the write lands in that session is what puts it in the same
-/// transaction as the comparison before it.
-/// <para>
-/// They ask the turn too. A Postgres memory used to open a serializable transaction for every unit of
-/// work that committed, however many were committing, and a pool with fewer connections than that
-/// turned each refusal into a wait for one — see
-/// docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md.
-/// </para>
-/// </summary>
+/// <summary>The Postgres write path without a database: what the commit's session is told, and the turn it commits through.</summary>
 public sealed class PostgresBranchTests
 {
     [Fact]

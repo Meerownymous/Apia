@@ -5,11 +5,7 @@ using OneOf;
 
 namespace Apia.Tests.Scoping;
 
-/// <summary>
-/// The author rule stated as a condition that calls a method of its own on the entity, which Apia's
-/// condition language does not hold. A read behind this scope stops naming that call, so a scope is
-/// held to the language a caller's condition is held to.
-/// </summary>
+/// <summary>The author rule as a condition calling a method of its own, which stops every read behind it.</summary>
 public sealed class UntranslatableAuthorScope : IScope<Post, Guid>
 {
     public bool Includes(Post entity, Guid authorId) => entity.AuthorId == authorId;

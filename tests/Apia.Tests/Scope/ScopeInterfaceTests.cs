@@ -3,10 +3,7 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>
-/// The scope interface itself: four members and an answer to none of them, so that a rule a scope
-/// never stated cannot be supplied on its behalf.
-/// </summary>
+/// <summary>The scope interface: four members, each stated by the scope itself.</summary>
 public sealed class ScopeInterfaceTests
 {
     [Fact]

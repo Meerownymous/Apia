@@ -2,11 +2,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>
-/// The one beneath it with counting added: work goes through that one unchanged, and the number of
-/// pieces of work inside at the moment each one starts is written into the given list, so a suite can
-/// check how many a composition really runs at once.
-/// </summary>
+/// <summary>The guard beneath it, recording how many pieces of work are inside as each one starts.</summary>
 public sealed class RecordedGuard(IGuard inner, List<int> flight) : IGuard
 {
     private int inside;

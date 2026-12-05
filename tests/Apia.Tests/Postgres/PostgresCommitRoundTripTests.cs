@@ -10,13 +10,7 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>
-/// What a commit costs Postgres in round trips. A commit used to load each id its branch had read and
-/// then ask for that entity's metadata, two round trips per id, all of them inside the serializable
-/// transaction and holding its predicate locks for as long as they took. The cost is counted in
-/// commands sent, because a commit on another machine takes another number of milliseconds and the same
-/// number of round trips.
-/// </summary>
+/// <summary>What a commit costs Postgres, counted in round trips.</summary>
 public sealed class PostgresCommitRoundTripTests
 {
     [SkippableFact]

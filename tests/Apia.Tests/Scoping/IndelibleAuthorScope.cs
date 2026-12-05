@@ -5,10 +5,7 @@ using OneOf;
 
 namespace Apia.Tests.Scoping;
 
-/// <summary>
-/// An author who may read and change their own posts and remove none of them. The write rule and the
-/// delete rule are separate statements, so one may permit what the other refuses.
-/// </summary>
+/// <summary>An author who may read and change their own posts and remove none of them.</summary>
 public sealed class IndelibleAuthorScope : IScope<Post, Guid>
 {
     public bool Includes(Post entity, Guid authorId) => entity.AuthorId == authorId;

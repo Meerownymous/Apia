@@ -12,12 +12,7 @@ using Xunit;
 
 namespace Apia.Tests.Cost;
 
-/// <summary>
-/// What a commit's comparison costs the store it compares against. A commit used to ask the store for
-/// one id after another, so a branch that had read fifty entities of a type made the store answer fifty
-/// times — fifty parses of a file, fifty round trips to a database. The cost is counted in questions,
-/// because a clock ticks differently on another machine and a question counts the same everywhere.
-/// </summary>
+/// <summary>What a commit's comparison costs its store, counted in questions.</summary>
 public sealed class CommitComparisonTests
 {
     [Theory]

@@ -2,11 +2,7 @@ using Apia.File;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>
-/// An entity's JSON that writes the size of every body it was asked to parse into the given list, one
-/// entry per parse. What a test counts is therefore parses: a read whose cost grows with everything
-/// stored under the type shows as a count that grows with the stored count.
-/// </summary>
+/// <summary>An entity's JSON that records the size of every body it parses.</summary>
 public sealed class RecordedEntityJson<T>(IEntityJson<T> inner, List<int> parsed) : IEntityJson<T>
 {
     public T Entity(byte[] body)

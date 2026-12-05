@@ -8,12 +8,7 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>
-/// Apia's condition language on every backend: each family of constructs the language holds narrows a
-/// read to the same entities wherever it is read, and a construct outside the language stops the read
-/// with one message naming it, a caller's condition and the condition a scope states alike — see
-/// docs/adr/0005-every-backend-behaves-the-same.md and <see cref="IVault{T}.Matching"/>.
-/// </summary>
+/// <summary>Apia's condition language narrows a read to the same entities on every backend and stops a construct outside it with one message.</summary>
 public sealed class ConditionLanguageTests
 {
     [SkippableTheory]

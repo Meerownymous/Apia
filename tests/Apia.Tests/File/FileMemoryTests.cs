@@ -6,12 +6,7 @@ using Xunit;
 
 namespace Apia.Tests.File;
 
-/// <summary>
-/// The file backend's own promises, the ones the contract suite cannot drive because they need a write
-/// that fails or a second memory over the same directory. A serialisation failure once emptied the
-/// type's file before it ever wrote into it, and once left an earlier type of the same commit written
-/// while a later one was not.
-/// </summary>
+/// <summary>The file backend's own promises around failing writes and two memories over one directory.</summary>
 public sealed class FileMemoryTests
 {
     [Fact]
