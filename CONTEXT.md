@@ -33,7 +33,7 @@ _Avoid_: Provider, adapter, storage technique
 
 **Seam**:
 A place beneath the **Memory** where a part is replaced by a specialised one: the **Backend**, a
-**Store**, a **Query** through an **Override**, the **Scope**.
+**Store**, a **Query** through a **Warp**, the **Scope**.
 _Avoid_: Theme, hook, plug-in point
 
 **Vault**:
@@ -75,7 +75,8 @@ An id a branch read as empty, remembered so that an entity arriving under it mak
 _Avoid_: Missing, empty, not found (NotFound is a read's answer)
 
 **Query**:
-A question asked of a **Memory**, carrying its own implementation and naming the entity types it reads.
+A question asked of a **Memory**, carrying its own implementation. The entity types it reads are recorded
+each time it answers.
 
 **Aggregate**:
 A **Query** returning many results.
@@ -84,9 +85,10 @@ A **Query** returning many results.
 A **Query** returning one computed result.
 _Avoid_: View
 
-**Override**:
-A backend-specific implementation of a **Query**, chosen at composition and answering within every
-**Scope**.
+**Warp**:
+A backend-specific implementation of a **Query**, chosen at composition, reaching the same answer by a
+shorter way within every **Scope**. Names the entity types its own statement reads.
+_Avoid_: Override, Boost, Speedup
 
 **Scope**:
 The rule deciding which entities are visible, writable and deletable for a **Filter**.
