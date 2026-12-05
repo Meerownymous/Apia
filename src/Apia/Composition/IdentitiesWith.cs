@@ -3,7 +3,10 @@ using OneOf;
 
 namespace Apia.Composition;
 
-/// <summary>The given identities, extended by the identity of one further entity type.</summary>
+/// <summary>
+/// The given identities, extended by the identity of one more entity type; reached through <c>With</c> when the
+/// memory is composed.
+/// </summary>
 public sealed class IdentitiesWith<TEntity>(IIdentities inner, IIdentity<TEntity> identity)
     : IIdentities
 {

@@ -10,12 +10,16 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>A unit of work on Postgres that commits atomically and is spent once committed.</summary>
+/// <summary>
+/// A unit of work on Postgres that commits atomically and is spent once committed; take a new branch for the
+/// next piece of work.
+/// </summary>
 public sealed class PostgresBranch : IBranch
 {
     private readonly IDocumentSession session;
     private readonly IBranch inner;
 
+    /// <summary>A branch over the document store, committing through the shared turn of the given guard.</summary>
     public PostgresBranch(
         IDocumentStore store, IIdentities identities, IWarps warps, IGuard commits)
     {

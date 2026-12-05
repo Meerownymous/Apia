@@ -3,7 +3,9 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch.Commit;
 
-/// <summary>The changes a branch staged for entities of type T.</summary>
+/// <summary>
+/// The changes a branch staged for entities of type T; it asks the store once for every id the branch read.
+/// </summary>
 public sealed class StagedTypeChanges<T>(IStore<T> store, Staged<T> staged) : IStagedChanges
 {
     public async Task<IReadOnlyCollection<Changed>> StaleReads()

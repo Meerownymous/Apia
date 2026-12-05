@@ -1,6 +1,10 @@
 namespace Apia.Identity;
 
-/// <summary>The identity given for entities of type T, refusing a type without one and an id of all zeroes.</summary>
+/// <summary>
+/// The identity a memory uses for entities of type T. A type without a given identity and an entity whose id is
+/// all zeroes throw InvalidOperationException naming the type; give every stored type an identity and every
+/// entity an id of its own.
+/// </summary>
 public sealed class GivenIdentity<T>(IIdentities identities) : IIdentity<T>
 {
     public Guid Of(T entity)

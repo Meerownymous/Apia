@@ -4,7 +4,9 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>A publication that holds the directory alone against readers while it goes out or finishes an earlier run.</summary>
+/// <summary>
+/// A publication that holds the directory alone against readers while it goes out or finishes an earlier run.
+/// </summary>
 public sealed class SolePublication(IGuard turn, IPublication inner) : IPublication
 {
     public void Stage(PendingMove move) => inner.Stage(move);

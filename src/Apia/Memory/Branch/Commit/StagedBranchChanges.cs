@@ -1,6 +1,9 @@
 namespace Apia.Memory.Branch.Commit;
 
-/// <summary>Everything a branch staged, across every entity type it touched, as one set of changes.</summary>
+/// <summary>
+/// Everything a branch staged, across every entity type it touched, as one set of changes; asking it names all
+/// of what moved.
+/// </summary>
 public sealed class StagedBranchChanges(IReadOnlyCollection<IStagedChanges> changes) : IStagedChanges
 {
     public async Task<IReadOnlyCollection<Changed>> StaleReads()
