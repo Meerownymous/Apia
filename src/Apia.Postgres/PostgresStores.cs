@@ -4,8 +4,12 @@ using Marten;
 
 namespace Apia.Postgres;
 
-/// <summary>The stores a Postgres branch writes through, all sharing the branch's session.</summary>
-public sealed class PostgresStores(IDocumentSession session) : IStores
+/// <summary>
+/// The stores of one Postgres session, all writing through its transaction: a specialised store where the
+/// memory was composed with one, Marten's document table for every other type.
+/// </summary>
+public sealed class PostgresStores(IDocumentSession session, IStoresIn<IDocumentSession> specialised) : IStores
 {
-    public IStore<T> Store<T>() => new PostgresStore<T>(session);
+    public IStore<T> Store<T>()
+        => specialised.Store<T>(session).Match(store => store, _ => new PostgresStore<T>(session));
 }

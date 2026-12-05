@@ -27,16 +27,20 @@ public sealed class PostgresBranch : IBranch
         IWarps warps,
         IBlobs blobs,
         IContents contents,
-        IGuard commits)
+        IGuard commits,
+        IStoresIn<IDocumentSession> stores)
     {
         session = store.LightweightSession();
         inner = new StoreBranch(
-            new PostgresStores(session),
+            new PostgresStores(session, stores),
             identities,
             warps,
             blobs,
             contents,
-            new PatientCommitStep(store, new QueuedCommitStep(commits, new PostgresCommitStep(store))));
+            new PatientCommitStep(
+                store,
+                stores,
+                new QueuedCommitStep(commits, new PostgresCommitStep(store, stores))));
     }
 
     public IRecall Recall() => inner.Recall();

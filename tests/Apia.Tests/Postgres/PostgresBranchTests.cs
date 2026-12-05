@@ -31,7 +31,8 @@ public sealed class PostgresBranchTests
             new EmptyWarps(),
             new EmptyBlobs(),
             new RamContents(),
-            new ProcessGuard(new SemaphoreSlim(1, 1)));
+            new ProcessGuard(new SemaphoreSlim(1, 1)),
+            new EmptyStores<IDocumentSession>());
         await branch.Save(user);
         await branch.Commit();
 
@@ -52,7 +53,8 @@ public sealed class PostgresBranchTests
             new EmptyWarps(),
             new EmptyBlobs(),
             new RamContents(),
-            new ProcessGuard(new SemaphoreSlim(1, 1)));
+            new ProcessGuard(new SemaphoreSlim(1, 1)),
+            new EmptyStores<IDocumentSession>());
         await branch.Delete<User>(id);
         await branch.Commit();
 
@@ -72,7 +74,8 @@ public sealed class PostgresBranchTests
             new EmptyWarps(),
             new EmptyBlobs(),
             new RamContents(),
-            new ProcessGuard(new SemaphoreSlim(1, 1)));
+            new ProcessGuard(new SemaphoreSlim(1, 1)),
+            new EmptyStores<IDocumentSession>());
         await branch.Save(new User(Guid.NewGuid(), "Ada"));
         await branch.Commit();
 
@@ -91,7 +94,8 @@ public sealed class PostgresBranchTests
             new EmptyWarps(),
             new EmptyBlobs(),
             new RamContents(),
-            new ProcessGuard(new SemaphoreSlim(1, 1)));
+            new ProcessGuard(new SemaphoreSlim(1, 1)),
+            new EmptyStores<IDocumentSession>());
         await branch.Save(new User(Guid.NewGuid(), "Ada"));
         await branch.Commit();
 
@@ -111,7 +115,8 @@ public sealed class PostgresBranchTests
             new EmptyWarps(),
             new EmptyBlobs(),
             new RamContents(),
-            new ProcessGuard(new SemaphoreSlim(1, 1)));
+            new ProcessGuard(new SemaphoreSlim(1, 1)),
+            new EmptyStores<IDocumentSession>());
         await branch.Commit();
 
         committing.DidNotReceive().Store(Arg.Any<User>());
@@ -130,7 +135,8 @@ public sealed class PostgresBranchTests
             new EmptyWarps(),
             new EmptyBlobs(),
             new RamContents(),
-            new RecordedGuard(new ProcessGuard(new SemaphoreSlim(1, 1)), flight));
+            new RecordedGuard(new ProcessGuard(new SemaphoreSlim(1, 1)), flight),
+            new EmptyStores<IDocumentSession>());
         await branch.Save(new User(Guid.NewGuid(), "Ada"));
         await branch.Commit();
 
@@ -152,7 +158,8 @@ public sealed class PostgresBranchTests
             new EmptyWarps(),
             new EmptyBlobs(),
             new RamContents(),
-            new RecordedGuard(new ProcessGuard(new SemaphoreSlim(2, 2)), flight));
+            new RecordedGuard(new ProcessGuard(new SemaphoreSlim(2, 2)), flight),
+            new EmptyStores<IDocumentSession>());
         await Task.WhenAll(Enumerable.Range(0, 16).Select(async index =>
         {
             var branch = branches.Branch();

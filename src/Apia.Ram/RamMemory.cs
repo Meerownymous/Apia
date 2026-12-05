@@ -16,27 +16,43 @@ namespace Apia.Ram;
 /// </summary>
 /// <remarks>
 /// Entities stay in memory as the instances saved, so give the use case immutable entities. Commits run one at
-/// a time and a read sees the state before or after a commit. Name the blob types it keeps through the
-/// constructor that takes <see cref="IBlobs"/>.
+/// a time and a read sees the state before or after a commit. One entity type takes a specialised store at
+/// composition, the seam that replaces it without touching a use case; the memory keeps one transaction, its
+/// held-back writings, and every store writes through it. Name the blob types it keeps through a constructor
+/// that takes <see cref="IBlobs"/>.
 /// </remarks>
 public sealed class RamMemory : IMemory
 {
     private readonly IRecall recall;
     private readonly IBranches branches;
 
-    /// <summary>A memory over the given identities and warps, keeping no blobs.</summary>
-    public RamMemory(IIdentities identities, IWarps warps) : this(identities, warps, new EmptyBlobs())
+    /// <summary>A memory in which every entity type keeps the in-process store Ram gives it, keeping no blobs.</summary>
+    public RamMemory(IIdentities identities, IWarps warps)
+        : this(identities, warps, new EmptyBlobs(), new EmptyStores<ICollection<IWriting>>())
     {
     }
 
-    /// <summary>A memory over the given identities and warps, keeping blobs of the given blob types.</summary>
+    /// <summary>A memory in which the given types keep a specialised store, made once in the writings a commit holds back until every store has taken its share.</summary>
+    public RamMemory(IIdentities identities, IWarps warps, IStoresIn<ICollection<IWriting>> stores)
+        : this(identities, warps, new EmptyBlobs(), stores)
+    {
+    }
+
+    /// <summary>A memory in which every entity type keeps the in-process store Ram gives it, keeping blobs of the given blob types.</summary>
     public RamMemory(IIdentities identities, IWarps warps, IBlobs blobs)
+        : this(identities, warps, blobs, new EmptyStores<ICollection<IWriting>>())
+    {
+    }
+
+    /// <summary>A memory keeping blobs of the given blob types, in which the given types keep a specialised store made once in the held-back writings.</summary>
+    public RamMemory(IIdentities identities, IWarps warps, IBlobs blobs, IStoresIn<ICollection<IWriting>> stores)
     {
         var identified = new BlobIdentities(blobs, identities);
-        var stores = new RamStores(identified);
         var contents = new RamContents();
+        var held = new List<IWriting>();
+        var specialised = new SpecialisedStores<ICollection<IWriting>>(new RamStores(identified, held), stores, held);
         var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
-        var queued = new QueuedStores(guard, stores);
+        var queued = new QueuedStores(guard, specialised);
         recall = new ComposedRecall(new BlobVaults(blobs, contents, new StoreVaults(queued)), warps);
         branches = new StoreBranches(
             queued,
@@ -44,7 +60,7 @@ public sealed class RamMemory : IMemory
             warps,
             blobs,
             contents,
-            new QueuedCommitStep(guard, new StoreCommitStep(stores)));
+            new QueuedCommitStep(guard, new RamCommitStep(held, new StoreCommitStep(specialised))));
     }
 
     public IRecall Recall() => recall;
