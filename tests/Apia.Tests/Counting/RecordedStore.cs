@@ -4,11 +4,7 @@ using System.Linq.Expressions;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>
-/// A store that writes every question it is asked for stored entities into the given list, one entry
-/// per question naming the ids it carried. What a test counts is therefore questions: a cost that grows
-/// with the stored count shows as a count that grows with the ids a branch read.
-/// </summary>
+/// <summary>A store that records the ids of every question it is asked, one entry per question.</summary>
 public sealed class RecordedStore<T>(IStore<T> inner, List<IReadOnlyCollection<Guid>> asked)
     : IStore<T>
 {

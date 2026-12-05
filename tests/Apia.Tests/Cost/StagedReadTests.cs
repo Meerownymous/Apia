@@ -7,13 +7,7 @@ using Xunit;
 
 namespace Apia.Tests.Cost;
 
-/// <summary>
-/// What reading from a branch costs in the staged changes it reads over. A read used to fold what the
-/// branch had staged into entities by id from scratch, so a branch holding fifty staged entities
-/// resolved fifty ids on every read of every id — the product of what it staged and what it read. The
-/// cost is counted in resolutions, because a clock ticks differently on another machine and a
-/// resolution counts the same everywhere.
-/// </summary>
+/// <summary>What a read from a branch costs in the changes it has staged, counted in resolutions.</summary>
 public sealed class StagedReadTests
 {
     [Theory]

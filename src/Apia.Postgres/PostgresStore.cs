@@ -7,23 +7,11 @@ using Marten.Storage;
 using Npgsql;
 using OneOf;
 
-// Marten's own members take a notnull type. Saying so in this class's signature would make every
-// caller say it too, all the way up through IStores and IVaults, so the border answers for
-// itself here and the library above stays free of it.
+// Marten demands notnull types; the warning stops at this border so the library above stays free of the constraint.
 #pragma warning disable CS8714
 namespace Apia.Postgres;
 
-/// <summary>
-/// The persistence of entities of type T inside one Marten session. A write reaches the session
-/// immediately and the database when the session saves, which is what makes a commit one transaction.
-/// <para>
-/// A read reaches the type's own table in one query, the entity and the version it is stored at
-/// together, and the versions of many ids come back in one query however many ids are asked about. The
-/// table and its columns are the ones Marten's own mapping names, so a store told to lay its documents
-/// out differently is read as it laid them out, and a type held per tenant answers for the session's
-/// tenant alone.
-/// </para>
-/// </summary>
+/// <summary>Entities of type T kept in one Marten session, saved together when the session commits.</summary>
 public sealed class PostgresStore<T>(IDocumentSession session) : IStore<T>
 {
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
@@ -72,21 +60,13 @@ public sealed class PostgresStore<T>(IDocumentSession session) : IStore<T>
         return Task.CompletedTask;
     }
 
-    /// <summary>
-    /// The query these conditions narrow, every one of them handed to Marten to translate, so that a
-    /// read filtered by a caller and by a scope at once is one statement the database answers.
-    /// </summary>
+    /// <summary>The query narrowed by every condition, which Marten translates into one statement.</summary>
     private static IQueryable<T> Narrowed(
         IQueryable<T> queried,
         IEnumerable<Expression<Func<T, bool>>> conditions)
         => conditions.Aggregate(queried, (narrowed, condition) => narrowed.Where(condition));
 
-    /// <summary>
-    /// The version every one of these ids is stored at, read from the type's own table in one query.
-    /// The table, the version's column and the tenant's are the ones Marten's own mapping names, so a
-    /// store told to lay its documents out differently is read as it laid them out, and a type held per
-    /// tenant answers for the session's tenant alone.
-    /// </summary>
+    /// <summary>The version each id is stored at, for the session's tenant, asked in one query.</summary>
     private async Task<IReadOnlyDictionary<Guid, Guid>> Stored(Guid[] ids)
     {
         var mapping = await Mapping();
@@ -109,10 +89,7 @@ public sealed class PostgresStore<T>(IDocumentSession session) : IStore<T>
             ? $" and d.{mapping.Metadata.TenantId.Name} = @tenant"
             : string.Empty;
 
-    /// <summary>
-    /// That statement with the id it asks about, and with the session's tenant where the type is held
-    /// per tenant.
-    /// </summary>
+    /// <summary>That statement with its id, plus the session's tenant for a type held per tenant.</summary>
     private NpgsqlCommand Asked(string statement, IDocumentType mapping, Guid id)
     {
         var query = new NpgsqlCommand(statement);
@@ -122,12 +99,7 @@ public sealed class PostgresStore<T>(IDocumentSession session) : IStore<T>
         return query;
     }
 
-    /// <summary>
-    /// How Marten lays the documents of type T out: the table it holds them in and its columns, that
-    /// table brought into existence first. A query written here reaches the table itself, where Marten's
-    /// own loading would have created it on the way, and Marten answers the second ask from what it
-    /// checked the first time.
-    /// </summary>
+    /// <summary>How Marten lays out the documents of type T, their table created first where it is missing.</summary>
     private async Task<IDocumentType> Mapping()
     {
         await session.Database.EnsureStorageExistsAsync(typeof(T));

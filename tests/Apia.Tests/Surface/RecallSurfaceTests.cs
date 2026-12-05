@@ -6,12 +6,7 @@ using Xunit;
 
 namespace Apia.Tests.Surface;
 
-/// <summary>
-/// What the two sides of a memory keep out of each other's reach. Nothing the library publishes as a
-/// recall hands out a unit of work or a source of them, and nothing it publishes as a branch hands out
-/// a memory, so a use case that writes reads through its branch and a use case that reads cannot write
-/// — see docs/adr/0007-writing-has-its-own-entry.md.
-/// </summary>
+/// <summary>The two sides of a memory stay apart: a recall hands out reads, a branch hands out its own recall.</summary>
 public sealed class RecallSurfaceTests
 {
     [Theory]

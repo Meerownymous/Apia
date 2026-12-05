@@ -5,11 +5,7 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>
-/// The on-disk stores of one memory, one file per entity type, under one directory. Every one of them
-/// writes into the memory's publication, which is what makes a commit over several types one step, and
-/// reads from a file with an index at its head, which is what makes a read of one entity cost one entity.
-/// </summary>
+/// <summary>The on-disk stores of one memory under one directory, all publishing through one publication.</summary>
 public sealed class FileStores(
     string directory,
     IIdentities identities,

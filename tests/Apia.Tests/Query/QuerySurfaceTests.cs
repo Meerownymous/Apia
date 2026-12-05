@@ -6,13 +6,7 @@ using Xunit;
 
 namespace Apia.Tests.Query;
 
-/// <summary>
-/// What a query is asked through, and what is no longer there to ask through. Nothing the library
-/// publishes takes an untyped value, the recall and the branch included, so the untyped query path has
-/// no way back. A query is named — in a parameter, a return type or a generic constraint, and by a
-/// constructor as much as by a method — only by a recall or by an override, so a source registered
-/// under a query type, and the registry that held it, cannot return unnoticed.
-/// </summary>
+/// <summary>The library asks queries typed, through a recall or an override.</summary>
 public sealed class QuerySurfaceTests
 {
     [Theory]

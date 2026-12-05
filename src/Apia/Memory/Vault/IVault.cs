@@ -14,10 +14,10 @@ public interface IVault<T>
     IAsyncEnumerable<T> All();
 
     /// <summary>
-    /// Every entity of type T satisfying every one of the given conditions, and every entity of type T
-    /// where none is given. This is the single channel through which a backend pushes filtering into
-    /// its own query language, and it takes several conditions so that everything which narrows a read
-    /// goes down it together: a caller's condition and the condition a scope states alike.
+    /// Every entity of type T satisfying all given conditions; every one when none is given.
+    /// A condition is written in Apia's condition language (entity members, values, comparisons, &amp;&amp;, || and !,
+    /// string Contains/StartsWith/EndsWith with values, Contains over a collection of values), and any other construct
+    /// stops the read on every backend — see docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md.
     /// </summary>
     IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 }

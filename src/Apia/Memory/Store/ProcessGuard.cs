@@ -1,6 +1,6 @@
 namespace Apia.Memory.Store;
 
-/// <summary>This process, taken alone, which is the whole of a memory held in it.</summary>
+/// <summary>A guard inside this process, letting as many pieces of work run at once as the semaphore has permits.</summary>
 public sealed class ProcessGuard(SemaphoreSlim gate) : IGuard
 {
     public async Task<TOutcome> Outcome<TOutcome>(Func<Task<TOutcome>> work)

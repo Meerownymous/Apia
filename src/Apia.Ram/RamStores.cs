@@ -5,7 +5,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Ram;
 
-/// <summary>The in-memory stores of one memory, one per entity type, created when a type is first touched.</summary>
+/// <summary>The in-process stores of one memory, one per entity type.</summary>
 public sealed class RamStores(IIdentities identities) : IStores
 {
     private readonly ConcurrentDictionary<Type, object> stores = new();

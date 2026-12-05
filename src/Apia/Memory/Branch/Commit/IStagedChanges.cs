@@ -3,13 +3,7 @@ namespace Apia.Memory.Branch.Commit;
 /// <summary>The changes a branch staged, ready to be checked and written.</summary>
 public interface IStagedChanges
 {
-    /// <summary>
-    /// The entities the branch read whose store no longer answers what it answered then: an id read at
-    /// a version the store has moved past, and an id read as absent the store has since been given an
-    /// entity for. Empty when every read still holds. An id read as absent is named no differently
-    /// from one read at a version, so a caller cannot tell an arrival from a change, and an id the
-    /// branch read both ways is named once.
-    /// </summary>
+    /// <summary>The entities read whose store answer has moved since, changed and newly arrived alike, each named once; empty when every read holds.</summary>
     Task<IReadOnlyCollection<Changed>> StaleReads();
 
     /// <summary>These changes resolved to the ids they will be written under.</summary>

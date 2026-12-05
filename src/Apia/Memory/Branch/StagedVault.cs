@@ -7,15 +7,8 @@ using OneOf;
 namespace Apia.Memory.Branch;
 
 /// <summary>
-/// Read access to the entities of type T as a branch sees them: what it staged, layered over what the
-/// store holds. Reading by id notes what the store answered — the version of the entity it held, or
-/// that it held none — which is what a commit compares against. An id answered as absent is noted the
-/// same way a found one is, so that two branches creating the same entity is a stale commit for the
-/// second.
-/// <para>
-/// Reading through <see cref="All"/> or <see cref="Matching"/> notes nothing, so streaming a type does
-/// not make every entity of it a candidate for a stale commit, nor every entity that arrives in it.
-/// </para>
+/// Read access to the entities of type T as a branch sees them: its staged changes over the store.
+/// A read by id notes the version found or the absence, for the commit to check; streams note nothing.
 /// </summary>
 public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<T> identity)
     : IVault<T>
@@ -24,9 +17,7 @@ public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<
     {
         if (staged.Latest.Entities().TryGetValue(id, out var entity))
             return entity;
-        // A removal the branch staged itself is absence of its own making, and the store still holds the
-        // entity until the commit writes. Noting it would make every branch that reads back its own
-        // delete stale against the entity it is deleting.
+        // Absence the branch staged itself goes unnoted, so reading back its own delete keeps the commit fresh.
         if (staged.Removed.Contains(id))
             return new NotFound();
         return (await store.Entity(id))
@@ -50,10 +41,7 @@ public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<
         return new NotFound();
     }
 
-    /// <summary>
-    /// The conditions as one test, every one of them compiled once. What the store sent back already
-    /// satisfies them, so only what this branch staged over it is tested here.
-    /// </summary>
+    /// <summary>The conditions as one compiled test, applied to what the branch staged.</summary>
     private static Func<T, bool> Satisfying(IReadOnlyCollection<Expression<Func<T, bool>>> conditions)
     {
         var compiled = conditions.Select(condition => condition.Compile()).ToList();
@@ -62,8 +50,7 @@ public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<
 
     private async IAsyncEnumerable<T> Overlay(IAsyncEnumerable<T> stored, Func<T, bool> satisfied)
     {
-        // Taken as it stands when the stream opens, so that a branch staging entities while it streams
-        // sees what it had staged by the time the stream opened.
+        // The staged entities as they stand when the stream opens.
         var saved = staged.Latest.Entities().ToDictionary(entry => entry.Key, entry => entry.Value);
         var seen = new HashSet<Guid>();
         await foreach (var entity in stored)

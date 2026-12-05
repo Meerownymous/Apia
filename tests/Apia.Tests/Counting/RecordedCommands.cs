@@ -2,11 +2,7 @@ using Marten;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>
-/// A Marten logger handing every session a logger that writes the commands it executes into the given
-/// list. One entry is one round trip to the database, which is what a test counts when it holds a
-/// commit to a cost that does not grow with the ids its branch read.
-/// </summary>
+/// <summary>A Marten logger recording every command its sessions send, one entry per round trip.</summary>
 public sealed class RecordedCommands(List<string> executed) : IMartenLogger
 {
     public IMartenSessionLogger StartSession(IQuerySession session) => new RecordedSessionCommands(executed);

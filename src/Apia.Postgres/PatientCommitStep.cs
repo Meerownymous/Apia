@@ -9,17 +9,8 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// A commit on Postgres as serializable isolation makes it: one that outlasts the database's own
-/// refusals. Postgres refuses a transaction whose reads and writes it could not order, and it refuses
-/// transactions that contradict nothing — two commits inserting different entities of one type take
-/// the same predicate lock, and one of them loses it. A refused commit is therefore asked about: a
-/// read of the branch that has moved makes it stale, and a refusal that contradicts none of its reads
-/// leaves a commit that still stands, which is tried again.
-/// <para>
-/// Trying again is what keeps a use case from telling the backends apart. Ram and File order their
-/// commits through a turn, so a commit there waits and then happens; on Postgres nobody waits, and the
-/// waiting arrives as a refusal. Both end the same way, and both give up after the same patience.
-/// </para>
+/// A commit that outlasts Postgres's refusals, trying again while every read of the branch stands and
+/// turning stale once one has moved.
 /// </summary>
 public sealed class PatientCommitStep(IDocumentStore store, ICommitStep inner) : ICommitStep
 {
@@ -49,8 +40,7 @@ public sealed class PatientCommitStep(IDocumentStore store, ICommitStep inner) :
         }
     }
 
-    /// <summary>Which of the branch's reads another commit has written since, asked outside any
-    /// transaction of this commit's own so that a refused one cannot answer for itself.</summary>
+    /// <summary>The branch's reads another commit has written since, asked in a session of its own.</summary>
     private async Task<IReadOnlyCollection<Changed>> Overtaken(IStagings staged)
     {
         await using var naming = store.LightweightSession();
@@ -68,11 +58,8 @@ public sealed class PatientCommitStep(IDocumentStore store, ICommitStep inner) :
            || (thrown.InnerException is { } wrapped && Reports(wrapped, state));
 
     /// <summary>
-    /// Whether Npgsql reports the transaction as already over. Npgsql counts a serialization failure
-    /// among the transient errors, so Marten's own resilience pipeline runs the batch again on the
-    /// transaction the database has just ended, and the refusal that caused it is swallowed on the
-    /// way. What arrives is Npgsql objecting to a transaction that has completed, with the 40001
-    /// nowhere in the chain. A transaction the database ended is a refusal however it is reported.
+    /// Whether Npgsql reports the transaction as already over, the shape a serialization failure takes
+    /// once Marten's resilience pipeline has retried the batch and swallowed the 40001.
     /// </summary>
     private static bool Ended(Exception thrown)
         => thrown is InvalidOperationException && thrown.Source == typeof(NpgsqlTransaction).Assembly.GetName().Name

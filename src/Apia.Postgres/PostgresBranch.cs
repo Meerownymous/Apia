@@ -3,32 +3,28 @@ using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
+using Apia.Memory.Store;
 using Apia.Query;
 using Marten;
 using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>
-/// A unit of work over one Marten session. Reads through the branch go to that session, which holds no
-/// transaction open between them. The commit runs in a serializable transaction of its own, opened by
-/// the commit step, so a commit on this backend is all or nothing and cannot interleave with another.
-/// A transaction the database refuses is tried again while the branch's reads all stand as they were
-/// read. The read session is closed when the branch commits, whatever the outcome.
-/// </summary>
+/// <summary>A unit of work on Postgres that commits atomically and is spent once committed.</summary>
 public sealed class PostgresBranch : IBranch
 {
     private readonly IDocumentSession session;
     private readonly IBranch inner;
 
-    public PostgresBranch(IDocumentStore store, IIdentities identities, IOverrides overrides)
+    public PostgresBranch(
+        IDocumentStore store, IIdentities identities, IOverrides overrides, IGuard commits)
     {
         session = store.LightweightSession();
         inner = new StoreBranch(
             new PostgresStores(session),
             identities,
             overrides,
-            new PatientCommitStep(store, new PostgresCommitStep(store)));
+            new PatientCommitStep(store, new QueuedCommitStep(commits, new PostgresCommitStep(store))));
     }
 
     public IRecall Recall() => inner.Recall();

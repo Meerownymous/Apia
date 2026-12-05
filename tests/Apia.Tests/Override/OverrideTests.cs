@@ -10,10 +10,7 @@ using Xunit;
 
 namespace Apia.Tests.Override;
 
-/// <summary>
-/// A backend-specific implementation of one query, supplied where the memory is composed. A use case
-/// asks the same query either way and never names the override.
-/// </summary>
+/// <summary>An override supplied at composition answers the query a use case asks unchanged.</summary>
 public sealed class OverrideTests
 {
     [Fact]

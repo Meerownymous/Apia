@@ -1,34 +1,14 @@
 # Queries carry their own implementation
 
-A query object holds both what is asked and how to answer it, as a storage-agnostic implementation
-reading through the memory it is handed: `IAggregateQuery<T>.Results(IMemory)` for many results,
-`IProjectionQuery<T>.Result(IMemory)` for exactly one. The composition may additionally supply a
-backend-specific override for a query, chosen at composition time and never visible to a use case.
+A query holds the question and a storage-agnostic answer that reads through the memory it is handed: `IAggregateQuery<T>.Results(IMemory)` for many results, `IProjectionQuery<T>.Result(IMemory)` for one. The composition may add a backend-specific override, chosen at composition time and invisible to a use case.
 
-We chose this over a registry that binds a query type to an implementation, because a registry makes
-every forgotten registration a runtime failure, whereas a missing override is simply the default path.
-It also removes the untyped `object query` parameter: a query states its own result type, so the
-compiler rejects a mismatched pair that previously only failed in production.
+## Why
+
+With a registry, a forgotten registration fails at runtime. A missing override falls back to the query's own implementation. A query states its result type, so the compiler rejects a mismatched pair.
 
 ## Consequences
 
-The two-phase memory construction disappears with it (see ADR-0003), because a query now receives the
-memory at the moment it runs. A query therefore reads through whichever memory
-it was asked through, which is what makes a branch's overlay and a scope reach inside it. Scopes stop at
-overrides (see ADR-0001).
-
-An override is handed the query object it answers, which is how it learns what was asked. A query that
-carries values therefore has to state them as values a holder can read, reachable from outside its own
-implementation; the example queries in the test project are records for that
-reason, and the design rules in claude.md name the query as the one shape that carries values and
-behaviour at once. The contract suite asks one aggregate and one projection with and without an
-override on every backend and compares the two answers; two further entries, answered by overrides that
-read nothing but the question, show that the override and not the query produced them.
-
-The plain defect reported alongside ADR-0001 in issue #12 goes away with the registry: a registered
-source was handed the unscoped memory at the moment the memory was built, so a
-scope could not reach inside such a source at all and a scope set to one author returned another
-author's entities. There is no longer a registration at which a memory could be frozen. The contract
-suite asserts the scope holding inside a query's own implementation on every backend, and the test
-project asserts that nothing published takes an untyped value and that a query is named only by a
-memory or by an override, so neither the registry nor the untyped path can return unnoticed.
+- Memory construction becomes one step (ADR-0003). A query reads through the memory it was asked through, so a branch's overlay and a scope reach inside it. Scopes stopped at overrides (ADR-0001, superseded by ADR-0006).
+- An override receives the query object, so a query's values are readable from outside. The example queries are records, and the design rules name the query as the one shape carrying values and behaviour.
+- The #12 leak, a registered source handed the unscoped memory, is gone with the registry.
+- The contract suite compares each query with and without its override on every backend and asserts scopes inside a query's own implementation. The test project asserts that published members take only typed values and that only a memory or an override names a query.

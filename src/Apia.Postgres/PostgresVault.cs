@@ -5,9 +5,7 @@ using Apia.Memory.Vault;
 using Marten;
 using OneOf;
 
-// Marten's own members take a notnull type. Saying so in this class's signature would make every
-// caller say it too, all the way up through IStores and IVaults, so the border answers for
-// itself here and the library above stays free of it.
+// Marten demands notnull types; the warning stops at this border so the library above stays free of the constraint.
 #pragma warning disable CS8714
 namespace Apia.Postgres;
 

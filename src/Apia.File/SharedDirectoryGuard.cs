@@ -4,11 +4,8 @@ using Apia.Memory.Store;
 namespace Apia.File;
 
 /// <summary>
-/// One of a directory's lock files, taken together with every other reader: any number of callers hold
-/// it at the same instant and none waits for another. A <see cref="DirectoryGuard"/> over the same file
-/// takes it alone, and the two keep each other out — readers wait while that one has the file, and it
-/// waits while any reader has it. That is what lets work whose one constraint is to stay clear of an
-/// indivisible step wait for that step and run freely beside everything else.
+/// A turn on a directory that any number of callers hold at once, waiting only while a
+/// <see cref="DirectoryGuard"/> of the same name holds it alone.
 /// </summary>
 public sealed class SharedDirectoryGuard(string directory, string name) : IGuard
 {
@@ -37,7 +34,7 @@ public sealed class SharedDirectoryGuard(string directory, string name) : IGuard
         }
     }
 
-    /// <summary>The lock file opened alongside every other shared holder, or nothing while one holds it alone.</summary>
+    /// <summary>The lock file opened alongside other shared holders, or default while one holds it alone.</summary>
     private static FileStream? Opened(string path)
     {
         try

@@ -10,10 +10,7 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>
-/// The promises a use case relies on, exercised through the memory on every backend. A backend that
-/// cannot run here is named as skipped, so a run says which backends it covered.
-/// </summary>
+/// <summary>The promises a use case relies on, run through the memory on every backend; an unreachable backend shows as skipped.</summary>
 public sealed class MemoryTests
 {
     [SkippableTheory]

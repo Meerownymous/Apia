@@ -6,12 +6,7 @@ using OneOf;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>
-/// A unit of work over the stores of one backend. Reads and staging happen over the stores the branch
-/// was built on, and the recall it hands out opens no further unit of work. Comparing what the branch
-/// read against the stores and writing its changes belongs to the backend's
-/// <see cref="ICommitStep"/>, which keeps the two one step and names the stores it runs them on.
-/// </summary>
+/// <summary>A unit of work over the stores of one backend, committing through the backend's <see cref="ICommitStep"/>.</summary>
 public sealed class StoreBranch(
     IStores stores,
     IIdentities identities,

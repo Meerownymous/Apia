@@ -1,30 +1,20 @@
 namespace Apia.File;
 
-/// <summary>
-/// The files a commit has written beside the ones they replace, published together. Every entity type a
-/// commit touches is written to a file of its own first and none of them replaces anything, so that one
-/// commit is one publication: either every type it touched is visible or none is.
-/// </summary>
+/// <summary>The files a commit has written, made visible all at once.</summary>
 public interface IPublication
 {
     /// <summary>Takes a file written for a target, to be moved over it when the publication goes out.</summary>
     void Stage(PendingMove move);
 
-    /// <summary>
-    /// Moves every staged file over its target. The moves are recorded on disk before the first of them,
-    /// so a publication interrupted part-way is finished by the next publication of that directory.
-    /// </summary>
+    /// <summary>Moves every staged file over its target; an interrupted run is finished by the next one.</summary>
     Task Publish();
 
-    /// <summary>Deletes every staged file, replacing nothing.</summary>
+    /// <summary>Deletes every staged file, leaving every target as it stands.</summary>
     Task Discard();
 
-    /// <summary>Finishes a publication an earlier run recorded and did not complete.</summary>
+    /// <summary>Finishes a publication an earlier run left incomplete.</summary>
     Task Resume();
 
-    /// <summary>
-    /// Whether a publication stands recorded and unfinished. Asked before resuming, so that the turn
-    /// finishing one needs is taken where there is one to finish.
-    /// </summary>
+    /// <summary>Whether an earlier publication stands unfinished.</summary>
     bool Unfinished();
 }

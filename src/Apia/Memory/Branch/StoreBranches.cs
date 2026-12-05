@@ -5,9 +5,7 @@ using Apia.Query;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>
-/// The write entry of a memory over stores, every unit of work it hands out committing through one step.
-/// </summary>
+/// <summary>The write entry of a memory over stores, every branch committing through one step.</summary>
 public sealed class StoreBranches(
     IStores stores,
     IIdentities identities,

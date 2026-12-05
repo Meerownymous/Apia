@@ -5,11 +5,7 @@ using Xunit;
 
 namespace Apia.Tests.Override;
 
-/// <summary>
-/// The override interfaces themselves, and the <c>With</c> that supplies one: the query an override
-/// answers is constrained to the query interface returning the override's own result type, so a pair
-/// that does not match is a build error, caught before anything ships.
-/// </summary>
+/// <summary>The override interfaces and their <c>With</c>, which pair an override with a query of its own result type at build time.</summary>
 public sealed class OverrideInterfaceTests
 {
     [Fact]

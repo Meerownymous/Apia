@@ -3,10 +3,7 @@ using Apia.Query;
 
 namespace Apia.Tests.Query;
 
-/// <summary>
-/// A backend's own answer to <see cref="UserFeed"/>, standing in for a statement that reads nothing but
-/// the question: one entry per post the limit allows, each naming the user that was asked about.
-/// </summary>
+/// <summary>A backend's own answer to <see cref="UserFeed"/>, answered from the question alone.</summary>
 public sealed class HandWrittenUserFeed : IAggregateOverride<UserFeed, UserPostSummary>
 {
     public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall)

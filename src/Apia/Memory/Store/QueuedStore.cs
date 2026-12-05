@@ -4,16 +4,7 @@ using OneOf;
 
 namespace Apia.Memory.Store;
 
-/// <summary>
-/// A store reached only while holding a turn. A commit of the same memory holds that turn across every
-/// type it writes, so a reader here waits for the whole commit and never sees half of one. What a
-/// commit itself compares goes to the store underneath this one, because the commit already holds the
-/// turn and would otherwise wait on itself.
-/// <para>
-/// A stream is settled while the turn is held, so that the entities a caller receives are all from one
-/// moment.
-/// </para>
-/// </summary>
+/// <summary>A store reached while holding the memory's turn, so a reader sees a commit whole and a stream from one moment.</summary>
 public sealed class QueuedStore<T>(IGuard guard, IStore<T> inner) : IStore<T>
 {
     public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => guard.Outcome(() => inner.Entity(id));

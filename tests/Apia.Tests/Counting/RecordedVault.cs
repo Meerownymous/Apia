@@ -5,11 +5,7 @@ using System.Linq.Expressions;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>
-/// A vault that writes the conditions of every narrowed read it is asked for into the given list, one
-/// entry per read. What a test counts is therefore how much of a read's narrowing reached the vault
-/// beneath it, which is the thing the fix changed.
-/// </summary>
+/// <summary>A vault that records the conditions of every narrowed read, one entry per read.</summary>
 public sealed class RecordedVault<T>(
     IVault<T> inner,
     List<IReadOnlyCollection<Expression<Func<T, bool>>>> asked)

@@ -4,11 +4,7 @@ using Xunit;
 
 namespace Apia.Tests.Query;
 
-/// <summary>
-/// The query interfaces themselves: two members each, one naming the entity types the query reads and
-/// one answering from the recall it is handed, and a result type the recall's own signature takes from
-/// the query, so that a mismatched pair is a build error, caught before anything ships.
-/// </summary>
+/// <summary>The query interfaces: each names its read types and answers from a recall, its result type checked at build time.</summary>
 public sealed class QueryInterfaceTests
 {
     [Fact]

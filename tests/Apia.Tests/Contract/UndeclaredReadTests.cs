@@ -9,12 +9,7 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>
-/// A query reads the entity types it names and those alone, on every backend, inside a branch and
-/// behind a scope alike. The recall a query answers through exposes the vaults it named, so a read
-/// beyond them stops with a message naming the query and the type, and that message carries the fix —
-/// see docs/adr/0006-scopes-hold-for-overrides.md.
-/// </summary>
+/// <summary>A query reads the entity types it names; any other read stops with a message naming query and type, on every backend.</summary>
 public sealed class UndeclaredReadTests
 {
     [SkippableTheory]

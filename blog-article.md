@@ -171,7 +171,8 @@ var identities = new EmptyIdentities().With(new UserId()).With(new PostId()).Wit
 
 var prototype  = new RamMemory(identities, new EmptyOverrides());
 var onDisk     = new FileMemory("/var/lib/myapp", identities, new EmptyOverrides());
-var inPostgres = new PostgresMemory(documentStore, identities, new EmptyOverrides());
+var inPostgres = new PostgresMemory(
+    documentStore, identities, new EmptyOverrides(), new ProcessGuard(new SemaphoreSlim(20, 20)));
 ```
 
 The same identities compose all three. Starting a project on `RamMemory` costs nothing, and moving it
@@ -200,7 +201,8 @@ public sealed class PostgresUserFeed(IDocumentStore store) : IAggregateOverride<
 var memory = new PostgresMemory(
     documentStore,
     identities,
-    new EmptyOverrides().With(new PostgresUserFeed(documentStore)));
+    new EmptyOverrides().With(new PostgresUserFeed(documentStore)),
+    new ProcessGuard(new SemaphoreSlim(20, 20)));
 ```
 
 The use case still calls `memory.Aggregate(new UserFeed(userId, 20))`. It never names the override and

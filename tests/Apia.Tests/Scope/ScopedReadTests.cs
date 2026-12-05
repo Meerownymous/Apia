@@ -8,11 +8,7 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>
-/// What a scope lets through on a narrowed read. A scope states its rule either as a condition a
-/// backend can take or as a test the process applies, and a read answers the same either way: the
-/// entities satisfying the caller's condition that the scope also includes, and no others.
-/// </summary>
+/// <summary>A narrowed read behind a scope returns the caller's matches the scope includes, whichever shape the scope states its rule in.</summary>
 public sealed class ScopedReadTests
 {
     [Theory]

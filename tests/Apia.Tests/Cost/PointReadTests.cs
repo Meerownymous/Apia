@@ -9,14 +9,7 @@ using Xunit;
 
 namespace Apia.Tests.Cost;
 
-/// <summary>
-/// What a read of one entity costs the file it is stored in. A point read used to deserialise the whole
-/// of its type's file to answer for one id, so the commonest read there is grew with everything else
-/// stored under the type: two hundred reads over fifty thousand stored entities cost ten seconds, where
-/// Postgres answered the same two hundred in forty-seven milliseconds. The cost is counted in the
-/// entities a read has to parse, which counts the same on every machine, where a clock ticks
-/// differently on each.
-/// </summary>
+/// <summary>What a point read costs the file backend, counted in entities parsed.</summary>
 public sealed class PointReadTests
 {
     [Fact]

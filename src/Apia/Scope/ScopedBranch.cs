@@ -6,11 +6,7 @@ using OneOf;
 
 namespace Apia.Scope;
 
-/// <summary>
-/// A unit of work that refuses a save the scope does not permit and a removal the scope does not
-/// permit. What it reads, it reads through a scoped memory; what it checks a removal against, it reads
-/// unscoped, because an entity hidden by the scope is exactly the one a removal must not reach.
-/// </summary>
+/// <summary>A unit of work refusing the saves and removals the scope forbids, reading through a scoped recall.</summary>
 public sealed class ScopedBranch<TFilter>(
     IBranch inner,
     IOverrides overrides,
