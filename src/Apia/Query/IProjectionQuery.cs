@@ -2,7 +2,17 @@ using Apia.Memory;
 
 namespace Apia.Query;
 
-/// <summary>A query returning exactly one computed result, carrying its own storage-agnostic implementation.</summary>
+/// <summary>
+/// A question with exactly one computed answer, carrying its own implementation so that it runs unchanged on
+/// every backend.
+/// </summary>
+/// <remarks>
+/// Statistics such as likes of a post or followers of a profile belong here as projections over facts: save one
+/// entity per event and count them in the query. A counter entity that every writer updates makes all racing
+/// writers but one answer Stale. A rule that must hold, such as seats left, rests on an entity every writer
+/// reads by id, as <see cref="Apia.Memory.Branch.IBranch"/> describes. Keep the values public for warps, and
+/// register an <see cref="IProjectionWarp{TQuery,T}"/> where counting through the vault is too slow.
+/// </remarks>
 public interface IProjectionQuery<T>
 {
     /// <summary>The result of this query, read through the given recall.</summary>

@@ -16,4 +16,23 @@
         <WarningsAsErrors>$(WarningsAsErrors);CS1574;CS1580;CS1581;CS1584;CS1710;CS1723</WarningsAsErrors>
     </PropertyGroup>
 
+    <!--
+      Apia.Rules enforces the design rules of claude.md at compile time on every project, and its
+      diagnostics are errors. Apia.Rules itself builds without it, since a project cannot analyse itself
+      with its own output. Apia.Rules.Tests references it as an analyser and as an assembly at once, so
+      it states that reference in its own project file.
+
+      CS8032 and CS8033 report an analyser that failed to load. They are errors, so that a compiler older
+      than the Roslyn version Apia.Rules is built against fails the build.
+    -->
+    <PropertyGroup>
+        <WarningsAsErrors>$(WarningsAsErrors);CS8032;CS8033</WarningsAsErrors>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(MSBuildProjectName)' != 'Apia.Rules' And '$(MSBuildProjectName)' != 'Apia.Rules.Tests'">
+        <ProjectReference Include="$(MSBuildThisFileDirectory)src/Apia.Rules/Apia.Rules.csproj"
+                          OutputItemType="Analyzer"
+                          ReferenceOutputAssembly="false" />
+    </ItemGroup>
+
 </Project>

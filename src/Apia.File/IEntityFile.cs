@@ -13,9 +13,14 @@ public interface IEntityFile<T>
     /// <summary>The stored version of each of these ids the file holds, answered from the index alone.</summary>
     Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids);
 
-    /// <summary>Every entity the file holds, by id, at the version each is stored at.</summary>
+    /// <summary>
+    /// Every entity the file holds, by id, at the version each is stored at; the cost grows with the type.
+    /// </summary>
     Task<IReadOnlyDictionary<Guid, Versioned<T>>> Entities();
 
-    /// <summary>The move that replaces the type's file with one holding these entities, written and left pending.</summary>
+    /// <summary>
+    /// The move that replaces the type's file with one holding these entities, written and left pending until a
+    /// publication moves it.
+    /// </summary>
     Task<PendingMove> Written(IReadOnlyDictionary<Guid, Versioned<T>> entities);
 }

@@ -10,15 +10,20 @@ using Marten;
 namespace Apia.Postgres;
 
 /// <summary>
-/// A memory keeping its entities in Postgres through a Marten store whose id members agree with the
-/// identities. It runs as many commits at once as the guard admits: best as wide as the connection
-/// pool, narrower where commits of one entity type race.
+/// A memory keeping its entities in Postgres through a Marten store, for production and several instances over
+/// one database.
 /// </summary>
+/// <remarks>
+/// Configure the store so that its id members agree with the identities. The guard sets how many commits run at
+/// once: as wide as the connection pool carries, narrower where commits of one entity type race. Reads see
+/// committed state and run outside the guard.
+/// </remarks>
 public sealed class PostgresMemory : IMemory
 {
     private readonly IRecall recall;
     private readonly IBranches branches;
 
+    /// <summary>A memory over the given document store.</summary>
     public PostgresMemory(
         IDocumentStore store, IIdentities identities, IWarps warps, IGuard commits)
     {

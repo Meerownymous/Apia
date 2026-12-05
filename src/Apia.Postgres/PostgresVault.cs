@@ -9,7 +9,10 @@ using OneOf;
 #pragma warning disable CS8714
 namespace Apia.Postgres;
 
-/// <summary>Read access to the entities of type T held by Postgres, through a session per read.</summary>
+/// <summary>
+/// Read access to the entities of type T held by Postgres, through a session per read; conditions are
+/// translated into one statement by Marten.
+/// </summary>
 public sealed class PostgresVault<T>(IDocumentStore store) : IVault<T>
 {
     public async Task<OneOf<T, NotFound>> Entity(Guid id)

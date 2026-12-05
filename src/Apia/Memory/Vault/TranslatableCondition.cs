@@ -3,7 +3,10 @@ using OneOf;
 
 namespace Apia.Memory.Vault;
 
-/// <summary>A condition held to Apia's condition language (see <see cref="IVault{T}.Matching"/>), stopping the read with a message naming any construct outside it.</summary>
+/// <summary>
+/// A condition held to Apia's condition language (see <see cref="IVault{T}.Matching"/>); a construct outside it
+/// stops the read with a message naming the construct.
+/// </summary>
 public sealed class TranslatableCondition<T>(Expression<Func<T, bool>> condition) : ICondition<T>
 {
     public Expression<Func<T, bool>> Statement()

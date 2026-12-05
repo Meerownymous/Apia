@@ -4,9 +4,11 @@ using Apia.Memory.Store;
 namespace Apia.File;
 
 /// <summary>
-/// A turn on a directory that any number of callers hold at once, waiting only while a
-/// <see cref="DirectoryGuard"/> of the same name holds it alone.
+/// A turn on a directory that any number of callers hold at once, waiting only while a <see
+/// cref="DirectoryGuard"/> of the same name holds it alone; a wait of thirty seconds throws TimeoutException.
 /// </summary>
+/// <param name="directory">The directory the turn is taken on.</param>
+/// <param name="name">The lock file the turn is taken through.</param>
 public sealed class SharedDirectoryGuard(string directory, string name) : IGuard
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
