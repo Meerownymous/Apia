@@ -81,3 +81,7 @@ keeps 0,84× to 0,94× of its own idle rate, so the writer pays for both. A comm
 how much another entity type's worth of data someone else reads, and how often, which is a bound this
 decision names nowhere else. Whether a read of a whole type takes the turn at all is open: issue #75
 carries the question, the four candidates and this measurement.
+
+ADR-0017 gave the Postgres step a turn of its own, as wide as the connection pool carries. Nobody waits
+for another commit's transaction there still; what waits is the transaction that would have no
+connection to run on.

@@ -1,3 +1,4 @@
+using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
 using Apia.Tests.Counting;
@@ -35,7 +36,8 @@ public sealed class PostgresReadRoundTripTests
                 options.Logger(new RecordedCommands(executed));
             }),
             new ExampleIdentities(),
-            new EmptyOverrides());
+            new EmptyOverrides(),
+            new ProcessGuard(new SemaphoreSlim(4, 4)));
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         var seeding = memory.Branches().Branch();
         await seeding.Save(post);

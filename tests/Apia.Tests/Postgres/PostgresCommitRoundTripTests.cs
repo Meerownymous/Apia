@@ -1,3 +1,4 @@
+using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
 using Apia.Tests.Counting;
@@ -39,7 +40,8 @@ public sealed class PostgresCommitRoundTripTests
                     options.Logger(new RecordedCommands(executed));
                 }),
                 new ExampleIdentities(),
-                new EmptyOverrides());
+                new EmptyOverrides(),
+                new ProcessGuard(new SemaphoreSlim(4, 4)));
             var posts = Enumerable.Range(0, read)
                 .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
                 .ToList();

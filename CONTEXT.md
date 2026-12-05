@@ -75,11 +75,14 @@ memory's source of branches and reads only through the branch it opens, so every
 one a commit can protect. That source is `IBranches`, a memory's write entry.
 
 **Turn**:
-Sole use of the stores of one memory, for the span of a piece of work. A commit has it across its
-comparison and its write, so nothing comes between them. What it spans is the medium's: a process for a
-memory held in it, a directory for one on disk. In code it is `IGuard`, which says what it does for the
+Use of the stores of one memory, for the span of a piece of work, by as many pieces at once as the
+medium carries. A commit has it across its comparison and its write, so nothing comes between them.
+What it spans is the medium's: a process for a memory held in it, a directory for one on disk, a
+connection of the pool for one in a database. In code it is `IGuard`, which says what it does for the
 work handed to it; `ProcessGuard`, `DirectoryGuard` and `SharedDirectoryGuard` say what is taken and who
-may hold it at once.
+may hold it at once. One piece at a time in process and on disk; on Postgres as many commits as the
+pool carries, which is the width a memory is composed with — see
+[ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md).
 
 Reads reach the stores on the terms their medium sets, and every medium owes a read the same answer: one
 commit's changes whole, or none of them. In process a read takes that same sole use, because the writes

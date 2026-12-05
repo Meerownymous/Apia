@@ -63,8 +63,14 @@ var identities = new EmptyIdentities().With(new UserId()).With(new PostId()).Wit
 
 var prototype  = new RamMemory(identities, new EmptyOverrides());
 var onDisk     = new FileMemory("/var/lib/myapp", identities, new EmptyOverrides());
-var inPostgres = new PostgresMemory(documentStore, identities, new EmptyOverrides());
+var inPostgres = new PostgresMemory(
+    documentStore, identities, new EmptyOverrides(), new ProcessGuard(new SemaphoreSlim(20, 20)));
 ```
+
+A Postgres memory is given the turn its commits take: as many serializable transactions at once as the
+connection pool carries. Asking for more than that turns a refused transaction into a wait for a
+connection, and 64 units of work committing through a pool of 40 answer 1 672 commits a second where
+the turn is as wide as the pool and 23,9 where it admits all 64 — see [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md).
 
 An identity says where an entity keeps its id:
 
@@ -168,7 +174,8 @@ public sealed class PostgresUserFeed(IDocumentStore store) : IAggregateOverride<
 var memory = new PostgresMemory(
     documentStore,
     identities,
-    new EmptyOverrides().With(new PostgresUserFeed(documentStore)));
+    new EmptyOverrides().With(new PostgresUserFeed(documentStore)),
+    new ProcessGuard(new SemaphoreSlim(20, 20)));
 ```
 
 An override is handed the query it answers, which is how it learns what was asked. A query that carries
