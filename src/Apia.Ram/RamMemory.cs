@@ -15,25 +15,34 @@ namespace Apia.Ram;
 /// </summary>
 /// <remarks>
 /// Entities stay in memory as the instances saved, so give the use case immutable entities. Commits run one at
-/// a time and a read sees the state before or after a commit.
+/// a time and a read sees the state before or after a commit. One entity type takes a specialised store at
+/// composition, the seam that replaces it without touching a use case; the memory keeps one transaction, its
+/// held-back writings, and every store writes through it.
 /// </remarks>
 public sealed class RamMemory : IMemory
 {
     private readonly IRecall recall;
     private readonly IBranches branches;
 
-    /// <summary>A memory over the given identities and warps.</summary>
+    /// <summary>A memory in which every entity type keeps the in-process store Ram gives it.</summary>
     public RamMemory(IIdentities identities, IWarps warps)
+        : this(identities, warps, new EmptyStores<ICollection<IWriting>>())
     {
-        var stores = new RamStores(identities);
+    }
+
+    /// <summary>A memory in which the given types keep a specialised store, made once in the writings a commit holds back until every store has taken its share.</summary>
+    public RamMemory(IIdentities identities, IWarps warps, IStoresIn<ICollection<IWriting>> stores)
+    {
+        var held = new List<IWriting>();
+        var specialised = new SpecialisedStores<ICollection<IWriting>>(new RamStores(identities, held), stores, held);
         var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
-        var queued = new QueuedStores(guard, stores);
+        var queued = new QueuedStores(guard, specialised);
         recall = new ComposedRecall(new StoreVaults(queued), warps);
         branches = new StoreBranches(
             queued,
             identities,
             warps,
-            new QueuedCommitStep(guard, new StoreCommitStep(stores, 1)));
+            new QueuedCommitStep(guard, new RamCommitStep(held, new StoreCommitStep(specialised, 1))));
     }
 
     public IRecall Recall() => recall;
