@@ -41,8 +41,8 @@ public sealed class FileStore<T>(
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
     {
         await Resumed();
-        foreach (var move in await guard.Outcome(() => file.Written(Stamped(saved), removed)))
-            publication.Stage(move);
+        foreach (var step in await guard.Outcome(() => file.Written(Stamped(saved), removed)))
+            publication.Stage(step);
     }
 
     /// <summary>Every entity the type's file holds, read beside other readers and apart from any publication.</summary>

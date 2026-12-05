@@ -65,7 +65,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         return entities;
     }
 
-    public async Task<IReadOnlyCollection<PendingMove>> Written(
+    public async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure>>> Written(
         IReadOnlyDictionary<Guid, Versioned<T>> saved,
         IReadOnlyCollection<Guid> removed)
     {
@@ -81,7 +81,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         return (System.IO.File.Exists(bodies) ? new FileInfo(bodies).Length : 0)
                + Fresh(merged).Sum(fresh => fresh.Body.Length + 1L) > 2 * live
             ? await Compacted(lines, merged, live)
-            : await Appended(lines, merged, live);
+            : await Appended(lines, merged, live, changes);
     }
 
     /// <summary>Whether the type has no index here yet; files in an earlier backend's format throw.</summary>
@@ -328,12 +328,14 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
 
     /// <summary>
     /// The saved entities appended to the bodies where they stand, behind every byte a read of the old index
-    /// reaches, and the index naming them left pending.
+    /// reaches, the index naming them left pending, and the bytes of every entity they replace or remove to be
+    /// erased once that index is out.
     /// </summary>
-    private async Task<IReadOnlyCollection<PendingMove>> Appended(
+    private async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure>>> Appended(
         byte[] lines,
         IReadOnlyList<OneOf<int, FreshBody>> merged,
-        long live)
+        long live,
+        IReadOnlyList<IndexChange> changes)
     {
         long end;
         await using (var appended = new FileStream(bodies, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read))
@@ -343,8 +345,14 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
                 await Append(appended, fresh.Body);
             appended.Flush(flushToDisk: true);
         }
-        return new[] { await Pending(index, merged.Count, live, AppendedLines(lines, merged, end)) };
+        return [await Pending(index, merged.Count, live, AppendedLines(lines, merged, end)), .. Spent(lines, changes)];
     }
+
+    /// <summary>The bytes of every entity these changes replace or remove, newlines left standing.</summary>
+    private IEnumerable<Erasure> Spent(byte[] lines, IReadOnlyList<IndexChange> changes)
+        => Walked(lines, changes)
+            .Where(step => step.Against == 0)
+            .Select(step => new Erasure(bodies, Offset(lines, step.Line), Length(lines, step.Line)));
 
     /// <summary>The index lines once the saved entities lie in order from this offset on.</summary>
     private static byte[] AppendedLines(byte[] lines, IReadOnlyList<OneOf<int, FreshBody>> merged, long end)
@@ -366,7 +374,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     /// Bodies holding the live entities alone, the kept ones copied byte for byte, and the index naming them,
     /// both left pending.
     /// </summary>
-    private async Task<IReadOnlyCollection<PendingMove>> Compacted(
+    private async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure>>> Compacted(
         byte[] lines,
         IReadOnlyList<OneOf<int, FreshBody>> merged,
         long live)
@@ -382,11 +390,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
                     await copy.WriteAsync(await piece.Match(run => Bytes(held, run.Offset, run.Length), Task.FromResult));
                 copy.Flush(flushToDisk: true);
             }
-            return new[]
-            {
-                new PendingMove(pending, bodies),
-                await Pending(index, merged.Count, live, RelocatedLines(lines, merged))
-            };
+            return [new PendingMove(pending, bodies), await Pending(index, merged.Count, live, RelocatedLines(lines, merged))];
         }
         catch
         {

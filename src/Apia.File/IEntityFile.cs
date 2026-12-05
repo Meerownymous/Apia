@@ -19,11 +19,12 @@ public interface IEntityFile<T>
     Task<IReadOnlyDictionary<Guid, Versioned<T>>> Entities();
 
     /// <summary>
-    /// The moves that make the file hold these saved entities and lose these removed ids, written and left
-    /// pending until a publication moves them. Every entity the changes leave alone keeps its stored bytes, and
-    /// a removed id wins over a saved one.
+    /// The steps that make the file hold these saved entities and lose these removed ids, written and left
+    /// pending until a publication takes them: moves, and erasures of the bytes the replaced and removed
+    /// entities took. Every entity the changes leave alone keeps its stored bytes, and a removed id wins over a
+    /// saved one.
     /// </summary>
-    Task<IReadOnlyCollection<PendingMove>> Written(
+    Task<IReadOnlyCollection<OneOf<PendingMove, Erasure>>> Written(
         IReadOnlyDictionary<Guid, Versioned<T>> saved,
         IReadOnlyCollection<Guid> removed);
 }

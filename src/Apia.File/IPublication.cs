@@ -1,13 +1,19 @@
+using OneOf;
+
 namespace Apia.File;
 
 /// <summary>The files a commit has written, made visible all at once.</summary>
 public interface IPublication
 {
-    /// <summary>Takes a file written for a target, to be moved over it when the publication goes out.</summary>
-    void Stage(PendingMove move);
+    /// <summary>
+    /// Takes a file written for a target, to be moved over it when the publication goes out, or bytes to be
+    /// overwritten once every move is done.
+    /// </summary>
+    void Stage(OneOf<PendingMove, Erasure> step);
 
     /// <summary>
-    /// Moves every staged file over its target; the next run finishes or discards an interrupted publication.
+    /// Moves every staged file over its target, then overwrites every staged erasure; the next run finishes or
+    /// discards an interrupted publication.
     /// </summary>
     Task Publish();
 

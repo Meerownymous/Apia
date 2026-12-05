@@ -27,4 +27,25 @@ public sealed class FilePublicationTests
 
         Assert.Equal("second", await System.IO.File.ReadAllTextAsync(blocked));
     }
+
+    [Fact]
+    public async Task Resume_ErasesTheNamedBytes_WhenAMoveFailedPartWay()
+    {
+        var directory = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")).FullName;
+        var publication = new FilePublication(directory);
+        var kept = Path.Combine(directory, "kept");
+        var pending = Path.Combine(directory, "next.pending");
+        // A directory stands where the moved file lands, so the publication fails before it erases.
+        var blocked = Directory.CreateDirectory(Path.Combine(directory, "next")).FullName;
+        await System.IO.File.WriteAllTextAsync(kept, "visible secret");
+        await System.IO.File.WriteAllTextAsync(pending, "next");
+        publication.Stage(new PendingMove(pending, blocked));
+        publication.Stage(new Erasure(kept, 8, 6));
+        try { await publication.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        await publication.Discard();
+        Directory.Delete(blocked);
+        await publication.Resume();
+
+        Assert.Equal("visible       ", await System.IO.File.ReadAllTextAsync(kept));
+    }
 }

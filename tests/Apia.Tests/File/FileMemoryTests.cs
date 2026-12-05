@@ -117,6 +117,52 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
+    public async Task Commit_LeavesNoTraceOfADeletedEntity()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
+        var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var deleted = new User(Guid.NewGuid(), "a name to forget");
+        var seeding = memory.Branches().Branch();
+        await seeding.Save(deleted);
+        // The entities that stay outweigh the deleted one, so the type's file is not copied afresh.
+        foreach (var kept in Enumerable.Range(0, 10))
+            await seeding.Save(new User(Guid.NewGuid(), $"a name that stays, number {kept}"));
+        await seeding.Commit();
+        var deleting = memory.Branches().Branch();
+        await deleting.Delete<User>(deleted.UserId);
+        await deleting.Commit();
+
+        Assert.DoesNotContain(
+            "a name to forget",
+            string.Concat(
+                await Task.WhenAll(
+                    Directory.EnumerateFiles(directory, "User.*").Select(stored => System.IO.File.ReadAllTextAsync(stored)))));
+    }
+
+    [Fact]
+    public async Task Commit_LeavesNoTraceOfTheEarlierStateOfAChangedEntity()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
+        var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var changed = new User(Guid.NewGuid(), "a name to forget");
+        var seeding = memory.Branches().Branch();
+        await seeding.Save(changed);
+        // The entities that stay outweigh the earlier state, so the type's file is not copied afresh.
+        foreach (var kept in Enumerable.Range(0, 10))
+            await seeding.Save(new User(Guid.NewGuid(), $"a name that stays, number {kept}"));
+        await seeding.Commit();
+        var changing = memory.Branches().Branch();
+        await changing.Save(changed with { Username = "a name to keep" });
+        await changing.Commit();
+
+        Assert.DoesNotContain(
+            "a name to forget",
+            string.Concat(
+                await Task.WhenAll(
+                    Directory.EnumerateFiles(directory, "User.*").Select(stored => System.IO.File.ReadAllTextAsync(stored)))));
+    }
+
+    [Fact]
     public async Task Vault_Entity_ReturnsTheLatestEntity_WhenTheTypeIsCompacted()
     {
         var memory = new FileMemory(

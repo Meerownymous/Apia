@@ -1,3 +1,4 @@
+using OneOf;
 using Apia;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
@@ -9,7 +10,7 @@ namespace Apia.File;
 /// </summary>
 public sealed class SolePublication(IGuard turn, IPublication inner) : IPublication
 {
-    public void Stage(PendingMove move) => inner.Stage(move);
+    public void Stage(OneOf<PendingMove, Erasure> step) => inner.Stage(step);
 
     public Task Publish() => turn.Outcome(async () => await Published(inner.Publish()));
 
