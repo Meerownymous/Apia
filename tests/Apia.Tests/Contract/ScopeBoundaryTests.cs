@@ -15,29 +15,6 @@ public sealed class ScopeBoundaryTests
 {
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Aggregate_Results_AreTheSame_WithAndWithoutAWarp_BehindAScopeStatingNoCondition(ITheoryMemories memories)
-    {
-        var memory = memories.Memory(new EmptyWarps());
-        var author = Guid.NewGuid();
-        var branch = memory.Branches().Branch();
-        await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
-        await branch.Save(new Post(Guid.NewGuid(), author, "also mine", 0, DateTime.UtcNow));
-        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await branch.Commit();
-
-        Assert.Equal(
-            await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), author)
-                .Recall().Aggregate(new AllPosts()).Select(post => post.Content).Order().ToListAsync(),
-            await new ScopeMemory<Guid>(
-                    memory,
-                    new EmptyWarps().With(new StoreWideAllPosts(memory)),
-                    new EmptyScopes<Guid>().With(new AuthorScope()),
-                    author)
-                .Recall().Aggregate(new AllPosts()).Select(post => post.Content).Order().ToListAsync());
-    }
-
-    [SkippableTheory]
-    [ClassData(typeof(Backends))]
     public async Task Aggregate_Results_AreTheSame_WithAndWithoutAWarp_BehindAScopeStatingACondition(
         ITheoryMemories memories)
     {

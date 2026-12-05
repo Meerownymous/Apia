@@ -6,7 +6,7 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>The given warps, each warped question answered by its query's own implementation as well, failing when the two answers differ by canonical serialisation or the query opens a type the warp neither names nor opens through its recall; meant for an application's tests, and behind a scope it holds the aggregate answer the scope's condition lets through.</summary>
+/// <summary>Warps for an application's tests that fail where a warp's answer, narrowed by the conditions it is handed, differs from its query's own, or where the query opens a type the warp neither names nor opens through its recall.</summary>
 public sealed class VerifiedWarps(IWarps inner) : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions)

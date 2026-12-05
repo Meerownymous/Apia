@@ -219,7 +219,8 @@ The constraint tying a query to its result type lives on the `With` method, so s
 for the wrong result type is a build error. Supplying none is not an error at all.
 
 A warp answers within every scope, exactly as the query it replaces would. Its results pass the
-scope's inclusion rule, it is offered the scope's condition to read less, and a query whose warp
+scope's inclusion rule, it narrows by the scope's condition before any limit, behind a scope that states none the
+query answers itself, and a query whose warp
 names a scoped type the scope cannot test in its answer answers through its own implementation inside that scope. That is
 written down in [ADR-0006](docs/adr/0006-scopes-hold-for-warps.md): a scoped memory is a complete
 boundary.
