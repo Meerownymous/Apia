@@ -102,7 +102,7 @@ var warps = new EmptyWarps().With(new PostgresUserFeed(documentStore));
 
 A warp answers within every scope: an aggregate's results pass the scope's inclusion rule, and a query
 whose warp names a scoped type the scope cannot test in its answer answers through its own implementation
-inside that scope ([ADR-0006](docs/adr/0006-scopes-hold-for-overrides.md)).
+inside that scope ([ADR-0006](docs/adr/0006-scopes-hold-for-warps.md)).
 
 An application's tests compose its warps into `VerifiedWarps`, which answers every warped question by
 the query's own implementation as well and fails when the two answers differ or the query read a type
