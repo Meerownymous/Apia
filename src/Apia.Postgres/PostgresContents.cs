@@ -21,23 +21,15 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
 
     public async Task Write(Guid location, Stream raw)
     {
-        // One copy statement streams every part; no transaction is held, since nothing names the location yet.
         await using var connection = await Opened();
-        await using var import = await connection.BeginBinaryImportAsync(
-            $"copy {table} (id, part, data) from stdin (format binary)");
         var buffer = new byte[Part];
-        var part = 0;
-        int filled;
+        var filled = await Filled(raw, buffer);
+        // Raw data of one part takes one insert; longer raw data streams through one copy statement.
         // Every raw data holds a first part, so empty raw data reads back apart from raw data that is gone.
-        do
-        {
-            filled = await Filled(raw, buffer);
-            await import.StartRowAsync();
-            await import.WriteAsync(location, NpgsqlDbType.Uuid);
-            await import.WriteAsync(part++, NpgsqlDbType.Integer);
-            await import.WriteAsync(new ArraySegment<byte>(buffer, 0, filled), NpgsqlDbType.Bytea);
-        } while (filled == Part);
-        await import.CompleteAsync();
+        if (filled < Part)
+            await Insert(connection, location, new ArraySegment<byte>(buffer, 0, filled));
+        else
+            await Copy(connection, location, raw, buffer);
     }
 
     public async Task<Stream> Content(Guid location)
@@ -134,6 +126,35 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
                 or PostgresErrorCodes.DuplicateSchema)
         {
         }
+    }
+
+    private async Task Insert(NpgsqlConnection connection, Guid location, ArraySegment<byte> data)
+    {
+        var insertion = new NpgsqlCommand($"insert into {table} (id, part, data) values (@id, 0, @data)", connection);
+        insertion.Parameters.AddWithValue("id", location);
+        insertion.Parameters.Add(new NpgsqlParameter<ArraySegment<byte>>("data", NpgsqlDbType.Bytea) { TypedValue = data });
+        await insertion.ExecuteNonQueryAsync();
+    }
+
+    /// <summary>
+    /// Copies the raw data in part by part with one statement, the buffer holding its full first part; no
+    /// transaction is held, since nothing names the location yet.
+    /// </summary>
+    private async Task Copy(NpgsqlConnection connection, Guid location, Stream raw, byte[] buffer)
+    {
+        await using var import = await connection.BeginBinaryImportAsync(
+            $"copy {table} (id, part, data) from stdin (format binary)");
+        var part = 0;
+        var filled = buffer.Length;
+        while (filled > 0)
+        {
+            await import.StartRowAsync();
+            await import.WriteAsync(location, NpgsqlDbType.Uuid);
+            await import.WriteAsync(part++, NpgsqlDbType.Integer);
+            await import.WriteAsync(new ArraySegment<byte>(buffer, 0, filled), NpgsqlDbType.Bytea);
+            filled = filled == buffer.Length ? await Filled(raw, buffer) : 0;
+        }
+        await import.CompleteAsync();
     }
 
     /// <summary>How many bytes of the raw data fill the buffer, fewer only where the raw data ends.</summary>
