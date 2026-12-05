@@ -6,7 +6,10 @@ using OneOf;
 
 namespace Apia.Scope;
 
-/// <summary>A unit of work refusing the saves and removals the scope forbids, reading through a scoped recall.</summary>
+/// <summary>
+/// A unit of work that throws UnauthorizedAccessException for a save or removal the scope forbids and reads
+/// through a scoped recall.
+/// </summary>
 public sealed class ScopedBranch<TFilter>(
     IBranch inner,
     IWarps warps,

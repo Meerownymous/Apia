@@ -8,8 +8,8 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// A commit on Postgres that happens atomically, throwing when the database refuses it so
-/// <see cref="PatientCommitStep"/> can judge the refusal.
+/// One attempt at a commit in a serializable transaction, throwing when the database refuses it; compose it
+/// inside a <see cref="PatientCommitStep"/>.
 /// </summary>
 public sealed class PostgresCommitStep(IDocumentStore store) : ICommitStep
 {

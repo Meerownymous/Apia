@@ -3,7 +3,10 @@ using OneOf;
 
 namespace Apia.Memory.Branch.Commit;
 
-/// <summary>A commit step over the given stores, as indivisible as those stores make it.</summary>
+/// <summary>
+/// A commit step over the given stores, as indivisible as those stores make it; backends decorate it with their
+/// turn.
+/// </summary>
 public sealed class StoreCommitStep(IStores stores) : ICommitStep
 {
     public async Task<OneOf<Committed, Stale>> Outcome(IStagings staged)

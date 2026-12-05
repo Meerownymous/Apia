@@ -9,9 +9,12 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// A commit that outlasts Postgres's refusals, trying again while every read of the branch stands and
-/// turning stale once one has moved.
+/// A commit that outlasts Postgres's refusals: it tries again while every read of the branch stands and answers
+/// Stale once one has moved.
 /// </summary>
+/// <remarks>
+/// A commit the database keeps refusing while every read stands ends in TimeoutException after thirty seconds.
+/// </remarks>
 public sealed class PatientCommitStep(IDocumentStore store, ICommitStep inner) : ICommitStep
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);

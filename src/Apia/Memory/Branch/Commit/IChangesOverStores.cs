@@ -2,9 +2,9 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch.Commit;
 
-/// <summary>What a branch staged for one entity type, taking the shape of changes once a commit names the stores.</summary>
+/// <summary>The changes a branch staged for one entity type, waiting for the stores of a commit.</summary>
 public interface IChangesOverStores
 {
-    /// <summary>These as changes over the given stores, which the commit names.</summary>
+    /// <summary>These changes over the given stores.</summary>
     IStagedChanges Changes(IStores stores);
 }

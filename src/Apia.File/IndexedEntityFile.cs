@@ -5,7 +5,10 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>An entity type's file that answers a read of one id in the same short time however many entities it holds.</summary>
+/// <summary>
+/// An entity type's file that answers a read of one id in the same short time however many entities it holds; a
+/// directory in the format of an earlier version throws InvalidOperationException.
+/// </summary>
 public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     : IEntityFile<T>
 {
