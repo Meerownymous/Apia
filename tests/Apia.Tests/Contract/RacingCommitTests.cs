@@ -5,7 +5,10 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>Commits racing at one instant: one commits per contested entity, and all commit where their entities are disjoint.</summary>
+/// <summary>
+/// Commits racing at one instant: one commits per contested entity, all commit where their entities are disjoint, and
+/// a stale one writes nothing.
+/// </summary>
 public sealed class RacingCommitTests
 {
     [SkippableTheory]
@@ -103,5 +106,163 @@ public sealed class RacingCommitTests
         }
 
         Assert.Equal(new[] { 8 }, committed.Distinct());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Commit_ReportsEveryOneCommitted_WhenBranchesRaceToCreateDistinctIdsTheyReadAsAbsent(
+        ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var committed = new List<int>();
+        foreach (var round in Enumerable.Range(0, 20))
+        {
+            var racing = Enumerable.Range(0, 8).Select(_ => memory.Branches().Branch()).ToList();
+            foreach (var branch in racing)
+            {
+                var user = new User(Guid.NewGuid(), $"round-{round}");
+                await branch.Recall().Vault<User>().Entity(user.UserId);
+                await branch.Save(user);
+            }
+            var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            // Held in a variable: the commits have to be scheduled and waiting
+            // before the gate opens, or they start one after another and never race at all.
+            var commits = racing
+                .Select(branch => Task.Run(async () =>
+                {
+                    await released.Task;
+                    return await branch.Commit();
+                }))
+                .ToList();
+            released.SetResult();
+            committed.Add(
+                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false)));
+        }
+
+        Assert.Equal(new[] { 8 }, committed.Distinct());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Commit_ReportsEveryOneCommitted_WhenBranchesRaceToUpdateDistinctEntitiesTheyRead(
+        ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var committed = new List<int>();
+        foreach (var round in Enumerable.Range(0, 20))
+        {
+            var users = Enumerable.Range(0, 8).Select(_ => new User(Guid.NewGuid(), $"round-{round}")).ToList();
+            var seeding = memory.Branches().Branch();
+            foreach (var user in users)
+                await seeding.Save(user);
+            await seeding.Commit();
+            var racing = users.Select(user => (Branch: memory.Branches().Branch(), User: user)).ToList();
+            foreach (var (branch, user) in racing)
+            {
+                await branch.Recall().Vault<User>().Entity(user.UserId);
+                await branch.Save(user with { Username = "racer" });
+            }
+            var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            // Held in a variable: the commits have to be scheduled and waiting
+            // before the gate opens, or they start one after another and never race at all.
+            var commits = racing
+                .Select(racer => Task.Run(async () =>
+                {
+                    await released.Task;
+                    return await racer.Branch.Commit();
+                }))
+                .ToList();
+            released.SetResult();
+            committed.Add(
+                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false)));
+        }
+
+        Assert.Equal(new[] { 8 }, committed.Distinct());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Commit_ReportsOneCommitted_WhenBranchesEachWriteWhatTheOtherRead(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var committed = new List<int>();
+        foreach (var round in Enumerable.Range(0, 20))
+        {
+            var first = new User(Guid.NewGuid(), $"round-{round}");
+            var second = new User(Guid.NewGuid(), $"round-{round}");
+            var seeding = memory.Branches().Branch();
+            await seeding.Save(first);
+            await seeding.Save(second);
+            await seeding.Commit();
+            var readingFirst = memory.Branches().Branch();
+            await readingFirst.Recall().Vault<User>().Entity(first.UserId);
+            await readingFirst.Save(second with { Username = "skewed" });
+            var readingSecond = memory.Branches().Branch();
+            await readingSecond.Recall().Vault<User>().Entity(second.UserId);
+            await readingSecond.Save(first with { Username = "skewed" });
+            var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            // Held in a variable: the commits have to be scheduled and waiting
+            // before the gate opens, or they start one after another and never race at all.
+            var commits = new[] { readingFirst, readingSecond }
+                .Select(branch => Task.Run(async () =>
+                {
+                    await released.Task;
+                    return await branch.Commit();
+                }))
+                .ToList();
+            released.SetResult();
+            committed.Add(
+                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false)));
+        }
+
+        Assert.Equal(new[] { 1 }, committed.Distinct());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Commit_WritesNothing_WhenItReportsStale(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var writtenWhileStale = new List<Guid>();
+        foreach (var round in Enumerable.Range(0, 20))
+        {
+            var contested = new User(Guid.NewGuid(), $"round-{round}");
+            var seeding = memory.Branches().Branch();
+            await seeding.Save(contested);
+            await seeding.Commit();
+            // Half of the branches also race for one entity, so that some of them come back stale for a reason.
+            var racing = Enumerable.Range(0, 8)
+                .Select(index => (
+                    Branch: memory.Branches().Branch(),
+                    Own: new User(Guid.NewGuid(), "own"),
+                    Contesting: index % 2 == 0))
+                .ToList();
+            foreach (var (branch, own, contesting) in racing)
+            {
+                await branch.Recall().Vault<User>().Entity(own.UserId);
+                await branch.Save(own);
+                if (!contesting)
+                    continue;
+                await branch.Recall().Vault<User>().Entity(contested.UserId);
+                await branch.Save(contested with { Username = "racer" });
+            }
+            var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            // Held in a variable: the commits have to be scheduled and waiting
+            // before the gate opens, or they start one after another and never race at all.
+            var commits = racing
+                .Select(racer => Task.Run(async () =>
+                {
+                    await released.Task;
+                    return (racer.Own, Outcome: await racer.Branch.Commit());
+                }))
+                .ToList();
+            released.SetResult();
+            foreach (var (own, _) in (await Task.WhenAll(commits))
+                         .Where(raced => raced.Outcome.Match(_ => false, _ => true)))
+                (await memory.Recall().Vault<User>().Entity(own.UserId))
+                    .Switch(_ => writtenWhileStale.Add(own.UserId), _ => { });
+        }
+
+        Assert.Empty(writtenWhileStale);
     }
 }
