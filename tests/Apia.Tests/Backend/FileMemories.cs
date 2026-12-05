@@ -1,5 +1,7 @@
+using Apia.Composition;
 using Apia.File;
 using Apia.Memory;
+using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Tests.Identity;
 
@@ -13,4 +15,11 @@ public sealed class FileMemories : ITheoryMemories
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
             new ExampleIdentities(),
             warps);
+
+    public IMemory Memory<T>(IWarps warps, IStore<T> store)
+        => new FileMemory(
+            Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
+            new ExampleIdentities(),
+            warps,
+            new EmptyStores<IPublication>().With(_ => store));
 }

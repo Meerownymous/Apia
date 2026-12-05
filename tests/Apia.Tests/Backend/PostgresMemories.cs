@@ -1,3 +1,4 @@
+using Apia.Composition;
 using Apia.Memory;
 using Apia.Memory.Store;
 using Apia.Postgres;
@@ -10,10 +11,23 @@ using Npgsql;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>The Postgres backend at the given connection, each memory in a schema and a small pool of its own, committing as widely as that pool.</summary>
-public sealed class PostgresMemories(string connection, int pool = 12) : ITheoryMemories
+/// <summary>
+/// The Postgres backend at the given connection, each memory in a schema and a small pool of its own, committing
+/// as widely as that pool, its types kept by the given specialised stores where they name one.
+/// </summary>
+public sealed class PostgresMemories(string connection, int pool, IStoresIn<IDocumentSession> stores)
+    : ITheoryMemories
 {
-    public IMemory Memory(IWarps warps)
+    public PostgresMemories(string connection, int pool = 12)
+        : this(connection, pool, new EmptyStores<IDocumentSession>())
+    {
+    }
+
+    public IMemory Memory(IWarps warps) => Composed(warps, stores);
+
+    public IMemory Memory<T>(IWarps warps, IStore<T> store) => Composed(warps, stores.With(_ => store));
+
+    private IMemory Composed(IWarps warps, IStoresIn<IDocumentSession> specialised)
         => new PostgresMemory(
             DocumentStore.For(options =>
             {
@@ -28,7 +42,8 @@ public sealed class PostgresMemories(string connection, int pool = 12) : ITheory
             }),
             new ExampleIdentities(),
             warps,
-            new ProcessGuard(new SemaphoreSlim(pool, pool)));
+            new ProcessGuard(new SemaphoreSlim(pool, pool)),
+            specialised);
 
     private static string Pooled(string connection, int pool)
         => new NpgsqlConnectionStringBuilder(connection)

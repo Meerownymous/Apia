@@ -1,0 +1,22 @@
+using Apia.Composition;
+using Apia.Memory;
+using Apia.Memory.Store;
+using Apia.Postgres;
+using Apia.Query;
+using Apia.Tests.Entities;
+using Marten;
+
+namespace Apia.Tests.Backend;
+
+/// <summary>The Postgres backend at the given connection, its posts kept by a store of their own, made in every session the memory opens.</summary>
+public sealed class PostgresMemoriesWithPostStore(string connection) : ITheoryMemories
+{
+    private readonly ITheoryMemories memories = new PostgresMemories(
+        connection,
+        12,
+        new EmptyStores<IDocumentSession>().With(session => new PostgresStore<Post>(session)));
+
+    public IMemory Memory(IWarps warps) => memories.Memory(warps);
+
+    public IMemory Memory<T>(IWarps warps, IStore<T> store) => memories.Memory(warps, store);
+}

@@ -2,13 +2,17 @@ using System.Collections.Concurrent;
 using System.Linq.Expressions;
 using Apia;
 using Apia.Identity;
+using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using OneOf;
 
 namespace Apia.Ram;
 
-/// <summary>Entities of type T kept in process, given a new version on every write.</summary>
-public sealed class RamStore<T>(IIdentity<T> identity) : IStore<T>
+/// <summary>
+/// Entities of type T kept in process, given a new version on every write. A write joins the memory's
+/// held-back writings and becomes visible when the commit writes them all.
+/// </summary>
+public sealed class RamStore<T>(IIdentity<T> identity, ICollection<IWriting> held) : IStore<T>
 {
     private readonly ConcurrentDictionary<Guid, Versioned<T>> entities = new();
 
@@ -36,13 +40,10 @@ public sealed class RamStore<T>(IIdentity<T> identity) : IStore<T>
 
     public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
     {
-        foreach (var entity in IdentifiedEntities(saved))
-            entities[entity.Key] = new Versioned<T>(entity.Value, Guid.NewGuid());
-        foreach (var id in removed)
-            entities.TryRemove(id, out _);
+        held.Add(new RamChanges<T>(entities, IdentifiedEntities(saved), removed.ToList()));
         return Task.CompletedTask;
     }
 
-    private IEnumerable<KeyValuePair<Guid, T>> IdentifiedEntities(IEnumerable<T> saved)
+    private IReadOnlyCollection<KeyValuePair<Guid, T>> IdentifiedEntities(IEnumerable<T> saved)
         => saved.Select(entity => new KeyValuePair<Guid, T>(identity.Of(entity), entity)).ToList();
 }

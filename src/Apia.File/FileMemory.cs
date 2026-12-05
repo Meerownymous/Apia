@@ -12,7 +12,9 @@ namespace Apia.File;
 /// <summary>
 /// A memory keeping its entities in files under one directory, shared safely by memories and processes.
 /// Commits are atomic across entity types and run one at a time; a read sees the state before or
-/// after a commit.
+/// after a commit. One entity type takes a specialised store at composition, the seam that replaces it
+/// without touching a use case; the memory keeps one transaction, its publication, and every store
+/// stages its files there.
 /// </summary>
 public sealed class FileMemory : IMemory
 {
@@ -22,24 +24,31 @@ public sealed class FileMemory : IMemory
     private readonly IRecall recall;
     private readonly IBranches branches;
 
+    /// <summary>A memory in which every entity type keeps the file File gives it.</summary>
     public FileMemory(string directory, IIdentities identities, IWarps warps)
+        : this(directory, identities, warps, new EmptyStores<IPublication>())
+    {
+    }
+
+    /// <summary>A memory in which the given types keep a specialised store, made once in the publication whose files become visible together.</summary>
+    public FileMemory(string directory, IIdentities identities, IWarps warps, IStoresIn<IPublication> stores)
     {
         var publication = new SolePublication(
             new DirectoryGuard(directory, Visible, new SemaphoreSlim(1, 1)),
             new FilePublication(directory));
-        var stores = new FileStores(
-            directory,
-            identities,
-            publication,
-            new SharedDirectoryGuard(directory, Visible));
-        recall = new ComposedRecall(new StoreVaults(stores), warps);
+        var readers = new SharedDirectoryGuard(directory, Visible);
+        var specialised = new SpecialisedStores<IPublication>(
+            new FileStores(directory, identities, publication, readers),
+            new PublishedStores(stores, readers),
+            publication);
+        recall = new ComposedRecall(new StoreVaults(specialised), warps);
         branches = new StoreBranches(
-            stores,
+            specialised,
             identities,
             warps,
             new QueuedCommitStep(
                 new DirectoryGuard(directory, Turn, new SemaphoreSlim(1, 1)),
-                new FileCommitStep(publication, new StoreCommitStep(stores))));
+                new FileCommitStep(publication, new StoreCommitStep(specialised))));
     }
 
     public IRecall Recall() => recall;

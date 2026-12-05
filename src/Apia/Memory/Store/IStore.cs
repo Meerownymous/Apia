@@ -3,7 +3,11 @@ using OneOf;
 
 namespace Apia.Memory.Store;
 
-/// <summary>The persistence of one entity type inside one backend, beneath the vault.</summary>
+/// <summary>
+/// The persistence of one entity type inside one backend, beneath the vault. A specialised store is a seam: a
+/// memory's composition gives it one entity type through <see cref="IStoresIn{TTransaction}"/>, and it writes
+/// through the memory's one transaction only, so a commit stays all or nothing.
+/// </summary>
 public interface IStore<T>
 {
     /// <summary>The stored entity with the given id at the version it is stored at, or <see cref="NotFound"/>.</summary>

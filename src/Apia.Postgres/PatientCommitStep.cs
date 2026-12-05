@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Apia;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
+using Apia.Memory.Store;
 using Marten;
 using Npgsql;
 using OneOf;
@@ -12,7 +13,8 @@ namespace Apia.Postgres;
 /// A commit that outlasts Postgres's refusals, trying again while every read of the branch stands and
 /// turning stale once one has moved.
 /// </summary>
-public sealed class PatientCommitStep(IDocumentStore store, ICommitStep inner) : ICommitStep
+public sealed class PatientCommitStep(
+    IDocumentStore store, IStoresIn<IDocumentSession> stores, ICommitStep inner) : ICommitStep
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
@@ -44,7 +46,7 @@ public sealed class PatientCommitStep(IDocumentStore store, ICommitStep inner) :
     private async Task<IReadOnlyCollection<Changed>> Overtaken(IStagings staged)
     {
         await using var naming = store.LightweightSession();
-        return await new StagedBranchChanges(staged.Changes(new PostgresStores(naming))).StaleReads();
+        return await new StagedBranchChanges(staged.Changes(new SpecialisedStores<IDocumentSession>(new PostgresStores(naming), stores, naming))).StaleReads();
     }
 
     private static bool Refusal(Exception thrown)
