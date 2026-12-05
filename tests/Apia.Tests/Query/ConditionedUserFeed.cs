@@ -4,9 +4,11 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A backend's own answer to <see cref="UserFeed"/>, picking the user's posts by a condition every backend evaluates.</summary>
+/// <summary>A backend's own answer to <see cref="UserFeed"/>, picking the user's posts by a condition every backend evaluates, through its recall alone.</summary>
 public sealed class ConditionedUserFeed : IAggregateWarp<UserFeed, UserPostSummary>
 {
+    public IEnumerable<Type> ReadTypes() => [];
+
     public async IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall)
     {
         await foreach (var summary in

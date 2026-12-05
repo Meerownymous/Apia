@@ -11,4 +11,10 @@ public sealed class EmptyWarps : IWarps
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall)
         => new None();
+
+    public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IAggregateQuery<T> query)
+        => new None();
+
+    public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IProjectionQuery<T> query)
+        => new None();
 }

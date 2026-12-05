@@ -17,4 +17,12 @@ public sealed class WarpsWithProjection<TQuery, TResult>(
         => query is TQuery asked && given.Result(asked, recall) is Task<T> result
             ? OneOf<Task<T>, None>.FromT0(result)
             : inner.Result(query, recall);
+
+    public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IAggregateQuery<T> query)
+        => inner.ReadTypes(query);
+
+    public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IProjectionQuery<T> query)
+        => query is TQuery
+            ? OneOf<IEnumerable<Type>, None>.FromT0(given.ReadTypes())
+            : inner.ReadTypes(query);
 }
