@@ -4,19 +4,7 @@ using Apia.Query;
 
 namespace Apia.Scope;
 
-/// <summary>
-/// What a memory gives back within the scopes in force for one filter value. A query's own
-/// implementation runs against this recall, through the vaults of the entity types it named and those
-/// alone, so the scope holds inside it. A backend override does not read through the vault and
-/// therefore reads past the scope — see docs/adr/0001-backend-overrides-bypass-scopes.md. This is not
-/// a complete boundary.
-/// <para>
-/// The overrides answering here are the ones handed to this recall; the wrapped recall keeps the ones
-/// it was composed with to itself. Which overrides read past this scope is therefore a decision the
-/// composition states: handing over the same collection keeps them answering inside the scope, and
-/// handing over <see cref="EmptyOverrides"/> leaves every query to answer itself.
-/// </para>
-/// </summary>
+/// <summary>What a memory gives back within the scopes for one filter value, answering with the overrides handed to it, which read past the scope.</summary>
 public sealed class ScopeRecall<TFilter>(
     IRecall inner,
     IOverrides overrides,

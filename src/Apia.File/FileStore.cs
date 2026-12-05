@@ -7,19 +7,8 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// The on-disk persistence of entities of type T, in the one file their type is stored in. A read of one
-/// id asks that file for that id alone, which costs the file's index and the entity's own bytes rather
-/// than everything stored under the type — see
-/// docs/adr/0013-a-point-read-costs-the-index-and-the-entity.md. A write serialises the whole type into
-/// a file beside the type's own and hands the move to the memory's publication, which makes it once
-/// every type the commit touched has one written. A write that fails therefore leaves the previously
-/// stored entities untouched, and so does a commit that fails while writing a later type.
-/// <para>
-/// Exclusion is the directory's. Reading the type's file takes the lock file the publication of this
-/// directory goes out under, held together with every other reader — a <see cref="SharedDirectoryGuard"/>
-/// — so a read runs beside every other read and waits for the moves of a commit alone. A commit takes
-/// the directory's own lock file alone, which no read touches.
-/// </para>
+/// Entities of type T kept in their type's file; writes become visible when the memory's publication
+/// goes out, and reads run beside each other.
 /// </summary>
 public sealed class FileStore<T>(
     IIdentity<T> identity,
@@ -52,18 +41,14 @@ public sealed class FileStore<T>(
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
         => publication.Stage(await file.Written(Applied(await Stored(), saved, removed)));
 
-    /// <summary>Every entity the type's file holds, read under the turn a publication is kept out of.</summary>
+    /// <summary>Every entity the type's file holds, read beside other readers and apart from any publication.</summary>
     private async Task<IReadOnlyDictionary<Guid, Versioned<T>>> Stored()
     {
         await Resumed();
         return await guard.Outcome(file.Entities);
     }
 
-    /// <summary>
-    /// A publication an earlier run left unfinished, finished before anything is read, so that a read
-    /// never answers from a commit that was only half published. It is finished before the turn a read
-    /// takes, because finishing one takes that same turn alone.
-    /// </summary>
+    /// <summary>Finishes a publication an earlier run left half done, before the read takes its turn.</summary>
     private Task Resumed() => publication.Resume();
 
     /// <summary>The stored entities as they stand once these changes are applied to them.</summary>

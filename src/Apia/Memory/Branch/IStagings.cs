@@ -9,9 +9,6 @@ public interface IStagings
     /// <summary>The changes staged for entities of type T, empty until the branch touches the type.</summary>
     Staged<T> Entries<T>();
 
-    /// <summary>
-    /// The staged changes of every entity type the branch has touched, over the given stores. A commit
-    /// asks for them against the stores its one step runs on.
-    /// </summary>
+    /// <summary>The staged changes of every entity type the branch touched, over the given stores.</summary>
     IReadOnlyCollection<IStagedChanges> Changes(IStores stores);
 }

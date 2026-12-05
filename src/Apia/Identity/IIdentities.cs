@@ -2,10 +2,7 @@ using OneOf;
 
 namespace Apia.Identity;
 
-/// <summary>
-/// The identities of the stored entity types. Backend-neutral: the same collection composes a memory
-/// on every backend.
-/// </summary>
+/// <summary>The identities of the stored entity types, composing a memory on any backend.</summary>
 public interface IIdentities
 {
     /// <summary>The identity given for entities of type T, or <see cref="None"/> when none was given.</summary>

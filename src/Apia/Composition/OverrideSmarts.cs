@@ -2,11 +2,7 @@ using Apia.Query;
 
 namespace Apia.Composition;
 
-/// <summary>
-/// Fluent composition of <see cref="IOverrides"/>. The constraint tying a query to the type it returns
-/// lives on these generic methods, so overrides reach a memory through a composition — see
-/// docs/adr/0003-memory-is-constructed.md.
-/// </summary>
+/// <summary>Fluent composition of <see cref="IOverrides"/>, tying each query to the type it returns.</summary>
 public static class OverrideSmarts
 {
     /// <summary>These overrides, extended by a backend-specific implementation of one aggregate query.</summary>

@@ -2,11 +2,7 @@ using System.Text.Json;
 
 namespace Apia.File;
 
-/// <summary>
-/// An entity written as JSON on a single line, with no indentation. A line is what the index at the
-/// head of a type's file points at, and an entity spread over several lines would make the file's own
-/// structure unreadable to anything but a parse of all of it.
-/// </summary>
+/// <summary>An entity as JSON on a single line.</summary>
 public sealed class EntityJson<T> : IEntityJson<T>
 {
     private readonly JsonSerializerOptions options = new() { PropertyNameCaseInsensitive = true };

@@ -5,25 +5,13 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>
-/// An entity type's file with an index at its head. A line of twelve digits says how many entities it
-/// holds; one fixed width line per entity follows, sorted by id, naming the id, the version stored, the
-/// offset the entity's own bytes begin at and their count; then comes one entity's JSON per line, in the
-/// index's order.
-/// <para>
-/// Fixed width and sorted is the whole point: a read of one id seeks to the middle line of the index,
-/// compares, and halves, so it reads the depth of the halving in lines of ninety-seven bytes and then
-/// the one entity's own bytes. Nothing is held between reads, so nothing has to be invalidated when a
-/// publication moves a new file over this one.
-/// </para>
-/// </summary>
+/// <summary>An entity type's file that answers a read of one id in the same short time however many entities it holds.</summary>
 public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     : IEntityFile<T>
 {
     // The count line: ten digits, an int's widest, and a newline.
     private const int Head = 11;
-    // An index line: an id, a version, an offset of nineteen digits — a long's widest, so that no offset
-    // can ever outgrow its field — a length of ten, three spaces and a newline.
+    // An index line: id, version, a 19-digit offset (a long's widest), a 10-digit length, three spaces and a newline.
     private const int Entry = 32 + 1 + 32 + 1 + 19 + 1 + 10 + 1;
 
     private readonly string path = Path.Combine(directory, $"{typeof(T).Name}.entities");
@@ -77,10 +65,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         }
     }
 
-    /// <summary>
-    /// Whether the type has no file here yet. A directory an earlier version of this backend wrote is
-    /// refused, so that it stays as it stands.
-    /// </summary>
+    /// <summary>Whether the type has no file here yet; a file in the earlier backend's format throws.</summary>
     private bool Absent()
     {
         if (System.IO.File.Exists(path))
@@ -103,7 +88,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         return int.Parse(Encoding.ASCII.GetString(head, 0, Head - 1));
     }
 
-    /// <summary>Where each of these ids lies, found by halving the index, the ids it does not name left out.</summary>
+    /// <summary>Where each of these ids lies, for the ids the index names.</summary>
     private static async Task<IReadOnlyDictionary<Guid, EntityPlace>> Places(
         Stream file,
         IReadOnlyCollection<Guid> ids)
@@ -115,11 +100,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         return places;
     }
 
-    /// <summary>
-    /// Where the index says this id lies, or nothing where it names no such id. The index is sorted by
-    /// id and every line is the same width, so the line an id would stand on is found by halving what is
-    /// left.
-    /// </summary>
+    /// <summary>Where the index says this id lies, found by binary search, or <see cref="NotFound"/>.</summary>
     private static async Task<OneOf<EntityPlace, NotFound>> Halved(Stream file, int count, Guid id)
     {
         var wanted = id.ToString("N");
@@ -142,7 +123,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         return new NotFound();
     }
 
-    /// <summary>The whole index as its lines stand, read in one go for a reading of every entity.</summary>
+    /// <summary>The whole index, read in one go.</summary>
     private static async Task<string> Lines(Stream file, int count)
     {
         var index = new byte[Entry * count];
@@ -188,10 +169,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         stream.Flush(flushToDisk: true);
     }
 
-    /// <summary>
-    /// The index over these entities: one line per id in the order they are sorted in, each naming where
-    /// that entity's bytes will lie once the index itself is written before them.
-    /// </summary>
+    /// <summary>The index over these sorted entities, each line naming where its entity's bytes will lie.</summary>
     private static string Index(
         IReadOnlyList<KeyValuePair<Guid, Versioned<T>>> sorted,
         IReadOnlyList<byte[]> bodies)

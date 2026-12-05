@@ -3,39 +3,24 @@ using OneOf;
 
 namespace Apia.Memory.Store;
 
-/// <summary>The persistence of a single entity type inside one backend. Below the vault, never seen by a use case.</summary>
+/// <summary>The persistence of one entity type inside one backend, beneath the vault.</summary>
 public interface IStore<T>
 {
     /// <summary>The stored entity with the given id at the version it is stored at, or <see cref="NotFound"/>.</summary>
     Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id);
 
-    /// <summary>
-    /// The version each of the given ids is stored at, by id, an id the store holds no entity for left
-    /// out. The whole set is asked for at once, so that a store pays what its medium charges for one
-    /// question: one parse of a file, a fixed number of round trips to a database. This is what a commit
-    /// compares what its branch read against, and a comparison by version reads versions, so versions
-    /// are all it asks for.
-    /// </summary>
+    /// <summary>The stored version of each given id, by id, leaving out ids the store holds nothing for; asked as one question.</summary>
     Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids);
 
     /// <summary>Every stored entity of type T.</summary>
     IAsyncEnumerable<T> All();
 
-    /// <summary>
-    /// Every stored entity of type T satisfying every one of the given conditions, and every stored
-    /// entity of type T where none is given.
-    /// </summary>
+    /// <summary>Every stored entity of type T satisfying all given conditions; every one when none is given.</summary>
     IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 
     /// <summary>
-    /// Stores the given entities and removes the given ids in a single writing, giving every stored
-    /// entity a fresh version. A writing that fails leaves every already stored entity as it was.
-    /// <para>
-    /// The writing reaches the medium when the memory's commit publishes it, which can be after this
-    /// returns: a store holds it wherever its backend keeps a commit's work until the commit is one
-    /// step — a Marten session, a file written beside the one it replaces. That is what lets a commit
-    /// over several entity types be all or nothing.
-    /// </para>
+    /// Stores the given entities under fresh versions and removes the given ids as one all-or-nothing writing.
+    /// The writing reaches the medium when the memory's commit publishes it.
     /// </summary>
     Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed);
 }

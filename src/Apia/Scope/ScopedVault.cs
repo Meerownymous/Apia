@@ -5,13 +5,7 @@ using OneOf;
 
 namespace Apia.Scope;
 
-/// <summary>
-/// Read access to the entities of type T a scope lets through. An id outside the scope reads as
-/// <see cref="NotFound"/>, indistinguishable from a genuine miss. Where the scope states its rule as a
-/// condition, that condition goes into the backend: on its own for <see cref="All"/>, and beside the
-/// caller's for <see cref="Matching"/>, so a backend that understands conditions answers both in one
-/// question. Where the scope states no condition, it is applied to what the backend sent.
-/// </summary>
+/// <summary>Read access to the entities of type T a scope lets through; an id outside the scope reads as <see cref="NotFound"/>.</summary>
 public sealed class ScopedVault<T, TFilter>(IVault<T> inner, IScope<T, TFilter> scope, TFilter filter)
     : IVault<T>
 {

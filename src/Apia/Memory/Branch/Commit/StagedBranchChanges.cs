@@ -1,10 +1,6 @@
 namespace Apia.Memory.Branch.Commit;
 
-/// <summary>
-/// Everything a branch staged, across every entity type it touched, as one set of changes. A commit
-/// step is handed the branch whole, which is what lets it compare and write every type as a single
-/// step.
-/// </summary>
+/// <summary>Everything a branch staged, across every entity type it touched, as one set of changes.</summary>
 public sealed class StagedBranchChanges(IReadOnlyCollection<IStagedChanges> changes) : IStagedChanges
 {
     public async Task<IReadOnlyCollection<Changed>> StaleReads()

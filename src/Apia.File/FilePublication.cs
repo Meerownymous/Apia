@@ -1,11 +1,6 @@
 namespace Apia.File;
 
-/// <summary>
-/// The publication of one directory, recorded in a file beside the entities so that a run interrupted
-/// between two of its moves is finished by the next one. The record ends with a line of its own, and a
-/// record without it is one an interrupted write left incomplete: nothing of it is applied, because a
-/// commit that never got as far as recording its moves never made any of them visible either.
-/// </summary>
+/// <summary>The publication of one directory, which the next run finishes when one is interrupted part-way.</summary>
 public sealed class FilePublication(string directory) : IPublication
 {
     private const string Complete = ".";
@@ -59,7 +54,7 @@ public sealed class FilePublication(string directory) : IPublication
         stream.Flush(flushToDisk: true);
     }
 
-    /// <summary>Every move the record names, a move already made leaving no pending file behind.</summary>
+    /// <summary>Every move the record names.</summary>
     private static IEnumerable<PendingMove> Moves(IEnumerable<string> recorded)
         => recorded
             .Select(line => line.Split('\t'))

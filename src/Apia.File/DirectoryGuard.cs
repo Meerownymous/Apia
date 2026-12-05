@@ -4,13 +4,8 @@ using Apia.Memory.Store;
 namespace Apia.File;
 
 /// <summary>
-/// One of a directory's lock files, taken alone: while this has it, nobody else does. A semaphore orders
-/// the memories of this process and the lock file orders everything else holding the same directory, so
-/// two memories over one directory, and two processes over it, commit one after another, each finding the
-/// directory as the one before it left it. A <see cref="SharedDirectoryGuard"/> of the same file is kept
-/// out for as long as this is held, and keeps this out while its readers have the file. The operating
-/// system drops the lock file's handle when a process ends, so a process that died holding the directory
-/// leaves none behind.
+/// A turn on a directory held by one caller at a time across memories and processes, kept apart from a
+/// <see cref="SharedDirectoryGuard"/> of the same name; a process that dies releases it.
 /// </summary>
 public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim gate) : IGuard
 {
@@ -47,7 +42,7 @@ public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim 
         }
     }
 
-    /// <summary>The exclusively opened lock file, or nothing while another holder has it open.</summary>
+    /// <summary>The lock file opened alone, or default while another holder has it.</summary>
     private static FileStream? Opened(string path)
     {
         try

@@ -6,6 +6,6 @@ public interface IEntityJson<T>
     /// <summary>The entity these bytes hold.</summary>
     T Entity(byte[] body);
 
-    /// <summary>The bytes an entity is held as, on one line, so that a line is one whole entity.</summary>
+    /// <summary>The bytes an entity is held as, fitting on one line.</summary>
     byte[] Body(T entity);
 }

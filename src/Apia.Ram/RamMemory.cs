@@ -10,19 +10,8 @@ using Apia.Query;
 namespace Apia.Ram;
 
 /// <summary>
-/// A memory holding its entities in process, its reading side and its write entry over one set of
-/// stores. Costs nothing to stand up: the identities of the stored types are the whole configuration.
-/// A commit is all or nothing — every staged change is resolved before any store is written, and
-/// applying resolved changes in process cannot fail.
-/// <para>
-/// Racing commits: the commits of one memory take their turn, and a commit holds its turn across both
-/// the comparison of what its branch read and the write, so two commits competing for one entity end
-/// as one committed and one stale.
-/// </para>
-/// <para>
-/// Reads take that same turn, so a read waits for a running commit and sees every entity type as it
-/// stood before the commit or as it stands after, never one type changed and another not.
-/// </para>
+/// A memory keeping its entities in process, configured by identities alone. Commits are atomic and run
+/// one at a time; a read sees the state before or after a commit.
 /// </summary>
 public sealed class RamMemory : IMemory
 {

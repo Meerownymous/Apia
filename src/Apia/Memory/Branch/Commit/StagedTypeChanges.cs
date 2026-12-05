@@ -8,16 +8,12 @@ public sealed class StagedTypeChanges<T>(IStore<T> store, Staged<T> staged) : IS
 {
     public async Task<IReadOnlyCollection<Changed>> StaleReads()
     {
-        // Every id the branch read is asked for in one question, so that the comparison costs the
-        // store one parse or one round trip however many ids a branch remembered. A branch that read
-        // nothing of this type asks nothing at all.
+        // One question for every id read; a branch that read nothing of this type asks nothing.
         var remembered = staged.Read.Keys.Concat(staged.Absent).ToList();
         if (remembered.Count == 0)
             return Array.Empty<Changed>();
         var stored = await store.Versions(remembered);
-        // A branch can hold both memories of one id — read at a version and read as absent, in either
-        // order — and both can answer stale at once. The ids go into a set, so such an id is named
-        // once.
+        // A set names once an id read both at a version and as absent.
         var stale = new HashSet<Guid>();
         foreach (var read in staged.Read)
             if (HasChanged(stored, read.Key, read.Value))

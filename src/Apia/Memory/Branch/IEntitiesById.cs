@@ -1,27 +1,14 @@
 namespace Apia.Memory.Branch;
 
-/// <summary>
-/// One entity held under each id, whatever a caller keeps there. An id is resolved once, when the
-/// entity under it is first asked about, and that answer stands until the id is held or dropped again.
-/// </summary>
+/// <summary>One entity held under each id, each id resolved once, when first asked about.</summary>
 public interface IEntitiesById<T>
 {
-    /// <summary>
-    /// The entity held under each id, by id. This is where the ids of what is newly held are resolved,
-    /// so an entity of a type no identity was given for is refused by the read or the commit that asks
-    /// about it, while a caller may go on handing entities over.
-    /// </summary>
+    /// <summary>The entity held under each id, by id, resolving the ids of newly held entities here.</summary>
     IReadOnlyDictionary<Guid, T> Entities();
 
-    /// <summary>
-    /// Takes the given entity, outweighing whatever stands under its id. Its id is resolved by the
-    /// first <see cref="Entities"/> that asks about it.
-    /// </summary>
+    /// <summary>Takes the given entity, outweighing whatever stands under its id.</summary>
     void Hold(T entity);
 
-    /// <summary>
-    /// Drops whatever is held under the given id. What a caller remembers of the drop is its own
-    /// business; this only forgets the entity.
-    /// </summary>
+    /// <summary>Forgets whatever is held under the given id.</summary>
     void Drop(Guid id);
 }

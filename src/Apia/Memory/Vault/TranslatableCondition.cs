@@ -3,19 +3,7 @@ using OneOf;
 
 namespace Apia.Memory.Vault;
 
-/// <summary>
-/// A condition stated in Apia's condition language: the subset of condition expressions every backend
-/// translates, written down on <see cref="IVault{T}.Matching"/>. A construct outside the language stops
-/// the read with a message naming that construct, so a condition one backend would translate and
-/// another would evaluate in process reaches neither — see
-/// docs/adr/0005-every-backend-behaves-the-same.md.
-/// <para>
-/// It is asked of a condition whose values already stand as the values they evaluate to, so a piece
-/// that stands as a value is a value and every other piece is one the backend beneath has to translate
-/// — see <see cref="ValuedCondition{T}"/> and
-/// docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md.
-/// </para>
-/// </summary>
+/// <summary>A condition held to Apia's condition language (see <see cref="IVault{T}.Matching"/>), stopping the read with a message naming any construct outside it.</summary>
 public sealed class TranslatableCondition<T>(Expression<Func<T, bool>> condition) : ICondition<T>
 {
     public Expression<Func<T, bool>> Statement()
@@ -29,10 +17,7 @@ public sealed class TranslatableCondition<T>(Expression<Func<T, bool>> condition
                 "or give the query an override."),
             _ => condition);
 
-    /// <summary>
-    /// The first construct this piece holds that the language does not, and <see cref="None"/> where the
-    /// language holds every one of them.
-    /// </summary>
+    /// <summary>The first construct this piece holds outside the language, or <see cref="None"/> where the language holds them all.</summary>
     private static OneOf<string, None> Refused(Expression piece)
         => piece switch
         {
@@ -45,7 +30,7 @@ public sealed class TranslatableCondition<T>(Expression<Func<T, bool>> condition
             _ => Construct(piece),
         };
 
-    /// <summary>The first construct these pieces hold that the language does not.</summary>
+    /// <summary>The first construct these pieces hold outside the language.</summary>
     private static OneOf<string, None> Refused(IEnumerable<Expression> pieces)
         => pieces.Aggregate<Expression, OneOf<string, None>>(
             new None(),
@@ -53,23 +38,17 @@ public sealed class TranslatableCondition<T>(Expression<Func<T, bool>> condition
                 construct => construct,
                 _ => Refused(piece)));
 
-    /// <summary>What a call is made on, where it is made on something, and the arguments it is made with.</summary>
+    /// <summary>What a call is made on, where it has an instance, followed by its arguments.</summary>
     private static IEnumerable<Expression> Pieces(MethodCallExpression call)
         => call.Object is { } instance ? call.Arguments.Prepend(instance) : call.Arguments;
 
-    /// <summary>
-    /// Whether the language holds this one-piece construct: a negation, and the conversion a compiler
-    /// writes around a member to compare it.
-    /// </summary>
+    /// <summary>Whether the language holds this one-piece construct: a negation, or the conversion a compiler writes around a member.</summary>
     private static bool Holds(UnaryExpression unary)
         => unary.NodeType is ExpressionType.Not
             or ExpressionType.Convert
             or ExpressionType.ConvertChecked;
 
-    /// <summary>
-    /// Whether the language holds this two-piece construct: a comparison of two pieces, and the joining
-    /// of two comparisons.
-    /// </summary>
+    /// <summary>Whether the language holds this two-piece construct: a comparison, or a join of comparisons.</summary>
     private static bool Holds(BinaryExpression binary)
         => binary.NodeType is ExpressionType.Equal
             or ExpressionType.NotEqual
@@ -80,21 +59,14 @@ public sealed class TranslatableCondition<T>(Expression<Func<T, bool>> condition
             or ExpressionType.AndAlso
             or ExpressionType.OrElse;
 
-    /// <summary>
-    /// Whether this call is one of the three narrowing reads of a string, asked with values. An
-    /// overload taking anything besides strings stays outside the language, because what a backend
-    /// makes of a comparison rule is its own.
-    /// </summary>
+    /// <summary>Whether this call is a string's Contains, StartsWith or EndsWith, taking strings only and asked with values.</summary>
     private static bool NarrowsAString(MethodCallExpression call)
         => call.Method.DeclaringType == typeof(string)
             && call.Method.Name is "Contains" or "StartsWith" or "EndsWith"
             && call.Method.GetParameters().All(parameter => parameter.ParameterType == typeof(string))
             && call.Arguments.All(argument => argument is ConstantExpression);
 
-    /// <summary>
-    /// Whether this call asks a collection of values whether one of them is a member's value, in either
-    /// of the two shapes C# writes it in.
-    /// </summary>
+    /// <summary>Whether this call asks a collection of values whether it holds a member's value, in either shape C# writes it in.</summary>
     private static bool TestsAContainment(MethodCallExpression call)
         => call.Method.Name == "Contains" && (Enumerates(call) || Collects(call));
 

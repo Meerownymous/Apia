@@ -1,12 +1,4 @@
 namespace Apia.Memory.Branch.Commit;
 
-/// <summary>
-/// The outcome of a commit whose branch read an entity that changed underneath it, naming every read
-/// that went stale, of whatever entity type the branch read.
-/// <para>
-/// A record, where the other outcomes are record structs: the default value of a struct carrying a
-/// collection would hold no collection at all, and a stale outcome naming nothing is the silence this
-/// type exists to end.
-/// </para>
-/// </summary>
+/// <summary>The outcome of a commit whose branch read entities that changed since, naming every stale read.</summary>
 public sealed record Stale(IReadOnlyCollection<Changed> Changes);
