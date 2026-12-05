@@ -4,7 +4,7 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>The file one entity type is stored in, read by id, as a whole, or replaced by a newer one.</summary>
+/// <summary>The file one entity type is stored in, read by id or as a whole, and changed by what a commit changed.</summary>
 public interface IEntityFile<T>
 {
     /// <summary>The entity stored under this id with its version, or <see cref="NotFound"/>.</summary>
@@ -19,8 +19,11 @@ public interface IEntityFile<T>
     Task<IReadOnlyDictionary<Guid, Versioned<T>>> Entities();
 
     /// <summary>
-    /// The move that replaces the type's file with one holding these entities, written and left pending until a
-    /// publication moves it.
+    /// The moves that make the file hold these saved entities and lose these removed ids, written and left
+    /// pending until a publication moves them. Every entity the changes leave alone keeps its stored bytes, and
+    /// a removed id wins over a saved one.
     /// </summary>
-    Task<PendingMove> Written(IReadOnlyDictionary<Guid, Versioned<T>> entities);
+    Task<IReadOnlyCollection<PendingMove>> Written(
+        IReadOnlyDictionary<Guid, Versioned<T>> saved,
+        IReadOnlyCollection<Guid> removed);
 }

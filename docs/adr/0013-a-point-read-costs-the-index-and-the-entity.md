@@ -35,3 +35,5 @@ The index alone stays flat as the type grows: 8 ms at 50 000 entities, 6 ms at 5
 - `IndexedEntityFile` refuses a directory an earlier version wrote, `<Type>.json` beside no
   `<Type>.entities`.
 - `PointReadTests` holds a point read to one parse.
+- [ADR-0019](0019-a-file-commit-appends-what-it-changed.md) moves the index into `<Type>.index` and the
+  entities into `<Type>.bodies`, where a commit appends what it changed.
