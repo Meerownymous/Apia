@@ -28,7 +28,7 @@ public sealed class PostgresMemory : IMemory
     {
     }
 
-    /// <summary>A memory in which the given types keep a specialised store, made in every session the memory opens.</summary>
+    /// <summary>A memory in which the given types keep a specialised store, made in every session the memory opens and queueing its writes there, as Store, Delete and QueueSqlCommand do, so they go out with the commit.</summary>
     public PostgresMemory(
         IDocumentStore store,
         IIdentities identities,

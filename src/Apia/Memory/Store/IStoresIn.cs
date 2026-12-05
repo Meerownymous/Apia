@@ -3,10 +3,10 @@ using OneOf;
 namespace Apia.Memory.Store;
 
 /// <summary>
-/// Specialised stores of a memory, each one made in the transaction a piece of the memory's work runs in:
-/// the seam where one entity type leaves its backend's own store. Every store of a memory commits in the
-/// memory's one transaction, so a commit touching a specialised store and any other stays all or nothing.
-/// A type that belongs in another system belongs in another bounded context with a memory of its own.
+/// Stores made in a transaction, one for each entity type this holds one for. A memory composed with them keeps
+/// those types in them and every other type in its backend's own stores; each store writes through the
+/// transaction it is made in, so a commit across them stays all or nothing. A type that belongs in another
+/// system belongs in another bounded context with a memory of its own.
 /// </summary>
 /// <typeparam name="TTransaction">
 /// What a backend commits in: the held-back writings on Ram, the publication on File, the session on Postgres.
@@ -14,8 +14,8 @@ namespace Apia.Memory.Store;
 public interface IStoresIn<in TTransaction>
 {
     /// <summary>
-    /// The specialised store of type T, made in the given transaction and writing nowhere else, or
-    /// <see cref="None"/> where T keeps its backend's own store.
+    /// The store of type T, made in the given transaction and writing nowhere else, or <see cref="None"/> where
+    /// this holds no store for T.
     /// </summary>
     OneOf<IStore<T>, None> Store<T>(TTransaction transaction);
 }

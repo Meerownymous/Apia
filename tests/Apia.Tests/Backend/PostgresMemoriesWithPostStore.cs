@@ -8,12 +8,14 @@ using Marten;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>The Postgres backend at the given connection, its posts kept by a store of their own, made in every session the memory opens.</summary>
+/// <summary>
+/// The Postgres backend at the given connection, its posts kept by a store of their own, made in every session the
+/// memory opens; a row of its own so a failure names the composition.
+/// </summary>
 public sealed class PostgresMemoriesWithPostStore(string connection) : ITheoryMemories
 {
     private readonly ITheoryMemories memories = new PostgresMemories(
         connection,
-        12,
         new EmptyStores<IDocumentSession>().With(session => new PostgresStore<Post>(session)));
 
     public IMemory Memory(IWarps warps) => memories.Memory(warps);

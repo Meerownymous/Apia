@@ -25,7 +25,7 @@ public sealed class PostgresBranch : IBranch
     {
         session = store.LightweightSession();
         inner = new StoreBranch(
-            new SpecialisedStores<IDocumentSession>(new PostgresStores(session), stores, session),
+            new PostgresStores(session, stores),
             identities,
             warps,
             new PatientCommitStep(

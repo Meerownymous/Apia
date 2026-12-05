@@ -18,8 +18,15 @@ namespace Apia.Tests.Backend;
 public sealed class PostgresMemories(string connection, int pool, IStoresIn<IDocumentSession> stores)
     : ITheoryMemories
 {
-    public PostgresMemories(string connection, int pool = 12)
+    private const int Pool = 12;
+
+    public PostgresMemories(string connection, int pool = Pool)
         : this(connection, pool, new EmptyStores<IDocumentSession>())
+    {
+    }
+
+    public PostgresMemories(string connection, IStoresIn<IDocumentSession> stores)
+        : this(connection, Pool, stores)
     {
     }
 
