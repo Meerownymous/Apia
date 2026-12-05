@@ -4,6 +4,7 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Marten;
+using Marten.Services;
 using OneOf;
 
 namespace Apia.Postgres;
@@ -16,10 +17,15 @@ public sealed class PostgresCommitStep(IDocumentStore store, IStoresIn<IDocument
 {
     public async Task<OneOf<Committed, Stale>> Outcome(IStagings staged)
     {
-        await using var session = store.LightweightSession(IsolationLevel.Serializable);
+        await using var connection = store.Storage.Database.CreateConnection();
+        await connection.OpenAsync();
+        // The transaction belongs to this step, so whatever Marten writes lands only when this step commits it.
+        await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.Serializable);
+        await using var session = store.LightweightSession(SessionOptions.ForTransaction(transaction));
         var outcome = await new StoreCommitStep(new PostgresStores(session, stores)).Outcome(staged);
         // A stale outcome stages nothing, so this saves only a committed outcome's writes.
         await session.SaveChangesAsync();
+        await transaction.CommitAsync();
         return outcome;
     }
 }
