@@ -1,5 +1,7 @@
+using System.Data;
 using System.Diagnostics;
 using Apia;
+using Apia.Identity;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
@@ -17,7 +19,8 @@ namespace Apia.Postgres;
 /// A commit the database keeps refusing while every read stands ends in TimeoutException after thirty seconds.
 /// </remarks>
 public sealed class PatientCommitStep(
-    IDocumentStore store, IStoresIn<IDocumentSession> stores, ICommitStep inner) : ICommitStep
+    IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores, ICommitStep inner)
+    : ICommitStep
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
@@ -49,24 +52,21 @@ public sealed class PatientCommitStep(
     private async Task<IReadOnlyCollection<Changed>> Overtaken(IStagings staged)
     {
         await using var naming = store.LightweightSession();
-        return await new StagedBranchChanges(staged.Changes(new PostgresStores(naming, stores))).StaleReads();
+        return await new StagedBranchChanges(staged.Changes(new PostgresStores(naming, identities, stores)))
+            .StaleReads();
     }
 
     private static bool Refusal(Exception thrown)
-        => Reports(thrown, PostgresErrorCodes.SerializationFailure)
+        => Moved(thrown)
+           || Reports(thrown, PostgresErrorCodes.SerializationFailure)
            || Reports(thrown, PostgresErrorCodes.DeadlockDetected)
-           || Reports(thrown, PostgresErrorCodes.UniqueViolation)
-           || Ended(thrown);
+           || Reports(thrown, PostgresErrorCodes.UniqueViolation);
+
+    /// <summary>Whether a read the commit stands on refused it, as the exception or one it wraps reports.</summary>
+    private static bool Moved(Exception thrown)
+        => thrown is DBConcurrencyException || (thrown.InnerException is { } wrapped && Moved(wrapped));
 
     private static bool Reports(Exception thrown, string state)
         => thrown is PostgresException refused && refused.SqlState == state
            || (thrown.InnerException is { } wrapped && Reports(wrapped, state));
-
-    /// <summary>
-    /// Whether Npgsql reports the transaction as already over, the shape a serialization failure takes
-    /// once Marten's resilience pipeline has retried the batch and swallowed the 40001.
-    /// </summary>
-    private static bool Ended(Exception thrown)
-        => thrown is InvalidOperationException && thrown.Source == typeof(NpgsqlTransaction).Assembly.GetName().Name
-           || (thrown.InnerException is { } wrapped && Ended(wrapped));
 }

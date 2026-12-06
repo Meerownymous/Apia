@@ -74,3 +74,7 @@ picked the design, and the new tests failed against the old code. See `docs/agen
 ### Build and test
 
 Build single-node and without restore: `dotnet build Apia.sln --no-restore /nodeReuse:false /m:1`. `dotnet test` additionally needs local port binding allowed. See `docs/agents/build-and-test.md`.
+
+### Performance review
+
+Ram, File and Postgres, measured by a throwaway `LoadHarness` in `tests/Apia.Tests`. See `docs/agents/performance-review.md`.

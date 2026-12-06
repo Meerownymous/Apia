@@ -1,3 +1,4 @@
+using System.Data;
 using System.Linq.Expressions;
 using Apia;
 using Apia.Identity;
@@ -40,11 +41,21 @@ public sealed class FileStore<T>(
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
         => conditions.Aggregate(All(), (narrowed, condition) => narrowed.Where(condition.Compile()));
 
-    public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
+    public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
     {
         await Resumed();
+        Refuse(read, await guard.Outcome(() => file.Versions(new ReadIds(read))));
+        if (saved.Count == 0 && removed.Count == 0)
+            return;
         foreach (var step in await guard.Outcome(() => file.Written(Stamped(saved), removed)))
             publication.Stage(step);
+    }
+
+    /// <summary>Throws where the stored versions contradict a read, before anything is staged.</summary>
+    private static void Refuse(Reads read, IReadOnlyDictionary<Guid, Guid> stored)
+    {
+        if (new MovedReads(read, stored).Any())
+            throw new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.");
     }
 
     /// <summary>Finishes a publication an earlier run left half done, before the read takes its turn.</summary>

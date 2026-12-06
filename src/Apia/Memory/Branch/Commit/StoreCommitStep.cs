@@ -1,11 +1,13 @@
+using System.Data;
 using Apia.Memory.Store;
 using OneOf;
 
 namespace Apia.Memory.Branch.Commit;
 
 /// <summary>
-/// A commit step over the given stores, as indivisible as those stores make it; backends decorate it with their
-/// turn.
+/// A commit step over the given stores, whose writing stands on the branch's reads: a store that refuses it
+/// makes the outcome Stale, naming every read that moved. Backends decorate it with their turn and publish the
+/// writing of a Committed outcome only.
 /// </summary>
 public sealed class StoreCommitStep(IStores stores) : ICommitStep
 {
@@ -14,10 +16,14 @@ public sealed class StoreCommitStep(IStores stores) : ICommitStep
         var changes = new StagedBranchChanges(staged.Changes(stores));
         // Resolving every change first makes an unidentifiable entity throw before the first write.
         var resolved = changes.Resolution();
-        var stale = await changes.StaleReads();
-        if (stale.Count > 0)
-            return new Stale(stale);
-        await resolved.Write();
-        return new Committed();
+        try
+        {
+            await resolved.Write();
+            return new Committed();
+        }
+        catch (DBConcurrencyException)
+        {
+            return new Stale(await changes.StaleReads());
+        }
     }
 }

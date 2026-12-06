@@ -40,7 +40,7 @@ public sealed class PostgresMemory : IMemory
         IGuard commits,
         IStoresIn<IDocumentSession> stores)
     {
-        recall = new ComposedRecall(new PostgresVaults(store, stores), warps);
+        recall = new ComposedRecall(new PostgresVaults(store, identities, stores), warps);
         branches = new PostgresBranches(store, identities, warps, commits, stores);
     }
 
