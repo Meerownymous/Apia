@@ -1,5 +1,6 @@
 using System.Data;
 using Apia;
+using Apia.Identity;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
@@ -13,7 +14,9 @@ namespace Apia.Postgres;
 /// One attempt at a commit in a serializable transaction, throwing when the database refuses it; compose it
 /// inside a <see cref="PatientCommitStep"/>.
 /// </summary>
-public sealed class PostgresCommitStep(IDocumentStore store, IStoresIn<IDocumentSession> stores) : ICommitStep
+public sealed class PostgresCommitStep(
+    IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores)
+    : ICommitStep
 {
     public async Task<OneOf<Committed, Stale>> Outcome(IStagings staged)
     {
@@ -22,7 +25,7 @@ public sealed class PostgresCommitStep(IDocumentStore store, IStoresIn<IDocument
         // The transaction belongs to this step, so whatever Marten writes lands only when this step commits it.
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.Serializable);
         await using var session = store.LightweightSession(SessionOptions.ForTransaction(transaction));
-        var outcome = await new StoreCommitStep(new PostgresStores(session, stores)).Outcome(staged);
+        var outcome = await new StoreCommitStep(new PostgresStores(session, identities, stores)).Outcome(staged);
         // A stale outcome stages nothing, so this saves only a committed outcome's writes.
         await session.SaveChangesAsync();
         await transaction.CommitAsync();

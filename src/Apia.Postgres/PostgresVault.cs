@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Apia;
+using Apia.Identity;
 using Apia.Memory.Store;
 using Apia.Memory.Vault;
 using Marten;
@@ -11,7 +12,8 @@ namespace Apia.Postgres;
 /// Read access to the entities of type T held by Postgres, through a session per read and the store the
 /// memory keeps T in, a specialised one included; conditions reach that store whole.
 /// </summary>
-public sealed class PostgresVault<T>(IDocumentStore store, IStoresIn<IDocumentSession> stores) : IVault<T>
+public sealed class PostgresVault<T>(IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores)
+    : IVault<T>
 {
     public async Task<OneOf<T, NotFound>> Entity(Guid id)
     {
@@ -34,5 +36,6 @@ public sealed class PostgresVault<T>(IDocumentStore store, IStoresIn<IDocumentSe
     }
 
     /// <summary>The vault of type T over the store the session holds it in.</summary>
-    private IVault<T> Vault(IDocumentSession session) => new StoreVault<T>(new PostgresStores(session, stores).Store<T>());
+    private IVault<T> Vault(IDocumentSession session)
+        => new StoreVault<T>(new PostgresStores(session, identities, stores).Store<T>());
 }

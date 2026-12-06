@@ -137,6 +137,28 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
+    public async Task Vault_All_StreamsEachBlobItsOwnBytes_WhenOneCommitSavedHundreds(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var branch = memory.Branches().Branch();
+        foreach (var index in Enumerable.Range(0, 200))
+            await branch.Save(new Blob<Poster>(
+                Guid.NewGuid(),
+                new Poster($"poster-{index}"),
+                new GivenContent(new MemoryStream(System.Text.Encoding.UTF8.GetBytes($"poster-{index}")))));
+        await branch.Commit();
+        var matching = 0;
+        await foreach (var blob in memory.Recall().Vault<Blob<Poster>>().All())
+        {
+            using var reader = new StreamReader(await blob.Content.Stream());
+            matching += await reader.ReadToEndAsync() == blob.Details.Title ? 1 : 0;
+        }
+
+        Assert.Equal(200, matching);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
     public async Task Vault_Entity_ReturnsNotFound_WhenSavedAndNotCommitted(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());

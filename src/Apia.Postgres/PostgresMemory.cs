@@ -62,10 +62,13 @@ public sealed class PostgresMemory : IMemory
         IStoresIn<IDocumentSession> stores)
     {
         var contents = new PostgresContents(store);
-        recall = new ComposedRecall(new BlobVaults(blobs, contents, new PostgresVaults(store, stores)), warps);
+        var identified = new BlobIdentities(blobs, identities);
+        recall = new ComposedRecall(
+            new BlobVaults(blobs, contents, new PostgresVaults(store, identified, stores)),
+            warps);
         branches = new PostgresBranches(
             store,
-            new BlobIdentities(blobs, identities),
+            identified,
             warps,
             blobs,
             contents,

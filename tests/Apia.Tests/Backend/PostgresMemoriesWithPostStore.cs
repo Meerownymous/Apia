@@ -4,6 +4,7 @@ using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
 using Apia.Tests.Entities;
+using Apia.Tests.Identity;
 using Marten;
 
 namespace Apia.Tests.Backend;
@@ -16,7 +17,7 @@ public sealed class PostgresMemoriesWithPostStore(string connection) : ITheoryMe
 {
     private readonly ITheoryMemories memories = new PostgresMemories(
         connection,
-        new EmptyStores<IDocumentSession>().With(session => new PostgresStore<Post>(session)));
+        new EmptyStores<IDocumentSession>().With(session => new PostgresStore<Post>(session, new PostId())));
 
     public IMemory Memory(IWarps warps) => memories.Memory(warps);
 
