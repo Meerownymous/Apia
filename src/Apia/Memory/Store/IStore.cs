@@ -33,10 +33,11 @@ public interface IStore<T>
     IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 
     /// <summary>
-    /// The stored version of each given id, as the one-argument form answers it, asked in one step with staging
-    /// the given entities under fresh versions and the removal of the given ids as one all-or-nothing writing;
-    /// the writing reaches the medium when the memory's commit publishes it, and only a commit step stages one.
+    /// Stores the given entities under fresh versions and removes the given ids as one all-or-nothing writing,
+    /// which stands on the given reads: a read that has moved refuses the writing with
+    /// <see cref="System.Data.DBConcurrencyException"/>, thrown here or when the memory's commit publishes it,
+    /// and nothing of it is written. The writing reaches the medium when the memory's commit publishes it; only
+    /// a commit step calls it.
     /// </summary>
-    Task<IReadOnlyDictionary<Guid, Guid>> Versions(
-        IReadOnlyCollection<Guid> ids, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed);
+    Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read);
 }

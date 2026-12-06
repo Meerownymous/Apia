@@ -17,9 +17,6 @@ public sealed class RefusingStore<T> : IStore<T>
 
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) => AsyncEnumerable.Empty<T>();
 
-    public Task<IReadOnlyDictionary<Guid, Guid>> Versions(
-        IReadOnlyCollection<Guid> ids, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
-        => saved.Count == 0 && removed.Count == 0
-            ? Versions(ids)
-            : throw new IOException($"The store of {typeof(T).Name} refuses every write.");
+    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
+        => throw new IOException($"The store of {typeof(T).Name} refuses every write.");
 }

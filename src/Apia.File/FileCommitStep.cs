@@ -17,7 +17,7 @@ public sealed class FileCommitStep(IPublication publication, ICommitStep inner) 
         try
         {
             var outcome = await inner.Outcome(staged);
-            // A stale outcome's files were staged too, and only a committed outcome's go out.
+            // Only a committed outcome's files go out; a stale outcome's staged files are discarded.
             await outcome.Match(_ => publication.Publish(), _ => publication.Discard());
             return outcome;
         }

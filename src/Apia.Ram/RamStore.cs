@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Data;
 using System.Linq.Expressions;
 using Apia;
 using Apia.Identity;
@@ -9,8 +10,8 @@ using OneOf;
 namespace Apia.Ram;
 
 /// <summary>
-/// Entities of type T kept in process, given a new version on every write. A writing joins the memory's
-/// held-back writings and becomes visible when a Committed commit writes them all.
+/// Entities of type T kept in process, given a new version on every write. A write joins the memory's
+/// held-back writings and becomes visible when the commit writes them all.
 /// </summary>
 public sealed class RamStore<T>(IIdentity<T> identity, ICollection<IWriting> held) : IStore<T>
 {
@@ -38,13 +39,11 @@ public sealed class RamStore<T>(IIdentity<T> identity, ICollection<IWriting> hel
                 (narrowed, condition) => narrowed.Where(condition.Compile()))
             .ToAsyncEnumerable();
 
-    public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(
-        IReadOnlyCollection<Guid> ids, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
+    public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
     {
-        // The versions are taken before the writing joins the held-back ones, which leave the entities untouched.
-        var stored = await Versions(ids);
+        if (new MovedReads(read, await Versions(new ReadIds(read))).Any())
+            throw new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.");
         held.Add(new RamChanges<T>(entities, IdentifiedEntities(saved), removed.ToList()));
-        return stored;
     }
 
     private IReadOnlyCollection<KeyValuePair<Guid, T>> IdentifiedEntities(IEnumerable<T> saved)

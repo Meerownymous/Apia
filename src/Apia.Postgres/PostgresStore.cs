@@ -13,8 +13,9 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// Entities of type T kept in one Marten session; reads stream row by row, and a commit asks the versions it
-/// read in the batch of its writes, which sends one statement per thousand entities of a large commit.
+/// Entities of type T kept in one Marten session, saved together when the session commits; reads stream row by
+/// row, a commit asks the reads its writing stands on in the batch of that writing, and a commit of many entities
+/// sends one statement per thousand.
 /// </summary>
 /// <remarks>
 /// The identity agrees with the id member Marten is configured with for T.
@@ -51,47 +52,12 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
         => Narrowed(session.Query<T>(), conditions).ToAsyncEnumerable();
 
-    public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(
-        IReadOnlyCollection<Guid> ids, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
+    public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
     {
         var mapping = await Mapping();
-        var wanted = ids.Distinct().ToArray();
-        return wanted.Length == 0
-            ? await Queued(mapping, saved, removed)
-            : await Answered(mapping, wanted, saved, removed);
-    }
-
-    /// <summary>
-    /// No version, with the writes queued to go out in the next batch the session sends, the commit's last one
-    /// at the latest.
-    /// </summary>
-    private async Task<IReadOnlyDictionary<Guid, Guid>> Queued(
-        IDocumentType mapping, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
-    {
-        await Write(mapping, saved, removed);
-        return new Dictionary<Guid, Guid>();
-    }
-
-    /// <summary>
-    /// The versions of the given ids, asked ahead of the writes in one batch, which so reads the versions the
-    /// writes replace and carries whatever the session had queued before.
-    /// </summary>
-    private async Task<IReadOnlyDictionary<Guid, Guid>> Answered(
-        IDocumentType mapping, Guid[] ids, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
-    {
-        var versions = new Dictionary<Guid, Guid>();
-        session.QueueOperation(new BatchedVersions(mapping, ids, versions));
-        await Write(mapping, saved, removed);
-        await session.SaveChangesAsync();
-        return versions;
-    }
-
-    /// <summary>
-    /// The saves and removals queued in the session's unit of work, inside the transaction the commit owns and
-    /// commits only when every read holds.
-    /// </summary>
-    private async Task Write(IDocumentType mapping, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
-    {
+        // Queued ahead of the writes, the question reads the versions they replace, and goes out in their batch.
+        if (new ReadIds(read).Count > 0)
+            session.QueueOperation(new StandingReads(mapping, read));
         if (saved.Count >= SetBased && await Plain(mapping))
             QueueUpserts(mapping, saved);
         else

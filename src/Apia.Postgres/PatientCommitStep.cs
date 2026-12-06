@@ -1,3 +1,4 @@
+using System.Data;
 using System.Diagnostics;
 using Apia;
 using Apia.Identity;
@@ -56,9 +57,14 @@ public sealed class PatientCommitStep(
     }
 
     private static bool Refusal(Exception thrown)
-        => Reports(thrown, PostgresErrorCodes.SerializationFailure)
+        => Moved(thrown)
+           || Reports(thrown, PostgresErrorCodes.SerializationFailure)
            || Reports(thrown, PostgresErrorCodes.DeadlockDetected)
            || Reports(thrown, PostgresErrorCodes.UniqueViolation);
+
+    /// <summary>Whether a read the commit stands on refused it, as the exception or one it wraps reports.</summary>
+    private static bool Moved(Exception thrown)
+        => thrown is DBConcurrencyException || (thrown.InnerException is { } wrapped && Moved(wrapped));
 
     private static bool Reports(Exception thrown, string state)
         => thrown is PostgresException refused && refused.SqlState == state

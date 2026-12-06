@@ -12,8 +12,8 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// One attempt at a commit in a serializable transaction, throwing when the database refuses it; compose it
-/// inside a <see cref="PatientCommitStep"/>.
+/// One attempt at a commit in a serializable transaction, whose reads go out in the batch of its writes; it
+/// throws when the database or a moved read refuses it, so compose it inside a <see cref="PatientCommitStep"/>.
 /// </summary>
 public sealed class PostgresCommitStep(
     IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores)
@@ -27,12 +27,16 @@ public sealed class PostgresCommitStep(
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.Serializable);
         await using var session = store.LightweightSession(SessionOptions.ForTransaction(transaction));
         var outcome = await new StoreCommitStep(new PostgresStores(session, identities, stores)).Outcome(staged);
-        // A stale outcome's writes ran in the transaction too, and disposing it uncommitted rolls them back.
+        // A store that refused before the batch leaves a stale outcome, and disposing the transaction uncommitted
+        // drops whatever the stores queued.
         await outcome.Match(_ => Commit(session, transaction), _ => Task.CompletedTask);
         return outcome;
     }
 
-    /// <summary>Sends what the stores left queued in the session and commits the transaction.</summary>
+    /// <summary>
+    /// Sends what the stores queued in the session as one batch and commits the transaction; a read that moved
+    /// throws out of the batch, and the transaction rolls back.
+    /// </summary>
     private static async Task Commit(IDocumentSession session, DbTransaction transaction)
     {
         await session.SaveChangesAsync();

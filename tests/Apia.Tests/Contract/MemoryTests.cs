@@ -392,6 +392,32 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
+    public async Task Commit_ReportsStaleNamingOnlyTheMovedEntity_WhenItRewroteAnotherItRead(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var moved = new User(Guid.NewGuid(), "Ada");
+        var rewritten = new User(Guid.NewGuid(), "Grace");
+        var seeding = memory.Branches().Branch();
+        await seeding.Save(moved);
+        await seeding.Save(rewritten);
+        await seeding.Commit();
+        var reading = memory.Branches().Branch();
+        await reading.Recall().Vault<User>().Entity(moved.UserId);
+        await reading.Recall().Vault<User>().Entity(rewritten.UserId);
+        var meddling = memory.Branches().Branch();
+        await meddling.Save(moved with { Username = "Ralph" });
+        await meddling.Commit();
+        await reading.Save(rewritten with { Username = "Bart" });
+
+        Assert.Equal(
+            new[] { new Changed(typeof(User), moved.UserId) },
+            (await reading.Commit()).Match(
+                _ => throw new InvalidOperationException("Committed"),
+                stale => stale.Changes));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
     public async Task Commit_ReportsStaleNamingEveryEntity_WhenEntitiesOfTwoTypesChangedSince(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());

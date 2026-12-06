@@ -28,7 +28,9 @@ public sealed class CommitComparisonTests
         var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
         var queued = new QueuedStores(guard, stores);
         var branches = new StoreBranches(
-            queued, identities, warps, new QueuedCommitStep(guard, new RamCommitStep(held, new StoreCommitStep(stores))));
+            queued, identities, warps, new QueuedCommitStep(
+                guard,
+                new RamCommitStep(held, new ComparedCommitStep(stores, new StoreCommitStep(stores)))));
         var posts = Enumerable.Range(0, read)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();

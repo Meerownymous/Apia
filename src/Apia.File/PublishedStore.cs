@@ -35,12 +35,8 @@ public sealed class PublishedStore<T>(IPublication publication, IGuard guard, IS
             yield return entity;
     }
 
-    public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(
-        IReadOnlyCollection<Guid> ids, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
-    {
-        await publication.Resume();
-        return await guard.Outcome(() => inner.Versions(ids, saved, removed));
-    }
+    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
+        => inner.Write(saved, removed, read);
 
     /// <summary>Every entity the stream yields, read in one go once the publication stands whole.</summary>
     private async Task<IReadOnlyCollection<T>> Settled(IAsyncEnumerable<T> streamed)
