@@ -72,7 +72,7 @@ public sealed class FileMemoryTests
         await seeding.Commit();
         // The untouched entity's bytes are spoiled where they lie: a commit that rewrote them would have to
         // parse them first and fail, or write them back in a form that no longer holds the mark.
-        foreach (var stored in Directory.EnumerateFiles(directory, "User.*"))
+        foreach (var stored in Directory.EnumerateFiles(directory))
             await System.IO.File.WriteAllTextAsync(
                 stored,
                 (await System.IO.File.ReadAllTextAsync(stored)).Replace("\"untouched\"", "###########"));
@@ -84,7 +84,7 @@ public sealed class FileMemoryTests
             "###########",
             string.Concat(
                 await Task.WhenAll(
-                    Directory.EnumerateFiles(directory, "User.*").Select(stored => System.IO.File.ReadAllTextAsync(stored)))));
+                    Directory.EnumerateFiles(directory).Select(stored => System.IO.File.ReadAllTextAsync(stored)))));
     }
 
     [Fact]
@@ -97,16 +97,20 @@ public sealed class FileMemoryTests
         await seeding.Save(touched);
         await seeding.Save(new User(Guid.NewGuid(), "untouched"));
         await seeding.Commit();
-        foreach (var stored in Directory.EnumerateFiles(directory, "User.*"))
+        foreach (var stored in Directory.EnumerateFiles(directory))
             await System.IO.File.WriteAllTextAsync(
                 stored,
                 (await System.IO.File.ReadAllTextAsync(stored)).Replace("\"untouched\"", "###########"));
         // Every rewrite leaves the earlier bytes behind, so these commits outgrow the live entities many
-        // times over and the type's file is compacted along the way.
-        foreach (var round in Enumerable.Range(0, 50))
+        // times over and the type's file is compacted along the way. Each one changes more entities than the
+        // log holds, so each one is merged into the index.
+        var beside = Enumerable.Range(0, 300).Select(_ => Guid.NewGuid()).ToList();
+        foreach (var round in Enumerable.Range(0, 8))
         {
             var touching = memory.Branches().Branch();
             await touching.Save(touched with { Username = $"touched in round {round}" });
+            foreach (var id in beside)
+                await touching.Save(new User(id, $"beside in round {round}"));
             await touching.Commit();
         }
 
@@ -114,7 +118,7 @@ public sealed class FileMemoryTests
             "###########",
             string.Concat(
                 await Task.WhenAll(
-                    Directory.EnumerateFiles(directory, "User.*").Select(stored => System.IO.File.ReadAllTextAsync(stored)))));
+                    Directory.EnumerateFiles(directory).Select(stored => System.IO.File.ReadAllTextAsync(stored)))));
     }
 
     [Fact]
@@ -137,7 +141,7 @@ public sealed class FileMemoryTests
             "a name to forget",
             string.Concat(
                 await Task.WhenAll(
-                    Directory.EnumerateFiles(directory, "User.*").Select(stored => System.IO.File.ReadAllTextAsync(stored)))));
+                    Directory.EnumerateFiles(directory).Select(stored => System.IO.File.ReadAllTextAsync(stored)))));
     }
 
     [Fact]
@@ -160,7 +164,7 @@ public sealed class FileMemoryTests
             "a name to forget",
             string.Concat(
                 await Task.WhenAll(
-                    Directory.EnumerateFiles(directory, "User.*").Select(stored => System.IO.File.ReadAllTextAsync(stored)))));
+                    Directory.EnumerateFiles(directory).Select(stored => System.IO.File.ReadAllTextAsync(stored)))));
     }
 
     [Fact]
@@ -224,6 +228,53 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
+    public async Task Vault_All_ReturnsEveryEntity_WhenTheLogIsMergedIntoTheIndexAtItsBlockBorders()
+    {
+        var memory = new FileMemory(
+            Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
+            new ExampleIdentities(),
+            new EmptyWarps());
+        // Even ids in index order, ten thousand of them, so the index spans more than two blocks of 4096 lines
+        // and an odd id falls between two neighbours.
+        var users = Enumerable.Range(0, 10_000)
+            .ToDictionary(index => Guid.ParseExact($"{2 * index + 2:x32}", "N"), index => $"seeded {index}");
+        var seeding = memory.Branches().Branch();
+        foreach (var (id, name) in users)
+            await seeding.Save(new User(id, name));
+        await seeding.Commit();
+        var changing = memory.Branches().Branch();
+        foreach (var index in new[] { 0, 4095, 4096, 8191, 9999 })
+        {
+            users[Guid.ParseExact($"{2 * index + 2:x32}", "N")] = $"changed {index}";
+            await changing.Save(new User(Guid.ParseExact($"{2 * index + 2:x32}", "N"), $"changed {index}"));
+        }
+        foreach (var index in new[] { 4094, 8192 })
+        {
+            users.Remove(Guid.ParseExact($"{2 * index + 2:x32}", "N"));
+            await changing.Delete<User>(Guid.ParseExact($"{2 * index + 2:x32}", "N"));
+        }
+        foreach (var odd in new[] { 2 * 4096 + 1, 2 * 8192 + 1, 2 * 10_000 + 1 })
+        {
+            users[Guid.ParseExact($"{odd:x32}", "N")] = $"added {odd}";
+            await changing.Save(new User(Guid.ParseExact($"{odd:x32}", "N"), $"added {odd}"));
+        }
+        await changing.Commit();
+        // More changes than the log holds: this commit merges the log, the changes at the borders among them,
+        // into the index.
+        var merging = memory.Branches().Branch();
+        foreach (var index in Enumerable.Range(1000, 300))
+        {
+            users[Guid.ParseExact($"{2 * index + 2:x32}", "N")] = $"merged {index}";
+            await merging.Save(new User(Guid.ParseExact($"{2 * index + 2:x32}", "N"), $"merged {index}"));
+        }
+        await merging.Commit();
+
+        Assert.Equal(
+            users.OrderBy(user => user.Key).Select(user => new User(user.Key, user.Value)),
+            (await memory.Recall().Vault<User>().All().ToListAsync()).OrderBy(user => user.UserId));
+    }
+
+    [Fact]
     public async Task Vault_All_ReturnsEveryEntity_WhenACompactionChangesTheIndexAtItsBlockBorders()
     {
         var memory = new FileMemory(
@@ -233,7 +284,7 @@ public sealed class FileMemoryTests
         var users = Enumerable.Range(0, 10_000)
             .ToDictionary(index => Guid.ParseExact($"{2 * index + 2:x32}", "N"), index => $"short {index}");
         // Every entity is written long, then short, so the bodies hold more than twice the live bytes and the
-        // commit after compacts the type.
+        // next merge compacts the type.
         foreach (var round in new[] { "seeded with a name long enough to outweigh the short one", "" })
         {
             var writing = memory.Branches().Branch();
@@ -258,6 +309,15 @@ public sealed class FileMemoryTests
             await changing.Save(new User(Guid.ParseExact($"{odd:x32}", "N"), $"added {odd}"));
         }
         await changing.Commit();
+        // More changes than the log holds: this commit merges the log, the changes at the borders among them,
+        // into the index.
+        var merging = memory.Branches().Branch();
+        foreach (var index in Enumerable.Range(1000, 300))
+        {
+            users[Guid.ParseExact($"{2 * index + 2:x32}", "N")] = $"merged {index}";
+            await merging.Save(new User(Guid.ParseExact($"{2 * index + 2:x32}", "N"), $"merged {index}"));
+        }
+        await merging.Commit();
 
         Assert.Equal(
             users.OrderBy(user => user.Key).Select(user => new User(user.Key, user.Value)),
@@ -274,7 +334,7 @@ public sealed class FileMemoryTests
             await seeding.Save(new User(Guid.ParseExact($"{index:x32}", "N"), name));
         await seeding.Commit();
         // The last entity in index order is spoiled in place, so it cannot be parsed and nothing else moves.
-        foreach (var stored in Directory.EnumerateFiles(directory, "User.*.bodies"))
+        foreach (var stored in Directory.EnumerateFiles(directory))
             await System.IO.File.WriteAllTextAsync(
                 stored,
                 (await System.IO.File.ReadAllTextAsync(stored)).Replace("\"third\"}", "\"third\","));
@@ -367,7 +427,7 @@ public sealed class FileMemoryTests
             "a name to forget",
             string.Concat(
                 await Task.WhenAll(
-                    Directory.EnumerateFiles(directory, "User.*").Select(stored => System.IO.File.ReadAllTextAsync(stored)))));
+                    Directory.EnumerateFiles(directory).Select(stored => System.IO.File.ReadAllTextAsync(stored)))));
     }
 
     [Fact]
@@ -397,7 +457,7 @@ public sealed class FileMemoryTests
             "a name to forget",
             string.Concat(
                 await Task.WhenAll(
-                    Directory.EnumerateFiles(directory, "User.*").Select(stored => System.IO.File.ReadAllTextAsync(stored)))));
+                    Directory.EnumerateFiles(directory).Select(stored => System.IO.File.ReadAllTextAsync(stored)))));
     }
 
     [Fact]

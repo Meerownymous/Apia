@@ -8,8 +8,9 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// Entities of type T kept in their type's file; a write changes what it changed and becomes visible when the
-/// memory's publication goes out, reads run beside each other, and All streams while commits go ahead.
+/// Entities of type T kept in their type's files and the memory's commit log; a write changes what it changed
+/// and becomes visible when the memory's publication goes out, reads run beside each other, and All streams
+/// while commits go ahead.
 /// </summary>
 public sealed class FileStore<T>(
     IIdentity<T> identity,
@@ -21,20 +22,20 @@ public sealed class FileStore<T>(
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {
         await Resumed();
-        return await guard.Outcome(() => file.Entity(id));
+        return await guard.Outcome(async () => await file.Entity(id, await publication.Logged()));
     }
 
     public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
     {
         await Resumed();
-        return await guard.Outcome(() => file.Versions(ids));
+        return await guard.Outcome(async () => await file.Versions(ids, await publication.Logged()));
     }
 
     public async IAsyncEnumerable<T> All()
     {
         await Resumed();
         // The state is taken under the guard; the stream reads it on after the guard is let go.
-        await foreach (var stored in await guard.Outcome(file.Entities))
+        await foreach (var stored in await guard.Outcome(async () => await file.Entities(await publication.Logged())))
             yield return stored.Entity;
     }
 
@@ -44,11 +45,10 @@ public sealed class FileStore<T>(
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
     {
         await Resumed();
-        Refuse(read, await guard.Outcome(() => file.Versions(new ReadIds(read))));
+        Refuse(read, await guard.Outcome(async () => await file.Versions(new ReadIds(read), await publication.Logged())));
         if (saved.Count == 0 && removed.Count == 0)
             return;
-        foreach (var step in await guard.Outcome(() => file.Written(Stamped(saved), removed)))
-            publication.Stage(step);
+        publication.Stage(await guard.Outcome(async () => await file.Changes(Stamped(saved), removed, await publication.Logged())));
     }
 
     /// <summary>Throws where the stored versions contradict a read, before anything is staged.</summary>

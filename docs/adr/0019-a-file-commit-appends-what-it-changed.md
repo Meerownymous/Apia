@@ -49,6 +49,10 @@ erasure or a replayed record finds the same bytes, dead in every later state, or
 This amends [ADR-0013](0013-a-point-read-costs-the-index-and-the-entity.md): its index moves into a file
 of its own, and a point read still costs the index and the one entity.
 
+Amended by [ADR-0023](0023-a-file-commit-is-one-frame-of-the-directorys-log.md): a commit appends one frame
+to the directory's log, and the walk above writes the index and bodies when a commit merges the log into
+them.
+
 ## What was measured
 
 Posts of about 240 bytes each, three alternating runs of the code before and after, milliseconds:
@@ -126,7 +130,8 @@ the first commit to the last.
 ## Consequences
 
 - A commit parses and serialises the entities it changed alone. It still copies the index, 97 bytes per
-  entity of the type, which is what grows with the type; an index in two levels would end that.
+  entity of the type, which is what grows with the type; an index in two levels would end that, and
+  [ADR-0023](0023-a-file-commit-is-one-frame-of-the-directorys-log.md) builds it from the index and the log.
 - A commit and `All()` hold one block of the index in memory, about 400 KB, however large the type, and
   `All()` holds the run of bodies it reads, up to a mebibyte. The format counts entities, bytes and
   generations in 19 digits, a long's widest, and an entity's body takes up to 2 147 483 647 bytes; beyond
@@ -162,4 +167,5 @@ the first commit to the last.
   two to two and a half times the cost of erasing them.
 - An index in two levels, a small one rewritten per commit and merged into the large one now and then — a
   commit's cost would stop growing with the type; at 50 000 entities the index copy costs less than the
-  commit's fixed cost of about 13 ms, so it waits for a type where it shows.
+  commit's fixed cost of about 13 ms, so it waits for a type where it shows. ADR-0023 takes it, with the
+  log as the small level, once the fixed cost has gone too.
