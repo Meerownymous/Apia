@@ -190,6 +190,13 @@ The library's contract suite, [`MemoryTests`](tests/Apia.Tests/Contract/MemoryTe
 promise above on all three backends. Set `APIA_POSTGRES_CONNECTION` to include Postgres; an unreachable
 backend is reported as skipped by name.
 
+## Examples
+
+[`examples/Timelines`](examples/Timelines) is a personal timelines application: people create timelines and
+post places, links and texts into them, tag them and find them again by tag. It uses Apia's public surface
+alone, composes a memory for RAM, File and Postgres, and
+[`examples/Timelines.Tests`](examples/Timelines.Tests) runs every use case against all three.
+
 ## More
 
 The glossary is [CONTEXT.md](CONTEXT.md), the decisions are in [docs/adr](docs/adr). The projects are

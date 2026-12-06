@@ -1,0 +1,26 @@
+using Apia.Memory.Branch;
+using Apia.Memory.Branch.Commit;
+using OneOf;
+using Timelines.Entities;
+
+namespace Timelines.UseCases;
+
+/// <summary>Gives a person a new timeline; any number of timelines per person is possible.</summary>
+public sealed class TimelineCreation(IBranches branches)
+    : IUseCase<CreateTimeline, OneOf<Timeline, Unacceptable, Stale>>
+{
+    public Task<OneOf<Timeline, Unacceptable, Stale>> Run(CreateTimeline request)
+        => string.IsNullOrWhiteSpace(request.Title)
+            ? Task.FromResult<OneOf<Timeline, Unacceptable, Stale>>(
+                new Unacceptable("A timeline needs a title."))
+            : Created(new Timeline(Guid.NewGuid(), request.OwnerId, request.Title));
+
+    private async Task<OneOf<Timeline, Unacceptable, Stale>> Created(Timeline timeline)
+    {
+        var branch = branches.Branch();
+        await branch.Save(timeline);
+        return (await branch.Commit()).Match<OneOf<Timeline, Unacceptable, Stale>>(
+            _ => timeline,
+            stale => stale);
+    }
+}
