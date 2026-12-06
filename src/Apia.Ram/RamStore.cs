@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Data;
 using System.Linq.Expressions;
 using Apia;
 using Apia.Identity;
@@ -38,10 +39,11 @@ public sealed class RamStore<T>(IIdentity<T> identity, ICollection<IWriting> hel
                 (narrowed, condition) => narrowed.Where(condition.Compile()))
             .ToAsyncEnumerable();
 
-    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
+    public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
     {
+        if (new MovedReads(read, await Versions(new ReadIds(read))).Any())
+            throw new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.");
         held.Add(new RamChanges<T>(entities, IdentifiedEntities(saved), removed.ToList()));
-        return Task.CompletedTask;
     }
 
     private IReadOnlyCollection<KeyValuePair<Guid, T>> IdentifiedEntities(IEnumerable<T> saved)

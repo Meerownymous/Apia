@@ -55,7 +55,8 @@ its read-then-commit to 936 a second (+6 %). The README recommends it.
   which is correct and slower.
 - Read, then commit, stays 27 % behind raw Npgsql: the commit asks the versions it read in a statement of
   its own. Folding that check into the write batch gained 28 % on raw Npgsql and changes `IStore`; it is
-  left for its own change.
+  left for its own change. Amended by
+  [ADR-0022](0022-a-commit-writes-on-the-reads-it-stands-on.md), which sends the check in the write batch.
 
 ## Considered Options
 
