@@ -13,10 +13,10 @@ On Postgres a store queues a Marten operation that asks the versions of the read
 commit sends every type's question and writes in one batch. Once the batch has run, the operation refuses it
 with a `DBConcurrencyException` whose data holds the type's moved reads, and the commit answers Stale naming
 every one of them. Ram compares every read before it writes (`ComparedCommitStep`) and so answers Stale
-without a refusal. File compares against the file it reads to stage the writing, and a refused File commit
-names its moved reads with `Versions(ids)`. Amends [ADR-0010](0010-a-refusal-is-asked-about.md): a refusal
-that names no moved read is asked about too. Amends the last consequence of
-[ADR-0021](0021-a-postgres-store-streams-and-saves-many-entities-at-once.md).
+without a refusal. File asks the type's index for the versions of the reads before it stages the writing,
+and a refused File commit names its moved reads with `Versions(ids)`. Amends
+[ADR-0010](0010-a-refusal-is-asked-about.md): a refusal that names no moved read is asked about too.
+Amends the last consequence of [ADR-0021](0021-a-postgres-store-streams-and-saves-many-entities-at-once.md).
 
 ## Why
 
@@ -59,8 +59,8 @@ from 856 to 1 135 a second at 5ce0517.
 - Every store honours the reads, a specialised one too; `ReadIds` names what to ask and `MovedReads` what
   contradicts a read. A store that ignores the reads commits over a moved read.
 - A type the commit read without writing is written as a comparison: `Write` with nothing to save.
-- File reads a written type's file once, compares against it and stages from it. A Stale File commit reads that
-  file and stages nothing.
+- File looks up the version of each read in the type's index, a search per read, before it stages the writing.
+  A Stale File commit stages nothing.
 - Ram compares each read twice in process: the commit step before the writing, and the store while it holds the
   writing.
 - A Postgres commit holds the row locks of its writes for one batch, however many types it read.
