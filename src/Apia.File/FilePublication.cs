@@ -29,21 +29,33 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     private readonly string recording = Path.Combine(directory, ".apia.publication.written");
     private readonly string deferred = Path.Combine(directory, ".apia.deferred");
     private readonly string deferring = Path.Combine(directory, ".apia.deferred.written");
-    private readonly List<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>> staged = new();
+    // The staged changes of entities, and apart from them the staged steps a record keeps.
+    private readonly List<OneOf<SavedEntity, RemovedEntity>> changed = new();
+    private readonly List<OneOf<PendingMove, Erasure, Leftover>> kept = new();
     // The waiting steps of the current log this publication has carried out, so it carries out each one once;
     // a fresh memory carries every one of them out again, which leaves the same bytes.
     private readonly HashSet<string> settled = new();
     private long settledLog = -1;
 
-    public void Stage(OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity> step) => staged.Add(step);
+    public void Stage(IEnumerable<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>> steps)
+    {
+        // One delegate of each kind serves every step: a commit stages one step for each entity it changes.
+        Action<PendingMove> move = staged => kept.Add(staged);
+        Action<Erasure> erasure = staged => kept.Add(staged);
+        Action<Leftover> leftover = staged => kept.Add(staged);
+        Action<SavedEntity> saved = staged => changed.Add(staged);
+        Action<RemovedEntity> removed = staged => changed.Add(staged);
+        changed.EnsureCapacity(changed.Count + (steps.TryGetNonEnumeratedCount(out var count) ? count : 0));
+        foreach (var step in steps)
+            step.Switch(move, erasure, leftover, saved, removed);
+    }
 
     public async Task Publish()
     {
         var state = await log.State();
-        var changes = Changes(staged);
-        if (staged.Count == 0)
+        if (changed.Count == 0 && kept.Count == 0)
             await Settle(state);
-        else if (Moves(staged).Any() || state.Changes + changes.Count > Merging || state.Length + Size(changes) > Reaching)
+        else if (Moves(kept).Any() || state.Changes + changed.Count > Merging || state.Length + Size(changed) > Reaching)
             await Merge(state);
         else
             await Append(state);
@@ -51,9 +63,9 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
 
     public Task Discard()
     {
-        foreach (var move in Moves(staged))
+        foreach (var move in Moves(kept))
             Delete(move.Pending);
-        staged.Clear();
+        Clear();
         return Task.CompletedTask;
     }
 
@@ -70,8 +82,8 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     /// </summary>
     private async Task Append(LogState state)
     {
-        await log.Append(state, Changes(staged), Later(Kept(staged)).Select(WaitingLine).ToList());
-        staged.Clear();
+        await log.Append(state, changed, Later(kept).Select(WaitingLine).ToList());
+        Clear();
         await Settle(await log.State());
     }
 
@@ -99,7 +111,7 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         // The steps the log leaves waiting move into the record, since the log goes once readers let it go;
         // the erasures already carried out stand flushed by the merge, which appends to the same bodies.
         await Move(
-            Kept(staged).Select(Line)
+            kept.Select(Line)
                 .Concat(merged.Select(step => step.Match(move => Line(move), erasure => Line(erasure), leftover => Line(leftover))))
                 .Concat(state.Waiting.Except(Settled(state)))
                 .Append(Line(new Leftover(state.Log, new Readers(directory, LogReaders, state.Generation)))));
@@ -110,35 +122,41 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     /// Each entity type the log or the staged changes touch, with what changed in it: the bytes of what the log
     /// holds, read from the log, and over them the staged changes.
     /// </summary>
-    private async Task<IReadOnlyList<(TypeLog Type, IReadOnlyDictionary<Guid, OneOf<StoredBody, None>> Changes)>> Merged(LogState state)
+    private async Task<IReadOnlyList<(TypeLog Type, IEnumerable<OneOf<SavedEntity, RemovedEntity>> Changes)>> Merged(LogState state)
     {
-        var merged = new Dictionary<string, (TypeLog Type, Dictionary<Guid, OneOf<StoredBody, None>> Changes)>();
+        var merged = new Dictionary<string, (TypeLog Type, List<OneOf<SavedEntity, RemovedEntity>> Changes)>();
         foreach (var (key, type) in state.Types)
         {
-            var changes = new Dictionary<Guid, OneOf<StoredBody, None>>();
+            var changes = new List<OneOf<SavedEntity, RemovedEntity>>();
             foreach (var (id, entry) in type.Entries)
-                changes[id] = await entry.Match<Task<OneOf<StoredBody, None>>>(
-                    async place => new StoredBody(place.Version, await Body(place)),
-                    none => Task.FromResult<OneOf<StoredBody, None>>(none));
+                changes.Add(await entry.Match<Task<OneOf<SavedEntity, RemovedEntity>>>(
+                    async place => new SavedEntity(type.Directory, type.Type, id, place.Version, await Body(place)),
+                    _ => Task.FromResult<OneOf<SavedEntity, RemovedEntity>>(new RemovedEntity(type.Directory, type.Type, id))));
             merged[key] = (type, changes);
         }
-        foreach (var change in Changes(staged))
-            change.Switch(
-                saved => Into(merged, saved.Directory, saved.Type)[saved.Id] = new StoredBody(saved.Version, saved.Body),
-                removed => Into(merged, removed.Directory, removed.Type)[removed.Id] = new None());
-        return merged.Values.Select(type => (type.Type, (IReadOnlyDictionary<Guid, OneOf<StoredBody, None>>)type.Changes)).ToList();
+        // A store stages its type's changes one after another, so the type is looked up once per run of them,
+        // and they follow what the log holds, so that they win over it.
+        var run = (Directory: "", Type: "", Changes: new List<OneOf<SavedEntity, RemovedEntity>>());
+        foreach (var change in changed)
+        {
+            var (folder, name) = change.Match(saved => (saved.Directory, saved.Type), removed => (removed.Directory, removed.Type));
+            if (run.Directory != folder || run.Type != name)
+                run = (folder, name, Into(merged, folder, name));
+            run.Changes.Add(change);
+        }
+        return merged.Values.Select(type => (type.Type, (IEnumerable<OneOf<SavedEntity, RemovedEntity>>)type.Changes)).ToList();
     }
 
     /// <summary>The changes of the type in this directory under this name, none yet where the log holds none.</summary>
-    private static Dictionary<Guid, OneOf<StoredBody, None>> Into(
-        Dictionary<string, (TypeLog Type, Dictionary<Guid, OneOf<StoredBody, None>> Changes)> merged,
+    private static List<OneOf<SavedEntity, RemovedEntity>> Into(
+        Dictionary<string, (TypeLog Type, List<OneOf<SavedEntity, RemovedEntity>> Changes)> merged,
         string folder,
         string name)
     {
         if (!merged.TryGetValue(Path.Combine(folder, name), out var type))
             merged[Path.Combine(folder, name)] = type = (
                 new TypeLog(folder, name, 0, System.Collections.Immutable.ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty),
-                new Dictionary<Guid, OneOf<StoredBody, None>>());
+                new List<OneOf<SavedEntity, RemovedEntity>>());
         return type.Changes;
     }
 
@@ -165,7 +183,7 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         await Write(record, recording, lines.Concat(await Lines(deferred)).Append(Complete));
         // Once recorded, the staged files belong to the record: a move that fails here leaves them for the
         // next run to finish, and a discard that follows deletes none of them.
-        staged.Clear();
+        Clear();
         await visible.Outcome(Finish);
     }
 
@@ -347,27 +365,12 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         }
     }
 
-    /// <summary>The staged changes of entities, in the order they were staged.</summary>
-    private static IReadOnlyList<OneOf<SavedEntity, RemovedEntity>> Changes(
-        IEnumerable<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>> steps)
-        => steps
-            .SelectMany(step => step.Match(
-                _ => Array.Empty<OneOf<SavedEntity, RemovedEntity>>(),
-                _ => Array.Empty<OneOf<SavedEntity, RemovedEntity>>(),
-                _ => Array.Empty<OneOf<SavedEntity, RemovedEntity>>(),
-                saved => new OneOf<SavedEntity, RemovedEntity>[] { saved },
-                removed => new OneOf<SavedEntity, RemovedEntity>[] { removed }))
-            .ToList();
-
-    /// <summary>The staged steps a record keeps: moves and the steps that wait on readers.</summary>
-    private static IEnumerable<OneOf<PendingMove, Erasure, Leftover>> Kept(
-        IEnumerable<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>> steps)
-        => steps.SelectMany(step => step.Match(
-            move => new OneOf<PendingMove, Erasure, Leftover>[] { move },
-            erasure => new OneOf<PendingMove, Erasure, Leftover>[] { erasure },
-            leftover => new OneOf<PendingMove, Erasure, Leftover>[] { leftover },
-            _ => Array.Empty<OneOf<PendingMove, Erasure, Leftover>>(),
-            _ => Array.Empty<OneOf<PendingMove, Erasure, Leftover>>()));
+    /// <summary>Lets go of everything staged.</summary>
+    private void Clear()
+    {
+        changed.Clear();
+        kept.Clear();
+    }
 
     /// <summary>About how many bytes the staged changes take in a frame of the log.</summary>
     private static long Size(IEnumerable<OneOf<SavedEntity, RemovedEntity>> changes)
@@ -398,9 +401,6 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
 
     private static IEnumerable<PendingMove> Moves(IEnumerable<OneOf<PendingMove, Erasure, Leftover>> steps)
         => steps.SelectMany(step => step.Match(move => new[] { move }, _ => Array.Empty<PendingMove>(), _ => Array.Empty<PendingMove>()));
-
-    private static IEnumerable<PendingMove> Moves(IEnumerable<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>> steps)
-        => Moves(Kept(steps));
 
     /// <summary>The steps that wait on readers, in order.</summary>
     private static IEnumerable<OneOf<Erasure, Leftover>> Later(IEnumerable<OneOf<PendingMove, Erasure, Leftover>> steps)

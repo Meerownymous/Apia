@@ -68,7 +68,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     }
 
     public async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> Merged(
-        IReadOnlyDictionary<Guid, OneOf<StoredBody, None>> changes,
+        IEnumerable<OneOf<SavedEntity, RemovedEntity>> changes,
         long sequence,
         long waited)
     {
@@ -303,17 +303,31 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     private static StoredRun Extended(StoredRun run, int length)
         => run with { Length = run.Length + length, Count = run.Count + 1 };
 
-    /// <summary>Every changed id in index order, with the bytes of its saved entity or as removed.</summary>
-    private static IReadOnlyList<IndexChange> Sorted(IReadOnlyDictionary<Guid, OneOf<StoredBody, None>> changes)
-        => changes
-            .Select(change => (Id: change.Key.ToString("N"), Change: change))
-            .OrderBy(change => change.Id, StringComparer.Ordinal)
-            .Select(change => new IndexChange(
-                Encoding.ASCII.GetBytes(change.Id),
-                change.Change.Value.Match<OneOf<FreshBody, None>>(
-                    body => new FreshBody(change.Change.Key, body.Version, body.Body),
-                    none => none)))
+    /// <summary>
+    /// Every changed id once, in index order, with the bytes of its saved entity or as removed; of the changes of
+    /// one id the last one counts.
+    /// </summary>
+    private static IReadOnlyList<IndexChange> Sorted(IEnumerable<OneOf<SavedEntity, RemovedEntity>> changes)
+    {
+        var latest = new Dictionary<Guid, OneOf<FreshBody, None>>(changes.TryGetNonEnumeratedCount(out var count) ? count : 0);
+        foreach (var change in changes)
+            change.Switch(
+                saved => latest[saved.Id] = new FreshBody(saved.Id, saved.Version, saved.Body),
+                removed => latest[removed.Id] = new None());
+        // An id compares as its 32 hexadecimal digits do, so the ids sort in index order before they are spelled.
+        return latest
+            .OrderBy(change => change.Key)
+            .Select(change => new IndexChange(Digits(change.Key), change.Value))
             .ToList();
+    }
+
+    /// <summary>The 32 hexadecimal digits an index line spells this id in.</summary>
+    private static byte[] Digits(Guid id)
+    {
+        var digits = new byte[32];
+        Utf8Formatter.TryFormat(id, digits, out _, 'N');
+        return digits;
+    }
 
     /// <summary>
     /// Walks the old index and the changes together in index order, a block of lines at a time: each run of

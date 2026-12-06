@@ -42,19 +42,22 @@ figure, so each figure holds one merge; milliseconds:
 
 | Entities | Update one, median | Update one, p99 | Insert one, median | Seeding them in one commit | 200 point reads | `All()` |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 000, before | 17,8–18,0 | 51–55 | 13,2–14,0 | 15–16 | 28–29 | 8–9 |
-| 1 000, after | 3,9–4,1 | 8–9 | 4,0–5,0 | 22–24 | 23–33 | 6–9 |
-| 50 000, before | 18,6–21,9 | 25–31 | 16,1–17,5 | 92–124 | 26–45 | 80–83 |
-| 50 000, after | 3,9–4,0 | 8–9 | 4,0–4,9 | 217–227 | 33–34 | 68–78 |
-| 200 000, before | 31,1–32,1 | 41–50 | 26,9–28,2 | 380–405 | 18–37 | 224–269 |
-| 200 000, after | 3,9 | 6 | 4,8–4,9 | 779–810 | 35–36 | 233–255 |
+| 1 000, before | 16,9–17,2 | 52–54 | 13,0–13,7 | 15–17 | 29–31 | 9 |
+| 1 000, after | 4,0–4,1 | 6–8 | 4,1–4,9 | 21–31 | 28–31 | 8 |
+| 50 000, before | 19,4–20,0 | 26–79 | 16,0–17,0 | 88–115 | 23–35 | 82–86 |
+| 50 000, after | 3,9–4,0 | 6–9 | 4,0 | 193–198 | 24–35 | 63–81 |
+| 200 000, before | 30,0–30,7 | 41–43 | 26,3–27,2 | 359–425 | 26–36 | 242–293 |
+| 200 000, after | 3,6–4,0 | 6–9 | 3,9–4,1 | 635–736 | 32–34 | 241–264 |
 
 Eight commits at once on 1 000 posts, five seconds, three alternating runs: 54–58 commits a second before,
 217–244 after, one flush each.
 
-A commit now costs its one flush, however large its type. Seeding takes about twice as long: the commit
-stages every entity as a change of its own and merges them as ADR-0019 did; four seedings of 200 000 in one
-process took 331–598 ms before and 438–777 ms after, so the disk sets much of the spread. Point reads and
+A commit now costs its one flush, however large its type. The seeding column measures the JIT as much as the
+code: the warm-up's 600 commits each run the whole write path of the code before, which the runtime then
+compiles fully, where the code after merges once every 256 changes and seeds with code compiled at tier 0.
+With tiered compilation off, two alternating runs seeded 200 000 in 502 and 1 433 ms before and in 443 and
+1 102 ms after, and 50 000 in 111 and 132 ms before and in 132 and 133 ms after. Four seedings of 200 000 in
+one process took 313–631 ms before and 332–668 ms after; the disk sets much of the spread. Point reads and
 `All()` stay within the runs' spread.
 
 ## Consequences

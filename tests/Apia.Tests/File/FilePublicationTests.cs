@@ -17,8 +17,8 @@ public sealed class FilePublicationTests
         var blocked = Directory.CreateDirectory(Path.Combine(directory, "second")).FullName;
         await System.IO.File.WriteAllTextAsync(first, "first");
         await System.IO.File.WriteAllTextAsync(second, "second");
-        publication.Stage(new PendingMove(first, Path.Combine(directory, "first")));
-        publication.Stage(new PendingMove(second, blocked));
+        publication.Stage([new PendingMove(first, Path.Combine(directory, "first"))]);
+        publication.Stage([new PendingMove(second, blocked)]);
         try { await publication.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         // A failed commit discards its publication, as FileCommitStep does.
         await publication.Discard();
@@ -39,8 +39,8 @@ public sealed class FilePublicationTests
         var blocked = Directory.CreateDirectory(Path.Combine(directory, "next")).FullName;
         await System.IO.File.WriteAllTextAsync(kept, "visible secret");
         await System.IO.File.WriteAllTextAsync(pending, "next");
-        publication.Stage(new PendingMove(pending, blocked));
-        publication.Stage(new Erasure(kept, 8, 6, new Readers(directory, "Kept", 1)));
+        publication.Stage([new PendingMove(pending, blocked)]);
+        publication.Stage([new Erasure(kept, 8, 6, new Readers(directory, "Kept", 1))]);
         try { await publication.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         await publication.Discard();
         Directory.Delete(blocked);

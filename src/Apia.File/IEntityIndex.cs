@@ -1,5 +1,4 @@
 using OneOf;
-using Apia;
 
 namespace Apia.File;
 
@@ -19,13 +18,13 @@ public interface IEntityIndex
     Task<IndexedEntities> Entities();
 
     /// <summary>
-    /// The steps that make the index hold these changes, a saved body or a removal under each id, at this
-    /// sequence: the bodies appended or copied afresh and the index written beside its target, both left
+    /// The steps that make the index hold these changes at this sequence, a later change of an id winning over
+    /// an earlier one: the bodies appended or copied afresh and the index written beside its target, both left
     /// pending, and the bodies a copy replaces, which wait for the readers up to the waited generation. Every
     /// entity the changes leave alone keeps its stored bytes.
     /// </summary>
     Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> Merged(
-        IReadOnlyDictionary<Guid, OneOf<StoredBody, None>> changes,
+        IEnumerable<OneOf<SavedEntity, RemovedEntity>> changes,
         long sequence,
         long waited);
 }

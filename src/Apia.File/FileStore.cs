@@ -48,8 +48,7 @@ public sealed class FileStore<T>(
         Refuse(read, await guard.Outcome(async () => await file.Versions(new ReadIds(read), await publication.Logged())));
         if (saved.Count == 0 && removed.Count == 0)
             return;
-        foreach (var step in await guard.Outcome(async () => await file.Changes(Stamped(saved), removed, await publication.Logged())))
-            publication.Stage(step);
+        publication.Stage(await guard.Outcome(async () => await file.Changes(Stamped(saved), removed, await publication.Logged())));
     }
 
     /// <summary>Throws where the stored versions contradict a read, before anything is staged.</summary>

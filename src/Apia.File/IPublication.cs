@@ -9,11 +9,11 @@ namespace Apia.File;
 public interface IPublication
 {
     /// <summary>
-    /// Takes an entity to be saved or removed when the publication goes out, a file written for a target, to be
-    /// moved over it then, or bytes to be overwritten or a file to be deleted once the readers they wait for
-    /// have finished.
+    /// Takes these steps, in their order: entities to be saved or removed when the publication goes out, files
+    /// written for a target, to be moved over it then, and bytes to be overwritten or files to be deleted once
+    /// the readers they wait for have finished.
     /// </summary>
-    void Stage(OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity> step);
+    void Stage(IEnumerable<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>> steps);
 
     /// <summary>
     /// Makes everything staged visible at once and durable on the disk, then overwrites and deletes what no

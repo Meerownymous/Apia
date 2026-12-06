@@ -75,17 +75,19 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
             .Select(entity => new SavedEntity(directory, type, entity.Key, entity.Value.Version, json.Body(entity.Value.Entity)))
             .ToList();
         var entries = Logged(logged);
-        var ids = saved.Keys.Concat(removed).Distinct().ToList();
-        var based = await index.Places(ids.Where(id => !entries.Entries.ContainsKey(id)).ToList());
+        var ids = saved.Keys.Where(id => !removing.Contains(id)).Concat(removing).ToList();
+        var based = await index.Places(entries.Entries.Count == 0 ? ids : ids.Where(id => !entries.Entries.ContainsKey(id)).ToList());
         var readers = new Readers(directory, type, Math.Max(entries.Generation, based.Generation));
-        return
-        [
-            .. bodies.Select<SavedEntity, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(body => body),
-            .. removed.Distinct().Select<Guid, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(id => new RemovedEntity(directory, type, id)),
-            .. ids.SelectMany(id => Ended(id, entries, based))
-                .Select<StoredPlace, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(place => new Erasure(place.File, place.Offset, place.Length, readers)),
-            new Leftover(Path.Combine(directory, $"{type}.{readers.Generation}.reading"), readers)
-        ];
+        var steps = new List<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(ids.Count + based.Places.Count + 1);
+        steps.AddRange(bodies.Select<SavedEntity, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(body => body));
+        steps.AddRange(removing.Select<Guid, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(id => new RemovedEntity(directory, type, id)));
+        // Only ids stored somewhere end bytes: the ones the index found, and the ones the log saved.
+        steps.AddRange(
+            based.Places.Values
+                .Concat(Logged(ids, entries))
+                .Select<StoredPlace, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(place => new Erasure(place.File, place.Offset, place.Length, readers)));
+        steps.Add(new Leftover(Path.Combine(directory, $"{type}.{readers.Generation}.reading"), readers));
+        return steps;
     }
 
     /// <summary>What the log holds for this type, nothing where it holds nothing.</summary>
@@ -94,13 +96,13 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
             ? entries
             : new TypeLog(directory, type, 0, ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty);
 
-    /// <summary>Where the bytes lie that a change of this id ends, none where the id is stored nowhere.</summary>
-    private static IEnumerable<StoredPlace> Ended(Guid id, TypeLog entries, IndexedPlaces based)
-    {
-        if (entries.Entries.TryGetValue(id, out var entry))
-            return entry.Match(place => new[] { place }, _ => Array.Empty<StoredPlace>());
-        return based.Places.TryGetValue(id, out var place) ? new[] { place } : Array.Empty<StoredPlace>();
-    }
+    /// <summary>Where the log holds the bytes of these ids, for the ids it saved.</summary>
+    private static IEnumerable<StoredPlace> Logged(IReadOnlyCollection<Guid> ids, TypeLog entries)
+        => entries.Entries.Count == 0
+            ? Array.Empty<StoredPlace>()
+            : ids.SelectMany(id => entries.Entries.TryGetValue(id, out var entry)
+                ? entry.Match(place => new[] { place }, _ => Array.Empty<StoredPlace>())
+                : Array.Empty<StoredPlace>());
 
     /// <summary>A mark file opened for reading, beside every other reader of its state.</summary>
     private static FileStream Mark(string path)
