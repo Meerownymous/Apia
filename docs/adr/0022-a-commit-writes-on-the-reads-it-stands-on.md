@@ -6,16 +6,16 @@ status: accepted
 
 `IStore.Write(saved, removed, read)` stages a writing that stands on what the commit read of the store's type:
 a read that has moved refuses the writing with `DBConcurrencyException`, thrown by the store or out of the
-batch that publishes the writing, and nothing of it is written. `Versions(ids)` stays the one question, and a
-refused commit names its moved reads with it. A store's methods each either answer or act, and the commit
-calls them in no order a store depends on.
+batch that publishes the writing, and nothing of it is written. `Versions(ids)` stays the one question. A
+store's methods each either answer or act, and the commit calls them in no order a store depends on.
 
 On Postgres a store queues a Marten operation that asks the versions of the reads ahead of its writes, so the
-commit sends every type's question and writes in one batch; the operation refuses the batch once it has run.
-`PatientCommitStep` takes that refusal as it takes the database's and names the moved reads in a session of its
-own. Ram compares every read before it writes (`ComparedCommitStep`) and so answers Stale without a refusal.
-File compares against the file it reads to stage the writing. Amends
-[ADR-0010](0010-a-refusal-is-asked-about.md): a moved read is a refusal too. Amends the last consequence of
+commit sends every type's question and writes in one batch. Once the batch has run, the operation refuses it
+with a `DBConcurrencyException` whose data holds the type's moved reads, and the commit answers Stale naming
+every one of them. Ram compares every read before it writes (`ComparedCommitStep`) and so answers Stale
+without a refusal. File compares against the file it reads to stage the writing, and a refused File commit
+names its moved reads with `Versions(ids)`. Amends [ADR-0010](0010-a-refusal-is-asked-about.md): a refusal
+that names no moved read is asked about too. Amends the last consequence of
 [ADR-0021](0021-a-postgres-store-streams-and-saves-many-entities-at-once.md).
 
 ## Why
@@ -31,10 +31,13 @@ built in Release.
 
 | A second, before / after | Round 1 | Round 2 | Round 3 | Median |
 | --- | --- | --- | --- | --- |
-| Read one type, then commit | 1 102 / 1 147 | 1 128 / 1 165 | 1 167 / 1 162 | 1 128 / 1 162 |
-| Read two types, then commit | 656 / 833 | 694 / 859 | 708 / 873 | 694 / 859 (+24 %) |
-| Commit without read | 1 640 / 1 652 | 1 673 / 1 727 | 1 694 / 1 726 | 1 673 / 1 726 |
-| Stale commit | 1 784 / 1 144 | 1 878 / 1 184 | 1 891 / 1 133 | 1 878 / 1 144 (−39 %) |
+| Read one type, then commit | 1 088 / 1 143 | 1 145 / 1 152 | 1 128 / 1 137 | 1 128 / 1 143 |
+| Read two types, then commit | 683 / 830 | 696 / 873 | 706 / 868 | 696 / 868 (+25 %) |
+| Commit without read | 1 651 / 1 676 | 1 703 / 1 719 | 1 634 / 1 687 | 1 651 / 1 687 |
+| Stale commit | 1 834 / 1 635 | 1 913 / 1 660 | 1 921 / 1 679 | 1 913 / 1 660 (−13 %) |
+
+A Stale commit that asked its reads again in a session of its own, at d532079, ran 1 144 a second against
+1 878 at 5ce0517.
 
 Against `main` at e23d214, which asked the versions in a statement of their own, read one type then commit rose
 from 856 to 1 135 a second at 5ce0517.
@@ -45,8 +48,12 @@ from 856 to 1 135 a second at 5ce0517.
   for a commit that read and rewrote two types. It fails against 5ce0517, which sends a batch per type read.
   `Commit_SendsOneBatch_AfterARead` holds one batch of two statements after a read, and
   `Commit_SendsOneBatch_WritingTwoTypesItDidNotRead` one batch for types written without a read.
-- A Stale commit on Postgres runs its writes in the batch, rolls them back, and asks its reads again in a second
-  session: a round trip and a pooled connection more than at 5ce0517, and a dead tuple per row for vacuum.
+- `PostgresCommitRoundTripTests.Commit_SendsOneBatch_WhenAReadMoved` holds that a Stale commit sends its one
+  batch and asks nothing again. It fails against d532079, which asked in a second session.
+- A Stale commit on Postgres runs its writes in the batch and rolls them back, which leaves a dead tuple per row
+  for vacuum, and its refusal travels as an exception through the commit, about 80 µs on this machine.
+- A refusal that names no read, from a store of a type's own, is asked about in a session of its own, as a
+  database's refusal is.
 - `MemoryTests.Commit_ReportsStaleNamingOnlyTheMovedEntity_WhenItRewroteAnotherItRead` holds on every backend
   that the naming leaves out what the commit itself wrote.
 - Every store honours the reads, a specialised one too; `ReadIds` names what to ask and `MovedReads` what
@@ -64,7 +71,7 @@ from 856 to 1 135 a second at 5ce0517.
   name said only the first.
 - `Write`, then `Versions`, with a Postgres store holding its writes until asked — a commit sent one batch only
   when it called them in that order.
-- A refusal that carries the moved reads, saving the second question — the exception would hand them out
-  through a getter.
+- A refused commit that asks its reads again in a session of its own — a round trip and a pooled connection
+  more for every Stale commit.
 - A check that raises in SQL and stops the batch ahead of the writes — the types after it go unasked, so the
-  naming takes the second question all the same, and a `DO` block per commit costs every commit with a read.
+  naming takes a second question, and a `DO` block per commit costs every commit with a read.
