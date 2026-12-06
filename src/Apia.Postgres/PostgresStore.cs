@@ -55,11 +55,32 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         IReadOnlyCollection<Guid> ids, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
     {
         var mapping = await Mapping();
-        var versions = new Dictionary<Guid, Guid>();
         var wanted = ids.Distinct().ToArray();
-        // Queued ahead of the writes, the question goes out in their batch and reads the versions they replace.
-        if (wanted.Length > 0)
-            session.QueueOperation(new BatchedVersions(mapping, wanted, versions));
+        return wanted.Length == 0
+            ? await Queued(mapping, saved, removed)
+            : await Answered(mapping, wanted, saved, removed);
+    }
+
+    /// <summary>
+    /// No version, with the writes queued to go out in the next batch the session sends, the commit's last one
+    /// at the latest.
+    /// </summary>
+    private async Task<IReadOnlyDictionary<Guid, Guid>> Queued(
+        IDocumentType mapping, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
+    {
+        await Write(mapping, saved, removed);
+        return new Dictionary<Guid, Guid>();
+    }
+
+    /// <summary>
+    /// The versions of the given ids, asked ahead of the writes in one batch, which so reads the versions the
+    /// writes replace and carries whatever the session had queued before.
+    /// </summary>
+    private async Task<IReadOnlyDictionary<Guid, Guid>> Answered(
+        IDocumentType mapping, Guid[] ids, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
+    {
+        var versions = new Dictionary<Guid, Guid>();
+        session.QueueOperation(new BatchedVersions(mapping, ids, versions));
         await Write(mapping, saved, removed);
         await session.SaveChangesAsync();
         return versions;

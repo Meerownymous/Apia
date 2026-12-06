@@ -28,12 +28,12 @@ public sealed class PostgresCommitStep(
         await using var session = store.LightweightSession(SessionOptions.ForTransaction(transaction));
         var outcome = await new StoreCommitStep(new PostgresStores(session, identities, stores)).Outcome(staged);
         // A stale outcome's writes ran in the transaction too, and disposing it uncommitted rolls them back.
-        await outcome.Match(_ => Committed(session, transaction), _ => Task.CompletedTask);
+        await outcome.Match(_ => Commit(session, transaction), _ => Task.CompletedTask);
         return outcome;
     }
 
-    /// <summary>The transaction committed, with whatever a specialised store left queued in the session.</summary>
-    private static async Task Committed(IDocumentSession session, DbTransaction transaction)
+    /// <summary>Sends what the stores left queued in the session and commits the transaction.</summary>
+    private static async Task Commit(IDocumentSession session, DbTransaction transaction)
     {
         await session.SaveChangesAsync();
         await transaction.CommitAsync();

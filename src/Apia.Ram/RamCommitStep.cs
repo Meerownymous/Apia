@@ -6,9 +6,9 @@ namespace Apia.Ram;
 
 /// <summary>
 /// A commit in process whose stores hold their writes back, and which writes all of them once every store
-/// has taken its share and the outcome is Committed; a store that throws while taking it leaves every store as it stood, and a held-back
-/// writing writes without failing. The memory's commits take turns,
-/// so one collection of held-back writings serves all of them.
+/// has taken its share and the outcome is Committed; a store that throws while taking it leaves every store as
+/// it stood, and a held-back writing writes without failing. The memory's commits take turns, so one collection
+/// of held-back writings serves all of them.
 /// </summary>
 public sealed class RamCommitStep(ICollection<IWriting> held, ICommitStep inner) : ICommitStep
 {

@@ -87,4 +87,39 @@ public sealed class PostgresCommitRoundTripTests
 
         Assert.Equal(new[] { "batch of 2" }, executed);
     }
+
+    [SkippableFact]
+    public async Task Commit_SendsOneBatch_WritingTwoTypesItDidNotRead()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(
+            connection.Length == 0,
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+        var executed = new List<string>();
+        var memory = new PostgresMemory(
+            DocumentStore.For(options =>
+            {
+                options.Connection(connection);
+                options.AutoCreateSchemaObjects = AutoCreate.All;
+                options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
+                options.Schema.For<Post>().Identity(post => post.PostId);
+                options.Schema.For<Comment>().Identity(comment => comment.CommentId);
+                options.Logger(new RecordedCommands(executed));
+            }),
+            new ExampleIdentities(),
+            new EmptyWarps(),
+            new ProcessGuard(new SemaphoreSlim(4, 4)));
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
+        var seeding = memory.Branches().Branch();
+        await seeding.Save(post);
+        await seeding.Save(new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "first", DateTime.UnixEpoch));
+        await seeding.Commit();
+        var branch = memory.Branches().Branch();
+        await branch.Save(post with { Content = "rewritten" });
+        await branch.Save(new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "second", DateTime.UnixEpoch));
+        executed.Clear();
+        await branch.Commit();
+
+        Assert.Equal(new[] { "batch of 2" }, executed);
+    }
 }

@@ -11,7 +11,8 @@ and Postgres leaves its transaction uncommitted. `Versions(ids)` stays the quest
 which `PatientCommitStep` asks after a refusal.
 
 On Postgres the question is a Marten storage operation queued ahead of the writes, so it goes out in their
-batch and reads the versions they replace. A commit after a read sends one batch where it sent a query and a
+batch and reads the versions they replace. A type the commit wrote without reading queues its writes for the
+next batch, the commit's last at the latest. A commit after a read sends one batch where it sent a query and a
 batch. Amends the last consequence of [ADR-0021](0021-a-postgres-store-streams-and-saves-many-entities-at-once.md).
 
 ## Why
@@ -43,10 +44,19 @@ Before is `main` at e23d214, after is this change, both built in Release.
   batch of two statements. It fails against e23d214, which sends the question first.
 - A Stale commit on Postgres runs its writes and rolls them back; on Ram and File it stages them and drops
   them. The contract suite's Stale cases hold on every backend that nothing of a Stale commit is visible.
-- A commit of several entity types sends one batch per type, since each answer is read before the next type
-  is staged. That is one round trip fewer than before for every type the commit read and wrote.
+- `PostgresCommitRoundTripTests.Commit_SendsOneBatch_WritingTwoTypesItDidNotRead` holds that types written
+  without a read share one batch.
+- A commit of several entity types sends one batch per type it read, since each answer is read before the
+  next type is staged, plus one for writes left queued after the last read. Before, it sent one query per type
+  it read plus one batch.
+- `MemoryTests.Commit_ReportsStaleNamingTheEntity_WhenACommitOfManyReadItBeforeItChanged` holds Stale on every
+  backend for a commit large enough to take the set-based upsert on Postgres.
+- A write the medium rejects throws, also when a read has moved: a Postgres constraint violation or a failing
+  specialised store now runs before the comparison has answered, where before a moved read answered Stale
+  first. The same holds on every backend.
 - A File commit reads a written type's file once, where it read the index and then the file.
-- A specialised store answers the versions of its type and stages its writes in the one call.
+- A specialised store answers the versions of its type and stages its writes in the one call, and leaves the
+  writes to the commit's publication, which drops those of a Stale outcome.
 
 ## Considered Options
 
