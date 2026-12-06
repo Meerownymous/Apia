@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Apia;
+using Apia.Identity;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
@@ -17,7 +18,8 @@ namespace Apia.Postgres;
 /// A commit the database keeps refusing while every read stands ends in TimeoutException after thirty seconds.
 /// </remarks>
 public sealed class PatientCommitStep(
-    IDocumentStore store, IStoresIn<IDocumentSession> stores, ICommitStep inner) : ICommitStep
+    IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores, ICommitStep inner)
+    : ICommitStep
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
@@ -49,7 +51,8 @@ public sealed class PatientCommitStep(
     private async Task<IReadOnlyCollection<Changed>> Overtaken(IStagings staged)
     {
         await using var naming = store.LightweightSession();
-        return await new StagedBranchChanges(staged.Changes(new PostgresStores(naming, stores))).StaleReads();
+        return await new StagedBranchChanges(staged.Changes(new PostgresStores(naming, identities, stores)))
+            .StaleReads();
     }
 
     private static bool Refusal(Exception thrown)
