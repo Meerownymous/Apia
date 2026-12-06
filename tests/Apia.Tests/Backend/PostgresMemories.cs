@@ -3,6 +3,7 @@ using Apia.Memory;
 using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
+using Apia.Tests.Blobs;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using JasperFx;
@@ -46,9 +47,11 @@ public sealed class PostgresMemories(string connection, int pool, IStoresIn<IDoc
                 options.Schema.For<Comment>().Identity(comment => comment.CommentId);
                 options.Schema.For<Measurement>().Identity(measurement => measurement.MeasurementId);
                 options.Schema.For<Note>().Identity(note => note.NoteId);
+                options.Schema.For<Concert>().Identity(concert => concert.ConcertId);
             }),
             new ExampleIdentities(),
             warps,
+            new ExampleBlobs(),
             new ProcessGuard(new SemaphoreSlim(pool, pool)),
             specialised);
 

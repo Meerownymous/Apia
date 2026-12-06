@@ -1,4 +1,5 @@
 using Apia;
+using Apia.Blobs;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
@@ -24,6 +25,8 @@ public sealed class PostgresBranch : IBranch
         IDocumentStore store,
         IIdentities identities,
         IWarps warps,
+        IBlobs blobs,
+        IContents contents,
         IGuard commits,
         IStoresIn<IDocumentSession> stores)
     {
@@ -32,6 +35,8 @@ public sealed class PostgresBranch : IBranch
             new PostgresStores(session, identities, stores),
             identities,
             warps,
+            blobs,
+            contents,
             new PatientCommitStep(
                 store,
                 identities,

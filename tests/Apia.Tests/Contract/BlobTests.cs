@@ -1,0 +1,376 @@
+using Apia.Blobs;
+using Apia.Query;
+using Apia.Scope;
+using Apia.Tests.Backend;
+using Apia.Tests.Counting;
+using Apia.Tests.Entities;
+using Apia.Tests.Scoping;
+using Xunit;
+
+namespace Apia.Tests.Contract;
+
+/// <summary>The promises a use case relies on for blobs, run through the memory on every backend; an unreachable backend shows as skipped.</summary>
+public sealed class BlobTests
+{
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_Entity_StreamsTheSavedBytes_WhenCommitted(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var raw = Enumerable.Range(0, 300_000).Select(index => (byte)(index * 7 % 251)).ToArray();
+        var id = Guid.NewGuid();
+        var branch = memory.Branches().Branch();
+        await branch.Save(new Blob<Poster>(id, new Poster("Night"), new GivenContent(new MemoryStream(raw))));
+        await branch.Commit();
+        await using var read = await (await memory.Recall().Vault<Blob<Poster>>().Entity(id))
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+            .Content.Stream();
+        using var copy = new MemoryStream();
+        await read.CopyToAsync(copy);
+
+        Assert.Equal(raw, copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_Entity_StreamsNoBytes_WhenEmptyRawDataWasCommitted(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var branch = memory.Branches().Branch();
+        await branch.Save(new Blob<Poster>(id, new Poster("Blank"), new GivenContent(new MemoryStream())));
+        await branch.Commit();
+        await using var read = await (await memory.Recall().Vault<Blob<Poster>>().Entity(id))
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+            .Content.Stream();
+        using var copy = new MemoryStream();
+        await read.CopyToAsync(copy);
+
+        Assert.Empty(copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_Entity_GivesTheSavedDetails_WhenCommitted(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var branch = memory.Branches().Branch();
+        await branch.Save(new Blob<Poster>(id, new Poster("Night"), new GivenContent(new MemoryStream([1, 2, 3]))));
+        await branch.Commit();
+
+        Assert.Equal(
+            new Poster("Night"),
+            (await memory.Recall().Vault<Blob<Poster>>().Entity(id))
+                .Match(found => found.Details, _ => throw new InvalidOperationException("NotFound")));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_Entity_StreamsTheLaterBytes_WhenSavedTwice(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var first = memory.Branches().Branch();
+        await first.Save(new Blob<Poster>(id, new Poster("Night"), new GivenContent(new MemoryStream([1, 2, 3]))));
+        await first.Commit();
+        var second = memory.Branches().Branch();
+        await second.Save(new Blob<Poster>(id, new Poster("Night"), new GivenContent(new MemoryStream([4, 5]))));
+        await second.Commit();
+        await using var read = await (await memory.Recall().Vault<Blob<Poster>>().Entity(id))
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+            .Content.Stream();
+        using var copy = new MemoryStream();
+        await read.CopyToAsync(copy);
+
+        Assert.Equal(new byte[] { 4, 5 }, copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_Entity_StreamsItsOwnBytes_WhenTwoBlobTypesShareAnId(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var branch = memory.Branches().Branch();
+        await branch.Save(new Blob<Poster>(id, new Poster("Night"), new GivenContent(new MemoryStream([1, 2]))));
+        await branch.Save(new Blob<Scan>(id, new Scan(Guid.NewGuid()), new GivenContent(new MemoryStream([3]))));
+        await branch.Commit();
+        await using var read = await (await memory.Recall().Vault<Blob<Poster>>().Entity(id))
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+            .Content.Stream();
+        using var copy = new MemoryStream();
+        await read.CopyToAsync(copy);
+
+        Assert.Equal(new byte[] { 1, 2 }, copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task BranchRecall_Entity_StreamsTheStagedBytes_BeforeTheCommit(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var branch = memory.Branches().Branch();
+        await branch.Save(new Blob<Poster>(id, new Poster("Night"), new GivenContent(new MemoryStream([9, 8, 7]))));
+        await using var read = await (await branch.Recall().Vault<Blob<Poster>>().Entity(id))
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+            .Content.Stream();
+        using var copy = new MemoryStream();
+        await read.CopyToAsync(copy);
+
+        Assert.Equal(new byte[] { 9, 8, 7 }, copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_All_StreamsEveryCommittedBlob(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var branch = memory.Branches().Branch();
+        await branch.Save(new Blob<Poster>(Guid.NewGuid(), new Poster("Night"), new GivenContent(new MemoryStream([1]))));
+        await branch.Save(new Blob<Poster>(Guid.NewGuid(), new Poster("Day"), new GivenContent(new MemoryStream([2]))));
+        await branch.Commit();
+
+        Assert.Equal(2, (await memory.Recall().Vault<Blob<Poster>>().All().ToListAsync()).Count);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_All_StreamsEachBlobItsOwnBytes_WhenOneCommitSavedHundreds(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var branch = memory.Branches().Branch();
+        foreach (var index in Enumerable.Range(0, 200))
+            await branch.Save(new Blob<Poster>(
+                Guid.NewGuid(),
+                new Poster($"poster-{index}"),
+                new GivenContent(new MemoryStream(System.Text.Encoding.UTF8.GetBytes($"poster-{index}")))));
+        await branch.Commit();
+        var matching = 0;
+        await foreach (var blob in memory.Recall().Vault<Blob<Poster>>().All())
+        {
+            using var reader = new StreamReader(await blob.Content.Stream());
+            matching += await reader.ReadToEndAsync() == blob.Details.Title ? 1 : 0;
+        }
+
+        Assert.Equal(200, matching);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_Entity_ReturnsNotFound_WhenSavedAndNotCommitted(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await memory.Branches().Branch()
+            .Save(new Blob<Poster>(id, new Poster("Night"), new GivenContent(new MemoryStream([1, 2, 3]))));
+
+        Assert.True((await memory.Recall().Vault<Blob<Poster>>().Entity(id)).Match(_ => false, _ => true));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_Entity_ReturnsNotFound_WhenTheCommitWentStale(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var user = new User(Guid.NewGuid(), "Ada");
+        var seeding = memory.Branches().Branch();
+        await seeding.Save(user);
+        await seeding.Commit();
+        var stale = memory.Branches().Branch();
+        await stale.Recall().Vault<User>().Entity(user.UserId);
+        var overtaking = memory.Branches().Branch();
+        await overtaking.Save(user with { Username = "Ralph" });
+        await overtaking.Commit();
+        var id = Guid.NewGuid();
+        await stale.Save(new Blob<Poster>(id, new Poster("Night"), new GivenContent(new MemoryStream([1, 2, 3]))));
+        await stale.Commit();
+
+        Assert.True((await memory.Recall().Vault<Blob<Poster>>().Entity(id)).Match(_ => false, _ => true));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_Entity_ReturnsNotFound_WhenTheCommitFailed(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var failing = memory.Branches().Branch();
+        await failing.Save(new Blob<Poster>(id, new Poster("Night"), new GivenContent(new MemoryStream([1, 2, 3]))));
+        await failing.Save(new Note(Guid.NewGuid(), "a type without an identity fails the commit"));
+        await Record.ExceptionAsync(failing.Commit);
+
+        Assert.True((await memory.Recall().Vault<Blob<Poster>>().Entity(id)).Match(_ => false, _ => true));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Branch_Commit_IsStale_WhenABlobItReadChangedSince(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var seeding = memory.Branches().Branch();
+        await seeding.Save(new Blob<Poster>(id, new Poster("Night"), new GivenContent(new MemoryStream([1]))));
+        await seeding.Commit();
+        var stale = memory.Branches().Branch();
+        await stale.Recall().Vault<Blob<Poster>>().Entity(id);
+        var overtaking = memory.Branches().Branch();
+        await overtaking.Save(new Blob<Poster>(id, new Poster("Day"), new GivenContent(new MemoryStream([2]))));
+        await overtaking.Commit();
+        await stale.Save(new Concert(Guid.NewGuid(), "Gig", id));
+
+        Assert.True((await stale.Commit()).Match(_ => false, _ => true));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_Entity_FindsTheBlobAnEntityRefersTo_WhenBothWereCommittedTogether(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var concert = new Concert(Guid.NewGuid(), "Gig", Guid.NewGuid());
+        var branch = memory.Branches().Branch();
+        await branch.Save(concert);
+        await branch.Save(
+            new Blob<Poster>(concert.PosterId, new Poster("Gig"), new GivenContent(new MemoryStream([1, 2]))));
+        await branch.Commit();
+        var referring = (await memory.Recall().Vault<Concert>().Entity(concert.ConcertId))
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+
+        Assert.True(
+            (await memory.Recall().Vault<Blob<Poster>>().Entity(referring.PosterId)).Match(_ => true, _ => false));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_Entity_FindsNeitherEntityNorBlob_WhenTheirCommitWentStale(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var user = new User(Guid.NewGuid(), "Ada");
+        var seeding = memory.Branches().Branch();
+        await seeding.Save(user);
+        await seeding.Commit();
+        var stale = memory.Branches().Branch();
+        await stale.Recall().Vault<User>().Entity(user.UserId);
+        var overtaking = memory.Branches().Branch();
+        await overtaking.Save(user with { Username = "Ralph" });
+        await overtaking.Commit();
+        var concert = new Concert(Guid.NewGuid(), "Gig", Guid.NewGuid());
+        await stale.Save(concert);
+        await stale.Save(
+            new Blob<Poster>(concert.PosterId, new Poster("Gig"), new GivenContent(new MemoryStream([1, 2]))));
+        await stale.Commit();
+
+        Assert.Equal(
+            (false, false),
+            ((await memory.Recall().Vault<Concert>().Entity(concert.ConcertId)).Match(_ => true, _ => false),
+                (await memory.Recall().Vault<Blob<Poster>>().Entity(concert.PosterId)).Match(_ => true, _ => false)));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Branch_Save_ReadsTheRawDataInBoundedChunks(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var asked = new List<int>();
+        var branch = memory.Branches().Branch();
+        await branch.Save(
+            new Blob<Poster>(
+                Guid.NewGuid(),
+                new Poster("Night"),
+                new GivenContent(new RecordedStream(new byte[1_000_000], asked))));
+
+        Assert.InRange(asked.Max(), 1, 81920);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public void Vault_Matching_IsRefused_OnABlobType(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+
+        Assert.Throws<InvalidOperationException>(
+            () => memory.Recall().Vault<Blob<Poster>>().Matching(blob => blob.Details.Title == "Night"));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public void BranchRecall_Matching_IsRefused_OnABlobType(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+
+        Assert.Throws<InvalidOperationException>(
+            () => memory.Branches().Branch().Recall().Vault<Blob<Poster>>()
+                .Matching(blob => blob.Details.Title == "Night"));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_Entity_FindsTheBlob_WhenTheEntityReferringToItWasDeleted(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var concert = new Concert(Guid.NewGuid(), "Gig", Guid.NewGuid());
+        var seeding = memory.Branches().Branch();
+        await seeding.Save(concert);
+        await seeding.Save(
+            new Blob<Poster>(concert.PosterId, new Poster("Gig"), new GivenContent(new MemoryStream([1, 2]))));
+        await seeding.Commit();
+        var deleting = memory.Branches().Branch();
+        await deleting.Delete<Concert>(concert.ConcertId);
+        await deleting.Commit();
+
+        Assert.True((await memory.Recall().Vault<Blob<Poster>>().Entity(concert.PosterId)).Match(_ => true, _ => false));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_Entity_ReturnsNotFound_WhenTheBlobWasDeleted(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var seeding = memory.Branches().Branch();
+        await seeding.Save(new Blob<Poster>(id, new Poster("Night"), new GivenContent(new MemoryStream([1, 2]))));
+        await seeding.Commit();
+        var deleting = memory.Branches().Branch();
+        await deleting.Delete<Blob<Poster>>(id);
+        await deleting.Commit();
+
+        Assert.True((await memory.Recall().Vault<Blob<Poster>>().Entity(id)).Match(_ => false, _ => true));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task ScopeRecall_Entity_ReturnsNotFound_ForABlobTheScopeOfItsTypeExcludes(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var seeding = memory.Branches().Branch();
+        await seeding.Save(new Blob<Scan>(id, new Scan(Guid.NewGuid()), new GivenContent(new MemoryStream([1, 2]))));
+        await seeding.Commit();
+        var scoped = new ScopeMemory<Guid>(
+            memory,
+            new EmptyWarps(),
+            new EmptyScopes<Guid>().With(new ScanOwnerScope()),
+            Guid.NewGuid());
+
+        Assert.True((await scoped.Recall().Vault<Blob<Scan>>().Entity(id)).Match(_ => false, _ => true));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task ScopeRecall_Entity_FindsABlobOfATypeNoScopeCovers(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var seeding = memory.Branches().Branch();
+        await seeding.Save(new Blob<Poster>(id, new Poster("Night"), new GivenContent(new MemoryStream([1, 2]))));
+        await seeding.Commit();
+        var scoped = new ScopeMemory<Guid>(
+            memory,
+            new EmptyWarps(),
+            new EmptyScopes<Guid>().With(new ScanOwnerScope()),
+            Guid.NewGuid());
+
+        Assert.True((await scoped.Recall().Vault<Blob<Poster>>().Entity(id)).Match(_ => true, _ => false));
+    }
+}
