@@ -17,4 +17,7 @@ public interface IStagedChanges
     /// throws here, before anything is written.
     /// </summary>
     IWriting Resolution();
+
+    /// <summary>Every entity type these changes write, empty where they write nothing.</summary>
+    IReadOnlyCollection<Type> WrittenTypes();
 }

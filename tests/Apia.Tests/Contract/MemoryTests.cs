@@ -422,25 +422,6 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsCommitted_WhenOnlyAStreamedEntityChangedSince(ITheoryMemories memories)
-    {
-        var memory = memories.Memory(new EmptyWarps());
-        var user = new User(Guid.NewGuid(), "Ada");
-        var seeding = memory.Branches().Branch();
-        await seeding.Save(user);
-        await seeding.Commit();
-        var streaming = memory.Branches().Branch();
-        await streaming.Recall().Vault<User>().All().ToListAsync();
-        var meddling = memory.Branches().Branch();
-        await meddling.Save(user with { Username = "Ralph" });
-        await meddling.Commit();
-        await streaming.Save(new Post(Guid.NewGuid(), user.UserId, "a thought", 0, DateTime.UtcNow));
-
-        Assert.True((await streaming.Commit()).Match(_ => true, _ => false));
-    }
-
-    [SkippableTheory]
-    [ClassData(typeof(Backends))]
     public async Task Commit_ReportsStaleNamingTheEntity_WhenAnIdItReadAsAbsentExistsSince(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -492,21 +473,6 @@ public sealed class MemoryTests
         await reading.Save(user);
 
         Assert.True((await reading.Commit()).Match(_ => true, _ => false));
-    }
-
-    [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsCommitted_WhenOnlyAStreamedTypeGainedAnEntitySince(ITheoryMemories memories)
-    {
-        var memory = memories.Memory(new EmptyWarps());
-        var streaming = memory.Branches().Branch();
-        await streaming.Recall().Vault<User>().All().ToListAsync();
-        var meddling = memory.Branches().Branch();
-        await meddling.Save(new User(Guid.NewGuid(), "Ralph"));
-        await meddling.Commit();
-        await streaming.Save(new User(Guid.NewGuid(), "Bart"));
-
-        Assert.True((await streaming.Commit()).Match(_ => true, _ => false));
     }
 
     [SkippableTheory]

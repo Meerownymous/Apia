@@ -8,11 +8,12 @@ using Apia.Ram;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
+using Apia.Tests.Query;
 using Xunit;
 
 namespace Apia.Tests.Cost;
 
-/// <summary>What a commit's comparison costs its store, counted in questions.</summary>
+/// <summary>What a commit's comparison costs, counted in questions asked of the store and queries asked again.</summary>
 public sealed class CommitComparisonTests
 {
     [Theory]
@@ -28,7 +29,7 @@ public sealed class CommitComparisonTests
         var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
         var queued = new QueuedStores(guard, stores);
         var branches = new StoreBranches(
-            queued, identities, warps, new QueuedCommitStep(guard, new RamCommitStep(held, new StoreCommitStep(stores))));
+            queued, identities, warps, new QueuedCommitStep(guard, new RamCommitStep(held, new StoreCommitStep(stores, 1))));
         var posts = Enumerable.Range(0, read)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
@@ -44,5 +45,37 @@ public sealed class CommitComparisonTests
         await branch.Commit();
 
         Assert.Single(asked);
+    }
+
+    [Fact]
+    public async Task Commit_LeavesAQuestionUnaskedAgain_WhenNoTypeItOpenedWasWrittenSince()
+    {
+        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
+        var askings = new List<Guid>();
+        var asking = memory.Branches().Branch();
+        await asking.Recall().Projection(new TalliedPostCount(Guid.NewGuid(), askings));
+        var elsewhere = memory.Branches().Branch();
+        await elsewhere.Save(new User(Guid.NewGuid(), "Ralph"));
+        await elsewhere.Commit();
+        await asking.Save(new Measurement(Guid.NewGuid(), 1));
+        await asking.Commit();
+
+        Assert.Single(askings);
+    }
+
+    [Fact]
+    public async Task Commit_AsksAQuestionAgain_WhenATypeItOpenedWasWrittenSince()
+    {
+        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
+        var askings = new List<Guid>();
+        var asking = memory.Branches().Branch();
+        await asking.Recall().Projection(new TalliedPostCount(Guid.NewGuid(), askings));
+        var elsewhere = memory.Branches().Branch();
+        await elsewhere.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
+        await elsewhere.Commit();
+        await asking.Save(new Measurement(Guid.NewGuid(), 1));
+        await asking.Commit();
+
+        Assert.Equal(2, askings.Count);
     }
 }

@@ -5,13 +5,14 @@ using Apia.Memory.Store;
 namespace Apia.Memory.Branch;
 
 /// <summary>
-/// The staged changes of one branch, one entry per entity type the branch touches; a use case stages through
-/// <see cref="IBranch"/>.
+/// The staged changes and questions of one branch, one entry per entity type the branch touches; a use case stages
+/// and asks through <see cref="IBranch"/>.
 /// </summary>
 public sealed class BranchStagings(IIdentities identities) : IStagings
 {
     private readonly Dictionary<Type, object> entries = new();
     private readonly List<IChangesOverStores> staged = new();
+    private readonly List<IQuestion> questions = new();
 
     public Staged<T> Entries<T>()
     {
@@ -29,4 +30,16 @@ public sealed class BranchStagings(IIdentities identities) : IStagings
 
     public IReadOnlyCollection<IStagedChanges> Changes(IStores stores)
         => staged.Select(entry => entry.Changes(stores)).ToList();
+
+    public IReadOnlyCollection<IQuestion> Questions() => questions;
+
+    public void Remember(IQuestion question) => questions.Add(question);
+
+    public IStagings Snapshot()
+    {
+        var copy = new BranchStagings(identities);
+        foreach (var entry in staged)
+            entry.StageInto(copy);
+        return copy;
+    }
 }

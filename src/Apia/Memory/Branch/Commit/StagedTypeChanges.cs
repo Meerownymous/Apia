@@ -28,11 +28,20 @@ public sealed class StagedTypeChanges<T>(IStore<T> store, Staged<T> staged) : IS
 
     public IWriting Resolution() => Resolution(staged.Latest.Entities());
 
+    public IReadOnlyCollection<Type> WrittenTypes()
+        => Writes(staged.Latest.Entities(), staged.Removed)
+            ? new[] { typeof(T) }
+            : Array.Empty<Type>();
+
     private IWriting Resolution(IReadOnlyDictionary<Guid, T> saved)
         => new ResolvedChanges<T>(
             store,
             saved.Values.ToList(),
             staged.Removed.Where(id => !saved.ContainsKey(id)).ToList());
+
+    /// <summary>Whether saving these and removing those writes anything: a removal of an id saved again writes the save alone.</summary>
+    private static bool Writes(IReadOnlyDictionary<Guid, T> saved, IEnumerable<Guid> removed)
+        => saved.Count > 0 || removed.Any(id => !saved.ContainsKey(id));
 
     private static bool HasChanged(IReadOnlyDictionary<Guid, Guid> stored, Guid id, Guid version)
         => !stored.TryGetValue(id, out var found) || found != version;

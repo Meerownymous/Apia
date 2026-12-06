@@ -1,13 +1,14 @@
 using Apia.Query;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
+using Apia.Tests.Query;
 using Xunit;
 
 namespace Apia.Tests.Contract;
 
 /// <summary>
-/// Commits racing at one instant: one commits per contested entity, all commit where their entities are disjoint, and
-/// a stale one writes nothing.
+/// Commits racing at one instant: one commits per contested entity or answer, all commit where their entities are
+/// disjoint, and a stale one writes nothing.
 /// </summary>
 public sealed class RacingCommitTests
 {
@@ -264,5 +265,40 @@ public sealed class RacingCommitTests
         }
 
         Assert.Empty(writtenWhileStale);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Commit_ReportsOneCommitted_WhenBranchesRaceForTheLastSeat(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var committed = new List<int>();
+        foreach (var round in Enumerable.Range(0, 20))
+        {
+            var venue = Guid.NewGuid();
+            var seeding = memory.Branches().Branch();
+            await seeding.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 1", 0, DateTime.UtcNow));
+            await seeding.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 2", 0, DateTime.UtcNow));
+            await seeding.Commit();
+            var racing = Enumerable.Range(0, 8).Select(_ => memory.Branches().Branch()).ToList();
+            foreach (var branch in racing)
+                if (await branch.Recall().Projection(new PostCount(venue)) < 3)
+                    await branch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 3", 0, DateTime.UtcNow));
+            var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            // Held in a variable: the commits have to be scheduled and waiting
+            // before the gate opens, or they start one after another and never race at all.
+            var commits = racing
+                .Select(branch => Task.Run(async () =>
+                {
+                    await released.Task;
+                    return await branch.Commit();
+                }))
+                .ToList();
+            released.SetResult();
+            committed.Add(
+                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false)));
+        }
+
+        Assert.Equal(new[] { 1 }, committed.Distinct());
     }
 }

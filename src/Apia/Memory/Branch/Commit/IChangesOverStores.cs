@@ -1,3 +1,4 @@
+using Apia.Memory.Branch;
 using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch.Commit;
@@ -7,4 +8,7 @@ public interface IChangesOverStores
 {
     /// <summary>These changes over the given stores.</summary>
     IStagedChanges Changes(IStores stores);
+
+    /// <summary>Stages the same saves and removals into the given stagings.</summary>
+    void StageInto(IStagings stagings);
 }

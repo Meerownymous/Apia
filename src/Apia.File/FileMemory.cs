@@ -53,7 +53,7 @@ public sealed class FileMemory : IMemory
             warps,
             new QueuedCommitStep(
                 new DirectoryGuard(directory, Turn, new SemaphoreSlim(1, 1)),
-                new FileCommitStep(publication, new StoreCommitStep(specialised))));
+                new FileCommitStep(publication, new StoreCommitStep(specialised, 1))));
     }
 
     public IRecall Recall() => recall;
