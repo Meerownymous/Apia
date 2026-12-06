@@ -54,9 +54,10 @@ Eight commits at once on 1 000 posts, five seconds, three alternating runs: 54�
 
 A commit now costs its one flush, however large its type. The seeding column measures the JIT as much as the
 code: the warm-up's 600 commits each run the whole write path of the code before, which the runtime then
-compiles fully, where the code after merges once every 256 changes and seeds with code compiled at tier 0.
-With tiered compilation off, two alternating runs seeded 200 000 in 502 and 1 433 ms before and in 443 and
-1 102 ms after, and 50 000 in 111 and 132 ms before and in 132 and 133 ms after. Four seedings of 200 000 in
+compiles fully, where the code after merges once every 256 changes and seeds with code that still carries the
+probes of dynamic PGO. With `DOTNET_TieredPGO=0`, three alternating runs seeded 200 000 in 367–418 ms before
+and in 322–328 ms after. `MethodImplOptions.AggressiveOptimization` on the merge's methods took 5 % off,
+since it reaches neither the state machines of async methods nor lambdas, and stays out of the code. Four seedings of 200 000 in
 one process took 313–631 ms before and 332–668 ms after; the disk sets much of the spread. Point reads and
 `All()` stay within the runs' spread.
 

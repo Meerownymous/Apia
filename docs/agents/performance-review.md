@@ -56,8 +56,8 @@ Report these as confirmations, or as regressions against their bound.
 - **[ADR-0023](../adr/0023-a-file-commit-is-one-frame-of-the-directorys-log.md), Why** "A commit now
   costs its one flush, however large its type" — bound: a one-entity File commit takes 3,9–4,9 ms at 1 000
   and at 200 000 entities on macOS, where one `F_FULLFSYNC` takes 4 ms; eight commits at once run 217–244 a
-  second; seeding 200 000 in one commit takes 443–1 102 ms with tiered compilation off, as the code before
-  did (502–1 433 ms).
+  second; seeding 200 000 in one commit takes 322–328 ms with `DOTNET_TieredPGO=0`, against 367–418 ms
+  for the code before.
 - **[README](../../README.md), the commit atomicity and racing tables** what each backend promises —
   bound: racing commits end as one commit and one `Stale`.
 
