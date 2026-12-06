@@ -1,4 +1,5 @@
 using Apia.Memory;
+using Apia.Memory.Vault;
 using Apia.Query;
 using Apia.Tests.Entities;
 
@@ -9,7 +10,7 @@ public sealed class HandWrittenUserFeed : IAggregateWarp<UserFeed, UserPostSumma
 {
     public IEnumerable<Type> ReadTypes() => [typeof(User), typeof(Post), typeof(Comment)];
 
-    public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall)
+    public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall, IConditions conditions)
         => Enumerable
             .Range(0, query.Limit)
             .Select(_ => new UserPostSummary(

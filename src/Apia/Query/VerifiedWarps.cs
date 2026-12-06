@@ -1,20 +1,26 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using Apia.Memory;
+using Apia.Memory.Vault;
 using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>The given warps, each warped question answered by its query's own implementation as well, failing when the two answers differ by canonical serialisation or the query opens a type the warp neither names nor opens through its recall; meant for an application's tests.</summary>
+/// <summary>Warps for an application's tests that fail where a warp's answer, narrowed by the conditions it is handed, differs from its query's own, or where the query opens a type the warp neither names nor opens through its recall.</summary>
 public sealed class VerifiedWarps(IWarps inner) : IWarps
 {
-    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall)
+    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions)
     {
         var warpOpened = new ConcurrentBag<Type>();
-        return inner.Results(query, new TypeObservingRecall(recall, this, warpOpened))
+        return inner.Results(query, new TypeObservingRecall(recall, this, warpOpened), conditions)
             .Match<OneOf<IAsyncEnumerable<T>, None>>(
                 warped => OneOf<IAsyncEnumerable<T>, None>.FromT0(
-                    Verified(query, warped, Named(inner.ReadTypes(query)).Concat(warpOpened), recall, this)),
+                    Verified(
+                        query,
+                        warped.Where(conditions.Condition<T>().Statement().Compile()),
+                        Named(inner.ReadTypes(query)).Concat(warpOpened),
+                        recall,
+                        this)),
                 none => none);
     }
 
