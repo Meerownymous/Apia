@@ -1,4 +1,5 @@
 using System.Data;
+using System.Data.Common;
 using Apia;
 using Apia.Identity;
 using Apia.Memory.Branch;
@@ -26,9 +27,15 @@ public sealed class PostgresCommitStep(
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.Serializable);
         await using var session = store.LightweightSession(SessionOptions.ForTransaction(transaction));
         var outcome = await new StoreCommitStep(new PostgresStores(session, identities, stores)).Outcome(staged);
-        // A stale outcome stages nothing, so this saves only a committed outcome's writes.
+        // A stale outcome's writes ran in the transaction too, and disposing it uncommitted rolls them back.
+        await outcome.Match(_ => Commit(session, transaction), _ => Task.CompletedTask);
+        return outcome;
+    }
+
+    /// <summary>Sends what the stores left queued in the session and commits the transaction.</summary>
+    private static async Task Commit(IDocumentSession session, DbTransaction transaction)
+    {
         await session.SaveChangesAsync();
         await transaction.CommitAsync();
-        return outcome;
     }
 }
