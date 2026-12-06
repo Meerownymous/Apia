@@ -7,7 +7,7 @@ directory holds both the vendored plugin and the skills this repo wrote.
 
 | Skill | What it does |
 |---|---|
-| `performance-review` | Reviews the library for bottlenecks along two axes, Shape and Load, and measures large workloads and concurrency on every backend against fake data it generates itself. |
+| `performance-review` | Reviews code for bottlenecks along two axes, Shape and Load, and measures large workloads and concurrency on every backend against fake data it generates itself. |
 
 These are ours to edit, and the update procedure below leaves them alone.
 

@@ -34,7 +34,9 @@ public sealed class CommitComparisonTests
             warps,
             new EmptyBlobs(),
             new RamContents(),
-            new QueuedCommitStep(guard, new RamCommitStep(held, new StoreCommitStep(stores))));
+            new QueuedCommitStep(
+                guard,
+                new RamCommitStep(held, new ComparedCommitStep(stores, new StoreCommitStep(stores)))));
         var posts = Enumerable.Range(0, read)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();

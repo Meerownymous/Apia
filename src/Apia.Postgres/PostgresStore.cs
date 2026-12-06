@@ -14,7 +14,8 @@ namespace Apia.Postgres;
 
 /// <summary>
 /// Entities of type T kept in one Marten session, saved together when the session commits; reads stream row by
-/// row, and a commit of many entities sends one statement per thousand.
+/// row, a commit asks the reads its writing stands on in the batch of that writing, and a commit of many entities
+/// sends one statement per thousand.
 /// </summary>
 /// <remarks>
 /// The identity agrees with the id member Marten is configured with for T.
@@ -51,9 +52,12 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
         => Narrowed(session.Query<T>(), conditions).ToAsyncEnumerable();
 
-    public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
+    public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
     {
         var mapping = await Mapping();
+        // Queued ahead of the writes, the question reads the versions they replace, and goes out in their batch.
+        if (new ReadIds(read).Count > 0)
+            session.QueueOperation(new StandingReads(mapping, read));
         if (saved.Count >= SetBased && await Plain(mapping))
             QueueUpserts(mapping, saved);
         else

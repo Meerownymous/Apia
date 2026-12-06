@@ -6,7 +6,8 @@ namespace Apia.Blobs;
 
 /// <summary>
 /// Blobs over details of type TDetails, their details kept by the given store and their raw data in the given
-/// contents; a write names the raw data a branch staged and releases the raw data it leaves unnamed.
+/// contents; a write names the raw data a branch staged, releases the raw data it leaves unnamed, and stands on
+/// the reads of the blobs, which are the reads of their details.
 /// </summary>
 public sealed class BlobStore<TDetails>(
     IStore<StoredBlob<TDetails>> details,
@@ -26,13 +27,13 @@ public sealed class BlobStore<TDetails>(
     public IAsyncEnumerable<Blob<TDetails>> Matching(params Expression<Func<Blob<TDetails>, bool>>[] conditions)
         => throw Refusal();
 
-    public async Task Write(IReadOnlyCollection<Blob<TDetails>> saved, IReadOnlyCollection<Guid> removed)
+    public async Task Write(IReadOnlyCollection<Blob<TDetails>> saved, IReadOnlyCollection<Guid> removed, Reads read)
     {
         var written = saved.Select(blob => new StoredBlob<TDetails>(blob.Id, blob.Details, Located(blob.Id))).ToList();
         await Release(written.Select(blob => blob.Content).ToHashSet(), written.Select(blob => blob.Id).Concat(removed));
         foreach (var id in removed)
             staged.Location<Blob<TDetails>>(id).Switch(staged.Release, _ => { });
-        await details.Write(written, removed);
+        await details.Write(written, removed, read);
     }
 
     /// <summary>

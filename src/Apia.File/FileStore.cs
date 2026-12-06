@@ -1,3 +1,4 @@
+using System.Data;
 using System.Linq.Expressions;
 using Apia;
 using Apia.Identity;
@@ -38,8 +39,31 @@ public sealed class FileStore<T>(
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
         => conditions.Aggregate(All(), (narrowed, condition) => narrowed.Where(condition.Compile()));
 
-    public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
-        => publication.Stage(await file.Written(Applied(await Stored(), saved, removed)));
+    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
+        => saved.Count == 0 && removed.Count == 0
+            ? Compared(read)
+            : Staged(saved, removed, read);
+
+    /// <summary>The reads compared against the type's index, for a writing that writes nothing.</summary>
+    private async Task Compared(Reads read) => Refuse(read, await Versions(new ReadIds(read)));
+
+    /// <summary>
+    /// The changes staged for the publication, compared first against the file they are applied to, which is read
+    /// once for both.
+    /// </summary>
+    private async Task Staged(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
+    {
+        var stored = await Stored();
+        Refuse(read, new ReadIds(read).Where(stored.ContainsKey).ToDictionary(id => id, id => stored[id].Version));
+        publication.Stage(await file.Written(Applied(stored, saved, removed)));
+    }
+
+    /// <summary>Throws where the stored versions contradict a read, before anything is staged.</summary>
+    private static void Refuse(Reads read, IReadOnlyDictionary<Guid, Guid> stored)
+    {
+        if (new MovedReads(read, stored).Any())
+            throw new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.");
+    }
 
     /// <summary>Every entity the type's file holds, read beside other readers and apart from any publication.</summary>
     private async Task<IReadOnlyDictionary<Guid, Versioned<T>>> Stored()

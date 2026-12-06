@@ -34,7 +34,10 @@ public interface IStore<T>
 
     /// <summary>
     /// Stores the given entities under fresh versions and removes the given ids as one all-or-nothing writing,
-    /// reaching the medium when the memory's commit publishes it; only a commit step calls it.
+    /// which stands on the given reads: a read that has moved refuses the writing with
+    /// <see cref="System.Data.DBConcurrencyException"/>, thrown here or when the memory's commit publishes it,
+    /// and nothing of it is written. The writing reaches the medium when the memory's commit publishes it; only
+    /// a commit step calls it.
     /// </summary>
-    Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed);
+    Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read);
 }

@@ -60,7 +60,9 @@ public sealed class RamMemory : IMemory
             warps,
             blobs,
             contents,
-            new QueuedCommitStep(guard, new RamCommitStep(held, new StoreCommitStep(specialised))));
+            new QueuedCommitStep(
+                guard,
+                new RamCommitStep(held, new ComparedCommitStep(specialised, new StoreCommitStep(specialised)))));
     }
 
     public IRecall Recall() => recall;
