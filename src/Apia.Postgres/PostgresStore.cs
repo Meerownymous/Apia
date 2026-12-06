@@ -13,8 +13,8 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// Entities of type T kept in one Marten session, saved together when the session commits; reads stream row by
-/// row, and a commit of many entities sends one statement per thousand.
+/// Entities of type T kept in one Marten session; reads stream row by row, and a commit asks the versions it
+/// read in the batch of its writes, which sends one statement per thousand entities of a large commit.
 /// </summary>
 /// <remarks>
 /// The identity agrees with the id member Marten is configured with for T.
@@ -51,9 +51,26 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
         => Narrowed(session.Query<T>(), conditions).ToAsyncEnumerable();
 
-    public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
+    public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(
+        IReadOnlyCollection<Guid> ids, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
     {
         var mapping = await Mapping();
+        var versions = new Dictionary<Guid, Guid>();
+        var wanted = ids.Distinct().ToArray();
+        // Queued ahead of the writes, the question goes out in their batch and reads the versions they replace.
+        if (wanted.Length > 0)
+            session.QueueOperation(new BatchedVersions(mapping, wanted, versions));
+        await Write(mapping, saved, removed);
+        await session.SaveChangesAsync();
+        return versions;
+    }
+
+    /// <summary>
+    /// The saves and removals queued in the session's unit of work, inside the transaction the commit owns and
+    /// commits only when every read holds.
+    /// </summary>
+    private async Task Write(IDocumentType mapping, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
+    {
         if (saved.Count >= SetBased && await Plain(mapping))
             QueueUpserts(mapping, saved);
         else

@@ -38,14 +38,31 @@ public sealed class FileStore<T>(
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
         => conditions.Aggregate(All(), (narrowed, condition) => narrowed.Where(condition.Compile()));
 
-    public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
-        => publication.Stage(await file.Written(Applied(await Stored(), saved, removed)));
+    public Task<IReadOnlyDictionary<Guid, Guid>> Versions(
+        IReadOnlyCollection<Guid> ids, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
+        => saved.Count == 0 && removed.Count == 0
+            ? Versions(ids)
+            : Staged(ids, saved, removed);
 
     /// <summary>Every entity the type's file holds, read beside other readers and apart from any publication.</summary>
     private async Task<IReadOnlyDictionary<Guid, Versioned<T>>> Stored()
     {
         await Resumed();
         return await guard.Outcome(file.Entities);
+    }
+
+    /// <summary>
+    /// The stored version of each id, read from the whole file that the writing replaces, whose replacement waits
+    /// in the publication.
+    /// </summary>
+    private async Task<IReadOnlyDictionary<Guid, Guid>> Staged(
+        IReadOnlyCollection<Guid> ids, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
+    {
+        var stored = await Stored();
+        publication.Stage(await file.Written(Applied(stored, saved, removed)));
+        return ids.Distinct()
+            .Where(stored.ContainsKey)
+            .ToDictionary(id => id, id => stored[id].Version);
     }
 
     /// <summary>Finishes a publication an earlier run left half done, before the read takes its turn.</summary>

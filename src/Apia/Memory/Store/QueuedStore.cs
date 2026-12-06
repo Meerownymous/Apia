@@ -1,5 +1,4 @@
 using System.Linq.Expressions;
-using Apia.Memory.Branch.Commit;
 using OneOf;
 
 namespace Apia.Memory.Store;
@@ -27,12 +26,9 @@ public sealed class QueuedStore<T>(IGuard guard, IStore<T> inner) : IStore<T>
             yield return entity;
     }
 
-    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
-        => guard.Outcome(async () =>
-        {
-            await inner.Write(saved, removed);
-            return new Written();
-        });
+    public Task<IReadOnlyDictionary<Guid, Guid>> Versions(
+        IReadOnlyCollection<Guid> ids, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
+        => guard.Outcome(() => inner.Versions(ids, saved, removed));
 
     private static async Task<IReadOnlyCollection<T>> Settled(IAsyncEnumerable<T> streamed)
     {
