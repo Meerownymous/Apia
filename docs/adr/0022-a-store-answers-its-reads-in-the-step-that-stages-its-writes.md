@@ -54,7 +54,12 @@ Before is `main` at e23d214, after is this change, both built in Release.
 - A write the medium rejects throws, also when a read has moved: a Postgres constraint violation or a failing
   specialised store now runs before the comparison has answered, where before a moved read answered Stale
   first. The same holds on every backend.
-- A File commit reads a written type's file once, where it read the index and then the file.
+- A File commit reads a written type's file once, where it read the index and then the file. A Stale File
+  commit pays that read and the fsync'd pending file before it discards them, where it read the index alone.
+- A Stale Postgres commit serialises and upserts its saves before the rollback, which leaves a dead tuple per
+  row for vacuum.
+- A Postgres commit that reads several types holds the row locks of the first type's writes across the later
+  types' round trips, where all writes went out in the commit's last batch.
 - A specialised store answers the versions of its type and stages its writes in the one call, and leaves the
   writes to the commit's publication, which drops those of a Stale outcome.
 
