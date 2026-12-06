@@ -1,5 +1,6 @@
 using System.Data;
 using System.Data.Common;
+using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Marten.Internal;
 using Marten.Internal.Operations;
@@ -11,7 +12,8 @@ namespace Apia.Postgres;
 
 /// <summary>
 /// The reads a writing of one entity type stands on, asked in the batch of that writing and ahead of it; a read
-/// that has moved refuses the batch with <see cref="DBConcurrencyException"/> once the batch has run.
+/// that has moved refuses the batch once it has run, with a <see cref="DBConcurrencyException"/> whose data holds
+/// every moved read of the type under the key <c>typeof(Changed)</c>.
 /// </summary>
 public sealed class StandingReads(IDocumentType mapping, Reads read) : IStorageOperation
 {
@@ -51,9 +53,12 @@ public sealed class StandingReads(IDocumentType mapping, Reads read) : IStorageO
     /// <summary>Adds the refusal to the batch's exceptions where the stored versions contradict a read.</summary>
     private void Report(IReadOnlyDictionary<Guid, Guid> stored, IList<Exception> exceptions)
     {
-        if (new MovedReads(read, stored).Any())
+        var moved = new MovedReads(read, stored).Select(id => new Changed(mapping.DocumentType, id)).ToList();
+        if (moved.Count > 0)
             exceptions.Add(
-                new DBConcurrencyException(
-                    $"A read of {mapping.DocumentType.Name} has moved since the branch made it."));
+                new DBConcurrencyException($"A read of {mapping.DocumentType.Name} has moved since the branch made it.")
+                {
+                    Data = { [typeof(Changed)] = moved }
+                });
     }
 }

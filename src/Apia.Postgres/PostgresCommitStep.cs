@@ -12,8 +12,9 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// One attempt at a commit in a serializable transaction, whose reads go out in the batch of its writes; it
-/// throws when the database or a moved read refuses it, so compose it inside a <see cref="PatientCommitStep"/>.
+/// One attempt at a commit in a serializable transaction, whose reads go out in the batch of its writes and
+/// answer Stale where one has moved; it throws when the database refuses it, so compose it inside a
+/// <see cref="PatientCommitStep"/>.
 /// </summary>
 public sealed class PostgresCommitStep(
     IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores)
@@ -27,19 +28,40 @@ public sealed class PostgresCommitStep(
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.Serializable);
         await using var session = store.LightweightSession(SessionOptions.ForTransaction(transaction));
         var outcome = await new StoreCommitStep(new PostgresStores(session, identities, stores)).Outcome(staged);
-        // A store that refused before the batch leaves a stale outcome, and disposing the transaction uncommitted
-        // drops whatever the stores queued.
-        await outcome.Match(_ => Commit(session, transaction), _ => Task.CompletedTask);
-        return outcome;
+        // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.
+        return await outcome.Match(
+            _ => Published(session, transaction),
+            stale => Task.FromResult<OneOf<Committed, Stale>>(stale));
     }
 
     /// <summary>
-    /// Sends what the stores queued in the session as one batch and commits the transaction; a read that moved
-    /// throws out of the batch, and the transaction rolls back.
+    /// Committed once what the stores queued has gone out as one batch and the transaction has committed, or
+    /// Stale naming every read the batch found moved.
     /// </summary>
-    private static async Task Commit(IDocumentSession session, DbTransaction transaction)
+    private static async Task<OneOf<Committed, Stale>> Published(IDocumentSession session, DbTransaction transaction)
     {
-        await session.SaveChangesAsync();
+        try
+        {
+            await session.SaveChangesAsync();
+        }
+        catch (Exception refused) when (Named(refused).Any())
+        {
+            return new Stale(Named(refused).ToList());
+        }
         await transaction.CommitAsync();
+        return new Committed();
     }
+
+    /// <summary>The moved reads the exception and every exception it wraps name.</summary>
+    private static IEnumerable<Changed> Named(Exception thrown)
+        => (thrown.Data[typeof(Changed)] as IReadOnlyCollection<Changed> ?? Array.Empty<Changed>())
+            .Concat(Wrapped(thrown).SelectMany(Named));
+
+    private static IEnumerable<Exception> Wrapped(Exception thrown)
+        => thrown switch
+        {
+            AggregateException many => many.InnerExceptions,
+            { InnerException: { } one } => new[] { one },
+            _ => Array.Empty<Exception>()
+        };
 }
