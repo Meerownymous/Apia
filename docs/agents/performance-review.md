@@ -53,6 +53,10 @@ Report these as confirmations, or as regressions against their bound.
   `pg_proc`.
 - **[ADR-0020](../adr/0020-a-postgres-commit-owns-its-transaction.md)** a commit opens its own connection
   and transaction — bound: 8 of 8 concurrent disjoint commits commit.
+- **[ADR-0023](../adr/0023-a-file-commit-is-one-frame-of-the-directorys-log.md), Why** "A commit now
+  costs its one flush, however large its type" — bound: a one-entity File commit takes 3,9–4,9 ms at 1 000
+  and at 200 000 entities on macOS, where one `F_FULLFSYNC` takes 4 ms; eight commits at once run 217–244 a
+  second; seeding 200 000 in one commit takes 779–810 ms.
 - **[README](../../README.md), the commit atomicity and racing tables** what each backend promises —
   bound: racing commits end as one commit and one `Stale`.
 

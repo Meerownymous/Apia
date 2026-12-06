@@ -22,14 +22,14 @@ public sealed class PointReadTests
         await branch.Save(sought);
         await branch.Save(new User(Guid.NewGuid(), "spoiled"));
         await branch.Commit();
-        var stored = Directory.EnumerateFiles(directory, "User.*.bodies").Single();
-        // The spoiled entity's own bytes are made unparseable without moving any other entity's: a read
-        // that answers for the sought id proves it never looked at the rest of the type's file.
-        await System.IO.File.WriteAllBytesAsync(
-            stored,
-            Encoding.UTF8.GetBytes(
-                Encoding.UTF8.GetString(await System.IO.File.ReadAllBytesAsync(stored))
-                    .Replace("\"spoiled\"", "#########")));
+        // The spoiled entity's own bytes are made unparseable without moving any other entity's, wherever the
+        // directory holds them: a read that answers for the sought id proves it never looked at the rest.
+        foreach (var stored in Directory.EnumerateFiles(directory))
+            await System.IO.File.WriteAllBytesAsync(
+                stored,
+                Encoding.UTF8.GetBytes(
+                    Encoding.UTF8.GetString(await System.IO.File.ReadAllBytesAsync(stored))
+                        .Replace("\"spoiled\"", "#########")));
 
         Assert.Equal(
             sought,
@@ -53,7 +53,7 @@ public sealed class PointReadTests
         // Composed by hand, so that what the file hands to a parse is counted where it happens.
         var store = new FileStore<User>(
             new GivenIdentity<User>(new ExampleIdentities()),
-            new FilePublication(directory, new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1))),
+            new FilePublication(directory, new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1)), new FileCommitLog(directory)),
             new SharedDirectoryGuard(directory, ".apia.visible"),
             new IndexedEntityFile<User>(directory, new RecordedEntityJson<User>(new EntityJson<User>(), parsed)));
         await store.Entity(Guid.ParseExact($"{stored:x32}", "N"));

@@ -10,7 +10,7 @@ public sealed class FilePublicationTests
     public async Task Resume_FinishesThePublication_WhenAMoveFailedPartWay()
     {
         var directory = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")).FullName;
-        var publication = new FilePublication(directory, new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1)));
+        var publication = new FilePublication(directory, new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1)), new FileCommitLog(directory));
         var first = Path.Combine(directory, "first.pending");
         var second = Path.Combine(directory, "second.pending");
         // A directory stands where the second file lands, so the move onto it fails after the first has gone out.
@@ -32,7 +32,7 @@ public sealed class FilePublicationTests
     public async Task Publish_ErasesTheNamedBytes_WhenAnEarlierMoveFailedPartWay()
     {
         var directory = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")).FullName;
-        var publication = new FilePublication(directory, new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1)));
+        var publication = new FilePublication(directory, new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1)), new FileCommitLog(directory));
         var kept = Path.Combine(directory, "kept");
         var pending = Path.Combine(directory, "next.pending");
         // A directory stands where the moved file lands, so the publication fails before it erases.
@@ -40,7 +40,7 @@ public sealed class FilePublicationTests
         await System.IO.File.WriteAllTextAsync(kept, "visible secret");
         await System.IO.File.WriteAllTextAsync(pending, "next");
         publication.Stage(new PendingMove(pending, blocked));
-        publication.Stage(new Erasure(kept, 8, 6, new Readers("Kept", 1)));
+        publication.Stage(new Erasure(kept, 8, 6, new Readers(directory, "Kept", 1)));
         try { await publication.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         await publication.Discard();
         Directory.Delete(blocked);
@@ -59,14 +59,14 @@ public sealed class FilePublicationTests
         var kept = Path.Combine(directory, "kept");
         await System.IO.File.WriteAllTextAsync(kept, "visible secret");
         // A finished record; left standing, it would finish its steps again on every later run.
-        await System.IO.File.WriteAllTextAsync(Path.Combine(directory, ".apia.publication"), $"E\t{kept}\t8\t6\tKept\t1\n.\n");
+        await System.IO.File.WriteAllTextAsync(Path.Combine(directory, ".apia.publication"), $"E\t{kept}\t8\t6\t{directory}\tKept\t1\n.\n");
         // The lock file stands before the directory turns read-only, so the turn can still be taken.
         await System.IO.File.WriteAllTextAsync(Path.Combine(directory, ".apia.visible"), "");
         // A directory that refuses to change its entries keeps the record where it is.
         System.IO.File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserExecute);
         try
         {
-            await Assert.ThrowsAnyAsync<UnauthorizedAccessException>(() => new FilePublication(directory, new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1))).Resume());
+            await Assert.ThrowsAnyAsync<UnauthorizedAccessException>(() => new FilePublication(directory, new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1)), new FileCommitLog(directory)).Resume());
         }
         finally
         {
