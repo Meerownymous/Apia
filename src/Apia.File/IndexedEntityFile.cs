@@ -1,4 +1,5 @@
-using System.Text;
+using System.Collections.Immutable;
+using Microsoft.Win32.SafeHandles;
 using OneOf;
 using Apia;
 using Apia.Memory.Store;
@@ -6,198 +7,167 @@ using Apia.Memory.Store;
 namespace Apia.File;
 
 /// <summary>
-/// An entity type's file that answers a read of one id in the same short time however many entities it holds; a
-/// directory in the format of an earlier version throws InvalidOperationException.
+/// An entity type's files: its index and bodies, and what the directory's commit log holds for it in front of
+/// them. A read of one id costs the same short time however many entities the type holds, a commit appends
+/// what it changed to the log, and a directory in the format of an earlier version throws
+/// InvalidOperationException.
 /// </summary>
 public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     : IEntityFile<T>
 {
-    // The count line: ten digits, an int's widest, and a newline.
-    private const int Head = 11;
-    // An index line: id, version, a 19-digit offset (a long's widest), a 10-digit length, three spaces and a newline.
-    private const int Entry = 32 + 1 + 32 + 1 + 19 + 1 + 10 + 1;
+    private readonly string type = typeof(T).Name;
+    private readonly IEntityIndex index = new SortedEntityIndex(directory, typeof(T).Name);
 
-    private readonly string path = Path.Combine(directory, $"{typeof(T).Name}.entities");
-    private readonly string earlier = Path.Combine(directory, $"{typeof(T).Name}.json");
-
-    public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
+    public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id, LogState logged)
     {
-        if (Absent())
-            return new NotFound();
-        await using var stream = System.IO.File.OpenRead(path);
-        return (await Places(stream, new[] { id })).TryGetValue(id, out var place)
-            ? OneOf<Versioned<T>, NotFound>.FromT0(
-                new Versioned<T>(json.Entity(await Body(stream, place)), place.Version))
+        if (Logged(logged).Entries.TryGetValue(id, out var entry))
+            return await entry.Match<Task<OneOf<Versioned<T>, NotFound>>>(
+                async place => new Versioned<T>(json.Entity(await Bytes(place)), place.Version),
+                _ => Task.FromResult<OneOf<Versioned<T>, NotFound>>(new NotFound()));
+        return (await index.Places([id])).Places.TryGetValue(id, out var stored)
+            ? new Versioned<T>(json.Entity(await Bytes(stored)), stored.Version)
             : new NotFound();
     }
 
-    public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
+    public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids, LogState logged)
     {
-        if (Absent())
-            return new Dictionary<Guid, Guid>();
-        await using var stream = System.IO.File.OpenRead(path);
-        return (await Places(stream, ids))
+        var entries = Logged(logged).Entries;
+        var versions = (await index.Places(ids.Where(id => !entries.ContainsKey(id)).ToList())).Places
             .ToDictionary(place => place.Key, place => place.Value.Version);
+        foreach (var id in ids.Where(entries.ContainsKey))
+            entries[id].Switch(place => versions[id] = place.Version, _ => { });
+        return versions;
     }
 
-    public async Task<IReadOnlyDictionary<Guid, Versioned<T>>> Entities()
+    public async Task<IAsyncEnumerable<Versioned<T>>> Entities(LogState logged)
     {
-        if (Absent())
-            return new Dictionary<Guid, Versioned<T>>();
-        await using var stream = System.IO.File.OpenRead(path);
-        var entities = new Dictionary<Guid, Versioned<T>>();
-        foreach (var place in Indexed(await Lines(stream, await Counted(stream))))
-            entities.Add(place.Id, new Versioned<T>(json.Entity(await Body(stream, place)), place.Version));
-        return entities;
-    }
-
-    public async Task<PendingMove> Written(IReadOnlyDictionary<Guid, Versioned<T>> entities)
-    {
+        var entries = Logged(logged);
+        var based = await index.Entities();
         Directory.CreateDirectory(directory);
-        var sorted = entities.OrderBy(stored => stored.Key.ToString("N"), StringComparer.Ordinal).ToList();
-        var pending = Path.Combine(directory, $"{typeof(T).Name}.{Guid.NewGuid():N}.pending");
+        // The marks tell a publication that this state is still read, the type's own and the log's; its bytes
+        // stay as they are until the marks are let go. Opened for reading, they are locked on every file system
+        // .NET locks at all.
+        var marks = new List<IDisposable> { Mark(Path.Combine(directory, $"{type}.{Math.Max(entries.Generation, based.Generation)}.reading")) };
         try
         {
-            await Serialized(sorted, sorted.Select(stored => json.Body(stored.Value.Entity)).ToList(), pending);
-            return new PendingMove(pending, path);
+            if (entries.Entries.Count == 0)
+                return Streamed(based.Entities, entries, marks, new None());
+            marks.Add(Mark($"{logged.Log[..^".log".Length]}.reading"));
+            return Streamed(based.Entities, entries, marks, Handle(logged.Log));
         }
         catch
         {
-            Discard(pending);
+            marks.ForEach(mark => mark.Dispose());
             throw;
         }
     }
 
-    /// <summary>Whether the type has no file here yet; a file in the earlier backend's format throws.</summary>
-    private bool Absent()
+    public async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>> Changes(
+        IReadOnlyDictionary<Guid, Versioned<T>> saved,
+        IReadOnlyCollection<Guid> removed,
+        LogState logged)
     {
-        if (System.IO.File.Exists(path))
-            return false;
-        if (System.IO.File.Exists(earlier))
-            throw new InvalidOperationException(
-                $"{earlier} holds the whole of {typeof(T).Name} in one JSON document, which is how an "
-                + "earlier version of this backend stored an entity type. This one keeps an index at the "
-                + $"head of {Path.GetFileName(path)}, so that a read of one entity reads that entity's "
-                + "own bytes, and it leaves a document it cannot read where it stands.");
-        return true;
+        // Every saved entity is serialised before anything is staged, so one that cannot be leaves the commit
+        // with nothing to publish.
+        var removing = removed.ToHashSet();
+        var bodies = saved
+            .Where(entity => !removing.Contains(entity.Key))
+            .Select(entity => new SavedEntity(directory, type, entity.Key, entity.Value.Version, json.Body(entity.Value.Entity)))
+            .ToList();
+        var entries = Logged(logged);
+        var ids = saved.Keys.Where(id => !removing.Contains(id)).Concat(removing).ToList();
+        var based = await index.Places(entries.Entries.Count == 0 ? ids : ids.Where(id => !entries.Entries.ContainsKey(id)).ToList());
+        var readers = new Readers(directory, type, Math.Max(entries.Generation, based.Generation));
+        var steps = new List<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(ids.Count + based.Places.Count + 1);
+        steps.AddRange(bodies.Select<SavedEntity, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(body => body));
+        steps.AddRange(removing.Select<Guid, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(id => new RemovedEntity(directory, type, id)));
+        // Only ids stored somewhere end bytes: the ones the index found, and the ones the log saved.
+        steps.AddRange(
+            based.Places.Values
+                .Concat(Logged(ids, entries))
+                .Select<StoredPlace, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(place => new Erasure(place.File, place.Offset, place.Length, readers)));
+        steps.Add(new Leftover(Path.Combine(directory, $"{type}.{readers.Generation}.reading"), readers));
+        return steps;
     }
 
-    /// <summary>How many entities the file holds, as its first line says.</summary>
-    private static async Task<int> Counted(Stream file)
-    {
-        var head = new byte[Head];
-        file.Seek(0, SeekOrigin.Begin);
-        await file.ReadExactlyAsync(head);
-        return int.Parse(Encoding.ASCII.GetString(head, 0, Head - 1));
-    }
+    /// <summary>What the log holds for this type, nothing where it holds nothing.</summary>
+    private TypeLog Logged(LogState logged)
+        => logged.Types.TryGetValue(Path.Combine(directory, type), out var entries)
+            ? entries
+            : new TypeLog(directory, type, 0, ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty);
 
-    /// <summary>Where each of these ids lies, for the ids the index names.</summary>
-    private static async Task<IReadOnlyDictionary<Guid, EntityPlace>> Places(
-        Stream file,
-        IReadOnlyCollection<Guid> ids)
-    {
-        var count = await Counted(file);
-        var places = new Dictionary<Guid, EntityPlace>();
-        foreach (var id in ids.Distinct())
-            (await Halved(file, count, id)).Switch(place => places.Add(id, place), _ => { });
-        return places;
-    }
+    /// <summary>Where the log holds the bytes of these ids, for the ids it saved.</summary>
+    private static IEnumerable<StoredPlace> Logged(IReadOnlyCollection<Guid> ids, TypeLog entries)
+        => entries.Entries.Count == 0
+            ? Array.Empty<StoredPlace>()
+            : ids.SelectMany(id => entries.Entries.TryGetValue(id, out var entry)
+                ? entry.Match(place => new[] { place }, _ => Array.Empty<StoredPlace>())
+                : Array.Empty<StoredPlace>());
 
-    /// <summary>Where the index says this id lies, found by binary search, or <see cref="NotFound"/>.</summary>
-    private static async Task<OneOf<EntityPlace, NotFound>> Halved(Stream file, int count, Guid id)
-    {
-        var wanted = id.ToString("N");
-        var line = new byte[Entry];
-        var first = 0;
-        var last = count - 1;
-        while (first <= last)
-        {
-            var middle = (first + last) / 2;
-            file.Seek(Head + (long)Entry * middle, SeekOrigin.Begin);
-            await file.ReadExactlyAsync(line);
-            var against = string.CompareOrdinal(Encoding.ASCII.GetString(line, 0, 32), wanted);
-            if (against == 0)
-                return Place(Encoding.ASCII.GetString(line));
-            if (against < 0)
-                first = middle + 1;
-            else
-                last = middle - 1;
-        }
-        return new NotFound();
-    }
+    /// <summary>A mark file opened for reading, beside every other reader of its state.</summary>
+    private static FileStream Mark(string path)
+        => new(path, FileMode.OpenOrCreate, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
-    /// <summary>The whole index, read in one go.</summary>
-    private static async Task<string> Lines(Stream file, int count)
-    {
-        var index = new byte[Entry * count];
-        file.Seek(Head, SeekOrigin.Begin);
-        await file.ReadExactlyAsync(index);
-        return Encoding.ASCII.GetString(index);
-    }
+    /// <summary>A file opened for reading beside the commits that append to it.</summary>
+    private static SafeFileHandle Handle(string path)
+        => System.IO.File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
-    private static IEnumerable<EntityPlace> Indexed(string lines)
-        => Enumerable.Range(0, lines.Length / Entry)
-            .Select(line => Place(lines.Substring(line * Entry, Entry)));
-
-    /// <summary>The place one index line names.</summary>
-    private static EntityPlace Place(string line)
-        => new(
-            Guid.ParseExact(line[..32], "N"),
-            Guid.ParseExact(line[33..65], "N"),
-            long.Parse(line[66..85]),
-            int.Parse(line[86..96]));
-
-    /// <summary>The bytes of the entity lying here.</summary>
-    private static async Task<byte[]> Body(Stream file, EntityPlace place)
-    {
-        var body = new byte[place.Length];
-        file.Seek(place.Offset, SeekOrigin.Begin);
-        await file.ReadExactlyAsync(body);
-        return body;
-    }
-
-    private static async Task Serialized(
-        IReadOnlyList<KeyValuePair<Guid, Versioned<T>>> sorted,
-        IReadOnlyList<byte[]> bodies,
-        string target)
-    {
-        await using var stream = System.IO.File.Open(target, FileMode.Create, FileAccess.Write);
-        await stream.WriteAsync(Encoding.ASCII.GetBytes($"{sorted.Count:D10}\n"));
-        await stream.WriteAsync(Encoding.ASCII.GetBytes(Index(sorted, bodies)));
-        foreach (var body in bodies)
-        {
-            await stream.WriteAsync(body);
-            stream.WriteByte((byte)'\n');
-        }
-        stream.Flush(flushToDisk: true);
-    }
-
-    /// <summary>The index over these sorted entities, each line naming where its entity's bytes will lie.</summary>
-    private static string Index(
-        IReadOnlyList<KeyValuePair<Guid, Versioned<T>>> sorted,
-        IReadOnlyList<byte[]> bodies)
-    {
-        var index = new StringBuilder();
-        var offset = Head + (long)Entry * sorted.Count;
-        foreach (var (stored, body) in sorted.Zip(bodies))
-        {
-            index.Append($"{stored.Key:N} {stored.Value.Version:N} {offset:D19} {body.Length:D10}\n");
-            offset += body.Length + 1;
-        }
-        return index.ToString();
-    }
-
-    private static void Discard(string target)
+    /// <summary>
+    /// Every entity of a state: what the index names and the log leaves alone, then what the log saved, in
+    /// index order; the marks and the log are let go of at the end of the stream.
+    /// </summary>
+    private async IAsyncEnumerable<Versioned<T>> Streamed(
+        IAsyncEnumerable<StoredEntity> based,
+        TypeLog entries,
+        IReadOnlyList<IDisposable> marks,
+        OneOf<SafeFileHandle, None> log)
     {
         try
         {
-            System.IO.File.Delete(target);
+            var logged = entries.Entries.Keys.ToHashSet();
+            await foreach (var stored in based)
+                if (!logged.Contains(stored.Id))
+                    yield return new Versioned<T>(json.Entity(stored.Body), stored.Version);
+            foreach (var place in Saved(entries))
+                yield return new Versioned<T>(json.Entity(await log.Match(held => Bytes(held, place), _ => Bytes(place))), place.Version);
         }
-        catch (IOException)
+        finally
         {
+            log.Switch(held => held.Dispose(), _ => { });
+            foreach (var mark in marks)
+                mark.Dispose();
         }
-        catch (UnauthorizedAccessException)
-        {
-        }
+    }
+
+    /// <summary>The places of the entities the log saved for this type, in index order.</summary>
+    private static IEnumerable<StoredPlace> Saved(TypeLog entries)
+        => entries.Entries
+            .OrderBy(entry => entry.Key.ToString("N"), StringComparer.Ordinal)
+            .SelectMany(entry => entry.Value.Match(place => new[] { place }, _ => Array.Empty<StoredPlace>()));
+
+    /// <summary>The bytes lying at a place.</summary>
+    private async Task<byte[]> Bytes(StoredPlace place)
+    {
+        using var held = Handle(place.File);
+        return await Bytes(held, place);
+    }
+
+    /// <summary>The bytes lying at a place, read from the file it names, held open.</summary>
+    private async Task<byte[]> Bytes(SafeFileHandle held, StoredPlace place)
+    {
+        var body = new byte[place.Length];
+        var read = 0;
+        while (read < body.Length)
+            read += await Brought(held, body.AsMemory(read), place.Offset + read);
+        return body;
+    }
+
+    /// <summary>How many bytes one read brought; a file that ends before them throws.</summary>
+    private async Task<int> Brought(SafeFileHandle file, Memory<byte> into, long offset)
+    {
+        var read = await RandomAccess.ReadAsync(file, into, offset);
+        return read > 0
+            ? read
+            : throw new EndOfStreamException($"The files of {type} end before the bytes their index or log names.");
     }
 }

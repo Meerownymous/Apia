@@ -25,6 +25,6 @@ public sealed class RecordedStore<T>(IStore<T> inner, List<IReadOnlyCollection<G
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
         => inner.Matching(conditions);
 
-    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
-        => inner.Write(saved, removed);
+    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
+        => inner.Write(saved, removed, read);
 }

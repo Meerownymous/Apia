@@ -64,6 +64,14 @@ The Postgres guard admits as many commits at once as the connection pool carries
 ([ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)). The Marten
 document store is configured to agree with the identities.
 
+Give the connection string `Max Auto Prepare=32`. Npgsql then prepares the statements a memory sends
+again and again, which made point reads 14 % faster and commits 6 % faster
+([ADR-0021](docs/adr/0021-a-postgres-store-streams-and-saves-many-entities-at-once.md)):
+
+```csharp
+options.Connection("Host=db;Database=app;Username=app;Password=…;Max Auto Prepare=32");
+```
+
 ## Queries
 
 A query carries its own implementation. An aggregate yields many results, a projection one. The entity

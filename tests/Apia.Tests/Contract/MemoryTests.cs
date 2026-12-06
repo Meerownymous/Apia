@@ -392,6 +392,32 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
+    public async Task Commit_ReportsStaleNamingOnlyTheMovedEntity_WhenItRewroteAnotherItRead(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var moved = new User(Guid.NewGuid(), "Ada");
+        var rewritten = new User(Guid.NewGuid(), "Grace");
+        var seeding = memory.Branches().Branch();
+        await seeding.Save(moved);
+        await seeding.Save(rewritten);
+        await seeding.Commit();
+        var reading = memory.Branches().Branch();
+        await reading.Recall().Vault<User>().Entity(moved.UserId);
+        await reading.Recall().Vault<User>().Entity(rewritten.UserId);
+        var meddling = memory.Branches().Branch();
+        await meddling.Save(moved with { Username = "Ralph" });
+        await meddling.Commit();
+        await reading.Save(rewritten with { Username = "Bart" });
+
+        Assert.Equal(
+            new[] { new Changed(typeof(User), moved.UserId) },
+            (await reading.Commit()).Match(
+                _ => throw new InvalidOperationException("Committed"),
+                stale => stale.Changes));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
     public async Task Commit_ReportsStaleNamingEveryEntity_WhenEntitiesOfTwoTypesChangedSince(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -765,5 +791,100 @@ public sealed class MemoryTests
             "after",
             (await memory.Recall().Vault<Post>().Matching(post => post.CreatedAt > cutoff).ToListAsync())
                 .Single().Content);
+    }
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_All_StreamsEveryEntity_WhenOneCommitSavedMoreThanAThousand(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var posts = Enumerable.Range(0, 1500)
+            .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+            .ToList();
+        var branch = memory.Branches().Branch();
+        foreach (var post in posts)
+            await branch.Save(post);
+        await branch.Commit();
+
+        Assert.Equal(
+            posts.OrderBy(post => post.PostId),
+            (await memory.Recall().Vault<Post>().All().ToListAsync()).OrderBy(post => post.PostId));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_Entity_ReturnsTheLaterEntity_WhenACommitOfManyRewroteIt(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var posts = Enumerable.Range(0, 100)
+            .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+            .ToList();
+        var seeding = memory.Branches().Branch();
+        foreach (var post in posts)
+            await seeding.Save(post);
+        await seeding.Commit();
+        var rewriting = memory.Branches().Branch();
+        foreach (var post in posts)
+            await rewriting.Save(post with { Content = "rewritten" });
+        await rewriting.Commit();
+
+        Assert.Equal(
+            "rewritten",
+            (await memory.Recall().Vault<Post>().Entity(posts[42].PostId))
+                .Match(found => found.Content, _ => throw new InvalidOperationException("NotFound")));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Commit_ReportsStaleNamingTheEntity_WhenACommitOfManyRewroteIt(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var posts = Enumerable.Range(0, 100)
+            .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+            .ToList();
+        var seeding = memory.Branches().Branch();
+        foreach (var post in posts)
+            await seeding.Save(post);
+        await seeding.Commit();
+        var reading = memory.Branches().Branch();
+        await reading.Recall().Vault<Post>().Entity(posts[42].PostId);
+        var rewriting = memory.Branches().Branch();
+        foreach (var post in posts)
+            await rewriting.Save(post with { Content = "rewritten" });
+        await rewriting.Commit();
+        await reading.Save(posts[42] with { Content = "read before" });
+
+        Assert.Equal(
+            new[] { new Changed(typeof(Post), posts[42].PostId) },
+            (await reading.Commit()).Match(
+                _ => throw new InvalidOperationException("Committed"),
+                stale => stale.Changes));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Commit_ReportsStaleNamingTheEntity_WhenACommitOfManyReadItBeforeItChanged(
+        ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var posts = Enumerable.Range(0, 100)
+            .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+            .ToList();
+        var seeding = memory.Branches().Branch();
+        foreach (var post in posts)
+            await seeding.Save(post);
+        await seeding.Commit();
+        var reading = memory.Branches().Branch();
+        await reading.Recall().Vault<Post>().Entity(posts[42].PostId);
+        var rewriting = memory.Branches().Branch();
+        await rewriting.Save(posts[42] with { Content = "rewritten" });
+        await rewriting.Commit();
+        foreach (var post in posts)
+            await reading.Save(post with { Content = "read before" });
+
+        Assert.Equal(
+            new[] { new Changed(typeof(Post), posts[42].PostId) },
+            (await reading.Commit()).Match(
+                _ => throw new InvalidOperationException("Committed"),
+                stale => stale.Changes));
     }
 }
