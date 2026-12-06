@@ -29,13 +29,14 @@ public sealed class PostgresBranch : IBranch
     {
         session = store.LightweightSession();
         inner = new StoreBranch(
-            new PostgresStores(session, stores),
+            new PostgresStores(session, identities, stores),
             identities,
             warps,
             new PatientCommitStep(
                 store,
+                identities,
                 stores,
-                new QueuedCommitStep(commits, new PostgresCommitStep(store, stores))));
+                new QueuedCommitStep(commits, new PostgresCommitStep(store, identities, stores))));
     }
 
     public IRecall Recall() => inner.Recall();
