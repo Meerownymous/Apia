@@ -7,8 +7,8 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// Entities of type T kept in their type's file; writes become visible when the memory's publication goes out,
-/// and reads run beside each other.
+/// Entities of type T kept in their type's file; a write changes what it changed and becomes visible when the
+/// memory's publication goes out, reads run beside each other, and All streams while commits go ahead.
 /// </summary>
 public sealed class FileStore<T>(
     IIdentity<T> identity,
@@ -31,7 +31,9 @@ public sealed class FileStore<T>(
 
     public async IAsyncEnumerable<T> All()
     {
-        foreach (var stored in (await Stored()).Values)
+        await Resumed();
+        // The state is taken under the guard; the stream reads it on after the guard is let go.
+        await foreach (var stored in await guard.Outcome(file.Entities))
             yield return stored.Entity;
     }
 
@@ -39,29 +41,21 @@ public sealed class FileStore<T>(
         => conditions.Aggregate(All(), (narrowed, condition) => narrowed.Where(condition.Compile()));
 
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
-        => publication.Stage(await file.Written(Applied(await Stored(), saved, removed)));
-
-    /// <summary>Every entity the type's file holds, read beside other readers and apart from any publication.</summary>
-    private async Task<IReadOnlyDictionary<Guid, Versioned<T>>> Stored()
     {
         await Resumed();
-        return await guard.Outcome(file.Entities);
+        foreach (var step in await guard.Outcome(() => file.Written(Stamped(saved), removed)))
+            publication.Stage(step);
     }
 
     /// <summary>Finishes a publication an earlier run left half done, before the read takes its turn.</summary>
     private Task Resumed() => publication.Resume();
 
-    /// <summary>The stored entities as they stand once these changes are applied to them.</summary>
-    private Dictionary<Guid, Versioned<T>> Applied(
-        IReadOnlyDictionary<Guid, Versioned<T>> stored,
-        IEnumerable<T> saved,
-        IEnumerable<Guid> removed)
+    /// <summary>Each saved entity under its id at a fresh version; a later entity under one id wins.</summary>
+    private Dictionary<Guid, Versioned<T>> Stamped(IEnumerable<T> saved)
     {
-        var applied = new Dictionary<Guid, Versioned<T>>(stored);
+        var versioned = new Dictionary<Guid, Versioned<T>>();
         foreach (var entity in saved)
-            applied[identity.Of(entity)] = new Versioned<T>(entity, Guid.NewGuid());
-        foreach (var id in removed)
-            applied.Remove(id);
-        return applied;
+            versioned[identity.Of(entity)] = new Versioned<T>(entity, Guid.NewGuid());
+        return versioned;
     }
 }
