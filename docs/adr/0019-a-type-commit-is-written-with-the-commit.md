@@ -39,6 +39,8 @@ Commits a second, two or three runs each, with the session owning its transactio
 ## Consequences
 
 - Reads by id and fresh ids add one type commit to a commit's write; they stay as cheap as before.
+- On Postgres each type a commit writes adds its type commit's upsert to the commit's one batch, so the batches
+  [ADR-0022](0022-a-commit-writes-on-the-reads-it-stands-on.md) counts hold one statement more per type written.
 - A Postgres store creates the `TypeCommit` document table like any other; a schema an application manages holds it.
 - File keeps them in `TypeCommit.entities` beside the types.
 - An aggregate's answer compares as a multiset of its elements, a projection's as its JSON in order: a projection
