@@ -1,5 +1,4 @@
 using Apia;
-using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
@@ -13,7 +12,8 @@ public sealed class TimelinePosting(IBranches branches, IClock clock)
     : UseCaseEnvelope<TimelinePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async wish =>
     {
         var branch = branches.Branch();
-        var owns = await Owns(branch.Recall(), wish);
+        var owns = await new TimelineOwnership(branch.Recall(), wish.OwnerId)
+            .Includes(wish.TimelineId);
         var post = NewPost(wish, clock);
         return !owns
             ? new NoSuchTimeline(wish.TimelineId)
@@ -27,11 +27,6 @@ public sealed class TimelinePosting(IBranches branches, IClock clock)
 {
     /// <summary>A person's wish to remember a place, a link or a text in one of their timelines.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId, PostKind Kind, string Content);
-
-    /// <summary>Whether the timeline the wish names is one of the person's.</summary>
-    private static async Task<bool> Owns(IRecall recall, Wish wish) => await
-        recall.Entity<Timeline>(wish.TimelineId)
-            .Match(timeline => timeline.OwnerId == wish.OwnerId, _ => false);
 
     /// <summary>Why the content of the wish cannot be remembered.</summary>
     private static Unacceptable Refusal(Wish wish) =>

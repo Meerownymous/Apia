@@ -52,7 +52,8 @@ The patterns with their examples, and which rule has an analyzer, stand in `docs
 - A query is asked of a branch or a memory in one call, through QuerySmarts: `branch.Aggregate(new TagsOfPostsQuery(postIds))`, and `Projection` likewise.
 - Entities are read of a recall, a branch or a memory in one call, through VaultSmarts, which is the preferred way to read: `recall.Entity<Post>(id)`, `recall.All<Post>()`, `recall.Matching<Post>(post => post.TimelineId == timelineId)`. `Vault<T>()` serves where the vault itself is handed on or wrapped.
 - `UseCases` holds a folder for each entity of the problem domain, named in the plural: `Timelines`, `Posts`, `Tags`. What every use case shares stands in `UseCases` itself. `examples/Timelines/UseCases` shows it.
-- An entity's folder holds its record, its identity and its outcomes directly: `Posts/Post.cs`, `Posts/PostIdentity.cs`, `Posts/NoSuchPost.cs`.
+- An entity's folder holds its record, its identity and its outcomes directly: `Posts/Post.cs`, `Posts/PostIdentity.cs`, `Posts/NoSuchPost.cs`. What several use cases ask of the entity or do to it stands there too: `Posts/PostOwnership.cs`, `Tags/TagsOfPostsDeletion.cs`.
+- A step that several use cases take is a class of its own. A read that a decision rests on goes by id through the recall of the branch, so such a step is an object that is handed that recall: `PostOwnership(branch.Recall(), ownerId)`.
 - Each use case stands in a folder below, named for what it does there, the entity left to the folder above: `Posts/Tagging/PostTagging.cs`, `Posts/ByOwnerAndTag/PostsByOwnerAndTag.cs`. The queries it alone asks stand beside it.
 - A folder's name says what it holds. `SharedQueries` holds the queries that several use cases ask, with their result types.
 - The class of a use case holds its request as a nested record named `Wish`: `PostTagging` is asked with `PostTagging.Wish`.
