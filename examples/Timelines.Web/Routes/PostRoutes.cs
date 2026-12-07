@@ -1,8 +1,7 @@
 using Apia;
 using Apia.Identity;
 using Apia.Memory;
-using Timelines.Query;
-using Timelines.UseCases;
+using Timelines.Posts;
 using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;
@@ -21,7 +20,7 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
     }
 
     private Task<IReadOnlyList<ListedPost>> Tagged(string person, string label) =>
-        new TaggedFinding(memory.Recall()).Run(new(Id(person), label));
+        new PostsWithTag(memory.Recall()).Run(new(Id(person), label));
 
     private Task<IResult> Labelled(string person, Guid postId, NewTag tag) =>
         new PostTagging(memory.Branches())

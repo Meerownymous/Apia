@@ -1,5 +1,6 @@
 using Apia.Seeding;
-using Timelines.Entities;
+using Timelines.Posts;
+using Timelines.Tags;
 
 namespace Timelines.Tests.Scenarios;
 

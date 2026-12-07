@@ -5,8 +5,9 @@ using Apia.Query;
 using JasperFx;
 using Marten;
 using Npgsql;
-using Timelines.Entities;
-using Timelines.Identity;
+using Timelines.Posts;
+using Timelines.Tags;
+using Timelines.Timelines;
 
 namespace Timelines.Backend;
 

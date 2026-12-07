@@ -2,8 +2,8 @@ using Apia;
 using Apia.Identity;
 using Apia.Memory;
 using Timelines.Clock;
-using Timelines.Entities;
-using Timelines.UseCases;
+using Timelines.Posts;
+using Timelines.Timelines;
 using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;
@@ -36,7 +36,7 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
             );
 
     private Task<IResult> Listed(string person, Guid timelineId) =>
-        new TimelineListing(memory.Recall())
+        new ListedTimeline(memory.Recall())
             .Run(new(Id(person), timelineId))
             .Match(
                 posts => Results.Ok(posts),
