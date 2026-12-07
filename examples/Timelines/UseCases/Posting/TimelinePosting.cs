@@ -14,7 +14,7 @@ public sealed class TimelinePosting(IBranches branches, IClock clock)
     {
         var branch = branches.Branch();
         if (!await Owns(branch.Recall(), request)) return new NoSuchTimeline(request.TimelineId);
-        if (!Acceptable(request)) return new Unacceptable($"A {request.Kind} cannot be remembered from \"{request.Content}\".");
+        if (!Acceptable(request)) return Refusal(request);
         var post = NewPost(request, clock);
         await branch.Save(post);
         return await Committed(branch, post);
@@ -24,6 +24,10 @@ public sealed class TimelinePosting(IBranches branches, IClock clock)
     private static async Task<bool> Owns(IRecall recall, PostToTimeline request)
         => await recall.Vault<Timeline>().Entity(request.TimelineId)
             .Match(timeline => timeline.OwnerId == request.OwnerId, _ => false);
+
+    /// <summary>Why the content of the request cannot be remembered.</summary>
+    private static Unacceptable Refusal(PostToTimeline request)
+        => new($"A {request.Kind} cannot be remembered from \"{request.Content}\".");
 
     /// <summary>The post the request asks for, posted at this moment.</summary>
     private static Post NewPost(PostToTimeline request, IClock clock)
