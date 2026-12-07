@@ -10,18 +10,17 @@ namespace Timelines.UseCases.Timelines.Posting;
 public sealed class TimelinePosting(IBranches branches, IClock clock)
     : UseCaseEnvelope<TimelinePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
         stale => stale,
-        async (wish, commit) =>
+        async (wish, answer) =>
         {
             var branch = branches.Branch();
             var owns = await new TimelineOwnership(branch.Recall(), wish.OwnerId)
                 .Includes(wish.TimelineId);
+            var acceptable = Acceptable(wish);
             var post = NewPost(wish, clock);
             await branch.Save(post);
-            return !owns
-                ? new NoSuchTimeline(wish.TimelineId)
-                : !Acceptable(wish)
-                    ? Refusal(wish)
-                    : await commit.Of(branch, post);
+            return await answer.When(!owns, () => new NoSuchTimeline(wish.TimelineId))
+                .When(!acceptable, () => Refusal(wish))
+                .ElseCommit(branch, post);
         }
     )
 {

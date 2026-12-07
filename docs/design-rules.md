@@ -63,18 +63,17 @@ The body shows the whole flow: what it reads, what it refuses, what it saves and
 public sealed class PostTagging(IBranches branches)
     : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(
         stale => stale,
-        async (wish, commit) =>
+        async (wish, answer) =>
         {
             var branch = branches.Branch();
             var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
                 .Includes(wish.PostId);
+            var blank = string.IsNullOrWhiteSpace(wish.Label);
             var tag = NewTag(wish);
             await branch.Save(tag);
-            return !owns
-                ? new NoSuchPost(wish.PostId)
-                : string.IsNullOrWhiteSpace(wish.Label)
-                    ? new Unacceptable("A tag needs a label.")
-                    : await commit.Of(branch, tag);
+            return await answer.When(!owns, () => new NoSuchPost(wish.PostId))
+                .When(blank, () => new Unacceptable("A tag needs a label."))
+                .ElseCommit(branch, tag);
         }
     )
 {
@@ -85,11 +84,14 @@ public sealed class PostTagging(IBranches branches)
 
 - One line for each step that matters. A reader follows the use case from the body alone.
 - A well-named method carries the detail of a step and does the one thing its name says.
-- A use case that writes stages its changes first and ends in a conditional with one line for each answer: the refusals,
-  then `await commit.Of(branch, tag)`. Staging writes nothing, so a refusal leaves the memory as it was, and a test holds
+- A use case that writes stages its changes first and ends in a chain on its answer, one line for each case: `When` for
+  each refusal, then `ElseCommit`. Staging writes nothing, so a refusal leaves the memory as it was, and a test holds
   each refusal to that.
-- `commit.Of` commits the branch and answers with the success it is handed or with the stale outcome. The `ICommit` comes
-  from `UseCaseEnvelope`, whose first argument states once what a stale branch is answered with: `stale => stale`.
+- The first refusal that applies wins and leaves the branch uncommitted. Where none applies, `ElseCommit` commits the
+  branch and answers with the success it is handed or with the stale outcome.
+- A condition that takes a call is named in a variable above the chain: `blank`, `untitled`, `acceptable`.
+- The `IAnswer` comes from `UseCaseEnvelope`, whose first argument states once what a stale branch is answered with:
+  `stale => stale`.
 
 ### Folders of an application
 
@@ -99,7 +101,7 @@ The folders are the entities of the problem domain, and each name says what the 
 UseCases/
 ├── IUseCase, UseCaseEnvelope, AsUseCase     the shape of a use case
 ├── IOwnership, IChange                      the shape of a step that use cases share
-├── ICommit, CommitOrStale                   the commit a writing use case ends with
+├── IAnswer, OpenAnswer, RefusedAnswer       the answer a writing use case ends in
 ├── Deleted, Unacceptable                    outcomes that every entity shares
 ├── Posts/
 │   ├── Post, PostKind, PostIdentity, NoSuchPost, PostOwnership

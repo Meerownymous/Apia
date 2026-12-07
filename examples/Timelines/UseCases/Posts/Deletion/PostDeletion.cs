@@ -9,7 +9,7 @@ namespace Timelines.UseCases.Posts.Deletion;
 public sealed class PostDeletion(IBranches branches)
     : UseCaseEnvelope<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(
         stale => stale,
-        async (wish, commit) =>
+        async (wish, answer) =>
         {
             var branch = branches.Branch();
             var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
@@ -17,9 +17,8 @@ public sealed class PostDeletion(IBranches branches)
             await branch.Delete<Post>(wish.PostId);
             await new TagsOfPostsDeletion([wish.PostId])
                 .Stage(branch);
-            return !owns
-                ? new NoSuchPost(wish.PostId)
-                : await commit.Of(
+            return await answer.When(!owns, () => new NoSuchPost(wish.PostId))
+                .ElseCommit(
                     branch,
                     new Deleted(wish.PostId)
                 );
