@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Reflection;
 using Apia;
 using Apia.Composition;
 using Apia.Identity;
@@ -76,11 +78,22 @@ public sealed class PostgresMemory : IMemory
 
     private PostgresMemory(
         NpgsqlConnectionStringBuilder settings, string schema, IIdentities identities, IWarps warps)
+        : this(settings, schema, identities, warps, new ConcurrentDictionary<Type, MemberInfo>())
+    {
+    }
+
+    private PostgresMemory(
+        NpgsqlConnectionStringBuilder settings,
+        string schema,
+        IIdentities identities,
+        IWarps warps,
+        IDictionary<Type, MemberInfo> members)
         : this(
-            Documents(settings.ConnectionString, schema, identities),
+            Documents(settings.ConnectionString, schema, members),
             new IdentitiesByMember(identities),
             warps,
-            new ProcessGuard(new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)))
+            new ProcessGuard(new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)),
+            new StoresNotingIdMembers(identities, members, new EmptyStores<IDocumentSession>()))
     {
     }
 
@@ -99,12 +112,19 @@ public sealed class PostgresMemory : IMemory
         return settings;
     }
 
-    /// <summary>A Marten store keeping each identified type's id in the member its identity names.</summary>
-    private static IDocumentStore Documents(string connection, string schema, IIdentities identities)
+    /// <summary>
+    /// A Marten store over the schema, which keeps the documents of a type under the member noted for it by the time
+    /// Marten first lays the type out.
+    /// </summary>
+    private static IDocumentStore Documents(string connection, string schema, IDictionary<Type, MemberInfo> members)
         => DocumentStore.For(options =>
         {
             options.Connection(connection);
             options.DatabaseSchemaName = schema;
-            identities.NoteIdMembers(new MartenDocumentIds(options));
+            options.Policies.ForAllDocuments(mapping =>
+            {
+                if (members.TryGetValue(mapping.DocumentType, out var member))
+                    mapping.IdMember = member;
+            });
         });
 }

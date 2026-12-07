@@ -68,6 +68,10 @@ var memory = new RamMemory(
 An id derived by hand implements `IIdentity<T>`, as in `With(new LikeId())`. Ram and File take it as it is;
 Postgres takes it with a document store of your own, below.
 
+`IIdentities` answers the id of each type as an expression over the entity: Ram and File run it, and Postgres
+also reads the id member from it
+([ADR-0031](docs/adr/0031-an-identity-reaches-a-backend-as-an-expression.md)).
+
 A blueprint holds those identities free of any backend, and a storage turns it into a memory:
 
 ```csharp

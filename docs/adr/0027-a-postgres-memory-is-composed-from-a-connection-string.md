@@ -5,9 +5,9 @@ status: accepted
 # A Postgres memory is composed from a connection string
 
 `new PostgresMemory(connection, identities)` builds the Marten document store itself. An identity given as
-a member is the one declaration of an id: `IIdentities.NoteIdMembers` hands each member to an `IIdMembers`,
-and Postgres makes it Marten's document id. `RamMemory(identities)` and `FileMemory(directory, identities)`
-take the same identities.
+a member is the one declaration of an id: Postgres reads the member from the expression the identities answer
+([ADR-0031](0031-an-identity-reaches-a-backend-as-an-expression.md)) and makes it Marten's document id.
+`RamMemory(identities)` and `FileMemory(directory, identities)` take the same identities.
 
 Two forms declare it, over the same code:
 
@@ -102,7 +102,7 @@ create the schema ahead.
   tests.
 - Amends [ADR-0003](0003-memory-is-constructed.md): identities also come as a list.
 - A lookup is asked of the latest identity first and ends at the first that knows the type, since a memory
-  asks it for every entity it saves. `JoinedIdentitiesTests` holds that.
+  may ask it on every operation. `JoinedIdentitiesTests` holds that.
 
 ## Considered Options
 

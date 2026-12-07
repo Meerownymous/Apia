@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Apia.Identity;
 using OneOf;
 
@@ -11,7 +12,5 @@ public sealed class Blueprint(params IIdentities[] identities) : IIdentities
 {
     private readonly IIdentities listed = new JoinedIdentities(identities);
 
-    public OneOf<IIdentity<T>, None> Identity<T>() => listed.Identity<T>();
-
-    public void NoteIdMembers(IIdMembers members) => listed.NoteIdMembers(members);
+    public OneOf<Expression<Func<T, Guid>>, None> Identity<T>() => listed.Identity<T>();
 }

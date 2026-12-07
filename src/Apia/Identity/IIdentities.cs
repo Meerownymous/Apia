@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using OneOf;
 
 namespace Apia.Identity;
@@ -10,16 +11,9 @@ namespace Apia.Identity;
 public interface IIdentities
 {
     /// <summary>
-    /// The identity given for entities of type T, or <see cref="None"/> when the composition has none for it.
+    /// The id of an entity of type T, stated as an expression over the entity, or <see cref="None"/> when the
+    /// composition has none for T. The answer for a type holds as long as the identities do: a memory compiles it
+    /// once.
     /// </summary>
-    OneOf<IIdentity<T>, None> Identity<T>();
-
-    /// <summary>
-    /// Notes the id member of every type whose identity was given as a member. A hand-written
-    /// <see cref="IIdentity{T}"/> names none: Ram and File read ids through it all the same, while a Postgres memory
-    /// composed from a connection string refuses a commit saving such a type with InvalidOperationException, and reads
-    /// and removals of it fall to Marten's own convention, which throws InvalidDocumentException where it finds no
-    /// <c>Id</c>.
-    /// </summary>
-    void NoteIdMembers(IIdMembers members);
+    OneOf<Expression<Func<T, Guid>>, None> Identity<T>();
 }

@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace Apia.Identity;
 
 /// <summary>
@@ -7,11 +9,18 @@ namespace Apia.Identity;
 /// </summary>
 public sealed class GivenIdentity<T>(IIdentities identities) : IIdentity<T>
 {
-    public Guid Of(T entity)
+    /// <summary>The id of type T as the identities state it, compiled once and kept as long as they live.</summary>
+    private static readonly ConditionalWeakTable<IIdentities, Func<T, Guid>> Compiled = new();
+
+    public Guid Of(T entity) => Identified(Compiled.GetValue(identities, static known => Read(known))(entity));
+
+    /// <summary>The id of type T as those identities state it, ready to be read from an entity.</summary>
+    private static Func<T, Guid> Read(IIdentities identities)
         => identities.Identity<T>().Match(
-            identity => Identified(identity.Of(entity)),
+            stated => stated.Compile(),
             _ => throw new InvalidOperationException(
-                $"No identity was given for {typeof(T).Name}. Add one to the identities the memory was composed from."));
+                $"No identity was given for {typeof(T).Name}. Add one to the identities the memory was composed from.")
+        );
 
     /// <summary>That id, where it identifies the entity it came from.</summary>
     private static Guid Identified(Guid id)
