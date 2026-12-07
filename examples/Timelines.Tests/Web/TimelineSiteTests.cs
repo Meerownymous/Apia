@@ -2,13 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
-using Apia.Identity;
-using Apia.Seeding;
 using Timelines.Backend;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
 using Timelines.Web;
-using Timelines.Web.Visitors;
 using Xunit;
 
 namespace Timelines.Tests.Web;

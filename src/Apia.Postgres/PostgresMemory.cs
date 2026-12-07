@@ -1,11 +1,9 @@
 using System.Linq.Expressions;
-using Apia;
 using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Store;
-using Apia.Memory.Vault;
 using Apia.Query;
 using Marten;
 using Npgsql;

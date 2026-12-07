@@ -49,6 +49,6 @@ public sealed class IdentityForTests
     {
         var other = new User(Guid.NewGuid(), "Grace");
 
-        Assert.Throws<ArgumentException>(() => new IdentityFor<User>(user => other.UserId));
+        Assert.Throws<ArgumentException>(() => new IdentityFor<User>(_ => other.UserId));
     }
 }

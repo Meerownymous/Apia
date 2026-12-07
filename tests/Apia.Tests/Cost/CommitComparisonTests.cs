@@ -1,8 +1,6 @@
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Branch;
 using Apia.Memory.Store;
-using Apia.Memory.Vault;
-using Apia.Memory;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Tests.Counting;

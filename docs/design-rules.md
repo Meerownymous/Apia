@@ -163,6 +163,7 @@ await new Seed<Timeline>(
 
 - A variable is declared where it is used twice, or where it names a step of a flow.
 - Long blocks break into well-named private methods, and control flow stays flat.
+- A lambda parameter that nothing reads is `_`, and a file states the usings it needs.
 - A broken fluent chain keeps one step on its first line, a name with its first call or a construction by itself, and gives every further call a line of its own, one level under that line.
 - A broken conditional keeps its condition on the first line, and `?` and `:` each begin a line one level deeper; two levels deeper where the condition is a broken chain.
 - A broken expression-bodied member ends its signature line with `=>`, with `=> await` where the body awaits, and the expression begins the next line.

@@ -1,6 +1,5 @@
 using Apia.Composition;
 using Apia.Identity;
-using Timelines.Entities;
 
 namespace Timelines.Identity;
 

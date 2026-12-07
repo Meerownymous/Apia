@@ -1,4 +1,3 @@
-using Apia.Memory.Vault;
 using Apia.Query;
 using Apia.Scope;
 using Apia.Tests.Backend;

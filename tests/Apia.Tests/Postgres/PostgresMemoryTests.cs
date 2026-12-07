@@ -1,6 +1,5 @@
 using Apia.Composition;
 using Apia.Identity;
-using Apia.Memory.Branch.Commit;
 using Apia.Postgres;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;

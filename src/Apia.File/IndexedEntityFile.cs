@@ -1,7 +1,6 @@
 using System.Collections.Immutable;
 using Microsoft.Win32.SafeHandles;
 using OneOf;
-using Apia;
 using Apia.Memory.Store;
 
 namespace Apia.File;

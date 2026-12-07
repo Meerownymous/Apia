@@ -2,7 +2,6 @@ using Apia;
 using Apia.Identity;
 using Apia.Memory;
 using Timelines.Query;
-using Timelines.UseCases;
 using Timelines.UseCases.PostDeletion;
 using Timelines.UseCases.TaggedFinding;
 using Timelines.UseCases.PostTagging;

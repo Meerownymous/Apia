@@ -1,6 +1,5 @@
 using Apia.Composition;
 using Apia.Identity;
-using Apia.Tests.Entities;
 
 namespace Apia.Tests.Identity;
 

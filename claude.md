@@ -45,6 +45,7 @@ The patterns with their examples, and which rule has an analyzer, stand in `docs
 - Do not declare a variable when it is not used in more than one place, prefer combined objects and fluent calls, object and method names should always present the intent
 - Prefer breaking things up into private static methods, well named, over long hard to read code blocks
 - Prefer flat control flows over nested ones
+- A lambda parameter that nothing reads is `_`, and a file states the usings it needs.
 - A method holds one return statement, and so does an accessor, a local function and a lambda (Elegant Objects). A conditional expression, a switch expression or a Match chooses the value, one line for each case, and a refusal is a case of its own. Where a try, a loop or a catch finds the value, a local carries it to the one return. APIA3001 warns where a second return stands.
 - An expression carries one await. What is still on its way is chained and matched through OutcomeSmarts: `await branch.Save(tag).Then(branch.Commit)`.
 - A union type is spelled once, where it is declared. Where `Match` cannot infer its result from its two cases, a conditional takes its place, which its target types: `await branch.Save(tag).Then(branch.Commit) is { Value: Stale stale } ? stale : tag`.

@@ -1,6 +1,5 @@
 using Apia.Composition;
 using Apia.Identity;
-using Apia.Memory.Branch.Commit;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Xunit;

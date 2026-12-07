@@ -1,4 +1,3 @@
-using Apia;
 using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory;

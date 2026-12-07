@@ -1,4 +1,3 @@
-using Apia.Memory;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Tests.Entities;

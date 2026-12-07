@@ -1,4 +1,3 @@
-using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
