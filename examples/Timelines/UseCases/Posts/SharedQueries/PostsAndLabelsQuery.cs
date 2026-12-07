@@ -1,3 +1,4 @@
+using Apia;
 using Apia.Memory;
 using Apia.Query;
 using Timelines.UseCases.Tags;
@@ -15,8 +16,7 @@ public sealed class PostsAndLabelsQuery(IAggregateQuery<Post> posts) : Aggregate
             .ToListAsync();
         var ids = found.Select(post => post.PostId)
             .ToList();
-        var labels = await recall.Vault<Tag>()
-            .Matching(tag => ids.Contains(tag.PostId))
+        var labels = await recall.Matching<Tag>(tag => ids.Contains(tag.PostId))
             .ToLookupAsync(tag => tag.PostId, tag => tag.Label);
         foreach (var post in
             found.OrderByDescending(post => post.PostedAt)

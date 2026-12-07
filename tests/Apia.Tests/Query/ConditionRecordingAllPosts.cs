@@ -18,7 +18,6 @@ public sealed class ConditionRecordingAllPosts(ICollection<Expression<Func<Post,
             conditions.Condition<Post>()
                 .Statement()
         );
-        return recall.Vault<Post>()
-            .All();
+        return recall.All<Post>();
     }
 }

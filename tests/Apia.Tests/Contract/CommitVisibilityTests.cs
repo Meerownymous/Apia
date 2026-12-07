@@ -53,13 +53,9 @@ public sealed class CommitVisibilityTests
                     // gone out. The post, read after that, can only still be unchanged where a commit
                     // became visible one entity type at a time.
                     seen |=
-                        await memory.Recall()
-                            .Vault<User>()
-                            .Entity(userId)
+                        await memory.Entity<User>(userId)
                             .Match(found => found.Username == written, _ => false)
-                        && await memory.Recall()
-                            .Vault<Post>()
-                            .Entity(postId)
+                        && await memory.Entity<Post>(postId)
                             .Match(found => found.Content != written, _ => true);
                 return seen;
             });

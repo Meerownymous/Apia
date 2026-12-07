@@ -54,9 +54,7 @@ public sealed class CommitComparisonTests
         await seeding.Commit();
         var branch = branches.Branch();
         foreach (var post in posts)
-            await branch.Recall()
-                .Vault<Post>()
-                .Entity(post.PostId);
+            await branch.Entity<Post>(post.PostId);
         await branch.Save(posts[0] with { Content = "rewritten" });
         asked.Clear();
         await branch.Commit();

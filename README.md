@@ -35,8 +35,11 @@ public interface IVault<T>
 `Entity` answers `OneOf<T, NotFound>`, unpacked with `Match`. `Matching` streams the entities that meet
 every condition.
 
+`recall.Entity<User>(id)`, `recall.All<User>()` and `recall.Matching<User>(user => …)` read through the vault
+in one call, and a branch and a memory take the same three. This is the preferred way to read.
+
 ```csharp
-var greeting = await recall.Vault<User>().Entity(id).Match(
+var greeting = await recall.Entity<User>(id).Match(
     user => $"Hello, {user.Username}",
     _    => "Nobody here by that id");
 ```

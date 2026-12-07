@@ -32,8 +32,7 @@ public sealed class PostTagging(IBranches branches)
 
     /// <summary>Whether the post the wish names is one of the person's.</summary>
     private static async Task<bool> Owns(IRecall recall, Wish wish) => await
-        recall.Vault<Post>()
-            .Entity(wish.PostId)
+        recall.Entity<Post>(wish.PostId)
             .Match(post => post.OwnerId == wish.OwnerId, _ => false);
 
     /// <summary>The tag the wish asks for, under the id of its post and label.</summary>

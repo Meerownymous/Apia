@@ -34,9 +34,7 @@ public sealed class ScenarioTests
         Assert.Equal(
             new[] { "Ada", "Bob" },
             (
-                await memory.Recall()
-                    .Vault<User>()
-                    .All()
+                await memory.All<User>()
                     .ToListAsync()
             )
                 .Select(user => user.Username)
@@ -61,9 +59,7 @@ public sealed class ScenarioTests
 
         Assert.Equal(
             "Grace",
-            await memory.Recall()
-                .Vault<User>()
-                .Entity(ada.UserId)
+            await memory.Entity<User>(ada.UserId)
                 .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -89,9 +85,7 @@ public sealed class ScenarioTests
         );
 
         Assert.True(
-            await memory.Recall()
-                .Vault<User>()
-                .Entity(ada.UserId)
+            await memory.Entity<User>(ada.UserId)
                 .Match(_ => false, _ => true)
         );
     }
@@ -147,9 +141,7 @@ public sealed class ScenarioTests
 
         Assert.Equal(
             "Ada",
-            await memory.Recall()
-                .Vault<User>()
-                .Entity(ada.UserId)
+            await memory.Entity<User>(ada.UserId)
                 .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound"))
         );
     }

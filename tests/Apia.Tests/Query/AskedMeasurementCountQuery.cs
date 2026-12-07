@@ -5,7 +5,6 @@ namespace Apia.Tests.Query;
 
 /// <summary>How many posts there are, added to the measurements <see cref="MeasurementCountQuery"/> counts.</summary>
 public sealed class AskedMeasurementCountQuery() : ProjectionQueryEnvelope<int>(async recall =>
-    await recall.Vault<Post>()
-        .All()
+    await recall.All<Post>()
         .CountAsync() + await recall.Projection(new MeasurementCountQuery())
 );

@@ -28,9 +28,7 @@ public sealed class IdentifiedMemoryTests
 
         Assert.Equal(
             ada,
-            await memory.Recall()
-                .Vault<User>()
-                .Entity(ada.UserId)
+            await memory.Entity<User>(ada.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -57,9 +55,7 @@ public sealed class IdentifiedMemoryTests
 
         Assert.Equal(
             post,
-            await memory.Recall()
-                .Vault<Post>()
-                .Entity(post.PostId)
+            await memory.Entity<Post>(post.PostId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -80,9 +76,7 @@ public sealed class IdentifiedMemoryTests
 
         Assert.Equal(
             photo,
-            await memory.Recall()
-                .Vault<Photo>()
-                .Entity(photo.MediumId)
+            await memory.Entity<Photo>(photo.MediumId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -102,9 +96,7 @@ public sealed class IdentifiedMemoryTests
         await seeding.Commit();
         var reading = memory.Branches()
             .Branch();
-        await reading.Recall()
-            .Vault<User>()
-            .Entity(ada.UserId);
+        await reading.Entity<User>(ada.UserId);
         var writing = memory.Branches()
             .Branch();
         await writing.Save(ada with { Username = "Grace" });

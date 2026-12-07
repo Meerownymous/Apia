@@ -41,9 +41,7 @@ public sealed class RefusedWriteTests
         try { await branch.Commit(); } catch (IOException) { }
 
         Assert.True(
-            await memory.Recall()
-                .Vault<Post>()
-                .Entity(post.PostId)
+            await memory.Entity<Post>(post.PostId)
                 .Match(_ => false, _ => true)
         );
     }
@@ -67,9 +65,7 @@ public sealed class RefusedWriteTests
         try { await branch.Commit(); } catch (IOException) { }
 
         Assert.Empty(
-            await memory.Recall()
-                .Vault<User>()
-                .All()
+            await memory.All<User>()
                 .ToListAsync()
         );
     }

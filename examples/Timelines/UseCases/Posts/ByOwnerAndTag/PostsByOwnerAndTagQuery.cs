@@ -1,3 +1,4 @@
+using Apia;
 using Apia.Memory;
 using Apia.Query;
 using Timelines.UseCases.Tags;
@@ -11,13 +12,11 @@ public sealed class PostsByOwnerAndTagQuery(Guid ownerId, string label) : Aggreg
 {
     private static async IAsyncEnumerable<Post> Tagged(Guid ownerId, string label, IRecall recall)
     {
-        var tagged = await recall.Vault<Tag>()
-            .Matching(tag => tag.OwnerId == ownerId && tag.Label == label)
+        var tagged = await recall.Matching<Tag>(tag => tag.OwnerId == ownerId && tag.Label == label)
             .Select(tag => tag.PostId)
             .ToListAsync();
         await foreach (var post in
-            recall.Vault<Post>()
-                .Matching(post => tagged.Contains(post.PostId))
+            recall.Matching<Post>(post => tagged.Contains(post.PostId))
         )
             yield return post;
     }

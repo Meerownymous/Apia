@@ -48,9 +48,7 @@ public sealed class PostgresReadRoundTripTests
         var branch = memory.Branches()
             .Branch();
         executed.Clear();
-        await branch.Recall()
-            .Vault<Post>()
-            .Entity(post.PostId);
+        await branch.Entity<Post>(post.PostId);
 
         Assert.Single(executed);
     }

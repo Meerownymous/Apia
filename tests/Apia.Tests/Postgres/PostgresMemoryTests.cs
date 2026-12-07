@@ -52,9 +52,7 @@ public sealed class PostgresMemoryTests
                     $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
                     $"apia_{Guid.NewGuid():N}"
                 )
-                    .Recall()
-                    .Vault<Note>()
-                    .Entity(Guid.NewGuid())
+                    .Entity<Note>(Guid.NewGuid())
         );
     }
 
@@ -72,9 +70,7 @@ public sealed class PostgresMemoryTests
                     new EmptyIdentities()
                         .With(new PostIdentity())
                 )
-                    .Recall()
-                    .Vault<Post>()
-                    .Entity(Guid.NewGuid())
+                    .Entity<Post>(Guid.NewGuid())
         );
     }
 
@@ -160,9 +156,7 @@ public sealed class PostgresMemoryTests
                     new IdentityFor<Post>(each => each.PostId)
                 )
                     .In(storage)
-                    .Recall()
-                    .Vault<Post>()
-                    .Entity(post.PostId)
+                    .Entity<Post>(post.PostId)
             )
                 .Match(_ => true, _ => false)
         );
@@ -194,9 +188,7 @@ public sealed class PostgresMemoryTests
         await parted.ExecuteNonQueryAsync();
 
         Assert.True(
-            await memory.Recall()
-                .Vault<Post>()
-                .Matching(post => post.PostId == id)
+            await memory.Matching<Post>(post => post.PostId == id)
                 .AnyAsync()
         );
     }
@@ -230,9 +222,7 @@ public sealed class PostgresMemoryTests
 
         Assert.True(
             (
-                await memory.Recall()
-                    .Vault<Post>()
-                    .Entity(post.PostId)
+                await memory.Entity<Post>(post.PostId)
             )
                 .Match(_ => false, _ => true)
         );
@@ -269,9 +259,7 @@ public sealed class PostgresMemoryTests
                 {
                     await gate.Task;
                     return (
-                        await memory.Recall()
-                            .Vault<Post>()
-                            .Entity(post.PostId)
+                        await memory.Entity<Post>(post.PostId)
                     )
                         .Match(_ => 1, _ => 0);
                 }))
@@ -395,18 +383,14 @@ public sealed class PostgresMemoryTests
         await seeding.Commit();
         var streams = Enumerable.Range(0, 20)
             .Select(_ =>
-                memory.Recall()
-                    .Vault<User>()
-                    .All()
+                memory.All<User>()
                     .GetAsyncEnumerator()
             )
             .ToList();
         foreach (var stream in streams)
             await stream.MoveNextAsync();
         var refused = await Record.ExceptionAsync(() =>
-            memory.Recall()
-                .Vault<User>()
-                .Entity(Guid.NewGuid())
+            memory.Entity<User>(Guid.NewGuid())
         );
         foreach (var stream in streams)
             await stream.DisposeAsync();

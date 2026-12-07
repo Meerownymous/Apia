@@ -27,9 +27,7 @@ public sealed class FileReadTests
             FileAccess.ReadWrite,
             FileShare.None
         );
-        var reading = memory.Recall()
-            .Vault<User>()
-            .Entity(user.UserId);
+        var reading = memory.Entity<User>(user.UserId);
 
         Assert.Same(
             reading,

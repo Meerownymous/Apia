@@ -26,9 +26,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             user,
-            await memory.Recall()
-                .Vault<User>()
-                .Entity(user.UserId)
+            await memory.Entity<User>(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -44,9 +42,7 @@ public sealed class MemoryTests
             .Save(user);
 
         Assert.True(
-            await memory.Recall()
-                .Vault<User>()
-                .Entity(user.UserId)
+            await memory.Entity<User>(user.UserId)
                 .Match(_ => false, _ => true)
         );
     }
@@ -60,9 +56,7 @@ public sealed class MemoryTests
         Assert.Equal(
             id,
             await memories.Memory(new EmptyWarps())
-                .Recall()
-                .Vault<User>()
-                .Entity(id)
+                .Entity<User>(id)
                 .Match(_ => Guid.Empty, missing => missing.Id)
         );
     }
@@ -109,9 +103,7 @@ public sealed class MemoryTests
         await deleting.Commit();
 
         Assert.True(
-            await memory.Recall()
-                .Vault<User>()
-                .Entity(user.UserId)
+            await memory.Entity<User>(user.UserId)
                 .Match(_ => false, _ => true)
         );
     }
@@ -133,9 +125,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             "Ralph",
-            await memory.Recall()
-                .Vault<User>()
-                .Entity(user.UserId)
+            await memory.Entity<User>(user.UserId)
                 .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -158,9 +148,7 @@ public sealed class MemoryTests
         Assert.Equal(
             2,
             (
-                await memory.Recall()
-                    .Vault<User>()
-                    .All()
+                await memory.All<User>()
                     .ToListAsync()
             ).Count
         );
@@ -184,9 +172,7 @@ public sealed class MemoryTests
         Assert.Equal(
             "liked",
             (
-                await memory.Recall()
-                    .Vault<Post>()
-                    .Matching(post => post.LikeCount > 3)
+                await memory.Matching<Post>(post => post.LikeCount > 3)
                     .ToListAsync()
             )
                 .Single().Content
@@ -472,9 +458,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             user,
-            await branch.Recall()
-                .Vault<User>()
-                .Entity(user.UserId)
+            await branch.Entity<User>(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -494,9 +478,7 @@ public sealed class MemoryTests
         await deleting.Delete<User>(user.UserId);
 
         Assert.True(
-            await deleting.Recall()
-                .Vault<User>()
-                .Entity(user.UserId)
+            await deleting.Entity<User>(user.UserId)
                 .Match(_ => false, _ => true)
         );
     }
@@ -611,9 +593,7 @@ public sealed class MemoryTests
         try { await branch.Commit(); } catch (InvalidOperationException) { }
 
         Assert.True(
-            await memory.Recall()
-                .Vault<Measurement>()
-                .Entity(measurement.MeasurementId)
+            await memory.Entity<Measurement>(measurement.MeasurementId)
                 .Match(_ => false, _ => true)
         );
     }
@@ -630,9 +610,7 @@ public sealed class MemoryTests
         await seeding.Commit();
         var reading = memory.Branches()
             .Branch();
-        await reading.Recall()
-            .Vault<User>()
-            .Entity(user.UserId);
+        await reading.Entity<User>(user.UserId);
         await reading.Save(user with { Username = "Bart" });
 
         Assert.True(
@@ -653,9 +631,7 @@ public sealed class MemoryTests
         await seeding.Commit();
         var reading = memory.Branches()
             .Branch();
-        await reading.Recall()
-            .Vault<User>()
-            .Entity(user.UserId);
+        await reading.Entity<User>(user.UserId);
         var meddling = memory.Branches()
             .Branch();
         await meddling.Save(user with { Username = "Ralph" });
@@ -686,12 +662,8 @@ public sealed class MemoryTests
         await seeding.Commit();
         var reading = memory.Branches()
             .Branch();
-        await reading.Recall()
-            .Vault<User>()
-            .Entity(moved.UserId);
-        await reading.Recall()
-            .Vault<User>()
-            .Entity(rewritten.UserId);
+        await reading.Entity<User>(moved.UserId);
+        await reading.Entity<User>(rewritten.UserId);
         var meddling = memory.Branches()
             .Branch();
         await meddling.Save(moved with { Username = "Ralph" });
@@ -722,12 +694,8 @@ public sealed class MemoryTests
         await seeding.Commit();
         var reading = memory.Branches()
             .Branch();
-        await reading.Recall()
-            .Vault<User>()
-            .Entity(user.UserId);
-        await reading.Recall()
-            .Vault<Post>()
-            .Entity(post.PostId);
+        await reading.Entity<User>(user.UserId);
+        await reading.Entity<Post>(post.PostId);
         var meddling = memory.Branches()
             .Branch();
         await meddling.Save(user with { Username = "Ralph" });
@@ -760,9 +728,7 @@ public sealed class MemoryTests
         await seeding.Commit();
         var streaming = memory.Branches()
             .Branch();
-        await streaming.Recall()
-            .Vault<User>()
-            .All()
+        await streaming.All<User>()
             .ToListAsync();
         var meddling = memory.Branches()
             .Branch();
@@ -786,9 +752,7 @@ public sealed class MemoryTests
         var user = new User(Guid.NewGuid(), "Ada");
         var reading = memory.Branches()
             .Branch();
-        await reading.Recall()
-            .Vault<User>()
-            .Entity(user.UserId);
+        await reading.Entity<User>(user.UserId);
         var meddling = memory.Branches()
             .Branch();
         await meddling.Save(user);
@@ -815,16 +779,12 @@ public sealed class MemoryTests
         var user = new User(Guid.NewGuid(), "Ada");
         var reading = memory.Branches()
             .Branch();
-        await reading.Recall()
-            .Vault<User>()
-            .Entity(user.UserId);
+        await reading.Entity<User>(user.UserId);
         var meddling = memory.Branches()
             .Branch();
         await meddling.Save(user);
         await meddling.Commit();
-        await reading.Recall()
-            .Vault<User>()
-            .Entity(user.UserId);
+        await reading.Entity<User>(user.UserId);
         await reading.Save(user with { Username = "Bart" });
 
         Assert.Equal(
@@ -845,9 +805,7 @@ public sealed class MemoryTests
         var user = new User(Guid.NewGuid(), "Ada");
         var reading = memory.Branches()
             .Branch();
-        await reading.Recall()
-            .Vault<User>()
-            .Entity(user.UserId);
+        await reading.Entity<User>(user.UserId);
         await reading.Save(user);
 
         Assert.True(
@@ -863,9 +821,7 @@ public sealed class MemoryTests
         var memory = memories.Memory(new EmptyWarps());
         var streaming = memory.Branches()
             .Branch();
-        await streaming.Recall()
-            .Vault<User>()
-            .All()
+        await streaming.All<User>()
             .ToListAsync();
         var meddling = memory.Branches()
             .Branch();
@@ -896,9 +852,7 @@ public sealed class MemoryTests
         var deleting = memory.Branches()
             .Branch();
         await deleting.Delete<User>(user.UserId);
-        await deleting.Recall()
-            .Vault<User>()
-            .Entity(user.UserId);
+        await deleting.Entity<User>(user.UserId);
 
         Assert.True(
             await deleting.Commit()
@@ -918,9 +872,7 @@ public sealed class MemoryTests
         await seeding.Commit();
         var reading = memory.Branches()
             .Branch();
-        await reading.Recall()
-            .Vault<User>()
-            .Entity(user.UserId);
+        await reading.Entity<User>(user.UserId);
         var meddling = memory.Branches()
             .Branch();
         await meddling.Save(user with { Username = "Ralph" });
@@ -930,9 +882,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             "Ralph",
-            await memory.Recall()
-                .Vault<User>()
-                .Entity(user.UserId)
+            await memory.Entity<User>(user.UserId)
                 .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -956,9 +906,7 @@ public sealed class MemoryTests
                     .With(new AuthorScope()),
                 Guid.NewGuid()
             )
-                .Recall()
-                .Vault<Post>()
-                .Entity(post.PostId)
+                .Entity<Post>(post.PostId)
                 .Match(_ => false, _ => true)
         );
     }
@@ -992,9 +940,7 @@ public sealed class MemoryTests
                         .With(new AuthorScope()),
                     author
                 )
-                    .Recall()
-                    .Vault<Post>()
-                    .All()
+                    .All<Post>()
                     .ToListAsync()
             )
                 .Count
@@ -1201,9 +1147,7 @@ public sealed class MemoryTests
                         .With(new ConditionedAuthorScope()),
                     author
                 )
-                    .Recall()
-                    .Vault<Post>()
-                    .All()
+                    .All<Post>()
                     .ToListAsync()
             )
                 .Single().Content
@@ -1223,9 +1167,7 @@ public sealed class MemoryTests
         await branch.Commit();
 
         Assert.True(
-            await memory.Recall()
-                .Vault<User>()
-                .Entity(user.UserId)
+            await memory.Entity<User>(user.UserId)
                 .Match(_ => false, _ => true)
         );
     }
@@ -1248,9 +1190,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             "Ralph",
-            await memory.Recall()
-                .Vault<User>()
-                .Entity(user.UserId)
+            await memory.Entity<User>(user.UserId)
                 .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -1302,9 +1242,7 @@ public sealed class MemoryTests
         Assert.Equal(
             "after",
             (
-                await memory.Recall()
-                    .Vault<Post>()
-                    .Matching(post => post.CreatedAt > cutoff)
+                await memory.Matching<Post>(post => post.CreatedAt > cutoff)
                     .ToListAsync()
             )
                 .Single().Content
@@ -1327,9 +1265,7 @@ public sealed class MemoryTests
         Assert.Equal(
             posts.OrderBy(post => post.PostId),
             (
-                await memory.Recall()
-                    .Vault<Post>()
-                    .All()
+                await memory.All<Post>()
                     .ToListAsync()
             )
                 .OrderBy(post => post.PostId)
@@ -1357,9 +1293,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             "rewritten",
-            await memory.Recall()
-                .Vault<Post>()
-                .Entity(posts[42].PostId)
+            await memory.Entity<Post>(posts[42].PostId)
                 .Match(found => found.Content, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -1379,9 +1313,7 @@ public sealed class MemoryTests
         await seeding.Commit();
         var reading = memory.Branches()
             .Branch();
-        await reading.Recall()
-            .Vault<Post>()
-            .Entity(posts[42].PostId);
+        await reading.Entity<Post>(posts[42].PostId);
         var rewriting = memory.Branches()
             .Branch();
         foreach (var post in posts)
@@ -1417,23 +1349,17 @@ public sealed class MemoryTests
             await branch.Save(
                 new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
             );
-        await branch.Recall()
-            .Vault<Comment>()
-            .Entity(comment.CommentId);
+        await branch.Entity<Comment>(comment.CommentId);
         await branch.Save(comment with { Text = "rewritten" });
         await branch.Commit();
 
         Assert.Equal(
             (100, "rewritten"),
             (
-                await memory.Recall()
-                    .Vault<Post>()
-                    .All()
+                await memory.All<Post>()
                     .CountAsync(),
                 (
-                    await memory.Recall()
-                        .Vault<Comment>()
-                        .Entity(comment.CommentId)
+                    await memory.Entity<Comment>(comment.CommentId)
                 )
                     .Match(found => found.Text, _ => throw new InvalidOperationException("NotFound"))
             )
@@ -1458,9 +1384,7 @@ public sealed class MemoryTests
             await branch.Save(
                 new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
             );
-        await branch.Recall()
-            .Vault<Comment>()
-            .Entity(comment.CommentId);
+        await branch.Entity<Comment>(comment.CommentId);
         var rewriting = memory.Branches()
             .Branch();
         await rewriting.Save(comment with { Text = "rewritten" });
@@ -1494,9 +1418,7 @@ public sealed class MemoryTests
         await seeding.Commit();
         var reading = memory.Branches()
             .Branch();
-        await reading.Recall()
-            .Vault<Post>()
-            .Entity(posts[42].PostId);
+        await reading.Entity<Post>(posts[42].PostId);
         var rewriting = memory.Branches()
             .Branch();
         await rewriting.Save(posts[42] with { Content = "rewritten" });
@@ -1537,9 +1459,7 @@ public sealed class MemoryTests
             posts.Where(post => post.LikeCount % 7 == 0)
                 .OrderBy(post => post.PostId),
             (
-                await memory.Recall()
-                    .Vault<Post>()
-                    .All()
+                await memory.All<Post>()
                     .ToListAsync()
             )
                 .OrderBy(post => post.PostId)
@@ -1563,9 +1483,7 @@ public sealed class MemoryTests
             .Branch();
         foreach (var post in posts)
         {
-            await removing.Recall()
-                .Vault<Post>()
-                .Entity(post.PostId);
+            await removing.Entity<Post>(post.PostId);
             await removing.Delete<Post>(post.PostId);
         }
 
@@ -1590,9 +1508,7 @@ public sealed class MemoryTests
         await seeding.Commit();
         var removing = memory.Branches()
             .Branch();
-        await removing.Recall()
-            .Vault<Post>()
-            .Entity(posts[42].PostId);
+        await removing.Entity<Post>(posts[42].PostId);
         var rewriting = memory.Branches()
             .Branch();
         await rewriting.Save(posts[42] with { Content = "rewritten" });
@@ -1625,9 +1541,7 @@ public sealed class MemoryTests
         await seeding.Commit();
         var removing = memory.Branches()
             .Branch();
-        await removing.Recall()
-            .Vault<Post>()
-            .Entity(posts[42].PostId);
+        await removing.Entity<Post>(posts[42].PostId);
         var rewriting = memory.Branches()
             .Branch();
         await rewriting.Save(posts[42] with { Content = "rewritten" });
@@ -1639,9 +1553,7 @@ public sealed class MemoryTests
         Assert.Equal(
             100,
             (
-                await memory.Recall()
-                    .Vault<Post>()
-                    .All()
+                await memory.All<Post>()
                     .ToListAsync()
             ).Count
         );

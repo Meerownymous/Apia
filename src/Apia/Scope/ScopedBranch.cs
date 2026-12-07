@@ -44,9 +44,7 @@ public sealed class ScopedBranch<TFilter>(
     public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
 
     private async Task Refuse<T>(IScope<T, TFilter> scope, Guid id) => await
-        inner.Recall()
-            .Vault<T>()
-            .Entity(id)
+        inner.Entity<T>(id)
             .Switch(
                 entity =>
                 {

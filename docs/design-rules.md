@@ -128,13 +128,20 @@ A method holds one return statement.
 ### One await
 
 An expression carries one await. `OutcomeSmarts` chains and matches what is still on its way:
-`await recall.Vault<Post>().Entity(id).Match(post => post.OwnerId == ownerId, _ => false)`.
+`await recall.Entity<Post>(id).Match(post => post.OwnerId == ownerId, _ => false)`.
 
 ### Union types
 
 A union is spelled once, where it is declared. `Match` infers its result from its cases; where the two cases share
 no type, a conditional takes its place and is typed by its target:
 `await branch.Save(tag).Then(branch.Commit) is { Value: Stale stale } ? stale : tag`.
+
+### Reading entities
+
+- `VaultSmarts` reads the entities of one type from a recall, a branch or a memory in one call, and is the preferred way
+  to read: `recall.Entity<Post>(id)`, `recall.All<Post>()`,
+  `recall.Matching<Post>(post => post.TimelineId == timelineId)`.
+- `Vault<T>()` serves where the vault itself is handed on or wrapped.
 
 ### Query
 
@@ -212,8 +219,7 @@ await new Seed<Timeline>(
 
 ```csharp
 private static async Task<bool> Owns(IRecall recall, Wish wish) => await
-    recall.Vault<Post>()
-        .Entity(wish.PostId)
+    recall.Entity<Post>(wish.PostId)
         .Match(post => post.OwnerId == wish.OwnerId, _ => false);
 ```
 

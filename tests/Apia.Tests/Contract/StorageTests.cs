@@ -27,9 +27,7 @@ public sealed class StorageTests
 
         Assert.Equal(
             ada,
-            await memory.Recall()
-                .Vault<User>()
-                .Entity(ada.UserId)
+            await memory.Entity<User>(ada.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -51,9 +49,7 @@ public sealed class StorageTests
         Assert.Equal(
             ada,
             await blueprint.In(storage)
-                .Recall()
-                .Vault<User>()
-                .Entity(ada.UserId)
+                .Entity<User>(ada.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }

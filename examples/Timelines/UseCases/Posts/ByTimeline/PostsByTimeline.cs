@@ -26,7 +26,6 @@ public sealed class PostsByTimeline(IRecall recall)
 
     /// <summary>Whether the timeline the wish names is one of the person's.</summary>
     private static async Task<bool> Owns(IRecall recall, Wish wish) => await
-        recall.Vault<Timeline>()
-            .Entity(wish.TimelineId)
+        recall.Entity<Timeline>(wish.TimelineId)
             .Match(timeline => timeline.OwnerId == wish.OwnerId, _ => false);
 }

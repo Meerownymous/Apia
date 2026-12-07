@@ -1,3 +1,4 @@
+using Apia;
 using Apia.Memory;
 
 namespace Timelines.UseCases.Timelines.ByOwner;
@@ -15,8 +16,7 @@ public sealed class TimelinesByOwner(IRecall recall) : UseCaseEnvelope<Timelines
 
     /// <summary>Every timeline of the person.</summary>
     private static async Task<IReadOnlyList<Timeline>> Owned(IRecall recall, Guid ownerId) => await
-        recall.Vault<Timeline>()
-            .Matching(timeline => timeline.OwnerId == ownerId)
+        recall.Matching<Timeline>(timeline => timeline.OwnerId == ownerId)
             .ToListAsync();
 
     /// <summary>The timelines in the order of their titles.</summary>

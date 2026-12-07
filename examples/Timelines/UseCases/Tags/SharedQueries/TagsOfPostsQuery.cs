@@ -1,3 +1,4 @@
+using Apia;
 using Apia.Query;
 
 namespace Timelines.UseCases.Tags.SharedQueries;
@@ -5,6 +6,5 @@ namespace Timelines.UseCases.Tags.SharedQueries;
 /// <summary>Every tag on any of the posts.</summary>
 public sealed class TagsOfPostsQuery(IReadOnlyCollection<Guid> postIds) : AggregateQueryEnvelope<Tag>(
     recall =>
-        recall.Vault<Tag>()
-            .Matching(tag => postIds.Contains(tag.PostId))
+        recall.Matching<Tag>(tag => postIds.Contains(tag.PostId))
 );

@@ -11,10 +11,8 @@ public sealed class StoreWideAllPosts(IMemory store) : IAggregateWarp<AllPostsQu
     public IEnumerable<Type> ReadTypes() => [typeof(Post)];
 
     public IAsyncEnumerable<Post> Results(AllPostsQuery query, IRecall recall, IConditions conditions) =>
-        store.Recall()
-            .Vault<Post>()
-            .Matching(
-                conditions.Condition<Post>()
-                    .Statement()
-            );
+        store.Matching<Post>(
+            conditions.Condition<Post>()
+                .Statement()
+        );
 }

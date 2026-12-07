@@ -32,9 +32,7 @@ public sealed class RacingCommitTests
                 .ToList();
             foreach (var branch in racing)
             {
-                await branch.Recall()
-                    .Vault<User>()
-                    .Entity(user.UserId);
+                await branch.Entity<User>(user.UserId);
                 await branch.Save(user with { Username = "racer" });
             }
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -74,9 +72,7 @@ public sealed class RacingCommitTests
                 .ToList();
             foreach (var branch in racing)
             {
-                await branch.Recall()
-                    .Vault<User>()
-                    .Entity(user.UserId);
+                await branch.Entity<User>(user.UserId);
                 await branch.Save(user);
             }
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -155,9 +151,7 @@ public sealed class RacingCommitTests
             foreach (var branch in racing)
             {
                 var user = new User(Guid.NewGuid(), $"round-{round}");
-                await branch.Recall()
-                    .Vault<User>()
-                    .Entity(user.UserId);
+                await branch.Entity<User>(user.UserId);
                 await branch.Save(user);
             }
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -204,9 +198,7 @@ public sealed class RacingCommitTests
                 .ToList();
             foreach (var (branch, user) in racing)
             {
-                await branch.Recall()
-                    .Vault<User>()
-                    .Entity(user.UserId);
+                await branch.Entity<User>(user.UserId);
                 await branch.Save(user with { Username = "racer" });
             }
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -246,15 +238,11 @@ public sealed class RacingCommitTests
             await seeding.Commit();
             var readingFirst = memory.Branches()
                 .Branch();
-            await readingFirst.Recall()
-                .Vault<User>()
-                .Entity(first.UserId);
+            await readingFirst.Entity<User>(first.UserId);
             await readingFirst.Save(second with { Username = "skewed" });
             var readingSecond = memory.Branches()
                 .Branch();
-            await readingSecond.Recall()
-                .Vault<User>()
-                .Entity(second.UserId);
+            await readingSecond.Entity<User>(second.UserId);
             await readingSecond.Save(first with { Username = "skewed" });
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             // Held in a variable: the commits have to be scheduled and waiting
@@ -300,15 +288,11 @@ public sealed class RacingCommitTests
                 .ToList();
             foreach (var (branch, own, contesting) in racing)
             {
-                await branch.Recall()
-                    .Vault<User>()
-                    .Entity(own.UserId);
+                await branch.Entity<User>(own.UserId);
                 await branch.Save(own);
                 if (!contesting)
                     continue;
-                await branch.Recall()
-                    .Vault<User>()
-                    .Entity(contested.UserId);
+                await branch.Entity<User>(contested.UserId);
                 await branch.Save(contested with { Username = "racer" });
             }
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -326,9 +310,7 @@ public sealed class RacingCommitTests
                 (await Task.WhenAll(commits))
                     .Where(raced => raced.Outcome.Match(_ => false, _ => true))
             )
-                await memory.Recall()
-                    .Vault<User>()
-                    .Entity(own.UserId)
+                await memory.Entity<User>(own.UserId)
                     .Switch(_ => writtenWhileStale.Add(own.UserId), _ => { });
         }
 

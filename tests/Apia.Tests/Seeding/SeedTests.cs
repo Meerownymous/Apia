@@ -29,9 +29,7 @@ public sealed class SeedTests
 
         Assert.Equal(
             ["Bye", "Hello"],
-            await memory.Recall()
-                .Vault<Post>()
-                .Matching(post => post.AuthorId == ada.UserId)
+            await memory.Matching<Post>(post => post.AuthorId == ada.UserId)
                 .Select(post => post.Content)
                 .OrderBy(content => content)
                 .ToListAsync()

@@ -41,8 +41,7 @@ public sealed class TypeObservingRecallTests
 
         Assert.Single(
             await new TypeObservingRecall(memory.Recall(), new EmptyWarps(), new ConcurrentBag<Type>())
-                .Vault<Post>()
-                .All()
+                .All<Post>()
                 .ToListAsync()
         );
     }

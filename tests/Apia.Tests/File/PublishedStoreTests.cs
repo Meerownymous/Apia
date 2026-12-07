@@ -54,9 +54,7 @@ public sealed class PublishedStoreTests
             .Branch();
         await seeding.Save(post);
         await seeding.Commit();
-        var reading = memory.Recall()
-            .Vault<Post>()
-            .Entity(post.PostId);
+        var reading = memory.Entity<Post>(post.PostId);
         // More users than the log holds, so the commit merges them into the index and records its moves.
         var merging = memory.Branches()
             .Branch();
@@ -114,9 +112,7 @@ public sealed class PublishedStoreTests
             );
         await seeding.Commit();
         // The read holds its first post and reads on only once the commit has gone out.
-        var reading = memory.Recall()
-            .Vault<Post>()
-            .All()
+        var reading = memory.All<Post>()
             .ToListAsync()
             .AsTask();
         await begun.Task.WaitAsync(

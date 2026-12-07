@@ -30,9 +30,7 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "mine" },
-            await memory.Recall()
-                .Vault<Post>()
-                .Matching(post => post.AuthorId == author)
+            await memory.Matching<Post>(post => post.AuthorId == author)
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -57,9 +55,7 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "liked" },
-            await memory.Recall()
-                .Vault<Post>()
-                .Matching(post => post.LikeCount != 0)
+            await memory.Matching<Post>(post => post.LikeCount != 0)
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -84,9 +80,7 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "unliked" },
-            await memory.Recall()
-                .Vault<Post>()
-                .Matching(post => post.LikeCount <= 3)
+            await memory.Matching<Post>(post => post.LikeCount <= 3)
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -115,9 +109,7 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "mine, liked" },
-            await memory.Recall()
-                .Vault<Post>()
-                .Matching(post => post.AuthorId == author && post.LikeCount > 3)
+            await memory.Matching<Post>(post => post.AuthorId == author && post.LikeCount > 3)
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -146,9 +138,7 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             2,
             (
-                await memory.Recall()
-                    .Vault<Post>()
-                    .Matching(post => post.LikeCount > 3 || post.Content == "named")
+                await memory.Matching<Post>(post => post.LikeCount > 3 || post.Content == "named")
                     .ToListAsync()
             ).Count
         );
@@ -173,9 +163,7 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "unliked" },
-            await memory.Recall()
-                .Vault<Post>()
-                .Matching(post => !(post.LikeCount > 3))
+            await memory.Matching<Post>(post => !(post.LikeCount > 3))
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -200,9 +188,7 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "liked" },
-            await memory.Recall()
-                .Vault<Post>()
-                .Matching(post => post.Content.Contains("ike"))
+            await memory.Matching<Post>(post => post.Content.Contains("ike"))
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -227,9 +213,7 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "liked" },
-            await memory.Recall()
-                .Vault<Post>()
-                .Matching(post => post.Content.StartsWith("li"))
+            await memory.Matching<Post>(post => post.Content.StartsWith("li"))
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -254,9 +238,7 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "liked" },
-            await memory.Recall()
-                .Vault<Post>()
-                .Matching(post => post.Content.EndsWith("ked"))
+            await memory.Matching<Post>(post => post.Content.EndsWith("ked"))
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -282,11 +264,9 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "wanted" },
-            await memory.Recall()
-                .Vault<Post>()
-                .Matching(post => new[] { wanted }
-                    .Contains(post.AuthorId)
-                )
+            await memory.Matching<Post>(post => new[] { wanted }
+                .Contains(post.AuthorId)
+            )
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -307,9 +287,7 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Recall()
-                        .Vault<Post>()
-                        .Matching(post => post.Content.Length > 5)
+                        .Matching<Post>(post => post.Content.Length > 5)
             ).Message
         );
 
@@ -326,9 +304,7 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Recall()
-                        .Vault<Post>()
-                        .Matching(post => post.LikeCount + 1 > 4)
+                        .Matching<Post>(post => post.LikeCount + 1 > 4)
             ).Message
         );
 
@@ -347,9 +323,7 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Recall()
-                        .Vault<Post>()
-                        .Matching(post => post.Content.ToUpper() == "LIKED")
+                        .Matching<Post>(post => post.Content.ToUpper() == "LIKED")
             ).Message
         );
 
@@ -369,9 +343,7 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Recall()
-                        .Vault<Post>()
-                        .Matching(post => new[] { "liked" }
+                        .Matching<Post>(post => new[] { "liked" }
                             .Any(content => content == post.Content)
                         )
             )
@@ -399,9 +371,7 @@ public sealed class ConditionLanguageTests
                             .With(new UntranslatableAuthorScope()),
                         Guid.NewGuid()
                     )
-                        .Recall()
-                        .Vault<Post>()
-                        .All()
+                        .All<Post>()
             ).Message
         );
 
@@ -425,9 +395,7 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "liked" },
-            await memory.Recall()
-                .Vault<Post>()
-                .Matching(post => post.LikeCount == liked)
+            await memory.Matching<Post>(post => post.LikeCount == liked)
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -453,9 +421,7 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "its own author" },
-            await memory.Recall()
-                .Vault<Post>()
-                .Matching(post => post.PostId == post.AuthorId)
+            await memory.Matching<Post>(post => post.PostId == post.AuthorId)
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -480,9 +446,7 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Recall()
-                        .Vault<Post>()
-                        .Matching(post => post.AuthorId == authors.First(named => named != Guid.Empty))
+                        .Matching<Post>(post => post.AuthorId == authors.First(named => named != Guid.Empty))
             )
                 .Message
         );
@@ -510,12 +474,10 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "wanted" },
-            await memory.Recall()
-                .Vault<Post>()
-                .Matching(
-                    post => wanted.Contains(post.AuthorId),
-                    post => alsoWanted.Contains(post.AuthorId)
-                )
+            await memory.Matching<Post>(
+                post => wanted.Contains(post.AuthorId),
+                post => alsoWanted.Contains(post.AuthorId)
+            )
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -537,9 +499,7 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Recall()
-                        .Vault<Post>()
-                        .Matching(post => post.Content.StartsWith("li", StringComparison.Ordinal))
+                        .Matching<Post>(post => post.Content.StartsWith("li", StringComparison.Ordinal))
             )
                 .Message
         );

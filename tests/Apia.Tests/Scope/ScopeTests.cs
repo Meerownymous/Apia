@@ -54,9 +54,7 @@ public sealed class ScopeTests
         await branch.Commit();
 
         Assert.Single(
-            await branch.Recall()
-                .Vault<Post>()
-                .All()
+            await branch.All<Post>()
                 .ToListAsync()
         );
     }
@@ -127,9 +125,7 @@ public sealed class ScopeTests
         await branch.Commit();
 
         Assert.Single(
-            await branch.Recall()
-                .Vault<Post>()
-                .All()
+            await branch.All<Post>()
                 .ToListAsync()
         );
     }

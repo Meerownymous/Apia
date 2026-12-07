@@ -11,7 +11,6 @@ public sealed class ReversedAllPosts : IAggregateWarp<AllPostsQuery, Post>
     public IEnumerable<Type> ReadTypes() => [];
 
     public IAsyncEnumerable<Post> Results(AllPostsQuery query, IRecall recall, IConditions conditions) =>
-        recall.Vault<Post>()
-            .All()
+        recall.All<Post>()
             .Reverse();
 }

@@ -54,9 +54,7 @@ public sealed class PostgresCommitRoundTripTests
             var branch = memory.Branches()
                 .Branch();
             foreach (var post in posts)
-                await branch.Recall()
-                    .Vault<Post>()
-                    .Entity(post.PostId);
+                await branch.Entity<Post>(post.PostId);
             await branch.Save(posts[0] with { Content = "rewritten" });
             executed.Clear();
             await branch.Commit();
@@ -100,9 +98,7 @@ public sealed class PostgresCommitRoundTripTests
         await seeding.Commit();
         var branch = memory.Branches()
             .Branch();
-        await branch.Recall()
-            .Vault<Post>()
-            .Entity(post.PostId);
+        await branch.Entity<Post>(post.PostId);
         await branch.Save(post with { Content = "rewritten" });
         executed.Clear();
         await branch.Commit();
@@ -197,12 +193,8 @@ public sealed class PostgresCommitRoundTripTests
         await seeding.Commit();
         var branch = memory.Branches()
             .Branch();
-        await branch.Recall()
-            .Vault<Post>()
-            .Entity(post.PostId);
-        await branch.Recall()
-            .Vault<Comment>()
-            .Entity(comment.CommentId);
+        await branch.Entity<Post>(post.PostId);
+        await branch.Entity<Comment>(comment.CommentId);
         await branch.Save(post with { Content = "rewritten" });
         await branch.Save(comment with { Text = "rewritten" });
         executed.Clear();
@@ -245,9 +237,7 @@ public sealed class PostgresCommitRoundTripTests
         await seeding.Commit();
         var branch = memory.Branches()
             .Branch();
-        await branch.Recall()
-            .Vault<Post>()
-            .Entity(post.PostId);
+        await branch.Entity<Post>(post.PostId);
         var meddling = memory.Branches()
             .Branch();
         await meddling.Save(post with { Content = "meddled" });

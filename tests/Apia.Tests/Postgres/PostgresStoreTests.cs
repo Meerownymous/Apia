@@ -357,9 +357,7 @@ public sealed class PostgresStoreTests
             );
         await branch.Commit();
         read.Clear();
-        await using var streamed = memory.Recall()
-            .Vault<Post>()
-            .All()
+        await using var streamed = memory.All<Post>()
             .GetAsyncEnumerator();
         await streamed.MoveNextAsync();
 
@@ -401,9 +399,7 @@ public sealed class PostgresStoreTests
             );
         await branch.Commit();
         read.Clear();
-        await using var streamed = memory.Recall()
-            .Vault<Post>()
-            .Matching(post => post.LikeCount >= 0)
+        await using var streamed = memory.Matching<Post>(post => post.LikeCount >= 0)
             .GetAsyncEnumerator();
         await streamed.MoveNextAsync();
 

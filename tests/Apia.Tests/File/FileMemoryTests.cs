@@ -49,9 +49,7 @@ public sealed class FileMemoryTests
 
         Assert.Equal(
             measured,
-            await memory.Recall()
-                .Vault<Measurement>()
-                .Entity(measured.MeasurementId)
+            await memory.Entity<Measurement>(measured.MeasurementId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -74,9 +72,7 @@ public sealed class FileMemoryTests
         try { await branch.Commit(); } catch (ArgumentException) { }
 
         Assert.True(
-            await memory.Recall()
-                .Vault<User>()
-                .Entity(user.UserId)
+            await memory.Entity<User>(user.UserId)
                 .Match(_ => false, _ => true)
         );
     }
@@ -250,9 +246,7 @@ public sealed class FileMemoryTests
 
         Assert.Equal(
             user with { Username = "round 49" },
-            await memory.Recall()
-                .Vault<User>()
-                .Entity(user.UserId)
+            await memory.Entity<User>(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -313,9 +307,7 @@ public sealed class FileMemoryTests
             users.OrderBy(user => user.Key)
                 .Select(user => new User(user.Key, user.Value)),
             (
-                await memory.Recall()
-                    .Vault<User>()
-                    .All()
+                await memory.All<User>()
                     .ToListAsync()
             )
                 .OrderBy(user => user.UserId)
@@ -393,9 +385,7 @@ public sealed class FileMemoryTests
             users.OrderBy(user => user.Key)
                 .Select(user => new User(user.Key, user.Value)),
             (
-                await memory.Recall()
-                    .Vault<User>()
-                    .All()
+                await memory.All<User>()
                     .ToListAsync()
             )
                 .OrderBy(user => user.UserId)
@@ -476,9 +466,7 @@ public sealed class FileMemoryTests
             users.OrderBy(user => user.Key)
                 .Select(user => new User(user.Key, user.Value)),
             (
-                await memory.Recall()
-                    .Vault<User>()
-                    .All()
+                await memory.All<User>()
                     .ToListAsync()
             )
                 .OrderBy(user => user.UserId)
@@ -511,9 +499,7 @@ public sealed class FileMemoryTests
         try
         {
             await foreach (var _ in
-                memory.Recall()
-                    .Vault<User>()
-                    .All()
+                memory.All<User>()
             )
                 received++;
         }
@@ -542,9 +528,7 @@ public sealed class FileMemoryTests
                 )
             );
         await seeding.Commit();
-        await using var reading = memory.Recall()
-            .Vault<User>()
-            .All()
+        await using var reading = memory.All<User>()
             .GetAsyncEnumerator();
         await reading.MoveNextAsync();
         var changing = memory.Branches()
@@ -588,9 +572,7 @@ public sealed class FileMemoryTests
             await seeding.Save(user);
         await seeding.Commit();
         var read = new List<User>();
-        await using (var reading = memory.Recall()
-            .Vault<User>()
-            .All()
+        await using (var reading = memory.All<User>()
             .GetAsyncEnumerator()
         )
         {
@@ -626,9 +608,7 @@ public sealed class FileMemoryTests
                 new User(Guid.NewGuid(), $"a name that stays, number {kept}")
             );
         await seeding.Commit();
-        await using (var reading = memory.Recall()
-            .Vault<User>()
-            .All()
+        await using (var reading = memory.All<User>()
             .GetAsyncEnumerator()
         )
         {
@@ -670,9 +650,7 @@ public sealed class FileMemoryTests
                 new User(Guid.NewGuid(), $"a name that stays, number {kept}")
             );
         await seeding.Commit();
-        await using (var reading = memory.Recall()
-            .Vault<User>()
-            .All()
+        await using (var reading = memory.All<User>()
             .GetAsyncEnumerator()
         )
         {
@@ -736,9 +714,7 @@ public sealed class FileMemoryTests
         Assert.Equal(
             new[] { "after", "before" },
             (
-                await memory.Recall()
-                    .Vault<User>()
-                    .All()
+                await memory.All<User>()
                     .ToListAsync()
             )
                 .Select(user => user.Username)
@@ -768,9 +744,7 @@ public sealed class FileMemoryTests
                 .ToList();
             foreach (var branch in racing)
             {
-                await branch.Recall()
-                    .Vault<User>()
-                    .Entity(user.UserId);
+                await branch.Entity<User>(user.UserId);
                 await branch.Save(user with { Username = $"round-{round}" });
             }
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -825,9 +799,7 @@ public sealed class FileMemoryTests
         Assert.Equal(
             late,
             await new FileMemory(directory, new ExampleIdentities(), new EmptyWarps())
-                .Recall()
-                .Vault<User>()
-                .Entity(late.UserId)
+                .Entity<User>(late.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -857,9 +829,7 @@ public sealed class FileMemoryTests
 
         Assert.Equal(
             user with { Username = "changed in round 1" },
-            await idle.Recall()
-                .Vault<User>()
-                .Entity(user.UserId)
+            await idle.Entity<User>(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }

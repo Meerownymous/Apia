@@ -41,7 +41,7 @@ public interface IMemory
 }
 ```
 
-`Vault<T>()` reads the entities of one type. `Aggregate` and `Projection` ask a query — many results,
+`Vault<T>()` reads the entities of one type, and `Entity<T>(id)`, `All<T>()` and `Matching<T>(…)` do so in one call. `Aggregate` and `Projection` ask a query — many results,
 or exactly one computed result. `Branch()` opens a unit of work. There is no session object, no
 connection, no backend type in the signature, and nothing here is registered anywhere.
 
@@ -75,7 +75,7 @@ public interface IVault<T>
 compiler makes sure it was considered:
 
 ```csharp
-var greeting = await memory.Vault<User>().Entity(id).Match(
+var greeting = await memory.Entity<User>(id).Match(
     user => $"Hello, {user.Username}",
     _    => "Nobody here by that id");
 ```
@@ -121,7 +121,7 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
     private static async IAsyncEnumerable<UserPostSummary> Feed(Guid userId, int limit, IRecall recall)
     {
         await foreach (var summary in
-            await recall.Vault<User>().Entity(userId).Match(
+            await recall.Entity<User>(userId).Match(
                 author => Summaries(author, limit, recall),
                 _      => AsyncEnumerable.Empty<UserPostSummary>()
             )
@@ -131,8 +131,8 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
 
     private static async IAsyncEnumerable<UserPostSummary> Summaries(User author, int limit, IRecall recall)
     {
-        var posts = await recall.Vault<Post>().All().Where(post => post.AuthorId == author.UserId).ToListAsync();
-        var comments = await recall.Vault<Comment>().All().ToListAsync();
+        var posts = await recall.All<Post>().Where(post => post.AuthorId == author.UserId).ToListAsync();
+        var comments = await recall.All<Comment>().ToListAsync();
         foreach (var post in posts.OrderByDescending(post => post.CreatedAt).Take(limit))
             yield return new UserPostSummary(
                 PostId: post.PostId,
