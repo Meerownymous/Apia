@@ -1,5 +1,4 @@
 using Apia.Identity;
-using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Xunit;
 
@@ -22,13 +21,12 @@ public sealed class IdentityForTests
             new IdentityFor<User>(user => user.UserId).Identity<Post>().Match(_ => false, _ => true));
 
     [Fact]
-    public void NoteIdMembers_NamesItsMember()
-    {
-        var noted = new List<string>();
-        new IdentityFor<User>(user => user.UserId).NoteIdMembers(new RecordedIdMembers(noted));
-
-        Assert.Equal(new[] { "User: user => user.UserId" }, noted);
-    }
+    public void Identity_StatesItsMember()
+        => Assert.Equal(
+            "user => user.UserId",
+            new IdentityFor<User>(user => user.UserId).Identity<User>()
+                .Match(stated => stated.ToString(), _ => string.Empty)
+        );
 
     [Fact]
     public void Constructor_RefusesAnExpressionThatIsNoMemberOfTheEntity()

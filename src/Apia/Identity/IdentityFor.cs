@@ -9,10 +9,20 @@ namespace Apia.Identity;
 /// </summary>
 public sealed class IdentityFor<TEntity>(Expression<Func<TEntity, Guid>> member) : IIdentities
 {
-    private readonly IIdentity<TEntity> identity = new MemberIdentity<TEntity>(member);
+    private readonly Expression<Func<TEntity, Guid>> own = OwnMember(member);
 
-    public OneOf<IIdentity<T>, None> Identity<T>()
-        => identity is IIdentity<T> given ? OneOf<IIdentity<T>, None>.FromT0(given) : new None();
+    public OneOf<Expression<Func<T, Guid>>, None> Identity<T>()
+        => own is Expression<Func<T, Guid>> stated
+            ? OneOf<Expression<Func<T, Guid>>, None>.FromT0(stated)
+            : new None();
 
-    public void NoteIdMembers(IIdMembers members) => members.Note(member);
+    /// <summary>The expression, where it reads a member of the entity itself, which every backend can follow.</summary>
+    private static Expression<Func<TEntity, Guid>> OwnMember(Expression<Func<TEntity, Guid>> member)
+        => member.Body is MemberExpression { Expression: ParameterExpression }
+            ? member
+            : throw new ArgumentException(
+                $"The id of {typeof(TEntity).Name} is given by {member}, which reads no member of the entity itself. "
+                + $"Name the member that holds the id, or implement IIdentity<{typeof(TEntity).Name}>.",
+                nameof(member)
+            );
 }

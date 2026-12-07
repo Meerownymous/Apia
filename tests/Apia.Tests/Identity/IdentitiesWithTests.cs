@@ -1,6 +1,6 @@
+using System.Linq.Expressions;
 using Apia.Composition;
 using Apia.Identity;
-using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Xunit;
 
@@ -10,14 +10,20 @@ namespace Apia.Tests.Identity;
 public sealed class IdentitiesWithTests
 {
     [Fact]
-    public void NoteIdMembers_NamesNoMember_WhenAHandWrittenIdentityTakesItsPlace()
-    {
-        var noted = new List<string>();
-        new EmptyIdentities()
-            .With<Post>(post => post.AuthorId)
-            .With(new PostId())
-            .NoteIdMembers(new RecordedIdMembers(noted));
+    public void Identity_StatesNoMember_WhenAHandWrittenIdentityTakesItsPlace()
+        => Assert.False(
+            new EmptyIdentities()
+                .With<Post>(post => post.AuthorId)
+                .With(new PostId())
+                .Identity<Post>()
+                .Match(stated => stated.Body is MemberExpression, _ => true)
+        );
 
-        Assert.Empty(noted);
+    [Fact]
+    public void Identity_ReadsTheIdThroughTheHandWrittenIdentity()
+    {
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hi", 0, DateTime.UnixEpoch);
+
+        Assert.Equal(post.PostId, new GivenIdentity<Post>(new EmptyIdentities().With(new PostId())).Of(post));
     }
 }

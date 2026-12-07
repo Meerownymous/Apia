@@ -1,0 +1,34 @@
+using System.Linq.Expressions;
+using System.Reflection;
+using Apia;
+using Apia.Identity;
+using Apia.Memory.Store;
+using Marten;
+using OneOf;
+
+namespace Apia.Postgres;
+
+/// <summary>
+/// The given specialised stores, noting for every type asked for the member its identity names, ahead of the
+/// type's first use.
+/// </summary>
+public sealed class StoresNotingIdMembers(
+    IIdentities identities, IDictionary<Type, MemberInfo> members, IStoresIn<IDocumentSession> inner)
+    : IStoresIn<IDocumentSession>
+{
+    public OneOf<IStore<T>, None> Store<T>(IDocumentSession session)
+    {
+        identities.Identity<T>().Switch(
+            stated =>
+            {
+                // A computed id names no member, which leaves the type to Marten's own convention.
+                // Looking first spares every later read the lock a write takes; writing twice writes the same member.
+                if (stated.Body is MemberExpression { Expression: ParameterExpression } named
+                    && !members.ContainsKey(typeof(T)))
+                    members[typeof(T)] = named.Member;
+            },
+            _ => { }
+        );
+        return inner.Store<T>(session);
+    }
+}

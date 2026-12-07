@@ -1,3 +1,6 @@
+using System.Linq.Expressions;
+using System.Runtime.CompilerServices;
+
 namespace Apia.Identity;
 
 /// <summary>
@@ -7,11 +10,15 @@ namespace Apia.Identity;
 /// </summary>
 public sealed class GivenIdentity<T>(IIdentities identities) : IIdentity<T>
 {
+    /// <summary>Each id expression compiled once, kept as long as the expression itself.</summary>
+    private static readonly ConditionalWeakTable<Expression<Func<T, Guid>>, Func<T, Guid>> Compiled = new();
+
     public Guid Of(T entity)
         => identities.Identity<T>().Match(
-            identity => Identified(identity.Of(entity)),
+            stated => Identified(Compiled.GetValue(stated, static id => id.Compile())(entity)),
             _ => throw new InvalidOperationException(
-                $"No identity was given for {typeof(T).Name}. Add one to the identities the memory was composed from."));
+                $"No identity was given for {typeof(T).Name}. Add one to the identities the memory was composed from.")
+        );
 
     /// <summary>That id, where it identifies the entity it came from.</summary>
     private static Guid Identified(Guid id)

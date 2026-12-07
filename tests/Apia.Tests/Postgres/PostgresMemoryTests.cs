@@ -107,6 +107,76 @@ public sealed class PostgresMemoryTests
     }
 
     [SkippableFact]
+    public async Task Vault_Entity_Finds_WhatAnotherMemorySaved_AsTheFirstThingAsked()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var storage = new PostgresStorage(
+            $"{connection};Maximum Pool Size=4;Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"apia_{Guid.NewGuid():N}");
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
+        var seeding = new Blueprint(new IdentityFor<Post>(each => each.PostId)).In(storage).Branches().Branch();
+        await seeding.Save(post);
+        await seeding.Commit();
+
+        Assert.True(
+            (await new Blueprint(new IdentityFor<Post>(each => each.PostId)).In(storage)
+                .Recall().Vault<Post>().Entity(post.PostId))
+            .Match(_ => true, _ => false));
+    }
+
+    [SkippableFact]
+    public async Task Branch_Commit_Removes_AsTheFirstThingAskedOfAMemory()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var storage = new PostgresStorage(
+            $"{connection};Maximum Pool Size=4;Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"apia_{Guid.NewGuid():N}");
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
+        var seeding = new Blueprint(new IdentityFor<Post>(each => each.PostId)).In(storage).Branches().Branch();
+        await seeding.Save(post);
+        await seeding.Commit();
+        var memory = new Blueprint(new IdentityFor<Post>(each => each.PostId)).In(storage);
+        var removing = memory.Branches().Branch();
+        await removing.Delete<Post>(post.PostId);
+        await removing.Commit();
+
+        Assert.True((await memory.Recall().Vault<Post>().Entity(post.PostId)).Match(_ => false, _ => true));
+    }
+
+    [SkippableFact]
+    public async Task Vault_Entity_Answers_WhenManyReadsAreTheFirstThingAsked()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var storage = new PostgresStorage(
+            $"{connection};Maximum Pool Size=4;Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"apia_{Guid.NewGuid():N}");
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
+        var seeding = new Blueprint(new IdentityFor<Post>(each => each.PostId)).In(storage).Branches().Branch();
+        await seeding.Save(post);
+        await seeding.Commit();
+        var found = 0;
+        foreach (var round in Enumerable.Range(0, 10))
+        {
+            var memory = new Blueprint(new IdentityFor<Post>(each => each.PostId)).In(storage);
+            var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var reads = Enumerable.Range(0, 4)
+                .Select(_ => Task.Run(async () =>
+                {
+                    await gate.Task;
+                    return (await memory.Recall().Vault<Post>().Entity(post.PostId)).Match(_ => 1, _ => 0);
+                }))
+                .ToList();
+            gate.SetResult();
+            found += (await Task.WhenAll(reads)).Sum();
+        }
+
+        Assert.Equal(40, found);
+    }
+
+    [SkippableFact]
     public async Task Branch_Commit_WaitsForItsTurn_WhereThePoolIsTaken()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;

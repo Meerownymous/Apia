@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Apia.Composition;
 using Apia.Identity;
 using Apia.Tests.Entities;
@@ -15,7 +16,5 @@ public sealed class ExampleIdentities : IIdentities
             .With(new CommentId())
             .With(new MeasurementId());
 
-    public OneOf<IIdentity<T>, None> Identity<T>() => identities.Identity<T>();
-
-    public void NoteIdMembers(IIdMembers members) => identities.NoteIdMembers(members);
+    public OneOf<Expression<Func<T, Guid>>, None> Identity<T>() => identities.Identity<T>();
 }
