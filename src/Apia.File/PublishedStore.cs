@@ -7,7 +7,8 @@ namespace Apia.File;
 
 /// <summary>
 /// A store whose reads see the memory's publication whole: an interrupted one is finished first, and a read
-/// runs beside other readers while no publication goes out.
+/// runs beside other readers while no publication goes out. The given store resumes nothing itself, since a
+/// resume inside the readers' turn would wait on that turn.
 /// </summary>
 public sealed class PublishedStore<T>(IPublication publication, IGuard guard, IStore<T> inner) : IStore<T>
 {
@@ -35,8 +36,11 @@ public sealed class PublishedStore<T>(IPublication publication, IGuard guard, IS
             yield return entity;
     }
 
-    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
-        => inner.Write(saved, removed, read);
+    public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
+    {
+        await publication.Resume();
+        await inner.Write(saved, removed, read);
+    }
 
     /// <summary>Every entity the stream yields, read in one go once the publication stands whole.</summary>
     private async Task<IReadOnlyCollection<T>> Settled(IAsyncEnumerable<T> streamed)
