@@ -1,10 +1,13 @@
 using Apia.Composition;
+using Apia.Memory.Vault;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Scope;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Query;
+using Apia.Tests.Scoping;
 using Xunit;
 
 namespace Apia.Tests.Warp;
@@ -111,7 +114,10 @@ public sealed class VerifiedWarpsTests
     public void Results_AreNone_WhenNoWarpWasGiven()
         => Assert.True(
             new VerifiedWarps(new EmptyWarps())
-                .Results(new AllPosts(), new RamMemory(new ExampleIdentities(), new EmptyWarps()).Recall())
+                .Results(
+                    new AllPosts(),
+                    new RamMemory(new ExampleIdentities(), new EmptyWarps()).Recall(),
+                    new UnscopedConditions())
                 .Match(_ => false, _ => true));
 
     [Fact]
@@ -128,4 +134,45 @@ public sealed class VerifiedWarpsTests
             new VerifiedWarps(new EmptyWarps().With(new HandWrittenUserFeed()))
                 .ReadTypes(new UserFeed(Guid.NewGuid(), 3))
                 .Match(named => named, _ => Type.EmptyTypes));
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Aggregate_Results_PassTheCheck_WhenTheScopeFiltersWhatTheWarpReadsPastIt(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var reader = Guid.NewGuid();
+        var branch = memory.Branches().Branch();
+        await branch.Save(new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UnixEpoch.AddDays(1)));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch.AddDays(2)));
+        await branch.Commit();
+
+        Assert.Equal(
+            new[] { "mine" },
+            await new ScopeMemory<Guid>(
+                    memory,
+                    new VerifiedWarps(new EmptyWarps().With(new LimitFirstLatestPosts(memory))),
+                    new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
+                    reader)
+                .Recall().Aggregate(new LatestPosts(10)).Select(post => post.Content).ToListAsync());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Aggregate_Throws_WhenTheWarpLimitsBeforeTheScopeNarrows(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var reader = Guid.NewGuid();
+        var branch = memory.Branches().Branch();
+        await branch.Save(new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UnixEpoch.AddDays(1)));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch.AddDays(2)));
+        await branch.Commit();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+            await new ScopeMemory<Guid>(
+                    memory,
+                    new VerifiedWarps(new EmptyWarps().With(new LimitFirstLatestPosts(memory))),
+                    new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
+                    reader)
+                .Recall().Aggregate(new LatestPosts(1)).ToListAsync());
+    }
 }

@@ -1,4 +1,5 @@
 using Apia.Memory;
+using Apia.Memory.Vault;
 using OneOf;
 
 namespace Apia.Query;
@@ -10,9 +11,10 @@ namespace Apia.Query;
 public interface IWarps
 {
     /// <summary>
-    /// The results a warp produces for the given aggregate query, or <see cref="None"/> where none was given.
+    /// The results a warp produces for the given aggregate query under the given conditions, or <see cref="None"/>
+    /// where none was given.
     /// </summary>
-    OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall);
+    OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions);
 
     /// <summary>
     /// The result a warp produces for the given projection query, or <see cref="None"/> where none was given.
