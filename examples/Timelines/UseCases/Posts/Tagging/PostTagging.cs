@@ -2,29 +2,24 @@ using System.Security.Cryptography;
 using System.Text;
 using Apia.Identity;
 using Apia.Memory.Branch;
-using Apia.Memory.Branch.Commit;
-using OneOf;
 using Timelines.UseCases.Tags;
 
 namespace Timelines.UseCases.Posts.Tagging;
 
 /// <summary>Labels a post of the person; the same label on the same post is one tag.</summary>
 public sealed class PostTagging(IBranches branches)
-    : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(
-        stale => stale,
-        async (wish, answer) =>
-        {
-            var branch = branches.Branch();
-            var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
-                .Includes(wish.PostId);
-            var blank = string.IsNullOrWhiteSpace(wish.Label);
-            var tag = NewTag(wish);
-            await branch.Save(tag);
-            return await answer.When(!owns, () => new NoSuchPost(wish.PostId))
-                .When(blank, () => new Unacceptable("A tag needs a label."))
-                .ElseCommit(branch, tag);
-        }
-    )
+    : WritingUseCaseEnvelope<PostTagging.Wish, Tag, NoSuchPost, Unacceptable>(async (wish, answer) =>
+    {
+        var branch = branches.Branch();
+        var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
+            .Includes(wish.PostId);
+        var blank = string.IsNullOrWhiteSpace(wish.Label);
+        var tag = NewTag(wish);
+        await branch.Save(tag);
+        return await answer.When(!owns, () => new NoSuchPost(wish.PostId))
+            .When(blank, () => new Unacceptable("A tag needs a label."))
+            .ElseCommit(branch, tag);
+    })
 {
     /// <summary>A person's wish to label one of their posts.</summary>
     public sealed record Wish(Guid OwnerId, Guid PostId, string Label);

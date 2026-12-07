@@ -1,6 +1,4 @@
 using Apia.Memory.Branch;
-using Apia.Memory.Branch.Commit;
-using OneOf;
 using Timelines.Clock;
 using Timelines.UseCases.Posts;
 
@@ -8,21 +6,18 @@ namespace Timelines.UseCases.Timelines.Posting;
 
 /// <summary>Posts a place, a link or a text into a timeline of the person.</summary>
 public sealed class TimelinePosting(IBranches branches, IClock clock)
-    : UseCaseEnvelope<TimelinePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-        stale => stale,
-        async (wish, answer) =>
-        {
-            var branch = branches.Branch();
-            var owns = await new TimelineOwnership(branch.Recall(), wish.OwnerId)
-                .Includes(wish.TimelineId);
-            var acceptable = Acceptable(wish);
-            var post = NewPost(wish, clock);
-            await branch.Save(post);
-            return await answer.When(!owns, () => new NoSuchTimeline(wish.TimelineId))
-                .When(!acceptable, () => Refusal(wish))
-                .ElseCommit(branch, post);
-        }
-    )
+    : WritingUseCaseEnvelope<TimelinePosting.Wish, Post, NoSuchTimeline, Unacceptable>(async (wish, answer) =>
+    {
+        var branch = branches.Branch();
+        var owns = await new TimelineOwnership(branch.Recall(), wish.OwnerId)
+            .Includes(wish.TimelineId);
+        var acceptable = Acceptable(wish);
+        var post = NewPost(wish, clock);
+        await branch.Save(post);
+        return await answer.When(!owns, () => new NoSuchTimeline(wish.TimelineId))
+            .When(!acceptable, () => Refusal(wish))
+            .ElseCommit(branch, post);
+    })
 {
     /// <summary>A person's wish to remember a place, a link or a text in one of their timelines.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId, PostKind Kind, string Content);
