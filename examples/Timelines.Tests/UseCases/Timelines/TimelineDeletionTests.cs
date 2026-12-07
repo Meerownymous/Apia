@@ -103,7 +103,7 @@ public sealed class TimelineDeletionTests
         Assert.Equal(
             ["kept"],
             await memory.Aggregate(
-                new PostsWithLabelsQuery(
+                new PostsAndLabelsQuery(
                     new TimelinePostsQuery(kept.TimelineId)
                 )
             )

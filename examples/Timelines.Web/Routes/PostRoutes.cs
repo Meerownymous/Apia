@@ -22,7 +22,7 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
         posts.MapDelete("/{postId:guid}", Forgotten);
     }
 
-    private Task<IReadOnlyList<PostWithLabels>> Tagged(string person, string label) =>
+    private Task<IReadOnlyList<PostAndLabels>> Tagged(string person, string label) =>
         new PostsByOwnerAndTag(memory.Recall())
             .Run(
                 new(

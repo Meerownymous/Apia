@@ -25,7 +25,7 @@ public sealed class TimelinePostingTests
         Assert.Equal(
             (PostKind.Place, "Café Central, Vienna"),
             await memory.Aggregate(
-                new PostsWithLabelsQuery(
+                new PostsAndLabelsQuery(
                     new TimelinePostsQuery(travel.TimelineId)
                 )
             )
@@ -48,7 +48,7 @@ public sealed class TimelinePostingTests
         Assert.Equal(
             (PostKind.Link, "https://example.org/article"),
             await memory.Aggregate(
-                new PostsWithLabelsQuery(
+                new PostsAndLabelsQuery(
                     new TimelinePostsQuery(travel.TimelineId)
                 )
             )
@@ -71,7 +71,7 @@ public sealed class TimelinePostingTests
         Assert.Equal(
             (PostKind.Text, "Two eggs, one pinch of salt"),
             await memory.Aggregate(
-                new PostsWithLabelsQuery(
+                new PostsAndLabelsQuery(
                     new TimelinePostsQuery(travel.TimelineId)
                 )
             )
@@ -96,7 +96,7 @@ public sealed class TimelinePostingTests
                 .Moment(),
             (
                 await memory.Aggregate(
-                    new PostsWithLabelsQuery(
+                    new PostsAndLabelsQuery(
                         new TimelinePostsQuery(travel.TimelineId)
                     )
                 )

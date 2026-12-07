@@ -29,7 +29,7 @@ public sealed class PostDeletionTests
 
         Assert.Empty(
             await memory.Aggregate(
-                new PostsWithLabelsQuery(
+                new PostsAndLabelsQuery(
                     new TimelinePostsQuery(travel.TimelineId)
                 )
             )

@@ -98,7 +98,7 @@ UseCases/
 │   ├── ByTimeline/         PostsByTimeline
 │   ├── Deletion/           PostDeletion
 │   ├── Tagging/            PostTagging
-│   └── SharedQueries/      PostsWithLabelsQuery, PostWithLabels, TimelinePostsQuery
+│   └── SharedQueries/      PostsAndLabelsQuery, PostAndLabels, TimelinePostsQuery
 ├── Timelines/
 │   ├── Timeline, TimelineIdentity, NoSuchTimeline
 │   ├── ByOwner/            TimelinesByOwner
@@ -116,7 +116,7 @@ UseCases/
 - A folder's name says what it holds. `SharedQueries` holds the queries that several use cases ask, with their result types.
 - The class of a use case holds its request as a nested record named `Wish`: `PostTagging` is asked with `PostTagging.Wish`.
 - A use case that changes something is named for what it does, the entity first: `TimelineCreation`, `PostTagging`. A use case that reads is named for what it hands back and by what: `PostsByTimeline`, `TimelinesByOwner`.
-- A query ends in `Query`: `PostsByOwnerAndTagQuery`, `PostsWithLabelsQuery`. A class that identifies an entity ends in `Identity`: `PostIdentity`.
+- A query ends in `Query`: `PostsByOwnerAndTagQuery`, `PostsAndLabelsQuery`. A class that identifies an entity ends in `Identity`: `PostIdentity`.
 
 ### One return
 
@@ -220,7 +220,7 @@ private static async Task<bool> Owns(IRecall recall, Wish wish) => await
 ```csharp
 await recall
     .Aggregate(
-        new PostsWithLabelsQuery(
+        new PostsAndLabelsQuery(
             new PostsByOwnerAndTagQuery(wish.OwnerId, wish.Label)
         )
     )

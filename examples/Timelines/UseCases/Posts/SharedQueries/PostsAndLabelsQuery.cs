@@ -5,11 +5,11 @@ using Timelines.UseCases.Tags;
 namespace Timelines.UseCases.Posts.SharedQueries;
 
 /// <summary>The posts the given query finds, with their labels, newest first.</summary>
-public sealed class PostsWithLabelsQuery(IAggregateQuery<Post> posts) : AggregateQueryEnvelope<PostWithLabels>(
+public sealed class PostsAndLabelsQuery(IAggregateQuery<Post> posts) : AggregateQueryEnvelope<PostAndLabels>(
     recall => Labelled(posts, recall)
 )
 {
-    private static async IAsyncEnumerable<PostWithLabels> Labelled(IAggregateQuery<Post> posts, IRecall recall)
+    private static async IAsyncEnumerable<PostAndLabels> Labelled(IAggregateQuery<Post> posts, IRecall recall)
     {
         var found = await recall.Aggregate(posts)
             .ToListAsync();
@@ -22,7 +22,7 @@ public sealed class PostsWithLabelsQuery(IAggregateQuery<Post> posts) : Aggregat
             found.OrderByDescending(post => post.PostedAt)
                 .ThenBy(post => post.PostId)
         )
-            yield return new PostWithLabels(
+            yield return new PostAndLabels(
                 post,
                 labels[post.PostId].Order()
                     .ToList()

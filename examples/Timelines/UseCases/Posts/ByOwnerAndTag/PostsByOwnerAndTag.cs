@@ -4,11 +4,11 @@ using Timelines.UseCases.Posts.SharedQueries;
 namespace Timelines.UseCases.Posts.ByOwnerAndTag;
 
 /// <summary>Lists the posts of the person that carry a label across all their timelines, newest first.</summary>
-public sealed class PostsByOwnerAndTag(IRecall recall) : UseCaseEnvelope<PostsByOwnerAndTag.Wish, IReadOnlyList<PostWithLabels>>(
+public sealed class PostsByOwnerAndTag(IRecall recall) : UseCaseEnvelope<PostsByOwnerAndTag.Wish, IReadOnlyList<PostAndLabels>>(
     async wish =>
         await recall
             .Aggregate(
-                new PostsWithLabelsQuery(
+                new PostsAndLabelsQuery(
                     new PostsByOwnerAndTagQuery(wish.OwnerId, wish.Label)
                 )
             )

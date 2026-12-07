@@ -30,7 +30,7 @@ public sealed class PostTaggingTests
             ["coffee"],
             (
                 await memory.Aggregate(
-                    new PostsWithLabelsQuery(
+                    new PostsAndLabelsQuery(
                         new TimelinePostsQuery(travel.TimelineId)
                     )
                 )
@@ -60,7 +60,7 @@ public sealed class PostTaggingTests
             ["coffee", "vienna"],
             (
                 await memory.Aggregate(
-                    new PostsWithLabelsQuery(
+                    new PostsAndLabelsQuery(
                         new TimelinePostsQuery(travel.TimelineId)
                     )
                 )
@@ -90,7 +90,7 @@ public sealed class PostTaggingTests
             ["coffee"],
             (
                 await memory.Aggregate(
-                    new PostsWithLabelsQuery(
+                    new PostsAndLabelsQuery(
                         new TimelinePostsQuery(travel.TimelineId)
                     )
                 )

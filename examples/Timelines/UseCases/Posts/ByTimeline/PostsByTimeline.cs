@@ -8,13 +8,13 @@ namespace Timelines.UseCases.Posts.ByTimeline;
 
 /// <summary>Lists the posts of a timeline of the person with their labels, newest first.</summary>
 public sealed class PostsByTimeline(IRecall recall)
-    : UseCaseEnvelope<PostsByTimeline.Wish, OneOf<IReadOnlyList<PostWithLabels>, NoSuchTimeline>>(async wish =>
+    : UseCaseEnvelope<PostsByTimeline.Wish, OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(async wish =>
     {
         var owns = await Owns(recall, wish);
         return !owns
             ? new NoSuchTimeline(wish.TimelineId)
             : await recall.Aggregate(
-                new PostsWithLabelsQuery(
+                new PostsAndLabelsQuery(
                     new TimelinePostsQuery(wish.TimelineId)
                 )
             )
