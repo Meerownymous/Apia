@@ -126,20 +126,16 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     private void QueueRemoval(Guid[] removed)
         => session.DeleteWhere<T>(entity => entity!.MatchesSql("id = any(?)", removed));
 
-    /// <summary>
-    /// The saves queued in the session's unit of work, each statement passing a thousand entities through Marten's
-    /// own upsert function, so every column is written as Marten writes it.
-    /// </summary>
+    /// <summary>The saves queued in the session's unit of work, one statement for each thousand entities.</summary>
     private void QueueUpserts(IDocumentType mapping, IReadOnlyCollection<T> saved)
     {
         foreach (var chunk in saved.Chunk(Chunk))
-            session.QueueSqlCommand(
-                $"select {mapping.UpsertFunction.QualifiedName}(u.doc, u.kind, u.id, u.version) "
-                + "from unnest(?::jsonb[], ?::varchar[], ?::uuid[], ?::uuid[]) as u(doc, kind, id, version)",
-                chunk.Select(entity => session.DocumentStore.Options.Serializer().ToJson(entity)).ToArray(),
-                chunk.Select(TypeName).ToArray(),
-                chunk.Select(identity.Of).ToArray(),
-                chunk.Select(_ => Guid.NewGuid()).ToArray());
+            session.QueueOperation(
+                new ChunkUpsert(
+                    mapping,
+                    chunk.Select(entity => session.DocumentStore.Options.Serializer().ToJson(entity)).ToArray(),
+                    chunk.Select(TypeName).ToArray(),
+                    chunk.Select(identity.Of).ToArray()));
     }
 
     /// <summary>The name Marten records for the entity's type, empty where .NET gives the type none.</summary>

@@ -186,6 +186,41 @@ public sealed class PostgresStoreTests
     }
 
     [SkippableFact]
+    public async Task Commit_OfFifteenHundredPosts_Throws_WhenTheDatabaseRefusesOneOfTheSecondThousand()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(
+            connection.Length == 0,
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var memory = new PostgresMemory(
+            DocumentStore.For(options =>
+            {
+                options.Connection(connection);
+                options.AutoCreateSchemaObjects = AutoCreate.All;
+                options.DatabaseSchemaName = schema;
+                options.Schema.For<Post>().Identity(post => post.PostId);
+            }),
+            new ExampleIdentities(),
+            new EmptyWarps(),
+            new ProcessGuard(new SemaphoreSlim(4, 4)));
+        var warming = memory.Branches().Branch();
+        await warming.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch));
+        await warming.Commit();
+        await using var database = new NpgsqlConnection(connection);
+        await database.OpenAsync();
+        await using (var refusing = new NpgsqlCommand(
+                         $"alter table {schema}.mt_doc_post add check ((data ->> 'LikeCount')::int < 1200)",
+                         database))
+            await refusing.ExecuteNonQueryAsync();
+        var branch = memory.Branches().Branch();
+        foreach (var index in Enumerable.Range(0, 1500))
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
+
+        await Assert.ThrowsAnyAsync<Exception>(() => branch.Commit());
+    }
+
+    [SkippableFact]
     public async Task Commit_OfManyPosts_NamesTheirTypeAsMartenDoes()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
