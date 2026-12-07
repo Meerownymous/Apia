@@ -22,3 +22,5 @@ RAM ran a `Matching` condition in process while Postgres had Marten translate it
 - Kept and named by tests: a Postgres memory composed from a connection string maps the ids given as
   members, and [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md) states where a
   type without one answers differently.
+- Kept and named by a test: each memory of one `RamStorage` starts empty, where memories of one directory or
+  schema share their entities ([ADR-0028](0028-a-blueprint-is-built-in-a-storage.md)).
