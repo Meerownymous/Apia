@@ -32,6 +32,16 @@ one user. A condition already reaches a backend as an expression it may translat
 - `PostgresMemoryTests` holds that a condition on the id member reads the primary key, that a memory finds and
   removes what another one saved as the first thing it is asked, and that many first reads at once all answer.
 
+## Measured
+
+Against 5c1c210: Release, Postgres 16 in Docker on macOS, 5 000 and 50 000 posts, median of five runs.
+
+- Postgres holds every figure within 7 %. At 50 000 posts `post.PostId == id` takes 0,30 ms (before: 0,29),
+  `ids.Contains(post.PostId)` over 50 ids 0,43 ms (before: 0,44).
+- Ram saves 50 000 posts in one commit in 21 ms (before: 32), asking the identities once. Its read-then-save
+  commits, 64 at once, run at 179 000 a second (before: 197 000), with runs spread from 166 000 to 241 000.
+- File holds within the spread of its runs.
+
 ## Considered Options
 
 - Postgres keeps each entity in a document of its own, the id beside it, and needs no id member — a condition
