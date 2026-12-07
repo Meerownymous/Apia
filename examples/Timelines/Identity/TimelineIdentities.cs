@@ -16,4 +16,6 @@ public sealed class TimelineIdentities : IIdentities
             .With(new TagId());
 
     public OneOf<IIdentity<T>, None> Identity<T>() => identities.Identity<T>();
+
+    public void NoteIdMembers(IIdMembers members) => identities.NoteIdMembers(members);
 }
