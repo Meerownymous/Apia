@@ -22,6 +22,7 @@ public sealed class PostgresCommitStep(
 {
     public async Task<OneOf<Committed, Stale>> Outcome(IStagings staged)
     {
+        await Furnish(staged);
         await using var connection = store.Storage.Database.CreateConnection();
         await connection.OpenAsync();
         // The transaction belongs to this step, so whatever Marten writes lands only when this step commits it.
@@ -32,6 +33,23 @@ public sealed class PostgresCommitStep(
         return await outcome.Match(
             _ => Published(session, transaction),
             stale => Task.FromResult<OneOf<Committed, Stale>>(stale));
+    }
+
+    /// <summary>
+    /// Creates the document tables the commit touches before it takes its connection: Marten creates a table on a
+    /// connection of its own, and a pool as narrow as the turn has none left once every commit holds one.
+    /// </summary>
+    private async Task Furnish(IStagings staged)
+    {
+        var documents = new HashSet<Type>();
+        await using var session = store.LightweightSession();
+        // Asking for the changes notes each document type. Resolving them throws for an entity no id can be read
+        // from, ahead of anything Marten would say about its type.
+        new StagedBranchChanges(
+                staged.Changes(new PostgresStores(session, identities, new StoresNotingDocumentTypes(stores, documents))))
+            .Resolution();
+        foreach (var document in documents)
+            await store.Storage.Database.EnsureStorageExistsAsync(document);
     }
 
     /// <summary>

@@ -29,4 +29,6 @@ queue for a connection and throughput collapses. Pool of 40, 64 units of work:
 ## Considered Options
 
 - Longer waits between attempts — 9,1 commits a second.
-- Size the turn from the connection string — the best width differs from the pool size.
+- Size the turn from the connection string — the best width differs from the pool size. Amended by
+  [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md): a memory composed from a
+  connection string chooses both.

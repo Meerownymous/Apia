@@ -6,4 +6,8 @@ namespace Apia.Identity;
 public sealed class EmptyIdentities : IIdentities
 {
     public OneOf<IIdentity<T>, None> Identity<T>() => new None();
+
+    public void NoteIdMembers(IIdMembers members)
+    {
+    }
 }
