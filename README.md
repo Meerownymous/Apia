@@ -80,9 +80,8 @@ var onDisk     = blueprint.In(new FileStorage("/var/lib/myapp"));
 var inPostgres = blueprint.In(new PostgresStorage("Host=db;Database=app;Username=app;Password=…"));
 ```
 
-A storage takes the warps for its queries. Each `In` builds another memory, so build one per process: a
-Postgres memory brings a pool of its own, and a second File memory on one directory can lose commits. An id
-derived by hand works in a blueprint on Ram and File
+A storage takes the warps for its queries. Each `In` builds another memory, on Postgres with a pool of its
+own, so build one per process. An id derived by hand works in a blueprint on Ram and File
 ([ADR-0028](docs/adr/0028-a-blueprint-is-built-in-a-storage.md)).
 
 ## Postgres
