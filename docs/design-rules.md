@@ -67,11 +67,12 @@ public sealed class PostTagging(IBranches branches)
         var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
             .Includes(wish.PostId);
         var labelled = !string.IsNullOrWhiteSpace(wish.Label);
-        var tag = NewTag(wish);
-        await branch.Save(tag);
         return await answer.Require(owns, () => new NoSuchPost(wish.PostId))
             .Require(labelled, () => new Unacceptable("A tag needs a label."))
-            .ThenCommit(branch, tag);
+            .ThenSave(
+                branch,
+                NewTag(wish)
+            );
     })
 {
     /// <summary>A person's wish to label one of their posts.</summary>
@@ -81,15 +82,16 @@ public sealed class PostTagging(IBranches branches)
 
 - One line for each step that matters. A reader follows the use case from the body alone.
 - A well-named method carries the detail of a step and does the one thing its name says.
-- A use case that writes stages its changes first and ends in a chain on its answer, one line for each case: `Require`
-  for each requirement, then `ThenCommit`. Staging writes nothing, so a refusal leaves the memory as it was, and a test
-  holds each refusal to that.
+- A use case that writes ends in a chain on its answer, one line for each case: `Require` for each requirement, then the
+  write.
+- One that saves a single entity hands it to `ThenSave`, which saves it, commits and answers with it, so the entity is
+  named once. One that changes more stages those changes above the chain and ends in `ThenCommit`.
 - A requirement is stated in the affirmative: `owns`, `labelled`, `titled`, `acceptable`. One that takes a call is named
   in a variable above the chain.
-- The first requirement that fails answers with its refusal and leaves the branch uncommitted. Where all hold,
-  `ThenCommit` commits the branch and answers with the success it is handed or with the stale outcome.
-- A use case that writes wears `WritingUseCaseEnvelope`: it names its outcomes, the envelope adds `Stale` to them and
-  hands the body the `IAnswer`.
+- The first requirement that fails answers with its refusal and leaves the memory as it was, and a test holds each
+  refusal to that. A stale commit answers `Stale`.
+- A use case that writes wears `WritingUseCaseEnvelope`: it names its outcomes, success first, the envelope adds `Stale`
+  to them and hands the body the `IAnswer`.
 
 ### Folders of an application
 

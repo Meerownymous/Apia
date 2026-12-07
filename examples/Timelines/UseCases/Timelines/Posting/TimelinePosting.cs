@@ -12,11 +12,12 @@ public sealed class TimelinePosting(IBranches branches, IClock clock)
         var owns = await new TimelineOwnership(branch.Recall(), wish.OwnerId)
             .Includes(wish.TimelineId);
         var acceptable = Acceptable(wish);
-        var post = NewPost(wish, clock);
-        await branch.Save(post);
         return await answer.Require(owns, () => new NoSuchTimeline(wish.TimelineId))
             .Require(acceptable, () => Refusal(wish))
-            .ThenCommit(branch, post);
+            .ThenSave(
+                branch,
+                NewPost(wish, clock)
+            );
     })
 {
     /// <summary>A person's wish to remember a place, a link or a text in one of their timelines.</summary>

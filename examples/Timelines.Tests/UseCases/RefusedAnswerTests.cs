@@ -13,7 +13,7 @@ public sealed class RefusedAnswerTests
     public async Task Require_KeepsTheFirstRefusal(IFreshMemories memories) =>
         Assert.Equal(
             "first",
-            await new RefusedAnswer<string>("first")
+            await new RefusedAnswer<string, string>("first")
                 .Require(false, () => "second")
                 .ThenCommit(
                     memories.Memory()
@@ -33,8 +33,28 @@ public sealed class RefusedAnswerTests
         await branch.Save(
             new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel")
         );
-        await new RefusedAnswer<string>("refused")
+        await new RefusedAnswer<string, string>("refused")
             .ThenCommit(branch, "answered");
+
+        Assert.Empty(
+            await memory.All<Timeline>()
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task ThenSave_LeavesTheEntityUnsaved(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var branch = memory.Branches()
+            .Branch();
+        await new RefusedAnswer<Timeline, string>("refused")
+            .ThenSave(
+                branch,
+                new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel")
+            );
+        await branch.Commit();
 
         Assert.Empty(
             await memory.All<Timeline>()
