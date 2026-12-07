@@ -15,9 +15,13 @@ public sealed class StorageTests
     [ClassData(typeof(Storages))]
     public async Task Memory_HoldsWhatABranchCommits(IStorage storage)
     {
-        var memory = new Blueprint(new IdentityFor<User>(user => user.UserId)).In(storage);
+        var memory = new Blueprint(
+            new IdentityFor<User>(user => user.UserId)
+        )
+            .In(storage);
         var ada = new User(Guid.NewGuid(), "Ada");
-        var branch = memory.Branches().Branch();
+        var branch = memory.Branches()
+            .Branch();
         await branch.Save(ada);
         await branch.Commit();
 
@@ -34,9 +38,13 @@ public sealed class StorageTests
     [ClassData(typeof(DurableStorages))]
     public async Task Memory_HoldsWhatAnEarlierMemoryOfItsStorageCommitted(IStorage storage)
     {
-        var blueprint = new Blueprint(new IdentityFor<User>(user => user.UserId));
+        var blueprint = new Blueprint(
+            new IdentityFor<User>(user => user.UserId)
+        );
         var ada = new User(Guid.NewGuid(), "Ada");
-        var branch = blueprint.In(storage).Branches().Branch();
+        var branch = blueprint.In(storage)
+            .Branches()
+            .Branch();
         await branch.Save(ada);
         await branch.Commit();
 
@@ -55,8 +63,12 @@ public sealed class StorageTests
     public async Task Memory_AnswersThroughTheWarpsOfItsStorage(IStorage storage) =>
         Assert.Equal(
             7,
-            await new Blueprint(new IdentityFor<Post>(post => post.PostId))
+            await new Blueprint(
+                new IdentityFor<Post>(post => post.PostId)
+            )
                 .In(storage)
-                .Projection(new PostCount(Guid.NewGuid()))
+                .Projection(
+                    new PostCount(Guid.NewGuid())
+                )
         );
 }

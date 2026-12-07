@@ -4,7 +4,11 @@ namespace Apia.Tests.Counting;
 
 /// <summary>An identity that records every id it resolves.</summary>
 public sealed class RecordedIdentity<T>(IIdentity<T> inner, List<Guid> resolved) : IdentityEnvelope<T>(
-    entity => Recorded(inner.Of(entity), resolved)
+    entity =>
+        Recorded(
+            inner.Of(entity),
+            resolved
+        )
 )
 {
     /// <summary>That id, once it stands among the resolved ones.</summary>

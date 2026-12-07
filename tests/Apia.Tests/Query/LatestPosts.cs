@@ -7,7 +7,11 @@ namespace Apia.Tests.Query;
 
 /// <summary>The most recent posts, as many as the limit names.</summary>
 public sealed class LatestPosts(int limit) : AggregateQueryEnvelope<Post>(
-    recall => recall.Vault<Post>().All().OrderByDescending(post => post.CreatedAt).Take(limit)
+    recall =>
+        recall.Vault<Post>()
+            .All()
+            .OrderByDescending(post => post.CreatedAt)
+            .Take(limit)
 )
 {
     private readonly int limit = limit;

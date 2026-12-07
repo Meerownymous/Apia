@@ -9,7 +9,10 @@ namespace Apia.Rules.Types;
 /// <summary>The members of a type that its author gave behaviour: methods, operators and properties with a body.</summary>
 public sealed class AuthoredBehaviour(INamedTypeSymbol type) : IEnumerable<ISymbol>
 {
-    public IEnumerator<ISymbol> GetEnumerator() => type.GetMembers().Where(Behaves).GetEnumerator();
+    public IEnumerator<ISymbol> GetEnumerator() =>
+        type.GetMembers()
+            .Where(Behaves)
+            .GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 

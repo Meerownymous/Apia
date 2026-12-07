@@ -46,16 +46,34 @@ public sealed class FileStore<T>(
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
     {
         await Resumed();
-        Refuse(read, await guard.Outcome(async () => await file.Versions(new ReadIds(read), await publication.Logged())));
+        Refuse(
+            read,
+            await guard.Outcome(async () =>
+                await file.Versions(
+                    new ReadIds(read),
+                    await publication.Logged()
+                )
+            )
+        );
         if (saved.Count == 0 && removed.Count == 0)
             return;
-        publication.Stage(await guard.Outcome(async () => await file.Changes(Stamped(saved), removed, await publication.Logged())));
+        publication.Stage(
+            await guard.Outcome(async () =>
+                await file.Changes(
+                    Stamped(saved),
+                    removed,
+                    await publication.Logged()
+                )
+            )
+        );
     }
 
     /// <summary>Throws where the stored versions contradict a read, before anything is staged.</summary>
     private static void Refuse(Reads read, IReadOnlyDictionary<Guid, Guid> stored)
     {
-        if (new MovedReads(read, stored).Any())
+        if (new MovedReads(read, stored)
+            .Any()
+        )
             throw new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.");
     }
 

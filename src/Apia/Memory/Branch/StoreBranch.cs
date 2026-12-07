@@ -21,11 +21,15 @@ public sealed class StoreBranch(
     private readonly IStagings stagings = new BranchStagings(identities);
 
     public IRecall Recall() =>
-        new ComposedRecall(new StagedVaults(stores, stagings, identities), warps);
+        new ComposedRecall(
+            new StagedVaults(stores, stagings, identities),
+            warps
+        );
 
     public Task Save<T>(T entity)
     {
-        stagings.Entries<T>().Latest.Hold(entity);
+        stagings.Entries<T>().Latest
+            .Hold(entity);
         return Task.CompletedTask;
     }
 

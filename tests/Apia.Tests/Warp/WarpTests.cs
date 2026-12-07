@@ -17,12 +17,28 @@ public sealed class WarpTests
     public async Task Aggregate_Results_ComeFromTheWarp_WhenOneWasGiven()
     {
         var answer = new Post(Guid.NewGuid(), Guid.NewGuid(), "from the backend", 0, DateTime.UtcNow);
-        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps().With(new HandWrittenAllPosts(answer)));
-        var branch = memory.Branches().Branch();
-        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "from the store", 0, DateTime.UtcNow));
+        var memory = new RamMemory(
+            new ExampleIdentities(),
+            new EmptyWarps()
+                .With(
+                    new HandWrittenAllPosts(answer)
+                )
+        );
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "from the store", 0, DateTime.UtcNow)
+        );
         await branch.Commit();
 
-        Assert.Equal(answer, (await memory.Aggregate(new AllPosts()).ToListAsync()).Single());
+        Assert.Equal(
+            answer,
+            (
+                await memory.Aggregate(new AllPosts())
+                    .ToListAsync()
+            )
+                .Single()
+        );
     }
 
     [Fact]
@@ -30,22 +46,39 @@ public sealed class WarpTests
     {
         var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
         var stored = new Post(Guid.NewGuid(), Guid.NewGuid(), "from the store", 0, DateTime.UtcNow);
-        var branch = memory.Branches().Branch();
+        var branch = memory.Branches()
+            .Branch();
         await branch.Save(stored);
         await branch.Commit();
 
-        Assert.Equal(stored, (await memory.Aggregate(new AllPosts()).ToListAsync()).Single());
+        Assert.Equal(
+            stored,
+            (
+                await memory.Aggregate(new AllPosts())
+                    .ToListAsync()
+            )
+                .Single()
+        );
     }
 
     [Fact]
     public async Task Aggregate_Results_AnswerTheUserAndTheLimitTheQueryNamed()
     {
         var user = Guid.NewGuid();
-        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps().With(new HandWrittenUserFeed()));
+        var memory = new RamMemory(
+            new ExampleIdentities(),
+            new EmptyWarps()
+                .With(new HandWrittenUserFeed())
+        );
 
         Assert.Equal(
             new[] { user.ToString(), user.ToString(), user.ToString() },
-            (await memory.Aggregate(new UserFeed(user, 3)).ToListAsync())
+            (
+                await memory.Aggregate(
+                    new UserFeed(user, 3)
+                )
+                    .ToListAsync()
+            )
                 .Select(summary => summary.AuthorName)
         );
     }
@@ -53,9 +86,20 @@ public sealed class WarpTests
     [Fact]
     public async Task Projection_Result_ComesFromTheWarp_WhenOneWasGiven()
     {
-        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps().With(new HandWrittenPostCount(41)));
+        var memory = new RamMemory(
+            new ExampleIdentities(),
+            new EmptyWarps()
+                .With(
+                    new HandWrittenPostCount(41)
+                )
+        );
 
-        Assert.Equal(41, await memory.Projection(new PostCount(Guid.NewGuid())));
+        Assert.Equal(
+            41,
+            await memory.Projection(
+                new PostCount(Guid.NewGuid())
+            )
+        );
     }
 
     [Fact]
@@ -64,8 +108,12 @@ public sealed class WarpTests
             41,
             await new ScopeMemory<Guid>(
                 new RamMemory(new ExampleIdentities(), new EmptyWarps()),
-                new EmptyWarps().With(new HandWrittenMeasurementCount(41)),
-                new EmptyScopes<Guid>().With(new AuthorScope()),
+                new EmptyWarps()
+                    .With(
+                        new HandWrittenMeasurementCount(41)
+                    ),
+                new EmptyScopes<Guid>()
+                    .With(new AuthorScope()),
                 Guid.NewGuid()
             )
                 .Projection(new MeasurementCount())
@@ -76,11 +124,20 @@ public sealed class WarpTests
         Assert.Equal(
             0,
             await new ScopeMemory<Guid>(
-                new RamMemory(new ExampleIdentities(), new EmptyWarps().With(new HandWrittenPostCount(41))),
+                new RamMemory(
+                    new ExampleIdentities(),
+                    new EmptyWarps()
+                        .With(
+                            new HandWrittenPostCount(41)
+                        )
+                ),
                 new EmptyWarps(),
-                new EmptyScopes<Guid>().With(new AuthorScope()),
+                new EmptyScopes<Guid>()
+                    .With(new AuthorScope()),
                 Guid.NewGuid()
             )
-                .Projection(new PostCount(Guid.NewGuid()))
+                .Projection(
+                    new PostCount(Guid.NewGuid())
+                )
         );
 }

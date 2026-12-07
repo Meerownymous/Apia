@@ -17,24 +17,32 @@ public sealed class PostgresVault<T>(IDocumentStore store, IIdentities identitie
     public async Task<OneOf<T, NotFound>> Entity(Guid id)
     {
         await using var session = store.LightweightSession();
-        return await Vault(session).Entity(id);
+        return await Vault(session)
+            .Entity(id);
     }
 
     public async IAsyncEnumerable<T> All()
     {
         await using var session = store.LightweightSession();
-        await foreach (var entity in Vault(session).All())
+        await foreach (var entity in Vault(session)
+            .All()
+        )
             yield return entity;
     }
 
     public async IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
     {
         await using var session = store.LightweightSession();
-        await foreach (var entity in Vault(session).Matching(conditions))
+        await foreach (var entity in Vault(session)
+            .Matching(conditions)
+        )
             yield return entity;
     }
 
     /// <summary>The vault of type T over the store the session holds it in.</summary>
     private IVault<T> Vault(IDocumentSession session) =>
-        new StoreVault<T>(new PostgresStores(session, identities, stores).Store<T>());
+        new StoreVault<T>(
+            new PostgresStores(session, identities, stores)
+                .Store<T>()
+        );
 }

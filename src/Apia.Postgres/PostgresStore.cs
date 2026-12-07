@@ -37,7 +37,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         return await rows.ReadAsync()
             ? OneOf<Versioned<T>, NotFound>.FromT0(
                 new Versioned<T>(
-                    session.DocumentStore.Options.Serializer().FromJson<T>(rows, 0),
+                    session.DocumentStore.Options.Serializer()
+                        .FromJson<T>(rows, 0),
                     rows.GetGuid(1)
                 )
             )
@@ -46,23 +47,29 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
 
     public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
     {
-        var wanted = ids.Distinct().ToArray();
+        var wanted = ids.Distinct()
+            .ToArray();
         return wanted.Length == 0
             ? new Dictionary<Guid, Guid>()
             : await Stored(wanted);
     }
 
-    public IAsyncEnumerable<T> All() => session.Query<T>().ToAsyncEnumerable();
+    public IAsyncEnumerable<T> All() =>
+        session.Query<T>()
+            .ToAsyncEnumerable();
 
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
-        Narrowed(session.Query<T>(), conditions).ToAsyncEnumerable();
+        Narrowed(session.Query<T>(), conditions)
+            .ToAsyncEnumerable();
 
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
     {
         var mapping = await Mapping();
         // Queued ahead of the writes, the question reads the versions they replace, and goes out in their batch.
         if (new ReadIds(read).Count > 0)
-            session.QueueOperation(new StandingReads(mapping, read));
+            session.QueueOperation(
+                new StandingReads(mapping, read)
+            );
         if (saved.Count >= SetBased && await Plain(mapping))
             QueueUpserts(mapping, saved);
         else
@@ -123,10 +130,17 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             session.QueueSqlCommand(
                 $"select {mapping.UpsertFunction.QualifiedName}(u.doc, u.kind, u.id, u.version) "
                 + "from unnest(?::jsonb[], ?::varchar[], ?::uuid[], ?::uuid[]) as u(doc, kind, id, version)",
-                chunk.Select(entity => session.DocumentStore.Options.Serializer().ToJson(entity)).ToArray(),
-                chunk.Select(TypeName).ToArray(),
-                chunk.Select(identity.Of).ToArray(),
-                chunk.Select(_ => Guid.NewGuid()).ToArray()
+                chunk.Select(entity =>
+                    session.DocumentStore.Options.Serializer()
+                        .ToJson(entity)
+                )
+                    .ToArray(),
+                chunk.Select(TypeName)
+                    .ToArray(),
+                chunk.Select(identity.Of)
+                    .ToArray(),
+                chunk.Select(_ => Guid.NewGuid())
+                    .ToArray()
             );
     }
 

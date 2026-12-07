@@ -15,7 +15,9 @@ public sealed class WarpsWithAggregateTests
             new[] { typeof(User), typeof(Post), typeof(Comment) },
             new EmptyWarps()
                 .With(new HandWrittenUserFeed())
-                .ReadTypes(new UserFeed(Guid.NewGuid(), 3))
+                .ReadTypes(
+                    new UserFeed(Guid.NewGuid(), 3)
+                )
                 .Match(named => named, _ => Type.EmptyTypes)
         );
 
@@ -33,9 +35,13 @@ public sealed class WarpsWithAggregateTests
         Assert.Equal(
             new[] { typeof(Post) },
             new EmptyWarps()
-                .With(new HandWrittenPostCount(41))
+                .With(
+                    new HandWrittenPostCount(41)
+                )
                 .With(new HandWrittenUserFeed())
-                .ReadTypes(new PostCount(Guid.NewGuid()))
+                .ReadTypes(
+                    new PostCount(Guid.NewGuid())
+                )
                 .Match(named => named, _ => Type.EmptyTypes)
         );
 }

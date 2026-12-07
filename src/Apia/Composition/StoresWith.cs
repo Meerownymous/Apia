@@ -12,6 +12,8 @@ public sealed class StoresWith<TTransaction, TEntity>(
 {
     public OneOf<IStore<T>, None> Store<T>(TTransaction transaction) =>
         typeof(T) == typeof(TEntity)
-            ? OneOf<IStore<T>, None>.FromT0((IStore<T>)store(transaction))
+            ? OneOf<IStore<T>, None>.FromT0(
+                (IStore<T>)store(transaction)
+            )
             : inner.Store<T>(transaction);
 }

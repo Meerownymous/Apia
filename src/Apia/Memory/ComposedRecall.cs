@@ -10,17 +10,21 @@ namespace Apia.Memory;
 public sealed class ComposedRecall(IVaults vaults, IWarps warps) : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
-        warps.Results(query, this, new UnscopedConditions()).Match(
-            results => results,
-            _ => query.Results(this)
-        );
+        warps.Results(query, this, new UnscopedConditions())
+            .Match(
+                results => results,
+                _ => query.Results(this)
+            );
 
     public Task<T> Projection<T>(IProjectionQuery<T> query) =>
-        warps.Result(query, this).Match(
-            result => result,
-            _ => query.Result(this)
-        );
+        warps.Result(query, this)
+            .Match(
+                result => result,
+                _ => query.Result(this)
+            );
 
     public IVault<T> Vault<T>() =>
-        new ValuedVault<T>(new TranslatableVault<T>(vaults.Vault<T>()));
+        new ValuedVault<T>(
+            new TranslatableVault<T>(vaults.Vault<T>())
+        );
 }

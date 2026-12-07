@@ -6,7 +6,10 @@ namespace Apia.Tests.Query;
 
 /// <summary>How many posts one author has written.</summary>
 public sealed class PostCount(Guid authorId) : ProjectionQueryEnvelope<int>(
-    async recall => await recall.Vault<Post>().All().CountAsync(post => post.AuthorId == authorId)
+    async recall =>
+        await recall.Vault<Post>()
+            .All()
+            .CountAsync(post => post.AuthorId == authorId)
 )
 {
     private readonly Guid authorId = authorId;

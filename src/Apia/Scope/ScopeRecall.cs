@@ -15,7 +15,11 @@ public sealed class ScopeRecall<TFilter>(
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
         new ScopedWarps<TFilter>(warps, scopes, filter)
-            .Results(query, this, new ScopeConditions<TFilter>(scopes, filter))
+            .Results(
+                query,
+                this,
+                new ScopeConditions<TFilter>(scopes, filter)
+            )
             .Match(
                 results => results,
                 _ => query.Results(this)
@@ -30,8 +34,9 @@ public sealed class ScopeRecall<TFilter>(
             );
 
     public IVault<T> Vault<T>() =>
-        scopes.Scope<T>().Match<IVault<T>>(
-            scope => new ScopedVault<T, TFilter>(inner.Vault<T>(), scope, filter),
-            _ => inner.Vault<T>()
-        );
+        scopes.Scope<T>()
+            .Match<IVault<T>>(
+                scope => new ScopedVault<T, TFilter>(inner.Vault<T>(), scope, filter),
+                _ => inner.Vault<T>()
+            );
 }

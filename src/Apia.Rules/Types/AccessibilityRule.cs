@@ -40,7 +40,14 @@ public sealed class AccessibilityRule : DiagnosticAnalyzer
     {
         var symbol = context.Symbol;
         if (IsAuthored(symbol) && Hidden(symbol) is var hidden && hidden != Accessibility.NotApplicable)
-            context.ReportDiagnostic(Diagnostic.Create(Descriptor, symbol.Locations[0], symbol.Name, Keyword(hidden)));
+            context.ReportDiagnostic(
+                Diagnostic.Create(
+                    Descriptor,
+                    symbol.Locations[0],
+                    symbol.Name,
+                    Keyword(hidden)
+                )
+            );
     }
 
     private static bool IsAuthored(ISymbol symbol) =>

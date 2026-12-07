@@ -9,7 +9,11 @@ public sealed class Backends : TheoryData<IFreshMemories>
     {
         Add(new FreshRamMemories());
         Add(new FreshFileMemories());
-        Add(Postgres(Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty));
+        Add(
+            Postgres(
+                Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty
+            )
+        );
     }
 
     private static IFreshMemories Postgres(string connection) =>

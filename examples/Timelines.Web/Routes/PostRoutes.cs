@@ -1,7 +1,10 @@
 using Apia;
 using Apia.Identity;
 using Apia.Memory;
-using Timelines.UseCases.Posts;
+using Timelines.UseCases.Posts.PostDeletion;
+using Timelines.UseCases.Posts.PostTagging;
+using Timelines.UseCases.Posts.Shared;
+using Timelines.UseCases.Posts.TaggedPostListing;
 using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;
@@ -20,11 +23,23 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
     }
 
     private Task<IReadOnlyList<ListedPost>> Tagged(string person, string label) =>
-        new PostsWithTag(memory.Recall()).Run(new(Id(person), label));
+        new TaggedPostListing(memory.Recall())
+            .Run(
+                new(
+                    Id(person),
+                    label
+                )
+            );
 
     private Task<IResult> Labelled(string person, Guid postId, NewTag tag) =>
         new PostTagging(memory.Branches())
-            .Run(new(Id(person), postId, tag.Label))
+            .Run(
+                new(
+                    Id(person),
+                    postId,
+                    tag.Label
+                )
+            )
             .Match(
                 labelled => Results.Ok(labelled),
                 _ => Results.NotFound(),
@@ -34,14 +49,22 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
 
     private Task<IResult> Forgotten(string person, Guid postId) =>
         new PostDeletion(memory.Branches())
-            .Run(new(Id(person), postId))
+            .Run(
+                new(
+                    Id(person),
+                    postId
+                )
+            )
             .Match(
                 _ => Results.NoContent(),
                 _ => Results.NotFound(),
                 _ => Results.Conflict()
             );
 
-    private Guid Id(string person) => owner.Of(new Visitor(person));
+    private Guid Id(string person) =>
+        owner.Of(
+            new Visitor(person)
+        );
 
     /// <summary>What a visitor sends to label a post.</summary>
     private sealed record NewTag(string Label);

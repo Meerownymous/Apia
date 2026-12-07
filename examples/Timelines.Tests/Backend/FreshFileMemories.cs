@@ -7,5 +7,7 @@ namespace Timelines.Tests.Backend;
 public sealed class FreshFileMemories : IFreshMemories
 {
     public IMemory Memory() =>
-        new FileTimelineMemory(Path.Combine(Path.GetTempPath(), $"timelines-{Guid.NewGuid():N}"));
+        new FileTimelineMemory(
+            Path.Combine(Path.GetTempPath(), $"timelines-{Guid.NewGuid():N}")
+        );
 }

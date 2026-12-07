@@ -1,6 +1,6 @@
 using Apia.Seeding;
-using Timelines.UseCases.Posts;
-using Timelines.UseCases.Tags;
+using Timelines.UseCases.Posts.Data;
+using Timelines.UseCases.Tags.Data;
 
 namespace Timelines.Tests.Scenarios;
 
@@ -10,7 +10,11 @@ public sealed class LabelsOfPost(params string[] labels) : IBelonging<Post>
     public IPlantable Of(Post post) =>
         new Scenario(
             labels
-                .Select(label => new Seed<Tag>(new Tag(Guid.NewGuid(), post.PostId, post.OwnerId, label)))
+                .Select(label =>
+                    new Seed<Tag>(
+                        new Tag(Guid.NewGuid(), post.PostId, post.OwnerId, label)
+                    )
+                )
                 .ToArray<IPlantable>()
         );
 }

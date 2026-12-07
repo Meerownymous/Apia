@@ -36,7 +36,10 @@ public sealed class PostgresBranch : IBranch
                 store,
                 identities,
                 stores,
-                new QueuedCommitStep(commits, new PostgresCommitStep(store, identities, stores))
+                new QueuedCommitStep(
+                    commits,
+                    new PostgresCommitStep(store, identities, stores)
+                )
             )
         );
     }

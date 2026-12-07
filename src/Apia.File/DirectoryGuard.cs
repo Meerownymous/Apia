@@ -19,7 +19,9 @@ public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim 
         await gate.WaitAsync();
         try
         {
-            await using var held = await Held(Path.Combine(directory, name));
+            await using var held = await Held(
+                Path.Combine(directory, name)
+            );
             return await work();
         }
         finally
@@ -41,7 +43,9 @@ public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim 
                     $"Another holder of {directory} has kept {name} for longer than {Patience}. A commit "
                     + "or a read of this directory is waiting on it."
                 );
-            await Task.Delay(TimeSpan.FromMilliseconds(5));
+            await Task.Delay(
+                TimeSpan.FromMilliseconds(5)
+            );
             waited += TimeSpan.FromMilliseconds(5);
         }
     }

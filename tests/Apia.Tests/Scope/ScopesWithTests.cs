@@ -10,9 +10,17 @@ public sealed class ScopesWithTests
 {
     [Fact]
     public void Covers_TheTypeOfItsRule() =>
-        Assert.True(new EmptyScopes<Guid>().With(new AuthorScope()).Covers(typeof(Post)));
+        Assert.True(
+            new EmptyScopes<Guid>()
+                .With(new AuthorScope())
+                .Covers(typeof(Post))
+        );
 
     [Fact]
     public void Covers_NoTypeWithoutARule() =>
-        Assert.False(new EmptyScopes<Guid>().With(new AuthorScope()).Covers(typeof(User)));
+        Assert.False(
+            new EmptyScopes<Guid>()
+                .With(new AuthorScope())
+                .Covers(typeof(User))
+        );
 }

@@ -22,16 +22,30 @@ public sealed class VerifiedWarpsTests
         var written = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var author = new User(Guid.NewGuid(), "Ada");
         var post = new Post(Guid.NewGuid(), author.UserId, "verified", 3, written);
-        var memory = memories.Memory(new VerifiedWarps(new EmptyWarps().With(new ConditionedUserFeed())));
-        var branch = memory.Branches().Branch();
+        var memory = memories.Memory(
+            new VerifiedWarps(
+                new EmptyWarps()
+                    .With(new ConditionedUserFeed())
+            )
+        );
+        var branch = memory.Branches()
+            .Branch();
         await branch.Save(author);
         await branch.Save(post);
-        await branch.Save(new Comment(Guid.NewGuid(), post.PostId, author.UserId, "and commented", written));
+        await branch.Save(
+            new Comment(Guid.NewGuid(), post.PostId, author.UserId, "and commented", written)
+        );
         await branch.Commit();
 
         Assert.Equal(
             new UserPostSummary(post.PostId, author.Username, post.Content, post.LikeCount, 1, written),
-            (await memory.Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single()
+            (
+                await memory.Aggregate(
+                    new UserFeed(author.UserId, 1)
+                )
+                    .ToListAsync()
+            )
+                .Single()
         );
     }
 
@@ -40,60 +54,118 @@ public sealed class VerifiedWarpsTests
     public async Task Projection_Result_IsTheWarps_WhenTheWarpAnswersAsItsQueryDoes(ITheoryMemories memories)
     {
         var author = Guid.NewGuid();
-        var memory = memories.Memory(new VerifiedWarps(new EmptyWarps().With(new ConditionedPostCount())));
-        var branch = memory.Branches().Branch();
-        await branch.Save(new Post(Guid.NewGuid(), author, "counted", 0, DateTime.UtcNow));
-        await branch.Save(new Post(Guid.NewGuid(), author, "counted too", 0, DateTime.UtcNow));
-        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
+        var memory = memories.Memory(
+            new VerifiedWarps(
+                new EmptyWarps()
+                    .With(new ConditionedPostCount())
+            )
+        );
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Post(Guid.NewGuid(), author, "counted", 0, DateTime.UtcNow)
+        );
+        await branch.Save(
+            new Post(Guid.NewGuid(), author, "counted too", 0, DateTime.UtcNow)
+        );
+        await branch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+        );
         await branch.Commit();
 
-        Assert.Equal(2, await memory.Projection(new PostCount(author)));
+        Assert.Equal(
+            2,
+            await memory.Projection(
+                new PostCount(author)
+            )
+        );
     }
 
     [Fact]
     public async Task Aggregate_Results_AreTheWarps_WhenTheWarpAnswersInAnotherOrder()
     {
-        var memory = new RamMemory(new ExampleIdentities(), new VerifiedWarps(new EmptyWarps().With(new ReversedAllPosts())));
-        var branch = memory.Branches().Branch();
-        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UtcNow));
-        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "second", 0, DateTime.UtcNow));
+        var memory = new RamMemory(
+            new ExampleIdentities(),
+            new VerifiedWarps(
+                new EmptyWarps()
+                    .With(new ReversedAllPosts())
+            )
+        );
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UtcNow)
+        );
+        await branch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "second", 0, DateTime.UtcNow)
+        );
         await branch.Commit();
 
-        Assert.Equal(2, (await memory.Aggregate(new AllPosts()).ToListAsync()).Count);
+        Assert.Equal(
+            2,
+            (
+                await memory.Aggregate(new AllPosts())
+                    .ToListAsync()
+            ).Count
+        );
     }
 
     [Fact]
     public async Task Aggregate_Results_Fail_WhenTheWarpAnswersOtherwise() => await
         Assert.ThrowsAsync<InvalidOperationException>(
-            async () => await new RamMemory(
-                new ExampleIdentities(),
-                new VerifiedWarps(new EmptyWarps().With(new HandWrittenUserFeed()))
-            )
-                .Aggregate(new UserFeed(Guid.NewGuid(), 3))
-                .ToListAsync()
+            async () =>
+                await new RamMemory(
+                    new ExampleIdentities(),
+                    new VerifiedWarps(
+                        new EmptyWarps()
+                            .With(new HandWrittenUserFeed())
+                    )
+                )
+                    .Aggregate(
+                        new UserFeed(Guid.NewGuid(), 3)
+                    )
+                    .ToListAsync()
         );
 
     [Fact]
     public async Task Projection_Result_Fails_WhenTheWarpAnswersOtherwise() => await
         Assert.ThrowsAsync<InvalidOperationException>(
-            async () => await new RamMemory(
-                new ExampleIdentities(),
-                new VerifiedWarps(new EmptyWarps().With(new HandWrittenPostCount(41)))
-            )
-                .Projection(new PostCount(Guid.NewGuid()))
+            async () =>
+                await new RamMemory(
+                    new ExampleIdentities(),
+                    new VerifiedWarps(
+                        new EmptyWarps()
+                            .With(
+                                new HandWrittenPostCount(41)
+                            )
+                    )
+                )
+                    .Projection(
+                        new PostCount(Guid.NewGuid())
+                    )
         );
 
     [Fact]
     public async Task Projection_Result_FailsNamingTheQuery_WhenTheWarpAnswersOtherwise() =>
         Assert.Equal(
             "The warp of PostCount answers 41 where PostCount itself answers 0.",
-            (await Assert.ThrowsAsync<InvalidOperationException>(
-                async () => await new RamMemory(
-                    new ExampleIdentities(),
-                    new VerifiedWarps(new EmptyWarps().With(new HandWrittenPostCount(41)))
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(
+                    async () =>
+                        await new RamMemory(
+                            new ExampleIdentities(),
+                            new VerifiedWarps(
+                                new EmptyWarps()
+                                    .With(
+                                        new HandWrittenPostCount(41)
+                                    )
+                            )
+                        )
+                            .Projection(
+                                new PostCount(Guid.NewGuid())
+                            )
                 )
-                    .Projection(new PostCount(Guid.NewGuid()))
-            )).Message
+            ).Message
         );
 
     [Fact]
@@ -101,13 +173,21 @@ public sealed class VerifiedWarpsTests
         Assert.Equal(
             "PostCount reads Post, which its warp leaves out. Name typeof(Post) in the ReadTypes() of " +
             "the warp of PostCount, which lists every entity type the warp's own statement reads.",
-            (await Assert.ThrowsAsync<InvalidOperationException>(
-                async () => await new RamMemory(
-                    new ExampleIdentities(),
-                    new VerifiedWarps(new EmptyWarps().With(new UnlistedPostCount()))
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(
+                    async () =>
+                        await new RamMemory(
+                            new ExampleIdentities(),
+                            new VerifiedWarps(
+                                new EmptyWarps()
+                                    .With(new UnlistedPostCount())
+                            )
+                        )
+                            .Projection(
+                                new PostCount(Guid.NewGuid())
+                            )
                 )
-                    .Projection(new PostCount(Guid.NewGuid()))
-            )).Message
+            ).Message
         );
 
     [Fact]
@@ -116,13 +196,19 @@ public sealed class VerifiedWarpsTests
             "AskedMeasurementCount reads Measurement, which its warp leaves out. Name typeof(Measurement) in " +
             "the ReadTypes() of the warp of AskedMeasurementCount, which lists every entity type the warp's " +
             "own statement reads.",
-            (await Assert.ThrowsAsync<InvalidOperationException>(
-                async () => await new RamMemory(
-                    new ExampleIdentities(),
-                    new VerifiedWarps(new EmptyWarps().With(new PostListedMeasurementCount()))
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(
+                    async () =>
+                        await new RamMemory(
+                            new ExampleIdentities(),
+                            new VerifiedWarps(
+                                new EmptyWarps()
+                                    .With(new PostListedMeasurementCount())
+                            )
+                        )
+                            .Projection(new AskedMeasurementCount())
                 )
-                    .Projection(new AskedMeasurementCount())
-            )).Message
+            ).Message
         );
 
     [Fact]
@@ -131,7 +217,8 @@ public sealed class VerifiedWarpsTests
             new VerifiedWarps(new EmptyWarps())
                 .Results(
                     new AllPosts(),
-                    new RamMemory(new ExampleIdentities(), new EmptyWarps()).Recall(),
+                    new RamMemory(new ExampleIdentities(), new EmptyWarps())
+                        .Recall(),
                     new UnscopedConditions()
                 )
                 .Match(_ => false, _ => true)
@@ -141,7 +228,11 @@ public sealed class VerifiedWarpsTests
     public void Result_IsNone_WhenNoWarpWasGiven() =>
         Assert.True(
             new VerifiedWarps(new EmptyWarps())
-                .Result(new PostCount(Guid.NewGuid()), new RamMemory(new ExampleIdentities(), new EmptyWarps()).Recall())
+                .Result(
+                    new PostCount(Guid.NewGuid()),
+                    new RamMemory(new ExampleIdentities(), new EmptyWarps())
+                        .Recall()
+                )
                 .Match(_ => false, _ => true)
         );
 
@@ -149,8 +240,13 @@ public sealed class VerifiedWarpsTests
     public void ReadTypes_AreTheWarps() =>
         Assert.Equal(
             new[] { typeof(User), typeof(Post), typeof(Comment) },
-            new VerifiedWarps(new EmptyWarps().With(new HandWrittenUserFeed()))
-                .ReadTypes(new UserFeed(Guid.NewGuid(), 3))
+            new VerifiedWarps(
+                new EmptyWarps()
+                    .With(new HandWrittenUserFeed())
+            )
+                .ReadTypes(
+                    new UserFeed(Guid.NewGuid(), 3)
+                )
                 .Match(named => named, _ => Type.EmptyTypes)
         );
 
@@ -160,20 +256,45 @@ public sealed class VerifiedWarpsTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
-        var branch = memory.Branches().Branch();
-        await branch.Save(new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UnixEpoch.AddDays(1)));
-        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch.AddDays(2)));
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                reader,
+                "mine",
+                0,
+                DateTime.UnixEpoch.AddDays(1)
+            )
+        );
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                "someone else's",
+                0,
+                DateTime.UnixEpoch.AddDays(2)
+            )
+        );
         await branch.Commit();
 
         Assert.Equal(
             new[] { "mine" },
             await new ScopeMemory<Guid>(
                 memory,
-                new VerifiedWarps(new EmptyWarps().With(new LimitFirstLatestPosts(memory))),
-                new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
+                new VerifiedWarps(
+                    new EmptyWarps()
+                        .With(
+                            new LimitFirstLatestPosts(memory)
+                        )
+                ),
+                new EmptyScopes<Guid>()
+                    .With(new ConditionedAuthorScope()),
                 reader
             )
-                .Aggregate(new LatestPosts(10))
+                .Aggregate(
+                    new LatestPosts(10)
+                )
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -185,19 +306,44 @@ public sealed class VerifiedWarpsTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
-        var branch = memory.Branches().Branch();
-        await branch.Save(new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UnixEpoch.AddDays(1)));
-        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch.AddDays(2)));
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                reader,
+                "mine",
+                0,
+                DateTime.UnixEpoch.AddDays(1)
+            )
+        );
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                "someone else's",
+                0,
+                DateTime.UnixEpoch.AddDays(2)
+            )
+        );
         await branch.Commit();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () =>
             await new ScopeMemory<Guid>(
                 memory,
-                new VerifiedWarps(new EmptyWarps().With(new LimitFirstLatestPosts(memory))),
-                new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
+                new VerifiedWarps(
+                    new EmptyWarps()
+                        .With(
+                            new LimitFirstLatestPosts(memory)
+                        )
+                ),
+                new EmptyScopes<Guid>()
+                    .With(new ConditionedAuthorScope()),
                 reader
             )
-                .Aggregate(new LatestPosts(1))
+                .Aggregate(
+                    new LatestPosts(1)
+                )
                 .ToListAsync()
         );
     }

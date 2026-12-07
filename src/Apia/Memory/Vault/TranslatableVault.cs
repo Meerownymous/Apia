@@ -13,7 +13,11 @@ public sealed class TranslatableVault<T>(IVault<T> inner) : IVault<T>
 
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
         inner.Matching(
-            conditions.Select(condition => new TranslatableCondition(condition).Statement()).ToArray()
+            conditions.Select(condition =>
+                new TranslatableCondition(condition)
+                    .Statement()
+            )
+                .ToArray()
         );
 
     /// <summary>
@@ -23,17 +27,18 @@ public sealed class TranslatableVault<T>(IVault<T> inner) : IVault<T>
     private sealed class TranslatableCondition(Expression<Func<T, bool>> condition) : ICondition<T>
     {
         public Expression<Func<T, bool>> Statement() =>
-            Refused(condition.Body).Match<Expression<Func<T, bool>>>(
-                construct => throw new InvalidOperationException(
-                    $"A condition on {typeof(T).Name} uses {construct}, which Apia's condition language " +
-                    "does not hold. The language is written down on IVault<T>.Matching: it holds a member " +
-                    "of the entity read, a value, comparisons of those joined by &&, || and !, the " +
-                    "narrowing reads of a string, and a containment test over a collection of values. " +
-                    "Narrow by what the language holds and work the rest out over what the read returns, " +
-                    "or give the query a warp."
-                ),
-                _ => condition
-            );
+            Refused(condition.Body)
+                .Match<Expression<Func<T, bool>>>(
+                    construct => throw new InvalidOperationException(
+                        $"A condition on {typeof(T).Name} uses {construct}, which Apia's condition language " +
+                        "does not hold. The language is written down on IVault<T>.Matching: it holds a member " +
+                        "of the entity read, a value, comparisons of those joined by &&, || and !, the " +
+                        "narrowing reads of a string, and a containment test over a collection of values. " +
+                        "Narrow by what the language holds and work the rest out over what the read returns, " +
+                        "or give the query a warp."
+                    ),
+                    _ => condition
+                );
 
         /// <summary>The first construct this piece holds outside the language, or <see cref="None"/> where the language holds them all.</summary>
         private static OneOf<string, None> Refused(Expression piece) =>
@@ -44,7 +49,9 @@ public sealed class TranslatableVault<T>(IVault<T> inner) : IVault<T>
                 UnaryExpression unary when Holds(unary) => Refused(unary.Operand),
                 BinaryExpression binary when Holds(binary) => Refused([binary.Left, binary.Right]),
                 MethodCallExpression call when NarrowsAString(call) || TestsAContainment(call)
-                    => Refused(Pieces(call)),
+                    => Refused(
+                        Pieces(call)
+                    ),
                 _ => Construct(piece),
             };
 
@@ -83,7 +90,8 @@ public sealed class TranslatableVault<T>(IVault<T> inner) : IVault<T>
         private static bool NarrowsAString(MethodCallExpression call) =>
             call.Method.DeclaringType == typeof(string)
                 && call.Method.Name is "Contains" or "StartsWith" or "EndsWith"
-                && call.Method.GetParameters().All(parameter => parameter.ParameterType == typeof(string))
+                && call.Method.GetParameters()
+                    .All(parameter => parameter.ParameterType == typeof(string))
                 && call.Arguments.All(argument => argument is ConstantExpression);
 
         /// <summary>Whether this call asks a collection of values whether it holds a member's value, in either shape C# writes it in.</summary>
@@ -97,7 +105,8 @@ public sealed class TranslatableVault<T>(IVault<T> inner) : IVault<T>
         private static bool Collects(MethodCallExpression call) =>
             call.Object is ConstantExpression
                 && call.Method.DeclaringType is { } holder
-                && holder.GetInterfaces().Any(Collected);
+                && holder.GetInterfaces()
+                    .Any(Collected);
 
         private static bool Collected(Type carried) =>
             carried.IsGenericType && carried.GetGenericTypeDefinition() == typeof(ICollection<>);

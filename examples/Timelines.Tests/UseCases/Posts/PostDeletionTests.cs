@@ -3,8 +3,10 @@ using Apia.Seeding;
 using Xunit;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
-using Timelines.UseCases.Posts;
-using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Posts.PostDeletion;
+using Timelines.UseCases.Posts.Shared;
+using Timelines.UseCases.Posts.TaggedPostListing;
+using Timelines.UseCases.Timelines.Data;
 
 namespace Timelines.Tests.UseCases.Posts;
 
@@ -17,10 +19,22 @@ public sealed class PostDeletionTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "gone")).Plant(memory);
-        await new PostDeletion(memory.Branches()).Run(new(travel.OwnerId, postId));
+        await new Seed<Timeline>(
+            travel,
+            new PostOfTimeline(postId, "gone")
+        )
+            .Plant(memory);
+        await new PostDeletion(memory.Branches())
+            .Run(new(travel.OwnerId, postId));
 
-        Assert.Empty(await memory.Aggregate(new ListedPosts(new TimelinePosts(travel.TimelineId))).ToListAsync());
+        Assert.Empty(
+            await memory.Aggregate(
+                new ListedPosts(
+                    new TimelinePosts(travel.TimelineId)
+                )
+            )
+                .ToListAsync()
+        );
     }
 
     [SkippableTheory]
@@ -30,10 +44,22 @@ public sealed class PostDeletionTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "gone", new LabelsOfPost("city"))).Plant(memory);
-        await new PostDeletion(memory.Branches()).Run(new(travel.OwnerId, postId));
+        await new Seed<Timeline>(
+            travel,
+            new PostOfTimeline(
+                postId,
+                "gone",
+                new LabelsOfPost("city")
+            )
+        )
+            .Plant(memory);
+        await new PostDeletion(memory.Branches())
+            .Run(new(travel.OwnerId, postId));
 
-        Assert.Empty(await new PostsWithTag(memory.Recall()).Run(new(travel.OwnerId, "city")));
+        Assert.Empty(
+            await new TaggedPostListing(memory.Recall())
+                .Run(new(travel.OwnerId, "city"))
+        );
     }
 
     [SkippableTheory]
@@ -45,15 +71,26 @@ public sealed class PostDeletionTests
         var gone = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(gone, "gone", new LabelsOfPost("city")),
-            new PostOfTimeline("kept", new LabelsOfPost("city"))
+            new PostOfTimeline(
+                gone,
+                "gone",
+                new LabelsOfPost("city")
+            ),
+            new PostOfTimeline(
+                "kept",
+                new LabelsOfPost("city")
+            )
         )
             .Plant(memory);
-        await new PostDeletion(memory.Branches()).Run(new(travel.OwnerId, gone));
+        await new PostDeletion(memory.Branches())
+            .Run(new(travel.OwnerId, gone));
 
         Assert.Equal(
             ["kept"],
-            (await new PostsWithTag(memory.Recall()).Run(new(travel.OwnerId, "city")))
+            (
+                await new TaggedPostListing(memory.Recall())
+                    .Run(new(travel.OwnerId, "city"))
+            )
                 .Select(listed => listed.Post.Content)
         );
     }
@@ -65,7 +102,11 @@ public sealed class PostDeletionTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "mine")).Plant(memory);
+        await new Seed<Timeline>(
+            travel,
+            new PostOfTimeline(postId, "mine")
+        )
+            .Plant(memory);
 
         Assert.True(
             await new PostDeletion(memory.Branches())

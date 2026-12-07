@@ -28,14 +28,22 @@ public sealed class PostgresBranchTests
                 options.Connection(connection);
                 options.AutoCreateSchemaObjects = AutoCreate.All;
                 options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<User>().Identity(user => user.UserId);
+                options.Schema.For<User>()
+                    .Identity(user => user.UserId);
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new RecordedGuard(new ProcessGuard(new SemaphoreSlim(1, 1)), flight),
+            new RecordedGuard(
+                new ProcessGuard(
+                    new SemaphoreSlim(1, 1)
+                ),
+                flight
+            ),
             new EmptyStores<IDocumentSession>()
         );
-        await branch.Save(new User(Guid.NewGuid(), "Ada"));
+        await branch.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
         await branch.Commit();
 
         Assert.Single(flight);
@@ -56,19 +64,30 @@ public sealed class PostgresBranchTests
                 options.Connection(connection);
                 options.AutoCreateSchemaObjects = AutoCreate.All;
                 options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<User>().Identity(user => user.UserId);
+                options.Schema.For<User>()
+                    .Identity(user => user.UserId);
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new RecordedGuard(new ProcessGuard(new SemaphoreSlim(2, 2)), flight),
+            new RecordedGuard(
+                new ProcessGuard(
+                    new SemaphoreSlim(2, 2)
+                ),
+                flight
+            ),
             new EmptyStores<IDocumentSession>()
         );
-        await Task.WhenAll(Enumerable.Range(0, 16).Select(async index =>
-        {
-            var branch = branches.Branch();
-            await branch.Save(new User(Guid.NewGuid(), $"user-{index}"));
-            await branch.Commit();
-        }));
+        await Task.WhenAll(
+            Enumerable.Range(0, 16)
+                .Select(async index =>
+                {
+                    var branch = branches.Branch();
+                    await branch.Save(
+                        new User(Guid.NewGuid(), $"user-{index}")
+                    );
+                    await branch.Commit();
+                })
+        );
 
         Assert.Equal(2, flight.Max());
     }
@@ -88,22 +107,33 @@ public sealed class PostgresBranchTests
                     $"{connection};Maximum Pool Size=2;Timeout=3;Connection Idle Lifetime=1;Connection Pruning Interval=1"
                 );
                 options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<User>().Identity(user => user.UserId);
+                options.Schema.For<User>()
+                    .Identity(user => user.UserId);
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(2, 2)),
+            new ProcessGuard(
+                new SemaphoreSlim(2, 2)
+            ),
             new EmptyStores<IDocumentSession>()
         );
 
         Assert.Equal(
             16,
-            (await Task.WhenAll(Enumerable.Range(0, 16).Select(async index =>
-            {
-                var branch = branches.Branch();
-                await branch.Save(new User(Guid.NewGuid(), $"user-{index}"));
-                return await branch.Commit();
-            }))).Count(outcome => outcome.Match(_ => true, _ => false))
+            (
+                await Task.WhenAll(
+                    Enumerable.Range(0, 16)
+                        .Select(async index =>
+                        {
+                            var branch = branches.Branch();
+                            await branch.Save(
+                                new User(Guid.NewGuid(), $"user-{index}")
+                            );
+                            return await branch.Commit();
+                        })
+                )
+            )
+                .Count(outcome => outcome.Match(_ => true, _ => false))
         );
     }
 }

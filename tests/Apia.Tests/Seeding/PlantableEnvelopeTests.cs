@@ -14,9 +14,13 @@ public sealed class PlantableEnvelopeTests
     [ClassData(typeof(Storages))]
     public async Task Plant_SavesWhatTheEnvelopeWraps(IStorage storage)
     {
-        var memory = new Blueprint(new IdentityFor<User>(user => user.UserId)).In(storage);
+        var memory = new Blueprint(
+            new IdentityFor<User>(user => user.UserId)
+        )
+            .In(storage);
         var ada = new User(Guid.NewGuid(), "Ada");
-        await new NamedAda(ada.UserId).Plant(memory);
+        await new NamedAda(ada.UserId)
+            .Plant(memory);
 
         Assert.Equal(
             "Ada",
@@ -31,13 +35,29 @@ public sealed class PlantableEnvelopeTests
     [ClassData(typeof(Storages))]
     public async Task Stage_LeavesTheCommitToTheCaller(IStorage storage)
     {
-        var memory = new Blueprint(new IdentityFor<User>(user => user.UserId)).In(storage);
+        var memory = new Blueprint(
+            new IdentityFor<User>(user => user.UserId)
+        )
+            .In(storage);
         var userId = Guid.NewGuid();
-        await new NamedAda(userId).Stage(memory.Branches().Branch());
+        await new NamedAda(userId)
+            .Stage(
+                memory.Branches()
+                    .Branch()
+            );
 
-        Assert.True(await memory.Recall().Vault<User>().Entity(userId).Match(_ => false, _ => true));
+        Assert.True(
+            await memory.Recall()
+                .Vault<User>()
+                .Entity(userId)
+                .Match(_ => false, _ => true)
+        );
     }
 
     /// <summary>Ada under the given id, as a scenario of its own.</summary>
-    private sealed class NamedAda(Guid userId) : PlantableEnvelope(new Seed<User>(new User(userId, "Ada")));
+    private sealed class NamedAda(Guid userId) : PlantableEnvelope(
+        new Seed<User>(
+            new User(userId, "Ada")
+        )
+    );
 }

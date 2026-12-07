@@ -21,35 +21,40 @@ public sealed class ScopedBranch<TFilter>(
     public IRecall Recall() => new ScopeRecall<TFilter>(inner.Recall(), warps, scopes, filter);
 
     public Task Save<T>(T entity) =>
-        scopes.Scope<T>().Match(
-            scope => scope.CanWrite(entity, filter)
-                ? inner.Save(entity)
-                : throw new UnauthorizedAccessException(
-                    $"Cannot save {typeof(T).Name}: the scope in force does not permit writing it."
-                ),
-            _ => inner.Save(entity)
-        );
+        scopes.Scope<T>()
+            .Match(
+                scope => scope.CanWrite(entity, filter)
+                    ? inner.Save(entity)
+                    : throw new UnauthorizedAccessException(
+                        $"Cannot save {typeof(T).Name}: the scope in force does not permit writing it."
+                    ),
+                _ => inner.Save(entity)
+            );
 
     public async Task Delete<T>(Guid id)
     {
-        await scopes.Scope<T>().Match(
-            scope => Refuse(scope, id),
-            _ => Task.CompletedTask
-        );
+        await scopes.Scope<T>()
+            .Match(
+                scope => Refuse(scope, id),
+                _ => Task.CompletedTask
+            );
         await inner.Delete<T>(id);
     }
 
     public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
 
     private async Task Refuse<T>(IScope<T, TFilter> scope, Guid id) => await
-        inner.Recall().Vault<T>().Entity(id).Switch(
-            entity =>
-            {
-                if (!scope.CanDelete(entity, filter))
-                    throw new UnauthorizedAccessException(
-                        $"Cannot delete {typeof(T).Name} {id}: the scope in force does not permit removing it."
-                    );
-            },
-            _ => { }
-        );
+        inner.Recall()
+            .Vault<T>()
+            .Entity(id)
+            .Switch(
+                entity =>
+                {
+                    if (!scope.CanDelete(entity, filter))
+                        throw new UnauthorizedAccessException(
+                            $"Cannot delete {typeof(T).Name} {id}: the scope in force does not permit removing it."
+                        );
+                },
+                _ => { }
+            );
 }

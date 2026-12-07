@@ -5,9 +5,9 @@ using Apia.Query;
 using JasperFx;
 using Marten;
 using Npgsql;
-using Timelines.UseCases.Posts;
-using Timelines.UseCases.Tags;
-using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Posts.Data;
+using Timelines.UseCases.Tags.Data;
+using Timelines.UseCases.Timelines.Data;
 
 namespace Timelines.Backend;
 
@@ -27,13 +27,18 @@ public sealed class PostgresTimelineMemory(string connection, string schema) : M
             );
             options.AutoCreateSchemaObjects = AutoCreate.All;
             options.DatabaseSchemaName = schema;
-            options.Schema.For<Timeline>().Identity(timeline => timeline.TimelineId);
-            options.Schema.For<Post>().Identity(post => post.PostId);
-            options.Schema.For<Tag>().Identity(tag => tag.TagId);
+            options.Schema.For<Timeline>()
+                .Identity(timeline => timeline.TimelineId);
+            options.Schema.For<Post>()
+                .Identity(post => post.PostId);
+            options.Schema.For<Tag>()
+                .Identity(tag => tag.TagId);
         }),
         new TimelineIdentities(),
         new EmptyWarps(),
-        new ProcessGuard(new SemaphoreSlim(Pool, Pool))
+        new ProcessGuard(
+            new SemaphoreSlim(Pool, Pool)
+        )
     )
 )
 {

@@ -9,9 +9,19 @@ public sealed class EmptyWarpsTests
 {
     [Fact]
     public void ReadTypes_AreNone_ForAnAggregate() =>
-        Assert.True(new EmptyWarps().ReadTypes(new AllPosts()).Match(_ => false, _ => true));
+        Assert.True(
+            new EmptyWarps()
+                .ReadTypes(new AllPosts())
+                .Match(_ => false, _ => true)
+        );
 
     [Fact]
     public void ReadTypes_AreNone_ForAProjection() =>
-        Assert.True(new EmptyWarps().ReadTypes(new PostCount(Guid.NewGuid())).Match(_ => false, _ => true));
+        Assert.True(
+            new EmptyWarps()
+                .ReadTypes(
+                    new PostCount(Guid.NewGuid())
+                )
+                .Match(_ => false, _ => true)
+        );
 }

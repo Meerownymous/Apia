@@ -15,17 +15,21 @@ public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<
     : IVault<T>
 {
     public async Task<OneOf<T, NotFound>> Entity(Guid id) =>
-        staged.Latest.Entities().TryGetValue(id, out var entity)
-            ? entity
-            // Absence the branch staged itself goes unnoted, so reading back its own delete keeps the commit fresh.
-            : staged.Removed.Contains(id)
-                ? new NotFound(id)
-                : await store.Entity(id) is { Value: Versioned<T> stored } ? NotedEntity(stored) : NotedAbsence(id);
+        staged.Latest.Entities()
+            .TryGetValue(id, out var entity)
+                ? entity
+                // Absence the branch staged itself goes unnoted, so reading back its own delete keeps the commit fresh.
+                : staged.Removed.Contains(id)
+                    ? new NotFound(id)
+                    : await store.Entity(id) is { Value: Versioned<T> stored } ? NotedEntity(stored) : NotedAbsence(id);
 
     public IAsyncEnumerable<T> All() => Overlay(store.All(), _ => true);
 
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
-        Overlay(store.Matching(conditions), Satisfying(conditions));
+        Overlay(
+            store.Matching(conditions),
+            Satisfying(conditions)
+        );
 
     private T NotedEntity(Versioned<T> stored)
     {
@@ -42,14 +46,16 @@ public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<
     /// <summary>The conditions as one compiled test, applied to what the branch staged.</summary>
     private static Func<T, bool> Satisfying(IReadOnlyCollection<Expression<Func<T, bool>>> conditions)
     {
-        var compiled = conditions.Select(condition => condition.Compile()).ToList();
+        var compiled = conditions.Select(condition => condition.Compile())
+            .ToList();
         return entity => compiled.All(satisfied => satisfied(entity));
     }
 
     private async IAsyncEnumerable<T> Overlay(IAsyncEnumerable<T> stored, Func<T, bool> satisfied)
     {
         // The staged entities as they stand when the stream opens.
-        var saved = staged.Latest.Entities().ToDictionary(entry => entry.Key, entry => entry.Value);
+        var saved = staged.Latest.Entities()
+            .ToDictionary(entry => entry.Key, entry => entry.Value);
         var seen = new HashSet<Guid>();
         await foreach (var entity in stored)
         {

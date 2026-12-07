@@ -32,7 +32,8 @@ public sealed class RamStore<T>(IIdentity<T> identity, ICollection<IWriting> hel
         );
 
     public IAsyncEnumerable<T> All() =>
-        entities.Values.Select(stored => stored.Entity).ToAsyncEnumerable();
+        entities.Values.Select(stored => stored.Entity)
+            .ToAsyncEnumerable();
 
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
         conditions
@@ -44,11 +45,30 @@ public sealed class RamStore<T>(IIdentity<T> identity, ICollection<IWriting> hel
 
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
     {
-        if (new MovedReads(read, await Versions(new ReadIds(read))).Any())
+        if (new MovedReads(
+            read,
+            await Versions(
+                new ReadIds(read)
+            )
+        )
+            .Any()
+        )
             throw new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.");
-        held.Add(new RamChanges<T>(entities, IdentifiedEntities(saved), removed.ToList()));
+        held.Add(
+            new RamChanges<T>(
+                entities,
+                IdentifiedEntities(saved),
+                removed.ToList()
+            )
+        );
     }
 
     private IReadOnlyCollection<KeyValuePair<Guid, T>> IdentifiedEntities(IEnumerable<T> saved) =>
-        saved.Select(entity => new KeyValuePair<Guid, T>(identity.Of(entity), entity)).ToList();
+        saved.Select(entity =>
+            new KeyValuePair<Guid, T>(
+                identity.Of(entity),
+                entity
+            )
+        )
+            .ToList();
 }

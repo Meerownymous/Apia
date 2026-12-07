@@ -23,6 +23,7 @@ so a change to a rule changes both files.
 | APIA2002 | warns | A broken chain gives every call behind its first step a line of its own, one level deeper. |
 | APIA2003 | warns | A broken conditional begins a line with `?` and with `:`. |
 | APIA2004 | warns | A broken expression body begins below its `=>`, and `await` stands beside the arrow. |
+| APIA2005 | warns | A line holds one step. |
 | APIA3001 | warns | A method, accessor, local function or lambda holds one return statement. |
 
 Every rule below this table is held by review.
@@ -81,9 +82,11 @@ public sealed class PostTagging(IBranches branches)
 ```
 
 - One line for each step that matters. A reader follows the use case from the body alone.
-- `UseCases` holds a folder for each entity of the problem domain, named in the plural: `Timelines`, `Posts`, `Tags`. A folder holds the parts of its entity: the record, its identity, its queries, its use cases and their outcomes. What every use case shares stands in `UseCases` itself. `examples/Timelines/UseCases` shows it.
-- A use case is one file, and the class holds its request as a nested record named `Wish`: `PostTagging` is asked with `PostTagging.Wish`.
-- A use case that reads is named for what it hands back: `OwnedTimelines`, `ListedTimeline`, `PostsWithTag`.
+- `UseCases` holds a folder for each entity of the problem domain, named in the plural: `Timelines`, `Posts`, `Tags`. What every use case shares stands in `UseCases` itself. `examples/Timelines/UseCases` shows it.
+- In an entity's folder, each use case stands in a folder of its own name, with the queries it alone asks beside it. A query stays a public class there, so that a warp can name it.
+- `Shared` holds the queries that several use cases ask, with their result types. `Data` holds the record of the entity, its identity and its outcomes.
+- The class of a use case holds its request as a nested record named `Wish`: `PostTagging` is asked with `PostTagging.Wish`.
+- A use case is named for what it does, the entity first: `TimelineCreation`, `PostTagging`, `OwnedTimelineListing`, `TaggedPostListing`. A query is named for what it finds: `ListedPosts`, `TagsOfPosts`.
 - A well-named method carries the detail of a step and does the one thing its name says.
 
 ### One return
@@ -111,7 +114,7 @@ no type, a conditional takes its place and is typed by its target:
   `tests/Apia.Tests/Query/LatestPosts.cs`.
 - `QuerySmarts` asks a query of a branch or a memory in one call: `branch.Aggregate(new TagsOfPosts(postIds))`, and
   `Projection` likewise.
-- Queries stand in a folder `Query`, beside `UseCases`.
+- A query that one use case asks stands in that use case's folder; one that several ask stands in the entity's `Shared`.
 
 ### Decorator, Empty and Smarts
 
@@ -133,7 +136,10 @@ A test starts from entities planted into the memory.
 ```csharp
 await new Seed<Timeline>(
     travel,
-    new PostOfTimeline("Café Central", new LabelsOfPost("vienna"))
+    new PostOfTimeline(
+        "Café Central",
+        new LabelsOfPost("vienna")
+    )
 )
     .Plant(memory);
 ```
@@ -170,6 +176,7 @@ await new Seed<Timeline>(
 - A variable is declared where it is used twice, or where it names a step of a flow.
 - Long blocks break into well-named private methods, and control flow stays flat.
 - A lambda parameter that nothing reads is `_`, and a file states the usings it needs.
+- A line holds one step, whatever its length. A call behind the first of its chain begins a line. Where a call holds a call that takes arguments, each of its arguments begins a line. A body of more than one step begins on the line under its `=>`. A call without arguments, a target-typed `new(…)` and a lambda holding one call count as values. APIA2005 warns.
 - A broken fluent chain keeps one step on its first line, a name with its first call or a construction by itself, and gives every further call a line of its own, one level under that line.
 - A broken conditional keeps its condition on the first line, and `?` and `:` each begin a line one level deeper; two levels deeper where the condition is a broken chain.
 - A broken expression-bodied member ends its signature line with `=>`, with `=> await` where the body awaits, and the expression begins the next line.
@@ -179,6 +186,16 @@ private static async Task<bool> Owns(IRecall recall, Wish wish) => await
     recall.Vault<Post>()
         .Entity(wish.PostId)
         .Match(post => post.OwnerId == wish.OwnerId, _ => false);
+```
+
+```csharp
+await recall
+    .Aggregate(
+        new ListedPosts(
+            new OwnedPostsTagged(wish.OwnerId, wish.Label)
+        )
+    )
+    .ToListAsync()
 ```
 
 ## Tests

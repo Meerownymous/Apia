@@ -14,7 +14,10 @@ public sealed class StagedTypeChanges<T>(IStore<T> store, Staged<T> staged) : IS
         var asked = new ReadIds(Read());
         return asked.Count == 0
             ? Array.Empty<Changed>()
-            : new MovedReads(Read(), await store.Versions(asked))
+            : new MovedReads(
+                Read(),
+                await store.Versions(asked)
+            )
                 .Select(id => new Changed(typeof(T), id))
                 .ToList();
     }
@@ -31,7 +34,8 @@ public sealed class StagedTypeChanges<T>(IStore<T> store, Staged<T> staged) : IS
         new ResolvedChanges<T>(
             store,
             saved.Values.ToList(),
-            staged.Removed.Where(id => !saved.ContainsKey(id)).ToList(),
+            staged.Removed.Where(id => !saved.ContainsKey(id))
+                .ToList(),
             Read()
         );
 

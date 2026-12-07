@@ -35,13 +35,21 @@ public sealed class ChainLineRule : DiagnosticAnalyzer
     private static void Analyze(SyntaxTreeAnalysisContext context)
     {
         var text = context.Tree.GetText(context.CancellationToken);
-        foreach (var end in context.Tree.GetRoot(context.CancellationToken).DescendantNodes().OfType<ExpressionSyntax>())
+        foreach (var end in context.Tree.GetRoot(context.CancellationToken)
+            .DescendantNodes()
+            .OfType<ExpressionSyntax>()
+        )
         {
-            var links = new ChainLinks(end).ToList();
+            var links = new ChainLinks(end)
+                .ToList();
             if (links.Any(link => BeginsLine(text, link.Dot)))
                 foreach (var link in links.Where(link => IsMisplaced(text, link)))
                     context.ReportDiagnostic(
-                        Diagnostic.Create(Descriptor, link.Dot.GetLocation(), Line(text, link.Start).LineNumber + 1)
+                        Diagnostic.Create(
+                            Descriptor,
+                            link.Dot.GetLocation(),
+                            Line(text, link.Start).LineNumber + 1
+                        )
                     );
         }
     }
@@ -52,10 +60,20 @@ public sealed class ChainLineRule : DiagnosticAnalyzer
             : link.IsLaterCall;
 
     private static bool BeginsLine(SourceText text, SyntaxToken token) =>
-        string.IsNullOrWhiteSpace(text.ToString(TextSpan.FromBounds(Line(text, token).Start, token.SpanStart)));
+        string.IsNullOrWhiteSpace(
+            text.ToString(
+                TextSpan.FromBounds(
+                    Line(text, token).Start,
+                    token.SpanStart
+                )
+            )
+        );
 
     private static int Depth(SourceText text, SyntaxToken token) =>
-        Line(text, token).ToString().TakeWhile(char.IsWhiteSpace).Count();
+        Line(text, token)
+            .ToString()
+            .TakeWhile(char.IsWhiteSpace)
+            .Count();
 
     private static TextLine Line(SourceText text, SyntaxToken token) =>
         text.Lines.GetLineFromPosition(token.SpanStart);

@@ -2,8 +2,13 @@ using Apia;
 using Apia.Identity;
 using Apia.Memory;
 using Timelines.Clock;
-using Timelines.UseCases.Posts;
-using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Posts.Data;
+using Timelines.UseCases.Timelines.Data;
+using Timelines.UseCases.Timelines.OwnedTimelineListing;
+using Timelines.UseCases.Timelines.TimelineCreation;
+using Timelines.UseCases.Timelines.TimelineDeletion;
+using Timelines.UseCases.Timelines.TimelineListing;
+using Timelines.UseCases.Timelines.TimelinePosting;
 using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;
@@ -24,11 +29,21 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
     }
 
     private Task<IReadOnlyList<Timeline>> Owned(string person) =>
-        new OwnedTimelines(memory.Recall()).Run(new(Id(person)));
+        new OwnedTimelineListing(memory.Recall())
+            .Run(
+                new(
+                    Id(person)
+                )
+            );
 
     private Task<IResult> Started(string person, NewTimeline timeline) =>
         new TimelineCreation(memory.Branches())
-            .Run(new(Id(person), timeline.Title))
+            .Run(
+                new(
+                    Id(person),
+                    timeline.Title
+                )
+            )
             .Match(
                 started => Results.Ok(started),
                 unacceptable => Results.BadRequest(unacceptable),
@@ -36,8 +51,13 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
             );
 
     private Task<IResult> Listed(string person, Guid timelineId) =>
-        new ListedTimeline(memory.Recall())
-            .Run(new(Id(person), timelineId))
+        new TimelineListing(memory.Recall())
+            .Run(
+                new(
+                    Id(person),
+                    timelineId
+                )
+            )
             .Match(
                 posts => Results.Ok(posts),
                 _ => Results.NotFound()
@@ -45,7 +65,14 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
 
     private Task<IResult> Posted(string person, Guid timelineId, NewPost post) =>
         new TimelinePosting(memory.Branches(), clock)
-            .Run(new(Id(person), timelineId, post.Kind, post.Content))
+            .Run(
+                new(
+                    Id(person),
+                    timelineId,
+                    post.Kind,
+                    post.Content
+                )
+            )
             .Match(
                 posted => Results.Ok(posted),
                 _ => Results.NotFound(),
@@ -55,14 +82,22 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
 
     private Task<IResult> Forgotten(string person, Guid timelineId) =>
         new TimelineDeletion(memory.Branches())
-            .Run(new(Id(person), timelineId))
+            .Run(
+                new(
+                    Id(person),
+                    timelineId
+                )
+            )
             .Match(
                 _ => Results.NoContent(),
                 _ => Results.NotFound(),
                 _ => Results.Conflict()
             );
 
-    private Guid Id(string person) => owner.Of(new Visitor(person));
+    private Guid Id(string person) =>
+        owner.Of(
+            new Visitor(person)
+        );
 
     /// <summary>What a visitor sends to start a timeline.</summary>
     private sealed record NewTimeline(string Title);

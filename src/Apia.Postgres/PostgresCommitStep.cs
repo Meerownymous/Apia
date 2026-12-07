@@ -27,8 +27,13 @@ public sealed class PostgresCommitStep(
         await connection.OpenAsync();
         // The transaction belongs to this step, so whatever Marten writes lands only when this step commits it.
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.Serializable);
-        await using var session = store.LightweightSession(SessionOptions.ForTransaction(transaction));
-        var outcome = await new StoreCommitStep(new PostgresStores(session, identities, stores)).Outcome(staged);
+        await using var session = store.LightweightSession(
+            SessionOptions.ForTransaction(transaction)
+        );
+        var outcome = await new StoreCommitStep(
+            new PostgresStores(session, identities, stores)
+        )
+            .Outcome(staged);
         // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.
         return await outcome.Match(
             committed => Published(session, transaction, committed),
@@ -47,7 +52,13 @@ public sealed class PostgresCommitStep(
         // Asking for the changes notes each document type. Resolving them throws for an entity no id can be read
         // from, ahead of anything Marten would say about its type.
         new StagedBranchChanges(
-            staged.Changes(new PostgresStores(session, identities, new StoresNotingDocumentTypes(stores, documents)))
+            staged.Changes(
+                new PostgresStores(
+                    session,
+                    identities,
+                    new StoresNotingDocumentTypes(stores, documents)
+                )
+            )
         )
             .Resolution();
         foreach (var document in documents)
@@ -68,9 +79,14 @@ public sealed class PostgresCommitStep(
             await session.SaveChangesAsync();
             outcome = committed;
         }
-        catch (Exception refused) when (Named(refused).Any())
+        catch (Exception refused) when (Named(refused)
+            .Any()
+        )
         {
-            outcome = new Stale(Named(refused).ToList());
+            outcome = new Stale(
+                Named(refused)
+                    .ToList()
+            );
         }
         await outcome.Match(_ => transaction.CommitAsync(), _ => Task.CompletedTask);
         return outcome;
@@ -79,7 +95,10 @@ public sealed class PostgresCommitStep(
     /// <summary>The moved reads the exception and every exception it wraps name.</summary>
     private static IEnumerable<Changed> Named(Exception thrown) =>
         (thrown.Data[typeof(Changed)] as IReadOnlyCollection<Changed> ?? Array.Empty<Changed>())
-            .Concat(Wrapped(thrown).SelectMany(Named));
+            .Concat(
+                Wrapped(thrown)
+                    .SelectMany(Named)
+            );
 
     private static IEnumerable<Exception> Wrapped(Exception thrown) =>
         thrown switch
@@ -94,13 +113,14 @@ public sealed class PostgresCommitStep(
         : IStoresIn<IDocumentSession>
     {
         public OneOf<IStore<T>, None> Store<T>(IDocumentSession session) =>
-            inner.Store<T>(session).Match<OneOf<IStore<T>, None>>(
-                specialised => OneOf<IStore<T>, None>.FromT0(specialised),
-                none =>
-                {
-                    documents.Add(typeof(T));
-                    return none;
-                }
-            );
+            inner.Store<T>(session)
+                .Match<OneOf<IStore<T>, None>>(
+                    specialised => OneOf<IStore<T>, None>.FromT0(specialised),
+                    none =>
+                    {
+                        documents.Add(typeof(T));
+                        return none;
+                    }
+                );
     }
 }

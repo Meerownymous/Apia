@@ -15,11 +15,17 @@ public sealed class ScopedWarpsTests
     public void ReadTypes_AreNone_WhenTheProjectionsWarpNamesAScopedType() =>
         Assert.True(
             new ScopedWarps<Guid>(
-                new EmptyWarps().With(new HandWrittenPostCount(41)),
-                new EmptyScopes<Guid>().With(new AuthorScope()),
+                new EmptyWarps()
+                    .With(
+                        new HandWrittenPostCount(41)
+                    ),
+                new EmptyScopes<Guid>()
+                    .With(new AuthorScope()),
                 Guid.NewGuid()
             )
-                .ReadTypes(new PostCount(Guid.NewGuid()))
+                .ReadTypes(
+                    new PostCount(Guid.NewGuid())
+                )
                 .Match(_ => false, _ => true)
         );
 
@@ -28,10 +34,14 @@ public sealed class ScopedWarpsTests
         Assert.Equal(
             new[] { typeof(Post) },
             new ScopedWarps<Guid>(
-                new EmptyWarps().With(new HandWrittenAllPosts(
-                    new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
-                )),
-                new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
+                new EmptyWarps()
+                    .With(
+                        new HandWrittenAllPosts(
+                            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+                        )
+                    ),
+                new EmptyScopes<Guid>()
+                    .With(new ConditionedAuthorScope()),
                 Guid.NewGuid()
             )
                 .ReadTypes(new AllPosts())
@@ -42,10 +52,14 @@ public sealed class ScopedWarpsTests
     public void ReadTypes_AreNone_WhenTheScopeOfTheResultTypeStatesNoCondition() =>
         Assert.True(
             new ScopedWarps<Guid>(
-                new EmptyWarps().With(new HandWrittenAllPosts(
-                    new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
-                )),
-                new EmptyScopes<Guid>().With(new AuthorScope()),
+                new EmptyWarps()
+                    .With(
+                        new HandWrittenAllPosts(
+                            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+                        )
+                    ),
+                new EmptyScopes<Guid>()
+                    .With(new AuthorScope()),
                 Guid.NewGuid()
             )
                 .ReadTypes(new AllPosts())
@@ -56,11 +70,15 @@ public sealed class ScopedWarpsTests
     public void ReadTypes_AreNone_WhenTheAggregatesWarpNamesAScopedTypeItDoesNotReturn() =>
         Assert.True(
             new ScopedWarps<Guid>(
-                new EmptyWarps().With(new HandWrittenUserFeed()),
-                new EmptyScopes<Guid>().With(new AuthorScope()),
+                new EmptyWarps()
+                    .With(new HandWrittenUserFeed()),
+                new EmptyScopes<Guid>()
+                    .With(new AuthorScope()),
                 Guid.NewGuid()
             )
-                .ReadTypes(new UserFeed(Guid.NewGuid(), 3))
+                .ReadTypes(
+                    new UserFeed(Guid.NewGuid(), 3)
+                )
                 .Match(_ => false, _ => true)
         );
 }

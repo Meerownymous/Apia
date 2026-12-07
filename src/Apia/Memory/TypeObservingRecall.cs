@@ -12,16 +12,32 @@ namespace Apia.Memory;
 public sealed class TypeObservingRecall(IRecall inner, IWarps warps, IProducerConsumerCollection<Type> opened) : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
-        warps.Results(query, this, new UnscopedConditions()).Match(
-            results => Recorded(results, Named(warps.ReadTypes(query)), opened),
-            _ => query.Results(this)
-        );
+        warps.Results(query, this, new UnscopedConditions())
+            .Match(
+                results =>
+                    Recorded(
+                        results,
+                        Named(
+                            warps.ReadTypes(query)
+                        ),
+                        opened
+                    ),
+                _ => query.Results(this)
+            );
 
     public Task<T> Projection<T>(IProjectionQuery<T> query) =>
-        warps.Result(query, this).Match(
-            result => Recorded(result, Named(warps.ReadTypes(query)), opened),
-            _ => query.Result(this)
-        );
+        warps.Result(query, this)
+            .Match(
+                result =>
+                    Recorded(
+                        result,
+                        Named(
+                            warps.ReadTypes(query)
+                        ),
+                        opened
+                    ),
+                _ => query.Result(this)
+            );
 
     public IVault<T> Vault<T>() =>
         Recorded(inner.Vault<T>(), [typeof(T)], opened);

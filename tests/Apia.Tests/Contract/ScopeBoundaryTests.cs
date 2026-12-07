@@ -21,22 +21,35 @@ public sealed class ScopeBoundaryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        var branch = memory.Branches().Branch();
-        await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
-        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)
+        );
+        await branch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+        );
         await branch.Commit();
 
         Assert.Equal(
             await new ScopeMemory<Guid>(
-                memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new ConditionedAuthorScope()), author
+                memory,
+                new EmptyWarps(),
+                new EmptyScopes<Guid>()
+                    .With(new ConditionedAuthorScope()),
+                author
             )
                 .Aggregate(new AllPosts())
                 .Select(post => post.Content)
                 .ToListAsync(),
             await new ScopeMemory<Guid>(
                 memory,
-                new EmptyWarps().With(new StoreWideAllPosts(memory)),
-                new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
+                new EmptyWarps()
+                    .With(
+                        new StoreWideAllPosts(memory)
+                    ),
+                new EmptyScopes<Guid>()
+                    .With(new ConditionedAuthorScope()),
                 author
             )
                 .Aggregate(new AllPosts())
@@ -53,12 +66,14 @@ public sealed class ScopeBoundaryTests
         Assert.Empty(
             await new ScopeMemory<Guid>(
                 memories.Memory(new EmptyWarps()),
-                new EmptyWarps().With(
-                    new HandWrittenAllPosts(
-                        new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
-                    )
-                ),
-                new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
+                new EmptyWarps()
+                    .With(
+                        new HandWrittenAllPosts(
+                            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+                        )
+                    ),
+                new EmptyScopes<Guid>()
+                    .With(new ConditionedAuthorScope()),
                 Guid.NewGuid()
             )
                 .Aggregate(new AllPosts())
@@ -74,22 +89,37 @@ public sealed class ScopeBoundaryTests
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
         var stranger = new User(Guid.NewGuid(), "Ralph");
-        var branch = memory.Branches().Branch();
+        var branch = memory.Branches()
+            .Branch();
         await branch.Save(stranger);
-        await branch.Save(new Post(Guid.NewGuid(), stranger.UserId, "someone else's", 0, DateTime.UtcNow));
+        await branch.Save(
+            new Post(Guid.NewGuid(), stranger.UserId, "someone else's", 0, DateTime.UtcNow)
+        );
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), reader)
-                .Aggregate(new UserFeed(stranger.UserId, 20))
+            await new ScopeMemory<Guid>(
+                memory,
+                new EmptyWarps(),
+                new EmptyScopes<Guid>()
+                    .With(new AuthorScope()),
+                reader
+            )
+                .Aggregate(
+                    new UserFeed(stranger.UserId, 20)
+                )
                 .CountAsync(),
             await new ScopeMemory<Guid>(
                 memory,
-                new EmptyWarps().With(new HandWrittenUserFeed()),
-                new EmptyScopes<Guid>().With(new AuthorScope()),
+                new EmptyWarps()
+                    .With(new HandWrittenUserFeed()),
+                new EmptyScopes<Guid>()
+                    .With(new AuthorScope()),
                 reader
             )
-                .Aggregate(new UserFeed(stranger.UserId, 20))
+                .Aggregate(
+                    new UserFeed(stranger.UserId, 20)
+                )
                 .CountAsync()
         );
     }
@@ -103,21 +133,40 @@ public sealed class ScopeBoundaryTests
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
         var stranger = Guid.NewGuid();
-        var branch = memory.Branches().Branch();
-        await branch.Save(new Post(Guid.NewGuid(), stranger, "someone else's", 0, DateTime.UtcNow));
-        await branch.Save(new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UtcNow));
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Post(Guid.NewGuid(), stranger, "someone else's", 0, DateTime.UtcNow)
+        );
+        await branch.Save(
+            new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UtcNow)
+        );
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), reader)
-                .Projection(new PostCount(stranger)),
             await new ScopeMemory<Guid>(
                 memory,
-                new EmptyWarps().With(new HandWrittenPostCount(41)),
-                new EmptyScopes<Guid>().With(new AuthorScope()),
+                new EmptyWarps(),
+                new EmptyScopes<Guid>()
+                    .With(new AuthorScope()),
                 reader
             )
-                .Projection(new PostCount(stranger))
+                .Projection(
+                    new PostCount(stranger)
+                ),
+            await new ScopeMemory<Guid>(
+                memory,
+                new EmptyWarps()
+                    .With(
+                        new HandWrittenPostCount(41)
+                    ),
+                new EmptyScopes<Guid>()
+                    .With(new AuthorScope()),
+                reader
+            )
+                .Projection(
+                    new PostCount(stranger)
+                )
         );
     }
 
@@ -128,8 +177,12 @@ public sealed class ScopeBoundaryTests
             41,
             await new ScopeMemory<Guid>(
                 memories.Memory(new EmptyWarps()),
-                new EmptyWarps().With(new HandWrittenMeasurementCount(41)),
-                new EmptyScopes<Guid>().With(new AuthorScope()),
+                new EmptyWarps()
+                    .With(
+                        new HandWrittenMeasurementCount(41)
+                    ),
+                new EmptyScopes<Guid>()
+                    .With(new AuthorScope()),
                 Guid.NewGuid()
             )
                 .Projection(new MeasurementCount())
@@ -142,15 +195,22 @@ public sealed class ScopeBoundaryTests
         var offered = new List<Expression<Func<Post, bool>>>();
         await new ScopeMemory<Guid>(
             memories.Memory(new EmptyWarps()),
-            new EmptyWarps().With(new ConditionRecordingAllPosts(offered)),
-            new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
+            new EmptyWarps()
+                .With(
+                    new ConditionRecordingAllPosts(offered)
+                ),
+            new EmptyScopes<Guid>()
+                .With(new ConditionedAuthorScope()),
             Guid.NewGuid()
         )
             .Aggregate(new AllPosts())
             .ToListAsync();
 
         Assert.False(
-            offered.Single().Compile()(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow))
+            offered.Single()
+                .Compile()(
+                    new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+                )
         );
     }
 
@@ -162,12 +222,14 @@ public sealed class ScopeBoundaryTests
         Assert.Empty(
             await new ScopeMemory<Guid>(
                 memories.Memory(new EmptyWarps()),
-                new EmptyWarps().With(
-                    new HandWrittenAllPosts(
-                        new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
-                    )
-                ),
-                new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
+                new EmptyWarps()
+                    .With(
+                        new HandWrittenAllPosts(
+                            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+                        )
+                    ),
+                new EmptyScopes<Guid>()
+                    .With(new ConditionedAuthorScope()),
                 Guid.NewGuid()
             )
                 .Branches()
@@ -184,26 +246,81 @@ public sealed class ScopeBoundaryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
-        var branch = memory.Branches().Branch();
-        await branch.Save(new Post(Guid.NewGuid(), reader, "mine, oldest", 0, DateTime.UnixEpoch.AddDays(1)));
-        await branch.Save(new Post(Guid.NewGuid(), reader, "mine, older", 0, DateTime.UnixEpoch.AddDays(2)));
-        await branch.Save(new Post(Guid.NewGuid(), reader, "mine, latest", 0, DateTime.UnixEpoch.AddDays(3)));
-        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's, newer", 0, DateTime.UnixEpoch.AddDays(4)));
-        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's, newest", 0, DateTime.UnixEpoch.AddDays(5)));
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                reader,
+                "mine, oldest",
+                0,
+                DateTime.UnixEpoch.AddDays(1)
+            )
+        );
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                reader,
+                "mine, older",
+                0,
+                DateTime.UnixEpoch.AddDays(2)
+            )
+        );
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                reader,
+                "mine, latest",
+                0,
+                DateTime.UnixEpoch.AddDays(3)
+            )
+        );
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                "someone else's, newer",
+                0,
+                DateTime.UnixEpoch.AddDays(4)
+            )
+        );
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                "someone else's, newest",
+                0,
+                DateTime.UnixEpoch.AddDays(5)
+            )
+        );
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), reader)
-                .Aggregate(new LatestPosts(2))
+            await new ScopeMemory<Guid>(
+                memory,
+                new EmptyWarps(),
+                new EmptyScopes<Guid>()
+                    .With(new AuthorScope()),
+                reader
+            )
+                .Aggregate(
+                    new LatestPosts(2)
+                )
                 .Select(post => post.Content)
                 .ToListAsync(),
             await new ScopeMemory<Guid>(
                 memory,
-                new EmptyWarps().With(new LimitFirstLatestPosts(memory)),
-                new EmptyScopes<Guid>().With(new AuthorScope()),
+                new EmptyWarps()
+                    .With(
+                        new LimitFirstLatestPosts(memory)
+                    ),
+                new EmptyScopes<Guid>()
+                    .With(new AuthorScope()),
                 reader
             )
-                .Aggregate(new LatestPosts(2))
+                .Aggregate(
+                    new LatestPosts(2)
+                )
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -217,28 +334,81 @@ public sealed class ScopeBoundaryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
-        var branch = memory.Branches().Branch();
-        await branch.Save(new Post(Guid.NewGuid(), reader, "mine, oldest", 0, DateTime.UnixEpoch.AddDays(1)));
-        await branch.Save(new Post(Guid.NewGuid(), reader, "mine, older", 0, DateTime.UnixEpoch.AddDays(2)));
-        await branch.Save(new Post(Guid.NewGuid(), reader, "mine, latest", 0, DateTime.UnixEpoch.AddDays(3)));
-        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's, newer", 0, DateTime.UnixEpoch.AddDays(4)));
-        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's, newest", 0, DateTime.UnixEpoch.AddDays(5)));
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                reader,
+                "mine, oldest",
+                0,
+                DateTime.UnixEpoch.AddDays(1)
+            )
+        );
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                reader,
+                "mine, older",
+                0,
+                DateTime.UnixEpoch.AddDays(2)
+            )
+        );
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                reader,
+                "mine, latest",
+                0,
+                DateTime.UnixEpoch.AddDays(3)
+            )
+        );
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                "someone else's, newer",
+                0,
+                DateTime.UnixEpoch.AddDays(4)
+            )
+        );
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                "someone else's, newest",
+                0,
+                DateTime.UnixEpoch.AddDays(5)
+            )
+        );
         await branch.Commit();
 
         Assert.Equal(
             await new ScopeMemory<Guid>(
-                memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new ConditionedAuthorScope()), reader
+                memory,
+                new EmptyWarps(),
+                new EmptyScopes<Guid>()
+                    .With(new ConditionedAuthorScope()),
+                reader
             )
-                .Aggregate(new LatestPosts(2))
+                .Aggregate(
+                    new LatestPosts(2)
+                )
                 .Select(post => post.Content)
                 .ToListAsync(),
             await new ScopeMemory<Guid>(
                 memory,
-                new EmptyWarps().With(new NarrowedLatestPosts(memory)),
-                new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
+                new EmptyWarps()
+                    .With(
+                        new NarrowedLatestPosts(memory)
+                    ),
+                new EmptyScopes<Guid>()
+                    .With(new ConditionedAuthorScope()),
                 reader
             )
-                .Aggregate(new LatestPosts(2))
+                .Aggregate(
+                    new LatestPosts(2)
+                )
                 .Select(post => post.Content)
                 .ToListAsync()
         );

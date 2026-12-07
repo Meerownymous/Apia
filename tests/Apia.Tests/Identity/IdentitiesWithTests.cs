@@ -16,7 +16,9 @@ public sealed class IdentitiesWithTests
         new EmptyIdentities()
             .With<Post>(post => post.AuthorId)
             .With(new PostId())
-            .NoteIdMembers(new RecordedIdMembers(noted));
+            .NoteIdMembers(
+                new RecordedIdMembers(noted)
+            );
 
         Assert.Empty(noted);
     }

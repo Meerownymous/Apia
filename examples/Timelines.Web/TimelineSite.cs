@@ -29,7 +29,11 @@ public sealed class TimelineSite(IMemory memory, IClock clock, string url) : ISi
 
     private static async Task Main(string[] arguments)
     {
-        var site = new TimelineSite(Kept(arguments), new SystemClock(), "http://127.0.0.1:5080");
+        var site = new TimelineSite(
+            Kept(arguments),
+            new SystemClock(),
+            "http://127.0.0.1:5080"
+        );
         await site.Open();
         Console.WriteLine($"Timelines are open at {site.Address()}");
         await site.Closure();
@@ -57,8 +61,10 @@ public sealed class TimelineSite(IMemory memory, IClock clock, string url) : ISi
         var application = builder.Build();
         application.UseDefaultFiles();
         application.UseStaticFiles();
-        new TimelineRoutes(memory, clock).Map(application);
-        new PostRoutes(memory).Map(application);
+        new TimelineRoutes(memory, clock)
+            .Map(application);
+        new PostRoutes(memory)
+            .Map(application);
         return application;
     }
 
@@ -67,6 +73,8 @@ public sealed class TimelineSite(IMemory memory, IClock clock, string url) : ISi
     {
         options.RespectNullableAnnotations = true;
         options.RespectRequiredConstructorParameters = true;
-        options.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
+        options.Converters.Add(
+            new JsonStringEnumConverter(allowIntegerValues: false)
+        );
     }
 }

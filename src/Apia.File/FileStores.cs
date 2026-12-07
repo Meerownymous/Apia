@@ -18,11 +18,12 @@ public sealed class FileStores(
     public IStore<T> Store<T>() =>
         (IStore<T>)stores.GetOrAdd(
             typeof(T),
-            _ => new FileStore<T>(
-                new GivenIdentity<T>(identities),
-                publication,
-                guard,
-                new IndexedEntityFile<T>(directory, new EntityJson<T>())
-            )
+            _ =>
+                new FileStore<T>(
+                    new GivenIdentity<T>(identities),
+                    publication,
+                    guard,
+                    new IndexedEntityFile<T>(directory, new EntityJson<T>())
+                )
         );
 }

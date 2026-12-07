@@ -44,13 +44,23 @@ public sealed class PostgresMemory : IMemory
 
     /// <summary>The memory of the connection string and the identities, keeping its tables in the given schema.</summary>
     public PostgresMemory(string connection, string schema, params IIdentities[] identities)
-        : this(Settings(connection), schema, new JoinedIdentities(identities), new EmptyWarps())
+        : this(
+            Settings(connection),
+            schema,
+            new JoinedIdentities(identities),
+            new EmptyWarps()
+        )
     {
     }
 
     /// <summary>The memory of the connection string in the given schema, with the warps for its queries.</summary>
     public PostgresMemory(string connection, string schema, IIdentities identities, IWarps warps)
-        : this(Settings(connection), schema, identities, warps)
+        : this(
+            Settings(connection),
+            schema,
+            identities,
+            warps
+        )
     {
     }
 
@@ -71,7 +81,10 @@ public sealed class PostgresMemory : IMemory
         IStoresIn<IDocumentSession> stores
     )
     {
-        recall = new ComposedRecall(new PostgresVaults(store, identities, stores), warps);
+        recall = new ComposedRecall(
+            new PostgresVaults(store, identities, stores),
+            warps
+        );
         branches = new PostgresBranches(store, identities, warps, commits, stores);
     }
 
@@ -82,7 +95,9 @@ public sealed class PostgresMemory : IMemory
             Documents(settings.ConnectionString, schema, identities),
             new IdentitiesByMember(identities),
             warps,
-            new ProcessGuard(new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize))
+            new ProcessGuard(
+                new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)
+            )
         )
     {
     }
@@ -108,7 +123,9 @@ public sealed class PostgresMemory : IMemory
         {
             options.Connection(connection);
             options.DatabaseSchemaName = schema;
-            identities.NoteIdMembers(new MartenDocumentIds(options));
+            identities.NoteIdMembers(
+                new MartenDocumentIds(options)
+            );
         });
 
     // Marten demands notnull types; the warning stops at this border so the library above stays free of the constraint.
@@ -117,9 +134,13 @@ public sealed class PostgresMemory : IMemory
     private sealed class MartenDocumentIds(StoreOptions options) : IIdMembers
     {
         public void Note<T>(Expression<Func<T, Guid>> member) =>
-            options.Schema.For<T>().Identity(
-                Expression.Lambda<Func<T, object>>(Expression.Convert(member.Body, typeof(object)), member.Parameters)
-            );
+            options.Schema.For<T>()
+                .Identity(
+                    Expression.Lambda<Func<T, object>>(
+                        Expression.Convert(member.Body, typeof(object)),
+                        member.Parameters
+                    )
+                );
     }
 #pragma warning restore CS8714
 }

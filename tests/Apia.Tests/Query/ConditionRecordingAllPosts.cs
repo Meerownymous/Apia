@@ -14,7 +14,11 @@ public sealed class ConditionRecordingAllPosts(ICollection<Expression<Func<Post,
 
     public IAsyncEnumerable<Post> Results(AllPosts query, IRecall recall, IConditions conditions)
     {
-        offered.Add(conditions.Condition<Post>().Statement());
-        return recall.Vault<Post>().All();
+        offered.Add(
+            conditions.Condition<Post>()
+                .Statement()
+        );
+        return recall.Vault<Post>()
+            .All();
     }
 }

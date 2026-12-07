@@ -30,7 +30,11 @@ public sealed class RecordBehaviourRule : DiagnosticAnalyzer
     private static void Analyze(SymbolAnalysisContext context)
     {
         var type = (INamedTypeSymbol)context.Symbol;
-        if (type.IsRecord && new AuthoredBehaviour(type).Any())
-            context.ReportDiagnostic(Diagnostic.Create(Descriptor, type.Locations[0], type.Name));
+        if (type.IsRecord && new AuthoredBehaviour(type)
+            .Any()
+        )
+            context.ReportDiagnostic(
+                Diagnostic.Create(Descriptor, type.Locations[0], type.Name)
+            );
     }
 }

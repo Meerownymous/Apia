@@ -32,11 +32,16 @@ public sealed class SingleReturnRule : DiagnosticAnalyzer
     private static void Analyze(SyntaxNodeAnalysisContext context)
     {
         if (!IsFirstOfItsFunction(context.Node))
-            context.ReportDiagnostic(Diagnostic.Create(Descriptor, context.Node.GetLocation()));
+            context.ReportDiagnostic(
+                Diagnostic.Create(Descriptor, context.Node.GetLocation())
+            );
     }
 
     private static bool IsFirstOfItsFunction(SyntaxNode returned) =>
-        returned == FirstReturn(returned.Ancestors().First(node => IsFunction(node) || node is CompilationUnitSyntax));
+        returned == FirstReturn(
+            returned.Ancestors()
+                .First(node => IsFunction(node) || node is CompilationUnitSyntax)
+        );
 
     private static SyntaxNode FirstReturn(SyntaxNode function) =>
         function.DescendantNodes(node => node == function || !IsFunction(node))

@@ -3,8 +3,9 @@ using Apia.Seeding;
 using Xunit;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
-using Timelines.UseCases.Posts;
-using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Posts.PostTagging;
+using Timelines.UseCases.Posts.Shared;
+using Timelines.UseCases.Timelines.Data;
 
 namespace Timelines.Tests.UseCases.Posts;
 
@@ -17,10 +18,25 @@ public sealed class PostTaggingTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "Café Central")).Plant(memory);
-        await new PostTagging(memory.Branches()).Run(new(travel.OwnerId, postId, "coffee"));
+        await new Seed<Timeline>(
+            travel,
+            new PostOfTimeline(postId, "Café Central")
+        )
+            .Plant(memory);
+        await new PostTagging(memory.Branches())
+            .Run(new(travel.OwnerId, postId, "coffee"));
 
-        Assert.Equal(["coffee"], (await memory.Aggregate(new ListedPosts(new TimelinePosts(travel.TimelineId))).SingleAsync()).Labels);
+        Assert.Equal(
+            ["coffee"],
+            (
+                await memory.Aggregate(
+                    new ListedPosts(
+                        new TimelinePosts(travel.TimelineId)
+                    )
+                )
+                    .SingleAsync()
+            ).Labels
+        );
     }
 
     [SkippableTheory]
@@ -30,11 +46,27 @@ public sealed class PostTaggingTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "Café Central")).Plant(memory);
-        await new PostTagging(memory.Branches()).Run(new(travel.OwnerId, postId, "vienna"));
-        await new PostTagging(memory.Branches()).Run(new(travel.OwnerId, postId, "coffee"));
+        await new Seed<Timeline>(
+            travel,
+            new PostOfTimeline(postId, "Café Central")
+        )
+            .Plant(memory);
+        await new PostTagging(memory.Branches())
+            .Run(new(travel.OwnerId, postId, "vienna"));
+        await new PostTagging(memory.Branches())
+            .Run(new(travel.OwnerId, postId, "coffee"));
 
-        Assert.Equal(["coffee", "vienna"], (await memory.Aggregate(new ListedPosts(new TimelinePosts(travel.TimelineId))).SingleAsync()).Labels);
+        Assert.Equal(
+            ["coffee", "vienna"],
+            (
+                await memory.Aggregate(
+                    new ListedPosts(
+                        new TimelinePosts(travel.TimelineId)
+                    )
+                )
+                    .SingleAsync()
+            ).Labels
+        );
     }
 
     [SkippableTheory]
@@ -44,11 +76,27 @@ public sealed class PostTaggingTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "Café Central")).Plant(memory);
-        await new PostTagging(memory.Branches()).Run(new(travel.OwnerId, postId, "coffee"));
-        await new PostTagging(memory.Branches()).Run(new(travel.OwnerId, postId, "coffee"));
+        await new Seed<Timeline>(
+            travel,
+            new PostOfTimeline(postId, "Café Central")
+        )
+            .Plant(memory);
+        await new PostTagging(memory.Branches())
+            .Run(new(travel.OwnerId, postId, "coffee"));
+        await new PostTagging(memory.Branches())
+            .Run(new(travel.OwnerId, postId, "coffee"));
 
-        Assert.Equal(["coffee"], (await memory.Aggregate(new ListedPosts(new TimelinePosts(travel.TimelineId))).SingleAsync()).Labels);
+        Assert.Equal(
+            ["coffee"],
+            (
+                await memory.Aggregate(
+                    new ListedPosts(
+                        new TimelinePosts(travel.TimelineId)
+                    )
+                )
+                    .SingleAsync()
+            ).Labels
+        );
     }
 
     [SkippableTheory]
@@ -58,7 +106,11 @@ public sealed class PostTaggingTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "Mine")).Plant(memory);
+        await new Seed<Timeline>(
+            travel,
+            new PostOfTimeline(postId, "Mine")
+        )
+            .Plant(memory);
 
         Assert.True(
             await new PostTagging(memory.Branches())
@@ -74,7 +126,11 @@ public sealed class PostTaggingTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "Mine")).Plant(memory);
+        await new Seed<Timeline>(
+            travel,
+            new PostOfTimeline(postId, "Mine")
+        )
+            .Plant(memory);
 
         Assert.True(
             await new PostTagging(memory.Branches())

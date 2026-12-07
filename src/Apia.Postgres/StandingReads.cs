@@ -25,7 +25,10 @@ public sealed class StandingReads(IDocumentType mapping, Reads read) : IStorageO
         builder.Append(
             $"select d.id, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d where d.id = any("
         );
-        builder.AppendParameter(new ReadIds(read).ToArray());
+        builder.AppendParameter(
+            new ReadIds(read)
+                .ToArray()
+        );
         builder.Append(")");
         if (mapping.TenancyStyle != TenancyStyle.Conjoined)
             return;
@@ -54,7 +57,9 @@ public sealed class StandingReads(IDocumentType mapping, Reads read) : IStorageO
     /// <summary>Adds the refusal to the batch's exceptions where the stored versions contradict a read.</summary>
     private void Report(IReadOnlyDictionary<Guid, Guid> stored, IList<Exception> exceptions)
     {
-        var moved = new MovedReads(read, stored).Select(id => new Changed(mapping.DocumentType, id)).ToList();
+        var moved = new MovedReads(read, stored)
+            .Select(id => new Changed(mapping.DocumentType, id))
+            .ToList();
         if (moved.Count > 0)
             exceptions.Add(
                 new DBConcurrencyException($"A read of {mapping.DocumentType.Name} has moved since the branch made it.")

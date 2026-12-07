@@ -14,6 +14,7 @@ namespace Apia.Tests.Backend;
 public sealed class PostgresMemoriesWithPostStore(string connection) : TheoryMemoriesEnvelope(
     new PostgresMemories(
         connection,
-        new EmptyStores<IDocumentSession>().With(session => new PostgresStore<Post>(session, new PostId()))
+        new EmptyStores<IDocumentSession>()
+            .With(session => new PostgresStore<Post>(session, new PostId()))
     )
 );

@@ -14,8 +14,11 @@ public sealed class Seed<T>(T entity, params IBelonging<T>[] belongings) : IPlan
     {
         await branch.Save(entity);
         foreach (var belonging in belongings)
-            await belonging.Of(entity).Stage(branch);
+            await belonging.Of(entity)
+                .Stage(branch);
     }
 
-    public Task<OneOf<Committed, Stale>> Plant(IMemory memory) => new Scenario(this).Plant(memory);
+    public Task<OneOf<Committed, Stale>> Plant(IMemory memory) =>
+        new Scenario(this)
+            .Plant(memory);
 }

@@ -11,5 +11,6 @@ public sealed class HandWrittenAllPosts(Post post) : IAggregateWarp<AllPosts, Po
     public IEnumerable<Type> ReadTypes() => [typeof(Post)];
 
     public IAsyncEnumerable<Post> Results(AllPosts query, IRecall recall, IConditions conditions) =>
-        new[] { post }.ToAsyncEnumerable();
+        new[] { post }
+            .ToAsyncEnumerable();
 }

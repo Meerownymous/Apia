@@ -37,19 +37,28 @@ public sealed class UserFeed(Guid userId, int limit) : AggregateQueryEnvelope<Us
     private static async IAsyncEnumerable<UserPostSummary> Feed(Guid userId, int limit, IRecall recall)
     {
         await foreach (var summary in
-            await recall.Vault<User>().Entity(userId).Match(
-                author => Summaries(author, limit, recall),
-                _ => AsyncEnumerable.Empty<UserPostSummary>()
-            )
+            await recall.Vault<User>()
+                .Entity(userId)
+                .Match(
+                    author => Summaries(author, limit, recall),
+                    _ => AsyncEnumerable.Empty<UserPostSummary>()
+                )
         )
             yield return summary;
     }
 
     private static async IAsyncEnumerable<UserPostSummary> Summaries(User author, int limit, IRecall recall)
     {
-        var posts = await recall.Vault<Post>().All().Where(post => post.AuthorId == author.UserId).ToListAsync();
-        var comments = await recall.Vault<Comment>().All().ToListAsync();
-        foreach (var post in posts.OrderByDescending(post => post.CreatedAt).Take(limit))
+        var posts = await recall.Vault<Post>()
+            .All()
+            .Where(post => post.AuthorId == author.UserId)
+            .ToListAsync();
+        var comments = await recall.Vault<Comment>()
+            .All()
+            .ToListAsync();
+        foreach (var post in posts.OrderByDescending(post => post.CreatedAt)
+            .Take(limit)
+        )
             yield return new UserPostSummary(
                 PostId: post.PostId,
                 AuthorName: author.Username,

@@ -62,13 +62,26 @@ public sealed class ConditionalLineRule : DiagnosticAnalyzer
     private static bool HoldsBrokenChain(SourceText text, ExpressionSyntax condition) =>
         condition.DescendantNodesAndSelf()
             .OfType<ExpressionSyntax>()
-            .Any(end => new ChainLinks(end).Any(link => BeginsLine(text, link.Dot)));
+            .Any(end =>
+                new ChainLinks(end)
+                    .Any(link => BeginsLine(text, link.Dot))
+            );
 
     private static bool BeginsLine(SourceText text, SyntaxToken token) =>
-        string.IsNullOrWhiteSpace(text.ToString(TextSpan.FromBounds(Line(text, token).Start, token.SpanStart)));
+        string.IsNullOrWhiteSpace(
+            text.ToString(
+                TextSpan.FromBounds(
+                    Line(text, token).Start,
+                    token.SpanStart
+                )
+            )
+        );
 
     private static int Depth(SourceText text, SyntaxToken token) =>
-        Line(text, token).ToString().TakeWhile(char.IsWhiteSpace).Count();
+        Line(text, token)
+            .ToString()
+            .TakeWhile(char.IsWhiteSpace)
+            .Count();
 
     private static TextLine Line(SourceText text, SyntaxToken token) =>
         text.Lines.GetLineFromPosition(token.SpanStart);

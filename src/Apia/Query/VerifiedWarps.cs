@@ -12,17 +12,29 @@ public sealed class VerifiedWarps(IWarps inner) : IWarps
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions)
     {
         var warpOpened = new ConcurrentBag<Type>();
-        return inner.Results(query, new TypeObservingRecall(recall, this, warpOpened), conditions)
+        return inner.Results(
+            query,
+            new TypeObservingRecall(recall, this, warpOpened),
+            conditions
+        )
             .Match<OneOf<IAsyncEnumerable<T>, None>>(
-                warped => OneOf<IAsyncEnumerable<T>, None>.FromT0(
-                    Verified(
-                        query,
-                        warped.Where(conditions.Condition<T>().Statement().Compile()),
-                        Named(inner.ReadTypes(query)).Concat(warpOpened),
-                        recall,
-                        this
-                    )
-                ),
+                warped =>
+                    OneOf<IAsyncEnumerable<T>, None>.FromT0(
+                        Verified(
+                            query,
+                            warped.Where(
+                                conditions.Condition<T>()
+                                    .Statement()
+                                    .Compile()
+                            ),
+                            Named(
+                                inner.ReadTypes(query)
+                            )
+                                .Concat(warpOpened),
+                            recall,
+                            this
+                        )
+                    ),
                 none => none
             );
     }
@@ -30,11 +42,24 @@ public sealed class VerifiedWarps(IWarps inner) : IWarps
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall)
     {
         var warpOpened = new ConcurrentBag<Type>();
-        return inner.Result(query, new TypeObservingRecall(recall, this, warpOpened))
+        return inner.Result(
+            query,
+            new TypeObservingRecall(recall, this, warpOpened)
+        )
             .Match<OneOf<Task<T>, None>>(
-                warped => OneOf<Task<T>, None>.FromT0(
-                    Verified(query, warped, Named(inner.ReadTypes(query)).Concat(warpOpened), recall, this)
-                ),
+                warped =>
+                    OneOf<Task<T>, None>.FromT0(
+                        Verified(
+                            query,
+                            warped,
+                            Named(
+                                inner.ReadTypes(query)
+                            )
+                                .Concat(warpOpened),
+                            recall,
+                            this
+                        )
+                    ),
                 none => none
             );
     }
@@ -57,7 +82,12 @@ public sealed class VerifiedWarps(IWarps inner) : IWarps
         Hold(
             query.GetType(),
             CanonicalUnordered(answer),
-            CanonicalUnordered(await query.Results(new TypeObservingRecall(recall, warps, opened)).ToListAsync()),
+            CanonicalUnordered(
+                await query.Results(
+                    new TypeObservingRecall(recall, warps, opened)
+                )
+                    .ToListAsync()
+            ),
             opened,
             covered
         );
@@ -79,7 +109,11 @@ public sealed class VerifiedWarps(IWarps inner) : IWarps
         Hold(
             query.GetType(),
             Canonical(answer),
-            Canonical(await query.Result(new TypeObservingRecall(recall, warps, opened))),
+            Canonical(
+                await query.Result(
+                    new TypeObservingRecall(recall, warps, opened)
+                )
+            ),
             opened,
             covered
         );
@@ -93,7 +127,10 @@ public sealed class VerifiedWarps(IWarps inner) : IWarps
             throw new InvalidOperationException(
                 $"The warp of {asked.Name} answers {warped} where {asked.Name} itself answers {own}."
             );
-        var missing = opened.Except(covered).Select(type => type.Name).Order(StringComparer.Ordinal).ToList();
+        var missing = opened.Except(covered)
+            .Select(type => type.Name)
+            .Order(StringComparer.Ordinal)
+            .ToList();
         if (missing.Count > 0)
             throw new InvalidOperationException(
                 $"{asked.Name} reads {string.Join(", ", missing)}, which its warp leaves out. Name " +

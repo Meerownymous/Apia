@@ -14,7 +14,9 @@ public sealed class ReportedIds(DiagnosticAnalyzer rule, string snippet) : IEnum
     public IEnumerator<string> GetEnumerator() =>
         CSharpCompilation.Create(
             "Snippet",
-            [CSharpSyntaxTree.ParseText(snippet)],
+            [
+                CSharpSyntaxTree.ParseText(snippet)
+            ],
             References(),
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
         )

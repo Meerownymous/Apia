@@ -15,7 +15,11 @@ public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
 
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
         inner.Matching(
-            conditions.Select(condition => new ValuedCondition(condition).Statement()).ToArray()
+            conditions.Select(condition =>
+                new ValuedCondition(condition)
+                    .Statement()
+            )
+                .ToArray()
         );
 
     /// <summary>
@@ -24,7 +28,10 @@ public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
     /// </summary>
     private sealed class ValuedCondition(Expression<Func<T, bool>> condition) : ICondition<T>
     {
-        public Expression<Func<T, bool>> Statement() => Stated(Restated(condition.Body).Expression);
+        public Expression<Func<T, bool>> Statement() =>
+            Stated(
+                Restated(condition.Body).Expression
+            );
 
         /// <summary>The condition carrying that body, or the original condition where the body is unchanged.</summary>
         private Expression<Func<T, bool>> Stated(Expression body) =>
@@ -38,15 +45,33 @@ public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
             {
                 ParameterExpression => new Piece(node, true),
                 ConstantExpression => new Piece(node, false),
-                UnaryExpression unary => Valued(Rebuilt(unary)),
-                BinaryExpression binary => Valued(Rebuilt(binary)),
-                MemberExpression member => Valued(Rebuilt(member)),
-                MethodCallExpression call => Valued(Rebuilt(call)),
-                ConditionalExpression choice => Valued(Rebuilt(choice)),
-                InvocationExpression invocation => Valued(Rebuilt(invocation)),
-                NewExpression made => Valued(Rebuilt(made)),
-                NewArrayExpression array => Valued(Rebuilt(array)),
-                TypeBinaryExpression asked => Valued(Rebuilt(asked)),
+                UnaryExpression unary => Valued(
+                    Rebuilt(unary)
+                ),
+                BinaryExpression binary => Valued(
+                    Rebuilt(binary)
+                ),
+                MemberExpression member => Valued(
+                    Rebuilt(member)
+                ),
+                MethodCallExpression call => Valued(
+                    Rebuilt(call)
+                ),
+                ConditionalExpression choice => Valued(
+                    Rebuilt(choice)
+                ),
+                InvocationExpression invocation => Valued(
+                    Rebuilt(invocation)
+                ),
+                NewExpression made => Valued(
+                    Rebuilt(made)
+                ),
+                NewArrayExpression array => Valued(
+                    Rebuilt(array)
+                ),
+                TypeBinaryExpression asked => Valued(
+                    Rebuilt(asked)
+                ),
                 LambdaExpression lambda => Rebuilt(lambda),
                 _ => new Piece(node, true),
             };
@@ -63,7 +88,9 @@ public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
                 Expression.Constant(
                     Clocked(
                         Expression
-                            .Lambda<Func<object?>>(Expression.Convert(piece.Expression, typeof(object)))
+                            .Lambda<Func<object?>>(
+                                Expression.Convert(piece.Expression, typeof(object))
+                            )
                             .Compile(preferInterpretation: true)()
                     ),
                     piece.Expression.Type
@@ -80,7 +107,10 @@ public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
         private static Piece Rebuilt(UnaryExpression unary)
         {
             var operand = Restated(unary.Operand);
-            return new Piece(unary.Update(operand.Expression), operand.NamesEntity);
+            return new Piece(
+                unary.Update(operand.Expression),
+                operand.NamesEntity
+            );
         }
 
         private static Piece Rebuilt(BinaryExpression binary)
@@ -98,26 +128,46 @@ public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
         {
             // The BCL marks a static member with a null holder.
             return member.Expression is { } holder
-                ? Rebuilt(member, Restated(holder))
+                ? Rebuilt(
+                    member,
+                    Restated(holder)
+                )
                 : new Piece(member, false);
         }
 
         private static Piece Rebuilt(MemberExpression member, Piece holder) =>
-            new(member.Update(holder.Expression), holder.NamesEntity);
+            new(
+                member.Update(holder.Expression),
+                holder.NamesEntity
+            );
 
         private static Piece Rebuilt(MethodCallExpression call)
         {
-            var arguments = call.Arguments.Select(Restated).ToList();
+            var arguments = call.Arguments.Select(Restated)
+                .ToList();
             var named = arguments.Any(argument => argument.NamesEntity);
             // The BCL marks a static call with a null instance.
             return call.Object is { } instance
-                ? Rebuilt(call, Restated(instance), arguments)
-                : new Piece(call.Update(call.Object, Expressions(arguments)), named);
+                ? Rebuilt(
+                    call,
+                    Restated(instance),
+                    arguments
+                )
+                : new Piece(
+                    call.Update(
+                        call.Object,
+                        Expressions(arguments)
+                    ),
+                    named
+                );
         }
 
         private static Piece Rebuilt(MethodCallExpression call, Piece instance, IReadOnlyCollection<Piece> arguments) =>
             new(
-                call.Update(instance.Expression, Expressions(arguments)),
+                call.Update(
+                    instance.Expression,
+                    Expressions(arguments)
+                ),
                 instance.NamesEntity || arguments.Any(argument => argument.NamesEntity)
             );
 
@@ -135,29 +185,48 @@ public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
         private static Piece Rebuilt(InvocationExpression invocation)
         {
             var invoked = Restated(invocation.Expression);
-            var arguments = invocation.Arguments.Select(Restated).ToList();
+            var arguments = invocation.Arguments.Select(Restated)
+                .ToList();
             return new Piece(
-                invocation.Update(invoked.Expression, Expressions(arguments)),
+                invocation.Update(
+                    invoked.Expression,
+                    Expressions(arguments)
+                ),
                 invoked.NamesEntity || arguments.Any(argument => argument.NamesEntity)
             );
         }
 
         private static Piece Rebuilt(NewExpression made)
         {
-            var arguments = made.Arguments.Select(Restated).ToList();
-            return new Piece(made.Update(Expressions(arguments)), arguments.Any(argument => argument.NamesEntity));
+            var arguments = made.Arguments.Select(Restated)
+                .ToList();
+            return new Piece(
+                made.Update(
+                    Expressions(arguments)
+                ),
+                arguments.Any(argument => argument.NamesEntity)
+            );
         }
 
         private static Piece Rebuilt(NewArrayExpression array)
         {
-            var items = array.Expressions.Select(Restated).ToList();
-            return new Piece(array.Update(Expressions(items)), items.Any(item => item.NamesEntity));
+            var items = array.Expressions.Select(Restated)
+                .ToList();
+            return new Piece(
+                array.Update(
+                    Expressions(items)
+                ),
+                items.Any(item => item.NamesEntity)
+            );
         }
 
         private static Piece Rebuilt(TypeBinaryExpression asked)
         {
             var tested = Restated(asked.Expression);
-            return new Piece(asked.Update(tested.Expression), tested.NamesEntity);
+            return new Piece(
+                asked.Update(tested.Expression),
+                tested.NamesEntity
+            );
         }
 
         /// <summary>A lambda inside the condition with its body restated; its own parameters count as naming the entity.</summary>
@@ -171,7 +240,8 @@ public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
         }
 
         private static IEnumerable<Expression> Expressions(IEnumerable<Piece> pieces) =>
-            pieces.Select(piece => piece.Expression).ToList();
+            pieces.Select(piece => piece.Expression)
+                .ToList();
 
         /// <summary>A piece of a condition as it now stands, and whether it names a parameter, which leaves it for the backend to translate.</summary>
         private readonly record struct Piece(Expression Expression, bool NamesEntity);

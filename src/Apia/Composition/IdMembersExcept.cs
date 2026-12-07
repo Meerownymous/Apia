@@ -7,5 +7,6 @@ namespace Apia.Composition;
 public sealed class IdMembersExcept(IIdentities later, IIdMembers inner) : IIdMembers
 {
     public void Note<T>(Expression<Func<T, Guid>> member) =>
-        later.Identity<T>().Switch(_ => { }, _ => inner.Note(member));
+        later.Identity<T>()
+            .Switch(_ => { }, _ => inner.Note(member));
 }

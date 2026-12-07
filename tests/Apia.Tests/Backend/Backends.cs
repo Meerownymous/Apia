@@ -14,8 +14,12 @@ public sealed class Backends : TheoryData<ITheoryMemories>
         Add(new RamMemoriesWithPostStore());
         Add(new FileMemories());
         Add(new FileMemoriesWithPostStore());
-        Add(Postgres(Connection(), connection => new PostgresMemories(connection)));
-        Add(Postgres(Connection(), connection => new PostgresMemoriesWithPostStore(connection)));
+        Add(
+            Postgres(Connection(), connection => new PostgresMemories(connection))
+        );
+        Add(
+            Postgres(Connection(), connection => new PostgresMemoriesWithPostStore(connection))
+        );
     }
 
     private static string Connection() => Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;

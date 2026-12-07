@@ -20,7 +20,12 @@ public sealed class SeedTests
         )
             .In(storage);
         var ada = new User(Guid.NewGuid(), "Ada");
-        await new Seed<User>(ada, new PostOfUser("Hello"), new PostOfUser("Bye")).Plant(memory);
+        await new Seed<User>(
+            ada,
+            new PostOfUser("Hello"),
+            new PostOfUser("Bye")
+        )
+            .Plant(memory);
 
         Assert.Equal(
             ["Bye", "Hello"],

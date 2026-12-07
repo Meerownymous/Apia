@@ -14,6 +14,9 @@ public sealed class IdentitiesWith<TEntity>(IIdentities inner, IIdentity<TEntity
 
     public void NoteIdMembers(IIdMembers members) =>
         inner.NoteIdMembers(
-            new IdMembersExcept(new IdentitiesWith<TEntity>(new EmptyIdentities(), identity), members)
+            new IdMembersExcept(
+                new IdentitiesWith<TEntity>(new EmptyIdentities(), identity),
+                members
+            )
         );
 }

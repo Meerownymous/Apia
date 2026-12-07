@@ -35,13 +35,16 @@ public sealed class PublicMemberRule : DiagnosticAnalyzer
     {
         var type = (INamedTypeSymbol)context.Symbol;
         foreach (var member in Offending(type))
-            context.ReportDiagnostic(Diagnostic.Create(Descriptor, member.Locations[0], type.Name, member.Name));
+            context.ReportDiagnostic(
+                Diagnostic.Create(Descriptor, member.Locations[0], type.Name, member.Name)
+            );
     }
 
     private static IEnumerable<ISymbol> Offending(INamedTypeSymbol type) =>
         type.TypeKind switch
         {
-            TypeKind.Interface => type.GetMembers().OfType<IPropertySymbol>(),
+            TypeKind.Interface => type.GetMembers()
+                .OfType<IPropertySymbol>(),
             TypeKind.Class or TypeKind.Struct => Undefined(type),
             _ => Enumerable.Empty<ISymbol>()
         };
@@ -49,11 +52,15 @@ public sealed class PublicMemberRule : DiagnosticAnalyzer
     /// <summary>The public members of a class or struct that its interfaces leave undefined.</summary>
     private static IEnumerable<ISymbol> Undefined(INamedTypeSymbol type)
     {
-        var defined = new HashSet<ISymbol>(Defined(type), SymbolEqualityComparer.Default);
-        return Authored(type).Where(member =>
-            member.DeclaredAccessibility == Accessibility.Public && !member.IsImplicitlyDeclared && !member.IsOverride &&
-            !defined.Contains(member) && !IsExtension(member) && !IsTest(member)
+        var defined = new HashSet<ISymbol>(
+            Defined(type),
+            SymbolEqualityComparer.Default
         );
+        return Authored(type)
+            .Where(member =>
+                member.DeclaredAccessibility == Accessibility.Public && !member.IsImplicitlyDeclared && !member.IsOverride &&
+                !defined.Contains(member) && !IsExtension(member) && !IsTest(member)
+            );
     }
 
     private static IEnumerable<ISymbol> Defined(INamedTypeSymbol type) =>
@@ -66,9 +73,10 @@ public sealed class PublicMemberRule : DiagnosticAnalyzer
     private static IEnumerable<ISymbol> Authored(INamedTypeSymbol type) =>
         type.IsRecord
             ? new AuthoredBehaviour(type)
-            : type.GetMembers().Where(member =>
-                member is IMethodSymbol { MethodKind: MethodKind.Ordinary } or IPropertySymbol or IFieldSymbol or IEventSymbol
-            );
+            : type.GetMembers()
+                .Where(member =>
+                    member is IMethodSymbol { MethodKind: MethodKind.Ordinary } or IPropertySymbol or IFieldSymbol or IEventSymbol
+                );
 
     private static bool IsExtension(ISymbol member) => member is IMethodSymbol { IsExtensionMethod: true };
 
@@ -76,5 +84,8 @@ public sealed class PublicMemberRule : DiagnosticAnalyzer
         member.GetAttributes()
             .Select(attribute => attribute.AttributeClass)
             .OfType<INamedTypeSymbol>()
-            .Any(attribute => new Lineage(attribute).Any(ancestor => ancestor.ToDisplayString() == "Xunit.FactAttribute"));
+            .Any(attribute =>
+                new Lineage(attribute)
+                    .Any(ancestor => ancestor.ToDisplayString() == "Xunit.FactAttribute")
+            );
 }

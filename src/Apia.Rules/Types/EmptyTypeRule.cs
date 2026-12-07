@@ -30,8 +30,12 @@ public sealed class EmptyTypeRule : DiagnosticAnalyzer
     private static void Analyze(SymbolAnalysisContext context)
     {
         var type = (INamedTypeSymbol)context.Symbol;
-        if (IsRoot(type) && !CarriesData(type) && !new AuthoredBehaviour(type).Any())
-            context.ReportDiagnostic(Diagnostic.Create(Descriptor, type.Locations[0], type.Name));
+        if (IsRoot(type) && !CarriesData(type) && !new AuthoredBehaviour(type)
+            .Any()
+        )
+            context.ReportDiagnostic(
+                Diagnostic.Create(Descriptor, type.Locations[0], type.Name)
+            );
     }
 
     /// <summary>Whether the type is a class or struct its author wrote that inherits from no other class.</summary>
@@ -40,7 +44,8 @@ public sealed class EmptyTypeRule : DiagnosticAnalyzer
         type.BaseType?.SpecialType is SpecialType.System_Object or SpecialType.System_ValueType;
 
     private static bool CarriesData(INamedTypeSymbol type) =>
-        type.GetMembers().Any(member =>
-            member is IFieldSymbol or IPropertySymbol or IEventSymbol && !member.IsImplicitlyDeclared
-        );
+        type.GetMembers()
+            .Any(member =>
+                member is IFieldSymbol or IPropertySymbol or IEventSymbol && !member.IsImplicitlyDeclared
+            );
 }

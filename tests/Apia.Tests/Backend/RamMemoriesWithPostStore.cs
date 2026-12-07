@@ -16,9 +16,19 @@ public sealed class RamMemoriesWithPostStore : ITheoryMemories
     public IMemory Memory(IWarps warps) => new RamMemory(new ExampleIdentities(), warps, PostStore());
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
-        new RamMemory(new ExampleIdentities(), warps, PostStore().With(_ => store));
+        new RamMemory(
+            new ExampleIdentities(),
+            warps,
+            PostStore()
+                .With(_ => store)
+        );
 
     private static IStoresIn<ICollection<IWriting>> PostStore() =>
         new EmptyStores<ICollection<IWriting>>()
-            .With(held => new RamStore<Post>(new GivenIdentity<Post>(new ExampleIdentities()), held));
+            .With(held =>
+                new RamStore<Post>(
+                    new GivenIdentity<Post>(new ExampleIdentities()),
+                    held
+                )
+            );
 }

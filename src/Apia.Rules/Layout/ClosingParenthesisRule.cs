@@ -35,8 +35,13 @@ public sealed class ClosingParenthesisRule : DiagnosticAnalyzer
     private static void Analyze(SyntaxTreeAnalysisContext context)
     {
         var text = context.Tree.GetText(context.CancellationToken);
-        foreach (var close in context.Tree.GetRoot(context.CancellationToken).DescendantTokens().Where(IsClosing))
-        foreach (var open in close.Parent!.ChildTokens().Where(token => token.IsKind(SyntaxKind.OpenParenToken)))
+        foreach (var close in context.Tree.GetRoot(context.CancellationToken)
+            .DescendantTokens()
+            .Where(IsClosing)
+        )
+        foreach (var open in close.Parent!.ChildTokens()
+            .Where(token => token.IsKind(SyntaxKind.OpenParenToken))
+        )
             if (!IsLevel(text, open, close))
                 context.ReportDiagnostic(
                     Diagnostic.Create(
@@ -52,20 +57,36 @@ public sealed class ClosingParenthesisRule : DiagnosticAnalyzer
 
     /// <summary>Whether the pair stands on one line, or its ")" begins a line indented as the line of its "(".</summary>
     private static bool IsLevel(SourceText text, SyntaxToken open, SyntaxToken close) =>
-        SharesLine(text.Lines.GetLineFromPosition(open.SpanStart), text.Lines.GetLineFromPosition(close.SpanStart)) ||
+        SharesLine(
+            text.Lines.GetLineFromPosition(open.SpanStart),
+            text.Lines.GetLineFromPosition(close.SpanStart)
+        ) ||
         BeginsItsLine(text, close) &&
-        Indentation(text.Lines.GetLineFromPosition(open.SpanStart)) ==
-        Indentation(text.Lines.GetLineFromPosition(close.SpanStart));
+        Indentation(
+            text.Lines.GetLineFromPosition(open.SpanStart)
+        ) ==
+        Indentation(
+            text.Lines.GetLineFromPosition(close.SpanStart)
+        );
 
     private static bool SharesLine(TextLine opening, TextLine closing) =>
         opening.LineNumber == closing.LineNumber;
 
     /// <summary>Whether nothing but closing signs stands before the token on its line.</summary>
     private static bool BeginsItsLine(SourceText text, SyntaxToken close) =>
-        text.ToString(TextSpan.FromBounds(text.Lines.GetLineFromPosition(close.SpanStart).Start, close.SpanStart))
+        text.ToString(
+            TextSpan.FromBounds(
+                text.Lines.GetLineFromPosition(close.SpanStart).Start,
+                close.SpanStart
+            )
+        )
             .TrimStart()
             .All(sign => sign is '}' or ']' or ')');
 
     private static string Indentation(TextLine line) =>
-        new(line.ToString().TakeWhile(char.IsWhiteSpace).ToArray());
+        new(
+            line.ToString()
+                .TakeWhile(char.IsWhiteSpace)
+                .ToArray()
+        );
 }

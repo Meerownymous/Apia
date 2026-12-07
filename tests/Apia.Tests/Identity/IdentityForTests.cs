@@ -13,13 +13,21 @@ public sealed class IdentityForTests
     {
         var user = new User(Guid.NewGuid(), "Ada");
 
-        Assert.Equal(user.UserId, new GivenIdentity<User>(new IdentityFor<User>(each => each.UserId)).Of(user));
+        Assert.Equal(
+            user.UserId,
+            new GivenIdentity<User>(
+                new IdentityFor<User>(each => each.UserId)
+            )
+                .Of(user)
+        );
     }
 
     [Fact]
     public void Identity_AnswersNone_ForAnotherType() =>
         Assert.True(
-            new IdentityFor<User>(user => user.UserId).Identity<Post>().Match(_ => false, _ => true)
+            new IdentityFor<User>(user => user.UserId)
+                .Identity<Post>()
+                .Match(_ => false, _ => true)
         );
 
     [Fact]
@@ -35,7 +43,10 @@ public sealed class IdentityForTests
     public void NoteIdMembers_NamesItsMember()
     {
         var noted = new List<string>();
-        new IdentityFor<User>(user => user.UserId).NoteIdMembers(new RecordedIdMembers(noted));
+        new IdentityFor<User>(user => user.UserId)
+            .NoteIdMembers(
+                new RecordedIdMembers(noted)
+            );
 
         Assert.Equal(new[] { "User: user => user.UserId" }, noted);
     }

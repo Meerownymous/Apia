@@ -26,7 +26,10 @@ public sealed class RamMemory : IMemory
 
     /// <summary>A memory of the identified types, whose queries all answer by their own implementation.</summary>
     public RamMemory(params IIdentities[] identities)
-        : this(new JoinedIdentities(identities), new EmptyWarps())
+        : this(
+            new JoinedIdentities(identities),
+            new EmptyWarps()
+        )
     {
     }
 
@@ -40,15 +43,33 @@ public sealed class RamMemory : IMemory
     public RamMemory(IIdentities identities, IWarps warps, IStoresIn<ICollection<IWriting>> stores)
     {
         var held = new List<IWriting>();
-        var specialised = new SpecialisedStores<ICollection<IWriting>>(new RamStores(identities, held), stores, held);
-        var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
+        var specialised = new SpecialisedStores<ICollection<IWriting>>(
+            new RamStores(identities, held),
+            stores,
+            held
+        );
+        var guard = new ProcessGuard(
+            new SemaphoreSlim(1, 1)
+        );
         var queued = new QueuedStores(guard, specialised);
-        recall = new ComposedRecall(new StoreVaults(queued), warps);
+        recall = new ComposedRecall(
+            new StoreVaults(queued),
+            warps
+        );
         branches = new StoreBranches(
             queued,
             identities,
             warps,
-            new QueuedCommitStep(guard, new RamCommitStep(held, new ComparedCommitStep(specialised, new StoreCommitStep(specialised))))
+            new QueuedCommitStep(
+                guard,
+                new RamCommitStep(
+                    held,
+                    new ComparedCommitStep(
+                        specialised,
+                        new StoreCommitStep(specialised)
+                    )
+                )
+            )
         );
     }
 

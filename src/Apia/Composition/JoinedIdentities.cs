@@ -20,6 +20,11 @@ public sealed class JoinedIdentities(params IIdentities[] given) : IIdentities
     public void NoteIdMembers(IIdMembers members)
     {
         for (var index = 0; index < parts.Length; index++)
-            parts[index].NoteIdMembers(new IdMembersExcept(new JoinedIdentities(parts[(index + 1)..]), members));
+            parts[index].NoteIdMembers(
+                new IdMembersExcept(
+                    new JoinedIdentities(parts[(index + 1)..]),
+                    members
+                )
+            );
     }
 }

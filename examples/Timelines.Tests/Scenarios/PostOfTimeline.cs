@@ -1,6 +1,6 @@
 using Apia.Seeding;
-using Timelines.UseCases.Posts;
-using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Posts.Data;
+using Timelines.UseCases.Timelines.Data;
 
 namespace Timelines.Tests.Scenarios;
 
@@ -19,7 +19,13 @@ public sealed class PostOfTimeline(
 
     /// <summary>A post the test asks for by its id.</summary>
     public PostOfTimeline(Guid postId, string content, params IBelonging<Post>[] belongings)
-        : this(postId, new StepClock().Moment(), content, belongings) { }
+        : this(
+            postId,
+            new StepClock()
+                .Moment(),
+            content,
+            belongings
+        ) { }
 
     /// <summary>A post of a moment the test cares about.</summary>
     public PostOfTimeline(DateTime postedAt, string content, params IBelonging<Post>[] belongings)

@@ -20,7 +20,10 @@ public sealed class OutcomeSmartsTests
 
     [Fact]
     public async Task Then_GivesTheOutcomeOfTheNextStep() =>
-        Assert.Equal("committed", await Task.CompletedTask.Then(() => Task.FromResult("committed")));
+        Assert.Equal(
+            "committed",
+            await Task.CompletedTask.Then(() => Task.FromResult("committed"))
+        );
 
     [Fact]
     public async Task Then_LeavesTheNextStepUntaken_WhereTheFirstFails()
@@ -28,7 +31,8 @@ public sealed class OutcomeSmartsTests
         var taken = new List<string>();
 
         await Record.ExceptionAsync(() =>
-            Task.FromException(new InvalidOperationException()).Then(() => Task.Run(() => taken.Add("next")))
+            Task.FromException(new InvalidOperationException())
+                .Then(() => Task.Run(() => taken.Add("next")))
         );
 
         Assert.Empty(taken);

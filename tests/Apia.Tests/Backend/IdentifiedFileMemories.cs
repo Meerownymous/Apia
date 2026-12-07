@@ -8,5 +8,8 @@ namespace Apia.Tests.Backend;
 public sealed class IdentifiedFileMemories : IIdentifiedMemories
 {
     public IMemory Memory(params IIdentities[] identities) =>
-        new FileMemory(Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"), identities);
+        new FileMemory(
+            Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
+            identities
+        );
 }

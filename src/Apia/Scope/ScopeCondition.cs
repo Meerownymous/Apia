@@ -7,8 +7,11 @@ namespace Apia.Scope;
 public sealed class ScopeCondition<T, TFilter>(IScope<T, TFilter> scope, TFilter filter) : ICondition<T>
 {
     public Expression<Func<T, bool>> Statement() =>
-        scope.Condition(filter).Match(
-            stated => stated,
-            _ => new EveryEntity<T>().Statement()
-        );
+        scope.Condition(filter)
+            .Match(
+                stated => stated,
+                _ =>
+                    new EveryEntity<T>()
+                        .Statement()
+            );
 }

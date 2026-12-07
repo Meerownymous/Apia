@@ -9,7 +9,10 @@ public sealed class GivenIdentity<T>(IIdentities identities) : IdentityEnvelope<
     identities
         .Identity<T>()
         .Match(
-            identity => Identified(identity.Of(entity)),
+            identity =>
+                Identified(
+                    identity.Of(entity)
+                ),
             _ => throw new InvalidOperationException(
                 $"No identity was given for {typeof(T).Name}. Add one to the identities the memory was composed from."
             )

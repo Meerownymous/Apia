@@ -35,7 +35,14 @@ public sealed class TimelineSiteTests
         var timelines = await client.GetFromJsonAsync<JsonElement>("/people/ada/timelines");
         await site.Close();
 
-        Assert.Equal(["Travel"], timelines.EnumerateArray().Select(t => t.GetProperty("title").GetString()));
+        Assert.Equal(
+            ["Travel"],
+            timelines.EnumerateArray()
+                .Select(t =>
+                    t.GetProperty("title")
+                        .GetString()
+                )
+        );
     }
 
     [SkippableTheory]
@@ -58,7 +65,8 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
-        await new AdasTimeline(timelineId).Plant(memory);
+        await new AdasTimeline(timelineId)
+            .Plant(memory);
         var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -71,7 +79,12 @@ public sealed class TimelineSiteTests
 
         Assert.Equal(
             ["https://example.org/book"],
-            posts.EnumerateArray().Select(p => p.GetProperty("post").GetProperty("content").GetString())
+            posts.EnumerateArray()
+                .Select(p =>
+                    p.GetProperty("post")
+                        .GetProperty("content")
+                        .GetString()
+                )
         );
     }
 
@@ -81,14 +94,27 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
-        await new AdasTimeline(timelineId, new PostOfTimeline(new StepClock().Moment(), "Café Central")).Plant(memory);
+        await new AdasTimeline(
+            timelineId,
+            new PostOfTimeline(
+                new StepClock()
+                    .Moment(),
+                "Café Central"
+            )
+        )
+            .Plant(memory);
         var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var posts = await client.GetFromJsonAsync<JsonElement>($"/people/ada/timelines/{timelineId}/posts");
         await site.Close();
 
-        Assert.Equal("2026-01-01T12:01:00Z", posts[0].GetProperty("post").GetProperty("postedAt").GetString());
+        Assert.Equal(
+            "2026-01-01T12:01:00Z",
+            posts[0].GetProperty("post")
+                .GetProperty("postedAt")
+                .GetString()
+        );
     }
 
     [SkippableTheory]
@@ -98,7 +124,11 @@ public sealed class TimelineSiteTests
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
         var postId = Guid.NewGuid();
-        await new AdasTimeline(timelineId, new PostOfTimeline(postId, "Café Central")).Plant(memory);
+        await new AdasTimeline(
+            timelineId,
+            new PostOfTimeline(postId, "Café Central")
+        )
+            .Plant(memory);
         var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -108,7 +138,12 @@ public sealed class TimelineSiteTests
 
         Assert.Equal(
             ["Café Central"],
-            found.EnumerateArray().Select(p => p.GetProperty("post").GetProperty("content").GetString())
+            found.EnumerateArray()
+                .Select(p =>
+                    p.GetProperty("post")
+                        .GetProperty("content")
+                        .GetString()
+                )
         );
     }
 
@@ -119,7 +154,11 @@ public sealed class TimelineSiteTests
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
         var postId = Guid.NewGuid();
-        await new AdasTimeline(timelineId, new PostOfTimeline(postId, "Gone")).Plant(memory);
+        await new AdasTimeline(
+            timelineId,
+            new PostOfTimeline(postId, "Gone")
+        )
+            .Plant(memory);
         var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -136,7 +175,8 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
-        await new AdasTimeline(timelineId).Plant(memory);
+        await new AdasTimeline(timelineId)
+            .Plant(memory);
         var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -153,7 +193,8 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
-        await new AdasTimeline(timelineId).Plant(memory);
+        await new AdasTimeline(timelineId)
+            .Plant(memory);
         var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -174,7 +215,9 @@ public sealed class TimelineSiteTests
 
         Assert.Equal(
             "A timeline needs a title.",
-            (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("reason").GetString()
+            (await response.Content.ReadFromJsonAsync<JsonElement>())
+                .GetProperty("reason")
+                .GetString()
         );
     }
 
@@ -188,7 +231,8 @@ public sealed class TimelineSiteTests
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var response = await client.PostAsync(
-            "/people/ada/timelines", new StringContent(body, Encoding.UTF8, "application/json")
+            "/people/ada/timelines",
+            new StringContent(body, Encoding.UTF8, "application/json")
         );
         await site.Close();
 
@@ -202,7 +246,8 @@ public sealed class TimelineSiteTests
     {
         var memory = new RamTimelineMemory();
         var timelineId = Guid.NewGuid();
-        await new AdasTimeline(timelineId).Plant(memory);
+        await new AdasTimeline(timelineId)
+            .Plant(memory);
         var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };

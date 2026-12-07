@@ -15,17 +15,27 @@ public sealed class CommitVisibilityTests
         var memory = memories.Memory(new EmptyWarps());
         var userId = Guid.NewGuid();
         var postId = Guid.NewGuid();
-        var seeding = memory.Branches().Branch();
-        await seeding.Save(new User(userId, "seeded"));
-        await seeding.Save(new Post(postId, userId, "seeded", 0, DateTime.UnixEpoch));
+        var seeding = memory.Branches()
+            .Branch();
+        await seeding.Save(
+            new User(userId, "seeded")
+        );
+        await seeding.Save(
+            new Post(postId, userId, "seeded", 0, DateTime.UnixEpoch)
+        );
         await seeding.Commit();
         var inverted = new List<bool>();
         foreach (var round in Enumerable.Range(0, 20))
         {
             var written = $"round-{round}";
-            var writing = memory.Branches().Branch();
-            await writing.Save(new User(userId, written));
-            await writing.Save(new Post(postId, userId, written, round, DateTime.UnixEpoch));
+            var writing = memory.Branches()
+                .Branch();
+            await writing.Save(
+                new User(userId, written)
+            );
+            await writing.Save(
+                new Post(postId, userId, written, round, DateTime.UnixEpoch)
+            );
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             // Both sides are scheduled and waiting before the gate opens, so the reader runs beside
             // the commit.

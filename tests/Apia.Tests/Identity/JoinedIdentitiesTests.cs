@@ -16,7 +16,9 @@ public sealed class JoinedIdentitiesTests
         new EmptyIdentities()
             .With<User>(user => user.UserId)
             .With<Post>(post => post.PostId)
-            .NoteIdMembers(new RecordedIdMembers(noted));
+            .NoteIdMembers(
+                new RecordedIdMembers(noted)
+            );
 
         Assert.Equal(new[] { "User: user => user.UserId", "Post: post => post.PostId" }, noted);
     }
@@ -46,7 +48,9 @@ public sealed class JoinedIdentitiesTests
             new IdentityFor<Comment>(comment => comment.PostId),
             new IdentityFor<Comment>(comment => comment.CommentId)
         )
-            .NoteIdMembers(new RecordedIdMembers(noted));
+            .NoteIdMembers(
+                new RecordedIdMembers(noted)
+            );
 
         Assert.Equal(new[] { "Comment: comment => comment.CommentId" }, noted);
     }
@@ -56,7 +60,10 @@ public sealed class JoinedIdentitiesTests
     {
         var asked = new List<Type>();
         new JoinedIdentities(
-            new AskedIdentities(new IdentityFor<User>(user => user.UserId), asked),
+            new AskedIdentities(
+                new IdentityFor<User>(user => user.UserId),
+                asked
+            ),
             new IdentityFor<Post>(post => post.PostId)
         )
             .Identity<Post>();

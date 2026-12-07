@@ -29,7 +29,9 @@ public sealed class StagedReadTests
             await branch.Save(post);
         resolved.Clear();
         foreach (var look in Enumerable.Range(0, read))
-            await branch.Recall().Vault<Post>().Entity(Guid.NewGuid());
+            await branch.Recall()
+                .Vault<Post>()
+                .Entity(Guid.NewGuid());
 
         Assert.Equal(staged.Count, resolved.Count);
     }

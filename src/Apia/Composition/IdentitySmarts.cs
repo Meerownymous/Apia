@@ -21,5 +21,8 @@ public static class IdentitySmarts
     /// Postgres included, takes from here.
     /// </summary>
     public static IIdentities With<T>(this IIdentities identities, Expression<Func<T, Guid>> member) =>
-        new JoinedIdentities(identities, new IdentityFor<T>(member));
+        new JoinedIdentities(
+            identities,
+            new IdentityFor<T>(member)
+        );
 }

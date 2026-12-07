@@ -35,7 +35,11 @@ public sealed class FileMemory : IMemory
 
     /// <summary>A memory of the identified types under the directory, whose queries all answer by their own implementation.</summary>
     public FileMemory(string directory, params IIdentities[] identities)
-        : this(directory, new JoinedIdentities(identities), new EmptyWarps())
+        : this(
+            directory,
+            new JoinedIdentities(identities),
+            new EmptyWarps()
+        )
     {
     }
 
@@ -50,7 +54,11 @@ public sealed class FileMemory : IMemory
     {
         var publication = new FilePublication(
             directory,
-            new DirectoryGuard(directory, Visible, new SemaphoreSlim(1, 1)),
+            new DirectoryGuard(
+                directory,
+                Visible,
+                new SemaphoreSlim(1, 1)
+            ),
             new FileCommitLog(directory)
         );
         var readers = new SharedDirectoryGuard(directory, Visible);
@@ -59,14 +67,24 @@ public sealed class FileMemory : IMemory
             new PublishedStores(stores, readers),
             publication
         );
-        recall = new ComposedRecall(new StoreVaults(specialised), warps);
+        recall = new ComposedRecall(
+            new StoreVaults(specialised),
+            warps
+        );
         branches = new StoreBranches(
             specialised,
             identities,
             warps,
             new QueuedCommitStep(
-                new DirectoryGuard(directory, Turn, new SemaphoreSlim(1, 1)),
-                new FileCommitStep(publication, new StoreCommitStep(specialised))
+                new DirectoryGuard(
+                    directory,
+                    Turn,
+                    new SemaphoreSlim(1, 1)
+                ),
+                new FileCommitStep(
+                    publication,
+                    new StoreCommitStep(specialised)
+                )
             )
         );
     }

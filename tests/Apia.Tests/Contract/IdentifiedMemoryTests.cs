@@ -16,9 +16,13 @@ public sealed class IdentifiedMemoryTests
     [ClassData(typeof(IdentifiedBackends))]
     public async Task Vault_Entity_ReturnsTheEntity_UnderTheIdItsMemberHolds(IIdentifiedMemories memories)
     {
-        var memory = memories.Memory(new EmptyIdentities().With<User>(user => user.UserId));
+        var memory = memories.Memory(
+            new EmptyIdentities()
+                .With<User>(user => user.UserId)
+        );
         var ada = new User(Guid.NewGuid(), "Ada");
-        var branch = memory.Branches().Branch();
+        var branch = memory.Branches()
+            .Branch();
         await branch.Save(ada);
         await branch.Commit();
 
@@ -39,8 +43,15 @@ public sealed class IdentifiedMemoryTests
             new IdentityFor<User>(user => user.UserId),
             new IdentityFor<Post>(post => post.PostId)
         );
-        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
-        var branch = memory.Branches().Branch();
+        var post = new Post(
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            "hello",
+            0,
+            new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+        );
+        var branch = memory.Branches()
+            .Branch();
         await branch.Save(post);
         await branch.Commit();
 
@@ -57,9 +68,13 @@ public sealed class IdentifiedMemoryTests
     [ClassData(typeof(IdentifiedBackends))]
     public async Task Vault_Entity_ReturnsTheEntity_UnderAMemberItsBaseDeclares(IIdentifiedMemories memories)
     {
-        var memory = memories.Memory(new EmptyIdentities().With<Photo>(photo => photo.MediumId));
+        var memory = memories.Memory(
+            new EmptyIdentities()
+                .With<Photo>(photo => photo.MediumId)
+        );
         var photo = new Photo(Guid.NewGuid());
-        var branch = memory.Branches().Branch();
+        var branch = memory.Branches()
+            .Branch();
         await branch.Save(photo);
         await branch.Commit();
 
@@ -76,34 +91,54 @@ public sealed class IdentifiedMemoryTests
     [ClassData(typeof(IdentifiedBackends))]
     public async Task Branch_Commit_IsStale_WhenAnotherBranchWroteWhatItRead(IIdentifiedMemories memories)
     {
-        var memory = memories.Memory(new EmptyIdentities().With<User>(user => user.UserId));
+        var memory = memories.Memory(
+            new EmptyIdentities()
+                .With<User>(user => user.UserId)
+        );
         var ada = new User(Guid.NewGuid(), "Ada");
-        var seeding = memory.Branches().Branch();
+        var seeding = memory.Branches()
+            .Branch();
         await seeding.Save(ada);
         await seeding.Commit();
-        var reading = memory.Branches().Branch();
-        await reading.Recall().Vault<User>().Entity(ada.UserId);
-        var writing = memory.Branches().Branch();
+        var reading = memory.Branches()
+            .Branch();
+        await reading.Recall()
+            .Vault<User>()
+            .Entity(ada.UserId);
+        var writing = memory.Branches()
+            .Branch();
         await writing.Save(ada with { Username = "Grace" });
         await writing.Commit();
         await reading.Save(ada with { Username = "Ralph" });
 
-        Assert.True(await reading.Commit().Match(_ => false, _ => true));
+        Assert.True(
+            await reading.Commit()
+                .Match(_ => false, _ => true)
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(IdentifiedBackends))]
     public async Task Branch_Commit_Fails_ForATypeNoIdentityWasGivenFor(IIdentifiedMemories memories)
     {
-        var branch = memories.Memory(new EmptyIdentities().With<User>(user => user.UserId)).Branches().Branch();
+        var branch = memories.Memory(
+            new EmptyIdentities()
+                .With<User>(user => user.UserId)
+        )
+            .Branches()
+            .Branch();
 
         Assert.Contains(
             "No identity was given for Note",
-            (await Assert.ThrowsAsync<InvalidOperationException>(async () =>
-            {
-                await branch.Save(new Note(Guid.NewGuid(), "nobody gave an identity"));
-                await branch.Commit();
-            })).Message
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                {
+                    await branch.Save(
+                        new Note(Guid.NewGuid(), "nobody gave an identity")
+                    );
+                    await branch.Commit();
+                })
+            ).Message
         );
     }
 }

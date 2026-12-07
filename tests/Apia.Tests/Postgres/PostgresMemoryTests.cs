@@ -20,16 +20,23 @@ public sealed class PostgresMemoryTests
         var branch = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
-            new EmptyIdentities().With(new PostId())
-        ).Branches().Branch();
+            new EmptyIdentities()
+                .With(new PostId())
+        )
+            .Branches()
+            .Branch();
 
         Assert.Contains(
             "With<Post>(",
-            (await Assert.ThrowsAsync<InvalidOperationException>(async () =>
-            {
-                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UtcNow));
-                await branch.Commit();
-            })).Message
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                {
+                    await branch.Save(
+                        new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UtcNow)
+                    );
+                    await branch.Commit();
+                })
+            ).Message
         );
     }
 
@@ -40,13 +47,14 @@ public sealed class PostgresMemoryTests
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
 
         await Assert.ThrowsAsync<InvalidDocumentException>(
-            () => new PostgresMemory(
-                $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
-                $"apia_{Guid.NewGuid():N}"
-            )
-                .Recall()
-                .Vault<Note>()
-                .Entity(Guid.NewGuid())
+            () =>
+                new PostgresMemory(
+                    $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+                    $"apia_{Guid.NewGuid():N}"
+                )
+                    .Recall()
+                    .Vault<Note>()
+                    .Entity(Guid.NewGuid())
         );
     }
 
@@ -57,14 +65,16 @@ public sealed class PostgresMemoryTests
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
 
         await Assert.ThrowsAsync<InvalidDocumentException>(
-            () => new PostgresMemory(
-                $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
-                $"apia_{Guid.NewGuid():N}",
-                new EmptyIdentities().With(new PostId())
-            )
-                .Recall()
-                .Vault<Post>()
-                .Entity(Guid.NewGuid())
+            () =>
+                new PostgresMemory(
+                    $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+                    $"apia_{Guid.NewGuid():N}",
+                    new EmptyIdentities()
+                        .With(new PostId())
+                )
+                    .Recall()
+                    .Vault<Post>()
+                    .Entity(Guid.NewGuid())
         );
     }
 
@@ -76,7 +86,9 @@ public sealed class PostgresMemoryTests
         var branch = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}"
-        ).Branches().Branch();
+        )
+            .Branches()
+            .Branch();
         await branch.Delete<Note>(Guid.NewGuid());
 
         await Assert.ThrowsAsync<InvalidDocumentException>(() => branch.Commit());
@@ -93,7 +105,8 @@ public sealed class PostgresMemoryTests
             new IdentityFor<Post>(post => post.PostId)
         );
         var ada = new User(Guid.NewGuid(), "Ada");
-        var branch = memory.Branches().Branch();
+        var branch = memory.Branches()
+            .Branch();
         await branch.Save(ada);
         await branch.Commit();
         await using var database = NpgsqlDataSource.Create(connection);
@@ -112,8 +125,11 @@ public sealed class PostgresMemoryTests
         var branch = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
-            new EmptyIdentities().With(new PostId())
-        ).Branches().Branch();
+            new EmptyIdentities()
+                .With(new PostId())
+        )
+            .Branches()
+            .Branch();
         await branch.Delete<Post>(Guid.NewGuid());
 
         await Assert.ThrowsAsync<InvalidDocumentException>(() => branch.Commit());
@@ -128,10 +144,14 @@ public sealed class PostgresMemoryTests
         var memory = new PostgresMemory(
             $"{connection};Maximum Pool Size=2;Timeout=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
             schema,
-            new EmptyIdentities().With<User>(user => user.UserId)
+            new EmptyIdentities()
+                .With<User>(user => user.UserId)
         );
-        var seeding = memory.Branches().Branch();
-        await seeding.Save(new User(Guid.NewGuid(), "seed"));
+        var seeding = memory.Branches()
+            .Branch();
+        await seeding.Save(
+            new User(Guid.NewGuid(), "seed")
+        );
         await seeding.Commit();
         await using var database = NpgsqlDataSource.Create(connection);
         await using var slowed = database.CreateCommand(
@@ -144,12 +164,21 @@ public sealed class PostgresMemoryTests
 
         Assert.Equal(
             8,
-            (await Task.WhenAll(Enumerable.Range(0, 8).Select(async index =>
-            {
-                var branch = memory.Branches().Branch();
-                await branch.Save(new User(Guid.NewGuid(), $"user-{index}"));
-                return await branch.Commit();
-            }))).Count(outcome => outcome.Match(_ => true, _ => false))
+            (
+                await Task.WhenAll(
+                    Enumerable.Range(0, 8)
+                        .Select(async index =>
+                        {
+                            var branch = memory.Branches()
+                                .Branch();
+                            await branch.Save(
+                                new User(Guid.NewGuid(), $"user-{index}")
+                            );
+                            return await branch.Commit();
+                        })
+                )
+            )
+                .Count(outcome => outcome.Match(_ => true, _ => false))
         );
     }
 
@@ -166,10 +195,14 @@ public sealed class PostgresMemoryTests
         var memory = new PostgresMemory(
             $"{connection};{setting}Maximum Pool Size=1;Connection Idle Lifetime=1;Connection Pruning Interval=1",
             schema,
-            new EmptyIdentities().With<User>(user => user.UserId)
+            new EmptyIdentities()
+                .With<User>(user => user.UserId)
         );
-        var seeding = memory.Branches().Branch();
-        await seeding.Save(new User(Guid.NewGuid(), "seed"));
+        var seeding = memory.Branches()
+            .Branch();
+        await seeding.Save(
+            new User(Guid.NewGuid(), "seed")
+        );
         await seeding.Commit();
         await using var database = NpgsqlDataSource.Create(connection);
         await using var watched = database.CreateCommand(
@@ -182,8 +215,11 @@ public sealed class PostgresMemoryTests
         await watched.ExecuteNonQueryAsync();
         foreach (var index in Enumerable.Range(0, 12))
         {
-            var branch = memory.Branches().Branch();
-            await branch.Save(new User(Guid.NewGuid(), $"user-{index}"));
+            var branch = memory.Branches()
+                .Branch();
+            await branch.Save(
+                new User(Guid.NewGuid(), $"user-{index}")
+            );
             await branch.Commit();
         }
         await using var asked = database.CreateCommand($"select max(statements) from {schema}.prepared");
@@ -199,17 +235,30 @@ public sealed class PostgresMemoryTests
         var memory = new PostgresMemory(
             $"{connection};Timeout=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
-            new EmptyIdentities().With<User>(user => user.UserId)
+            new EmptyIdentities()
+                .With<User>(user => user.UserId)
         );
-        var seeding = memory.Branches().Branch();
-        await seeding.Save(new User(Guid.NewGuid(), "seed"));
+        var seeding = memory.Branches()
+            .Branch();
+        await seeding.Save(
+            new User(Guid.NewGuid(), "seed")
+        );
         await seeding.Commit();
         var streams = Enumerable.Range(0, 20)
-            .Select(_ => memory.Recall().Vault<User>().All().GetAsyncEnumerator())
+            .Select(_ =>
+                memory.Recall()
+                    .Vault<User>()
+                    .All()
+                    .GetAsyncEnumerator()
+            )
             .ToList();
         foreach (var stream in streams)
             await stream.MoveNextAsync();
-        var refused = await Record.ExceptionAsync(() => memory.Recall().Vault<User>().Entity(Guid.NewGuid()));
+        var refused = await Record.ExceptionAsync(() =>
+            memory.Recall()
+                .Vault<User>()
+                .Entity(Guid.NewGuid())
+        );
         foreach (var stream in streams)
             await stream.DisposeAsync();
 

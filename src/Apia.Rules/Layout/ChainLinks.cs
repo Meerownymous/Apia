@@ -13,14 +13,20 @@ namespace Apia.Rules.Layout;
 /// </summary>
 public sealed class ChainLinks(ExpressionSyntax end) : IEnumerable<(SyntaxToken Dot, SyntaxToken Start, bool IsLaterCall)>
 {
-    public IEnumerator<(SyntaxToken Dot, SyntaxToken Start, bool IsLaterCall)> GetEnumerator() => Links().GetEnumerator();
+    public IEnumerator<(SyntaxToken Dot, SyntaxToken Start, bool IsLaterCall)> GetEnumerator() =>
+        Links()
+            .GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     private IEnumerable<(SyntaxToken Dot, SyntaxToken Start, bool IsLaterCall)> Links() =>
         IsPart(end) || !IsStep(end)
             ? Enumerable.Empty<(SyntaxToken Dot, SyntaxToken Start, bool IsLaterCall)>()
-            : Linked(Parts(end).Reverse().ToList());
+            : Linked(
+                Parts(end)
+                    .Reverse()
+                    .ToList()
+            );
 
     /// <summary>The links of the parts, the first of which is the start of the chain.</summary>
     private static IEnumerable<(SyntaxToken Dot, SyntaxToken Start, bool IsLaterCall)> Linked(IReadOnlyList<ExpressionSyntax> parts)

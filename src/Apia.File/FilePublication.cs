@@ -43,7 +43,9 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         Action<Leftover> leftover = staged => kept.Add(staged);
         Action<SavedEntity> saved = staged => changed.Add(staged);
         Action<RemovedEntity> removed = staged => changed.Add(staged);
-        changed.EnsureCapacity(changed.Count + (steps.TryGetNonEnumeratedCount(out var count) ? count : 0));
+        changed.EnsureCapacity(
+            changed.Count + (steps.TryGetNonEnumeratedCount(out var count) ? count : 0)
+        );
         foreach (var step in steps)
             step.Switch(move, erasure, leftover, saved, removed);
     }
@@ -53,7 +55,9 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         var state = await log.State();
         if (changed.Count == 0 && kept.Count == 0)
             await Settle(state);
-        else if (Moves(kept).Any() || state.Changes + changed.Count > Merging || state.Length + Size(changed) > Reaching)
+        else if (Moves(kept)
+            .Any() || state.Changes + changed.Count > Merging || state.Length + Size(changed) > Reaching
+        )
             await Merge(state);
         else
             await Append(state);
@@ -80,7 +84,13 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     /// </summary>
     private async Task Append(LogState state)
     {
-        await log.Append(state, changed, Later(kept).Select(WaitingLine).ToList());
+        await log.Append(
+            state,
+            changed,
+            Later(kept)
+                .Select(WaitingLine)
+                .ToList()
+        );
         Clear();
         await Settle(await log.State());
     }
@@ -97,9 +107,12 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         {
             foreach (var (type, changes) in await Merged(state))
                 merged.AddRange(
-                    await new SortedEntityIndex(type.Directory, type.Type).Merged(changes, sequence, type.Generation)
+                    await new SortedEntityIndex(type.Directory, type.Type)
+                        .Merged(changes, sequence, type.Generation)
                 );
-            merged.Add(await log.Successor(state, sequence));
+            merged.Add(
+                await log.Successor(state, sequence)
+            );
         }
         catch
         {
@@ -111,9 +124,22 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         // the erasures already carried out stand flushed by the merge, which appends to the same bodies.
         await Move(
             kept.Select(Line)
-                .Concat(merged.Select(step => step.Match(move => Line(move), erasure => Line(erasure), leftover => Line(leftover))))
-                .Concat(state.Waiting.Except(Settled(state)))
-                .Append(Line(new Leftover(state.Log, new Readers(directory, LogReaders, state.Generation))))
+                .Concat(
+                    merged.Select(step => step.Match(move => Line(move), erasure => Line(erasure), leftover => Line(leftover)))
+                )
+                .Concat(
+                    state.Waiting.Except(
+                        Settled(state)
+                    )
+                )
+                .Append(
+                    Line(
+                        new Leftover(
+                            state.Log,
+                            new Readers(directory, LogReaders, state.Generation)
+                        )
+                    )
+                )
         );
         await Settle(await log.State());
     }
@@ -129,10 +155,22 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         {
             var changes = new List<OneOf<SavedEntity, RemovedEntity>>();
             foreach (var (id, entry) in type.Entries)
-                changes.Add(await entry.Match<Task<OneOf<SavedEntity, RemovedEntity>>>(
-                    async place => new SavedEntity(type.Directory, type.Type, id, place.Version, await Body(place)),
-                    _ => Task.FromResult<OneOf<SavedEntity, RemovedEntity>>(new RemovedEntity(type.Directory, type.Type, id))
-                ));
+                changes.Add(
+                    await entry.Match<Task<OneOf<SavedEntity, RemovedEntity>>>(
+                        async place =>
+                            new SavedEntity(
+                                type.Directory,
+                                type.Type,
+                                id,
+                                place.Version,
+                                await Body(place)
+                            ),
+                        _ =>
+                            Task.FromResult<OneOf<SavedEntity, RemovedEntity>>(
+                                new RemovedEntity(type.Directory, type.Type, id)
+                            )
+                    )
+                );
             merged[key] = (type, changes);
         }
         // A store stages its type's changes one after another, so the type is looked up once per run of them,
@@ -145,7 +183,8 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
                 run = (folder, name, Into(merged, folder, name));
             run.Changes.Add(change);
         }
-        return merged.Values.Select(type => (type.Type, (IEnumerable<OneOf<SavedEntity, RemovedEntity>>)type.Changes)).ToList();
+        return merged.Values.Select(type => (type.Type, (IEnumerable<OneOf<SavedEntity, RemovedEntity>>)type.Changes))
+            .ToList();
     }
 
     /// <summary>The changes of the type in this directory under this name, none yet where the log holds none.</summary>
@@ -155,7 +194,10 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         string name
     )
     {
-        if (!merged.TryGetValue(Path.Combine(folder, name), out var type))
+        if (!merged.TryGetValue(
+            Path.Combine(folder, name),
+            out var type
+        ))
             merged[Path.Combine(folder, name)] = type = (
                 new TypeLog(folder, name, 0, System.Collections.Immutable.ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty),
                 new List<OneOf<SavedEntity, RemovedEntity>>()
@@ -171,7 +213,11 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         var read = 0;
         while (read < body.Length)
         {
-            var brought = await RandomAccess.ReadAsync(held, body.AsMemory(read), place.Offset + read);
+            var brought = await RandomAccess.ReadAsync(
+                held,
+                body.AsMemory(read),
+                place.Offset + read
+            );
             read += brought > 0 ? brought : throw new EndOfStreamException($"{place.File} ends before the bytes its log names.");
         }
         return body;
@@ -183,7 +229,14 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     /// </summary>
     private async Task Move(IEnumerable<string> lines)
     {
-        await Write(record, recording, lines.Concat(await Lines(deferred)).Append(Complete));
+        await Write(
+            record,
+            recording,
+            lines.Concat(
+                await Lines(deferred)
+            )
+                .Append(Complete)
+        );
         // Once recorded, the staged files belong to the record: a move that fails here leaves them for the
         // next run to finish, and a discard that follows deletes none of them.
         Clear();
@@ -195,7 +248,11 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     /// wait on readers; an incomplete record, which only an earlier version leaves, is discarded with its files.
     /// </summary>
     private async Task<IReadOnlyCollection<PendingMove>> Finish() =>
-        System.IO.File.Exists(record) ? Finished(await System.IO.File.ReadAllLinesAsync(record)) : [];
+        System.IO.File.Exists(record)
+            ? Finished(
+                await System.IO.File.ReadAllLinesAsync(record)
+            )
+            : [];
 
     /// <summary>The moves carried out for this record, none where the record is incomplete.</summary>
     private IReadOnlyCollection<PendingMove> Finished(IReadOnlyCollection<string> recorded) =>
@@ -204,7 +261,9 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     /// <summary>The empty list of moves, once the files of an incomplete record and the record are gone.</summary>
     private IReadOnlyCollection<PendingMove> Discarded(IEnumerable<string> recorded)
     {
-        foreach (var move in Moves(Steps(recorded)))
+        foreach (var move in Moves(
+            Steps(recorded)
+        ))
             Delete(move.Pending);
         System.IO.File.Delete(record);
         return [];
@@ -214,7 +273,11 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     private IReadOnlyCollection<PendingMove> Moved(IEnumerable<string> recorded)
     {
         // Readers wait here, so the lines of the steps that wait on them are left unread.
-        var moved = Moves(Steps(recorded.Where(line => line.StartsWith('M'))))
+        var moved = Moves(
+            Steps(
+                recorded.Where(line => line.StartsWith('M'))
+            )
+        )
             .Where(move => System.IO.File.Exists(move.Pending))
             .ToList();
         foreach (var move in moved)
@@ -242,13 +305,31 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     /// </summary>
     private async Task SettleLogged(LogState state)
     {
-        var waiting = state.Waiting.Except(Settled(state)).ToList();
-        var due = Due(Later(Steps(waiting)).ToList());
+        var waiting = state.Waiting.Except(
+            Settled(state)
+        )
+            .ToList();
+        var due = Due(
+            Later(
+                Steps(waiting)
+            )
+                .ToList()
+        );
         if (due.Count == 0)
             return;
         // A point read of an earlier state reads under the readers' turn; taking the turn alone waits for it.
-        Carry(await visible.Outcome(() => Task.FromResult(due)), flushed: false);
-        settled.UnionWith(waiting.Where(line => Later(Steps([line])).All(due.Contains)));
+        Carry(
+            await visible.Outcome(() => Task.FromResult(due)),
+            flushed: false
+        );
+        settled.UnionWith(
+            waiting.Where(line =>
+                Later(
+                    Steps([line])
+                )
+                    .All(due.Contains)
+            )
+        );
     }
 
     /// <summary>The waiting steps of this state's log carried out already, none where the log is a new one.</summary>
@@ -268,7 +349,13 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     /// </summary>
     private async Task SettleDeferred()
     {
-        var waiting = Later(Steps(await Lines(deferred))).Distinct().ToList();
+        var waiting = Later(
+            Steps(
+                await Lines(deferred)
+            )
+        )
+            .Distinct()
+            .ToList();
         var due = Due(waiting);
         if (due.Count == 0)
             return;
@@ -276,7 +363,11 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         await Keep(
             waiting
                 .Except(due)
-                .Concat(Leftovers(due).Where(leftover => System.IO.File.Exists(leftover.File)).Select<Leftover, OneOf<Erasure, Leftover>>(leftover => leftover))
+                .Concat(
+                    Leftovers(due)
+                        .Where(leftover => System.IO.File.Exists(leftover.File))
+                        .Select<Leftover, OneOf<Erasure, Leftover>>(leftover => leftover)
+                )
                 .ToList()
         );
     }
@@ -287,7 +378,15 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         var held = waiting
             .Select(Waiting)
             .GroupBy(readers => (readers.Directory, readers.Type))
-            .ToDictionary(type => type.Key, type => Held(type.Key.Directory, type.Key.Type, type.Max(readers => readers.Generation)));
+            .ToDictionary(
+                type => type.Key,
+                type =>
+                    Held(
+                        type.Key.Directory,
+                        type.Key.Type,
+                        type.Max(readers => readers.Generation)
+                    )
+            );
         return waiting
             .Where(step => held[(Waiting(step).Directory, Waiting(step).Type)].All(generation => generation > Waiting(step).Generation))
             .ToList();
@@ -296,11 +395,19 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     /// <summary>Overwrites the bytes and deletes the files these steps name.</summary>
     private static void Carry(IReadOnlyCollection<OneOf<Erasure, Leftover>> due, bool flushed)
     {
-        foreach (var erased in Erasures(due).GroupBy(erasure => erasure.File).Where(erased => System.IO.File.Exists(erased.Key)))
+        foreach (var erased in Erasures(due)
+            .GroupBy(erasure => erasure.File)
+            .Where(erased => System.IO.File.Exists(erased.Key))
+        )
             Erase(erased.Key, erased.ToList(), flushed);
-        foreach (var leftover in Leftovers(due).Where(leftover => leftover.Waiting.Type != LogReaders))
+        foreach (var leftover in Leftovers(due)
+            .Where(leftover => leftover.Waiting.Type != LogReaders)
+        )
             Delete(leftover.File);
-        Retire(Leftovers(due).Where(leftover => leftover.Waiting.Type == LogReaders));
+        Retire(
+            Leftovers(due)
+                .Where(leftover => leftover.Waiting.Type == LogReaders)
+        );
     }
 
     /// <summary>
@@ -321,13 +428,19 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     private static IReadOnlyList<long> Held(string folder, string type, long last) =>
         Directory.Exists(folder)
             ? Directory.EnumerateFiles(folder, $"{type}.*.reading")
-                .SelectMany(mark => Generations(mark, type).Where(generation => generation <= last && !Unheld(mark)))
+                .SelectMany(mark =>
+                    Generations(mark, type)
+                        .Where(generation => generation <= last && !Unheld(mark))
+                )
                 .ToList()
             : Array.Empty<long>();
 
     /// <summary>The generation a mark file names, none where its name holds none.</summary>
     private static IEnumerable<long> Generations(string mark, string type) =>
-        long.TryParse(Path.GetFileName(mark)[(type.Length + 1)..^".reading".Length], out var generation)
+        long.TryParse(
+            Path.GetFileName(mark)[(type.Length + 1)..^".reading".Length],
+            out var generation
+        )
             ? new[] { generation }
             : Array.Empty<long>();
 
@@ -361,7 +474,11 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     private async Task Keep(IReadOnlyCollection<OneOf<Erasure, Leftover>> waiting)
     {
         if (waiting.Count > 0)
-            await Write(deferred, deferring, waiting.Select(WaitingLine));
+            await Write(
+                deferred,
+                deferring,
+                waiting.Select(WaitingLine)
+            );
         else
             System.IO.File.Delete(deferred);
     }
@@ -420,11 +537,28 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         lines
             .Select(line => line.Split('\t'))
             .Where(fields => fields is ["M", _, _] or ["E", _, _, _, _, _, _] or ["L", _, _, _, _])
-            .Select<string[], OneOf<PendingMove, Erasure, Leftover>>(fields => fields[0] switch
+            .Select<string[], OneOf<PendingMove, Erasure, Leftover>>(fields =>
+                fields[0] switch
             {
                 "M" => new PendingMove(fields[1], fields[2]),
-                "E" => new Erasure(fields[1], long.Parse(fields[2]), int.Parse(fields[3]), new Readers(fields[4], fields[5], long.Parse(fields[6]))),
-                _ => new Leftover(fields[1], new Readers(fields[2], fields[3], long.Parse(fields[4])))
+                "E" => new Erasure(
+                    fields[1],
+                    long.Parse(fields[2]),
+                    int.Parse(fields[3]),
+                    new Readers(
+                        fields[4],
+                        fields[5],
+                        long.Parse(fields[6])
+                    )
+                ),
+                _ => new Leftover(
+                    fields[1],
+                    new Readers(
+                        fields[2],
+                        fields[3],
+                        long.Parse(fields[4])
+                    )
+                )
             });
 
     private static IEnumerable<PendingMove> Moves(IEnumerable<OneOf<PendingMove, Erasure, Leftover>> steps) =>

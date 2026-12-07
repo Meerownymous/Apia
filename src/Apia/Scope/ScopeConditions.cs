@@ -6,8 +6,9 @@ namespace Apia.Scope;
 public sealed class ScopeConditions<TFilter>(IScopes<TFilter> scopes, TFilter filter) : IConditions
 {
     public ICondition<T> Condition<T>() =>
-        scopes.Scope<T>().Match<ICondition<T>>(
-            scope => new ScopeCondition<T, TFilter>(scope, filter),
-            _ => new EveryEntity<T>()
-        );
+        scopes.Scope<T>()
+            .Match<ICondition<T>>(
+                scope => new ScopeCondition<T, TFilter>(scope, filter),
+                _ => new EveryEntity<T>()
+            );
 }

@@ -7,5 +7,7 @@ namespace Apia.Tests.Seeding;
 public sealed class PostOfUser(string content) : IBelonging<User>
 {
     public IPlantable Of(User user) =>
-        new Seed<Post>(new Post(Guid.NewGuid(), user.UserId, content, 0, DateTime.UnixEpoch));
+        new Seed<Post>(
+            new Post(Guid.NewGuid(), user.UserId, content, 0, DateTime.UnixEpoch)
+        );
 }

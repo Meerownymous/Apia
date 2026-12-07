@@ -13,23 +13,26 @@ public sealed class IdentitiesByMember(IIdentities inner) : IIdentities
     private readonly ISet<Type> membered = MemberedTypes(inner);
 
     public OneOf<IIdentity<T>, None> Identity<T>() =>
-        inner.Identity<T>().Match<OneOf<IIdentity<T>, None>>(
-            identity => membered.Contains(typeof(T))
-                ? OneOf<IIdentity<T>, None>.FromT0(identity)
-                : throw new InvalidOperationException(
-                    $"The identity of {typeof(T).Name} is hand-written, so it names no member Marten could keep "
-                    + $"the id in. Give it as With<{typeof(T).Name}>(entity => entity.Member), or compose "
-                    + "PostgresMemory with a Marten document store of your own."
-                ),
-            none => none
-        );
+        inner.Identity<T>()
+            .Match<OneOf<IIdentity<T>, None>>(
+                identity => membered.Contains(typeof(T))
+                    ? OneOf<IIdentity<T>, None>.FromT0(identity)
+                    : throw new InvalidOperationException(
+                        $"The identity of {typeof(T).Name} is hand-written, so it names no member Marten could keep "
+                        + $"the id in. Give it as With<{typeof(T).Name}>(entity => entity.Member), or compose "
+                        + "PostgresMemory with a Marten document store of your own."
+                    ),
+                none => none
+            );
 
     public void NoteIdMembers(IIdMembers members) => inner.NoteIdMembers(members);
 
     private static ISet<Type> MemberedTypes(IIdentities identities)
     {
         var types = new HashSet<Type>();
-        identities.NoteIdMembers(new IdMembersNotingTypes(types));
+        identities.NoteIdMembers(
+            new IdMembersNotingTypes(types)
+        );
         return types;
     }
 

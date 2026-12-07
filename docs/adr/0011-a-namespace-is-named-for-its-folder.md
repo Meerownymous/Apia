@@ -13,7 +13,9 @@ A folder under a published root carries a name that no type reaches unqualified,
 consumer's file, the BCL's names first.
 
 In `examples`, the folder of a domain entity is named in the plural, `Timelines` for `Timeline`: a namespace
-`Timeline` would hide the record.
+`Timeline` would hide the record. A use case stands in a folder of its own name there: the name then means the
+namespace inside its entity's folder, where use cases stay apart from one another. Its tests stand with the entity,
+where the name reaches the class.
 
 ## Why
 

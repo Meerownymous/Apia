@@ -30,19 +30,30 @@ public sealed class PostgresStoreTests
                 options.Connection(connection);
                 options.AutoCreateSchemaObjects = AutoCreate.All;
                 options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<Post>().Identity(post => post.PostId);
-                options.Logger(new RecordedStatements(executed));
+                options.Schema.For<Post>()
+                    .Identity(post => post.PostId);
+                options.Logger(
+                    new RecordedStatements(executed)
+                );
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4))
+            new ProcessGuard(
+                new SemaphoreSlim(4, 4)
+            )
         );
-        var warming = memory.Branches().Branch();
-        await warming.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch));
+        var warming = memory.Branches()
+            .Branch();
+        await warming.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch)
+        );
         await warming.Commit();
-        var branch = memory.Branches().Branch();
+        var branch = memory.Branches()
+            .Branch();
         foreach (var index in Enumerable.Range(0, 1000))
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
+            await branch.Save(
+                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
+            );
         executed.Clear();
         await branch.Commit();
 
@@ -64,15 +75,21 @@ public sealed class PostgresStoreTests
                 options.Connection(connection);
                 options.AutoCreateSchemaObjects = AutoCreate.All;
                 options.DatabaseSchemaName = schema;
-                options.Schema.For<Post>().Identity(post => post.PostId);
+                options.Schema.For<Post>()
+                    .Identity(post => post.PostId);
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4))
+            new ProcessGuard(
+                new SemaphoreSlim(4, 4)
+            )
         );
-        var branch = memory.Branches().Branch();
+        var branch = memory.Branches()
+            .Branch();
         foreach (var index in Enumerable.Range(0, 100))
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
+            await branch.Save(
+                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
+            );
         await branch.Commit();
         await using var database = new NpgsqlConnection(connection);
         await database.OpenAsync();
@@ -82,7 +99,9 @@ public sealed class PostgresStoreTests
         var named = new List<string>();
         await using var rows = await query.ExecuteReaderAsync();
         while (await rows.ReadAsync())
-            named.Add(rows.GetString(0));
+            named.Add(
+                rows.GetString(0)
+            );
 
         Assert.Equal(new[] { typeof(Post).FullName }, named);
     }
@@ -102,19 +121,30 @@ public sealed class PostgresStoreTests
                 options.Connection(connection);
                 options.AutoCreateSchemaObjects = AutoCreate.All;
                 options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<Post>().Identity(post => post.PostId);
-                options.Serializer(new RecordedSerializer(options.Serializer(), read));
+                options.Schema.For<Post>()
+                    .Identity(post => post.PostId);
+                options.Serializer(
+                    new RecordedSerializer(options.Serializer(), read)
+                );
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4))
+            new ProcessGuard(
+                new SemaphoreSlim(4, 4)
+            )
         );
-        var branch = memory.Branches().Branch();
+        var branch = memory.Branches()
+            .Branch();
         foreach (var index in Enumerable.Range(0, 200))
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
+            await branch.Save(
+                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
+            );
         await branch.Commit();
         read.Clear();
-        await using var streamed = memory.Recall().Vault<Post>().All().GetAsyncEnumerator();
+        await using var streamed = memory.Recall()
+            .Vault<Post>()
+            .All()
+            .GetAsyncEnumerator();
         await streamed.MoveNextAsync();
 
         Assert.Single(read);
@@ -135,16 +165,24 @@ public sealed class PostgresStoreTests
                 options.Connection(connection);
                 options.AutoCreateSchemaObjects = AutoCreate.All;
                 options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<Post>().Identity(post => post.PostId);
-                options.Serializer(new RecordedSerializer(options.Serializer(), read));
+                options.Schema.For<Post>()
+                    .Identity(post => post.PostId);
+                options.Serializer(
+                    new RecordedSerializer(options.Serializer(), read)
+                );
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4))
+            new ProcessGuard(
+                new SemaphoreSlim(4, 4)
+            )
         );
-        var branch = memory.Branches().Branch();
+        var branch = memory.Branches()
+            .Branch();
         foreach (var index in Enumerable.Range(0, 200))
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
+            await branch.Save(
+                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
+            );
         await branch.Commit();
         read.Clear();
         await using var streamed = memory.Recall()
@@ -171,21 +209,28 @@ public sealed class PostgresStoreTests
                 options.Connection(connection);
                 options.AutoCreateSchemaObjects = AutoCreate.All;
                 options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<Post>().Identity(post => post.PostId);
-                options.Logger(new RecordedStatements(executed));
+                options.Schema.For<Post>()
+                    .Identity(post => post.PostId);
+                options.Logger(
+                    new RecordedStatements(executed)
+                );
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4))
+            new ProcessGuard(
+                new SemaphoreSlim(4, 4)
+            )
         );
         var posts = Enumerable.Range(0, 1000)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seeding = memory.Branches().Branch();
+        var seeding = memory.Branches()
+            .Branch();
         foreach (var post in posts)
             await seeding.Save(post);
         await seeding.Commit();
-        var removing = memory.Branches().Branch();
+        var removing = memory.Branches()
+            .Branch();
         foreach (var post in posts)
             await removing.Delete<Post>(post.PostId);
         executed.Clear();
@@ -207,7 +252,10 @@ public sealed class PostgresStoreTests
             options.Connection(connection);
             options.AutoCreateSchemaObjects = AutoCreate.All;
             options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-            options.Schema.For<Medium>().Identity(medium => medium.MediumId).AddSubClass<Photo>().AddSubClass<Clip>();
+            options.Schema.For<Medium>()
+                .Identity(medium => medium.MediumId)
+                .AddSubClass<Photo>()
+                .AddSubClass<Clip>();
         });
         var clip = new Clip(Guid.NewGuid());
         await using (var seeding = documents.LightweightSession())
@@ -217,10 +265,18 @@ public sealed class PostgresStoreTests
         }
         await using var session = documents.LightweightSession();
         await new PostgresStore<Photo>(session, new PhotoId())
-            .Write([], [clip.MediumId], new Reads(new Dictionary<Guid, Guid>(), []));
+            .Write(
+                [],
+                [clip.MediumId],
+                new Reads(new Dictionary<Guid, Guid>(), [])
+            );
         await session.SaveChangesAsync();
 
-        Assert.Equal(1, await session.Query<Clip>().CountAsync());
+        Assert.Equal(
+            1,
+            await session.Query<Clip>()
+                .CountAsync()
+        );
     }
 
     [SkippableFact]
@@ -236,7 +292,9 @@ public sealed class PostgresStoreTests
             options.Connection(connection);
             options.AutoCreateSchemaObjects = AutoCreate.All;
             options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-            options.Schema.For<Comment>().Identity(comment => comment.CommentId).MultiTenanted();
+            options.Schema.For<Comment>()
+                .Identity(comment => comment.CommentId)
+                .MultiTenanted();
         });
         var comments = Enumerable.Range(0, 100)
             .Select(index => new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), $"comment-{index}", DateTime.UnixEpoch))
@@ -247,16 +305,21 @@ public sealed class PostgresStoreTests
         await removing.SaveChangesAsync();
         keeping.Store(comments);
         await keeping.SaveChangesAsync();
-        await new PostgresStore<Comment>(removing, new CommentId()).Write(
-            [],
-            comments.Select(comment => comment.CommentId).ToList(),
-            new Reads(new Dictionary<Guid, Guid>(), [])
-        );
+        await new PostgresStore<Comment>(removing, new CommentId())
+            .Write(
+                [],
+                comments.Select(comment => comment.CommentId)
+                    .ToList(),
+                new Reads(new Dictionary<Guid, Guid>(), [])
+            );
         await removing.SaveChangesAsync();
 
         Assert.Equal(
             (0, 100),
-            (await removing.Query<Comment>().CountAsync(), await keeping.Query<Comment>().CountAsync())
+            (await removing.Query<Comment>()
+                .CountAsync(), await keeping.Query<Comment>()
+                    .CountAsync()
+            )
         );
     }
 
@@ -273,7 +336,9 @@ public sealed class PostgresStoreTests
             options.Connection(connection);
             options.AutoCreateSchemaObjects = AutoCreate.All;
             options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-            options.Schema.For<Comment>().Identity(comment => comment.CommentId).SoftDeleted();
+            options.Schema.For<Comment>()
+                .Identity(comment => comment.CommentId)
+                .SoftDeleted();
         });
         var comments = Enumerable.Range(0, 100)
             .Select(index => new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), $"comment-{index}", DateTime.UnixEpoch))
@@ -281,13 +346,20 @@ public sealed class PostgresStoreTests
         await using var session = documents.LightweightSession();
         session.Store(comments);
         await session.SaveChangesAsync();
-        await new PostgresStore<Comment>(session, new CommentId()).Write(
-            [],
-            comments.Select(comment => comment.CommentId).ToList(),
-            new Reads(new Dictionary<Guid, Guid>(), [])
-        );
+        await new PostgresStore<Comment>(session, new CommentId())
+            .Write(
+                [],
+                comments.Select(comment => comment.CommentId)
+                    .ToList(),
+                new Reads(new Dictionary<Guid, Guid>(), [])
+            );
         await session.SaveChangesAsync();
 
-        Assert.Equal(100, await session.Query<Comment>().Where(comment => comment.IsDeleted()).CountAsync());
+        Assert.Equal(
+            100,
+            await session.Query<Comment>()
+                .Where(comment => comment.IsDeleted())
+                .CountAsync()
+        );
     }
 }

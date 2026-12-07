@@ -28,20 +28,29 @@ public sealed class PostgresReadRoundTripTests
                 options.Connection(connection);
                 options.AutoCreateSchemaObjects = AutoCreate.All;
                 options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<Post>().Identity(post => post.PostId);
-                options.Logger(new RecordedCommands(executed));
+                options.Schema.For<Post>()
+                    .Identity(post => post.PostId);
+                options.Logger(
+                    new RecordedCommands(executed)
+                );
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4))
+            new ProcessGuard(
+                new SemaphoreSlim(4, 4)
+            )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
-        var seeding = memory.Branches().Branch();
+        var seeding = memory.Branches()
+            .Branch();
         await seeding.Save(post);
         await seeding.Commit();
-        var branch = memory.Branches().Branch();
+        var branch = memory.Branches()
+            .Branch();
         executed.Clear();
-        await branch.Recall().Vault<Post>().Entity(post.PostId);
+        await branch.Recall()
+            .Vault<Post>()
+            .Entity(post.PostId);
 
         Assert.Single(executed);
     }

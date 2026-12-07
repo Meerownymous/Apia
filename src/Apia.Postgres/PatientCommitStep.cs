@@ -57,7 +57,11 @@ public sealed class PatientCommitStep(
     private async Task<IReadOnlyCollection<Changed>> Overtaken(IStagings staged)
     {
         await using var naming = store.LightweightSession();
-        return await new StagedBranchChanges(staged.Changes(new PostgresStores(naming, identities, stores)))
+        return await new StagedBranchChanges(
+            staged.Changes(
+                new PostgresStores(naming, identities, stores)
+            )
+        )
             .StaleReads();
     }
 

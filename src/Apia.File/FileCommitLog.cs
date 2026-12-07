@@ -31,7 +31,9 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         await gate.WaitAsync();
         try
         {
-            var known = Current(latest.Match(state => state, _ => Empty(Newest())));
+            var known = Current(
+                latest.Match(state => state, _ => Empty(Newest()))
+            );
             var file = new FileInfo(known.Log);
             var length = file.Exists ? file.Length : 0;
             var read = length > known.Length ? await ReadOn(known, length) : known;
@@ -57,8 +59,13 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         {
             log.SetLength(basis.Length);
             if (basis.Length == 0)
-                await log.WriteAsync(Encoding.ASCII.GetBytes($"{basis.Sequence:D19}\n"));
-            log.Seek(Math.Max(basis.Length, Head), SeekOrigin.Begin);
+                await log.WriteAsync(
+                    Encoding.ASCII.GetBytes($"{basis.Sequence:D19}\n")
+                );
+            log.Seek(
+                Math.Max(basis.Length, Head),
+                SeekOrigin.Begin
+            );
             await log.WriteAsync(frame);
             log.Flush(flushToDisk: true);
         }
@@ -78,10 +85,15 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         {
             await using (var log = new FileStream(pending, FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                await log.WriteAsync(Encoding.ASCII.GetBytes($"{sequence:D19}\n"));
+                await log.WriteAsync(
+                    Encoding.ASCII.GetBytes($"{sequence:D19}\n")
+                );
                 log.Flush(flushToDisk: true);
             }
-            return new PendingMove(pending, Log(basis.Generation + 1));
+            return new PendingMove(
+                pending,
+                Log(basis.Generation + 1)
+            );
         }
         catch
         {
@@ -112,16 +124,28 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     {
         var generation = known.Generation;
         // The successor is asked for first: a log still standing after its successor was found missing had none.
-        while (System.IO.File.Exists(Log(generation + 1)))
+        while (System.IO.File.Exists(
+            Log(generation + 1)
+        ))
             generation++;
-        if (!System.IO.File.Exists(Log(generation)))
+        if (!System.IO.File.Exists(
+            Log(generation)
+        ))
             generation = Newest();
         return generation == known.Generation ? known : Empty(generation);
     }
 
     /// <summary>The state of a log of this generation before its head is read.</summary>
     private LogState Empty(long generation) =>
-        new(Log(generation), generation, 0, 0, 0, ImmutableDictionary<string, TypeLog>.Empty, ImmutableList<string>.Empty);
+        new(
+            Log(generation),
+            generation,
+            0,
+            0,
+            0,
+            ImmutableDictionary<string, TypeLog>.Empty,
+            ImmutableList<string>.Empty
+        );
 
     /// <summary>The state with every whole frame added that the log holds behind it, up to this length.</summary>
     private async Task<LogState> ReadOn(LogState known, long length)
@@ -140,10 +164,19 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     /// <summary>The state of a log read from its first byte: its head, where it stands whole, and its frames.</summary>
     private static LogState Headed(LogState known, byte[] bytes) =>
         bytes.Length >= Head
-            ? Number(bytes.AsSpan(0, 19)).Match(
-                sequence => Framed(known with { Sequence = sequence, Length = Head }, bytes.AsSpan(Head).ToArray(), Head),
-                _ => known
+            ? Number(
+                bytes.AsSpan(0, 19)
             )
+                .Match(
+                    sequence =>
+                        Framed(
+                            known with { Sequence = sequence, Length = Head },
+                            bytes.AsSpan(Head)
+                                .ToArray(),
+                            Head
+                        ),
+                    _ => known
+                )
             : known;
 
     /// <summary>
@@ -164,31 +197,44 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         var at = 0L;
         var reading = true;
         while (reading)
-            reading = Whole(bytes, at).Match(
-                frame =>
-                {
-                    frames.Add(frame);
-                    at += FrameHead + frame.Length + FrameTail;
-                    return true;
-                },
-                _ => false
-            );
+            reading = Whole(bytes, at)
+                .Match(
+                    frame =>
+                    {
+                        frames.Add(frame);
+                        at += FrameHead + frame.Length + FrameTail;
+                        return true;
+                    },
+                    _ => false
+                );
         return frames;
     }
 
     /// <summary>The frame starting at this offset of the bytes where they hold it whole, or <see cref="None"/>.</summary>
     private static OneOf<FrameSpan, None> Whole(byte[] bytes, long at) =>
         bytes.Length - at >= FrameHead
-            ? Opened(bytes.AsSpan((int)at, FrameHead), at).Match<OneOf<FrameSpan, None>>(
-                frame => bytes.Length - at >= FrameHead + frame.Length + FrameTail ? frame : new None(typeof(FrameSpan)),
-                none => none
+            ? Opened(
+                bytes.AsSpan((int)at, FrameHead),
+                at
             )
+                .Match<OneOf<FrameSpan, None>>(
+                    frame => bytes.Length - at >= FrameHead + frame.Length + FrameTail ? frame : new None(typeof(FrameSpan)),
+                    none => none
+                )
             : new None(typeof(FrameSpan));
 
     /// <summary>The frame a head spells, starting at this offset, or <see cref="None"/> where the bytes spell no head.</summary>
     private static OneOf<FrameSpan, None> Opened(ReadOnlySpan<byte> head, long at) =>
         head[0] == (byte)'F' && head[1] == (byte)' ' && head[21] == (byte)' ' && head[^1] == (byte)'\n'
-            ? Spelled(Number(head.Slice(2, 19)), Number(head.Slice(22, 19)), at)
+            ? Spelled(
+                Number(
+                    head.Slice(2, 19)
+                ),
+                Number(
+                    head.Slice(22, 19)
+                ),
+                at
+            )
             : new None(typeof(FrameSpan));
 
     /// <summary>The frame of these numbers, or <see cref="None"/> where one of them spells no number or the length is too great.</summary>
@@ -203,13 +249,22 @@ public sealed class FileCommitLog(string directory) : ICommitLog
 
     /// <summary>Whether the checksum at the tail of this frame matches its head and changes.</summary>
     private static bool Holds(byte[] bytes, FrameSpan frame) =>
-        Checksum(bytes.AsSpan((int)frame.Start, FrameHead + frame.Length))
+        Checksum(
+            bytes.AsSpan((int)frame.Start, FrameHead + frame.Length)
+        )
             .AsSpan()
-            .SequenceEqual(bytes.AsSpan((int)frame.Start + FrameHead + frame.Length, FrameTail - 1));
+            .SequenceEqual(
+                bytes.AsSpan((int)frame.Start + FrameHead + frame.Length, FrameTail - 1)
+            );
 
     /// <summary>The first half of the SHA-256 of these bytes, in upper-case hexadecimal ASCII.</summary>
     private static byte[] Checksum(ReadOnlySpan<byte> bytes) =>
-        Encoding.ASCII.GetBytes(Convert.ToHexString(SHA256.HashData(bytes).AsSpan(0, 16)));
+        Encoding.ASCII.GetBytes(
+            Convert.ToHexString(
+                SHA256.HashData(bytes)
+                    .AsSpan(0, 16)
+            )
+        );
 
     /// <summary>The state with one frame's changes and waiting steps added.</summary>
     private static LogState Added(LogState state, byte[] bytes, FrameSpan frame, long offset)
@@ -228,14 +283,31 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             switch (fields)
             {
                 case ["S", var folder, var type, var id, var version, var length]:
-                    types[Path.Combine(folder, type)] = Changed(types, folder, type, frame.Sequence, Guid.ParseExact(id, "N"),
-                        new StoredPlace(state.Log, Guid.ParseExact(version, "N"), offset + at, int.Parse(length))
+                    types[Path.Combine(folder, type)] = Changed(
+                        types,
+                        folder,
+                        type,
+                        frame.Sequence,
+                        Guid.ParseExact(id, "N"),
+                            new StoredPlace(
+                                state.Log,
+                                Guid.ParseExact(version, "N"),
+                                offset + at,
+                                int.Parse(length)
+                            )
                     );
                     at += int.Parse(length) + 1;
                     changes++;
                     break;
                 case ["R", var folder, var type, var id]:
-                    types[Path.Combine(folder, type)] = Changed(types, folder, type, frame.Sequence, Guid.ParseExact(id, "N"), new None(typeof(StoredPlace)));
+                    types[Path.Combine(folder, type)] = Changed(
+                        types,
+                        folder,
+                        type,
+                        frame.Sequence,
+                        Guid.ParseExact(id, "N"),
+                        new None(typeof(StoredPlace))
+                    );
                     changes++;
                     break;
                 default:
@@ -262,9 +334,17 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         Guid id,
         OneOf<StoredPlace, None> entry
     ) =>
-        types.TryGetValue(Path.Combine(folder, type), out var known)
+        types.TryGetValue(
+            Path.Combine(folder, type),
+            out var known
+        )
             ? known with { Generation = sequence, Entries = known.Entries.SetItem(id, entry) }
-            : new TypeLog(folder, type, sequence, ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty.Add(id, entry));
+            : new TypeLog(
+                folder,
+                type,
+                sequence,
+                ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty.Add(id, entry)
+            );
 
     /// <summary>The bytes of one frame: its head, its changes and waiting steps, and its checksum.</summary>
     private static byte[] Frame(
@@ -278,18 +358,32 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             change.Switch(
                 saved =>
                 {
-                    body.Write(Encoding.UTF8.GetBytes($"S\t{saved.Directory}\t{saved.Type}\t{saved.Id:N}\t{saved.Version:N}\t{saved.Body.Length}\n"));
+                    body.Write(
+                        Encoding.UTF8.GetBytes($"S\t{saved.Directory}\t{saved.Type}\t{saved.Id:N}\t{saved.Version:N}\t{saved.Body.Length}\n")
+                    );
                     body.Write(saved.Body);
                     body.WriteByte((byte)'\n');
                 },
-                removed => body.Write(Encoding.UTF8.GetBytes($"R\t{removed.Directory}\t{removed.Type}\t{removed.Id:N}\n"))
+                removed =>
+                    body.Write(
+                        Encoding.UTF8.GetBytes($"R\t{removed.Directory}\t{removed.Type}\t{removed.Id:N}\n")
+                    )
             );
         foreach (var line in waiting)
-            body.Write(Encoding.UTF8.GetBytes($"{line}\n"));
+            body.Write(
+                Encoding.UTF8.GetBytes($"{line}\n")
+            );
         using var frame = new MemoryStream();
-        frame.Write(Encoding.ASCII.GetBytes($"F {sequence:D19} {body.Length:D19}\n"));
+        frame.Write(
+            Encoding.ASCII.GetBytes($"F {sequence:D19} {body.Length:D19}\n")
+        );
         body.WriteTo(frame);
-        frame.Write(Checksum(frame.GetBuffer().AsSpan(0, (int)frame.Length)));
+        frame.Write(
+            Checksum(
+                frame.GetBuffer()
+                    .AsSpan(0, (int)frame.Length)
+            )
+        );
         frame.WriteByte((byte)'\n');
         return frame.ToArray();
     }

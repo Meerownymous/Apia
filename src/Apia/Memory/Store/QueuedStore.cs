@@ -22,7 +22,11 @@ public sealed class QueuedStore<T>(IGuard guard, IStore<T> inner) : IStore<T>
 
     public async IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
     {
-        foreach (var entity in await guard.Outcome(() => Settled(inner.Matching(conditions))))
+        foreach (var entity in await guard.Outcome(() =>
+            Settled(
+                inner.Matching(conditions)
+            )
+        ))
             yield return entity;
     }
 
