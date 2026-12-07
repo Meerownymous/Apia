@@ -3,6 +3,7 @@ using Apia;
 using Apia.Identity;
 using Apia.Memory.Store;
 using Marten;
+using Marten.Linq.MatchesSql;
 using Marten.Schema;
 using Marten.Storage;
 using Npgsql;
@@ -15,7 +16,7 @@ namespace Apia.Postgres;
 /// <summary>
 /// Entities of type T kept in one Marten session, saved together when the session commits; reads stream row by
 /// row, a commit asks the reads its writing stands on in the batch of that writing, and a commit of many entities
-/// sends one statement per thousand.
+/// sends one statement per thousand saves and one for its removals.
 /// </summary>
 /// <remarks>
 /// The identity agrees with the id member Marten is configured with for T.
@@ -62,8 +63,10 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             QueueUpserts(mapping, saved);
         else
             StoreEach(saved);
-        foreach (var id in removed)
-            session.Delete<T>(id);
+        if (removed.Count >= RemovedAtOnce || removed.Count > 0 && mapping.DocumentType != typeof(T))
+            QueueRemoval(removed.ToArray());
+        else
+            RemoveEach(removed);
     }
 
     /// <summary>
@@ -75,6 +78,13 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// <summary>The entities a statement of upserts passes at once.</summary>
     private const int Chunk = 1000;
 
+    /// <summary>
+    /// From this many removals on, a write queues one delete naming all of them: Marten's session spends time
+    /// quadratic in the documents it deletes one by one. A subclass of a document hierarchy takes that delete
+    /// from the first removal, since it alone confines the removal to the subclass.
+    /// </summary>
+    private const int RemovedAtOnce = 16;
+
     /// <summary>The upsert signature Marten gives a type that keeps no column beyond its document.</summary>
     private const string PlainUpsert = "doc jsonb, docdotnettype character varying, docid uuid, docversion uuid";
 
@@ -84,6 +94,20 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         foreach (var entity in saved)
             session.Store(entity);
     }
+
+    /// <summary>Each id handed to the session, which queues one delete per document.</summary>
+    private void RemoveEach(IEnumerable<Guid> removed)
+    {
+        foreach (var id in removed)
+            session.Delete<T>(id);
+    }
+
+    /// <summary>
+    /// One delete naming every id, queued as Marten's own deletion of T, so a tenant, a soft delete and a document
+    /// hierarchy hold for it as Marten holds them.
+    /// </summary>
+    private void QueueRemoval(Guid[] removed)
+        => session.DeleteWhere<T>(entity => entity!.MatchesSql("id = any(?)", removed));
 
     /// <summary>
     /// The saves queued in the session's unit of work, each statement passing a thousand entities through Marten's

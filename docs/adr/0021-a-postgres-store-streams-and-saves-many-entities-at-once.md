@@ -43,6 +43,8 @@ its read-then-commit to 936 a second (+6 %). The README recommends it.
 
 ## Consequences
 
+- Removals are set-based too, from 16 of a type on:
+  [ADR-0026](0026-a-commit-removes-and-erases-many-entities-together.md).
 - `PostgresStoreTests` holds that a commit of a thousand posts sends one upsert statement, that it names
   each document's type as Marten does, and that `All` and `Matching` read one entity before handing out
   the first. The first and the last two fail against 791b5eb.

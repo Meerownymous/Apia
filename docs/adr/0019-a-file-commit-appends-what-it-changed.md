@@ -151,7 +151,8 @@ the first commit to the last.
 - `FileMemoryTests` holds a commit to the stored form of the entities it leaves alone, through compaction
   as well.
 - An erasure costs a write per replaced or deleted entity and one flush per type, inside the commit's turn
-  and after the readers have gone on, so the next commit waits for it and a read does not.
+  and after the readers have gone on, so the next commit waits for it and a read does not. Amended by
+  [ADR-0026](0026-a-commit-removes-and-erases-many-entities-together.md): adjoining entities share one write.
 - Overwriting removes the bytes from the file. A copy-on-write file system or an SSD may keep the old blocks
   until it reuses them; the same holds for the bodies a compaction replaces.
 - A commit that fails leaves the bodies it appended in the file, named by no index, until a compaction.
