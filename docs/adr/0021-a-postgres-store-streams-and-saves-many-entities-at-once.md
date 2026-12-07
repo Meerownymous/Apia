@@ -8,7 +8,9 @@ status: accepted
 saves on, a write queues one statement per thousand entities that runs Marten's own upsert function over
 `unnest`, so every column is written as Marten writes it. A type whose upsert function takes more than
 the document, or a type held per tenant, keeps the session's path. The store takes the type's
-`IIdentity`, as the Ram and File stores do, to name each entity's id.
+`IIdentity`, as the Ram and File stores do, to name each entity's id. Amended by
+[ADR-0030](0030-a-bulk-save-reads-each-row-back-by-index.md): a write of 64 or more saves has the function
+read each row back by index.
 
 ## Why
 
@@ -45,6 +47,10 @@ connection string sets it.
 
 ## Consequences
 
+- `ChunkUpsert` queues the statement of upserts as an operation of its own, so Marten steps past the rows it
+  answers with. Queued as plain SQL, it left them to the next check of reads, and a commit that saved 64 or
+  more entities of one type ahead of a writing on a read of another threw `IndexOutOfRangeException`.
+  `MemoryTests` holds on every backend that such a commit writes both, and answers Stale for a moved read.
 - Removals are set-based too, from 16 of a type on:
   [ADR-0026](0026-a-commit-removes-and-erases-many-entities-together.md).
 - `PostgresStoreTests` holds that a commit of a thousand posts sends one upsert statement, that it names
