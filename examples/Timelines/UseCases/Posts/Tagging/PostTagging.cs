@@ -12,18 +12,17 @@ namespace Timelines.UseCases.Posts.Tagging;
 public sealed class PostTagging(IBranches branches)
     : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(
         stale => stale,
-        async (wish, commit) =>
+        async (wish, answer) =>
         {
             var branch = branches.Branch();
             var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
                 .Includes(wish.PostId);
+            var blank = string.IsNullOrWhiteSpace(wish.Label);
             var tag = NewTag(wish);
             await branch.Save(tag);
-            return !owns
-                ? new NoSuchPost(wish.PostId)
-                : string.IsNullOrWhiteSpace(wish.Label)
-                    ? new Unacceptable("A tag needs a label.")
-                    : await commit.Of(branch, tag);
+            return await answer.When(!owns, () => new NoSuchPost(wish.PostId))
+                .When(blank, () => new Unacceptable("A tag needs a label."))
+                .ElseCommit(branch, tag);
         }
     )
 {

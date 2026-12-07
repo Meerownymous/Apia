@@ -12,16 +12,15 @@ namespace Timelines.UseCases.Timelines.Deletion;
 public sealed class TimelineDeletion(IBranches branches)
     : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(
         stale => stale,
-        async (wish, commit) =>
+        async (wish, answer) =>
         {
             var branch = branches.Branch();
             var owns = await new TimelineOwnership(branch.Recall(), wish.OwnerId)
                 .Includes(wish.TimelineId);
             await branch.Delete<Timeline>(wish.TimelineId);
             await DeletePostsWithTags(branch, wish.TimelineId);
-            return !owns
-                ? new NoSuchTimeline(wish.TimelineId)
-                : await commit.Of(
+            return await answer.When(!owns, () => new NoSuchTimeline(wish.TimelineId))
+                .ElseCommit(
                     branch,
                     new Deleted(wish.TimelineId)
                 );

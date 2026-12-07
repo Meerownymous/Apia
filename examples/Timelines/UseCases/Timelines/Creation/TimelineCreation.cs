@@ -8,14 +8,14 @@ namespace Timelines.UseCases.Timelines.Creation;
 public sealed class TimelineCreation(IBranches branches)
     : UseCaseEnvelope<TimelineCreation.Wish, OneOf<Timeline, Unacceptable, Stale>>(
         stale => stale,
-        async (wish, commit) =>
+        async (wish, answer) =>
         {
             var branch = branches.Branch();
+            var untitled = string.IsNullOrWhiteSpace(wish.Title);
             var timeline = new Timeline(Guid.NewGuid(), wish.OwnerId, wish.Title);
             await branch.Save(timeline);
-            return string.IsNullOrWhiteSpace(wish.Title)
-                ? new Unacceptable("A timeline needs a title.")
-                : await commit.Of(branch, timeline);
+            return await answer.When(untitled, () => new Unacceptable("A timeline needs a title."))
+                .ElseCommit(branch, timeline);
         }
     )
 {
