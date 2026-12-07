@@ -30,6 +30,13 @@ A **Backend** at one location, such as a directory or a database schema, in whic
 into a **Memory** (`IStorage`).
 _Avoid_: Storage technique, provider
 
+**Scenario**:
+Entities to start from, made of **Seeds** and smaller scenarios, planted into a **Memory** in one **Commit**.
+_Avoid_: Fixture, priming, test data
+
+**Seed**:
+One **Entity** of a **Scenario**.
+
 **Recall**:
 What a **Memory** gives back, asked as a **Query** or read through a **Vault**; given to reading use cases
 and handed out by a **Branch** to writing ones ([ADR-0007](docs/adr/0007-writing-has-its-own-entry.md)).

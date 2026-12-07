@@ -228,6 +228,21 @@ await branch.Save(new User(userId, "alice"));
 await branch.Commit();
 ```
 
+A situation to start from is built from objects. A `Seed` is one entity, a `Scenario` is seeds and smaller
+scenarios, and `Plant` saves the whole in one commit, on every backend:
+
+```csharp
+var ada = new User(Guid.NewGuid(), "Ada");
+var adaGreets = new Scenario(
+    new Seed<User>(ada),
+    new Seed<Post>(new Post(Guid.NewGuid(), ada.UserId, "Hello", 0, DateTime.UtcNow)));
+
+await adaGreets.Plant(memory);
+```
+
+A seed replaces what is stored under its id, so plant into a durable memory only what may be reset
+([ADR-0029](docs/adr/0029-a-scenario-is-planted-beside-the-blueprint.md)).
+
 The library's contract suite, [`MemoryTests`](tests/Apia.Tests/Contract/MemoryTests.cs), runs every
 promise above on all three backends. Set `APIA_POSTGRES_CONNECTION` to include Postgres; an unreachable
 backend is reported as skipped by name.
