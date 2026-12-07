@@ -1,4 +1,3 @@
-using Apia;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
@@ -13,16 +12,15 @@ public sealed class PostDeletion(IBranches branches)
         var branch = branches.Branch();
         var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
             .Includes(wish.PostId);
-        return !owns
-            ? new NoSuchPost(wish.PostId)
-            : await branch.Delete<Post>(wish.PostId)
-                .Then(() =>
-                    new TagsOfPostsDeletion([wish.PostId])
-                        .Stage(branch)
-                )
-                .Then(branch.Commit) is { Value: Stale stale }
-                    ? stale
-                    : new Deleted(wish.PostId);
+        await branch.Delete<Post>(wish.PostId);
+        await new TagsOfPostsDeletion([wish.PostId])
+            .Stage(branch);
+        return owns switch
+        {
+            false => new NoSuchPost(wish.PostId),
+            _ when await branch.Commit() is { Value: Stale stale } => stale,
+            _ => new Deleted(wish.PostId)
+        };
     })
 {
     /// <summary>A person's wish to forget one of their posts.</summary>

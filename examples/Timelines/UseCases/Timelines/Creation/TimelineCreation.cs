@@ -1,4 +1,3 @@
-using Apia;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
@@ -11,13 +10,13 @@ public sealed class TimelineCreation(IBranches branches)
     {
         var branch = branches.Branch();
         var timeline = new Timeline(Guid.NewGuid(), wish.OwnerId, wish.Title);
-        return string.IsNullOrWhiteSpace(wish.Title)
-            ? new Unacceptable("A timeline needs a title.")
-            : await branch
-                .Save(timeline)
-                .Then(branch.Commit) is { Value: Stale stale }
-                    ? stale
-                    : timeline;
+        await branch.Save(timeline);
+        return string.IsNullOrWhiteSpace(wish.Title) switch
+        {
+            true => new Unacceptable("A timeline needs a title."),
+            _ when await branch.Commit() is { Value: Stale stale } => stale,
+            _ => timeline
+        };
     })
 {
     /// <summary>A person's wish for a new timeline of the given title.</summary>

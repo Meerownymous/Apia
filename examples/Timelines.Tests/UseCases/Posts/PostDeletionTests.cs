@@ -1,3 +1,4 @@
+using Timelines.UseCases.Posts;
 using Apia;
 using Apia.Seeding;
 using Xunit;
@@ -112,6 +113,27 @@ public sealed class PostDeletionTests
             await new PostDeletion(memory.Branches())
                 .Run(new(Guid.NewGuid(), postId))
                 .Match(_ => false, _ => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Run_KeepsThePost_WhenItBelongsToSomeoneElse(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(
+            travel,
+            new PostOfTimeline(postId, "mine")
+        )
+            .Plant(memory);
+        await new PostDeletion(memory.Branches())
+            .Run(new(Guid.NewGuid(), postId));
+
+        Assert.Single(
+            await memory.All<Post>()
+                .ToListAsync()
         );
     }
 }

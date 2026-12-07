@@ -1,3 +1,4 @@
+using Timelines.UseCases.Tags;
 using Apia;
 using Apia.Seeding;
 using Xunit;
@@ -136,6 +137,48 @@ public sealed class PostTaggingTests
             await new PostTagging(memory.Branches())
                 .Run(new(travel.OwnerId, postId, " "))
                 .Match(_ => false, _ => false, _ => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Run_LeavesNoTag_WhenTheLabelIsBlank(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(
+            travel,
+            new PostOfTimeline(postId, "mine")
+        )
+            .Plant(memory);
+        await new PostTagging(memory.Branches())
+            .Run(new(travel.OwnerId, postId, " "));
+
+        Assert.Empty(
+            await memory.All<Tag>()
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Run_LeavesNoTag_WhenThePostBelongsToSomeoneElse(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(
+            travel,
+            new PostOfTimeline(postId, "mine")
+        )
+            .Plant(memory);
+        await new PostTagging(memory.Branches())
+            .Run(new(Guid.NewGuid(), postId, "city"));
+
+        Assert.Empty(
+            await memory.All<Tag>()
+                .ToListAsync()
         );
     }
 }

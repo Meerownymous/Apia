@@ -197,4 +197,38 @@ public sealed class TimelinePostingTests
                 .Run(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Nowhere"))
                 .Match(_ => false, _ => true, _ => false, _ => false)
         );
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Run_LeavesNoPost_WhenTheTextIsBlank(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel)
+            .Plant(memory);
+        await new TimelinePosting(memory.Branches(), new StepClock())
+            .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Text, " "));
+
+        Assert.Empty(
+            await memory.All<Post>()
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Run_LeavesNoPost_WhenTheTimelineBelongsToSomeoneElse(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel)
+            .Plant(memory);
+        await new TimelinePosting(memory.Branches(), new StepClock())
+            .Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "theirs"));
+
+        Assert.Empty(
+            await memory.All<Post>()
+                .ToListAsync()
+        );
+    }
 }

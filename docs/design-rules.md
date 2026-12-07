@@ -67,14 +67,14 @@ public sealed class PostTagging(IBranches branches)
         var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
             .Includes(wish.PostId);
         var tag = NewTag(wish);
-        return !owns
-            ? new NoSuchPost(wish.PostId)
-            : string.IsNullOrWhiteSpace(wish.Label)
-                ? new Unacceptable("A tag needs a label.")
-                : await branch.Save(tag)
-                    .Then(branch.Commit) is { Value: Stale stale }
-                        ? stale
-                        : tag;
+        await branch.Save(tag);
+        return owns switch
+        {
+            false => new NoSuchPost(wish.PostId),
+            _ when string.IsNullOrWhiteSpace(wish.Label) => new Unacceptable("A tag needs a label."),
+            _ when await branch.Commit() is { Value: Stale stale } => stale,
+            _ => tag
+        };
     })
 {
     /// <summary>A person's wish to label one of their posts.</summary>
@@ -84,6 +84,9 @@ public sealed class PostTagging(IBranches branches)
 
 - One line for each step that matters. A reader follows the use case from the body alone.
 - A well-named method carries the detail of a step and does the one thing its name says.
+- A use case that writes stages its changes first and ends in a switch with one line for each answer: the refusals, then
+  the stale commit, then the success. Staging writes nothing, so a refusal leaves the memory as it was, and a test holds
+  each refusal to that.
 
 ### Folders of an application
 
@@ -136,8 +139,8 @@ An expression carries one await. `OutcomeSmarts` chains and matches what is stil
 ### Union types
 
 A union is spelled once, where it is declared. `Match` infers its result from its cases; where the two cases share
-no type, a conditional takes its place and is typed by its target:
-`await branch.Save(tag).Then(branch.Commit) is { Value: Stale stale } ? stale : tag`.
+no type, a conditional or a switch takes its place and is typed by its target:
+`await branch.Commit() is { Value: Stale stale } ? stale : tag`.
 
 ### Reading entities
 
