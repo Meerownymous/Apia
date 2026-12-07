@@ -26,11 +26,11 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         if (Logged(logged).Entries.TryGetValue(id, out var entry))
             return await entry.Match<Task<OneOf<Versioned<T>, NotFound>>>(
                 async place => new Versioned<T>(json.Entity(await Bytes(place)), place.Version),
-                _ => Task.FromResult<OneOf<Versioned<T>, NotFound>>(new NotFound())
+                _ => Task.FromResult<OneOf<Versioned<T>, NotFound>>(new NotFound(id))
             );
         return (await index.Places([id])).Places.TryGetValue(id, out var stored)
             ? new Versioned<T>(json.Entity(await Bytes(stored)), stored.Version)
-            : new NotFound();
+            : new NotFound(id);
     }
 
     public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids, LogState logged)
@@ -55,7 +55,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         try
         {
             if (entries.Entries.Count == 0)
-                return Streamed(based.Entities, entries, marks, new None());
+                return Streamed(based.Entities, entries, marks, new None(typeof(SafeFileHandle)));
             marks.Add(Mark($"{logged.Log[..^".log".Length]}.reading"));
             return Streamed(based.Entities, entries, marks, Handle(logged.Log));
         }

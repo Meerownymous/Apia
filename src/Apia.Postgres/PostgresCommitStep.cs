@@ -32,7 +32,7 @@ public sealed class PostgresCommitStep(
         var outcome = await new StoreCommitStep(new PostgresStores(session, identities, stores)).Outcome(staged);
         // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.
         return await outcome.Match(
-            _ => Published(session, transaction),
+            committed => Published(session, transaction, committed),
             stale => Task.FromResult<OneOf<Committed, Stale>>(stale)
         );
     }
@@ -59,7 +59,9 @@ public sealed class PostgresCommitStep(
     /// Committed once what the stores queued has gone out as one batch and the transaction has committed, or
     /// Stale naming every read the batch found moved.
     /// </summary>
-    private static async Task<OneOf<Committed, Stale>> Published(IDocumentSession session, DbTransaction transaction)
+    private static async Task<OneOf<Committed, Stale>> Published(
+        IDocumentSession session, DbTransaction transaction, Committed committed
+    )
     {
         try
         {
@@ -70,7 +72,7 @@ public sealed class PostgresCommitStep(
             return new Stale(Named(refused).ToList());
         }
         await transaction.CommitAsync();
-        return new Committed();
+        return committed;
     }
 
     /// <summary>The moved reads the exception and every exception it wraps name.</summary>

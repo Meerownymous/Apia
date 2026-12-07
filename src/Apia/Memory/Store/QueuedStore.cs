@@ -1,5 +1,4 @@
 using System.Linq.Expressions;
-using Apia.Memory.Branch.Commit;
 using OneOf;
 
 namespace Apia.Memory.Store;
@@ -31,7 +30,7 @@ public sealed class QueuedStore<T>(IGuard guard, IStore<T> inner) : IStore<T>
         => guard.Outcome(async () =>
         {
             await inner.Write(saved, removed, read);
-            return new Written();
+            return saved;
         });
 
     private static async Task<IReadOnlyCollection<T>> Settled(IAsyncEnumerable<T> streamed)

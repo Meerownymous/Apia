@@ -24,7 +24,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     private const int FrameTail = 32 + 1;
 
     private readonly SemaphoreSlim gate = new(1, 1);
-    private OneOf<LogState, None> latest = new None();
+    private OneOf<LogState, None> latest = new None(typeof(LogState));
 
     public async Task<LogState> State()
     {
@@ -180,20 +180,20 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     private static OneOf<FrameSpan, None> Whole(byte[] bytes, long at)
         => bytes.Length - at >= FrameHead
             ? Opened(bytes.AsSpan((int)at, FrameHead), at).Match<OneOf<FrameSpan, None>>(
-                frame => bytes.Length - at >= FrameHead + frame.Length + FrameTail ? frame : new None(),
+                frame => bytes.Length - at >= FrameHead + frame.Length + FrameTail ? frame : new None(typeof(FrameSpan)),
                 none => none
             )
-            : new None();
+            : new None(typeof(FrameSpan));
 
     /// <summary>The frame a head spells, starting at this offset, or <see cref="None"/> where the bytes spell no head.</summary>
     private static OneOf<FrameSpan, None> Opened(ReadOnlySpan<byte> head, long at)
     {
         if (head[0] != (byte)'F' || head[1] != (byte)' ' || head[21] != (byte)' ' || head[^1] != (byte)'\n')
-            return new None();
+            return new None(typeof(FrameSpan));
         var length = Number(head.Slice(22, 19));
         return Number(head.Slice(2, 19)).Match<OneOf<FrameSpan, None>>(
             sequence => length.Match<OneOf<FrameSpan, None>>(
-                counted => counted <= int.MaxValue ? new FrameSpan(at, sequence, (int)counted) : new None(),
+                counted => counted <= int.MaxValue ? new FrameSpan(at, sequence, (int)counted) : new None(typeof(FrameSpan)),
                 none => none
             ),
             none => none
@@ -233,7 +233,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                     changes++;
                     break;
                 case ["R", var folder, var type, var id]:
-                    types[Path.Combine(folder, type)] = Changed(types, folder, type, frame.Sequence, Guid.ParseExact(id, "N"), new None());
+                    types[Path.Combine(folder, type)] = Changed(types, folder, type, frame.Sequence, Guid.ParseExact(id, "N"), new None(typeof(StoredPlace)));
                     changes++;
                     break;
                 default:
@@ -296,7 +296,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     private static OneOf<long, None> Number(ReadOnlySpan<byte> digits)
         => Utf8Parser.TryParse(digits, out long number, out var read) && read == digits.Length
             ? number
-            : new None();
+            : new None(typeof(long));
 
     /// <summary>A frame within bytes read from the log: where it starts, its sequence and the length of its changes.</summary>
     private sealed record FrameSpan(long Start, long Sequence, int Length);

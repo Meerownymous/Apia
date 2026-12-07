@@ -19,6 +19,12 @@ public sealed class StagedTypeChanges<T>(IStore<T> store, Staged<T> staged) : IS
                 .ToList();
     }
 
+    public IReadOnlyCollection<Changed> Writes()
+        => staged.Latest.Entities().Keys
+            .Union(staged.Removed)
+            .Select(id => new Changed(typeof(T), id))
+            .ToList();
+
     public IWriting Resolution() => Resolution(staged.Latest.Entities());
 
     private IWriting Resolution(IReadOnlyDictionary<Guid, T> saved)

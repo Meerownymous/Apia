@@ -20,7 +20,7 @@ public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<
             return entity;
         // Absence the branch staged itself goes unnoted, so reading back its own delete keeps the commit fresh.
         if (staged.Removed.Contains(id))
-            return new NotFound();
+            return new NotFound(id);
         return await store.Entity(id)
             .Match(OneOf<T, NotFound> (stored) => NotedEntity(stored), _ => NotedAbsence(id));
     }
@@ -39,7 +39,7 @@ public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<
     private NotFound NotedAbsence(Guid id)
     {
         staged.Absent.Add(id);
-        return new NotFound();
+        return new NotFound(id);
     }
 
     /// <summary>The conditions as one compiled test, applied to what the branch staged.</summary>

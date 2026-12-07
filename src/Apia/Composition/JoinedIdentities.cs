@@ -17,7 +17,7 @@ public sealed class JoinedIdentities(params IIdentities[] given) : IIdentities
             if (answer.Match(static _ => true, static _ => false))
                 return answer;
         }
-        return new None();
+        return new None(typeof(T));
     }
 
     public void NoteIdMembers(IIdMembers members)

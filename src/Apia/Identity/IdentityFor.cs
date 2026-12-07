@@ -12,7 +12,7 @@ public sealed class IdentityFor<TEntity>(Expression<Func<TEntity, Guid>> member)
     private readonly IIdentity<TEntity> identity = new MemberIdentity<TEntity>(member);
 
     public OneOf<IIdentity<T>, None> Identity<T>()
-        => identity is IIdentity<T> given ? OneOf<IIdentity<T>, None>.FromT0(given) : new None();
+        => identity is IIdentity<T> given ? OneOf<IIdentity<T>, None>.FromT0(given) : new None(typeof(T));
 
     public void NoteIdMembers(IIdMembers members) => members.Note(member);
 }

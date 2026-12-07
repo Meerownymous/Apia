@@ -1,5 +1,4 @@
 using Apia;
-using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using OneOf;
 
@@ -193,28 +192,31 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     }
 
     /// <summary>
-    /// Moves the files a complete record names and keeps its steps as the ones that wait on readers; an
-    /// incomplete record, which only an earlier version leaves, is discarded with its files.
+    /// Moves the files a complete record names, gives back those moves and keeps the record's steps as the ones that
+    /// wait on readers; an incomplete record, which only an earlier version leaves, is discarded with its files.
     /// </summary>
-    private async Task<Written> Finish()
+    private async Task<IReadOnlyCollection<PendingMove>> Finish()
     {
         if (!System.IO.File.Exists(record))
-            return new Written();
+            return [];
         var recorded = await System.IO.File.ReadAllLinesAsync(record);
         if (recorded.LastOrDefault() != Complete)
         {
             foreach (var move in Moves(Steps(recorded)))
                 Delete(move.Pending);
             System.IO.File.Delete(record);
-            return new Written();
+            return [];
         }
         // Readers wait here, so the lines of the steps that wait on them are left unread.
-        foreach (var move in Moves(Steps(recorded.Where(line => line.StartsWith('M')))).Where(move => System.IO.File.Exists(move.Pending)))
+        var moved = Moves(Steps(recorded.Where(line => line.StartsWith('M'))))
+            .Where(move => System.IO.File.Exists(move.Pending))
+            .ToList();
+        foreach (var move in moved)
             System.IO.File.Move(move.Pending, move.Target, overwrite: true);
         // The record already holds every step that waits, so it becomes the list of them in one move; a
         // record the system refuses to move throws, since left standing it would finish its steps again.
         System.IO.File.Move(record, deferred, overwrite: true);
-        return new Written();
+        return moved;
     }
 
     /// <summary>
@@ -239,8 +241,7 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         if (due.Count == 0)
             return;
         // A point read of an earlier state reads under the readers' turn; taking the turn alone waits for it.
-        await visible.Outcome(() => Task.FromResult(new Written()));
-        Carry(due, flushed: false);
+        Carry(await visible.Outcome(() => Task.FromResult(due)), flushed: false);
         settled.UnionWith(waiting.Where(line => Later(Steps([line])).All(due.Contains)));
     }
 

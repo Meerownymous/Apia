@@ -14,5 +14,5 @@ public sealed class ReadOnlyAuthorScope : IScope<Post, Guid>
 
     public bool CanDelete(Post entity, Guid authorId) => false;
 
-    public OneOf<Expression<Func<Post, bool>>, None> Condition(Guid authorId) => new None();
+    public OneOf<Expression<Func<Post, bool>>, None> Condition(Guid authorId) => new None(typeof(Post));
 }

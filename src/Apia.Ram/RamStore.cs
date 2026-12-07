@@ -21,7 +21,7 @@ public sealed class RamStore<T>(IIdentity<T> identity, ICollection<IWriting> hel
         => Task.FromResult(
             entities.TryGetValue(id, out var stored)
                 ? OneOf<Versioned<T>, NotFound>.FromT0(stored)
-                : new NotFound()
+                : new NotFound(id)
         );
 
     public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)

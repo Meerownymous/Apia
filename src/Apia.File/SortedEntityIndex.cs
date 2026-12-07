@@ -210,7 +210,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
             else
                 last = middle - 1;
         }
-        return new NotFound();
+        return new NotFound(id);
     }
 
     /// <summary>
@@ -322,7 +322,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
         foreach (var change in changes)
             change.Switch(
                 saved => latest[saved.Id] = new FreshBody(saved.Id, saved.Version, saved.Body),
-                removed => latest[removed.Id] = new None()
+                removed => latest[removed.Id] = new None(typeof(FreshBody))
             );
         // An id compares as its 32 hexadecimal digits do, so the ids sort in index order before they are spelled.
         return latest

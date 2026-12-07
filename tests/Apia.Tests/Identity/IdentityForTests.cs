@@ -23,6 +23,14 @@ public sealed class IdentityForTests
         );
 
     [Fact]
+    public void Identity_NamesTheTypeItHasNoneFor()
+        => Assert.Equal(
+            typeof(Post),
+            new IdentityFor<User>(user => user.UserId).Identity<Post>()
+                .Match(_ => typeof(User), none => none.Sought)
+        );
+
+    [Fact]
     public void NoteIdMembers_NamesItsMember()
     {
         var noted = new List<string>();

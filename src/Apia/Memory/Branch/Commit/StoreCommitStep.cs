@@ -19,7 +19,7 @@ public sealed class StoreCommitStep(IStores stores) : ICommitStep
         try
         {
             await resolved.Write();
-            return new Committed();
+            return new Committed(changes.Writes());
         }
         catch (DBConcurrencyException)
         {

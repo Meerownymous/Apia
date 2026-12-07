@@ -14,16 +14,16 @@ public sealed class ScopedWarps<TFilter>(IWarps inner, IScopes<TFilter> scopes, 
                 results => OneOf<IAsyncEnumerable<T>, None>.FromT0(Included(results)),
                 none => none
             )
-            : new None();
+            : new None(query.GetType());
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall)
-        => Answers(query) ? inner.Result(query, recall) : new None();
+        => Answers(query) ? inner.Result(query, recall) : new None(query.GetType());
 
     public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IAggregateQuery<T> query)
-        => Answers(query) ? inner.ReadTypes(query) : new None();
+        => Answers(query) ? inner.ReadTypes(query) : new None(query.GetType());
 
     public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IProjectionQuery<T> query)
-        => Answers(query) ? inner.ReadTypes(query) : new None();
+        => Answers(query) ? inner.ReadTypes(query) : new None(query.GetType());
 
     /// <summary>
     /// Whether every scoped type the aggregate's warp names is the type of its results, which the scope tests one by

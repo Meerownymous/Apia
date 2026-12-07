@@ -43,6 +43,42 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
+    public async Task Vault_Entity_NamesTheIdItHoldsNothingUnder(ITheoryMemories memories)
+    {
+        var id = Guid.NewGuid();
+
+        Assert.Equal(
+            id,
+            await memories.Memory(new EmptyWarps()).Recall().Vault<User>().Entity(id)
+                .Match(_ => Guid.Empty, missing => missing.Id)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Branch_Commit_NamesEveryEntityItSavedOrRemoved(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var user = new User(Guid.NewGuid(), "Ada");
+        var saving = memory.Branches().Branch();
+        await saving.Save(user);
+        await saving.Commit();
+        var post = new Post(Guid.NewGuid(), user.UserId, "Hello", 0, DateTime.UtcNow);
+        var changing = memory.Branches().Branch();
+        await changing.Delete<User>(user.UserId);
+        await changing.Save(post);
+
+        Assert.Equal(
+            new HashSet<Changed> { new(typeof(User), user.UserId), new(typeof(Post), post.PostId) },
+            await changing.Commit().Match(
+                committed => committed.Changes.ToHashSet(),
+                _ => throw new InvalidOperationException("Stale")
+            )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
     public async Task Vault_Entity_ReturnsNotFound_WhenDeleted(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());

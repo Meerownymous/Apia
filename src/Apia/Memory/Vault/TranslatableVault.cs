@@ -39,8 +39,8 @@ public sealed class TranslatableVault<T>(IVault<T> inner) : IVault<T>
         private static OneOf<string, None> Refused(Expression piece)
             => piece switch
             {
-                ConstantExpression => new None(),
-                MemberExpression { Expression: ParameterExpression } => new None(),
+                ConstantExpression => new None(typeof(string)),
+                MemberExpression { Expression: ParameterExpression } => new None(typeof(string)),
                 UnaryExpression unary when Holds(unary) => Refused(unary.Operand),
                 BinaryExpression binary when Holds(binary) => Refused([binary.Left, binary.Right]),
                 MethodCallExpression call when NarrowsAString(call) || TestsAContainment(call)
@@ -51,7 +51,7 @@ public sealed class TranslatableVault<T>(IVault<T> inner) : IVault<T>
         /// <summary>The first construct these pieces hold outside the language.</summary>
         private static OneOf<string, None> Refused(IEnumerable<Expression> pieces)
             => pieces.Aggregate<Expression, OneOf<string, None>>(
-                new None(),
+                new None(typeof(string)),
                 (found, piece) => found.Match<OneOf<string, None>>(
                     construct => construct,
                     _ => Refused(piece)

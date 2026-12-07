@@ -14,7 +14,7 @@ public sealed class ScopedVault<T, TFilter>(IVault<T> inner, IScope<T, TFilter> 
 {
     public async Task<OneOf<T, NotFound>> Entity(Guid id)
         => await inner.Entity(id).Match(
-            OneOf<T, NotFound> (entity) => scope.Includes(entity, filter) ? entity : new NotFound(),
+            OneOf<T, NotFound> (entity) => scope.Includes(entity, filter) ? entity : new NotFound(id),
             missing => missing
         );
 

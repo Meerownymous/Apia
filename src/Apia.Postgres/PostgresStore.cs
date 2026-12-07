@@ -41,7 +41,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                     rows.GetGuid(1)
                 )
             )
-            : new NotFound();
+            : new NotFound(id);
     }
 
     public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)

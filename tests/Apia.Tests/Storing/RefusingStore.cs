@@ -8,7 +8,7 @@ namespace Apia.Tests.Storing;
 public sealed class RefusingStore<T> : IStore<T>
 {
     public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
-        => Task.FromResult<OneOf<Versioned<T>, NotFound>>(new NotFound());
+        => Task.FromResult<OneOf<Versioned<T>, NotFound>>(new NotFound(id));
 
     public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
         => Task.FromResult<IReadOnlyDictionary<Guid, Guid>>(new Dictionary<Guid, Guid>());
