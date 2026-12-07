@@ -65,7 +65,7 @@ public sealed class PostTagging(IBranches branches)
         return !owns ? new NoSuchPost(request.PostId)
             : string.IsNullOrWhiteSpace(request.Label) ? new Unacceptable("A tag needs a label.")
             : await branch.Save(tag).Then(branch.Commit)
-                .Match(OneOf<Tag, NoSuchPost, Unacceptable, Stale> (_) => tag, stale => stale);
+                is { Value: Stale stale } ? stale : tag;
     })
 ```
 
@@ -82,12 +82,21 @@ A method holds one return statement.
 ### One await
 
 An expression carries one await. `OutcomeSmarts` chains and matches what is still on its way:
-`await branch.Save(tag).Then(branch.Commit).Match(...)`.
+`await recall.Vault<Post>().Entity(id).Match(post => post.OwnerId == ownerId, _ => false)`.
+
+### Union types
+
+A union is spelled once, where it is declared. `Match` infers its result from its cases; where the two cases share
+no type, a conditional takes its place and is typed by its target:
+`await branch.Save(tag).Then(branch.Commit) is { Value: Stale stale } ? stale : tag`.
 
 ### Query
 
 - A query is a class that wears `AggregateQueryEnvelope` or `ProjectionQueryEnvelope`.
-- A query keeps the values it asks with to itself.
+- A query keeps the values it asks with private. For its warps it nests a `WarpEnvelope` that hands them over:
+  `tests/Apia.Tests/Query/LatestPosts.cs`.
+- `QuerySmarts` asks a query of a branch or a memory in one call: `branch.Aggregate(new TagsOfPosts(postIds))`, and
+  `Projection` likewise.
 - Queries stand in a folder `Query`, beside `UseCases`.
 
 ### Decorator, Empty and Smarts

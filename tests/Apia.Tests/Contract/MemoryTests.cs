@@ -157,7 +157,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             new UserPostSummary(post.PostId, "Ada", post.Content, 1, 1, post.CreatedAt),
-            (await memory.Recall().Aggregate(new UserFeed(author.UserId, 20)).ToListAsync()).Single()
+            (await memory.Aggregate(new UserFeed(author.UserId, 20)).ToListAsync()).Single()
         );
     }
 
@@ -172,7 +172,7 @@ public sealed class MemoryTests
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
         await branch.Commit();
 
-        Assert.Empty(await memory.Recall().Aggregate(new UserFeed(author.UserId, 20)).ToListAsync());
+        Assert.Empty(await memory.Aggregate(new UserFeed(author.UserId, 20)).ToListAsync());
     }
 
     [SkippableTheory]
@@ -185,7 +185,7 @@ public sealed class MemoryTests
         await branch.Save(new Post(Guid.NewGuid(), unstoredAuthor, "written by nobody the memory holds", 0, DateTime.UtcNow));
         await branch.Commit();
 
-        Assert.Empty(await memory.Recall().Aggregate(new UserFeed(unstoredAuthor, 20)).ToListAsync());
+        Assert.Empty(await memory.Aggregate(new UserFeed(unstoredAuthor, 20)).ToListAsync());
     }
 
     [SkippableTheory]
@@ -200,7 +200,7 @@ public sealed class MemoryTests
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
         await branch.Commit();
 
-        Assert.Equal(2, await memory.Recall().Projection(new PostCount(author)));
+        Assert.Equal(2, await memory.Projection(new PostCount(author)));
     }
 
     [SkippableTheory]
@@ -214,7 +214,7 @@ public sealed class MemoryTests
         await branch.Save(new Post(Guid.NewGuid(), author.UserId, "from the store", 0, DateTime.UtcNow));
         await branch.Commit();
 
-        Assert.Equal(3, (await memory.Recall().Aggregate(new UserFeed(author.UserId, 3)).ToListAsync()).Count);
+        Assert.Equal(3, (await memory.Aggregate(new UserFeed(author.UserId, 3)).ToListAsync()).Count);
     }
 
     [SkippableTheory]
@@ -227,7 +227,7 @@ public sealed class MemoryTests
         await branch.Save(new Post(Guid.NewGuid(), author, "from the store", 0, DateTime.UtcNow));
         await branch.Commit();
 
-        Assert.Equal(41, await memory.Recall().Projection(new PostCount(author)));
+        Assert.Equal(41, await memory.Projection(new PostCount(author)));
     }
 
     [SkippableTheory]
@@ -251,8 +251,8 @@ public sealed class MemoryTests
         }
 
         Assert.Equal(
-            (await plain.Recall().Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single(),
-            (await warped.Recall().Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single()
+            (await plain.Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single(),
+            (await warped.Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single()
         );
     }
 
@@ -273,8 +273,8 @@ public sealed class MemoryTests
         }
 
         Assert.Equal(
-            await plain.Recall().Projection(new PostCount(author)),
-            await warped.Recall().Projection(new PostCount(author))
+            await plain.Projection(new PostCount(author)),
+            await warped.Projection(new PostCount(author))
         );
     }
 
@@ -289,7 +289,7 @@ public sealed class MemoryTests
         await branch.Save(new Post(Guid.NewGuid(), author, "two", 0, DateTime.UtcNow));
         await branch.Commit();
 
-        Assert.Equal(2, await memory.Recall().Projection(new PostCount(author)));
+        Assert.Equal(2, await memory.Projection(new PostCount(author)));
     }
 
     [SkippableTheory]
@@ -331,7 +331,7 @@ public sealed class MemoryTests
         var branch = memory.Branches().Branch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "staged", 0, DateTime.UtcNow));
 
-        Assert.Single(await branch.Recall().Aggregate(new AllPosts()).ToListAsync());
+        Assert.Single(await branch.Aggregate(new AllPosts()).ToListAsync());
     }
 
     [SkippableTheory]
@@ -344,7 +344,7 @@ public sealed class MemoryTests
         await branch.Save(new Post(Guid.NewGuid(), author, "also staged", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
 
-        Assert.Equal(2, await branch.Recall().Projection(new PostCount(author)));
+        Assert.Equal(2, await branch.Projection(new PostCount(author)));
     }
 
     [SkippableTheory]
@@ -361,7 +361,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             new UserPostSummary(post.PostId, author.Username, post.Content, post.LikeCount, 1, staged),
-            (await branch.Recall().Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single()
+            (await branch.Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single()
         );
     }
 
@@ -376,7 +376,7 @@ public sealed class MemoryTests
         await branch.Save(new Measurement(Guid.NewGuid(), 23.0));
         await branch.Commit();
 
-        Assert.Equal(3, await memory.Recall().Projection(new AskedMeasurementCount()));
+        Assert.Equal(3, await memory.Projection(new AskedMeasurementCount()));
     }
 
     [SkippableTheory]
@@ -687,7 +687,7 @@ public sealed class MemoryTests
         Assert.Equal(
             "mine",
             (await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), author)
-                .Recall().Aggregate(new AllPosts())
+                .Aggregate(new AllPosts())
                 .ToListAsync()
             )
             .Single().Content
@@ -709,7 +709,7 @@ public sealed class MemoryTests
 
         Assert.Empty(
             await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), reader)
-                .Recall().Aggregate(new UserFeed(stranger.UserId, 20))
+                .Aggregate(new UserFeed(stranger.UserId, 20))
                 .ToListAsync()
         );
     }
@@ -734,7 +734,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             new[] { "mine, committed", "mine, staged" },
-            (await branch.Recall().Aggregate(new AllPosts()).ToListAsync())
+            (await branch.Aggregate(new AllPosts()).ToListAsync())
                 .Select(post => post.Content)
                 .Order()
         );
@@ -755,7 +755,7 @@ public sealed class MemoryTests
             0,
             await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), Guid.NewGuid())
                 .Branches().Branch()
-                .Recall().Projection(new PostCount(stranger))
+                .Projection(new PostCount(stranger))
         );
     }
 
@@ -775,7 +775,7 @@ public sealed class MemoryTests
         Assert.Equal(
             0,
             await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), author)
-                .Recall().Projection(new PostCount(stranger))
+                .Projection(new PostCount(stranger))
         );
     }
 

@@ -8,8 +8,8 @@ namespace Apia.Query;
 /// query itself.
 /// </summary>
 /// <remarks>
-/// It receives the query, whose public values it reads, the recall and the conditions every entity read here
-/// satisfies. Name in <c>ReadTypes()</c> the types its own statement reads, such as hand-written SQL. Register it
+/// It receives the query, the recall and the conditions every entity read here satisfies. A query that asks with
+/// values keeps them private and nests an envelope for its warps, which hands them over. Name in <c>ReadTypes()</c> the types its own statement reads, such as hand-written SQL. Register it
 /// with <c>With</c> on the backend that needs the faster answer.
 /// <para>
 /// A read through the recall stays inside every scope by itself. A statement past the recall narrows by the
@@ -20,21 +20,25 @@ namespace Apia.Query;
 /// </remarks>
 /// <example>
 /// <code>
-/// public sealed class PostgresLatestPosts(IDocumentStore store) : IAggregateWarp&lt;LatestPosts, Post&gt;
+/// public sealed class LatestPosts(int limit) : AggregateQueryEnvelope&lt;Post&gt;(...)
 /// {
-///     public IEnumerable&lt;Type&gt; ReadTypes() => [typeof(Post)];
+///     private readonly int limit = limit;
 ///
-///     public async IAsyncEnumerable&lt;Post&gt; Results(LatestPosts query, IRecall recall, IConditions conditions)
+///     public abstract class WarpEnvelope : IAggregateWarp&lt;LatestPosts, Post&gt;
 ///     {
-///         await using var session = store.QuerySession();
-///         foreach (var post in await session.Query&lt;Post&gt;()
-///                      .Where(conditions.Condition&lt;Post&gt;().Statement())
-///                      .OrderByDescending(post => post.CreatedAt)
-///                      .Take(query.Limit)
-///                      .ToListAsync())
-///             yield return post;
+///         // a public constructor takes the answer and the types its statement reads
+///
+///         public IEnumerable&lt;Type&gt; ReadTypes() => read;
+///
+///         public IAsyncEnumerable&lt;Post&gt; Results(LatestPosts query, IRecall recall, IConditions conditions)
+///             => answer(query.limit, recall, conditions);
 ///     }
 /// }
+///
+/// public sealed class PostgresLatestPosts(IDocumentStore store) : LatestPosts.WarpEnvelope(
+///     (limit, recall, conditions) => Latest(store, limit, conditions),
+///     typeof(Post)
+/// );
 /// </code>
 /// </example>
 public interface IAggregateWarp<in TQuery, T> where TQuery : IAggregateQuery<T>

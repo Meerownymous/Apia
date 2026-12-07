@@ -52,7 +52,6 @@ public sealed class StorageTests
             7,
             await new Blueprint(new IdentityFor<Post>(post => post.PostId))
                 .In(storage)
-                .Recall()
                 .Projection(new PostCount(Guid.NewGuid()))
         );
 }

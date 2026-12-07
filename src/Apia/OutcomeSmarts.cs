@@ -4,7 +4,7 @@ namespace Apia;
 
 /// <summary>
 /// Chains and matches what is still on its way, so that one await asks for it and answers it:
-/// <c>await branch.Save(tag).Then(branch.Commit).Match(...)</c>.
+/// <c>await branch.Save(tag).Then(branch.Commit)</c>.
 /// </summary>
 public static class OutcomeSmarts
 {

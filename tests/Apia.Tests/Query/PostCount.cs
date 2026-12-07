@@ -1,15 +1,31 @@
+using Apia.Memory;
 using Apia.Query;
 using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>How many posts one author has written; the author is readable for a warp.</summary>
+/// <summary>How many posts one author has written.</summary>
 public sealed class PostCount(Guid authorId) : ProjectionQueryEnvelope<int>(
     async recall => await recall.Vault<Post>().All().CountAsync(post => post.AuthorId == authorId)
 )
 {
-// A warp reads these values; the getters stay until a warp receives them another way.
-#pragma warning disable APIA1010
-    public Guid AuthorId { get; } = authorId;
-#pragma warning restore APIA1010
+    private readonly Guid authorId = authorId;
+
+    /// <summary>A warp of <see cref="PostCount"/>, handed the author the query asks about.</summary>
+    public abstract class WarpEnvelope : IProjectionWarp<PostCount, int>
+    {
+        private readonly Func<Guid, IRecall, Task<int>> answer;
+        private readonly Type[] read;
+
+        /// <summary>The warp answering as the lambda does, whose own statement reads the given types.</summary>
+        public WarpEnvelope(Func<Guid, IRecall, Task<int>> answer, params Type[] read)
+        {
+            this.answer = answer;
+            this.read = read;
+        }
+
+        public IEnumerable<Type> ReadTypes() => read;
+
+        public Task<int> Result(PostCount query, IRecall recall) => answer(query.authorId, recall);
+    }
 }

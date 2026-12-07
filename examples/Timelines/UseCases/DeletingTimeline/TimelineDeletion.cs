@@ -18,7 +18,7 @@ public sealed class TimelineDeletion(IBranches branches)
             : await branch.Delete<Timeline>(request.TimelineId)
                 .Then(() => DeletePostsWithTags(branch, request.TimelineId))
                 .Then(branch.Commit)
-                .Match(OneOf<Deleted, NoSuchTimeline, Stale> (_) => new Deleted(request.TimelineId), stale => stale);
+                is { Value: Stale stale } ? stale : new Deleted(request.TimelineId);
     })
 {
     /// <summary>Whether the timeline the request names is one of the person's.</summary>
@@ -48,7 +48,7 @@ public sealed class TimelineDeletion(IBranches branches)
     /// <summary>Deletes every tag on any of the posts.</summary>
     private static async Task DeleteTags(IBranch branch, IReadOnlyCollection<Guid> postIds)
     {
-        await foreach (var tag in branch.Recall().Aggregate(new TagsOfPosts(postIds)))
+        await foreach (var tag in branch.Aggregate(new TagsOfPosts(postIds)))
             await branch.Delete<Tag>(tag.TagId);
     }
 }

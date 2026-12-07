@@ -75,7 +75,7 @@ public interface IVault<T>
 compiler makes sure it was considered:
 
 ```csharp
-var greeting = (await memory.Vault<User>().Entity(id)).Match(
+var greeting = await memory.Vault<User>().Entity(id).Match(
     user => $"Hello, {user.Username}",
     _    => "Nobody here by that id");
 ```
@@ -107,16 +107,21 @@ The implementation is written in C#, against the recall it is handed, using the 
 
 ```csharp
 public sealed class UserFeed(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
-    new AsAggregateQuery<UserPostSummary>(recall => Feed(userId, limit, recall))
+    recall => Feed(userId, limit, recall)
 )
 {
-    public Guid UserId { get; } = userId;
-    public int Limit { get; } = limit;
+    private readonly Guid userId = userId;
+    private readonly int limit = limit;
+
+    public abstract class WarpEnvelope : IAggregateWarp<UserFeed, UserPostSummary>
+    {
+        // takes the answer a warp gives and hands it userId and limit
+    }
 
     private static async IAsyncEnumerable<UserPostSummary> Feed(Guid userId, int limit, IRecall recall)
     {
         await foreach (var summary in
-            (await recall.Vault<User>().Entity(userId)).Match(
+            await recall.Vault<User>().Entity(userId).Match(
                 author => Summaries(author, limit, recall),
                 _      => AsyncEnumerable.Empty<UserPostSummary>()
             )
@@ -199,11 +204,11 @@ most workloads, that is the right amount of machinery. When production says othe
 supplies a warp for that one query: the backend's own, shorter way to the same answer.
 
 ```csharp
-public sealed class PostgresUserFeed(IDocumentStore store) : IAggregateWarp<UserFeed, UserPostSummary>
-{
-    // one statement, joined and grouped in the database, for the user and the limit the query names
-    public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IMemory memory) => ...;
-}
+public sealed class PostgresUserFeed(IDocumentStore store) : UserFeed.WarpEnvelope(
+    // one statement, joined and grouped in the database, for the user and the limit the query hands over
+    (userId, limit, recall, conditions) => ...,
+    typeof(User), typeof(Post), typeof(Comment)
+);
 
 var memory = new PostgresMemory(
     documentStore,
@@ -216,11 +221,8 @@ The use case still calls `memory.Aggregate(new UserFeed(userId, 20))`. It never 
 cannot tell which implementation answered. The tests keep running against `RamMemory`, where the query
 answers itself.
 
-A warp is handed the query object, which is how it learns what was asked. That has a consequence
-for how a query is written: the values it asks with are readable by anyone holding it — the `record`
-above — because a value in a private field is reachable only by the query's own implementation. This is
-the one place where the project's design rules allow a record to carry behaviour, and the reason is
-exactly this.
+A warp is handed the query object, and the query tells it what was asked: the values stay private, and
+the envelope nested in the query hands them to the warp that wears it.
 
 The constraint tying a query to its result type lives on the `With` method, so supplying a warp
 for the wrong result type is a build error. Supplying none is not an error at all.
@@ -269,7 +271,7 @@ Nothing reaches a store until `Commit`.
 another branch had written that entity, is told so:
 
 ```csharp
-(await branch.Commit()).Match(
+await branch.Commit().Switch(
     committed => Log("saved"),
     stale     => Log(
         "someone else got there first: "

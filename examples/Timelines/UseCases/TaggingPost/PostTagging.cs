@@ -20,7 +20,7 @@ public sealed class PostTagging(IBranches branches)
         return !owns ? new NoSuchPost(request.PostId)
             : string.IsNullOrWhiteSpace(request.Label) ? new Unacceptable("A tag needs a label.")
             : await branch.Save(tag).Then(branch.Commit)
-                .Match(OneOf<Tag, NoSuchPost, Unacceptable, Stale> (_) => tag, stale => stale);
+                is { Value: Stale stale } ? stale : tag;
     })
 {
     /// <summary>Whether the post the request names is one of the person's.</summary>

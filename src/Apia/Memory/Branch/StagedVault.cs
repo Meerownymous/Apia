@@ -18,8 +18,7 @@ public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<
         => staged.Latest.Entities().TryGetValue(id, out var entity) ? entity
             // Absence the branch staged itself goes unnoted, so reading back its own delete keeps the commit fresh.
             : staged.Removed.Contains(id) ? new NotFound(id)
-            : await store.Entity(id)
-                .Match(OneOf<T, NotFound> (stored) => NotedEntity(stored), _ => NotedAbsence(id));
+            : await store.Entity(id) is { Value: Versioned<T> stored } ? NotedEntity(stored) : NotedAbsence(id);
 
     public IAsyncEnumerable<T> All() => Overlay(store.All(), _ => true);
 

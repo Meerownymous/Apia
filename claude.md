@@ -34,7 +34,7 @@ The patterns with their examples, and which rule has an analyzer, stand in `docs
 - Decorator pattern is favorited (composable objects)
 - No internal methods, classes, or members
 - Classes that do not implement interfaces are forbidden, except record and record struct types that carry values and have no behaviour
-- A record is pure data. Whatever has behaviour is a class, a query among them: it wears AggregateQueryEnvelope or ProjectionQueryEnvelope and keeps the values it asks with to itself. APIA1009 warns where a record has behaviour.
+- A record is pure data. Whatever has behaviour is a class, a query among them: it wears AggregateQueryEnvelope or ProjectionQueryEnvelope and keeps the values it asks with private. A query that is warped with them nests a WarpEnvelope, which hands them to the warps that wear it: `tests/Apia.Tests/Query/LatestPosts.cs` shows it. APIA1009 warns where a record has behaviour.
 - Marker interfaces are forbidden
 - Reflection is forbidden, exception: type inspection
 - Public static methods that are not extensions are forbidde
@@ -46,7 +46,9 @@ The patterns with their examples, and which rule has an analyzer, stand in `docs
 - Prefer breaking things up into private static methods, well named, over long hard to read code blocks
 - Prefer flat control flows over nested ones
 - A method holds one return statement, and so does an accessor, a local function and a lambda (Elegant Objects). A conditional expression, a switch expression or a Match chooses the value, one line for each case, and a refusal is a case of its own. Where a try, a loop or a catch finds the value, a local carries it to the one return. APIA3001 warns where a second return stands.
-- An expression carries one await. What is still on its way is chained and matched through OutcomeSmarts: `await branch.Save(tag).Then(branch.Commit).Match(...)`.
+- An expression carries one await. What is still on its way is chained and matched through OutcomeSmarts: `await branch.Save(tag).Then(branch.Commit)`.
+- A union type is spelled once, where it is declared. Where `Match` cannot infer its result from its two cases, a conditional takes its place, which its target types: `await branch.Save(tag).Then(branch.Commit) is { Value: Stale stale } ? stale : tag`.
+- A query is asked of a branch or a memory in one call, through QuerySmarts: `branch.Aggregate(new TagsOfPosts(postIds))`, and `Projection` likewise.
 - The body of a use case shows its whole flow, one line for each step that matters: what it reads, what it refuses, what it saves and where it commits. A reader follows the use case from the body alone. A well-named method carries the detail of a step and does the one thing its name says.
 - A closing parenthesis stands level with the line that opened its pair. Where a pair spans lines, the `)` begins a line of its own at that indentation, behind at most the other closing signs of the same level, and what lies between stands one level deeper. This holds in every file of the repo, tests and examples included. `src/Apia/Identity/GivenIdentity.cs` shows it. APIA2001 fails the build where a `)` stands elsewhere.
 - Prose in this repo states a fact in the affirmative, and a sentence carries only what holds. The forms "X, not Y", "X rather than Y" and "X statt Y" are out, in doc comments, commit messages and ADR headings as much as in a report: a statement already excludes everything else by saying itself, so naming one of the things it excludes costs the reader a parse and settles nothing. Where the excluded half carries the information, say it as a fact of its own: "A record, where the other outcomes are record structs". A quotation keeps its source's words.

@@ -8,7 +8,7 @@ namespace Apia.Memory.Vault;
 public sealed class StoreVault<T>(IStore<T> store) : IVault<T>
 {
     public async Task<OneOf<T, NotFound>> Entity(Guid id)
-        => await store.Entity(id).Match(OneOf<T, NotFound> (stored) => stored.Entity, missing => missing);
+        => await store.Entity(id) is { Value: Versioned<T> stored } ? stored.Entity : new NotFound(id);
 
     public IAsyncEnumerable<T> All() => store.All();
 

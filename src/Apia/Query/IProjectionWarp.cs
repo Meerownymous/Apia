@@ -7,7 +7,8 @@ namespace Apia.Query;
 /// query itself.
 /// </summary>
 /// <remarks>
-/// It receives the query, whose public values it reads, and the recall. Name in <c>ReadTypes()</c> the types its
+/// It receives the query and the recall. A query that asks with values hands them to the warps that wear the
+/// envelope nested in it, as <see cref="IAggregateWarp{TQuery,T}"/> shows. Name in <c>ReadTypes()</c> the types its
 /// own statement reads, such as hand-written SQL; behind a scope covering one of them, the query answers through
 /// its own implementation. A count over a large type is the usual reason to register one on Postgres.
 /// </remarks>

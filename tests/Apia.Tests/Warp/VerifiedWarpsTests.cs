@@ -31,7 +31,7 @@ public sealed class VerifiedWarpsTests
 
         Assert.Equal(
             new UserPostSummary(post.PostId, author.Username, post.Content, post.LikeCount, 1, written),
-            (await memory.Recall().Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single()
+            (await memory.Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single()
         );
     }
 
@@ -47,7 +47,7 @@ public sealed class VerifiedWarpsTests
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
         await branch.Commit();
 
-        Assert.Equal(2, await memory.Recall().Projection(new PostCount(author)));
+        Assert.Equal(2, await memory.Projection(new PostCount(author)));
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class VerifiedWarpsTests
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "second", 0, DateTime.UtcNow));
         await branch.Commit();
 
-        Assert.Equal(2, (await memory.Recall().Aggregate(new AllPosts()).ToListAsync()).Count);
+        Assert.Equal(2, (await memory.Aggregate(new AllPosts()).ToListAsync()).Count);
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class VerifiedWarpsTests
                 new ExampleIdentities(),
                 new VerifiedWarps(new EmptyWarps().With(new HandWrittenUserFeed()))
             )
-                .Recall().Aggregate(new UserFeed(Guid.NewGuid(), 3)).ToListAsync()
+                .Aggregate(new UserFeed(Guid.NewGuid(), 3)).ToListAsync()
         );
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class VerifiedWarpsTests
                 new ExampleIdentities(),
                 new VerifiedWarps(new EmptyWarps().With(new HandWrittenPostCount(41)))
             )
-                .Recall().Projection(new PostCount(Guid.NewGuid()))
+                .Projection(new PostCount(Guid.NewGuid()))
         );
 
     [Fact]
@@ -91,7 +91,7 @@ public sealed class VerifiedWarpsTests
                     new ExampleIdentities(),
                     new VerifiedWarps(new EmptyWarps().With(new HandWrittenPostCount(41)))
                 )
-                    .Recall().Projection(new PostCount(Guid.NewGuid()))
+                    .Projection(new PostCount(Guid.NewGuid()))
             )).Message
         );
 
@@ -105,7 +105,7 @@ public sealed class VerifiedWarpsTests
                     new ExampleIdentities(),
                     new VerifiedWarps(new EmptyWarps().With(new UnlistedPostCount()))
                 )
-                    .Recall().Projection(new PostCount(Guid.NewGuid()))
+                    .Projection(new PostCount(Guid.NewGuid()))
             )).Message
         );
 
@@ -120,7 +120,7 @@ public sealed class VerifiedWarpsTests
                     new ExampleIdentities(),
                     new VerifiedWarps(new EmptyWarps().With(new PostListedMeasurementCount()))
                 )
-                    .Recall().Projection(new AskedMeasurementCount())
+                    .Projection(new AskedMeasurementCount())
             )).Message
         );
 
@@ -172,7 +172,7 @@ public sealed class VerifiedWarpsTests
                 new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
                 reader
             )
-                .Recall().Aggregate(new LatestPosts(10)).Select(post => post.Content).ToListAsync()
+                .Aggregate(new LatestPosts(10)).Select(post => post.Content).ToListAsync()
         );
     }
 
@@ -194,7 +194,7 @@ public sealed class VerifiedWarpsTests
                 new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
                 reader
             )
-                .Recall().Aggregate(new LatestPosts(1)).ToListAsync()
+                .Aggregate(new LatestPosts(1)).ToListAsync()
         );
     }
 }

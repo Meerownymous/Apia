@@ -36,7 +36,7 @@ public interface IVault<T>
 every condition.
 
 ```csharp
-var greeting = (await recall.Vault<User>().Entity(id)).Match(
+var greeting = await recall.Vault<User>().Entity(id).Match(
     user => $"Hello, {user.Username}",
     _    => "Nobody here by that id");
 ```
@@ -118,15 +118,10 @@ types a query reads are recorded while it answers
 
 ```csharp
 public sealed class UserFeed(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
-    new AsAggregateQuery<UserPostSummary>(recall => ...)
-)
-{
-    public Guid UserId { get; } = userId;
+    recall => ...
+);
 
-    public int Limit { get; } = limit;
-}
-
-await foreach (var summary in memory.Recall().Aggregate(new UserFeed(userId, 20)))
+await foreach (var summary in memory.Aggregate(new UserFeed(userId, 20)))
     Console.WriteLine(summary.Content);
 ```
 
@@ -135,17 +130,31 @@ unchanged on every backend.
 
 ## Warps
 
-The composition may give a backend a shorter way to a query's answer: a warp. The warp receives the
-query, so a query keeps its values public, as `UserFeed` above does. A warp names the entity types its
-own statement reads. A query without a warp runs its own implementation.
+The composition may give a backend a shorter way to a query's answer: a warp. A query keeps its values
+private and nests an envelope for its warps, which hands them over. A warp names the entity types its own
+statement reads. A query without a warp runs its own implementation.
 
 ```csharp
-public sealed class PostgresUserFeed(IDocumentStore store) : IAggregateWarp<UserFeed, UserPostSummary>
+public sealed class UserFeed(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(...)
 {
-    public IEnumerable<Type> ReadTypes() => [typeof(User), typeof(Post), typeof(Comment)];
+    private readonly Guid userId = userId;
+    private readonly int limit = limit;
 
-    public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall, IConditions conditions) => ...;
+    public abstract class WarpEnvelope : IAggregateWarp<UserFeed, UserPostSummary>
+    {
+        // a public constructor takes the answer and the types its statement reads
+
+        public IEnumerable<Type> ReadTypes() => read;
+
+        public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall, IConditions conditions)
+            => answer(query.userId, query.limit, recall, conditions);
+    }
 }
+
+public sealed class PostgresUserFeed(IDocumentStore store) : UserFeed.WarpEnvelope(
+    (userId, limit, recall, conditions) => ...,
+    typeof(User), typeof(Post), typeof(Comment)
+);
 
 var warps = new EmptyWarps().With(new PostgresUserFeed(documentStore));
 ```
@@ -178,7 +187,7 @@ public interface IBranch
 var branch = memory.Branches().Branch();
 await branch.Save(post with { LikeCount = post.LikeCount + 1 });
 
-(await branch.Commit()).Match(
+await branch.Commit().Switch(
     committed => Log("saved"),
     stale     => Log(string.Join(", ", stale.Changes.Select(c => $"{c.EntityType.Name} {c.Id}"))));
 ```

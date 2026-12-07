@@ -14,5 +14,5 @@ public sealed class TimelineCreation(IBranches branches)
         var timeline = new Timeline(Guid.NewGuid(), request.OwnerId, request.Title);
         return string.IsNullOrWhiteSpace(request.Title) ? new Unacceptable("A timeline needs a title.")
             : await branch.Save(timeline).Then(branch.Commit)
-                .Match(OneOf<Timeline, Unacceptable, Stale> (_) => timeline, stale => stale);
+                is { Value: Stale stale } ? stale : timeline;
     });

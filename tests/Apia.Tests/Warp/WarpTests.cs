@@ -22,7 +22,7 @@ public sealed class WarpTests
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "from the store", 0, DateTime.UtcNow));
         await branch.Commit();
 
-        Assert.Equal(answer, (await memory.Recall().Aggregate(new AllPosts()).ToListAsync()).Single());
+        Assert.Equal(answer, (await memory.Aggregate(new AllPosts()).ToListAsync()).Single());
     }
 
     [Fact]
@@ -34,7 +34,7 @@ public sealed class WarpTests
         await branch.Save(stored);
         await branch.Commit();
 
-        Assert.Equal(stored, (await memory.Recall().Aggregate(new AllPosts()).ToListAsync()).Single());
+        Assert.Equal(stored, (await memory.Aggregate(new AllPosts()).ToListAsync()).Single());
     }
 
     [Fact]
@@ -45,7 +45,7 @@ public sealed class WarpTests
 
         Assert.Equal(
             new[] { user.ToString(), user.ToString(), user.ToString() },
-            (await memory.Recall().Aggregate(new UserFeed(user, 3)).ToListAsync())
+            (await memory.Aggregate(new UserFeed(user, 3)).ToListAsync())
             .Select(summary => summary.AuthorName)
         );
     }
@@ -55,7 +55,7 @@ public sealed class WarpTests
     {
         var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps().With(new HandWrittenPostCount(41)));
 
-        Assert.Equal(41, await memory.Recall().Projection(new PostCount(Guid.NewGuid())));
+        Assert.Equal(41, await memory.Projection(new PostCount(Guid.NewGuid())));
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed class WarpTests
                 new EmptyScopes<Guid>().With(new AuthorScope()),
                 Guid.NewGuid()
             )
-                .Recall().Projection(new MeasurementCount())
+                .Projection(new MeasurementCount())
         );
 
     [Fact]
@@ -81,6 +81,6 @@ public sealed class WarpTests
                 new EmptyScopes<Guid>().With(new AuthorScope()),
                 Guid.NewGuid()
             )
-                .Recall().Projection(new PostCount(Guid.NewGuid()))
+                .Projection(new PostCount(Guid.NewGuid()))
         );
 }

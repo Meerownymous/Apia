@@ -1,0 +1,45 @@
+using Apia.Memory;
+using Apia.Query;
+using Apia.Ram;
+using Apia.Tests.Entities;
+using Apia.Tests.Identity;
+using Apia.Tests.Query;
+using Xunit;
+
+namespace Apia.Tests;
+
+public sealed class QuerySmartsTests
+{
+    [Fact]
+    public async Task Aggregate_GivesWhatTheBranchHolds()
+    {
+        var branch = new RamMemory(new ExampleIdentities(), new EmptyWarps()).Branches().Branch();
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "staged", 0, DateTime.UnixEpoch);
+        await branch.Save(post);
+
+        Assert.Equal([post], await branch.Aggregate(new AllPosts()).ToListAsync());
+    }
+
+    [Fact]
+    public async Task Projection_CountsWhatTheBranchHolds()
+    {
+        var branch = new RamMemory(new ExampleIdentities(), new EmptyWarps()).Branches().Branch();
+        var author = Guid.NewGuid();
+        await branch.Save(new Post(Guid.NewGuid(), author, "staged", 0, DateTime.UnixEpoch));
+
+        Assert.Equal(1, await branch.Projection(new PostCount(author)));
+    }
+
+    [Fact]
+    public async Task Aggregate_GivesNothingOfAnEmptyMemory()
+        => Assert.Empty(
+            await new RamMemory(new ExampleIdentities(), new EmptyWarps()).Aggregate(new AllPosts()).ToListAsync()
+        );
+
+    [Fact]
+    public async Task Projection_CountsNothingInAnEmptyMemory()
+        => Assert.Equal(
+            0,
+            await new RamMemory(new ExampleIdentities(), new EmptyWarps()).Projection(new PostCount(Guid.NewGuid()))
+        );
+}

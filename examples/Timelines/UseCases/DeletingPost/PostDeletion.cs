@@ -18,7 +18,7 @@ public sealed class PostDeletion(IBranches branches)
             : await branch.Delete<Post>(request.PostId)
                 .Then(() => DeleteTags(branch, [request.PostId]))
                 .Then(branch.Commit)
-                .Match(OneOf<Deleted, NoSuchPost, Stale> (_) => new Deleted(request.PostId), stale => stale);
+                is { Value: Stale stale } ? stale : new Deleted(request.PostId);
     })
 {
     /// <summary>Whether the post the request names is one of the person's.</summary>
@@ -29,7 +29,7 @@ public sealed class PostDeletion(IBranches branches)
     /// <summary>Deletes every tag on any of the posts.</summary>
     private static async Task DeleteTags(IBranch branch, IReadOnlyCollection<Guid> postIds)
     {
-        await foreach (var tag in branch.Recall().Aggregate(new TagsOfPosts(postIds)))
+        await foreach (var tag in branch.Aggregate(new TagsOfPosts(postIds)))
             await branch.Delete<Tag>(tag.TagId);
     }
 }

@@ -18,7 +18,7 @@ public sealed class TimelinePosting(IBranches branches, IClock clock)
         return !owns ? new NoSuchTimeline(request.TimelineId)
             : !Acceptable(request) ? Refusal(request)
             : await branch.Save(post).Then(branch.Commit)
-                .Match(OneOf<Post, NoSuchTimeline, Unacceptable, Stale> (_) => post, stale => stale);
+                is { Value: Stale stale } ? stale : post;
     })
 {
     /// <summary>Whether the timeline the request names is one of the person's.</summary>
