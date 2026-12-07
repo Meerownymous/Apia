@@ -24,7 +24,8 @@ public sealed class PostgresTimelineMemory(string connection, string schema) : I
                 {
                     MaxPoolSize = Pool,
                     ConnectionIdleLifetime = 1,
-                    ConnectionPruningInterval = 1
+                    ConnectionPruningInterval = 1,
+                    MaxAutoPrepare = 32
                 }.ConnectionString);
             options.AutoCreateSchemaObjects = AutoCreate.All;
             options.DatabaseSchemaName = schema;
