@@ -6,7 +6,8 @@ status: accepted
 
 Each file declares the namespace its folder spells, so a type's namespace leads to its file: `Apia`
 (holding `None`), `Apia.Composition`, `Apia.Identity`, `Apia.Memory`, `Apia.Memory.Branch`,
-`Apia.Memory.Branch.Commit`, `Apia.Memory.Store`, `Apia.Memory.Vault`, `Apia.Query`, `Apia.Scope`.
+`Apia.Memory.Branch.Commit`, `Apia.Memory.Store`, `Apia.Memory.Vault`, `Apia.Query`, `Apia.Scope`,
+`Apia.Seeding`.
 
 A folder under a published root carries a name that no type reaches unqualified, in this repo or in a
 consumer's file, the BCL's names first.

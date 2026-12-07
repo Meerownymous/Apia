@@ -16,9 +16,10 @@ public sealed class ScenarioTests
     public async Task Plant_SavesTheSeedsOfEveryNestedScenario(IStorage storage)
     {
         var memory = new Blueprint(new IdentityFor<User>(user => user.UserId)).In(storage);
-        var ada = new User(Guid.NewGuid(), "Ada");
-        var bob = new User(Guid.NewGuid(), "Bob");
-        await new Scenario(new Scenario(new Seed<User>(ada)), new Seed<User>(bob)).Plant(memory);
+        await new Scenario(
+                new Scenario(new Seed<User>(new User(Guid.NewGuid(), "Ada"))),
+                new Seed<User>(new User(Guid.NewGuid(), "Bob")))
+            .Plant(memory);
 
         Assert.Equal(
             new[] { "Ada", "Bob" },
@@ -69,5 +70,19 @@ public sealed class ScenarioTests
         Assert.True(
             (await new OvertakenSeed(memory, new User(Guid.NewGuid(), "Ada")).Plant(memory))
             .Match(_ => false, _ => true));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Storages))]
+    public async Task Plant_WritesNothing_WhenItAnswersStale(IStorage storage)
+    {
+        var memory = new Blueprint(new IdentityFor<User>(user => user.UserId)).In(storage);
+        var ada = new User(Guid.NewGuid(), "Ada");
+        await new OvertakenSeed(memory, ada).Plant(memory);
+
+        Assert.Equal(
+            "Ada",
+            (await memory.Recall().Vault<User>().Entity(ada.UserId))
+                .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound")));
     }
 }
