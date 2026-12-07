@@ -2,8 +2,8 @@ using Apia;
 using Apia.Identity;
 using Apia.Memory;
 using Timelines.Clock;
-using Timelines.Posts;
-using Timelines.Timelines;
+using Timelines.UseCases.Posts;
+using Timelines.UseCases.Timelines;
 using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;

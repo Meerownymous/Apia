@@ -1,7 +1,7 @@
 using Apia;
 using Apia.Identity;
 using Apia.Memory;
-using Timelines.Posts;
+using Timelines.UseCases.Posts;
 using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;

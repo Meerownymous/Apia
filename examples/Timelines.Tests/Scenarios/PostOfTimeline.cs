@@ -1,6 +1,6 @@
 using Apia.Seeding;
-using Timelines.Posts;
-using Timelines.Timelines;
+using Timelines.UseCases.Posts;
+using Timelines.UseCases.Timelines;
 
 namespace Timelines.Tests.Scenarios;
 

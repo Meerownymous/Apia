@@ -1,8 +1,8 @@
 using Apia.Composition;
 using Apia.Identity;
-using Timelines.Posts;
-using Timelines.Tags;
-using Timelines.Timelines;
+using Timelines.UseCases.Posts;
+using Timelines.UseCases.Tags;
+using Timelines.UseCases.Timelines;
 
 namespace Timelines.Backend;
 

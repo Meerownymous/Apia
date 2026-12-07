@@ -81,7 +81,7 @@ public sealed class PostTagging(IBranches branches)
 ```
 
 - One line for each step that matters. A reader follows the use case from the body alone.
-- An application's folders are the entities of its problem domain, each named in the plural: `Timelines`, `Posts`, `Tags`. A folder holds the parts of its entity: the record, its identity, its queries, its use cases and their outcomes. What every use case shares stands in `UseCases`. `examples/Timelines` shows it.
+- `UseCases` holds a folder for each entity of the problem domain, named in the plural: `Timelines`, `Posts`, `Tags`. A folder holds the parts of its entity: the record, its identity, its queries, its use cases and their outcomes. What every use case shares stands in `UseCases` itself. `examples/Timelines/UseCases` shows it.
 - A use case is one file, and the class holds its request as a nested record named `Wish`: `PostTagging` is asked with `PostTagging.Wish`.
 - A use case that reads is named for what it hands back: `OwnedTimelines`, `ListedTimeline`, `PostsWithTag`.
 - A well-named method carries the detail of a step and does the one thing its name says.

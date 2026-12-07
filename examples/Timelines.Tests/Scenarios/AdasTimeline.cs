@@ -1,5 +1,5 @@
 using Apia.Seeding;
-using Timelines.Timelines;
+using Timelines.UseCases.Timelines;
 using Timelines.Web.Visitors;
 
 namespace Timelines.Tests.Scenarios;
