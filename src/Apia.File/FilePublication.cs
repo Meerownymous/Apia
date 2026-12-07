@@ -285,8 +285,23 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     {
         foreach (var erased in Erasures(due).GroupBy(erasure => erasure.File).Where(erased => System.IO.File.Exists(erased.Key)))
             Erase(erased.Key, erased.ToList(), flushed);
-        foreach (var leftover in Leftovers(due))
+        foreach (var leftover in Leftovers(due).Where(leftover => leftover.Waiting.Type != LogReaders))
             Delete(leftover.File);
+        Retire(Leftovers(due).Where(leftover => leftover.Waiting.Type == LogReaders));
+    }
+
+    /// <summary>
+    /// Deletes these logs, oldest first, up to the first one the system keeps, so every newer log stands as long
+    /// as an older one does.
+    /// </summary>
+    private static void Retire(IEnumerable<Leftover> logs)
+    {
+        foreach (var log in logs.OrderBy(log => log.Waiting.Generation))
+        {
+            Delete(log.File);
+            if (System.IO.File.Exists(log.File))
+                return;
+        }
     }
 
     /// <summary>The generations up to this one whose marks a reader of the type holds open.</summary>
