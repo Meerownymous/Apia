@@ -80,7 +80,9 @@ var onDisk     = blueprint.In(new FileStorage("/var/lib/myapp"));
 var inPostgres = blueprint.In(new PostgresStorage("Host=db;Database=app;Username=app;Password=…"));
 ```
 
-A storage takes the warps for its queries, and each `In` builds another memory
+A storage takes the warps for its queries. Each `In` builds another memory, so build one per process: a
+Postgres memory brings a pool of its own, and a second File memory on one directory can lose commits. An id
+derived by hand works in a blueprint on Ram and File
 ([ADR-0028](docs/adr/0028-a-blueprint-is-built-in-a-storage.md)).
 
 ## Postgres
@@ -96,7 +98,7 @@ connection string naming `Maximum Pool Size` or `Max Auto Prepare` sets its own
 A query that reads while it streams holds two connections, and the default pool carries 16 of those at once.
 Gather the stream first, or name a wider pool.
 
-Warps, specialised stores and Marten settings of your own take a document store and a guard:
+Specialised stores and Marten settings of your own take a document store and a guard:
 
 ```csharp
 var inPostgres = new PostgresMemory(

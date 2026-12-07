@@ -33,8 +33,9 @@ The connection string gets, wherever it names no value of its own:
 | `Max Auto Prepare` | 32 ([ADR-0021](0021-a-postgres-store-streams-and-saves-many-entities-at-once.md)) |
 
 The commit turn is as wide as the pool. Marten keeps its own schema and creates and updates it as it does
-by default; a second argument ahead of the identities names another schema. Warps, specialised stores and
-further Marten settings stay with the constructor that takes a document store.
+by default; a second argument ahead of the identities names another schema. Specialised stores and further
+Marten settings stay with the constructor that takes a document store. Warps come with a connection string
+too ([ADR-0028](0028-a-blueprint-is-built-in-a-storage.md)).
 
 ## Why
 
