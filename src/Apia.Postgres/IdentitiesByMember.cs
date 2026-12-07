@@ -9,7 +9,7 @@ namespace Apia.Postgres;
 /// </summary>
 public sealed class IdentitiesByMember(IIdentities inner) : IIdentities
 {
-    private readonly ISet<Type> membered = Membered(inner);
+    private readonly ISet<Type> membered = MemberedTypes(inner);
 
     public OneOf<IIdentity<T>, None> Identity<T>()
         => inner.Identity<T>().Match<OneOf<IIdentity<T>, None>>(
@@ -23,10 +23,10 @@ public sealed class IdentitiesByMember(IIdentities inner) : IIdentities
 
     public void NoteIdMembers(IIdMembers members) => inner.NoteIdMembers(members);
 
-    private static ISet<Type> Membered(IIdentities identities)
+    private static ISet<Type> MemberedTypes(IIdentities identities)
     {
         var types = new HashSet<Type>();
-        identities.NoteIdMembers(new MemberedTypes(types));
+        identities.NoteIdMembers(new IdMembersNotingTypes(types));
         return types;
     }
 }

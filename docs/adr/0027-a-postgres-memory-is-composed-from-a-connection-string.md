@@ -5,9 +5,25 @@ status: accepted
 # A Postgres memory is composed from a connection string
 
 `new PostgresMemory(connection, identities)` builds the Marten document store itself. An identity given as
-a member, `With<Post>(post => post.PostId)`, is the one declaration of an id: `IIdentities.NoteIdMembers`
-hands each member to an `IIdMembers`, and Postgres makes it Marten's document id. `RamMemory(identities)`
-and `FileMemory(directory, identities)` take the same identities.
+a member is the one declaration of an id: `IIdentities.NoteIdMembers` hands each member to an `IIdMembers`,
+and Postgres makes it Marten's document id. `RamMemory(identities)` and `FileMemory(directory, identities)`
+take the same identities.
+
+Two forms declare it, over the same code:
+
+```csharp
+new PostgresMemory(connection,
+    new IdentityFor<Post>(post => post.PostId),
+    new IdentityFor<User>(user => user.UserId));
+
+var identities = new EmptyIdentities().With<Post>(post => post.PostId).With<User>(user => user.UserId);
+new PostgresMemory(connection, identities);
+```
+
+`IdentityFor<T>` is an `IIdentities` holding one type, so identities of different types fit one list. The
+short constructors take `params IIdentities[]` and join them, and `With<T>` joins the chain so far with one
+more `IdentityFor<T>`. Of two identities for a type, the later one holds. `IdentityFor<T>` is singular where
+a composition is otherwise plural: it is the one entry a caller lists.
 
 The connection string gets, wherever it names no value of its own:
 
@@ -17,8 +33,8 @@ The connection string gets, wherever it names no value of its own:
 | `Max Auto Prepare` | 32 ([ADR-0021](0021-a-postgres-store-streams-and-saves-many-entities-at-once.md)) |
 
 The commit turn is as wide as the pool. Marten keeps its own schema and creates and updates it as it does
-by default; a third argument names another schema. Warps, specialised stores and further Marten settings
-stay with the constructor that takes a document store.
+by default; a second argument ahead of the identities names another schema. Warps, specialised stores and
+further Marten settings stay with the constructor that takes a document store.
 
 ## Why
 
@@ -31,6 +47,10 @@ An `IIdentity<T>` written by hand names no member. A Postgres memory composed fr
 refuses a commit saving such a type with `InvalidOperationException`; Ram and File save it. Marten keeps a
 document under one of its members, so under Marten's own convention an identity reading another member
 would save under one id and be looked up under another.
+
+Reads and removals of such a type, and of a type given no identity at all, fall to Marten's convention:
+where it finds no `Id`, they throw `InvalidDocumentException`, where Ram and File answer `NotFound` and
+`Committed`.
 
 A member identity reads a member of the entity itself. `With` refuses every other expression with
 `ArgumentException`, on every backend.
@@ -57,6 +77,10 @@ held by a commit waiting for that table: of 64 first commits at once, 5 failed a
 and 40, with connection timeouts. `PostgresCommitStep` creates the tables before it takes its connection,
 and all 64 commit at every width from 2 to 40.
 
+This covers the types a memory keeps in its own document tables. A specialised store that writes a Marten
+document of its own creates that table inside the commit: compose its turn one narrower than the pool, or
+create the schema ahead.
+
 ## Consequences
 
 - A query that reads while it streams holds two connections. The default pool carries 16 such queries at
@@ -65,8 +89,7 @@ and all 64 commit at every width from 2 to 40.
 - A caller who names a `Maximum Pool Size` sets the turn with it.
 - Each memory holds a pool of its own for the life of the process. A stock server's 100 connections serve four of them.
 - Behind a pooler that keeps no prepared statements, the connection string says `Max Auto Prepare=0`.
-- A type read without any identity falls to Marten's convention: where it finds no `Id`, the read throws
-  `InvalidDocumentException`, where Ram and File answer `NotFound`. `PostgresMemoryTests` names it.
+- `PostgresMemoryTests` names each of these differences.
 - `PostgresBranchTests` holds that first commits go through a turn as wide as the pool. It fails against
   f5b40cd.
 - `IdentifiedMemoryTests` holds the short compositions to the same answers on every backend.

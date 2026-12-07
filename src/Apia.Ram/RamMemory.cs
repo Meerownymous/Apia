@@ -1,4 +1,5 @@
 using Apia;
+using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
@@ -25,8 +26,8 @@ public sealed class RamMemory : IMemory
     private readonly IBranches branches;
 
     /// <summary>A memory of the identified types, whose queries all answer by their own implementation.</summary>
-    public RamMemory(IIdentities identities)
-        : this(identities, new EmptyWarps())
+    public RamMemory(params IIdentities[] identities)
+        : this(new JoinedIdentities(identities), new EmptyWarps())
     {
     }
 

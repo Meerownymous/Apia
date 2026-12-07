@@ -1,4 +1,5 @@
 using Apia;
+using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
@@ -34,8 +35,8 @@ public sealed class FileMemory : IMemory
     private readonly IBranches branches;
 
     /// <summary>A memory of the identified types under the directory, whose queries all answer by their own implementation.</summary>
-    public FileMemory(string directory, IIdentities identities)
-        : this(directory, identities, new EmptyWarps())
+    public FileMemory(string directory, params IIdentities[] identities)
+        : this(directory, new JoinedIdentities(identities), new EmptyWarps())
     {
     }
 

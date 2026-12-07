@@ -43,9 +43,10 @@ public sealed class PostgresCommitStep(
     {
         var documents = new HashSet<Type>();
         await using var session = store.LightweightSession();
-        // Resolving first reports an entity no id can be read from ahead of what Marten would say about its type.
+        // Asking for the changes notes each document type. Resolving them throws for an entity no id can be read
+        // from, ahead of anything Marten would say about its type.
         new StagedBranchChanges(
-                staged.Changes(new PostgresStores(session, identities, new NotedDocumentTypes(stores, documents))))
+                staged.Changes(new PostgresStores(session, identities, new StoresNotingDocumentTypes(stores, documents))))
             .Resolution();
         foreach (var document in documents)
             await store.Storage.Database.EnsureStorageExistsAsync(document);

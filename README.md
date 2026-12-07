@@ -57,13 +57,22 @@ var onDisk     = new FileMemory("/var/lib/myapp", identities);
 var inPostgres = new PostgresMemory("Host=db;Database=app;Username=app;Password=…", identities);
 ```
 
+The same identities can be listed where the memory is made:
+
+```csharp
+var memory = new RamMemory(
+    new IdentityFor<User>(user => user.UserId),
+    new IdentityFor<Post>(post => post.PostId));
+```
+
 An id derived by hand implements `IIdentity<T>`, as in `With(new LikeId())`. Ram and File take it as it is;
 Postgres takes it with a document store of your own, below.
 
 ## Postgres
 
 `new PostgresMemory(connection, identities)` configures Marten from the identities, creates and updates its
-tables in Marten's default schema, and takes another schema as a third argument. Make one per process.
+tables in Marten's default schema, and takes another schema as a second argument ahead of the identities. Make
+one per process.
 
 It runs on a pool of 20 connections with as many commits at once, and keeps 32 statements prepared. A
 connection string naming `Maximum Pool Size` or `Max Auto Prepare` sets its own

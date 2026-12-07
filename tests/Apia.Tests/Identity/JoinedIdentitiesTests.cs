@@ -6,19 +6,9 @@ using Xunit;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>Identities given by the member holding the id.</summary>
-public sealed class IdentitiesWithMemberTests
+/// <summary>Several identities as one, whether listed or chained with <c>With</c>.</summary>
+public sealed class JoinedIdentitiesTests
 {
-    [Fact]
-    public void Identity_ReadsTheIdFromTheMember()
-    {
-        var user = new User(Guid.NewGuid(), "Ada");
-
-        Assert.Equal(
-            user.UserId,
-            new GivenIdentity<User>(new EmptyIdentities().With<User>(each => each.UserId)).Of(user));
-    }
-
     [Fact]
     public void NoteIdMembers_NamesEveryMemberGiven()
     {
@@ -32,12 +22,26 @@ public sealed class IdentitiesWithMemberTests
     }
 
     [Fact]
+    public void Identity_ReadsTheLaterMember_WhenATypeIsGivenTwice()
+    {
+        var comment = new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "hi", DateTime.UtcNow);
+
+        Assert.Equal(
+            comment.CommentId,
+            new GivenIdentity<Comment>(
+                    new JoinedIdentities(
+                        new IdentityFor<Comment>(each => each.PostId),
+                        new IdentityFor<Comment>(each => each.CommentId)))
+                .Of(comment));
+    }
+
+    [Fact]
     public void NoteIdMembers_NamesTheLaterMember_WhenATypeIsGivenTwice()
     {
         var noted = new List<string>();
-        new EmptyIdentities()
-            .With<Comment>(comment => comment.PostId)
-            .With<Comment>(comment => comment.CommentId)
+        new JoinedIdentities(
+                new IdentityFor<Comment>(comment => comment.PostId),
+                new IdentityFor<Comment>(comment => comment.CommentId))
             .NoteIdMembers(new RecordedIdMembers(noted));
 
         Assert.Equal(new[] { "Comment: comment => comment.CommentId" }, noted);
@@ -53,18 +57,5 @@ public sealed class IdentitiesWithMemberTests
             .NoteIdMembers(new RecordedIdMembers(noted));
 
         Assert.Empty(noted);
-    }
-
-    [Fact]
-    public void With_RefusesAnExpressionThatIsNoMemberOfTheEntity()
-        => Assert.Throws<ArgumentException>(
-            () => new EmptyIdentities().With<User>(user => Guid.Parse(user.Username)));
-
-    [Fact]
-    public void With_RefusesAMemberOfAnotherObject()
-    {
-        var other = new User(Guid.NewGuid(), "Grace");
-
-        Assert.Throws<ArgumentException>(() => new EmptyIdentities().With<User>(user => other.UserId));
     }
 }

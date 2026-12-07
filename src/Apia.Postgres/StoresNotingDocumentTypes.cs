@@ -6,7 +6,7 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>The given specialised stores, noting every type they leave to a Marten document table.</summary>
-public sealed class NotedDocumentTypes(IStoresIn<IDocumentSession> inner, ICollection<Type> documents)
+public sealed class StoresNotingDocumentTypes(IStoresIn<IDocumentSession> inner, ICollection<Type> documents)
     : IStoresIn<IDocumentSession>
 {
     public OneOf<IStore<T>, None> Store<T>(IDocumentSession session)

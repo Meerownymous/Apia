@@ -20,8 +20,8 @@ public sealed class PostgresMemoryTests
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var branch = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            new EmptyIdentities().With(new PostId()),
-            $"apia_{Guid.NewGuid():N}").Branches().Branch();
+            $"apia_{Guid.NewGuid():N}",
+            new EmptyIdentities().With(new PostId())).Branches().Branch();
 
         Assert.Contains(
             "With<Post>(",
@@ -37,13 +37,40 @@ public sealed class PostgresMemoryTests
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
-        var memory = new PostgresMemory(
-            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            new EmptyIdentities(),
-            $"apia_{Guid.NewGuid():N}");
 
         await Assert.ThrowsAsync<InvalidDocumentException>(
-            () => memory.Recall().Vault<Note>().Entity(Guid.NewGuid()));
+            () => new PostgresMemory(
+                    $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+                    $"apia_{Guid.NewGuid():N}")
+                .Recall().Vault<Note>().Entity(Guid.NewGuid()));
+    }
+
+    [SkippableFact]
+    public async Task Vault_Entity_Fails_ForAHandWrittenIdentityWhereMartenFindsNoId()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+
+        await Assert.ThrowsAsync<InvalidDocumentException>(
+            () => new PostgresMemory(
+                    $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+                    $"apia_{Guid.NewGuid():N}",
+                    new EmptyIdentities().With(new PostId()))
+                .Recall().Vault<Post>().Entity(Guid.NewGuid()));
+    }
+
+    [SkippableFact]
+    public async Task Branch_Commit_Fails_ForARemovalWhereMartenFindsNoId()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var branch = new PostgresMemory(
+            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"apia_{Guid.NewGuid():N}",
+            new EmptyIdentities().With(new PostId())).Branches().Branch();
+        await branch.Delete<Post>(Guid.NewGuid());
+
+        await Assert.ThrowsAsync<InvalidDocumentException>(() => branch.Commit());
     }
 
     [SkippableFact]
@@ -54,8 +81,8 @@ public sealed class PostgresMemoryTests
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresMemory(
             $"{connection};Maximum Pool Size=2;Timeout=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            new EmptyIdentities().With<User>(user => user.UserId),
-            schema);
+            schema,
+            new EmptyIdentities().With<User>(user => user.UserId));
         var seeding = memory.Branches().Branch();
         await seeding.Save(new User(Guid.NewGuid(), "seed"));
         await seeding.Commit();
@@ -77,16 +104,19 @@ public sealed class PostgresMemoryTests
             }))).Count(outcome => outcome.Match(_ => true, _ => false)));
     }
 
-    [SkippableFact]
-    public async Task Branch_Commit_RunsOnPreparedStatements()
+    [SkippableTheory]
+    [InlineData("", true)]
+    [InlineData("Max Auto Prepare=0;", false)]
+    public async Task Branch_Commit_PreparesStatements_UnlessTheConnectionStringSaysOtherwise(
+        string setting, bool prepared)
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresMemory(
-            $"{connection};Maximum Pool Size=1;Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            new EmptyIdentities().With<User>(user => user.UserId),
-            schema);
+            $"{connection};{setting}Maximum Pool Size=1;Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            schema,
+            new EmptyIdentities().With<User>(user => user.UserId));
         var seeding = memory.Branches().Branch();
         await seeding.Save(new User(Guid.NewGuid(), "seed"));
         await seeding.Commit();
@@ -106,40 +136,7 @@ public sealed class PostgresMemoryTests
         }
         await using var asked = database.CreateCommand($"select max(statements) from {schema}.prepared");
 
-        Assert.True((long)(await asked.ExecuteScalarAsync())! > 0);
-    }
-
-    [SkippableFact]
-    public async Task Branch_Commit_PreparesNothing_WhereTheConnectionStringSaysSo()
-    {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
-        var schema = $"apia_{Guid.NewGuid():N}";
-        var memory = new PostgresMemory(
-            $"{connection};Maximum Pool Size=1;Max Auto Prepare=0;Application Name=unprepared;"
-            + "Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            new EmptyIdentities().With<User>(user => user.UserId),
-            schema);
-        var seeding = memory.Branches().Branch();
-        await seeding.Save(new User(Guid.NewGuid(), "seed"));
-        await seeding.Commit();
-        await using var database = NpgsqlDataSource.Create(connection);
-        await using var watched = database.CreateCommand(
-            $"create table {schema}.prepared (statements bigint); "
-            + $"create function {schema}.counted() returns trigger language plpgsql as "
-            + $"$$ begin insert into {schema}.prepared select count(*) from pg_prepared_statements; return new; end $$; "
-            + $"create trigger counted before insert on {schema}.mt_doc_user "
-            + $"for each row execute function {schema}.counted()");
-        await watched.ExecuteNonQueryAsync();
-        foreach (var index in Enumerable.Range(0, 12))
-        {
-            var branch = memory.Branches().Branch();
-            await branch.Save(new User(Guid.NewGuid(), $"user-{index}"));
-            await branch.Commit();
-        }
-        await using var asked = database.CreateCommand($"select max(statements) from {schema}.prepared");
-
-        Assert.Equal(0L, await asked.ExecuteScalarAsync());
+        Assert.Equal(prepared, (long)(await asked.ExecuteScalarAsync())! > 0);
     }
 
     [SkippableFact]
@@ -149,8 +146,8 @@ public sealed class PostgresMemoryTests
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var memory = new PostgresMemory(
             $"{connection};Timeout=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            new EmptyIdentities().With<User>(user => user.UserId),
-            $"apia_{Guid.NewGuid():N}");
+            $"apia_{Guid.NewGuid():N}",
+            new EmptyIdentities().With<User>(user => user.UserId));
         var seeding = memory.Branches().Branch();
         await seeding.Save(new User(Guid.NewGuid(), "seed"));
         await seeding.Commit();

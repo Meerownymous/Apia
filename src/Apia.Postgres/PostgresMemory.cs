@@ -1,4 +1,5 @@
 using Apia;
+using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
@@ -37,14 +38,14 @@ public sealed class PostgresMemory : IMemory
     /// A memory of the identified types in the database at the connection string, in Marten's default schema, which
     /// it creates and updates as Marten does.
     /// </summary>
-    public PostgresMemory(string connection, IIdentities identities)
-        : this(connection, identities, "public")
+    public PostgresMemory(string connection, params IIdentities[] identities)
+        : this(connection, "public", identities)
     {
     }
 
     /// <summary>The memory of the connection string and the identities, keeping its tables in the given schema.</summary>
-    public PostgresMemory(string connection, IIdentities identities, string schema)
-        : this(Tuned(connection), identities, schema)
+    public PostgresMemory(string connection, string schema, params IIdentities[] identities)
+        : this(Settings(connection), schema, new JoinedIdentities(identities))
     {
     }
 
@@ -67,12 +68,12 @@ public sealed class PostgresMemory : IMemory
         branches = new PostgresBranches(store, identities, warps, commits, stores);
     }
 
-    private PostgresMemory(NpgsqlConnectionStringBuilder tuned, IIdentities identities, string schema)
+    private PostgresMemory(NpgsqlConnectionStringBuilder settings, string schema, IIdentities identities)
         : this(
-            Documents(tuned.ConnectionString, identities, schema),
+            Documents(settings.ConnectionString, schema, identities),
             new IdentitiesByMember(identities),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(tuned.MaxPoolSize, tuned.MaxPoolSize)))
+            new ProcessGuard(new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)))
     {
     }
 
@@ -81,18 +82,18 @@ public sealed class PostgresMemory : IMemory
     public IBranches Branches() => branches;
 
     /// <summary>The connection string with a bounded pool and prepared statements, wherever it names neither.</summary>
-    private static NpgsqlConnectionStringBuilder Tuned(string connection)
+    private static NpgsqlConnectionStringBuilder Settings(string connection)
     {
-        var tuned = new NpgsqlConnectionStringBuilder(connection);
-        if (!tuned.ShouldSerialize("Maximum Pool Size"))
-            tuned.MaxPoolSize = Math.Max(Pool, tuned.MinPoolSize);
-        if (!tuned.ShouldSerialize("Max Auto Prepare"))
-            tuned.MaxAutoPrepare = Prepared;
-        return tuned;
+        var settings = new NpgsqlConnectionStringBuilder(connection);
+        if (!settings.ShouldSerialize("Maximum Pool Size"))
+            settings.MaxPoolSize = Math.Max(Pool, settings.MinPoolSize);
+        if (!settings.ShouldSerialize("Max Auto Prepare"))
+            settings.MaxAutoPrepare = Prepared;
+        return settings;
     }
 
     /// <summary>A Marten store keeping each identified type's id in the member its identity names.</summary>
-    private static IDocumentStore Documents(string connection, IIdentities identities, string schema)
+    private static IDocumentStore Documents(string connection, string schema, IIdentities identities)
         => DocumentStore.For(options =>
         {
             options.Connection(connection);
