@@ -48,14 +48,14 @@ public sealed class JoinedIdentitiesTests
     }
 
     [Fact]
-    public void NoteIdMembers_NamesNoMember_WhenAHandWrittenIdentityTakesItsPlace()
+    public void Identity_AsksNoFurtherThanTheLatestPartKnowingTheType()
     {
-        var noted = new List<string>();
-        new EmptyIdentities()
-            .With<Post>(post => post.AuthorId)
-            .With(new PostId())
-            .NoteIdMembers(new RecordedIdMembers(noted));
+        var asked = new List<Type>();
+        new JoinedIdentities(
+                new AskedIdentities(new IdentityFor<User>(user => user.UserId), asked),
+                new IdentityFor<Post>(post => post.PostId))
+            .Identity<Post>();
 
-        Assert.Empty(noted);
+        Assert.Empty(asked);
     }
 }

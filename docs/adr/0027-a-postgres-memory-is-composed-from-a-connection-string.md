@@ -89,7 +89,7 @@ create the schema ahead.
 - A caller who names a `Maximum Pool Size` sets the turn with it.
 - Each memory holds a pool of its own for the life of the process. A stock server's 100 connections serve four of them.
 - Behind a pooler that keeps no prepared statements, the connection string says `Max Auto Prepare=0`.
-- `PostgresMemoryTests` names each of these differences.
+- `PostgresMemoryTests` names how a type without an id member answers.
 - `PostgresBranchTests` holds that first commits go through a turn as wide as the pool. It fails against
   f5b40cd.
 - `IdentifiedMemoryTests` holds the short compositions to the same answers on every backend.
@@ -97,6 +97,11 @@ create the schema ahead.
   sizes the turn from the connection string, having chosen the pool at the width commits ran best.
 - Amends [ADR-0014](0014-an-id-of-all-zeroes-identifies-nothing.md): this composition configures Marten
   from the identities.
+- Amends [ADR-0005](0005-every-backend-behaves-the-same.md) by the differences above, kept and named by
+  tests.
+- Amends [ADR-0003](0003-memory-is-constructed.md): identities also come as a list.
+- A lookup is asked of the latest identity first and ends at the first that knows the type, since a memory
+  asks it for every entity it saves. `JoinedIdentitiesTests` holds that.
 
 ## Considered Options
 

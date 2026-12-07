@@ -57,7 +57,7 @@ var onDisk     = new FileMemory("/var/lib/myapp", identities);
 var inPostgres = new PostgresMemory("Host=db;Database=app;Username=app;Password=…", identities);
 ```
 
-The same identities can be listed where the memory is made:
+Identities can also be listed where the memory is made:
 
 ```csharp
 var memory = new RamMemory(

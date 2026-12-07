@@ -60,6 +60,39 @@ public sealed class PostgresMemoryTests
     }
 
     [SkippableFact]
+    public async Task Branch_Commit_Fails_ForARemovalOfATypeGivenNoIdentity()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var branch = new PostgresMemory(
+            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"apia_{Guid.NewGuid():N}").Branches().Branch();
+        await branch.Delete<Note>(Guid.NewGuid());
+
+        await Assert.ThrowsAsync<InvalidDocumentException>(() => branch.Commit());
+    }
+
+    [SkippableFact]
+    public async Task Branch_Commit_WritesToMartensDefaultSchema()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var memory = new PostgresMemory(
+            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            new IdentityFor<User>(user => user.UserId),
+            new IdentityFor<Post>(post => post.PostId));
+        var ada = new User(Guid.NewGuid(), "Ada");
+        var branch = memory.Branches().Branch();
+        await branch.Save(ada);
+        await branch.Commit();
+        await using var database = NpgsqlDataSource.Create(connection);
+        await using var asked = database.CreateCommand(
+            $"select count(*) from public.mt_doc_user where id = '{ada.UserId}'");
+
+        Assert.Equal(1L, await asked.ExecuteScalarAsync());
+    }
+
+    [SkippableFact]
     public async Task Branch_Commit_Fails_ForARemovalWhereMartenFindsNoId()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
