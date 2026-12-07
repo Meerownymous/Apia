@@ -10,20 +10,23 @@ namespace Timelines.UseCases.Timelines.Deletion;
 
 /// <summary>Deletes a timeline of the person together with its posts and their tags.</summary>
 public sealed class TimelineDeletion(IBranches branches)
-    : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(async wish =>
-    {
-        var branch = branches.Branch();
-        var owns = await new TimelineOwnership(branch.Recall(), wish.OwnerId)
-            .Includes(wish.TimelineId);
-        await branch.Delete<Timeline>(wish.TimelineId);
-        await DeletePostsWithTags(branch, wish.TimelineId);
-        return owns switch
+    : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(
+        stale => stale,
+        async (wish, commit) =>
         {
-            false => new NoSuchTimeline(wish.TimelineId),
-            _ when await branch.Commit() is { Value: Stale stale } => stale,
-            _ => new Deleted(wish.TimelineId)
-        };
-    })
+            var branch = branches.Branch();
+            var owns = await new TimelineOwnership(branch.Recall(), wish.OwnerId)
+                .Includes(wish.TimelineId);
+            await branch.Delete<Timeline>(wish.TimelineId);
+            await DeletePostsWithTags(branch, wish.TimelineId);
+            return !owns
+                ? new NoSuchTimeline(wish.TimelineId)
+                : await commit.Of(
+                    branch,
+                    new Deleted(wish.TimelineId)
+                );
+        }
+    )
 {
     /// <summary>A person's wish to forget one of their timelines with everything in it.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId);

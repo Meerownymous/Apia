@@ -10,21 +10,22 @@ namespace Timelines.UseCases.Posts.Tagging;
 
 /// <summary>Labels a post of the person; the same label on the same post is one tag.</summary>
 public sealed class PostTagging(IBranches branches)
-    : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async wish =>
-    {
-        var branch = branches.Branch();
-        var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
-            .Includes(wish.PostId);
-        var tag = NewTag(wish);
-        await branch.Save(tag);
-        return owns switch
+    : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(
+        stale => stale,
+        async (wish, commit) =>
         {
-            false => new NoSuchPost(wish.PostId),
-            _ when string.IsNullOrWhiteSpace(wish.Label) => new Unacceptable("A tag needs a label."),
-            _ when await branch.Commit() is { Value: Stale stale } => stale,
-            _ => tag
-        };
-    })
+            var branch = branches.Branch();
+            var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
+                .Includes(wish.PostId);
+            var tag = NewTag(wish);
+            await branch.Save(tag);
+            return !owns
+                ? new NoSuchPost(wish.PostId)
+                : string.IsNullOrWhiteSpace(wish.Label)
+                    ? new Unacceptable("A tag needs a label.")
+                    : await commit.Of(branch, tag);
+        }
+    )
 {
     /// <summary>A person's wish to label one of their posts.</summary>
     public sealed record Wish(Guid OwnerId, Guid PostId, string Label);
