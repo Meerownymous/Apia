@@ -37,7 +37,7 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
 
     private Task<IResult> Forgotten(string person, Guid postId) =>
         new PostDeletion(memory.Branches())
-            .Run(new DeletePost(Id(person), postId))
+            .Run(new(Id(person), postId))
             .Match(
                 _ => Results.NoContent(),
                 _ => Results.NotFound(),

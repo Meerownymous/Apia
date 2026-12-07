@@ -20,7 +20,7 @@ public sealed class PostDeletionTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(travel, new PostOfTimeline(postId, "gone")).Plant(memory);
-        await new PostDeletion(memory.Branches()).Run(new DeletePost(travel.OwnerId, postId));
+        await new PostDeletion(memory.Branches()).Run(new(travel.OwnerId, postId));
 
         Assert.Empty(await memory.Aggregate(new ListedPosts(new TimelinePosts(travel.TimelineId))).ToListAsync());
     }
@@ -33,7 +33,7 @@ public sealed class PostDeletionTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(travel, new PostOfTimeline(postId, "gone", new LabelsOfPost("city"))).Plant(memory);
-        await new PostDeletion(memory.Branches()).Run(new DeletePost(travel.OwnerId, postId));
+        await new PostDeletion(memory.Branches()).Run(new(travel.OwnerId, postId));
 
         Assert.Empty(await new TaggedFinding(memory.Recall()).Run(new FindTagged(travel.OwnerId, "city")));
     }
@@ -51,7 +51,7 @@ public sealed class PostDeletionTests
             new PostOfTimeline("kept", new LabelsOfPost("city"))
         )
             .Plant(memory);
-        await new PostDeletion(memory.Branches()).Run(new DeletePost(travel.OwnerId, gone));
+        await new PostDeletion(memory.Branches()).Run(new(travel.OwnerId, gone));
 
         Assert.Equal(
             ["kept"],
@@ -71,7 +71,7 @@ public sealed class PostDeletionTests
 
         Assert.True(
             await new PostDeletion(memory.Branches())
-                .Run(new DeletePost(Guid.NewGuid(), postId))
+                .Run(new(Guid.NewGuid(), postId))
                 .Match(_ => false, _ => true, _ => false)
         );
     }

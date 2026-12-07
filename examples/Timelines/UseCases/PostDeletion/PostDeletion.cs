@@ -10,24 +10,27 @@ namespace Timelines.UseCases.PostDeletion;
 
 /// <summary>Deletes a post of the person together with its tags.</summary>
 public sealed class PostDeletion(IBranches branches)
-    : UseCaseEnvelope<DeletePost, OneOf<Deleted, NoSuchPost, Stale>>(async request =>
+    : UseCaseEnvelope<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(async wish =>
     {
         var branch = branches.Branch();
-        var owns = await Owns(branch.Recall(), request);
+        var owns = await Owns(branch.Recall(), wish);
         return !owns
-            ? new NoSuchPost(request.PostId)
-            : await branch.Delete<Post>(request.PostId)
-                .Then(() => DeleteTags(branch, [request.PostId]))
+            ? new NoSuchPost(wish.PostId)
+            : await branch.Delete<Post>(wish.PostId)
+                .Then(() => DeleteTags(branch, [wish.PostId]))
                 .Then(branch.Commit) is { Value: Stale stale }
                     ? stale
-                    : new Deleted(request.PostId);
+                    : new Deleted(wish.PostId);
     })
 {
-    /// <summary>Whether the post the request names is one of the person's.</summary>
-    private static async Task<bool> Owns(IRecall recall, DeletePost request) => await
+    /// <summary>A person's wish to forget one of their posts.</summary>
+    public sealed record Wish(Guid OwnerId, Guid PostId);
+
+    /// <summary>Whether the post the wish names is one of the person's.</summary>
+    private static async Task<bool> Owns(IRecall recall, Wish wish) => await
         recall.Vault<Post>()
-            .Entity(request.PostId)
-            .Match(post => post.OwnerId == request.OwnerId, _ => false);
+            .Entity(wish.PostId)
+            .Match(post => post.OwnerId == wish.OwnerId, _ => false);
 
     /// <summary>Deletes every tag on any of the posts.</summary>
     private static async Task DeleteTags(IBranch branch, IReadOnlyCollection<Guid> postIds)
