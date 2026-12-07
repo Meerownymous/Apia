@@ -15,8 +15,8 @@ public sealed class TimelineDeletion(IBranches branches)
             .Includes(wish.TimelineId);
         await branch.Delete<Timeline>(wish.TimelineId);
         await DeletePostsWithTags(branch, wish.TimelineId);
-        return await answer.When(!owns, () => new NoSuchTimeline(wish.TimelineId))
-            .ElseCommit(
+        return await answer.Require(owns, () => new NoSuchTimeline(wish.TimelineId))
+            .ThenCommit(
                 branch,
                 new Deleted(wish.TimelineId)
             );

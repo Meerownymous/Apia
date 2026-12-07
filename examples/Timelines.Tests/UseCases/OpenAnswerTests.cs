@@ -10,11 +10,11 @@ public sealed class OpenAnswerTests
 {
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task ElseCommit_GivesTheAnswer_OnceTheBranchIsCommitted(IFreshMemories memories) =>
+    public async Task ThenCommit_GivesTheAnswer_OnceTheBranchIsCommitted(IFreshMemories memories) =>
         Assert.Equal(
             "answered",
             await new OpenAnswer<string>(_ => "stale")
-                .ElseCommit(
+                .ThenCommit(
                     memories.Memory()
                         .Branches()
                         .Branch(),
@@ -24,7 +24,7 @@ public sealed class OpenAnswerTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task ElseCommit_GivesTheStaleOutcome_WhenAReadOfTheBranchHasMoved(IFreshMemories memories)
+    public async Task ThenCommit_GivesTheStaleOutcome_WhenAReadOfTheBranchHasMoved(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -40,18 +40,18 @@ public sealed class OpenAnswerTests
         Assert.Equal(
             "stale",
             await new OpenAnswer<string>(_ => "stale")
-                .ElseCommit(branch, "answered")
+                .ThenCommit(branch, "answered")
         );
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task When_AnswersWithTheRefusal_WhereItApplies(IFreshMemories memories) =>
+    public async Task Require_AnswersWithTheRefusal_WhereTheRequirementFails(IFreshMemories memories) =>
         Assert.Equal(
             "refused",
             await new OpenAnswer<string>(_ => "stale")
-                .When(true, () => "refused")
-                .ElseCommit(
+                .Require(false, () => "refused")
+                .ThenCommit(
                     memories.Memory()
                         .Branches()
                         .Branch(),
@@ -61,12 +61,12 @@ public sealed class OpenAnswerTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task When_LeavesTheAnswer_WhereItDoesNotApply(IFreshMemories memories) =>
+    public async Task Require_LeavesTheAnswer_WhereTheRequirementHolds(IFreshMemories memories) =>
         Assert.Equal(
             "answered",
             await new OpenAnswer<string>(_ => "stale")
-                .When(false, () => "refused")
-                .ElseCommit(
+                .Require(true, () => "refused")
+                .ThenCommit(
                     memories.Memory()
                         .Branches()
                         .Branch(),

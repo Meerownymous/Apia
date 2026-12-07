@@ -10,12 +10,12 @@ public sealed class RefusedAnswerTests
 {
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task When_KeepsTheFirstRefusal(IFreshMemories memories) =>
+    public async Task Require_KeepsTheFirstRefusal(IFreshMemories memories) =>
         Assert.Equal(
             "first",
             await new RefusedAnswer<string>("first")
-                .When(true, () => "second")
-                .ElseCommit(
+                .Require(false, () => "second")
+                .ThenCommit(
                     memories.Memory()
                         .Branches()
                         .Branch(),
@@ -25,7 +25,7 @@ public sealed class RefusedAnswerTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task ElseCommit_LeavesTheBranchUncommitted(IFreshMemories memories)
+    public async Task ThenCommit_LeavesTheBranchUncommitted(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var branch = memory.Branches()
@@ -34,7 +34,7 @@ public sealed class RefusedAnswerTests
             new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel")
         );
         await new RefusedAnswer<string>("refused")
-            .ElseCommit(branch, "answered");
+            .ThenCommit(branch, "answered");
 
         Assert.Empty(
             await memory.All<Timeline>()

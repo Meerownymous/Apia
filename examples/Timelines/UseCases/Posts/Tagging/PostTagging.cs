@@ -13,12 +13,12 @@ public sealed class PostTagging(IBranches branches)
         var branch = branches.Branch();
         var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
             .Includes(wish.PostId);
-        var blank = string.IsNullOrWhiteSpace(wish.Label);
+        var labelled = !string.IsNullOrWhiteSpace(wish.Label);
         var tag = NewTag(wish);
         await branch.Save(tag);
-        return await answer.When(!owns, () => new NoSuchPost(wish.PostId))
-            .When(blank, () => new Unacceptable("A tag needs a label."))
-            .ElseCommit(branch, tag);
+        return await answer.Require(owns, () => new NoSuchPost(wish.PostId))
+            .Require(labelled, () => new Unacceptable("A tag needs a label."))
+            .ThenCommit(branch, tag);
     })
 {
     /// <summary>A person's wish to label one of their posts.</summary>
