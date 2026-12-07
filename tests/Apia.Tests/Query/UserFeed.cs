@@ -30,8 +30,8 @@ public sealed class UserFeed(Guid userId, int limit) : AggregateQueryEnvelope<Us
 
         public IEnumerable<Type> ReadTypes() => read;
 
-        public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall, IConditions conditions)
-            => answer(query.userId, query.limit, recall, conditions);
+        public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall, IConditions conditions) =>
+            answer(query.userId, query.limit, recall, conditions);
     }
 
     private static async IAsyncEnumerable<UserPostSummary> Feed(Guid userId, int limit, IRecall recall)

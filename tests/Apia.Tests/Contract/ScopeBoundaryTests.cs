@@ -30,14 +30,18 @@ public sealed class ScopeBoundaryTests
             await new ScopeMemory<Guid>(
                 memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new ConditionedAuthorScope()), author
             )
-                .Aggregate(new AllPosts()).Select(post => post.Content).ToListAsync(),
+                .Aggregate(new AllPosts())
+                .Select(post => post.Content)
+                .ToListAsync(),
             await new ScopeMemory<Guid>(
                 memory,
                 new EmptyWarps().With(new StoreWideAllPosts(memory)),
                 new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
                 author
             )
-                .Aggregate(new AllPosts()).Select(post => post.Content).ToListAsync()
+                .Aggregate(new AllPosts())
+                .Select(post => post.Content)
+                .ToListAsync()
         );
     }
 
@@ -45,8 +49,8 @@ public sealed class ScopeBoundaryTests
     [ClassData(typeof(Backends))]
     public async Task Aggregate_Results_LeaveOutEveryEntityTheScopeExcludes_WhenTheWarpAnswersWithOne(
         ITheoryMemories memories
-    )
-        => Assert.Empty(
+    ) =>
+        Assert.Empty(
             await new ScopeMemory<Guid>(
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps().With(
@@ -57,7 +61,8 @@ public sealed class ScopeBoundaryTests
                 new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
                 Guid.NewGuid()
             )
-                .Aggregate(new AllPosts()).ToListAsync()
+                .Aggregate(new AllPosts())
+                .ToListAsync()
         );
 
     [SkippableTheory]
@@ -76,14 +81,16 @@ public sealed class ScopeBoundaryTests
 
         Assert.Equal(
             await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), reader)
-                .Aggregate(new UserFeed(stranger.UserId, 20)).CountAsync(),
+                .Aggregate(new UserFeed(stranger.UserId, 20))
+                .CountAsync(),
             await new ScopeMemory<Guid>(
                 memory,
                 new EmptyWarps().With(new HandWrittenUserFeed()),
                 new EmptyScopes<Guid>().With(new AuthorScope()),
                 reader
             )
-                .Aggregate(new UserFeed(stranger.UserId, 20)).CountAsync()
+                .Aggregate(new UserFeed(stranger.UserId, 20))
+                .CountAsync()
         );
     }
 
@@ -116,8 +123,8 @@ public sealed class ScopeBoundaryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Projection_Result_ComesFromTheWarp_WhenTheWarpNamesNoScopedType(ITheoryMemories memories)
-        => Assert.Equal(
+    public async Task Projection_Result_ComesFromTheWarp_WhenTheWarpNamesNoScopedType(ITheoryMemories memories) =>
+        Assert.Equal(
             41,
             await new ScopeMemory<Guid>(
                 memories.Memory(new EmptyWarps()),
@@ -139,7 +146,8 @@ public sealed class ScopeBoundaryTests
             new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
             Guid.NewGuid()
         )
-            .Aggregate(new AllPosts()).ToListAsync();
+            .Aggregate(new AllPosts())
+            .ToListAsync();
 
         Assert.False(
             offered.Single().Compile()(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow))
@@ -150,8 +158,8 @@ public sealed class ScopeBoundaryTests
     [ClassData(typeof(Backends))]
     public async Task Branch_Recall_LeavesOutEveryEntityTheScopeExcludes_WhenTheWarpAnswersWithOne(
         ITheoryMemories memories
-    )
-        => Assert.Empty(
+    ) =>
+        Assert.Empty(
             await new ScopeMemory<Guid>(
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps().With(
@@ -162,8 +170,10 @@ public sealed class ScopeBoundaryTests
                 new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
                 Guid.NewGuid()
             )
-                .Branches().Branch()
-                .Aggregate(new AllPosts()).ToListAsync()
+                .Branches()
+                .Branch()
+                .Aggregate(new AllPosts())
+                .ToListAsync()
         );
 
     [SkippableTheory]
@@ -184,14 +194,18 @@ public sealed class ScopeBoundaryTests
 
         Assert.Equal(
             await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), reader)
-                .Aggregate(new LatestPosts(2)).Select(post => post.Content).ToListAsync(),
+                .Aggregate(new LatestPosts(2))
+                .Select(post => post.Content)
+                .ToListAsync(),
             await new ScopeMemory<Guid>(
                 memory,
                 new EmptyWarps().With(new LimitFirstLatestPosts(memory)),
                 new EmptyScopes<Guid>().With(new AuthorScope()),
                 reader
             )
-                .Aggregate(new LatestPosts(2)).Select(post => post.Content).ToListAsync()
+                .Aggregate(new LatestPosts(2))
+                .Select(post => post.Content)
+                .ToListAsync()
         );
     }
 
@@ -215,14 +229,18 @@ public sealed class ScopeBoundaryTests
             await new ScopeMemory<Guid>(
                 memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new ConditionedAuthorScope()), reader
             )
-                .Aggregate(new LatestPosts(2)).Select(post => post.Content).ToListAsync(),
+                .Aggregate(new LatestPosts(2))
+                .Select(post => post.Content)
+                .ToListAsync(),
             await new ScopeMemory<Guid>(
                 memory,
                 new EmptyWarps().With(new NarrowedLatestPosts(memory)),
                 new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
                 reader
             )
-                .Aggregate(new LatestPosts(2)).Select(post => post.Content).ToListAsync()
+                .Aggregate(new LatestPosts(2))
+                .Select(post => post.Content)
+                .ToListAsync()
         );
     }
 }

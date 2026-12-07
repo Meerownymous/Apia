@@ -13,6 +13,6 @@ public static class StoreSmarts
     public static IStoresIn<TTransaction> With<TTransaction, T>(
         this IStoresIn<TTransaction> stores,
         Func<TTransaction, IStore<T>> store
-    )
-        => new StoresWith<TTransaction, T>(stores, store);
+    ) =>
+        new StoresWith<TTransaction, T>(stores, store);
 }

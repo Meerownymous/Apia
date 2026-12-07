@@ -146,8 +146,8 @@ public sealed class UserFeed(Guid userId, int limit) : AggregateQueryEnvelope<Us
 
         public IEnumerable<Type> ReadTypes() => read;
 
-        public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall, IConditions conditions)
-            => answer(query.userId, query.limit, recall, conditions);
+        public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall, IConditions conditions) =>
+            answer(query.userId, query.limit, recall, conditions);
     }
 }
 
@@ -210,8 +210,8 @@ public sealed class ConditionedAuthorScope : IScope<Post, Guid>
     public bool CanWrite(Post entity, Guid authorId)  => entity.AuthorId == authorId;
     public bool CanDelete(Post entity, Guid authorId) => entity.AuthorId == authorId;
 
-    public OneOf<Expression<Func<Post, bool>>, None> Condition(Guid authorId)
-        => (Expression<Func<Post, bool>>)(post => post.AuthorId == authorId);
+    public OneOf<Expression<Func<Post, bool>>, None> Condition(Guid authorId) =>
+        (Expression<Func<Post, bool>>)(post => post.AuthorId == authorId);
 }
 
 var scoped = new ScopeMemory<Guid>(

@@ -54,8 +54,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
 
     public IAsyncEnumerable<T> All() => session.Query<T>().ToAsyncEnumerable();
 
-    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
-        => Narrowed(session.Query<T>(), conditions).ToAsyncEnumerable();
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
+        Narrowed(session.Query<T>(), conditions).ToAsyncEnumerable();
 
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
     {
@@ -110,8 +110,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// One delete naming every id, queued as Marten's own deletion of T, so a tenant, a soft delete and a document
     /// hierarchy hold for it as Marten holds them.
     /// </summary>
-    private void QueueRemoval(Guid[] removed)
-        => session.DeleteWhere<T>(entity => entity!.MatchesSql("id = any(?)", removed));
+    private void QueueRemoval(Guid[] removed) =>
+        session.DeleteWhere<T>(entity => entity!.MatchesSql("id = any(?)", removed));
 
     /// <summary>
     /// The saves queued in the session's unit of work, each statement passing a thousand entities through Marten's
@@ -137,8 +137,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// Whether the type's upsert function takes the document alone; a type held per tenant, or with duplicated
     /// fields, revisions or further metadata, is written through Marten's session.
     /// </summary>
-    private async Task<bool> Plain(IDocumentType mapping)
-        => mapping.TenancyStyle != TenancyStyle.Conjoined && await UpsertsTheDocumentAlone(mapping);
+    private async Task<bool> Plain(IDocumentType mapping) =>
+        mapping.TenancyStyle != TenancyStyle.Conjoined && await UpsertsTheDocumentAlone(mapping);
 
     /// <summary>Whether the upsert function the database holds for the type takes the document alone.</summary>
     private async Task<bool> UpsertsTheDocumentAlone(IDocumentType mapping)
@@ -157,8 +157,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     private static IQueryable<T> Narrowed(
         IQueryable<T> queried,
         IEnumerable<Expression<Func<T, bool>>> conditions
-    )
-        => conditions.Aggregate(queried, (narrowed, condition) => narrowed.Where(condition));
+    ) =>
+        conditions.Aggregate(queried, (narrowed, condition) => narrowed.Where(condition));
 
     /// <summary>The version each id is stored at, for the session's tenant, asked in one query.</summary>
     private async Task<IReadOnlyDictionary<Guid, Guid>> Stored(Guid[] ids)
@@ -179,8 +179,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     }
 
     /// <summary>The clause confining the query to the session's tenant, empty for a type held once.</summary>
-    private static string Tenanted(IDocumentType mapping)
-        => mapping.TenancyStyle == TenancyStyle.Conjoined
+    private static string Tenanted(IDocumentType mapping) =>
+        mapping.TenancyStyle == TenancyStyle.Conjoined
             ? $" and d.{mapping.Metadata.TenantId.Name} = @tenant"
             : string.Empty;
 

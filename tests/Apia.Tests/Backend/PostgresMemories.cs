@@ -34,8 +34,8 @@ public sealed class PostgresMemories(string connection, int pool, IStoresIn<IDoc
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) => Composed(warps, stores.With(_ => store));
 
-    private IMemory Composed(IWarps warps, IStoresIn<IDocumentSession> specialised)
-        => new PostgresMemory(
+    private IMemory Composed(IWarps warps, IStoresIn<IDocumentSession> specialised) =>
+        new PostgresMemory(
             DocumentStore.For(options =>
             {
                 options.Connection(Pooled(connection, pool));
@@ -53,8 +53,8 @@ public sealed class PostgresMemories(string connection, int pool, IStoresIn<IDoc
             specialised
         );
 
-    private static string Pooled(string connection, int pool)
-        => new NpgsqlConnectionStringBuilder(connection)
+    private static string Pooled(string connection, int pool) =>
+        new NpgsqlConnectionStringBuilder(connection)
         {
             MaxPoolSize = pool,
             ConnectionIdleLifetime = 1,

@@ -9,10 +9,10 @@ namespace Apia.Tests.Scope;
 public sealed class ScopesWithTests
 {
     [Fact]
-    public void Covers_TheTypeOfItsRule()
-        => Assert.True(new EmptyScopes<Guid>().With(new AuthorScope()).Covers(typeof(Post)));
+    public void Covers_TheTypeOfItsRule() =>
+        Assert.True(new EmptyScopes<Guid>().With(new AuthorScope()).Covers(typeof(Post)));
 
     [Fact]
-    public void Covers_NoTypeWithoutARule()
-        => Assert.False(new EmptyScopes<Guid>().With(new AuthorScope()).Covers(typeof(User)));
+    public void Covers_NoTypeWithoutARule() =>
+        Assert.False(new EmptyScopes<Guid>().With(new AuthorScope()).Covers(typeof(User)));
 }

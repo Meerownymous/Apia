@@ -147,7 +147,8 @@ public sealed class PostgresStoreTests
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
         await branch.Commit();
         read.Clear();
-        await using var streamed = memory.Recall().Vault<Post>()
+        await using var streamed = memory.Recall()
+            .Vault<Post>()
             .Matching(post => post.LikeCount >= 0)
             .GetAsyncEnumerator();
         await streamed.MoveNextAsync();

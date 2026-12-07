@@ -17,20 +17,25 @@ public sealed class PostTagging(IBranches branches)
         var branch = branches.Branch();
         var owns = await Owns(branch.Recall(), request);
         var tag = NewTag(request);
-        return !owns ? new NoSuchPost(request.PostId)
-            : string.IsNullOrWhiteSpace(request.Label) ? new Unacceptable("A tag needs a label.")
-            : await branch.Save(tag).Then(branch.Commit)
-                is { Value: Stale stale } ? stale : tag;
+        return !owns
+            ? new NoSuchPost(request.PostId)
+            : string.IsNullOrWhiteSpace(request.Label)
+                ? new Unacceptable("A tag needs a label.")
+                : await branch.Save(tag)
+                    .Then(branch.Commit) is { Value: Stale stale }
+                        ? stale
+                        : tag;
     })
 {
     /// <summary>Whether the post the request names is one of the person's.</summary>
-    private static async Task<bool> Owns(IRecall recall, TagPost request)
-        => await recall.Vault<Post>().Entity(request.PostId)
+    private static async Task<bool> Owns(IRecall recall, TagPost request) => await
+        recall.Vault<Post>()
+            .Entity(request.PostId)
             .Match(post => post.OwnerId == request.OwnerId, _ => false);
 
     /// <summary>The tag the request asks for, under the id of its post and label.</summary>
-    private static Tag NewTag(TagPost request)
-        => new(
+    private static Tag NewTag(TagPost request) =>
+        new(
             new TagIdFromPostAndLabel().Of(new PostAndLabel(request.PostId, request.Label)),
             request.PostId,
             request.OwnerId,

@@ -11,8 +11,8 @@ public sealed class RecallSurfaceTests
 {
     [Theory]
     [ClassData(typeof(ApiaAssemblies))]
-    public void Recall_HandsOutNoUnitOfWork(Assembly assembly)
-        => Assert.Empty(
+    public void Recall_HandsOutNoUnitOfWork(Assembly assembly) =>
+        Assert.Empty(
             assembly.GetTypes()
                 .Where(type => typeof(IRecall).IsAssignableFrom(type))
                 .SelectMany(type => type
@@ -26,8 +26,8 @@ public sealed class RecallSurfaceTests
 
     [Theory]
     [ClassData(typeof(ApiaAssemblies))]
-    public void Branch_HandsOutNoMemory(Assembly assembly)
-        => Assert.Empty(
+    public void Branch_HandsOutNoMemory(Assembly assembly) =>
+        Assert.Empty(
             assembly.GetTypes()
                 .Where(type => typeof(IBranch).IsAssignableFrom(type))
                 .SelectMany(type => type

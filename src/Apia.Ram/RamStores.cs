@@ -11,6 +11,6 @@ public sealed class RamStores(IIdentities identities, ICollection<IWriting> held
 {
     private readonly ConcurrentDictionary<Type, object> stores = new();
 
-    public IStore<T> Store<T>()
-        => (IStore<T>)stores.GetOrAdd(typeof(T), _ => new RamStore<T>(new GivenIdentity<T>(identities), held));
+    public IStore<T> Store<T>() =>
+        (IStore<T>)stores.GetOrAdd(typeof(T), _ => new RamStore<T>(new GivenIdentity<T>(identities), held));
 }

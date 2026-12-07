@@ -31,14 +31,14 @@ public sealed class QuerySmartsTests
     }
 
     [Fact]
-    public async Task Aggregate_GivesNothingOfAnEmptyMemory()
-        => Assert.Empty(
+    public async Task Aggregate_GivesNothingOfAnEmptyMemory() =>
+        Assert.Empty(
             await new RamMemory(new ExampleIdentities(), new EmptyWarps()).Aggregate(new AllPosts()).ToListAsync()
         );
 
     [Fact]
-    public async Task Projection_CountsNothingInAnEmptyMemory()
-        => Assert.Equal(
+    public async Task Projection_CountsNothingInAnEmptyMemory() =>
+        Assert.Equal(
             0,
             await new RamMemory(new ExampleIdentities(), new EmptyWarps()).Projection(new PostCount(Guid.NewGuid()))
         );

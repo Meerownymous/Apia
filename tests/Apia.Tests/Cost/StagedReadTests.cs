@@ -20,7 +20,8 @@ public sealed class StagedReadTests
             new RecordedIdentities(new ExampleIdentities(), resolved),
             new EmptyWarps()
         )
-            .Branches().Branch();
+            .Branches()
+            .Branch();
         var staged = Enumerable.Range(0, 50)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();

@@ -11,8 +11,8 @@ public sealed class ResolvedChanges<T>(
 )
     : IWriting
 {
-    public Task Write()
-        => saved.Count == 0 && removed.Count == 0 && new ReadIds(read).Count == 0
+    public Task Write() =>
+        saved.Count == 0 && removed.Count == 0 && new ReadIds(read).Count == 0
             ? Task.CompletedTask
             : store.Write(saved, removed, read);
 }

@@ -12,8 +12,8 @@ namespace Apia.Tests.Scope;
 public sealed class ScopedWarpsTests
 {
     [Fact]
-    public void ReadTypes_AreNone_WhenTheProjectionsWarpNamesAScopedType()
-        => Assert.True(
+    public void ReadTypes_AreNone_WhenTheProjectionsWarpNamesAScopedType() =>
+        Assert.True(
             new ScopedWarps<Guid>(
                 new EmptyWarps().With(new HandWrittenPostCount(41)),
                 new EmptyScopes<Guid>().With(new AuthorScope()),
@@ -24,8 +24,8 @@ public sealed class ScopedWarpsTests
         );
 
     [Fact]
-    public void ReadTypes_AreTheWarps_WhenTheAggregatesWarpNamesOnlyTheScopedTypeItReturns()
-        => Assert.Equal(
+    public void ReadTypes_AreTheWarps_WhenTheAggregatesWarpNamesOnlyTheScopedTypeItReturns() =>
+        Assert.Equal(
             new[] { typeof(Post) },
             new ScopedWarps<Guid>(
                 new EmptyWarps().With(new HandWrittenAllPosts(
@@ -39,8 +39,8 @@ public sealed class ScopedWarpsTests
         );
 
     [Fact]
-    public void ReadTypes_AreNone_WhenTheScopeOfTheResultTypeStatesNoCondition()
-        => Assert.True(
+    public void ReadTypes_AreNone_WhenTheScopeOfTheResultTypeStatesNoCondition() =>
+        Assert.True(
             new ScopedWarps<Guid>(
                 new EmptyWarps().With(new HandWrittenAllPosts(
                     new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
@@ -53,8 +53,8 @@ public sealed class ScopedWarpsTests
         );
 
     [Fact]
-    public void ReadTypes_AreNone_WhenTheAggregatesWarpNamesAScopedTypeItDoesNotReturn()
-        => Assert.True(
+    public void ReadTypes_AreNone_WhenTheAggregatesWarpNamesAScopedTypeItDoesNotReturn() =>
+        Assert.True(
             new ScopedWarps<Guid>(
                 new EmptyWarps().With(new HandWrittenUserFeed()),
                 new EmptyScopes<Guid>().With(new AuthorScope()),

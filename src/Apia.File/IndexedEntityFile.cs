@@ -21,8 +21,8 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     private readonly string type = typeof(T).Name;
     private readonly IEntityIndex index = new SortedEntityIndex(directory, typeof(T).Name);
 
-    public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id, LogState logged)
-        => await (
+    public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id, LogState logged) => await
+        (
             Logged(logged).Entries.TryGetValue(id, out var entry)
                 ? entry.Match<Task<OneOf<Versioned<T>, NotFound>>>(
                     async place => new Versioned<T>(json.Entity(await Bytes(place)), place.Version),
@@ -123,20 +123,20 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     /// Whether the place starts right behind the newline that ends the erased bytes, and the run reaching over it
     /// stays within what one erasure overwrites.
     /// </summary>
-    private static bool Adjoins(Erasure erasure, StoredPlace place)
-        => erasure.File == place.File
-           && erasure.Offset + erasure.Length + 1 == place.Offset
-           && place.Offset + place.Length - erasure.Offset <= LongestRun;
+    private static bool Adjoins(Erasure erasure, StoredPlace place) =>
+        erasure.File == place.File
+            && erasure.Offset + erasure.Length + 1 == place.Offset
+            && place.Offset + place.Length - erasure.Offset <= LongestRun;
 
     /// <summary>What the log holds for this type, nothing where it holds nothing.</summary>
-    private TypeLog Logged(LogState logged)
-        => logged.Types.TryGetValue(Path.Combine(directory, type), out var entries)
+    private TypeLog Logged(LogState logged) =>
+        logged.Types.TryGetValue(Path.Combine(directory, type), out var entries)
             ? entries
             : new TypeLog(directory, type, 0, ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty);
 
     /// <summary>Where the log holds the bytes of these ids, for the ids it saved.</summary>
-    private static IEnumerable<StoredPlace> Logged(IReadOnlyCollection<Guid> ids, TypeLog entries)
-        => entries.Entries.Count == 0
+    private static IEnumerable<StoredPlace> Logged(IReadOnlyCollection<Guid> ids, TypeLog entries) =>
+        entries.Entries.Count == 0
             ? Array.Empty<StoredPlace>()
             : ids.SelectMany(id => entries.Entries.TryGetValue(id, out var entry)
                 ? entry.Match(place => new[] { place }, _ => Array.Empty<StoredPlace>())
@@ -151,12 +151,12 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     }
 
     /// <summary>A mark file opened for reading, beside every other reader of its state.</summary>
-    private static FileStream Mark(string path)
-        => new(path, FileMode.OpenOrCreate, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+    private static FileStream Mark(string path) =>
+        new(path, FileMode.OpenOrCreate, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
     /// <summary>A file opened for reading beside the commits that append to it.</summary>
-    private static SafeFileHandle Handle(string path)
-        => System.IO.File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+    private static SafeFileHandle Handle(string path) =>
+        System.IO.File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
     /// <summary>
     /// Every entity of a state: what the index names and the log leaves alone, then what the log saved, in
@@ -187,8 +187,8 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     }
 
     /// <summary>The places of the entities the log saved for this type, in index order.</summary>
-    private static IEnumerable<StoredPlace> Saved(TypeLog entries)
-        => entries.Entries
+    private static IEnumerable<StoredPlace> Saved(TypeLog entries) =>
+        entries.Entries
             .OrderBy(entry => entry.Key.ToString("N"), StringComparer.Ordinal)
             .SelectMany(entry => entry.Value.Match(place => new[] { place }, _ => Array.Empty<StoredPlace>()));
 

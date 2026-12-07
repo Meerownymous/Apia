@@ -17,8 +17,8 @@ public sealed class GivenIdentity<T>(IIdentities identities) : IdentityEnvelope<
 )
 {
     /// <summary>That id, where it identifies the entity it came from.</summary>
-    private static Guid Identified(Guid id)
-        => id == Guid.Empty
+    private static Guid Identified(Guid id) =>
+        id == Guid.Empty
             ? throw new InvalidOperationException(
                 $"The id of this {typeof(T).Name} is all zeroes, which identifies nothing. Give the entity "
                 + "an id of its own before saving it: Marten stores a document whose id is empty under a "

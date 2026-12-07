@@ -16,8 +16,8 @@ public sealed class FileStores(
 {
     private readonly ConcurrentDictionary<Type, object> stores = new();
 
-    public IStore<T> Store<T>()
-        => (IStore<T>)stores.GetOrAdd(
+    public IStore<T> Store<T>() =>
+        (IStore<T>)stores.GetOrAdd(
             typeof(T),
             _ => new FileStore<T>(
                 new GivenIdentity<T>(identities),

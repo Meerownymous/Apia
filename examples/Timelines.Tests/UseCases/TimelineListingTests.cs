@@ -63,7 +63,7 @@ public sealed class TimelineListingTests
 
         Assert.True(
             await new TimelineListing(memory.Recall()).Run(new ListTimeline(Guid.NewGuid(), timeline.TimelineId))
-            .Match(_ => false, _ => true)
+                .Match(_ => false, _ => true)
         );
     }
 }

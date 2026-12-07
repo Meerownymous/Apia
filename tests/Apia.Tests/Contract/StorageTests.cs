@@ -23,7 +23,9 @@ public sealed class StorageTests
 
         Assert.Equal(
             ada,
-            await memory.Recall().Vault<User>().Entity(ada.UserId)
+            await memory.Recall()
+                .Vault<User>()
+                .Entity(ada.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -40,15 +42,18 @@ public sealed class StorageTests
 
         Assert.Equal(
             ada,
-            await blueprint.In(storage).Recall().Vault<User>().Entity(ada.UserId)
+            await blueprint.In(storage)
+                .Recall()
+                .Vault<User>()
+                .Entity(ada.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
 
     [SkippableTheory]
     [ClassData(typeof(WarpedStorages))]
-    public async Task Memory_AnswersThroughTheWarpsOfItsStorage(IStorage storage)
-        => Assert.Equal(
+    public async Task Memory_AnswersThroughTheWarpsOfItsStorage(IStorage storage) =>
+        Assert.Equal(
             7,
             await new Blueprint(new IdentityFor<Post>(post => post.PostId))
                 .In(storage)

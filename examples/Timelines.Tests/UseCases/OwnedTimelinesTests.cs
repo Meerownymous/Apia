@@ -35,6 +35,6 @@ public sealed class OwnedTimelinesTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Run_ListsNothing_WhenThePersonHasNoTimeline(IFreshMemories memories)
-        => Assert.Empty(await new OwnedTimelines(memories.Memory().Recall()).Run(new ListTimelines(Guid.NewGuid())));
+    public async Task Run_ListsNothing_WhenThePersonHasNoTimeline(IFreshMemories memories) =>
+        Assert.Empty(await new OwnedTimelines(memories.Memory().Recall()).Run(new ListTimelines(Guid.NewGuid())));
 }

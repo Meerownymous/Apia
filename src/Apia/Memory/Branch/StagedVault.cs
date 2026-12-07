@@ -14,16 +14,18 @@ namespace Apia.Memory.Branch;
 public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<T> identity)
     : IVault<T>
 {
-    public async Task<OneOf<T, NotFound>> Entity(Guid id)
-        => staged.Latest.Entities().TryGetValue(id, out var entity) ? entity
-            // Absence the branch staged itself goes unnoted, so reading back its own delete keeps the commit fresh.
-            : staged.Removed.Contains(id) ? new NotFound(id)
-            : await store.Entity(id) is { Value: Versioned<T> stored } ? NotedEntity(stored) : NotedAbsence(id);
+    public async Task<OneOf<T, NotFound>> Entity(Guid id) =>
+        staged.Latest.Entities().TryGetValue(id, out var entity)
+            ? entity
+                // Absence the branch staged itself goes unnoted, so reading back its own delete keeps the commit fresh.
+                : staged.Removed.Contains(id)
+                    ? new NotFound(id)
+                    : await store.Entity(id) is { Value: Versioned<T> stored } ? NotedEntity(stored) : NotedAbsence(id);
 
     public IAsyncEnumerable<T> All() => Overlay(store.All(), _ => true);
 
-    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
-        => Overlay(store.Matching(conditions), Satisfying(conditions));
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
+        Overlay(store.Matching(conditions), Satisfying(conditions));
 
     private T NotedEntity(Versioned<T> stored)
     {

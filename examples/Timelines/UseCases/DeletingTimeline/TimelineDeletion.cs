@@ -14,16 +14,19 @@ public sealed class TimelineDeletion(IBranches branches)
     {
         var branch = branches.Branch();
         var owns = await Owns(branch.Recall(), request);
-        return !owns ? new NoSuchTimeline(request.TimelineId)
+        return !owns
+            ? new NoSuchTimeline(request.TimelineId)
             : await branch.Delete<Timeline>(request.TimelineId)
                 .Then(() => DeletePostsWithTags(branch, request.TimelineId))
-                .Then(branch.Commit)
-                is { Value: Stale stale } ? stale : new Deleted(request.TimelineId);
+                .Then(branch.Commit) is { Value: Stale stale }
+                    ? stale
+                    : new Deleted(request.TimelineId);
     })
 {
     /// <summary>Whether the timeline the request names is one of the person's.</summary>
-    private static async Task<bool> Owns(IRecall recall, DeleteTimeline request)
-        => await recall.Vault<Timeline>().Entity(request.TimelineId)
+    private static async Task<bool> Owns(IRecall recall, DeleteTimeline request) => await
+        recall.Vault<Timeline>()
+            .Entity(request.TimelineId)
             .Match(timeline => timeline.OwnerId == request.OwnerId, _ => false);
 
     /// <summary>Deletes every post of the timeline and every tag on them.</summary>
@@ -35,8 +38,8 @@ public sealed class TimelineDeletion(IBranches branches)
     }
 
     /// <summary>The id of every post in the timeline.</summary>
-    private static async Task<IReadOnlyCollection<Guid>> PostIds(IRecall recall, Guid timelineId)
-        => await recall.Aggregate(new TimelinePosts(timelineId)).Select(post => post.PostId).ToListAsync();
+    private static async Task<IReadOnlyCollection<Guid>> PostIds(IRecall recall, Guid timelineId) => await
+        recall.Aggregate(new TimelinePosts(timelineId)).Select(post => post.PostId).ToListAsync();
 
     /// <summary>Deletes each of the posts.</summary>
     private static async Task DeletePosts(IBranch branch, IReadOnlyCollection<Guid> postIds)

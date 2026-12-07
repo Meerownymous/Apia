@@ -19,8 +19,8 @@ public sealed class OutcomeSmartsTests
     }
 
     [Fact]
-    public async Task Then_GivesTheOutcomeOfTheNextStep()
-        => Assert.Equal("committed", await Task.CompletedTask.Then(() => Task.FromResult("committed")));
+    public async Task Then_GivesTheOutcomeOfTheNextStep() =>
+        Assert.Equal("committed", await Task.CompletedTask.Then(() => Task.FromResult("committed")));
 
     [Fact]
     public async Task Then_LeavesTheNextStepUntaken_WhereTheFirstFails()

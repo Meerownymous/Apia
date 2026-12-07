@@ -14,16 +14,19 @@ public sealed class PostDeletion(IBranches branches)
     {
         var branch = branches.Branch();
         var owns = await Owns(branch.Recall(), request);
-        return !owns ? new NoSuchPost(request.PostId)
+        return !owns
+            ? new NoSuchPost(request.PostId)
             : await branch.Delete<Post>(request.PostId)
                 .Then(() => DeleteTags(branch, [request.PostId]))
-                .Then(branch.Commit)
-                is { Value: Stale stale } ? stale : new Deleted(request.PostId);
+                .Then(branch.Commit) is { Value: Stale stale }
+                    ? stale
+                    : new Deleted(request.PostId);
     })
 {
     /// <summary>Whether the post the request names is one of the person's.</summary>
-    private static async Task<bool> Owns(IRecall recall, DeletePost request)
-        => await recall.Vault<Post>().Entity(request.PostId)
+    private static async Task<bool> Owns(IRecall recall, DeletePost request) => await
+        recall.Vault<Post>()
+            .Entity(request.PostId)
             .Match(post => post.OwnerId == request.OwnerId, _ => false);
 
     /// <summary>Deletes every tag on any of the posts.</summary>

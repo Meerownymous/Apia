@@ -13,6 +13,6 @@ public sealed class RamMemories : ITheoryMemories
 {
     public IMemory Memory(IWarps warps) => new RamMemory(new ExampleIdentities(), warps);
 
-    public IMemory Memory<T>(IWarps warps, IStore<T> store)
-        => new RamMemory(new ExampleIdentities(), warps, new EmptyStores<ICollection<IWriting>>().With(_ => store));
+    public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
+        new RamMemory(new ExampleIdentities(), warps, new EmptyStores<ICollection<IWriting>>().With(_ => store));
 }

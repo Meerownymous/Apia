@@ -46,7 +46,7 @@ public sealed class WarpTests
         Assert.Equal(
             new[] { user.ToString(), user.ToString(), user.ToString() },
             (await memory.Aggregate(new UserFeed(user, 3)).ToListAsync())
-            .Select(summary => summary.AuthorName)
+                .Select(summary => summary.AuthorName)
         );
     }
 
@@ -59,8 +59,8 @@ public sealed class WarpTests
     }
 
     [Fact]
-    public async Task Projection_Result_ComesFromTheWarp_WhenTheScopedMemoryWasGivenOne()
-        => Assert.Equal(
+    public async Task Projection_Result_ComesFromTheWarp_WhenTheScopedMemoryWasGivenOne() =>
+        Assert.Equal(
             41,
             await new ScopeMemory<Guid>(
                 new RamMemory(new ExampleIdentities(), new EmptyWarps()),
@@ -72,8 +72,8 @@ public sealed class WarpTests
         );
 
     [Fact]
-    public async Task Projection_Result_ComesFromTheQuery_WhenTheScopedMemoryWasGivenNoWarp()
-        => Assert.Equal(
+    public async Task Projection_Result_ComesFromTheQuery_WhenTheScopedMemoryWasGivenNoWarp() =>
+        Assert.Equal(
             0,
             await new ScopeMemory<Guid>(
                 new RamMemory(new ExampleIdentities(), new EmptyWarps().With(new HandWrittenPostCount(41))),

@@ -12,8 +12,8 @@ public sealed class IdentitiesByMember(IIdentities inner) : IIdentities
 {
     private readonly ISet<Type> membered = MemberedTypes(inner);
 
-    public OneOf<IIdentity<T>, None> Identity<T>()
-        => inner.Identity<T>().Match<OneOf<IIdentity<T>, None>>(
+    public OneOf<IIdentity<T>, None> Identity<T>() =>
+        inner.Identity<T>().Match<OneOf<IIdentity<T>, None>>(
             identity => membered.Contains(typeof(T))
                 ? OneOf<IIdentity<T>, None>.FromT0(identity)
                 : throw new InvalidOperationException(

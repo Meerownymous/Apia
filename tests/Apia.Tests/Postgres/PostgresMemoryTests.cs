@@ -45,7 +45,9 @@ public sealed class PostgresMemoryTests
                 $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
                 $"apia_{Guid.NewGuid():N}"
             )
-                .Recall().Vault<Note>().Entity(Guid.NewGuid())
+                .Recall()
+                .Vault<Note>()
+                .Entity(Guid.NewGuid())
         );
     }
 
@@ -61,7 +63,9 @@ public sealed class PostgresMemoryTests
                 $"apia_{Guid.NewGuid():N}",
                 new EmptyIdentities().With(new PostId())
             )
-                .Recall().Vault<Post>().Entity(Guid.NewGuid())
+                .Recall()
+                .Vault<Post>()
+                .Entity(Guid.NewGuid())
         );
     }
 

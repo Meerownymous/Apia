@@ -13,11 +13,11 @@ public sealed class BranchStagings(IIdentities identities) : IStagings
     private readonly Dictionary<Type, object> entries = new();
     private readonly List<IChangesOverStores> staged = new();
 
-    public Staged<T> Entries<T>()
-        => entries.TryGetValue(typeof(T), out var touched) ? (Staged<T>)touched : FirstEntries<T>();
+    public Staged<T> Entries<T>() =>
+        entries.TryGetValue(typeof(T), out var touched) ? (Staged<T>)touched : FirstEntries<T>();
 
-    public IReadOnlyCollection<IStagedChanges> Changes(IStores stores)
-        => staged.Select(entry => entry.Changes(stores)).ToList();
+    public IReadOnlyCollection<IStagedChanges> Changes(IStores stores) =>
+        staged.Select(entry => entry.Changes(stores)).ToList();
 
     /// <summary>The empty entries of a type the branch touches for the first time, kept from now on.</summary>
     private Staged<T> FirstEntries<T>()

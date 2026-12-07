@@ -6,8 +6,8 @@ namespace Apia.Rules.Tests.Types;
 public sealed class InterfaceCountRuleTests
 {
     [Fact]
-    public void Rule_ReportsAClassWithTwoInterfaces()
-        => Assert.Contains(
+    public void Rule_ReportsAClassWithTwoInterfaces() =>
+        Assert.Contains(
             "APIA1002",
             new ReportedIds(
                 new InterfaceCountRule(),
@@ -24,8 +24,8 @@ public sealed class InterfaceCountRuleTests
         );
 
     [Fact]
-    public void Rule_ReportsAClassAddingAnInterfaceToItsBaseClass()
-        => Assert.Contains(
+    public void Rule_ReportsAClassAddingAnInterfaceToItsBaseClass() =>
+        Assert.Contains(
             "APIA1002",
             new ReportedIds(
                 new InterfaceCountRule(),
@@ -39,8 +39,8 @@ public sealed class InterfaceCountRuleTests
         );
 
     [Fact]
-    public void Rule_PassesADerivedRecordWithOneInterface()
-        => Assert.Empty(
+    public void Rule_PassesADerivedRecordWithOneInterface() =>
+        Assert.Empty(
             new ReportedIds(
                 new InterfaceCountRule(),
                 """
@@ -55,8 +55,8 @@ public sealed class InterfaceCountRuleTests
         );
 
     [Fact]
-    public void Rule_PassesARecordWithOneInterface()
-        => Assert.Empty(
+    public void Rule_PassesARecordWithOneInterface() =>
+        Assert.Empty(
             new ReportedIds(
                 new InterfaceCountRule(),
                 """

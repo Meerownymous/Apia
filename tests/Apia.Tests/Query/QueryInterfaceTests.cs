@@ -8,8 +8,8 @@ namespace Apia.Tests.Query;
 public sealed class QueryInterfaceTests
 {
     [Fact]
-    public void AggregateQuery_ProducesItsResultsFromARecall()
-        => Assert.Equal(
+    public void AggregateQuery_ProducesItsResultsFromARecall() =>
+        Assert.Equal(
             typeof(IRecall),
             typeof(IAggregateQuery<>)
                 .GetMethods()
@@ -20,8 +20,8 @@ public sealed class QueryInterfaceTests
         );
 
     [Fact]
-    public void ProjectionQuery_ProducesItsResultFromARecall()
-        => Assert.Equal(
+    public void ProjectionQuery_ProducesItsResultFromARecall() =>
+        Assert.Equal(
             typeof(IRecall),
             typeof(IProjectionQuery<>)
                 .GetMethods()

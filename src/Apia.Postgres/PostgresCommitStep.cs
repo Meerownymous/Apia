@@ -78,12 +78,12 @@ public sealed class PostgresCommitStep(
     }
 
     /// <summary>The moved reads the exception and every exception it wraps name.</summary>
-    private static IEnumerable<Changed> Named(Exception thrown)
-        => (thrown.Data[typeof(Changed)] as IReadOnlyCollection<Changed> ?? Array.Empty<Changed>())
+    private static IEnumerable<Changed> Named(Exception thrown) =>
+        (thrown.Data[typeof(Changed)] as IReadOnlyCollection<Changed> ?? Array.Empty<Changed>())
             .Concat(Wrapped(thrown).SelectMany(Named));
 
-    private static IEnumerable<Exception> Wrapped(Exception thrown)
-        => thrown switch
+    private static IEnumerable<Exception> Wrapped(Exception thrown) =>
+        thrown switch
         {
             AggregateException many => many.InnerExceptions,
             { InnerException: { } one } => new[] { one },
@@ -94,8 +94,8 @@ public sealed class PostgresCommitStep(
     private sealed class StoresNotingDocumentTypes(IStoresIn<IDocumentSession> inner, ICollection<Type> documents)
         : IStoresIn<IDocumentSession>
     {
-        public OneOf<IStore<T>, None> Store<T>(IDocumentSession session)
-            => inner.Store<T>(session).Match<OneOf<IStore<T>, None>>(
+        public OneOf<IStore<T>, None> Store<T>(IDocumentSession session) =>
+            inner.Store<T>(session).Match<OneOf<IStore<T>, None>>(
                 specialised => OneOf<IStore<T>, None>.FromT0(specialised),
                 none =>
                 {

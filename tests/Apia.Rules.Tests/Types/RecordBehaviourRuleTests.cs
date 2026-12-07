@@ -7,8 +7,8 @@ namespace Apia.Rules.Tests.Types;
 public sealed class RecordBehaviourRuleTests
 {
     [Fact]
-    public void Rule_ReportsARecordWithAMethod()
-        => Assert.Contains(
+    public void Rule_ReportsARecordWithAMethod() =>
+        Assert.Contains(
             "APIA1009",
             new ReportedIds(
                 new RecordBehaviourRule(),
@@ -17,8 +17,8 @@ public sealed class RecordBehaviourRuleTests
         );
 
     [Fact]
-    public void Rule_ReportsARecordWithAComputedProperty()
-        => Assert.Contains(
+    public void Rule_ReportsARecordWithAComputedProperty() =>
+        Assert.Contains(
             "APIA1009",
             new ReportedIds(
                 new RecordBehaviourRule(),
@@ -27,8 +27,8 @@ public sealed class RecordBehaviourRuleTests
         );
 
     [Fact]
-    public void Rule_ReportsARecordThatAnswersAnInterface()
-        => Assert.Contains(
+    public void Rule_ReportsARecordThatAnswersAnInterface() =>
+        Assert.Contains(
             "APIA1009",
             new ReportedIds(
                 new RecordBehaviourRule(),
@@ -40,20 +40,20 @@ public sealed class RecordBehaviourRuleTests
         );
 
     [Fact]
-    public void Rule_PassesARecordOfValues()
-        => Assert.Empty(
+    public void Rule_PassesARecordOfValues() =>
+        Assert.Empty(
             new ReportedIds(new RecordBehaviourRule(), "public sealed record Person(string Given);")
         );
 
     [Fact]
-    public void Rule_PassesAClassWithBehaviour()
-        => Assert.Empty(
+    public void Rule_PassesAClassWithBehaviour() =>
+        Assert.Empty(
             new ReportedIds(new RecordBehaviourRule(), "public sealed class Person { public string Name() => \"Ada\"; }")
         );
 
     [Fact]
-    public void Rule_Warns()
-        => Assert.Equal(
+    public void Rule_Warns() =>
+        Assert.Equal(
             DiagnosticSeverity.Warning,
             new RecordBehaviourRule().SupportedDiagnostics[0].DefaultSeverity
         );

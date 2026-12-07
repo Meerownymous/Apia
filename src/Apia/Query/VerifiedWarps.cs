@@ -103,13 +103,13 @@ public sealed class VerifiedWarps(IWarps inner) : IWarps
     }
 
     /// <summary>The types a warp names, none where no warp was given.</summary>
-    private static IEnumerable<Type> Named(OneOf<IEnumerable<Type>, None> readTypes)
-        => readTypes.Match(named => named, _ => Type.EmptyTypes);
+    private static IEnumerable<Type> Named(OneOf<IEnumerable<Type>, None> readTypes) =>
+        readTypes.Match(named => named, _ => Type.EmptyTypes);
 
     /// <summary>The given value as JSON.</summary>
     private static string Canonical<T>(T value) => JsonSerializer.Serialize(value);
 
     /// <summary>The given results as a JSON array, ordered by each result's own JSON so that order makes no difference.</summary>
-    private static string CanonicalUnordered<T>(IEnumerable<T> results)
-        => $"[{string.Join(",", results.Select(result => JsonSerializer.Serialize(result)).Order(StringComparer.Ordinal))}]";
+    private static string CanonicalUnordered<T>(IEnumerable<T> results) =>
+        $"[{string.Join(",", results.Select(result => JsonSerializer.Serialize(result)).Order(StringComparer.Ordinal))}]";
 }

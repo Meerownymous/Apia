@@ -40,8 +40,8 @@ public sealed class FileStore<T>(
             yield return stored.Entity;
     }
 
-    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
-        => conditions.Aggregate(All(), (narrowed, condition) => narrowed.Where(condition.Compile()));
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
+        conditions.Aggregate(All(), (narrowed, condition) => narrowed.Where(condition.Compile()));
 
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
     {

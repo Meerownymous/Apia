@@ -62,10 +62,14 @@ public sealed class PostTagging(IBranches branches)
         var branch = branches.Branch();
         var owns = await Owns(branch.Recall(), request);
         var tag = NewTag(request);
-        return !owns ? new NoSuchPost(request.PostId)
-            : string.IsNullOrWhiteSpace(request.Label) ? new Unacceptable("A tag needs a label.")
-            : await branch.Save(tag).Then(branch.Commit)
-                is { Value: Stale stale } ? stale : tag;
+        return !owns
+            ? new NoSuchPost(request.PostId)
+            : string.IsNullOrWhiteSpace(request.Label)
+                ? new Unacceptable("A tag needs a label.")
+                : await branch.Save(tag)
+                    .Then(branch.Commit) is { Value: Stale stale }
+                        ? stale
+                        : tag;
     })
 ```
 
@@ -139,6 +143,16 @@ A helper that one class alone uses, and whose object stays inside it, is a priva
 
 - A variable is declared where it is used twice, or where it names a step of a flow.
 - Long blocks break into well-named private methods, and control flow stays flat.
+- A broken fluent chain gives every call behind the first a line of its own, one level under the line the chain starts on.
+- A broken conditional keeps its condition on the first line, and `?` and `:` each begin a line one level deeper; two levels deeper where the condition is a broken chain.
+- A broken expression-bodied member ends its signature line with `=>`, with `=> await` where the body awaits, and the expression begins the next line.
+
+```csharp
+private static async Task<bool> Owns(IRecall recall, DeletePost request) => await
+    recall.Vault<Post>()
+        .Entity(request.PostId)
+        .Match(post => post.OwnerId == request.OwnerId, _ => false);
+```
 
 ## Tests
 

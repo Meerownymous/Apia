@@ -10,8 +10,8 @@ namespace Apia.File;
 /// </summary>
 public sealed class PublishedStores(IStoresIn<IPublication> inner, IGuard guard) : IStoresIn<IPublication>
 {
-    public OneOf<IStore<T>, None> Store<T>(IPublication transaction)
-        => inner.Store<T>(new ResumedPublication(transaction)).Match<OneOf<IStore<T>, None>>(
+    public OneOf<IStore<T>, None> Store<T>(IPublication transaction) =>
+        inner.Store<T>(new ResumedPublication(transaction)).Match<OneOf<IStore<T>, None>>(
             store => new PublishedStore<T>(transaction, guard, store),
             none => none
         );

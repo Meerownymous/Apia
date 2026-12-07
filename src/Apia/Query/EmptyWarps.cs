@@ -10,15 +10,15 @@ namespace Apia.Query;
 /// </summary>
 public sealed class EmptyWarps : IWarps
 {
-    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions)
-        => new None(query.GetType());
+    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions) =>
+        new None(query.GetType());
 
-    public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall)
-        => new None(query.GetType());
+    public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall) =>
+        new None(query.GetType());
 
-    public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IAggregateQuery<T> query)
-        => new None(query.GetType());
+    public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IAggregateQuery<T> query) =>
+        new None(query.GetType());
 
-    public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IProjectionQuery<T> query)
-        => new None(query.GetType());
+    public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IProjectionQuery<T> query) =>
+        new None(query.GetType());
 }

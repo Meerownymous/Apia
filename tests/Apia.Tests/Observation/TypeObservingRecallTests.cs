@@ -33,7 +33,9 @@ public sealed class TypeObservingRecallTests
 
         Assert.Single(
             await new TypeObservingRecall(memory.Recall(), new EmptyWarps(), new ConcurrentBag<Type>())
-                .Vault<Post>().All().ToListAsync()
+                .Vault<Post>()
+                .All()
+                .ToListAsync()
         );
     }
 
@@ -42,7 +44,8 @@ public sealed class TypeObservingRecallTests
     {
         var opened = new ConcurrentBag<Type>();
         await new TypeObservingRecall(new RamMemory(new ExampleIdentities(), new EmptyWarps()).Recall(), new EmptyWarps(), opened)
-            .Aggregate(new AllPosts()).ToListAsync();
+            .Aggregate(new AllPosts())
+            .ToListAsync();
 
         Assert.Equal(new[] { typeof(Post) }, opened);
     }
@@ -72,8 +75,8 @@ public sealed class TypeObservingRecallTests
     }
 
     [Fact]
-    public async Task Projection_ComesFromTheWarp_WhenOneWasGiven()
-        => Assert.Equal(
+    public async Task Projection_ComesFromTheWarp_WhenOneWasGiven() =>
+        Assert.Equal(
             41,
             await new TypeObservingRecall(
                 new RamMemory(new ExampleIdentities(), new EmptyWarps()).Recall(),
@@ -93,7 +96,8 @@ public sealed class TypeObservingRecallTests
         await branch.Commit();
         var opened = new ConcurrentBag<Type>();
         await new TypeObservingRecall(memory.Recall(), new EmptyWarps().With(new ConditionedUserFeed()), opened)
-            .Aggregate(new UserFeed(author.UserId, 3)).ToListAsync();
+            .Aggregate(new UserFeed(author.UserId, 3))
+            .ToListAsync();
 
         Assert.Equal(
             new[] { typeof(Comment), typeof(Post), typeof(User) },

@@ -14,8 +14,8 @@ public sealed class PostgresStores(
 )
     : IStores
 {
-    public IStore<T> Store<T>()
-        => specialised.Store<T>(session).Match(
+    public IStore<T> Store<T>() =>
+        specialised.Store<T>(session).Match(
             store => store,
             _ => new PostgresStore<T>(session, new GivenIdentity<T>(identities))
         );

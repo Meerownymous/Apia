@@ -25,7 +25,9 @@ public sealed class MemoryTests
 
         Assert.Equal(
             user,
-            await memory.Recall().Vault<User>().Entity(user.UserId)
+            await memory.Recall()
+                .Vault<User>()
+                .Entity(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -49,7 +51,10 @@ public sealed class MemoryTests
 
         Assert.Equal(
             id,
-            await memories.Memory(new EmptyWarps()).Recall().Vault<User>().Entity(id)
+            await memories.Memory(new EmptyWarps())
+                .Recall()
+                .Vault<User>()
+                .Entity(id)
                 .Match(_ => Guid.Empty, missing => missing.Id)
         );
     }
@@ -108,7 +113,9 @@ public sealed class MemoryTests
 
         Assert.Equal(
             "Ralph",
-            await memory.Recall().Vault<User>().Entity(user.UserId)
+            await memory.Recall()
+                .Vault<User>()
+                .Entity(user.UserId)
                 .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -303,7 +310,9 @@ public sealed class MemoryTests
 
         Assert.Equal(
             user,
-            await branch.Recall().Vault<User>().Entity(user.UserId)
+            await branch.Recall()
+                .Vault<User>()
+                .Entity(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -391,8 +400,10 @@ public sealed class MemoryTests
         try { await branch.Commit(); } catch (InvalidOperationException) { }
 
         Assert.True(
-            await memory.Recall().Vault<Measurement>().Entity(measurement.MeasurementId)
-            .Match(_ => false, _ => true)
+            await memory.Recall()
+                .Vault<Measurement>()
+                .Entity(measurement.MeasurementId)
+                .Match(_ => false, _ => true)
         );
     }
 
@@ -626,7 +637,9 @@ public sealed class MemoryTests
 
         Assert.Equal(
             "Ralph",
-            await memory.Recall().Vault<User>().Entity(user.UserId)
+            await memory.Recall()
+                .Vault<User>()
+                .Entity(user.UserId)
                 .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -643,10 +656,10 @@ public sealed class MemoryTests
 
         Assert.True(
             await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), Guid.NewGuid())
-                .Recall().Vault<Post>()
+                .Recall()
+                .Vault<Post>()
                 .Entity(post.PostId)
-            
-            .Match(_ => false, _ => true)
+                .Match(_ => false, _ => true)
         );
     }
 
@@ -665,11 +678,12 @@ public sealed class MemoryTests
         Assert.Equal(
             2,
             (await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), author)
-                .Recall().Vault<Post>()
+                .Recall()
+                .Vault<Post>()
                 .All()
                 .ToListAsync()
             )
-            .Count
+                .Count
         );
     }
 
@@ -690,7 +704,7 @@ public sealed class MemoryTests
                 .Aggregate(new AllPosts())
                 .ToListAsync()
             )
-            .Single().Content
+                .Single().Content
         );
     }
 
@@ -754,7 +768,8 @@ public sealed class MemoryTests
         Assert.Equal(
             0,
             await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), Guid.NewGuid())
-                .Branches().Branch()
+                .Branches()
+                .Branch()
                 .Projection(new PostCount(stranger))
         );
     }
@@ -793,11 +808,12 @@ public sealed class MemoryTests
         Assert.Equal(
             "mine",
             (await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new ConditionedAuthorScope()), author)
-                .Recall().Vault<Post>()
+                .Recall()
+                .Vault<Post>()
                 .All()
                 .ToListAsync()
             )
-            .Single().Content
+                .Single().Content
         );
     }
 
@@ -831,7 +847,9 @@ public sealed class MemoryTests
 
         Assert.Equal(
             "Ralph",
-            await memory.Recall().Vault<User>().Entity(user.UserId)
+            await memory.Recall()
+                .Vault<User>()
+                .Entity(user.UserId)
                 .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -903,7 +921,9 @@ public sealed class MemoryTests
 
         Assert.Equal(
             "rewritten",
-            await memory.Recall().Vault<Post>().Entity(posts[42].PostId)
+            await memory.Recall()
+                .Vault<Post>()
+                .Entity(posts[42].PostId)
                 .Match(found => found.Content, _ => throw new InvalidOperationException("NotFound"))
         );
     }

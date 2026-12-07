@@ -8,8 +8,8 @@ public sealed class MemberIdentity<T>(Expression<Func<T, Guid>> member) : Identi
 )
 {
     /// <summary>The expression, where it reads a member of the entity itself, which every backend can follow.</summary>
-    private static Expression<Func<T, Guid>> OwnMember(Expression<Func<T, Guid>> member)
-        => member.Body is MemberExpression { Expression: ParameterExpression }
+    private static Expression<Func<T, Guid>> OwnMember(Expression<Func<T, Guid>> member) =>
+        member.Body is MemberExpression { Expression: ParameterExpression }
             ? member
             : throw new ArgumentException(
                 $"The id of {typeof(T).Name} is given by {member}, which reads no member of the entity itself. "

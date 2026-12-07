@@ -17,14 +17,14 @@ public sealed class IdentityForTests
     }
 
     [Fact]
-    public void Identity_AnswersNone_ForAnotherType()
-        => Assert.True(
+    public void Identity_AnswersNone_ForAnotherType() =>
+        Assert.True(
             new IdentityFor<User>(user => user.UserId).Identity<Post>().Match(_ => false, _ => true)
         );
 
     [Fact]
-    public void Identity_NamesTheTypeItHasNoneFor()
-        => Assert.Equal(
+    public void Identity_NamesTheTypeItHasNoneFor() =>
+        Assert.Equal(
             typeof(Post),
             new IdentityFor<User>(user => user.UserId).Identity<Post>()
                 .Match(_ => typeof(User), none => none.Sought)
@@ -40,8 +40,8 @@ public sealed class IdentityForTests
     }
 
     [Fact]
-    public void Constructor_RefusesAnExpressionThatIsNoMemberOfTheEntity()
-        => Assert.Throws<ArgumentException>(() => new IdentityFor<User>(user => Guid.Parse(user.Username)));
+    public void Constructor_RefusesAnExpressionThatIsNoMemberOfTheEntity() =>
+        Assert.Throws<ArgumentException>(() => new IdentityFor<User>(user => Guid.Parse(user.Username)));
 
     [Fact]
     public void Constructor_RefusesAMemberOfAnotherObject()

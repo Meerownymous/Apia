@@ -11,8 +11,8 @@ public sealed class QuerySurfaceTests
 {
     [Theory]
     [ClassData(typeof(ApiaAssemblies))]
-    public void Member_TakesNoUntypedParameter(Assembly assembly)
-        => Assert.Empty(
+    public void Member_TakesNoUntypedParameter(Assembly assembly) =>
+        Assert.Empty(
             assembly.GetTypes()
                 .SelectMany(type => type
                     .GetConstructors()
@@ -32,8 +32,8 @@ public sealed class QuerySurfaceTests
 
     [Theory]
     [ClassData(typeof(ApiaAssemblies))]
-    public void Query_IsNamedOnlyByARecallAWarpOrAnEnvelope(Assembly assembly)
-        => Assert.Empty(
+    public void Query_IsNamedOnlyByARecallAWarpOrAnEnvelope(Assembly assembly) =>
+        Assert.Empty(
             assembly.GetTypes()
                 .Where(type => !typeof(IRecall).IsAssignableFrom(type) && !typeof(IWarps).IsAssignableFrom(type))
                 .Where(type => type != typeof(IAggregateWarp<,>) && type != typeof(IProjectionWarp<,>))

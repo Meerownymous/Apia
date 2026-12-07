@@ -35,8 +35,8 @@ public sealed class TimelineSite(IMemory memory, IClock clock, string url) : ISi
         await site.Closure();
     }
 
-    private static IMemory Kept(string[] arguments)
-        => arguments switch
+    private static IMemory Kept(string[] arguments) =>
+        arguments switch
         {
             [] => new RamTimelineMemory(),
             ["--files", var directory] => new FileTimelineMemory(directory),

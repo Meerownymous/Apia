@@ -23,11 +23,11 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
         posts.MapDelete("/{postId:guid}", Forgotten);
     }
 
-    private Task<IReadOnlyList<ListedPost>> Tagged(string person, string label)
-        => new TaggedFinding(memory.Recall()).Run(new FindTagged(Id(person), label));
+    private Task<IReadOnlyList<ListedPost>> Tagged(string person, string label) =>
+        new TaggedFinding(memory.Recall()).Run(new FindTagged(Id(person), label));
 
-    private Task<IResult> Labelled(string person, Guid postId, NewTag tag)
-        => new PostTagging(memory.Branches()).Run(new TagPost(Id(person), postId, tag.Label))
+    private Task<IResult> Labelled(string person, Guid postId, NewTag tag) =>
+        new PostTagging(memory.Branches()).Run(new TagPost(Id(person), postId, tag.Label))
             .Match(
                 labelled => Results.Ok(labelled),
                 _ => Results.NotFound(),
@@ -35,8 +35,8 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
                 _ => Results.Conflict()
             );
 
-    private Task<IResult> Forgotten(string person, Guid postId)
-        => new PostDeletion(memory.Branches()).Run(new DeletePost(Id(person), postId))
+    private Task<IResult> Forgotten(string person, Guid postId) =>
+        new PostDeletion(memory.Branches()).Run(new DeletePost(Id(person), postId))
             .Match(
                 _ => Results.NoContent(),
                 _ => Results.NotFound(),

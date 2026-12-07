@@ -57,7 +57,7 @@ public sealed class PostTaggingTests
 
         Assert.True(
             await new PostTagging(memory.Branches()).Run(new TagPost(Guid.NewGuid(), post.PostId, "stolen"))
-            .Match(_ => false, _ => true, _ => false, _ => false)
+                .Match(_ => false, _ => true, _ => false, _ => false)
         );
     }
 
@@ -71,7 +71,7 @@ public sealed class PostTaggingTests
 
         Assert.True(
             await new PostTagging(memory.Branches()).Run(new TagPost(post.OwnerId, post.PostId, " "))
-            .Match(_ => false, _ => false, _ => true, _ => false)
+                .Match(_ => false, _ => false, _ => true, _ => false)
         );
     }
 }

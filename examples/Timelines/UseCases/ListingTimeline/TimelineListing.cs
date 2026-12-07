@@ -11,12 +11,14 @@ public sealed class TimelineListing(IRecall recall)
     : UseCaseEnvelope<ListTimeline, OneOf<IReadOnlyList<ListedPost>, NoSuchTimeline>>(async request =>
     {
         var owns = await Owns(recall, request);
-        return !owns ? new NoSuchTimeline(request.TimelineId)
+        return !owns
+            ? new NoSuchTimeline(request.TimelineId)
             : await recall.Aggregate(new ListedPosts(new TimelinePosts(request.TimelineId))).ToListAsync();
     })
 {
     /// <summary>Whether the timeline the request names is one of the person's.</summary>
-    private static async Task<bool> Owns(IRecall recall, ListTimeline request)
-        => await recall.Vault<Timeline>().Entity(request.TimelineId)
+    private static async Task<bool> Owns(IRecall recall, ListTimeline request) => await
+        recall.Vault<Timeline>()
+            .Entity(request.TimelineId)
             .Match(timeline => timeline.OwnerId == request.OwnerId, _ => false);
 }

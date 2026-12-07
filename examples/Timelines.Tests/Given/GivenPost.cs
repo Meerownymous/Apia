@@ -10,10 +10,9 @@ namespace Timelines.Tests.Given;
 public sealed class GivenPost(IMemory memory, IClock clock, Timeline timeline, PostKind kind, string content)
     : IGiven<Post>
 {
-    public async Task<Post> Result()
-        => await new TimelinePosting(memory.Branches(), clock)
-                .Run(new PostToTimeline(timeline.OwnerId, timeline.TimelineId, kind, content))
-        
+    public async Task<Post> Result() => await
+        new TimelinePosting(memory.Branches(), clock)
+            .Run(new PostToTimeline(timeline.OwnerId, timeline.TimelineId, kind, content))
             .Match(
                 post => post,
                 missing => throw new InvalidOperationException($"The timeline {missing.TimelineId} is missing."),

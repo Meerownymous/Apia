@@ -63,18 +63,19 @@ public sealed class VerifiedWarpsTests
     }
 
     [Fact]
-    public async Task Aggregate_Results_Fail_WhenTheWarpAnswersOtherwise()
-        => await Assert.ThrowsAsync<InvalidOperationException>(
+    public async Task Aggregate_Results_Fail_WhenTheWarpAnswersOtherwise() => await
+        Assert.ThrowsAsync<InvalidOperationException>(
             async () => await new RamMemory(
                 new ExampleIdentities(),
                 new VerifiedWarps(new EmptyWarps().With(new HandWrittenUserFeed()))
             )
-                .Aggregate(new UserFeed(Guid.NewGuid(), 3)).ToListAsync()
+                .Aggregate(new UserFeed(Guid.NewGuid(), 3))
+                .ToListAsync()
         );
 
     [Fact]
-    public async Task Projection_Result_Fails_WhenTheWarpAnswersOtherwise()
-        => await Assert.ThrowsAsync<InvalidOperationException>(
+    public async Task Projection_Result_Fails_WhenTheWarpAnswersOtherwise() => await
+        Assert.ThrowsAsync<InvalidOperationException>(
             async () => await new RamMemory(
                 new ExampleIdentities(),
                 new VerifiedWarps(new EmptyWarps().With(new HandWrittenPostCount(41)))
@@ -83,8 +84,8 @@ public sealed class VerifiedWarpsTests
         );
 
     [Fact]
-    public async Task Projection_Result_FailsNamingTheQuery_WhenTheWarpAnswersOtherwise()
-        => Assert.Equal(
+    public async Task Projection_Result_FailsNamingTheQuery_WhenTheWarpAnswersOtherwise() =>
+        Assert.Equal(
             "The warp of PostCount answers 41 where PostCount itself answers 0.",
             (await Assert.ThrowsAsync<InvalidOperationException>(
                 async () => await new RamMemory(
@@ -96,8 +97,8 @@ public sealed class VerifiedWarpsTests
         );
 
     [Fact]
-    public async Task Projection_Result_FailsNamingTheTypeTheWarpLeavesOut()
-        => Assert.Equal(
+    public async Task Projection_Result_FailsNamingTheTypeTheWarpLeavesOut() =>
+        Assert.Equal(
             "PostCount reads Post, which its warp leaves out. Name typeof(Post) in the ReadTypes() of " +
             "the warp of PostCount, which lists every entity type the warp's own statement reads.",
             (await Assert.ThrowsAsync<InvalidOperationException>(
@@ -110,8 +111,8 @@ public sealed class VerifiedWarpsTests
         );
 
     [Fact]
-    public async Task Projection_Result_FailsNamingTheTypeOfTheQueryItsQueryAsks_WhenTheWarpLeavesItOut()
-        => Assert.Equal(
+    public async Task Projection_Result_FailsNamingTheTypeOfTheQueryItsQueryAsks_WhenTheWarpLeavesItOut() =>
+        Assert.Equal(
             "AskedMeasurementCount reads Measurement, which its warp leaves out. Name typeof(Measurement) in " +
             "the ReadTypes() of the warp of AskedMeasurementCount, which lists every entity type the warp's " +
             "own statement reads.",
@@ -125,8 +126,8 @@ public sealed class VerifiedWarpsTests
         );
 
     [Fact]
-    public void Results_AreNone_WhenNoWarpWasGiven()
-        => Assert.True(
+    public void Results_AreNone_WhenNoWarpWasGiven() =>
+        Assert.True(
             new VerifiedWarps(new EmptyWarps())
                 .Results(
                     new AllPosts(),
@@ -137,16 +138,16 @@ public sealed class VerifiedWarpsTests
         );
 
     [Fact]
-    public void Result_IsNone_WhenNoWarpWasGiven()
-        => Assert.True(
+    public void Result_IsNone_WhenNoWarpWasGiven() =>
+        Assert.True(
             new VerifiedWarps(new EmptyWarps())
                 .Result(new PostCount(Guid.NewGuid()), new RamMemory(new ExampleIdentities(), new EmptyWarps()).Recall())
                 .Match(_ => false, _ => true)
         );
 
     [Fact]
-    public void ReadTypes_AreTheWarps()
-        => Assert.Equal(
+    public void ReadTypes_AreTheWarps() =>
+        Assert.Equal(
             new[] { typeof(User), typeof(Post), typeof(Comment) },
             new VerifiedWarps(new EmptyWarps().With(new HandWrittenUserFeed()))
                 .ReadTypes(new UserFeed(Guid.NewGuid(), 3))
@@ -172,7 +173,9 @@ public sealed class VerifiedWarpsTests
                 new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
                 reader
             )
-                .Aggregate(new LatestPosts(10)).Select(post => post.Content).ToListAsync()
+                .Aggregate(new LatestPosts(10))
+                .Select(post => post.Content)
+                .ToListAsync()
         );
     }
 
@@ -194,7 +197,8 @@ public sealed class VerifiedWarpsTests
                 new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
                 reader
             )
-                .Aggregate(new LatestPosts(1)).ToListAsync()
+                .Aggregate(new LatestPosts(1))
+                .ToListAsync()
         );
     }
 }

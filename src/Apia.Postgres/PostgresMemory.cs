@@ -105,8 +105,8 @@ public sealed class PostgresMemory : IMemory
     }
 
     /// <summary>A Marten store keeping each identified type's id in the member its identity names.</summary>
-    private static IDocumentStore Documents(string connection, string schema, IIdentities identities)
-        => DocumentStore.For(options =>
+    private static IDocumentStore Documents(string connection, string schema, IIdentities identities) =>
+        DocumentStore.For(options =>
         {
             options.Connection(connection);
             options.DatabaseSchemaName = schema;
@@ -118,8 +118,8 @@ public sealed class PostgresMemory : IMemory
     /// <summary>The document ids of a Marten store being configured, set to each member noted.</summary>
     private sealed class MartenDocumentIds(StoreOptions options) : IIdMembers
     {
-        public void Note<T>(Expression<Func<T, Guid>> member)
-            => options.Schema.For<T>().Identity(
+        public void Note<T>(Expression<Func<T, Guid>> member) =>
+            options.Schema.For<T>().Identity(
                 Expression.Lambda<Func<T, object>>(Expression.Convert(member.Body, typeof(object)), member.Parameters)
             );
     }

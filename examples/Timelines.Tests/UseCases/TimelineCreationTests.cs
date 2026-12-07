@@ -25,11 +25,10 @@ public sealed class TimelineCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Run_IsUnacceptable_WhenTheTitleIsBlank(IFreshMemories memories)
-        => Assert.True(
+    public async Task Run_IsUnacceptable_WhenTheTitleIsBlank(IFreshMemories memories) =>
+        Assert.True(
             await new TimelineCreation(memories.Memory().Branches())
                 .Run(new CreateTimeline(Guid.NewGuid(), "  "))
-            
-            .Match(_ => false, _ => true, _ => false)
+                .Match(_ => false, _ => true, _ => false)
         );
 }

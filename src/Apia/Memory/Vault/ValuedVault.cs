@@ -13,8 +13,8 @@ public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
 
     public IAsyncEnumerable<T> All() => inner.All();
 
-    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
-        => inner.Matching(
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
+        inner.Matching(
             conditions.Select(condition => new ValuedCondition(condition).Statement()).ToArray()
         );
 
@@ -27,14 +27,14 @@ public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
         public Expression<Func<T, bool>> Statement() => Stated(Restated(condition.Body).Expression);
 
         /// <summary>The condition carrying that body, or the original condition where the body is unchanged.</summary>
-        private Expression<Func<T, bool>> Stated(Expression body)
-            => body == condition.Body
+        private Expression<Func<T, bool>> Stated(Expression body) =>
+            body == condition.Body
                 ? condition
                 : Expression.Lambda<Func<T, bool>>(body, condition.Parameters);
 
         /// <summary>The piece of a condition this node now is; a node of any other shape stays as it stands and counts as naming the entity.</summary>
-        private static Piece Restated(Expression node)
-            => node switch
+        private static Piece Restated(Expression node) =>
+            node switch
             {
                 ParameterExpression => new Piece(node, true),
                 ConstantExpression => new Piece(node, false),
@@ -52,14 +52,14 @@ public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
             };
 
         /// <summary>The piece as a backend is handed it: evaluated where it is free of parameters, as it stands where it names one.</summary>
-        private static Piece Valued(Piece piece)
-            => piece.NamesEntity || piece.Expression is ConstantExpression
+        private static Piece Valued(Piece piece) =>
+            piece.NamesEntity || piece.Expression is ConstantExpression
                 ? piece
                 : Value(piece);
 
         /// <summary>That piece as the value it evaluates to, typed as the piece it replaces; interpreted, measured at 1,4 µs against 28 µs compiled.</summary>
-        private static Piece Value(Piece piece)
-            => new(
+        private static Piece Value(Piece piece) =>
+            new(
                 Expression.Constant(
                     Clocked(
                         Expression
@@ -72,8 +72,8 @@ public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
             );
 
         /// <summary>That value with its time zone dropped where it is a DateTime, and as it is otherwise.</summary>
-        private static object? Clocked(object? evaluated)
-            => evaluated is DateTime instant
+        private static object? Clocked(object? evaluated) =>
+            evaluated is DateTime instant
                 ? DateTime.SpecifyKind(instant, DateTimeKind.Unspecified)
                 : evaluated;
 
@@ -102,8 +102,8 @@ public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
                 : new Piece(member, false);
         }
 
-        private static Piece Rebuilt(MemberExpression member, Piece holder)
-            => new(member.Update(holder.Expression), holder.NamesEntity);
+        private static Piece Rebuilt(MemberExpression member, Piece holder) =>
+            new(member.Update(holder.Expression), holder.NamesEntity);
 
         private static Piece Rebuilt(MethodCallExpression call)
         {
@@ -115,8 +115,8 @@ public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
                 : new Piece(call.Update(call.Object, Expressions(arguments)), named);
         }
 
-        private static Piece Rebuilt(MethodCallExpression call, Piece instance, IReadOnlyCollection<Piece> arguments)
-            => new(
+        private static Piece Rebuilt(MethodCallExpression call, Piece instance, IReadOnlyCollection<Piece> arguments) =>
+            new(
                 call.Update(instance.Expression, Expressions(arguments)),
                 instance.NamesEntity || arguments.Any(argument => argument.NamesEntity)
             );
@@ -170,8 +170,8 @@ public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
             );
         }
 
-        private static IEnumerable<Expression> Expressions(IEnumerable<Piece> pieces)
-            => pieces.Select(piece => piece.Expression).ToList();
+        private static IEnumerable<Expression> Expressions(IEnumerable<Piece> pieces) =>
+            pieces.Select(piece => piece.Expression).ToList();
 
         /// <summary>A piece of a condition as it now stands, and whether it names a parameter, which leaves it for the backend to translate.</summary>
         private readonly record struct Piece(Expression Expression, bool NamesEntity);

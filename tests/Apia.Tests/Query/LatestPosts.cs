@@ -27,7 +27,7 @@ public sealed class LatestPosts(int limit) : AggregateQueryEnvelope<Post>(
 
         public IEnumerable<Type> ReadTypes() => read;
 
-        public IAsyncEnumerable<Post> Results(LatestPosts query, IRecall recall, IConditions conditions)
-            => answer(query.limit, recall, conditions);
+        public IAsyncEnumerable<Post> Results(LatestPosts query, IRecall recall, IConditions conditions) =>
+            answer(query.limit, recall, conditions);
     }
 }

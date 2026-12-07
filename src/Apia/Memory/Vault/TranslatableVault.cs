@@ -11,8 +11,8 @@ public sealed class TranslatableVault<T>(IVault<T> inner) : IVault<T>
 
     public IAsyncEnumerable<T> All() => inner.All();
 
-    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
-        => inner.Matching(
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
+        inner.Matching(
             conditions.Select(condition => new TranslatableCondition(condition).Statement()).ToArray()
         );
 
@@ -22,8 +22,8 @@ public sealed class TranslatableVault<T>(IVault<T> inner) : IVault<T>
     /// </summary>
     private sealed class TranslatableCondition(Expression<Func<T, bool>> condition) : ICondition<T>
     {
-        public Expression<Func<T, bool>> Statement()
-            => Refused(condition.Body).Match<Expression<Func<T, bool>>>(
+        public Expression<Func<T, bool>> Statement() =>
+            Refused(condition.Body).Match<Expression<Func<T, bool>>>(
                 construct => throw new InvalidOperationException(
                     $"A condition on {typeof(T).Name} uses {construct}, which Apia's condition language " +
                     "does not hold. The language is written down on IVault<T>.Matching: it holds a member " +
@@ -36,8 +36,8 @@ public sealed class TranslatableVault<T>(IVault<T> inner) : IVault<T>
             );
 
         /// <summary>The first construct this piece holds outside the language, or <see cref="None"/> where the language holds them all.</summary>
-        private static OneOf<string, None> Refused(Expression piece)
-            => piece switch
+        private static OneOf<string, None> Refused(Expression piece) =>
+            piece switch
             {
                 ConstantExpression => new None(typeof(string)),
                 MemberExpression { Expression: ParameterExpression } => new None(typeof(string)),
@@ -49,8 +49,8 @@ public sealed class TranslatableVault<T>(IVault<T> inner) : IVault<T>
             };
 
         /// <summary>The first construct these pieces hold outside the language.</summary>
-        private static OneOf<string, None> Refused(IEnumerable<Expression> pieces)
-            => pieces.Aggregate<Expression, OneOf<string, None>>(
+        private static OneOf<string, None> Refused(IEnumerable<Expression> pieces) =>
+            pieces.Aggregate<Expression, OneOf<string, None>>(
                 new None(typeof(string)),
                 (found, piece) => found.Match<OneOf<string, None>>(
                     construct => construct,
@@ -59,18 +59,18 @@ public sealed class TranslatableVault<T>(IVault<T> inner) : IVault<T>
             );
 
         /// <summary>What a call is made on, where it has an instance, followed by its arguments.</summary>
-        private static IEnumerable<Expression> Pieces(MethodCallExpression call)
-            => call.Object is { } instance ? call.Arguments.Prepend(instance) : call.Arguments;
+        private static IEnumerable<Expression> Pieces(MethodCallExpression call) =>
+            call.Object is { } instance ? call.Arguments.Prepend(instance) : call.Arguments;
 
         /// <summary>Whether the language holds this one-piece construct: a negation, or the conversion a compiler writes around a member.</summary>
-        private static bool Holds(UnaryExpression unary)
-            => unary.NodeType is ExpressionType.Not
+        private static bool Holds(UnaryExpression unary) =>
+            unary.NodeType is ExpressionType.Not
                 or ExpressionType.Convert
                 or ExpressionType.ConvertChecked;
 
         /// <summary>Whether the language holds this two-piece construct: a comparison, or a join of comparisons.</summary>
-        private static bool Holds(BinaryExpression binary)
-            => binary.NodeType is ExpressionType.Equal
+        private static bool Holds(BinaryExpression binary) =>
+            binary.NodeType is ExpressionType.Equal
                 or ExpressionType.NotEqual
                 or ExpressionType.LessThan
                 or ExpressionType.LessThanOrEqual
@@ -80,31 +80,31 @@ public sealed class TranslatableVault<T>(IVault<T> inner) : IVault<T>
                 or ExpressionType.OrElse;
 
         /// <summary>Whether this call is a string's Contains, StartsWith or EndsWith, taking strings only and asked with values.</summary>
-        private static bool NarrowsAString(MethodCallExpression call)
-            => call.Method.DeclaringType == typeof(string)
+        private static bool NarrowsAString(MethodCallExpression call) =>
+            call.Method.DeclaringType == typeof(string)
                 && call.Method.Name is "Contains" or "StartsWith" or "EndsWith"
                 && call.Method.GetParameters().All(parameter => parameter.ParameterType == typeof(string))
                 && call.Arguments.All(argument => argument is ConstantExpression);
 
         /// <summary>Whether this call asks a collection of values whether it holds a member's value, in either shape C# writes it in.</summary>
-        private static bool TestsAContainment(MethodCallExpression call)
-            => call.Method.Name == "Contains" && (Enumerates(call) || Collects(call));
+        private static bool TestsAContainment(MethodCallExpression call) =>
+            call.Method.Name == "Contains" && (Enumerates(call) || Collects(call));
 
-        private static bool Enumerates(MethodCallExpression call)
-            => call.Method.DeclaringType == typeof(Enumerable)
+        private static bool Enumerates(MethodCallExpression call) =>
+            call.Method.DeclaringType == typeof(Enumerable)
                 && call.Arguments is [ConstantExpression, _];
 
-        private static bool Collects(MethodCallExpression call)
-            => call.Object is ConstantExpression
+        private static bool Collects(MethodCallExpression call) =>
+            call.Object is ConstantExpression
                 && call.Method.DeclaringType is { } holder
                 && holder.GetInterfaces().Any(Collected);
 
-        private static bool Collected(Type carried)
-            => carried.IsGenericType && carried.GetGenericTypeDefinition() == typeof(ICollection<>);
+        private static bool Collected(Type carried) =>
+            carried.IsGenericType && carried.GetGenericTypeDefinition() == typeof(ICollection<>);
 
         /// <summary>The construct this piece is, named beside the C# the author wrote it as.</summary>
-        private static string Construct(Expression piece)
-            => piece switch
+        private static string Construct(Expression piece) =>
+            piece switch
             {
                 MethodCallExpression { Method.DeclaringType: { } holder } call
                     => $"{holder.Name}.{call.Method.Name} in {call}",

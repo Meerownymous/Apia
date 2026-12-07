@@ -8,8 +8,8 @@ namespace Apia.File;
 /// </summary>
 public sealed class ResumedPublication(IPublication inner) : IPublication
 {
-    public void Stage(IEnumerable<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>> steps)
-        => inner.Stage(steps);
+    public void Stage(IEnumerable<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>> steps) =>
+        inner.Stage(steps);
 
     public Task Publish() => inner.Publish();
 

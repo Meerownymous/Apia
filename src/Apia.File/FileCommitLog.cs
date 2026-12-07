@@ -94,8 +94,8 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     private string Log(long generation) => Path.Combine(directory, $".apia.{generation}.log");
 
     /// <summary>The newest generation of a log in the directory, the first where there is none.</summary>
-    private long Newest()
-        => Directory.Exists(directory)
+    private long Newest() =>
+        Directory.Exists(directory)
             ? Directory.EnumerateFiles(directory, ".apia.*.log")
                 .Select(log => Path.GetFileName(log)[".apia.".Length..^".log".Length])
                 .Select(generation => long.TryParse(generation, out var parsed) ? parsed : 0)
@@ -120,8 +120,8 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     }
 
     /// <summary>The state of a log of this generation before its head is read.</summary>
-    private LogState Empty(long generation)
-        => new(Log(generation), generation, 0, 0, 0, ImmutableDictionary<string, TypeLog>.Empty, ImmutableList<string>.Empty);
+    private LogState Empty(long generation) =>
+        new(Log(generation), generation, 0, 0, 0, ImmutableDictionary<string, TypeLog>.Empty, ImmutableList<string>.Empty);
 
     /// <summary>The state with every whole frame added that the log holds behind it, up to this length.</summary>
     private async Task<LogState> ReadOn(LogState known, long length)
@@ -138,8 +138,8 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     }
 
     /// <summary>The state of a log read from its first byte: its head, where it stands whole, and its frames.</summary>
-    private static LogState Headed(LogState known, byte[] bytes)
-        => bytes.Length >= Head
+    private static LogState Headed(LogState known, byte[] bytes) =>
+        bytes.Length >= Head
             ? Number(bytes.AsSpan(0, 19)).Match(
                 sequence => Framed(known with { Sequence = sequence, Length = Head }, bytes.AsSpan(Head).ToArray(), Head),
                 _ => known
@@ -177,8 +177,8 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     }
 
     /// <summary>The frame starting at this offset of the bytes where they hold it whole, or <see cref="None"/>.</summary>
-    private static OneOf<FrameSpan, None> Whole(byte[] bytes, long at)
-        => bytes.Length - at >= FrameHead
+    private static OneOf<FrameSpan, None> Whole(byte[] bytes, long at) =>
+        bytes.Length - at >= FrameHead
             ? Opened(bytes.AsSpan((int)at, FrameHead), at).Match<OneOf<FrameSpan, None>>(
                 frame => bytes.Length - at >= FrameHead + frame.Length + FrameTail ? frame : new None(typeof(FrameSpan)),
                 none => none
@@ -186,14 +186,14 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             : new None(typeof(FrameSpan));
 
     /// <summary>The frame a head spells, starting at this offset, or <see cref="None"/> where the bytes spell no head.</summary>
-    private static OneOf<FrameSpan, None> Opened(ReadOnlySpan<byte> head, long at)
-        => head[0] == (byte)'F' && head[1] == (byte)' ' && head[21] == (byte)' ' && head[^1] == (byte)'\n'
+    private static OneOf<FrameSpan, None> Opened(ReadOnlySpan<byte> head, long at) =>
+        head[0] == (byte)'F' && head[1] == (byte)' ' && head[21] == (byte)' ' && head[^1] == (byte)'\n'
             ? Spelled(Number(head.Slice(2, 19)), Number(head.Slice(22, 19)), at)
             : new None(typeof(FrameSpan));
 
     /// <summary>The frame of these numbers, or <see cref="None"/> where one of them spells no number or the length is too great.</summary>
-    private static OneOf<FrameSpan, None> Spelled(OneOf<long, None> sequence, OneOf<long, None> length, long at)
-        => sequence.Match<OneOf<FrameSpan, None>>(
+    private static OneOf<FrameSpan, None> Spelled(OneOf<long, None> sequence, OneOf<long, None> length, long at) =>
+        sequence.Match<OneOf<FrameSpan, None>>(
             counted => length.Match<OneOf<FrameSpan, None>>(
                 bytes => bytes <= int.MaxValue ? new FrameSpan(at, counted, (int)bytes) : new None(typeof(FrameSpan)),
                 none => none
@@ -202,13 +202,14 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         );
 
     /// <summary>Whether the checksum at the tail of this frame matches its head and changes.</summary>
-    private static bool Holds(byte[] bytes, FrameSpan frame)
-        => Checksum(bytes.AsSpan((int)frame.Start, FrameHead + frame.Length)).AsSpan()
+    private static bool Holds(byte[] bytes, FrameSpan frame) =>
+        Checksum(bytes.AsSpan((int)frame.Start, FrameHead + frame.Length))
+            .AsSpan()
             .SequenceEqual(bytes.AsSpan((int)frame.Start + FrameHead + frame.Length, FrameTail - 1));
 
     /// <summary>The first half of the SHA-256 of these bytes, in upper-case hexadecimal ASCII.</summary>
-    private static byte[] Checksum(ReadOnlySpan<byte> bytes)
-        => Encoding.ASCII.GetBytes(Convert.ToHexString(SHA256.HashData(bytes).AsSpan(0, 16)));
+    private static byte[] Checksum(ReadOnlySpan<byte> bytes) =>
+        Encoding.ASCII.GetBytes(Convert.ToHexString(SHA256.HashData(bytes).AsSpan(0, 16)));
 
     /// <summary>The state with one frame's changes and waiting steps added.</summary>
     private static LogState Added(LogState state, byte[] bytes, FrameSpan frame, long offset)
@@ -260,8 +261,8 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         long sequence,
         Guid id,
         OneOf<StoredPlace, None> entry
-    )
-        => types.TryGetValue(Path.Combine(folder, type), out var known)
+    ) =>
+        types.TryGetValue(Path.Combine(folder, type), out var known)
             ? known with { Generation = sequence, Entries = known.Entries.SetItem(id, entry) }
             : new TypeLog(folder, type, sequence, ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty.Add(id, entry));
 
@@ -294,8 +295,8 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     }
 
     /// <summary>The number these decimal digits spell, or <see cref="None"/> where they spell none.</summary>
-    private static OneOf<long, None> Number(ReadOnlySpan<byte> digits)
-        => Utf8Parser.TryParse(digits, out long number, out var read) && read == digits.Length
+    private static OneOf<long, None> Number(ReadOnlySpan<byte> digits) =>
+        Utf8Parser.TryParse(digits, out long number, out var read) && read == digits.Length
             ? number
             : new None(typeof(long));
 

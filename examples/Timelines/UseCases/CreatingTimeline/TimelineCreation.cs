@@ -12,7 +12,11 @@ public sealed class TimelineCreation(IBranches branches)
     {
         var branch = branches.Branch();
         var timeline = new Timeline(Guid.NewGuid(), request.OwnerId, request.Title);
-        return string.IsNullOrWhiteSpace(request.Title) ? new Unacceptable("A timeline needs a title.")
-            : await branch.Save(timeline).Then(branch.Commit)
-                is { Value: Stale stale } ? stale : timeline;
+        return string.IsNullOrWhiteSpace(request.Title)
+            ? new Unacceptable("A timeline needs a title.")
+            : await branch
+                .Save(timeline)
+                .Then(branch.Commit) is { Value: Stale stale }
+                    ? stale
+                    : timeline;
     });

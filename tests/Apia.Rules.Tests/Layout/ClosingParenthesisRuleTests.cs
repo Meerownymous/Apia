@@ -6,8 +6,8 @@ namespace Apia.Rules.Tests.Layout;
 public sealed class ClosingParenthesisRuleTests
 {
     [Fact]
-    public void Rule_ReportsAParenthesisBehindTheLastArgument()
-        => Assert.Contains(
+    public void Rule_ReportsAParenthesisBehindTheLastArgument() =>
+        Assert.Contains(
             "APIA2001",
             new ReportedIds(
                 new ClosingParenthesisRule(),
@@ -23,8 +23,8 @@ public sealed class ClosingParenthesisRuleTests
         );
 
     [Fact]
-    public void Rule_ReportsAParenthesisDeeperThanItsOpeningLine()
-        => Assert.Contains(
+    public void Rule_ReportsAParenthesisDeeperThanItsOpeningLine() =>
+        Assert.Contains(
             "APIA2001",
             new ReportedIds(
                 new ClosingParenthesisRule(),
@@ -41,8 +41,8 @@ public sealed class ClosingParenthesisRuleTests
         );
 
     [Fact]
-    public void Rule_ReportsAParenthesisBehindTheLastParameter()
-        => Assert.Contains(
+    public void Rule_ReportsAParenthesisBehindTheLastParameter() =>
+        Assert.Contains(
             "APIA2001",
             new ReportedIds(
                 new ClosingParenthesisRule(),
@@ -55,8 +55,8 @@ public sealed class ClosingParenthesisRuleTests
         );
 
     [Fact]
-    public void Rule_PassesAParenthesisLevelWithItsOpeningLine()
-        => Assert.Empty(
+    public void Rule_PassesAParenthesisLevelWithItsOpeningLine() =>
+        Assert.Empty(
             new ReportedIds(
                 new ClosingParenthesisRule(),
                 """
@@ -72,8 +72,8 @@ public sealed class ClosingParenthesisRuleTests
         );
 
     [Fact]
-    public void Rule_PassesAParenthesisBehindTheBraceOfALambdaBlock()
-        => Assert.Empty(
+    public void Rule_PassesAParenthesisBehindTheBraceOfALambdaBlock() =>
+        Assert.Empty(
             new ReportedIds(
                 new ClosingParenthesisRule(),
                 """
@@ -88,8 +88,8 @@ public sealed class ClosingParenthesisRuleTests
         );
 
     [Fact]
-    public void Rule_PassesTwoParenthesesClosingPairsOfOneLine()
-        => Assert.Empty(
+    public void Rule_PassesTwoParenthesesClosingPairsOfOneLine() =>
+        Assert.Empty(
             new ReportedIds(
                 new ClosingParenthesisRule(),
                 """
@@ -105,8 +105,8 @@ public sealed class ClosingParenthesisRuleTests
         );
 
     [Fact]
-    public void Rule_PassesAPairOnOneLine()
-        => Assert.Empty(
+    public void Rule_PassesAPairOnOneLine() =>
+        Assert.Empty(
             new ReportedIds(
                 new ClosingParenthesisRule(),
                 "public record Pair(int Left, int Right);"

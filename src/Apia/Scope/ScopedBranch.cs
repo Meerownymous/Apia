@@ -20,8 +20,8 @@ public sealed class ScopedBranch<TFilter>(
 {
     public IRecall Recall() => new ScopeRecall<TFilter>(inner.Recall(), warps, scopes, filter);
 
-    public Task Save<T>(T entity)
-        => scopes.Scope<T>().Match(
+    public Task Save<T>(T entity) =>
+        scopes.Scope<T>().Match(
             scope => scope.CanWrite(entity, filter)
                 ? inner.Save(entity)
                 : throw new UnauthorizedAccessException(
@@ -41,8 +41,8 @@ public sealed class ScopedBranch<TFilter>(
 
     public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
 
-    private async Task Refuse<T>(IScope<T, TFilter> scope, Guid id)
-        => await inner.Recall().Vault<T>().Entity(id).Switch(
+    private async Task Refuse<T>(IScope<T, TFilter> scope, Guid id) => await
+        inner.Recall().Vault<T>().Entity(id).Switch(
             entity =>
             {
                 if (!scope.CanDelete(entity, filter))

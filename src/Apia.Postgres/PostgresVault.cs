@@ -36,6 +36,6 @@ public sealed class PostgresVault<T>(IDocumentStore store, IIdentities identitie
     }
 
     /// <summary>The vault of type T over the store the session holds it in.</summary>
-    private IVault<T> Vault(IDocumentSession session)
-        => new StoreVault<T>(new PostgresStores(session, identities, stores).Store<T>());
+    private IVault<T> Vault(IDocumentSession session) =>
+        new StoreVault<T>(new PostgresStores(session, identities, stores).Store<T>());
 }

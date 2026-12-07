@@ -62,17 +62,17 @@ public sealed class PatientCommitStep(
             .StaleReads();
     }
 
-    private static bool Refusal(Exception thrown)
-        => Moved(thrown)
-           || Reports(thrown, PostgresErrorCodes.SerializationFailure)
-           || Reports(thrown, PostgresErrorCodes.DeadlockDetected)
-           || Reports(thrown, PostgresErrorCodes.UniqueViolation);
+    private static bool Refusal(Exception thrown) =>
+        Moved(thrown)
+            || Reports(thrown, PostgresErrorCodes.SerializationFailure)
+            || Reports(thrown, PostgresErrorCodes.DeadlockDetected)
+            || Reports(thrown, PostgresErrorCodes.UniqueViolation);
 
     /// <summary>Whether a read the commit stands on refused it, as the exception or one it wraps reports.</summary>
-    private static bool Moved(Exception thrown)
-        => thrown is DBConcurrencyException || (thrown.InnerException is { } wrapped && Moved(wrapped));
+    private static bool Moved(Exception thrown) =>
+        thrown is DBConcurrencyException || (thrown.InnerException is { } wrapped && Moved(wrapped));
 
-    private static bool Reports(Exception thrown, string state)
-        => thrown is PostgresException refused && refused.SqlState == state
-           || (thrown.InnerException is { } wrapped && Reports(wrapped, state));
+    private static bool Reports(Exception thrown, string state) =>
+        thrown is PostgresException refused && refused.SqlState == state
+            || (thrown.InnerException is { } wrapped && Reports(wrapped, state));
 }

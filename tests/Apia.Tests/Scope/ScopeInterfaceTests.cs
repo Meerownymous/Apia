@@ -7,8 +7,8 @@ namespace Apia.Tests.Scope;
 public sealed class ScopeInterfaceTests
 {
     [Fact]
-    public void Scope_CarriesNoImplementation()
-        => Assert.Empty(
+    public void Scope_CarriesNoImplementation() =>
+        Assert.Empty(
             typeof(IScope<,>).GetMethods().Where(rule => !rule.IsAbstract).Select(rule => rule.Name)
         );
 }

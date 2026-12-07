@@ -12,8 +12,8 @@ public sealed class Backends : TheoryData<IFreshMemories>
         Add(Postgres(Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty));
     }
 
-    private static IFreshMemories Postgres(string connection)
-        => connection.Length == 0
+    private static IFreshMemories Postgres(string connection) =>
+        connection.Length == 0
             ? new UnreachablePostgres(
                 "APIA_POSTGRES_CONNECTION is not set, so no database was available to run against"
             )

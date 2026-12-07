@@ -11,8 +11,8 @@ public sealed class QueuedStore<T>(IGuard guard, IStore<T> inner) : IStore<T>
 {
     public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => guard.Outcome(() => inner.Entity(id));
 
-    public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
-        => guard.Outcome(() => inner.Versions(ids));
+    public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids) =>
+        guard.Outcome(() => inner.Versions(ids));
 
     public async IAsyncEnumerable<T> All()
     {
@@ -26,8 +26,8 @@ public sealed class QueuedStore<T>(IGuard guard, IStore<T> inner) : IStore<T>
             yield return entity;
     }
 
-    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
-        => guard.Outcome(async () =>
+    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read) =>
+        guard.Outcome(async () =>
         {
             await inner.Write(saved, removed, read);
             return saved;

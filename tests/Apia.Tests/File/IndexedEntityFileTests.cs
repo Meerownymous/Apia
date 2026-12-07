@@ -27,7 +27,7 @@ public sealed class IndexedEntityFileTests
                 users.Select(user => user.UserId).ToList(),
                 await new FileCommitLog(directory).State()
             ))
-            .Count(step => step.Match(_ => false, _ => true, _ => false, _ => false, _ => false))
+                .Count(step => step.Match(_ => false, _ => true, _ => false, _ => false, _ => false))
         );
     }
 }

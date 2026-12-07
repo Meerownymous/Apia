@@ -68,8 +68,8 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         return Task.CompletedTask;
     }
 
-    public Task Resume()
-        => System.IO.File.Exists(record)
+    public Task Resume() =>
+        System.IO.File.Exists(record)
             ? visible.Outcome(Finish)
             : Task.CompletedTask;
 
@@ -195,12 +195,12 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     /// Moves the files a complete record names, gives back those moves and keeps the record's steps as the ones that
     /// wait on readers; an incomplete record, which only an earlier version leaves, is discarded with its files.
     /// </summary>
-    private async Task<IReadOnlyCollection<PendingMove>> Finish()
-        => System.IO.File.Exists(record) ? Finished(await System.IO.File.ReadAllLinesAsync(record)) : [];
+    private async Task<IReadOnlyCollection<PendingMove>> Finish() =>
+        System.IO.File.Exists(record) ? Finished(await System.IO.File.ReadAllLinesAsync(record)) : [];
 
     /// <summary>The moves carried out for this record, none where the record is incomplete.</summary>
-    private IReadOnlyCollection<PendingMove> Finished(IReadOnlyCollection<string> recorded)
-        => recorded.LastOrDefault() == Complete ? Moved(recorded) : Discarded(recorded);
+    private IReadOnlyCollection<PendingMove> Finished(IReadOnlyCollection<string> recorded) =>
+        recorded.LastOrDefault() == Complete ? Moved(recorded) : Discarded(recorded);
 
     /// <summary>The empty list of moves, once the files of an incomplete record and the record are gone.</summary>
     private IReadOnlyCollection<PendingMove> Discarded(IEnumerable<string> recorded)
@@ -319,16 +319,16 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     }
 
     /// <summary>The generations up to this one whose marks a reader of the type holds open.</summary>
-    private static IReadOnlyList<long> Held(string folder, string type, long last)
-        => Directory.Exists(folder)
+    private static IReadOnlyList<long> Held(string folder, string type, long last) =>
+        Directory.Exists(folder)
             ? Directory.EnumerateFiles(folder, $"{type}.*.reading")
                 .SelectMany(mark => Generations(mark, type).Where(generation => generation <= last && !Unheld(mark)))
                 .ToList()
             : Array.Empty<long>();
 
     /// <summary>The generation a mark file names, none where its name holds none.</summary>
-    private static IEnumerable<long> Generations(string mark, string type)
-        => long.TryParse(Path.GetFileName(mark)[(type.Length + 1)..^".reading".Length], out var generation)
+    private static IEnumerable<long> Generations(string mark, string type) =>
+        long.TryParse(Path.GetFileName(mark)[(type.Length + 1)..^".reading".Length], out var generation)
             ? new[] { generation }
             : Array.Empty<long>();
 
@@ -353,8 +353,8 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     }
 
     /// <summary>The lines of a file, none where it is absent.</summary>
-    private static async Task<IReadOnlyList<string>> Lines(string path)
-        => System.IO.File.Exists(path)
+    private static async Task<IReadOnlyList<string>> Lines(string path) =>
+        System.IO.File.Exists(path)
             ? await System.IO.File.ReadAllLinesAsync(path)
             : Array.Empty<string>();
 
@@ -401,24 +401,24 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     }
 
     /// <summary>About how many bytes the staged changes take in a frame of the log.</summary>
-    private static long Size(IEnumerable<OneOf<SavedEntity, RemovedEntity>> changes)
-        => changes.Sum(change => change.Match(saved => saved.Body.Length + 128L, _ => 128L));
+    private static long Size(IEnumerable<OneOf<SavedEntity, RemovedEntity>> changes) =>
+        changes.Sum(change => change.Match(saved => saved.Body.Length + 128L, _ => 128L));
 
     /// <summary>The line a step that waits on readers is recorded as.</summary>
-    private static string WaitingLine(OneOf<Erasure, Leftover> step)
-        => step.Match(erasure => Line(erasure), leftover => Line(leftover));
+    private static string WaitingLine(OneOf<Erasure, Leftover> step) =>
+        step.Match(erasure => Line(erasure), leftover => Line(leftover));
 
     /// <summary>The line a step is recorded as, its kind in the first field.</summary>
-    private static string Line(OneOf<PendingMove, Erasure, Leftover> step)
-        => step.Match(
+    private static string Line(OneOf<PendingMove, Erasure, Leftover> step) =>
+        step.Match(
             move => $"M\t{move.Pending}\t{move.Target}",
             erasure => $"E\t{erasure.File}\t{erasure.Offset}\t{erasure.Length}\t{erasure.Waiting.Directory}\t{erasure.Waiting.Type}\t{erasure.Waiting.Generation}",
             leftover => $"L\t{leftover.File}\t{leftover.Waiting.Directory}\t{leftover.Waiting.Type}\t{leftover.Waiting.Generation}"
         );
 
     /// <summary>Every step the lines name, each by its first field.</summary>
-    private static IEnumerable<OneOf<PendingMove, Erasure, Leftover>> Steps(IEnumerable<string> lines)
-        => lines
+    private static IEnumerable<OneOf<PendingMove, Erasure, Leftover>> Steps(IEnumerable<string> lines) =>
+        lines
             .Select(line => line.Split('\t'))
             .Where(fields => fields is ["M", _, _] or ["E", _, _, _, _, _, _] or ["L", _, _, _, _])
             .Select<string[], OneOf<PendingMove, Erasure, Leftover>>(fields => fields[0] switch
@@ -428,25 +428,25 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
                 _ => new Leftover(fields[1], new Readers(fields[2], fields[3], long.Parse(fields[4])))
             });
 
-    private static IEnumerable<PendingMove> Moves(IEnumerable<OneOf<PendingMove, Erasure, Leftover>> steps)
-        => steps.SelectMany(step => step.Match(move => new[] { move }, _ => Array.Empty<PendingMove>(), _ => Array.Empty<PendingMove>()));
+    private static IEnumerable<PendingMove> Moves(IEnumerable<OneOf<PendingMove, Erasure, Leftover>> steps) =>
+        steps.SelectMany(step => step.Match(move => new[] { move }, _ => Array.Empty<PendingMove>(), _ => Array.Empty<PendingMove>()));
 
     /// <summary>The steps that wait on readers, in order.</summary>
-    private static IEnumerable<OneOf<Erasure, Leftover>> Later(IEnumerable<OneOf<PendingMove, Erasure, Leftover>> steps)
-        => steps.SelectMany(step => step.Match(
+    private static IEnumerable<OneOf<Erasure, Leftover>> Later(IEnumerable<OneOf<PendingMove, Erasure, Leftover>> steps) =>
+        steps.SelectMany(step => step.Match(
             _ => Array.Empty<OneOf<Erasure, Leftover>>(),
             erasure => new OneOf<Erasure, Leftover>[] { erasure },
             leftover => new OneOf<Erasure, Leftover>[] { leftover }
         ));
 
-    private static IEnumerable<Erasure> Erasures(IEnumerable<OneOf<Erasure, Leftover>> steps)
-        => steps.SelectMany(step => step.Match(erasure => new[] { erasure }, _ => Array.Empty<Erasure>()));
+    private static IEnumerable<Erasure> Erasures(IEnumerable<OneOf<Erasure, Leftover>> steps) =>
+        steps.SelectMany(step => step.Match(erasure => new[] { erasure }, _ => Array.Empty<Erasure>()));
 
-    private static IEnumerable<Leftover> Leftovers(IEnumerable<OneOf<Erasure, Leftover>> steps)
-        => steps.SelectMany(step => step.Match(_ => Array.Empty<Leftover>(), leftover => new[] { leftover }));
+    private static IEnumerable<Leftover> Leftovers(IEnumerable<OneOf<Erasure, Leftover>> steps) =>
+        steps.SelectMany(step => step.Match(_ => Array.Empty<Leftover>(), leftover => new[] { leftover }));
 
-    private static Readers Waiting(OneOf<Erasure, Leftover> step)
-        => step.Match(erasure => erasure.Waiting, leftover => leftover.Waiting);
+    private static Readers Waiting(OneOf<Erasure, Leftover> step) =>
+        step.Match(erasure => erasure.Waiting, leftover => leftover.Waiting);
 
     /// <summary>Overwrites these bytes of one file with spaces, front to back, flushed to the disk where asked.</summary>
     private static void Erase(string file, IReadOnlyCollection<Erasure> erasures, bool flushed)

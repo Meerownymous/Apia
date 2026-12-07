@@ -34,6 +34,6 @@ public sealed class ReportedIds(DiagnosticAnalyzer rule, string snippet) : IEnum
     /// <summary>The assemblies the test host runs on, xunit among them.</summary>
     private static IEnumerable<MetadataReference> References() =>
         ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
-        .Split(Path.PathSeparator)
-        .Select(path => MetadataReference.CreateFromFile(path));
+            .Split(Path.PathSeparator)
+            .Select(path => MetadataReference.CreateFromFile(path));
 }
