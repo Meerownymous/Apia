@@ -1,7 +1,6 @@
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Apia.Rules.Types;
@@ -57,24 +56,7 @@ public sealed class InterfaceRequiredRule : DiagnosticAnalyzer
 
     /// <summary>Whether the type is a record whose author wrote no method, operator or property with a body.</summary>
     private static bool CarriesOnlyValues(INamedTypeSymbol type) =>
-        type.IsRecord && !type.GetMembers().Any(IsBehaviour);
-
-    private static bool IsBehaviour(ISymbol member) =>
-        member switch
-        {
-            IMethodSymbol method => method.MethodKind is MethodKind.Ordinary or MethodKind.UserDefinedOperator or MethodKind.Conversion &&
-                                    !method.IsImplicitlyDeclared,
-            IPropertySymbol property => property.DeclaringSyntaxReferences
-                .Select(reference => reference.GetSyntax())
-                .OfType<PropertyDeclarationSyntax>()
-                .Any(HasBody),
-            _ => false
-        };
-
-    private static bool HasBody(PropertyDeclarationSyntax property) =>
-        property.ExpressionBody is not null ||
-        property.AccessorList is { } accessors &&
-        accessors.Accessors.Any(accessor => accessor.Body is not null || accessor.ExpressionBody is not null);
+        type.IsRecord && !new AuthoredBehaviour(type).Any();
 
     private static bool HoldsTests(INamedTypeSymbol type, ImmutableArray<INamedTypeSymbol> facts) =>
         !facts.IsEmpty &&

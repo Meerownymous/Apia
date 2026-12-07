@@ -7,8 +7,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Apia.Rules.Tests;
 
 /// <summary>
-/// The ids of the errors a snippet compiles with when one rule analyses it: the rule's diagnostics, and any error the
-/// compiler reports itself.
+/// The ids a snippet compiles with when one rule analyses it: the rule's diagnostics, errors and warnings alike, and any
+/// error the compiler reports itself.
 /// </summary>
 public sealed class ReportedIds(DiagnosticAnalyzer rule, string snippet) : IEnumerable<string>
 {
@@ -23,7 +23,9 @@ public sealed class ReportedIds(DiagnosticAnalyzer rule, string snippet) : IEnum
             .GetAllDiagnosticsAsync()
             .GetAwaiter()
             .GetResult()
-            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error ||
+                                 rule.SupportedDiagnostics.Any(known => known.Id == diagnostic.Id)
+            )
             .Select(diagnostic => diagnostic.Id)
             .GetEnumerator();
 
