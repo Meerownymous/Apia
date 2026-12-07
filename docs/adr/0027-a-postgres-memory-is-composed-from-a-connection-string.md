@@ -5,9 +5,9 @@ status: accepted
 # A Postgres memory is composed from a connection string
 
 `new PostgresMemory(connection, identities)` builds the Marten document store itself. An identity given as
-a member is the one declaration of an id: `IIdentities.NoteIdMembers` hands each member to an `IIdMembers`,
-and Postgres makes it Marten's document id. `RamMemory(identities)` and `FileMemory(directory, identities)`
-take the same identities.
+a member is the one declaration of an id: Postgres reads the member from the expression the identities answer
+([ADR-0030](0030-an-identity-reaches-a-backend-as-an-expression.md)) and makes it Marten's document id.
+`RamMemory(identities)` and `FileMemory(directory, identities)` take the same identities.
 
 Two forms declare it, over the same code:
 
