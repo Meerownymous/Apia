@@ -20,6 +20,9 @@ so a change to a rule changes both files.
 | APIA1009 | warns | A record is pure data. |
 | APIA1010 | fails | No getters: a public member is one an interface defines, and an interface declares no property. |
 | APIA2001 | fails | A `)` stands level with the line that opened its pair. |
+| APIA2002 | warns | A broken chain gives every call behind the first a line of its own, one level deeper. |
+| APIA2003 | warns | A broken conditional begins a line with `?` and with `:`. |
+| APIA2004 | warns | A broken expression body begins below its `=>`, and `await` stands beside the arrow. |
 | APIA3001 | warns | A method, accessor, local function or lambda holds one return statement. |
 
 Every rule below this table is held by review.
