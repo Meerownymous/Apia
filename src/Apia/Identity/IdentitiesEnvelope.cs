@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using OneOf;
 
 namespace Apia.Identity;
@@ -12,7 +13,5 @@ public abstract class IdentitiesEnvelope : IIdentities
     /// <summary>The identities that answer as the ones given.</summary>
     public IdentitiesEnvelope(IIdentities inner) => this.inner = inner;
 
-    public OneOf<IIdentity<T>, None> Identity<T>() => inner.Identity<T>();
-
-    public void NoteIdMembers(IIdMembers members) => inner.NoteIdMembers(members);
+    public OneOf<Expression<Func<T, Guid>>, None> Identity<T>() => inner.Identity<T>();
 }

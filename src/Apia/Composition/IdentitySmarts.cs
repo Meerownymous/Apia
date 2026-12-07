@@ -5,7 +5,7 @@ namespace Apia.Composition;
 
 /// <summary>
 /// Fluent composition of <see cref="IIdentities"/>:
-/// <c>new EmptyIdentities().With&lt;Post&gt;(post => post.PostId).With(new LikeId())</c>.
+/// <c>new EmptyIdentities().With&lt;Post&gt;(post => post.PostId).With(new LikeIdentity())</c>.
 /// </summary>
 public static class IdentitySmarts
 {

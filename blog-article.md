@@ -174,7 +174,7 @@ A memory is finished when its constructor returns. Its whole configuration is th
 stored types — where each entity keeps its id — which are backend-neutral:
 
 ```csharp
-public sealed class PostId : IIdentity<Post>
+public sealed class PostIdentity : IIdentity<Post>
 {
     public Guid Of(Post entity) => entity.PostId;
 }

@@ -10,17 +10,21 @@ namespace Apia.Tests.Identity;
 public sealed class JoinedIdentitiesTests
 {
     [Fact]
-    public void NoteIdMembers_NamesEveryMemberGiven()
+    public void Identity_StatesEveryMemberChained()
     {
-        var noted = new List<string>();
-        new EmptyIdentities()
+        var chained = new EmptyIdentities()
             .With<User>(user => user.UserId)
-            .With<Post>(post => post.PostId)
-            .NoteIdMembers(
-                new RecordedIdMembers(noted)
-            );
+            .With<Post>(post => post.PostId);
 
-        Assert.Equal(new[] { "User: user => user.UserId", "Post: post => post.PostId" }, noted);
+        Assert.Equal(
+            ("user => user.UserId", "post => post.PostId"),
+            (
+                chained.Identity<User>()
+                    .Match(stated => stated.ToString(), _ => string.Empty),
+                chained.Identity<Post>()
+                    .Match(stated => stated.ToString(), _ => string.Empty)
+            )
+        );
     }
 
     [Fact]
@@ -38,21 +42,6 @@ public sealed class JoinedIdentitiesTests
             )
                 .Of(comment)
         );
-    }
-
-    [Fact]
-    public void NoteIdMembers_NamesTheLaterMember_WhenATypeIsGivenTwice()
-    {
-        var noted = new List<string>();
-        new JoinedIdentities(
-            new IdentityFor<Comment>(comment => comment.PostId),
-            new IdentityFor<Comment>(comment => comment.CommentId)
-        )
-            .NoteIdMembers(
-                new RecordedIdMembers(noted)
-            );
-
-        Assert.Equal(new[] { "Comment: comment => comment.CommentId" }, noted);
     }
 
     [Fact]

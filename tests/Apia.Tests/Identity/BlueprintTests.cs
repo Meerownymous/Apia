@@ -1,6 +1,5 @@
 using Apia.Composition;
 using Apia.Identity;
-using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Xunit;
 
@@ -23,20 +22,5 @@ public sealed class BlueprintTests
             )
                 .Of(user)
         );
-    }
-
-    [Fact]
-    public void NoteIdMembers_NamesEveryListedMember()
-    {
-        var noted = new List<string>();
-        new Blueprint(
-            new IdentityFor<User>(user => user.UserId),
-            new IdentityFor<Post>(post => post.PostId)
-        )
-            .NoteIdMembers(
-                new RecordedIdMembers(noted)
-            );
-
-        Assert.Equal(new[] { "User: user => user.UserId", "Post: post => post.PostId" }, noted);
     }
 }

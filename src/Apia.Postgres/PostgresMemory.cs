@@ -1,4 +1,5 @@
-using System.Linq.Expressions;
+using System.Collections.Concurrent;
+using System.Reflection;
 using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory;
@@ -92,11 +93,33 @@ public sealed class PostgresMemory : IMemory
         NpgsqlConnectionStringBuilder settings, string schema, IIdentities identities, IWarps warps
     )
         : this(
-            Documents(settings.ConnectionString, schema, identities),
+            settings,
+            schema,
+            identities,
+            warps,
+            new ConcurrentDictionary<Type, MemberInfo>()
+        )
+    {
+    }
+
+    private PostgresMemory(
+        NpgsqlConnectionStringBuilder settings,
+        string schema,
+        IIdentities identities,
+        IWarps warps,
+        IDictionary<Type, MemberInfo> members
+    )
+        : this(
+            Documents(settings.ConnectionString, schema, members),
             new IdentitiesByMember(identities),
             warps,
             new ProcessGuard(
                 new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)
+            ),
+            new StoresNotingIdMembers(
+                identities,
+                members,
+                new EmptyStores<IDocumentSession>()
             )
         )
     {
@@ -117,30 +140,19 @@ public sealed class PostgresMemory : IMemory
         return settings;
     }
 
-    /// <summary>A Marten store keeping each identified type's id in the member its identity names.</summary>
-    private static IDocumentStore Documents(string connection, string schema, IIdentities identities) =>
+    /// <summary>
+    /// A Marten store over the schema, which keeps the documents of a type under the member noted for it by the time
+    /// Marten first lays the type out.
+    /// </summary>
+    private static IDocumentStore Documents(string connection, string schema, IDictionary<Type, MemberInfo> members) =>
         DocumentStore.For(options =>
         {
             options.Connection(connection);
             options.DatabaseSchemaName = schema;
-            identities.NoteIdMembers(
-                new MartenDocumentIds(options)
-            );
+            options.Policies.ForAllDocuments(mapping =>
+            {
+                if (members.TryGetValue(mapping.DocumentType, out var member))
+                    mapping.IdMember = member;
+            });
         });
-
-    // Marten demands notnull types; the warning stops at this border so the library above stays free of the constraint.
-#pragma warning disable CS8714
-    /// <summary>The document ids of a Marten store being configured, set to each member noted.</summary>
-    private sealed class MartenDocumentIds(StoreOptions options) : IIdMembers
-    {
-        public void Note<T>(Expression<Func<T, Guid>> member) =>
-            options.Schema.For<T>()
-                .Identity(
-                    Expression.Lambda<Func<T, object>>(
-                        Expression.Convert(member.Body, typeof(object)),
-                        member.Parameters
-                    )
-                );
-    }
-#pragma warning restore CS8714
 }
