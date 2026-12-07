@@ -68,6 +68,21 @@ var memory = new RamMemory(
 An id derived by hand implements `IIdentity<T>`, as in `With(new LikeId())`. Ram and File take it as it is;
 Postgres takes it with a document store of your own, below.
 
+A blueprint holds those identities free of any backend, and a storage turns it into a memory:
+
+```csharp
+var blueprint = new Blueprint(
+    new IdentityFor<User>(user => user.UserId),
+    new IdentityFor<Post>(post => post.PostId));
+
+var prototype  = blueprint.In(new RamStorage());
+var onDisk     = blueprint.In(new FileStorage("/var/lib/myapp"));
+var inPostgres = blueprint.In(new PostgresStorage("Host=db;Database=app;Username=app;Password=…"));
+```
+
+A storage takes the warps for its queries, and each `In` builds another memory
+([ADR-0028](docs/adr/0028-a-blueprint-is-built-in-a-storage.md)).
+
 ## Postgres
 
 `new PostgresMemory(connection, identities)` configures Marten from the identities, creates and updates its
