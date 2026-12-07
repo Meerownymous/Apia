@@ -523,4 +523,57 @@ public sealed class FileMemoryTests
 
         Assert.Equal(new[] { 1 }, committed.Distinct());
     }
+
+    [Fact]
+    public async Task Commit_IsReadByOtherMemories_WhenItsMemoryStoodIdleThroughTwoMerges()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
+        var idle = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var busy = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var early = idle.Branches().Branch();
+        await early.Save(new User(Guid.NewGuid(), "early"));
+        await early.Commit();
+        // A commit of more than 256 entities merges the log at once, so each round starts a log of its own.
+        foreach (var round in Enumerable.Range(0, 2))
+        {
+            var merging = busy.Branches().Branch();
+            foreach (var index in Enumerable.Range(0, 257))
+                await merging.Save(new User(Guid.NewGuid(), $"round {round} {index}"));
+            await merging.Commit();
+        }
+        var late = new User(Guid.NewGuid(), "late");
+        var committing = idle.Branches().Branch();
+        await committing.Save(late);
+        await committing.Commit();
+
+        Assert.Equal(
+            late,
+            (await new FileMemory(directory, new ExampleIdentities(), new EmptyWarps()).Recall().Vault<User>().Entity(late.UserId))
+                .Match(found => found, _ => throw new InvalidOperationException("NotFound")));
+    }
+
+    [Fact]
+    public async Task Vault_Entity_ReturnsWhatAnotherMemoryCommitted_WhenItStoodIdleThroughTwoMerges()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
+        var idle = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var busy = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var user = new User(Guid.NewGuid(), "early");
+        var early = idle.Branches().Branch();
+        await early.Save(user);
+        await early.Commit();
+        foreach (var round in Enumerable.Range(0, 2))
+        {
+            var merging = busy.Branches().Branch();
+            await merging.Save(user with { Username = $"changed in round {round}" });
+            foreach (var index in Enumerable.Range(0, 256))
+                await merging.Save(new User(Guid.NewGuid(), $"round {round} {index}"));
+            await merging.Commit();
+        }
+
+        Assert.Equal(
+            user with { Username = "changed in round 1" },
+            (await idle.Recall().Vault<User>().Entity(user.UserId))
+                .Match(found => found, _ => throw new InvalidOperationException("NotFound")));
+    }
 }
