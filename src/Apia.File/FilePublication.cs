@@ -196,17 +196,24 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     /// wait on readers; an incomplete record, which only an earlier version leaves, is discarded with its files.
     /// </summary>
     private async Task<IReadOnlyCollection<PendingMove>> Finish()
+        => System.IO.File.Exists(record) ? Finished(await System.IO.File.ReadAllLinesAsync(record)) : [];
+
+    /// <summary>The moves carried out for this record, none where the record is incomplete.</summary>
+    private IReadOnlyCollection<PendingMove> Finished(IReadOnlyCollection<string> recorded)
+        => recorded.LastOrDefault() == Complete ? Moved(recorded) : Discarded(recorded);
+
+    /// <summary>The empty list of moves, once the files of an incomplete record and the record are gone.</summary>
+    private IReadOnlyCollection<PendingMove> Discarded(IEnumerable<string> recorded)
     {
-        if (!System.IO.File.Exists(record))
-            return [];
-        var recorded = await System.IO.File.ReadAllLinesAsync(record);
-        if (recorded.LastOrDefault() != Complete)
-        {
-            foreach (var move in Moves(Steps(recorded)))
-                Delete(move.Pending);
-            System.IO.File.Delete(record);
-            return [];
-        }
+        foreach (var move in Moves(Steps(recorded)))
+            Delete(move.Pending);
+        System.IO.File.Delete(record);
+        return [];
+    }
+
+    /// <summary>The moves of a complete record, carried out.</summary>
+    private IReadOnlyCollection<PendingMove> Moved(IEnumerable<string> recorded)
+    {
         // Readers wait here, so the lines of the steps that wait on them are left unread.
         var moved = Moves(Steps(recorded.Where(line => line.StartsWith('M'))))
             .Where(move => System.IO.File.Exists(move.Pending))
@@ -328,23 +335,21 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     /// <summary>Whether no reader holds this mark open.</summary>
     private static bool Unheld(string mark)
     {
+        bool unheld;
         try
         {
             using var alone = new FileStream(mark, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
-            return true;
+            unheld = true;
         }
         catch (FileNotFoundException)
         {
-            return true;
+            unheld = true;
         }
-        catch (IOException)
+        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
         {
-            return false;
+            unheld = false;
         }
-        catch (UnauthorizedAccessException)
-        {
-            return false;
-        }
+        return unheld;
     }
 
     /// <summary>The lines of a file, none where it is absent.</summary>
@@ -354,12 +359,12 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
             : Array.Empty<string>();
 
     /// <summary>Records the steps still waiting, or deletes the list where none do.</summary>
-    private Task Keep(IReadOnlyCollection<OneOf<Erasure, Leftover>> waiting)
+    private async Task Keep(IReadOnlyCollection<OneOf<Erasure, Leftover>> waiting)
     {
         if (waiting.Count > 0)
-            return Write(deferred, deferring, waiting.Select(WaitingLine));
-        System.IO.File.Delete(deferred);
-        return Task.CompletedTask;
+            await Write(deferred, deferring, waiting.Select(WaitingLine));
+        else
+            System.IO.File.Delete(deferred);
     }
 
     /// <summary>

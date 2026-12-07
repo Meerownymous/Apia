@@ -97,25 +97,29 @@ public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
         private static Piece Rebuilt(MemberExpression member)
         {
             // The BCL marks a static member with a null holder.
-            if (member.Expression is not { } holder)
-                return new Piece(member, false);
-            var held = Restated(holder);
-            return new Piece(member.Update(held.Expression), held.NamesEntity);
+            return member.Expression is { } holder
+                ? Rebuilt(member, Restated(holder))
+                : new Piece(member, false);
         }
+
+        private static Piece Rebuilt(MemberExpression member, Piece holder)
+            => new(member.Update(holder.Expression), holder.NamesEntity);
 
         private static Piece Rebuilt(MethodCallExpression call)
         {
             var arguments = call.Arguments.Select(Restated).ToList();
             var named = arguments.Any(argument => argument.NamesEntity);
             // The BCL marks a static call with a null instance.
-            if (call.Object is not { } instance)
-                return new Piece(call.Update(call.Object, Expressions(arguments)), named);
-            var called = Restated(instance);
-            return new Piece(
-                call.Update(called.Expression, Expressions(arguments)),
-                named || called.NamesEntity
-            );
+            return call.Object is { } instance
+                ? Rebuilt(call, Restated(instance), arguments)
+                : new Piece(call.Update(call.Object, Expressions(arguments)), named);
         }
+
+        private static Piece Rebuilt(MethodCallExpression call, Piece instance, IReadOnlyCollection<Piece> arguments)
+            => new(
+                call.Update(instance.Expression, Expressions(arguments)),
+                instance.NamesEntity || arguments.Any(argument => argument.NamesEntity)
+            );
 
         private static Piece Rebuilt(ConditionalExpression choice)
         {

@@ -50,17 +50,15 @@ public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim 
     /// <summary>The lock file opened alone, or default while another holder has it.</summary>
     private static FileStream? Opened(string path)
     {
+        FileStream? opened;
         try
         {
-            return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            opened = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         }
-        catch (IOException)
+        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
         {
-            return default;
+            opened = default;
         }
-        catch (UnauthorizedAccessException)
-        {
-            return default;
-        }
+        return opened;
     }
 }

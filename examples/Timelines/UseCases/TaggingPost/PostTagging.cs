@@ -15,11 +15,12 @@ public sealed class PostTagging(IBranches branches)
     : UseCaseEnvelope<TagPost, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async request =>
     {
         var branch = branches.Branch();
-        if (!await Owns(branch.Recall(), request)) return new NoSuchPost(request.PostId);
-        if (string.IsNullOrWhiteSpace(request.Label)) return new Unacceptable("A tag needs a label.");
+        var owns = await Owns(branch.Recall(), request);
         var tag = NewTag(request);
-        await branch.Save(tag);
-        return await Committed(branch, tag);
+        return !owns ? new NoSuchPost(request.PostId)
+            : string.IsNullOrWhiteSpace(request.Label) ? new Unacceptable("A tag needs a label.")
+            : await branch.Save(tag).Then(branch.Commit)
+                .Match(OneOf<Tag, NoSuchPost, Unacceptable, Stale> (_) => tag, stale => stale);
     })
 {
     /// <summary>Whether the post the request names is one of the person's.</summary>
@@ -35,10 +36,6 @@ public sealed class PostTagging(IBranches branches)
             request.OwnerId,
             request.Label
         );
-
-    /// <summary>The tag once the branch is committed, or Stale.</summary>
-    private static async Task<OneOf<Tag, NoSuchPost, Unacceptable, Stale>> Committed(IBranch branch, Tag tag)
-        => await branch.Commit().Match(OneOf<Tag, NoSuchPost, Unacceptable, Stale> (_) => tag, stale => stale);
 
     /// <summary>The pair a tag is identified by: one post carries one label once.</summary>
     private sealed record PostAndLabel(Guid PostId, string Label);

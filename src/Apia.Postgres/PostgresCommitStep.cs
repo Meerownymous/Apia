@@ -63,16 +63,18 @@ public sealed class PostgresCommitStep(
         IDocumentSession session, DbTransaction transaction, Committed committed
     )
     {
+        OneOf<Committed, Stale> outcome;
         try
         {
             await session.SaveChangesAsync();
+            outcome = committed;
         }
         catch (Exception refused) when (Named(refused).Any())
         {
-            return new Stale(Named(refused).ToList());
+            outcome = new Stale(Named(refused).ToList());
         }
-        await transaction.CommitAsync();
-        return committed;
+        await outcome.Match(_ => transaction.CommitAsync(), _ => Task.CompletedTask);
+        return outcome;
     }
 
     /// <summary>The moved reads the exception and every exception it wraps name.</summary>

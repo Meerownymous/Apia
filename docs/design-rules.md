@@ -1,0 +1,147 @@
+# Design rules and patterns
+
+The rules the code of this repo is held to, with the analyzer that checks each. `claude.md` words them for agents,
+so a change to a rule changes both files.
+
+## What has an analyzer
+
+`Apia.Rules` runs on every project, itself and its tests excepted.
+
+| ID | Build | Rule |
+| --- | --- | --- |
+| APIA1001 | fails | A static class holds extension methods. |
+| APIA1002 | fails | A class implements at most one interface. |
+| APIA1003 | fails | A class implements an interface; a record that only carries values passes. |
+| APIA1004 | fails | An interface stands alone, with no base interface. |
+| APIA1005 | fails | An interface member is declared without a body. |
+| APIA1006 | fails | An interface declares members. |
+| APIA1007 | fails | Types and members are public or private. |
+| APIA1008 | warns | A type carries data or behaviour. |
+| APIA1009 | warns | A record is pure data. |
+| APIA2001 | fails | A `)` stands level with the line that opened its pair. |
+| APIA3001 | warns | A method, accessor, local function or lambda holds one return statement. |
+
+Every rule below this table is held by review.
+
+## Patterns
+
+### Envelope
+
+Forwarding lives in an `XEnvelope` base class. The class that wears it says what it is.
+
+```csharp
+public abstract class IdentityEnvelope<TEntity> : IIdentity<TEntity>
+{
+    private readonly Func<TEntity, Guid> inner;
+
+    public IdentityEnvelope(Func<TEntity, Guid> inner) => this.inner = inner;
+
+    public IdentityEnvelope(IIdentity<TEntity> inner) : this(inner.Of) { }
+
+    public Guid Of(TEntity entity) => inner(entity);
+}
+
+public sealed class PostId() : IdentityEnvelope<Post>(entity => entity.PostId);
+```
+
+- A class that fits an envelope wears it, in `src`, `tests` and `examples` alike.
+- A class that wears an envelope hands a composed object or a lambda to its constructor and forwards nothing itself.
+- An envelope of one member takes a lambda, and the interface as well. A larger envelope takes the object.
+- The constructor is public over a private field, since a primary constructor of an abstract class is protected.
+- `AsX` turns a lambda into an `X` where a class of its own has nothing to name.
+
+### Use case
+
+The body shows the whole flow: what it reads, what it refuses, what it saves and where it commits.
+
+```csharp
+public sealed class PostTagging(IBranches branches)
+    : UseCaseEnvelope<TagPost, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async request =>
+    {
+        var branch = branches.Branch();
+        var owns = await Owns(branch.Recall(), request);
+        var tag = NewTag(request);
+        return !owns ? new NoSuchPost(request.PostId)
+            : string.IsNullOrWhiteSpace(request.Label) ? new Unacceptable("A tag needs a label.")
+            : await branch.Save(tag).Then(branch.Commit)
+                .Match(OneOf<Tag, NoSuchPost, Unacceptable, Stale> (_) => tag, stale => stale);
+    })
+```
+
+- One line for each step that matters. A reader follows the use case from the body alone.
+- A well-named method carries the detail of a step and does the one thing its name says.
+
+### One return
+
+A method holds one return statement.
+
+- A conditional expression, a switch expression or a `Match` chooses the value, one line for each case.
+- Where a `try`, a loop or a `catch` finds the value, a local carries it to the return.
+
+### One await
+
+An expression carries one await. `OutcomeSmarts` chains and matches what is still on its way:
+`await branch.Save(tag).Then(branch.Commit).Match(...)`.
+
+### Query
+
+- A query is a class that wears `AggregateQueryEnvelope` or `ProjectionQueryEnvelope`.
+- The values it asks with stay readable, because a warp is handed the query object.
+- Queries stand in a folder `Query`, beside `UseCases`.
+
+### Decorator, Empty and Smarts
+
+- Behaviour is added by composing small objects.
+- A decorator keeps the number of its interface: `IdentitiesWith`, `WarpsWithProjection`, `ScopesWith`.
+- The empty root of a chain is named `Empty`: `EmptyIdentities`, `EmptyWarps`, `EmptyScopes`.
+- An extension class is a Smarts, named in the singular for the one thing it composes: `IdentitySmarts`.
+- A smart wraps: its body is one constructor call, or one call to a method that wraps.
+
+### Private nested helper
+
+A helper that one class alone uses, and whose object stays inside it, is a private type nested in that class:
+`PostTagging` holds its `TagIdFromPostAndLabel`.
+
+## Objects
+
+- Every object carries data or behaviour. An outcome carries what it is about: `Deleted(Id)`, `NotFound(Id)`,
+  `None(Sought)`, `Committed(Changes)`.
+- A record is pure data. Whatever has behaviour is a class.
+- A class implements one interface, and its public methods are the ones of that interface.
+- An interface has five methods at most, each documented there.
+- The library keeps few interfaces. `src/Apia` holds only interfaces that every backend shares.
+- Objects have behaviour in place of getters and setters.
+- Static code is limited to private helpers and to extension methods.
+- Null stays at the border of a third-party API. Elsewhere an outcome is a `OneOf`, answered with `Match`.
+- Generic parameters go without `where T : notnull`, unless a third-party API demands it.
+- Reflection is limited to type inspection.
+
+## Names
+
+- An object's name says what it is. `Handler`, `Producer` and `Factory` are avoided.
+- An interface is named for how it behaves, a class for what is special about it: `StoreCommitStep` over
+  `ICommitStep`.
+- A method that returns something is a noun, a `bool` method states a fact, an action is a verb.
+- A namespace is named for its folder.
+
+## Code shape
+
+- A variable is declared where it is used twice, or where it names a step of a flow.
+- Long blocks break into well-named private methods, and control flow stays flat.
+
+## Tests
+
+- A test class is named after the class it tests and holds tests only.
+- One assert per test.
+- A new test fails against the old code.
+- The whole suite runs against a real Postgres, with nothing skipped.
+
+## Prose
+
+- A sentence states a fact in the affirmative.
+- A doc comment is one sentence where one will do, and describes an object by what it does for its caller.
+
+## Working on a change
+
+- A pattern or a bad spot that is pointed out is applied to every place, and written down here and in `claude.md`.
+- A crash found on the way is fixed in the same change.

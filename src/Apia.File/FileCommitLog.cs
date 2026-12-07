@@ -187,18 +187,19 @@ public sealed class FileCommitLog(string directory) : ICommitLog
 
     /// <summary>The frame a head spells, starting at this offset, or <see cref="None"/> where the bytes spell no head.</summary>
     private static OneOf<FrameSpan, None> Opened(ReadOnlySpan<byte> head, long at)
-    {
-        if (head[0] != (byte)'F' || head[1] != (byte)' ' || head[21] != (byte)' ' || head[^1] != (byte)'\n')
-            return new None(typeof(FrameSpan));
-        var length = Number(head.Slice(22, 19));
-        return Number(head.Slice(2, 19)).Match<OneOf<FrameSpan, None>>(
-            sequence => length.Match<OneOf<FrameSpan, None>>(
-                counted => counted <= int.MaxValue ? new FrameSpan(at, sequence, (int)counted) : new None(typeof(FrameSpan)),
+        => head[0] == (byte)'F' && head[1] == (byte)' ' && head[21] == (byte)' ' && head[^1] == (byte)'\n'
+            ? Spelled(Number(head.Slice(2, 19)), Number(head.Slice(22, 19)), at)
+            : new None(typeof(FrameSpan));
+
+    /// <summary>The frame of these numbers, or <see cref="None"/> where one of them spells no number or the length is too great.</summary>
+    private static OneOf<FrameSpan, None> Spelled(OneOf<long, None> sequence, OneOf<long, None> length, long at)
+        => sequence.Match<OneOf<FrameSpan, None>>(
+            counted => length.Match<OneOf<FrameSpan, None>>(
+                bytes => bytes <= int.MaxValue ? new FrameSpan(at, counted, (int)bytes) : new None(typeof(FrameSpan)),
                 none => none
             ),
             none => none
         );
-    }
 
     /// <summary>Whether the checksum at the tail of this frame matches its head and changes.</summary>
     private static bool Holds(byte[] bytes, FrameSpan frame)

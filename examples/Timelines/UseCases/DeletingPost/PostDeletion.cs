@@ -13,10 +13,12 @@ public sealed class PostDeletion(IBranches branches)
     : UseCaseEnvelope<DeletePost, OneOf<Deleted, NoSuchPost, Stale>>(async request =>
     {
         var branch = branches.Branch();
-        if (!await Owns(branch.Recall(), request)) return new NoSuchPost(request.PostId);
-        await branch.Delete<Post>(request.PostId);
-        await DeleteTags(branch, [request.PostId]);
-        return await Committed(branch, new Deleted(request.PostId));
+        var owns = await Owns(branch.Recall(), request);
+        return !owns ? new NoSuchPost(request.PostId)
+            : await branch.Delete<Post>(request.PostId)
+                .Then(() => DeleteTags(branch, [request.PostId]))
+                .Then(branch.Commit)
+                .Match(OneOf<Deleted, NoSuchPost, Stale> (_) => new Deleted(request.PostId), stale => stale);
     })
 {
     /// <summary>Whether the post the request names is one of the person's.</summary>
@@ -30,8 +32,4 @@ public sealed class PostDeletion(IBranches branches)
         await foreach (var tag in branch.Recall().Aggregate(new TagsOfPosts(postIds)))
             await branch.Delete<Tag>(tag.TagId);
     }
-
-    /// <summary>The deletion once the branch is committed, or Stale.</summary>
-    private static async Task<OneOf<Deleted, NoSuchPost, Stale>> Committed(IBranch branch, Deleted deleted)
-        => await branch.Commit().Match(OneOf<Deleted, NoSuchPost, Stale> (_) => deleted, stale => stale);
 }

@@ -22,13 +22,20 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     private readonly IEntityIndex index = new SortedEntityIndex(directory, typeof(T).Name);
 
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id, LogState logged)
+        => await (
+            Logged(logged).Entries.TryGetValue(id, out var entry)
+                ? entry.Match<Task<OneOf<Versioned<T>, NotFound>>>(
+                    async place => new Versioned<T>(json.Entity(await Bytes(place)), place.Version),
+                    _ => Task.FromResult<OneOf<Versioned<T>, NotFound>>(new NotFound(id))
+                )
+                : Indexed(id)
+        );
+
+    /// <summary>The entity as the index holds it under this id.</summary>
+    private async Task<OneOf<Versioned<T>, NotFound>> Indexed(Guid id)
     {
-        if (Logged(logged).Entries.TryGetValue(id, out var entry))
-            return await entry.Match<Task<OneOf<Versioned<T>, NotFound>>>(
-                async place => new Versioned<T>(json.Entity(await Bytes(place)), place.Version),
-                _ => Task.FromResult<OneOf<Versioned<T>, NotFound>>(new NotFound(id))
-            );
-        return (await index.Places([id])).Places.TryGetValue(id, out var stored)
+        var found = await index.Places([id]);
+        return found.Places.TryGetValue(id, out var stored)
             ? new Versioned<T>(json.Entity(await Bytes(stored)), stored.Version)
             : new NotFound(id);
     }
@@ -54,10 +61,12 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         var marks = new List<IDisposable> { Mark(Path.Combine(directory, $"{type}.{Math.Max(entries.Generation, based.Generation)}.reading")) };
         try
         {
-            if (entries.Entries.Count == 0)
-                return Streamed(based.Entities, entries, marks, new None(typeof(SafeFileHandle)));
-            marks.Add(Mark($"{logged.Log[..^".log".Length]}.reading"));
-            return Streamed(based.Entities, entries, marks, Handle(logged.Log));
+            return Streamed(
+                based.Entities,
+                entries,
+                marks,
+                entries.Entries.Count == 0 ? new None(typeof(SafeFileHandle)) : MarkedLog(logged, marks)
+            );
         }
         catch
         {
@@ -133,6 +142,13 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
                 ? entry.Match(place => new[] { place }, _ => Array.Empty<StoredPlace>())
                 : Array.Empty<StoredPlace>()
             );
+
+    /// <summary>The log opened for reading, behind a mark that is added to these.</summary>
+    private static SafeFileHandle MarkedLog(LogState logged, ICollection<IDisposable> marks)
+    {
+        marks.Add(Mark($"{logged.Log[..^".log".Length]}.reading"));
+        return Handle(logged.Log);
+    }
 
     /// <summary>A mark file opened for reading, beside every other reader of its state.</summary>
     private static FileStream Mark(string path)

@@ -10,8 +10,9 @@ namespace Timelines.UseCases.ListingTimeline;
 public sealed class TimelineListing(IRecall recall)
     : UseCaseEnvelope<ListTimeline, OneOf<IReadOnlyList<ListedPost>, NoSuchTimeline>>(async request =>
     {
-        if (!await Owns(recall, request)) return new NoSuchTimeline(request.TimelineId);
-        return await recall.Aggregate(new ListedPosts(new TimelinePosts(request.TimelineId))).ToListAsync();
+        var owns = await Owns(recall, request);
+        return !owns ? new NoSuchTimeline(request.TimelineId)
+            : await recall.Aggregate(new ListedPosts(new TimelinePosts(request.TimelineId))).ToListAsync();
     })
 {
     /// <summary>Whether the timeline the request names is one of the person's.</summary>

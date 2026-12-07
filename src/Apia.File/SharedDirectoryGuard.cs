@@ -40,17 +40,15 @@ public sealed class SharedDirectoryGuard(string directory, string name) : IGuard
     /// <summary>The lock file opened alongside other shared holders, or default while one holds it alone.</summary>
     private static FileStream? Opened(string path)
     {
+        FileStream? opened;
         try
         {
-            return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite);
+            opened = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite);
         }
-        catch (IOException)
+        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
         {
-            return default;
+            opened = default;
         }
-        catch (UnauthorizedAccessException)
-        {
-            return default;
-        }
+        return opened;
     }
 }

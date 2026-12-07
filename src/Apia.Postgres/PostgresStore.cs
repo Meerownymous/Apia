@@ -138,9 +138,11 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// fields, revisions or further metadata, is written through Marten's session.
     /// </summary>
     private async Task<bool> Plain(IDocumentType mapping)
+        => mapping.TenancyStyle != TenancyStyle.Conjoined && await UpsertsTheDocumentAlone(mapping);
+
+    /// <summary>Whether the upsert function the database holds for the type takes the document alone.</summary>
+    private async Task<bool> UpsertsTheDocumentAlone(IDocumentType mapping)
     {
-        if (mapping.TenancyStyle == TenancyStyle.Conjoined)
-            return false;
         var query = new NpgsqlCommand(
             "select pg_get_function_identity_arguments(p.oid) from pg_proc p "
             + "join pg_namespace n on n.oid = p.pronamespace where n.nspname = @schema and p.proname = @function"

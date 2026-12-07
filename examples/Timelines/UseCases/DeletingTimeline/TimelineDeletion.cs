@@ -13,18 +13,26 @@ public sealed class TimelineDeletion(IBranches branches)
     : UseCaseEnvelope<DeleteTimeline, OneOf<Deleted, NoSuchTimeline, Stale>>(async request =>
     {
         var branch = branches.Branch();
-        if (!await Owns(branch.Recall(), request)) return new NoSuchTimeline(request.TimelineId);
-        await branch.Delete<Timeline>(request.TimelineId);
-        var postIds = await PostIds(branch.Recall(), request.TimelineId);
-        await DeletePosts(branch, postIds);
-        await DeleteTags(branch, postIds);
-        return await Committed(branch, new Deleted(request.TimelineId));
+        var owns = await Owns(branch.Recall(), request);
+        return !owns ? new NoSuchTimeline(request.TimelineId)
+            : await branch.Delete<Timeline>(request.TimelineId)
+                .Then(() => DeletePostsWithTags(branch, request.TimelineId))
+                .Then(branch.Commit)
+                .Match(OneOf<Deleted, NoSuchTimeline, Stale> (_) => new Deleted(request.TimelineId), stale => stale);
     })
 {
     /// <summary>Whether the timeline the request names is one of the person's.</summary>
     private static async Task<bool> Owns(IRecall recall, DeleteTimeline request)
         => await recall.Vault<Timeline>().Entity(request.TimelineId)
             .Match(timeline => timeline.OwnerId == request.OwnerId, _ => false);
+
+    /// <summary>Deletes every post of the timeline and every tag on them.</summary>
+    private static async Task DeletePostsWithTags(IBranch branch, Guid timelineId)
+    {
+        var postIds = await PostIds(branch.Recall(), timelineId);
+        await DeletePosts(branch, postIds);
+        await DeleteTags(branch, postIds);
+    }
 
     /// <summary>The id of every post in the timeline.</summary>
     private static async Task<IReadOnlyCollection<Guid>> PostIds(IRecall recall, Guid timelineId)
@@ -43,8 +51,4 @@ public sealed class TimelineDeletion(IBranches branches)
         await foreach (var tag in branch.Recall().Aggregate(new TagsOfPosts(postIds)))
             await branch.Delete<Tag>(tag.TagId);
     }
-
-    /// <summary>The deletion once the branch is committed, or Stale.</summary>
-    private static async Task<OneOf<Deleted, NoSuchTimeline, Stale>> Committed(IBranch branch, Deleted deleted)
-        => await branch.Commit().Match(OneOf<Deleted, NoSuchTimeline, Stale> (_) => deleted, stale => stale);
 }

@@ -16,14 +16,16 @@ public sealed class StoreCommitStep(IStores stores) : ICommitStep
         var changes = new StagedBranchChanges(staged.Changes(stores));
         // Resolving every change first makes an unidentifiable entity throw before the first write.
         var resolved = changes.Resolution();
+        OneOf<Committed, Stale> outcome;
         try
         {
             await resolved.Write();
-            return new Committed(changes.Writes());
+            outcome = new Committed(changes.Writes());
         }
         catch (DBConcurrencyException)
         {
-            return new Stale(await changes.StaleReads());
+            outcome = new Stale(await changes.StaleReads());
         }
+        return outcome;
     }
 }

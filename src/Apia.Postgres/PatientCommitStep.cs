@@ -28,18 +28,21 @@ public sealed class PatientCommitStep(
     public async Task<OneOf<Committed, Stale>> Outcome(IStagings staged)
     {
         var waited = Stopwatch.StartNew();
-        while (true)
+        OneOf<Committed, Stale> outcome = new Stale([]);
+        var settled = false;
+        while (!settled)
         {
             try
             {
-                return await inner.Outcome(staged);
+                outcome = await inner.Outcome(staged);
+                settled = true;
             }
             catch (Exception refused) when (Refusal(refused))
             {
                 var changed = await Overtaken(staged);
-                if (changed.Count > 0)
-                    return new Stale(changed);
-                if (waited.Elapsed >= Patience)
+                outcome = new Stale(changed);
+                settled = changed.Count > 0;
+                if (!settled && waited.Elapsed >= Patience)
                     throw new TimeoutException(
                         $"Postgres refused this commit for longer than {Patience}, and every time it did, "
                         + "asking the branch's reads again found all of them standing as they were read. "
@@ -48,6 +51,7 @@ public sealed class PatientCommitStep(
                     );
             }
         }
+        return outcome;
     }
 
     /// <summary>The branch's reads another commit has written since, asked in a session of its own.</summary>

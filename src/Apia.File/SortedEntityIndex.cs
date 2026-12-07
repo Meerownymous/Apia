@@ -43,21 +43,29 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     private readonly string singleDocument = Path.Combine(directory, $"{type}.json");
 
     public async Task<IndexedPlaces> Places(IReadOnlyCollection<Guid> ids)
+        => Absent()
+            ? new IndexedPlaces(EmptyHead.Generation, new Dictionary<Guid, StoredPlace>())
+            : await Located(ids);
+
+    public async Task<IndexedEntities> Entities()
+        => Absent()
+            ? new IndexedEntities(EmptyHead.Generation, AsyncEnumerable.Empty<StoredEntity>())
+            : await Streaming();
+
+    /// <summary>Where the index says each of these ids lies.</summary>
+    private async Task<IndexedPlaces> Located(IReadOnlyCollection<Guid> ids)
     {
-        if (Absent())
-            return new IndexedPlaces(EmptyHead.Generation, new Dictionary<Guid, StoredPlace>());
         await using var stream = Opened(index);
         var head = await Heading(stream);
         return new IndexedPlaces(
             head.Generation,
-            ids.Count > Searched ? await Walked(stream, head, ids) : await Halved(stream, head, ids)
+            await (ids.Count > Searched ? Walked(stream, head, ids) : Halved(stream, head, ids))
         );
     }
 
-    public async Task<IndexedEntities> Entities()
+    /// <summary>The entities of an index that is there, streamed from its files.</summary>
+    private async Task<IndexedEntities> Streaming()
     {
-        if (Absent())
-            return new IndexedEntities(EmptyHead.Generation, AsyncEnumerable.Empty<StoredEntity>());
         var stream = Opened(index);
         try
         {
@@ -79,37 +87,48 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     {
         var sorted = Sorted(changes);
         Directory.CreateDirectory(directory);
-        if (Absent())
-            return await Appended(Stream.Null, EmptyHead, sorted, sequence);
+        return await (
+            Absent() ? Appended(Stream.Null, EmptyHead, sorted, sequence) : MergedOver(sorted, sequence, waited)
+        );
+    }
+
+    /// <summary>The changes merged into the index that is there.</summary>
+    private async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> MergedOver(
+        IReadOnlyList<IndexChange> sorted,
+        long sequence,
+        long waited
+    )
+    {
         await using var old = Opened(index);
         var head = await Heading(old);
         // Rewrites leave the bytes they replaced behind; once those outweigh the live entities, the bodies
         // are copied afresh, byte for byte, which keeps the cost of a change constant on average.
-        return (System.IO.File.Exists(Bodies(head.Bodies)) ? new FileInfo(Bodies(head.Bodies)).Length : 0) > 2 * head.Live
-            ? await Compacted(old, head, sorted, sequence, new Readers(directory, type, Math.Max(waited, head.Generation)))
-            : await Appended(old, head, sorted, sequence);
+        return await (
+            (System.IO.File.Exists(Bodies(head.Bodies)) ? new FileInfo(Bodies(head.Bodies)).Length : 0) > 2 * head.Live
+                ? Compacted(old, head, sorted, sequence, new Readers(directory, type, Math.Max(waited, head.Generation)))
+                : Appended(old, head, sorted, sequence)
+        );
     }
 
     /// <summary>Whether the type has no index here yet; files in an earlier backend's format throw.</summary>
     private bool Absent()
     {
-        if (System.IO.File.Exists(index))
-            return false;
-        if (System.IO.File.Exists(singleFile))
+        var absent = !System.IO.File.Exists(index);
+        if (absent && System.IO.File.Exists(singleFile))
             throw new InvalidOperationException(
                 $"{singleFile} holds the whole of {type}, index and entities, in one file, which is how "
                 + "an earlier version of this backend stored an entity type. This one keeps the index in "
                 + $"{Path.GetFileName(index)} and appends entities to {type}.<generation>.bodies, so that a "
                 + "commit writes only what it changed, and it leaves a file it cannot read where it stands."
             );
-        if (System.IO.File.Exists(singleDocument))
+        if (absent && System.IO.File.Exists(singleDocument))
             throw new InvalidOperationException(
                 $"{singleDocument} holds the whole of {type} in one JSON document, which is how an "
                 + "earlier version of this backend stored an entity type. This one keeps an index in "
                 + $"{Path.GetFileName(index)}, so that a read of one entity reads that entity's own bytes, "
                 + "and it leaves a document it cannot read where it stands."
             );
-        return true;
+        return absent;
     }
 
     /// <summary>An index opened for reading; a merge replaces it whole and never writes into it.</summary>
@@ -197,20 +216,21 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
         var line = new byte[Entry];
         var first = 0L;
         var last = head.Count - 1;
-        while (first <= last)
+        OneOf<StoredPlace, NotFound> found = new NotFound(id);
+        while (first <= last && found.Match(static _ => false, static _ => true))
         {
             var middle = (first + last) / 2;
             file.Seek(Head + Entry * middle, SeekOrigin.Begin);
             await file.ReadExactlyAsync(line);
             var against = line.AsSpan(0, 32).SequenceCompareTo(wanted);
             if (against == 0)
-                return new StoredPlace(Bodies(head.Bodies), Id(line.AsSpan(33, 32)), Offset(line), Length(line));
-            if (against < 0)
+                found = new StoredPlace(Bodies(head.Bodies), Id(line.AsSpan(33, 32)), Offset(line), Length(line));
+            else if (against < 0)
                 first = middle + 1;
             else
                 last = middle - 1;
         }
-        return new NotFound(id);
+        return found;
     }
 
     /// <summary>

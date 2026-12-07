@@ -1,8 +1,11 @@
 # Design Rules
+The patterns with their examples, and which rule has an analyzer, stand in `docs/design-rules.md`; a change to a rule changes both files.
+
 - No static classes
 - No public static methods, ever
 - No more than 5 methods per interface
 - The library keeps few interfaces, because they are what a reader learns it through. Two shapes with the same member stay one interface even where they promise different things, and the classes carry the difference in their names: ProcessGuard, DirectoryGuard and SharedDirectoryGuard are all IGuard. Classes may be many.
+- `src/Apia` holds only interfaces that every backend shares; what one backend needs stays in its project.
 - No null, ever
 - Every object carries data or behaviour. A type that signals something by its name alone is an anti-pattern (Elegant Objects): an outcome carries what it is about, as `Deleted(Guid Id)` does beside `NoSuchPost(Guid PostId)`. APIA1008 warns where a type carries neither.
 - No getters
@@ -41,10 +44,12 @@
 - Do not declare a variable when it is not used in more than one place, prefer combined objects and fluent calls, object and method names should always present the intent
 - Prefer breaking things up into private static methods, well named, over long hard to read code blocks
 - Prefer flat control flows over nested ones
-- An expression carries one await. An outcome still on its way is matched through OutcomeSmarts: `await branch.Commit().Match(...)`.
+- A method holds one return statement, and so does an accessor, a local function and a lambda (Elegant Objects). A conditional expression, a switch expression or a Match chooses the value, one line for each case, and a refusal is a case of its own. Where a try, a loop or a catch finds the value, a local carries it to the one return. APIA3001 warns where a second return stands.
+- An expression carries one await. What is still on its way is chained and matched through OutcomeSmarts: `await branch.Save(tag).Then(branch.Commit).Match(...)`.
 - The body of a use case shows its whole flow, one line for each step that matters: what it reads, what it refuses, what it saves and where it commits. A reader follows the use case from the body alone. A well-named method carries the detail of a step and does the one thing its name says.
 - A closing parenthesis stands level with the line that opened its pair. Where a pair spans lines, the `)` begins a line of its own at that indentation, behind at most the other closing signs of the same level, and what lies between stands one level deeper. This holds in every file of the repo, tests and examples included. `src/Apia/Identity/GivenIdentity.cs` shows it. APIA2001 fails the build where a `)` stands elsewhere.
 - Prose in this repo states a fact in the affirmative, and a sentence carries only what holds. The forms "X, not Y", "X rather than Y" and "X statt Y" are out, in doc comments, commit messages and ADR headings as much as in a report: a statement already excludes everything else by saying itself, so naming one of the things it excludes costs the reader a parse and settles nothing. Where the excluded half carries the information, say it as a fact of its own: "A record, where the other outcomes are record structs". A quotation keeps its source's words.
+- A doc comment is one sentence where one will do, and describes an object by what it does for its caller.
 - No `where T : notnull`. Null does not exist in this API, so the library spends no syntax guarding against it, and a caller who passes one has what it has coming. The constraint stays only at a border where a third-party API demands it.
 - Do not use NULL; do not use NULL as a marker. Null is only relevant when required by a third-party API, and then it must be eliminated as quickly as possible and replaced with other patterns.
 - Prefer OneOf with different outcomes to null
