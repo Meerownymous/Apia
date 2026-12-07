@@ -887,4 +887,99 @@ public sealed class MemoryTests
                 _ => throw new InvalidOperationException("Committed"),
                 stale => stale.Changes));
     }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_All_StreamsWhatStayed_WhenOneCommitRemovedMostOfAThousand(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var posts = Enumerable.Range(0, 1000)
+            .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+            .ToList();
+        var seeding = memory.Branches().Branch();
+        foreach (var post in posts)
+            await seeding.Save(post);
+        await seeding.Commit();
+        var removing = memory.Branches().Branch();
+        foreach (var post in posts.Where(post => post.LikeCount % 7 != 0))
+            await removing.Delete<Post>(post.PostId);
+        await removing.Commit();
+
+        Assert.Equal(
+            posts.Where(post => post.LikeCount % 7 == 0).OrderBy(post => post.PostId),
+            (await memory.Recall().Vault<Post>().All().ToListAsync()).OrderBy(post => post.PostId));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Commit_ReportsCommitted_WhenACommitOfManyRemovesWhatItRead(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var posts = Enumerable.Range(0, 100)
+            .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+            .ToList();
+        var seeding = memory.Branches().Branch();
+        foreach (var post in posts)
+            await seeding.Save(post);
+        await seeding.Commit();
+        var removing = memory.Branches().Branch();
+        foreach (var post in posts)
+        {
+            await removing.Recall().Vault<Post>().Entity(post.PostId);
+            await removing.Delete<Post>(post.PostId);
+        }
+
+        Assert.True((await removing.Commit()).Match(_ => true, _ => false));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Commit_ReportsStaleNamingTheEntity_WhenACommitOfManyRemovesWhatMovedSince(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var posts = Enumerable.Range(0, 100)
+            .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+            .ToList();
+        var seeding = memory.Branches().Branch();
+        foreach (var post in posts)
+            await seeding.Save(post);
+        await seeding.Commit();
+        var removing = memory.Branches().Branch();
+        await removing.Recall().Vault<Post>().Entity(posts[42].PostId);
+        var rewriting = memory.Branches().Branch();
+        await rewriting.Save(posts[42] with { Content = "rewritten" });
+        await rewriting.Commit();
+        foreach (var post in posts)
+            await removing.Delete<Post>(post.PostId);
+
+        Assert.Equal(
+            new[] { new Changed(typeof(Post), posts[42].PostId) },
+            (await removing.Commit()).Match(
+                _ => throw new InvalidOperationException("Committed"),
+                stale => stale.Changes));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_All_StreamsEveryEntity_WhenACommitOfManyRemovalsWentStale(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var posts = Enumerable.Range(0, 100)
+            .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+            .ToList();
+        var seeding = memory.Branches().Branch();
+        foreach (var post in posts)
+            await seeding.Save(post);
+        await seeding.Commit();
+        var removing = memory.Branches().Branch();
+        await removing.Recall().Vault<Post>().Entity(posts[42].PostId);
+        var rewriting = memory.Branches().Branch();
+        await rewriting.Save(posts[42] with { Content = "rewritten" });
+        await rewriting.Commit();
+        foreach (var post in posts)
+            await removing.Delete<Post>(post.PostId);
+        await removing.Commit();
+
+        Assert.Equal(100, (await memory.Recall().Vault<Post>().All().ToListAsync()).Count);
+    }
 }

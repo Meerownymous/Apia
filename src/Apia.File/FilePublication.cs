@@ -203,7 +203,8 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
             System.IO.File.Delete(record);
             return new Written();
         }
-        foreach (var move in Moves(Steps(recorded)).Where(move => System.IO.File.Exists(move.Pending)))
+        // Readers wait here, so the lines of the steps that wait on them are left unread.
+        foreach (var move in Moves(Steps(recorded.Where(line => line.StartsWith('M')))).Where(move => System.IO.File.Exists(move.Pending)))
             System.IO.File.Move(move.Pending, move.Target, overwrite: true);
         // The record already holds every step that waits, so it becomes the list of them in one move; a
         // record the system refuses to move throws, since left standing it would finish its steps again.
