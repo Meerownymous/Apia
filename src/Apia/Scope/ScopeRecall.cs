@@ -4,7 +4,7 @@ using Apia.Query;
 
 namespace Apia.Scope;
 
-/// <summary>What a memory gives back within the scopes for one filter value.</summary>
+/// <summary>What a memory gives back within the scopes for one filter value, answering with the warps handed to it as far as the scopes let them.</summary>
 public sealed class ScopeRecall<TFilter>(
     IRecall inner,
     IWarps warps,
@@ -13,14 +13,18 @@ public sealed class ScopeRecall<TFilter>(
     : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query)
-        => warps.Results(query, this).Match(
-            results => results,
-            _ => query.Results(this));
+        => new ScopedWarps<TFilter>(warps, scopes, filter)
+            .Results(query, this, new ScopeConditions<TFilter>(scopes, filter))
+            .Match(
+                results => results,
+                _ => query.Results(this));
 
     public Task<T> Projection<T>(IProjectionQuery<T> query)
-        => warps.Result(query, this).Match(
-            result => result,
-            _ => query.Result(this));
+        => new ScopedWarps<TFilter>(warps, scopes, filter)
+            .Result(query, this)
+            .Match(
+                result => result,
+                _ => query.Result(this));
 
     public IVault<T> Vault<T>()
         => scopes.Scope<T>().Match<IVault<T>>(

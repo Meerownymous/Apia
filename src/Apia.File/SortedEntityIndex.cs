@@ -29,6 +29,9 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     private const int Chunk = 1 << 20;
     // The most index lines a read or a merge holds at once.
     private const int Block = 4096;
+    // The index lines the first read of a stream holds; each read after it holds twice as many, up to a block,
+    // so a stream yields its first entity after a short read.
+    private const int Opening = 64;
     // The most ids whose places are searched for one by one; more are found in one walk over the index.
     private const int Searched = 256;
 
@@ -207,15 +210,16 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     }
 
     /// <summary>
-    /// The lines below the head, front to back, a block at a time; each block lives until the next is read.
+    /// The lines below the head, front to back, the first few at once and twice as many in each read after,
+    /// up to a block; each read lives until the next is read.
     /// </summary>
     private static async IAsyncEnumerable<ReadOnlyMemory<byte>> Blocks(Stream file, long count)
     {
         var block = new byte[Entry * Math.Min(count, Block)];
         file.Seek(Head, SeekOrigin.Begin);
-        for (var left = count; left > 0; left -= Block)
+        for (long left = count, lines = Opening; left > 0; left -= lines, lines = Math.Min(lines * 2, Block))
         {
-            var taken = block.AsMemory(0, Entry * (int)Math.Min(left, Block));
+            var taken = block.AsMemory(0, Entry * (int)Math.Min(left, lines));
             await file.ReadExactlyAsync(taken);
             yield return taken;
         }

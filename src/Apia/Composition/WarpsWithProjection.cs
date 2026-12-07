@@ -1,4 +1,5 @@
 using Apia.Memory;
+using Apia.Memory.Vault;
 using Apia.Query;
 using OneOf;
 
@@ -12,8 +13,8 @@ public sealed class WarpsWithProjection<TQuery, TResult>(
     IProjectionWarp<TQuery, TResult> given)
     : IWarps where TQuery : IProjectionQuery<TResult>
 {
-    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall)
-        => inner.Results(query, recall);
+    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions)
+        => inner.Results(query, recall, conditions);
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall)
         => query is TQuery asked && given.Result(asked, recall) is Task<T> result

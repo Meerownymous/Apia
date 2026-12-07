@@ -23,8 +23,9 @@ namespace Apia.File;
 /// type grows, and All and Matching stream the whole type from one state while commits go ahead. A directory an earlier
 /// version of this backend wrote throws InvalidOperationException. Move to Postgres once those grow expensive; the use cases stay. One entity type
 /// takes a specialised store at composition, the seam that replaces it without touching a use case; the memory
-/// keeps one transaction, its publication, and every store stages its files there. A blob's raw data lies in a
-/// file of its own under <c>contents</c>.
+/// keeps one transaction, its publication, and every store stages its files there. A specialised store takes
+/// the state its All and Matching stream by their first entity, and commits go out while the rest streams. A
+/// blob's raw data lies in a file of its own under <c>contents</c>.
 /// </remarks>
 public sealed class FileMemory : IMemory
 {
