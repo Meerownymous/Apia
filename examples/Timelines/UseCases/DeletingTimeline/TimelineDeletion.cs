@@ -30,7 +30,7 @@ public sealed class TimelineDeletion(IBranches branches)
         await foreach (var tag in branch.Recall().Aggregate(new TagsOfPosts(posts.Select(post => post.PostId).ToList())))
             await branch.Delete<Tag>(tag.TagId);
         return (await branch.Commit()).Match<OneOf<Deleted, NoSuchTimeline, Stale>>(
-            _ => new Deleted(),
+            _ => new Deleted(timelineId),
             stale => stale
         );
     }

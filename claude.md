@@ -4,6 +4,7 @@
 - No more than 5 methods per interface
 - The library keeps few interfaces, because they are what a reader learns it through. Two shapes with the same member stay one interface even where they promise different things, and the classes carry the difference in their names: ProcessGuard, DirectoryGuard and SharedDirectoryGuard are all IGuard. Classes may be many.
 - No null, ever
+- Every object carries data or behaviour. A type that signals something by its name alone is an anti-pattern (Elegant Objects): an outcome carries what it is about, as `Deleted(Guid Id)` does beside `NoSuchPost(Guid PostId)`.
 - No getters
 - No setters
 - No public or internal members

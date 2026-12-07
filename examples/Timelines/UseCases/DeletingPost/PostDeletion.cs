@@ -27,7 +27,7 @@ public sealed class PostDeletion(IBranches branches)
         await foreach (var tag in branch.Recall().Aggregate(new TagsOfPosts([postId])))
             await branch.Delete<Tag>(tag.TagId);
         return (await branch.Commit()).Match<OneOf<Deleted, NoSuchPost, Stale>>(
-            _ => new Deleted(),
+            _ => new Deleted(postId),
             stale => stale
         );
     }
