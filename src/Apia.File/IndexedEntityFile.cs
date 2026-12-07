@@ -15,6 +15,9 @@ namespace Apia.File;
 public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     : IEntityFile<T>
 {
+    // The most bytes of adjoining entities one erasure overwrites.
+    private const int LongestRun = 1 << 20;
+
     private readonly string type = typeof(T).Name;
     private readonly IEntityIndex index = new SortedEntityIndex(directory, typeof(T).Name);
 
@@ -83,12 +86,35 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         steps.AddRange(removing.Select<Guid, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(id => new RemovedEntity(directory, type, id)));
         // Only ids stored somewhere end bytes: the ones the index found, and the ones the log saved.
         steps.AddRange(
-            based.Places.Values
-                .Concat(Logged(ids, entries))
-                .Select<StoredPlace, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(place => new Erasure(place.File, place.Offset, place.Length, readers)));
+            Erasures(based.Places.Values.Concat(Logged(ids, entries)), readers)
+                .Select<Erasure, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(erasure => erasure));
         steps.Add(new Leftover(Path.Combine(directory, $"{type}.{readers.Generation}.reading"), readers));
         return steps;
     }
+
+    /// <summary>
+    /// An erasure over each run of these places lying one behind another, so that entities ended together are
+    /// recorded and overwritten as one.
+    /// </summary>
+    private static IReadOnlyList<Erasure> Erasures(IEnumerable<StoredPlace> places, Readers waiting)
+    {
+        var erasures = new List<Erasure>();
+        foreach (var place in places.OrderBy(place => place.File, StringComparer.Ordinal).ThenBy(place => place.Offset))
+            if (erasures.Count > 0 && Adjoins(erasures[^1], place))
+                erasures[^1] = erasures[^1] with { Length = (int)(place.Offset - erasures[^1].Offset) + place.Length };
+            else
+                erasures.Add(new Erasure(place.File, place.Offset, place.Length, waiting));
+        return erasures;
+    }
+
+    /// <summary>
+    /// Whether the place starts right behind the newline that ends the erased bytes, and the run reaching over it
+    /// stays within what one erasure overwrites.
+    /// </summary>
+    private static bool Adjoins(Erasure erasure, StoredPlace place)
+        => erasure.File == place.File
+           && erasure.Offset + erasure.Length + 1 == place.Offset
+           && place.Offset + place.Length - erasure.Offset <= LongestRun;
 
     /// <summary>What the log holds for this type, nothing where it holds nothing.</summary>
     private TypeLog Logged(LogState logged)
