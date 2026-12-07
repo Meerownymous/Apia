@@ -1,0 +1,63 @@
+using Apia.Identity;
+using Apia.Memory;
+using Timelines.Clock;
+using Timelines.Entities;
+using Timelines.UseCases.CreatingTimeline;
+using Timelines.UseCases.DeletingTimeline;
+using Timelines.UseCases.ListingTimeline;
+using Timelines.UseCases.ListingTimelines;
+using Timelines.UseCases.Posting;
+using Timelines.Web.Requests;
+using Timelines.Web.Visitors;
+
+namespace Timelines.Web.Routes;
+
+/// <summary>A visitor's timelines: see them, start one, read one, post into it and forget it.</summary>
+public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
+{
+    private readonly IIdentity<Visitor> owner = new OwnerIdOfVisitor();
+
+    public void Map(IEndpointRouteBuilder application)
+    {
+        var timelines = application.MapGroup("/people/{person}/timelines");
+        timelines.MapGet("", Owned);
+        timelines.MapPost("", Started);
+        timelines.MapGet("/{timelineId:guid}/posts", Listed);
+        timelines.MapPost("/{timelineId:guid}/posts", Posted);
+        timelines.MapDelete("/{timelineId:guid}", Forgotten);
+    }
+
+    private Task<IReadOnlyList<Timeline>> Owned(string person)
+        => new OwnedTimelines(memory.Recall()).Run(new ListTimelines(Id(person)));
+
+    private async Task<IResult> Started(string person, NewTimeline timeline)
+        => (await new TimelineCreation(memory.Branches()).Run(new CreateTimeline(Id(person), timeline.Title)))
+            .Match(
+                started => Results.Ok(started),
+                unacceptable => Results.BadRequest(unacceptable),
+                _ => Results.Conflict());
+
+    private async Task<IResult> Listed(string person, Guid timelineId)
+        => (await new TimelineListing(memory.Recall()).Run(new ListTimeline(Id(person), timelineId)))
+            .Match(
+                posts => Results.Ok(posts),
+                _ => Results.NotFound());
+
+    private async Task<IResult> Posted(string person, Guid timelineId, NewPost post)
+        => (await new TimelinePosting(memory.Branches(), clock)
+                .Run(new PostToTimeline(Id(person), timelineId, post.Kind, post.Content)))
+            .Match(
+                posted => Results.Ok(posted),
+                _ => Results.NotFound(),
+                unacceptable => Results.BadRequest(unacceptable),
+                _ => Results.Conflict());
+
+    private async Task<IResult> Forgotten(string person, Guid timelineId)
+        => (await new TimelineDeletion(memory.Branches()).Run(new DeleteTimeline(Id(person), timelineId)))
+            .Match(
+                _ => Results.NoContent(),
+                _ => Results.NotFound(),
+                _ => Results.Conflict());
+
+    private Guid Id(string person) => owner.Of(new Visitor(person));
+}
