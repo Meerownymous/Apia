@@ -1,5 +1,4 @@
 using Apia.Memory;
-using Apia.Memory.Branch;
 using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
@@ -12,11 +11,8 @@ using Timelines.Identity;
 namespace Timelines.Backend;
 
 /// <summary>The timelines kept in a Postgres schema, committing as widely as the connection pool carries.</summary>
-public sealed class PostgresTimelineMemory(string connection, string schema) : IMemory
-{
-    private const int Pool = 12;
-
-    private readonly IMemory memory = new PostgresMemory(
+public sealed class PostgresTimelineMemory(string connection, string schema) : MemoryEnvelope(
+    new PostgresMemory(
         DocumentStore.For(options =>
         {
             options.Connection(
@@ -26,7 +22,8 @@ public sealed class PostgresTimelineMemory(string connection, string schema) : I
                     ConnectionIdleLifetime = 1,
                     ConnectionPruningInterval = 1,
                     MaxAutoPrepare = 32
-                }.ConnectionString);
+                }.ConnectionString
+            );
             options.AutoCreateSchemaObjects = AutoCreate.All;
             options.DatabaseSchemaName = schema;
             options.Schema.For<Timeline>().Identity(timeline => timeline.TimelineId);
@@ -35,9 +32,9 @@ public sealed class PostgresTimelineMemory(string connection, string schema) : I
         }),
         new TimelineIdentities(),
         new EmptyWarps(),
-        new ProcessGuard(new SemaphoreSlim(Pool, Pool)));
-
-    public IRecall Recall() => memory.Recall();
-
-    public IBranches Branches() => memory.Branches();
+        new ProcessGuard(new SemaphoreSlim(Pool, Pool))
+    )
+)
+{
+    private const int Pool = 12;
 }
