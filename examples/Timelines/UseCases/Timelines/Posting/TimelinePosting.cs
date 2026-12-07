@@ -8,21 +8,22 @@ namespace Timelines.UseCases.Timelines.Posting;
 
 /// <summary>Posts a place, a link or a text into a timeline of the person.</summary>
 public sealed class TimelinePosting(IBranches branches, IClock clock)
-    : UseCaseEnvelope<TimelinePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async wish =>
-    {
-        var branch = branches.Branch();
-        var owns = await new TimelineOwnership(branch.Recall(), wish.OwnerId)
-            .Includes(wish.TimelineId);
-        var post = NewPost(wish, clock);
-        await branch.Save(post);
-        return owns switch
+    : UseCaseEnvelope<TimelinePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
+        stale => stale,
+        async (wish, commit) =>
         {
-            false => new NoSuchTimeline(wish.TimelineId),
-            _ when !Acceptable(wish) => Refusal(wish),
-            _ when await branch.Commit() is { Value: Stale stale } => stale,
-            _ => post
-        };
-    })
+            var branch = branches.Branch();
+            var owns = await new TimelineOwnership(branch.Recall(), wish.OwnerId)
+                .Includes(wish.TimelineId);
+            var post = NewPost(wish, clock);
+            await branch.Save(post);
+            return !owns
+                ? new NoSuchTimeline(wish.TimelineId)
+                : !Acceptable(wish)
+                    ? Refusal(wish)
+                    : await commit.Of(branch, post);
+        }
+    )
 {
     /// <summary>A person's wish to remember a place, a link or a text in one of their timelines.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId, PostKind Kind, string Content);

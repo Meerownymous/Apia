@@ -7,21 +7,24 @@ namespace Timelines.UseCases.Posts.Deletion;
 
 /// <summary>Deletes a post of the person together with its tags.</summary>
 public sealed class PostDeletion(IBranches branches)
-    : UseCaseEnvelope<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(async wish =>
-    {
-        var branch = branches.Branch();
-        var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
-            .Includes(wish.PostId);
-        await branch.Delete<Post>(wish.PostId);
-        await new TagsOfPostsDeletion([wish.PostId])
-            .Stage(branch);
-        return owns switch
+    : UseCaseEnvelope<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(
+        stale => stale,
+        async (wish, commit) =>
         {
-            false => new NoSuchPost(wish.PostId),
-            _ when await branch.Commit() is { Value: Stale stale } => stale,
-            _ => new Deleted(wish.PostId)
-        };
-    })
+            var branch = branches.Branch();
+            var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
+                .Includes(wish.PostId);
+            await branch.Delete<Post>(wish.PostId);
+            await new TagsOfPostsDeletion([wish.PostId])
+                .Stage(branch);
+            return !owns
+                ? new NoSuchPost(wish.PostId)
+                : await commit.Of(
+                    branch,
+                    new Deleted(wish.PostId)
+                );
+        }
+    )
 {
     /// <summary>A person's wish to forget one of their posts.</summary>
     public sealed record Wish(Guid OwnerId, Guid PostId);

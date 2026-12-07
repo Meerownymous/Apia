@@ -61,21 +61,22 @@ The body shows the whole flow: what it reads, what it refuses, what it saves and
 
 ```csharp
 public sealed class PostTagging(IBranches branches)
-    : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async wish =>
-    {
-        var branch = branches.Branch();
-        var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
-            .Includes(wish.PostId);
-        var tag = NewTag(wish);
-        await branch.Save(tag);
-        return owns switch
+    : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(
+        stale => stale,
+        async (wish, commit) =>
         {
-            false => new NoSuchPost(wish.PostId),
-            _ when string.IsNullOrWhiteSpace(wish.Label) => new Unacceptable("A tag needs a label."),
-            _ when await branch.Commit() is { Value: Stale stale } => stale,
-            _ => tag
-        };
-    })
+            var branch = branches.Branch();
+            var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
+                .Includes(wish.PostId);
+            var tag = NewTag(wish);
+            await branch.Save(tag);
+            return !owns
+                ? new NoSuchPost(wish.PostId)
+                : string.IsNullOrWhiteSpace(wish.Label)
+                    ? new Unacceptable("A tag needs a label.")
+                    : await commit.Of(branch, tag);
+        }
+    )
 {
     /// <summary>A person's wish to label one of their posts.</summary>
     public sealed record Wish(Guid OwnerId, Guid PostId, string Label);
@@ -84,9 +85,11 @@ public sealed class PostTagging(IBranches branches)
 
 - One line for each step that matters. A reader follows the use case from the body alone.
 - A well-named method carries the detail of a step and does the one thing its name says.
-- A use case that writes stages its changes first and ends in a switch with one line for each answer: the refusals, then
-  the stale commit, then the success. Staging writes nothing, so a refusal leaves the memory as it was, and a test holds
+- A use case that writes stages its changes first and ends in a conditional with one line for each answer: the refusals,
+  then `await commit.Of(branch, tag)`. Staging writes nothing, so a refusal leaves the memory as it was, and a test holds
   each refusal to that.
+- `commit.Of` commits the branch and answers with the success it is handed or with the stale outcome. The `ICommit` comes
+  from `UseCaseEnvelope`, whose first argument states once what a stale branch is answered with: `stale => stale`.
 
 ### Folders of an application
 
@@ -96,6 +99,7 @@ The folders are the entities of the problem domain, and each name says what the 
 UseCases/
 ├── IUseCase, UseCaseEnvelope, AsUseCase     the shape of a use case
 ├── IOwnership, IChange                      the shape of a step that use cases share
+├── ICommit, CommitOrStale                   the commit a writing use case ends with
 ├── Deleted, Unacceptable                    outcomes that every entity shares
 ├── Posts/
 │   ├── Post, PostKind, PostIdentity, NoSuchPost, PostOwnership
@@ -140,7 +144,7 @@ An expression carries one await. `OutcomeSmarts` chains and matches what is stil
 
 A union is spelled once, where it is declared. `Match` infers its result from its cases; where the two cases share
 no type, a conditional or a switch takes its place and is typed by its target:
-`await branch.Commit() is { Value: Stale stale } ? stale : tag`.
+`owns ? tag : new NoSuchPost(wish.PostId)`.
 
 ### Reading entities
 
