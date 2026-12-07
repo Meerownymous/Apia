@@ -24,6 +24,12 @@ public sealed class RamMemory : IMemory
     private readonly IRecall recall;
     private readonly IBranches branches;
 
+    /// <summary>A memory of the identified types, whose queries all answer by their own implementation.</summary>
+    public RamMemory(IIdentities identities)
+        : this(identities, new EmptyWarps())
+    {
+    }
+
     /// <summary>A memory in which every entity type keeps the in-process store Ram gives it.</summary>
     public RamMemory(IIdentities identities, IWarps warps)
         : this(identities, warps, new EmptyStores<ICollection<IWriting>>())

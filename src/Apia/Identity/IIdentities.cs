@@ -12,4 +12,11 @@ public interface IIdentities
     /// The identity given for entities of type T, or <see cref="None"/> when the composition has none for it.
     /// </summary>
     OneOf<IIdentity<T>, None> Identity<T>();
+
+    /// <summary>
+    /// Notes the id member of every type whose identity was given as a member. A hand-written
+    /// <see cref="IIdentity{T}"/> names none: Ram and File read ids through it all the same, while a Postgres memory
+    /// composed from a connection string refuses a commit saving such a type with InvalidOperationException.
+    /// </summary>
+    void NoteIdMembers(IIdMembers members);
 }

@@ -43,34 +43,47 @@ var greeting = (await recall.Vault<User>().Entity(id)).Match(
 
 ## Composing a memory
 
-A memory is ready once constructed. Its configuration is the identities of the stored types, shared by
-every backend:
+A memory is ready once constructed. It takes the identities of the stored types, each id named once, and
+every backend shares them:
 
 ```csharp
-var identities = new EmptyIdentities().With(new UserId()).With(new PostId()).With(new CommentId());
+var identities = new EmptyIdentities()
+    .With<User>(user => user.UserId)
+    .With<Post>(post => post.PostId)
+    .With<Comment>(comment => comment.CommentId);
 
-var prototype  = new RamMemory(identities, new EmptyWarps());
-var onDisk     = new FileMemory("/var/lib/myapp", identities, new EmptyWarps());
+var prototype  = new RamMemory(identities);
+var onDisk     = new FileMemory("/var/lib/myapp", identities);
+var inPostgres = new PostgresMemory("Host=db;Database=app;Username=app;Password=…", identities);
+```
+
+An id derived by hand implements `IIdentity<T>`, as in `With(new LikeId())`. Ram and File take it as it is;
+Postgres takes it with a document store of your own, below.
+
+## Postgres
+
+`new PostgresMemory(connection, identities)` configures Marten from the identities, creates and updates its
+tables in Marten's default schema, and takes another schema as a third argument. Make one per process.
+
+It runs on a pool of 20 connections with as many commits at once, and keeps 32 statements prepared. A
+connection string naming `Maximum Pool Size` or `Max Auto Prepare` sets its own
+([ADR-0027](docs/adr/0027-a-postgres-memory-is-composed-from-a-connection-string.md)).
+
+A query that reads while it streams holds two connections, and the default pool carries 16 of those at once.
+Gather the stream first, or name a wider pool.
+
+Warps, specialised stores and Marten settings of your own take a document store and a guard:
+
+```csharp
 var inPostgres = new PostgresMemory(
     documentStore, identities, new EmptyWarps(), new ProcessGuard(new SemaphoreSlim(20, 20)));
-
-public sealed class PostId : IIdentity<Post>
-{
-    public Guid Of(Post entity) => entity.PostId;
-}
 ```
 
-The Postgres guard admits as many commits at once as the connection pool carries
-([ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)). The Marten
-document store is configured to agree with the identities.
-
-Give the connection string `Max Auto Prepare=32`. Npgsql then prepares the statements a memory sends
-again and again, which made point reads 14 % faster and commits 6 % faster
-([ADR-0021](docs/adr/0021-a-postgres-store-streams-and-saves-many-entities-at-once.md)):
-
-```csharp
-options.Connection("Host=db;Database=app;Username=app;Password=…;Max Auto Prepare=32");
-```
+Configure that store so that its id members agree with the identities. The guard admits as many commits at
+once as its connection pool carries
+([ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)). Give its connection
+string `Max Auto Prepare=32`, which made point reads 14 % faster and commits 6 % faster
+([ADR-0021](docs/adr/0021-a-postgres-store-streams-and-saves-many-entities-at-once.md)).
 
 ## Queries
 
@@ -184,7 +197,7 @@ denies.
 A use case under test takes a `RamMemory`:
 
 ```csharp
-var memory = new RamMemory(new EmptyIdentities().With(new UserId()).With(new PostId()), new EmptyWarps());
+var memory = new RamMemory(new EmptyIdentities().With<User>(user => user.UserId));
 var branch = memory.Branches().Branch();
 await branch.Save(new User(userId, "alice"));
 await branch.Commit();

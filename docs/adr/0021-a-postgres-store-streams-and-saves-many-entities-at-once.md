@@ -39,7 +39,9 @@ The performance review measured the heap halfway through `All()` over 50 000 pos
 before and 2,7 MB after.
 
 `Max Auto Prepare=32` in the connection string raised Apia's point reads to 4 970 a second (+14 %) and
-its read-then-commit to 936 a second (+6 %). The README recommends it.
+its read-then-commit to 936 a second (+6 %). The README recommends it. Amended by
+[ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md): a memory composed from a
+connection string sets it.
 
 ## Consequences
 
