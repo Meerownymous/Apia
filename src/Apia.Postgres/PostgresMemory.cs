@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Apia;
 using Apia.Composition;
 using Apia.Identity;
@@ -111,4 +112,16 @@ public sealed class PostgresMemory : IMemory
             options.DatabaseSchemaName = schema;
             identities.NoteIdMembers(new MartenDocumentIds(options));
         });
+
+    // Marten demands notnull types; the warning stops at this border so the library above stays free of the constraint.
+#pragma warning disable CS8714
+    /// <summary>The document ids of a Marten store being configured, set to each member noted.</summary>
+    private sealed class MartenDocumentIds(StoreOptions options) : IIdMembers
+    {
+        public void Note<T>(Expression<Func<T, Guid>> member)
+            => options.Schema.For<T>().Identity(
+                Expression.Lambda<Func<T, object>>(Expression.Convert(member.Body, typeof(object)), member.Parameters)
+            );
+    }
+#pragma warning restore CS8714
 }

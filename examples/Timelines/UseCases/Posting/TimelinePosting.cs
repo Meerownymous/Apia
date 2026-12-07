@@ -1,3 +1,5 @@
+using Apia;
+using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
@@ -12,45 +14,26 @@ public sealed class TimelinePosting(IBranches branches, IClock clock)
         new AsUseCase<PostToTimeline, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async request =>
         {
             var branch = branches.Branch();
-            return await (await branch.Recall().Vault<Timeline>().Entity(request.TimelineId))
-                .Match(
-                    timeline => timeline.OwnerId == request.OwnerId
-                        ? Posted(branch, clock, request)
-                        : Unknown(request),
-                    _ => Unknown(request)
-                );
+            if (!await Owns(branch.Recall(), request)) return new NoSuchTimeline(request.TimelineId);
+            if (!Acceptable(request)) return new Unacceptable($"A {request.Kind} cannot be remembered from \"{request.Content}\".");
+            var post = NewPost(request, clock);
+            await branch.Save(post);
+            return await Committed(branch, post);
         })
     )
 {
-    private static Task<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>> Posted(
-        IBranch branch,
-        IClock clock,
-        PostToTimeline request
-    )
-        => Acceptable(request)
-            ? Saved(
-                branch,
-                new Post(
-                    Guid.NewGuid(), request.TimelineId, request.OwnerId, request.Kind, request.Content, clock.Moment()
-                )
-            )
-            : Task.FromResult<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-                new Unacceptable($"A {request.Kind} cannot be remembered from \"{request.Content}\".")
-            );
+    /// <summary>Whether the timeline the request names is one of the person's.</summary>
+    private static async Task<bool> Owns(IRecall recall, PostToTimeline request)
+        => await recall.Vault<Timeline>().Entity(request.TimelineId)
+            .Match(timeline => timeline.OwnerId == request.OwnerId, _ => false);
 
-    private static async Task<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>> Saved(IBranch branch, Post post)
-    {
-        await branch.Save(post);
-        return (await branch.Commit()).Match<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-            _ => post,
-            stale => stale
-        );
-    }
+    /// <summary>The post the request asks for, posted at this moment.</summary>
+    private static Post NewPost(PostToTimeline request, IClock clock)
+        => new(Guid.NewGuid(), request.TimelineId, request.OwnerId, request.Kind, request.Content, clock.Moment());
 
-    private static Task<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>> Unknown(PostToTimeline request)
-        => Task.FromResult<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-            new NoSuchTimeline(request.TimelineId)
-        );
+    /// <summary>The post once the branch is committed, or Stale.</summary>
+    private static async Task<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>> Committed(IBranch branch, Post post)
+        => await branch.Commit().Match(OneOf<Post, NoSuchTimeline, Unacceptable, Stale> (_) => post, stale => stale);
 
     /// <summary>Whether the content is what the kind remembers: a web address for a link, some words otherwise.</summary>
     private static bool Acceptable(PostToTimeline request)

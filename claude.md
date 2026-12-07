@@ -9,6 +9,7 @@
 - No setters
 - No public or internal members
 - Small, composable objects
+- A helper that one class alone uses, and whose object never leaves that class, is a private type nested in it: PostTagging holds its TagIdFromPostAndLabel.
 - classes can only have public methods which are defined by the interface they implement
 - classes implement maximum of one interface
 - No interface inheritance
@@ -29,7 +30,7 @@
 - Decorator pattern is favorited (composable objects)
 - No internal methods, classes, or members
 - Classes that do not implement interfaces are forbidden, except record and record struct types that carry values and have no behaviour
-- A query is the one shape that may be a record and still carry behaviour: an override is handed the query object, so the values a query asks with have to be readable by something other than the query itself
+- A record is pure data. Whatever has behaviour is a class, a query among them: it wears AggregateQueryEnvelope or ProjectionQueryEnvelope, and the values it asks with stay readable, because a warp is handed the query object.
 - Marker interfaces are forbidden
 - Reflection is forbidden, exception: type inspection
 - Public static methods that are not extensions are forbidde
@@ -40,6 +41,8 @@
 - Do not declare a variable when it is not used in more than one place, prefer combined objects and fluent calls, object and method names should always present the intent
 - Prefer breaking things up into private static methods, well named, over long hard to read code blocks
 - Prefer flat control flows over nested ones
+- An expression carries one await. An outcome still on its way is matched through OutcomeSmarts: `await branch.Commit().Match(...)`.
+- The body of a use case shows its whole flow, one line for each step that matters: what it reads, what it refuses, what it saves and where it commits. A reader follows the use case from the body alone. A well-named method carries the detail of a step and does the one thing its name says.
 - A closing parenthesis stands level with the line that opened its pair. Where a pair spans lines, the `)` begins a line of its own at that indentation, behind at most the other closing signs of the same level, and what lies between stands one level deeper. This holds in every file of the repo, tests and examples included. `src/Apia/Identity/GivenIdentity.cs` shows it. APIA2001 fails the build where a `)` stands elsewhere.
 - Prose in this repo states a fact in the affirmative, and a sentence carries only what holds. The forms "X, not Y", "X rather than Y" and "X statt Y" are out, in doc comments, commit messages and ADR headings as much as in a report: a statement already excludes everything else by saying itself, so naming one of the things it excludes costs the reader a parse and settles nothing. Where the excluded half carries the information, say it as a fact of its own: "A record, where the other outcomes are record structs". A quotation keeps its source's words.
 - No `where T : notnull`. Null does not exist in this API, so the library spends no syntax guarding against it, and a caller who passes one has what it has coming. The constraint stays only at a border where a third-party API demands it.

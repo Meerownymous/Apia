@@ -99,29 +99,36 @@ it runs, and it says nothing about what it costs.
 Apia takes the opposite position. A query is an object that states what is asked and answers it:
 
 ```csharp
-public interface IAggregateQuery<T>  { IAsyncEnumerable<T> Results(IMemory memory); }
-public interface IProjectionQuery<T> { Task<T> Result(IMemory memory); }
+public interface IAggregateQuery<T>  { IAsyncEnumerable<T> Results(IRecall recall); }
+public interface IProjectionQuery<T> { Task<T> Result(IRecall recall); }
 ```
 
-The implementation is written in C#, against the memory it is handed, using the vault:
+The implementation is written in C#, against the recall it is handed, using the vault:
 
 ```csharp
-public sealed record UserFeed(Guid UserId, int Limit) : IAggregateQuery<UserPostSummary>
+public sealed class UserFeed(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
+    new AsAggregateQuery<UserPostSummary>(recall => Feed(userId, limit, recall))
+)
 {
-    public async IAsyncEnumerable<UserPostSummary> Results(IMemory memory)
+    public Guid UserId { get; } = userId;
+    public int Limit { get; } = limit;
+
+    private static async IAsyncEnumerable<UserPostSummary> Feed(Guid userId, int limit, IRecall recall)
     {
         await foreach (var summary in
-            (await memory.Vault<User>().Entity(UserId)).Match(
-                author => Summaries(author, memory),
-                _      => AsyncEnumerable.Empty<UserPostSummary>()))
+            (await recall.Vault<User>().Entity(userId)).Match(
+                author => Summaries(author, limit, recall),
+                _      => AsyncEnumerable.Empty<UserPostSummary>()
+            )
+        )
             yield return summary;
     }
 
-    private async IAsyncEnumerable<UserPostSummary> Summaries(User author, IMemory memory)
+    private static async IAsyncEnumerable<UserPostSummary> Summaries(User author, int limit, IRecall recall)
     {
-        var posts = await memory.Vault<Post>().All().Where(post => post.AuthorId == UserId).ToListAsync();
-        var comments = await memory.Vault<Comment>().All().ToListAsync();
-        foreach (var post in posts.OrderByDescending(post => post.CreatedAt).Take(Limit))
+        var posts = await recall.Vault<Post>().All().Where(post => post.AuthorId == author.UserId).ToListAsync();
+        var comments = await recall.Vault<Comment>().All().ToListAsync();
+        foreach (var post in posts.OrderByDescending(post => post.CreatedAt).Take(limit))
             yield return new UserPostSummary(
                 PostId: post.PostId,
                 AuthorName: author.Username,

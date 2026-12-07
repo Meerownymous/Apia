@@ -1,3 +1,4 @@
+using Apia;
 using Apia.Memory;
 using Timelines.Entities;
 using Timelines.UseCases.TaggingPost;
@@ -8,9 +9,9 @@ namespace Timelines.Tests.Given;
 public sealed class GivenTag(IMemory memory, Post post, string label) : IGiven<Tag>
 {
     public async Task<Tag> Result()
-        => (await new PostTagging(memory.Branches())
+        => await new PostTagging(memory.Branches())
                 .Run(new TagPost(post.OwnerId, post.PostId, label))
-        )
+        
             .Match(
                 tag => tag,
                 missing => throw new InvalidOperationException($"The post {missing.PostId} is missing."),

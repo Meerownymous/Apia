@@ -1,11 +1,9 @@
-using Apia.Memory;
 using Apia.Query;
 using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
 /// <summary>How many measurements there are, counted through the vault of the type it names.</summary>
-public sealed class MeasurementCount : IProjectionQuery<int>
-{
-    public async Task<int> Result(IRecall recall) => await recall.Vault<Measurement>().All().CountAsync();
-}
+public sealed class MeasurementCount() : ProjectionQueryEnvelope<int>(
+    new AsProjectionQuery<int>(async recall => await recall.Vault<Measurement>().All().CountAsync())
+);

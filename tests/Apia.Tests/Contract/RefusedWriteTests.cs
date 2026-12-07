@@ -33,7 +33,7 @@ public sealed class RefusedWriteTests
         await branch.Save(new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "refused", DateTime.UnixEpoch));
         try { await branch.Commit(); } catch (IOException) { }
 
-        Assert.True((await memory.Recall().Vault<Post>().Entity(post.PostId)).Match(_ => false, _ => true));
+        Assert.True(await memory.Recall().Vault<Post>().Entity(post.PostId).Match(_ => false, _ => true));
     }
 
     [SkippableTheory]

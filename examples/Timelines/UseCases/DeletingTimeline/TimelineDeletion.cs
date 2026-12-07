@@ -1,7 +1,10 @@
+using Apia;
+using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
 using Timelines.Entities;
+using Timelines.Query;
 
 namespace Timelines.UseCases.DeletingTimeline;
 
@@ -11,30 +14,39 @@ public sealed class TimelineDeletion(IBranches branches)
         new AsUseCase<DeleteTimeline, OneOf<Deleted, NoSuchTimeline, Stale>>(async request =>
         {
             var branch = branches.Branch();
-            return await (await branch.Recall().Vault<Timeline>().Entity(request.TimelineId))
-                .Match(
-                    timeline => timeline.OwnerId == request.OwnerId
-                        ? Forgotten(branch, request.TimelineId)
-                        : Unknown(request),
-                    _ => Unknown(request)
-                );
+            if (!await Owns(branch.Recall(), request)) return new NoSuchTimeline(request.TimelineId);
+            await branch.Delete<Timeline>(request.TimelineId);
+            var postIds = await PostIds(branch.Recall(), request.TimelineId);
+            await DeletePosts(branch, postIds);
+            await DeleteTags(branch, postIds);
+            return await Committed(branch, new Deleted(request.TimelineId));
         })
     )
 {
-    private static async Task<OneOf<Deleted, NoSuchTimeline, Stale>> Forgotten(IBranch branch, Guid timelineId)
+    /// <summary>Whether the timeline the request names is one of the person's.</summary>
+    private static async Task<bool> Owns(IRecall recall, DeleteTimeline request)
+        => await recall.Vault<Timeline>().Entity(request.TimelineId)
+            .Match(timeline => timeline.OwnerId == request.OwnerId, _ => false);
+
+    /// <summary>The id of every post in the timeline.</summary>
+    private static async Task<IReadOnlyCollection<Guid>> PostIds(IRecall recall, Guid timelineId)
+        => await recall.Aggregate(new TimelinePosts(timelineId)).Select(post => post.PostId).ToListAsync();
+
+    /// <summary>Deletes each of the posts.</summary>
+    private static async Task DeletePosts(IBranch branch, IReadOnlyCollection<Guid> postIds)
     {
-        await branch.Delete<Timeline>(timelineId);
-        var posts = await branch.Recall().Aggregate(new TimelinePosts(timelineId)).ToListAsync();
-        foreach (var post in posts)
-            await branch.Delete<Post>(post.PostId);
-        await foreach (var tag in branch.Recall().Aggregate(new TagsOfPosts(posts.Select(post => post.PostId).ToList())))
-            await branch.Delete<Tag>(tag.TagId);
-        return (await branch.Commit()).Match<OneOf<Deleted, NoSuchTimeline, Stale>>(
-            _ => new Deleted(timelineId),
-            stale => stale
-        );
+        foreach (var postId in postIds)
+            await branch.Delete<Post>(postId);
     }
 
-    private static Task<OneOf<Deleted, NoSuchTimeline, Stale>> Unknown(DeleteTimeline request)
-        => Task.FromResult<OneOf<Deleted, NoSuchTimeline, Stale>>(new NoSuchTimeline(request.TimelineId));
+    /// <summary>Deletes every tag on any of the posts.</summary>
+    private static async Task DeleteTags(IBranch branch, IReadOnlyCollection<Guid> postIds)
+    {
+        await foreach (var tag in branch.Recall().Aggregate(new TagsOfPosts(postIds)))
+            await branch.Delete<Tag>(tag.TagId);
+    }
+
+    /// <summary>The deletion once the branch is committed, or Stale.</summary>
+    private static async Task<OneOf<Deleted, NoSuchTimeline, Stale>> Committed(IBranch branch, Deleted deleted)
+        => await branch.Commit().Match(OneOf<Deleted, NoSuchTimeline, Stale> (_) => deleted, stale => stale);
 }

@@ -3,7 +3,6 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Identity;
 
-public sealed class PhotoId : IIdentity<Photo>
-{
-    public Guid Of(Photo entity) => entity.MediumId;
-}
+public sealed class PhotoId() : IdentityEnvelope<Photo>(
+    new AsIdentity<Photo>(entity => entity.MediumId)
+);

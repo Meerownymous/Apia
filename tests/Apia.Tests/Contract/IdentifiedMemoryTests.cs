@@ -25,7 +25,7 @@ public sealed class IdentifiedMemoryTests
 
         Assert.Equal(
             ada,
-            (await memory.Recall().Vault<User>().Entity(ada.UserId))
+            await memory.Recall().Vault<User>().Entity(ada.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -45,7 +45,7 @@ public sealed class IdentifiedMemoryTests
 
         Assert.Equal(
             post,
-            (await memory.Recall().Vault<Post>().Entity(post.PostId))
+            await memory.Recall().Vault<Post>().Entity(post.PostId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -62,7 +62,7 @@ public sealed class IdentifiedMemoryTests
 
         Assert.Equal(
             photo,
-            (await memory.Recall().Vault<Photo>().Entity(photo.MediumId))
+            await memory.Recall().Vault<Photo>().Entity(photo.MediumId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -83,7 +83,7 @@ public sealed class IdentifiedMemoryTests
         await writing.Commit();
         await reading.Save(ada with { Username = "Ralph" });
 
-        Assert.True((await reading.Commit()).Match(_ => false, _ => true));
+        Assert.True(await reading.Commit().Match(_ => false, _ => true));
     }
 
     [SkippableTheory]

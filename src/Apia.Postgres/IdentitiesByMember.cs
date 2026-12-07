@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Apia.Identity;
 using OneOf;
 
@@ -30,5 +31,11 @@ public sealed class IdentitiesByMember(IIdentities inner) : IIdentities
         var types = new HashSet<Type>();
         identities.NoteIdMembers(new IdMembersNotingTypes(types));
         return types;
+    }
+
+    /// <summary>Id members that gather into the given set every entity type one is noted for.</summary>
+    private sealed class IdMembersNotingTypes(ISet<Type> types) : IIdMembers
+    {
+        public void Note<T>(Expression<Func<T, Guid>> member) => types.Add(typeof(T));
     }
 }

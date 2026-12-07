@@ -117,9 +117,13 @@ types a query reads are recorded while it answers
 ([ADR-0018](docs/adr/0018-a-query-is-observed-and-a-warp-names-its-types.md)).
 
 ```csharp
-public sealed record UserFeed(Guid UserId, int Limit) : IAggregateQuery<UserPostSummary>
+public sealed class UserFeed(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
+    new AsAggregateQuery<UserPostSummary>(recall => ...)
+)
 {
-    public IAsyncEnumerable<UserPostSummary> Results(IRecall recall) => ...;
+    public Guid UserId { get; } = userId;
+
+    public int Limit { get; } = limit;
 }
 
 await foreach (var summary in memory.Recall().Aggregate(new UserFeed(userId, 20)))
@@ -132,7 +136,7 @@ unchanged on every backend.
 ## Warps
 
 The composition may give a backend a shorter way to a query's answer: a warp. The warp receives the
-query, so a query keeps its values public, as the record above does. A warp names the entity types its
+query, so a query keeps its values public, as `UserFeed` above does. A warp names the entity types its
 own statement reads. A query without a warp runs its own implementation.
 
 ```csharp

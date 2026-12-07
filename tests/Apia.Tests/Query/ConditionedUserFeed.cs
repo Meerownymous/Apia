@@ -13,7 +13,7 @@ public sealed class ConditionedUserFeed : IAggregateWarp<UserFeed, UserPostSumma
     public async IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall, IConditions conditions)
     {
         await foreach (var summary in
-            (await recall.Vault<User>().Entity(query.UserId)).Match(
+            await recall.Vault<User>().Entity(query.UserId).Match(
                 author => Summaries(author, query, recall),
                 _ => AsyncEnumerable.Empty<UserPostSummary>()
             )

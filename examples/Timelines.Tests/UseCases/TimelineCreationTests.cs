@@ -1,3 +1,4 @@
+using Apia;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Given;
 using Timelines.UseCases.CreatingTimeline;
@@ -26,9 +27,9 @@ public sealed class TimelineCreationTests
     [ClassData(typeof(Backends))]
     public async Task Run_IsUnacceptable_WhenTheTitleIsBlank(IFreshMemories memories)
         => Assert.True(
-            (await new TimelineCreation(memories.Memory().Branches())
+            await new TimelineCreation(memories.Memory().Branches())
                 .Run(new CreateTimeline(Guid.NewGuid(), "  "))
-            )
+            
             .Match(_ => false, _ => true, _ => false)
         );
 }

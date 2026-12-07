@@ -1,3 +1,4 @@
+using Apia;
 using Apia.Memory;
 using Timelines.Clock;
 using Timelines.Entities;
@@ -10,9 +11,9 @@ public sealed class GivenPost(IMemory memory, IClock clock, Timeline timeline, P
     : IGiven<Post>
 {
     public async Task<Post> Result()
-        => (await new TimelinePosting(memory.Branches(), clock)
+        => await new TimelinePosting(memory.Branches(), clock)
                 .Run(new PostToTimeline(timeline.OwnerId, timeline.TimelineId, kind, content))
-        )
+        
             .Match(
                 post => post,
                 missing => throw new InvalidOperationException($"The timeline {missing.TimelineId} is missing."),

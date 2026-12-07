@@ -1,3 +1,4 @@
+using Apia;
 using Timelines.Entities;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Given;
@@ -55,7 +56,7 @@ public sealed class PostTaggingTests
         var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Text, "Mine").Result();
 
         Assert.True(
-            (await new PostTagging(memory.Branches()).Run(new TagPost(Guid.NewGuid(), post.PostId, "stolen")))
+            await new PostTagging(memory.Branches()).Run(new TagPost(Guid.NewGuid(), post.PostId, "stolen"))
             .Match(_ => false, _ => true, _ => false, _ => false)
         );
     }
@@ -69,7 +70,7 @@ public sealed class PostTaggingTests
         var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Text, "Mine").Result();
 
         Assert.True(
-            (await new PostTagging(memory.Branches()).Run(new TagPost(post.OwnerId, post.PostId, " ")))
+            await new PostTagging(memory.Branches()).Run(new TagPost(post.OwnerId, post.PostId, " "))
             .Match(_ => false, _ => false, _ => true, _ => false)
         );
     }

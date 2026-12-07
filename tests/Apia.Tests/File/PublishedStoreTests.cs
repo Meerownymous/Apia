@@ -51,7 +51,7 @@ public sealed class PublishedStoreTests
 
         Assert.Equal(
             post,
-            (await reading.WaitAsync(TimeSpan.FromSeconds(90)))
+            await reading.WaitAsync(TimeSpan.FromSeconds(90))
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
         await committing;

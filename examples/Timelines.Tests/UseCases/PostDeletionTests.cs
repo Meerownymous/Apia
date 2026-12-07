@@ -1,3 +1,4 @@
+using Apia;
 using Timelines.Entities;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Given;
@@ -63,7 +64,7 @@ public sealed class PostDeletionTests
         var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Text, "mine").Result();
 
         Assert.True(
-            (await new PostDeletion(memory.Branches()).Run(new DeletePost(Guid.NewGuid(), post.PostId)))
+            await new PostDeletion(memory.Branches()).Run(new DeletePost(Guid.NewGuid(), post.PostId))
             .Match(_ => false, _ => true, _ => false)
         );
     }

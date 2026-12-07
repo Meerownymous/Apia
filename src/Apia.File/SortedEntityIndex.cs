@@ -165,7 +165,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     {
         var places = new Dictionary<Guid, StoredPlace>();
         foreach (var id in ids.Distinct())
-            (await Halved(file, head, id)).Switch(place => places.Add(id, place), _ => { });
+            await Halved(file, head, id).Switch(place => places.Add(id, place), _ => { });
         return places;
     }
 

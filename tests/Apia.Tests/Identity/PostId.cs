@@ -3,7 +3,6 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Identity;
 
-public sealed class PostId : IIdentity<Post>
-{
-    public Guid Of(Post entity) => entity.PostId;
-}
+public sealed class PostId() : IdentityEnvelope<Post>(
+    new AsIdentity<Post>(entity => entity.PostId)
+);

@@ -3,7 +3,6 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Identity;
 
-public sealed class CommentId : IIdentity<Comment>
-{
-    public Guid Of(Comment entity) => entity.CommentId;
-}
+public sealed class CommentId() : IdentityEnvelope<Comment>(
+    new AsIdentity<Comment>(entity => entity.CommentId)
+);

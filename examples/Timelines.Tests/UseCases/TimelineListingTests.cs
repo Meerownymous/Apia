@@ -1,3 +1,4 @@
+using Apia;
 using Timelines.Entities;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Given;
@@ -61,7 +62,7 @@ public sealed class TimelineListingTests
         var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
 
         Assert.True(
-            (await new TimelineListing(memory.Recall()).Run(new ListTimeline(Guid.NewGuid(), timeline.TimelineId)))
+            await new TimelineListing(memory.Recall()).Run(new ListTimeline(Guid.NewGuid(), timeline.TimelineId))
             .Match(_ => false, _ => true)
         );
     }

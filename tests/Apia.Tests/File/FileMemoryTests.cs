@@ -42,7 +42,7 @@ public sealed class FileMemoryTests
 
         Assert.Equal(
             measured,
-            (await memory.Recall().Vault<Measurement>().Entity(measured.MeasurementId))
+            await memory.Recall().Vault<Measurement>().Entity(measured.MeasurementId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -61,7 +61,7 @@ public sealed class FileMemoryTests
         await branch.Save(new Measurement(Guid.NewGuid(), double.NaN));
         try { await branch.Commit(); } catch (ArgumentException) { }
 
-        Assert.True((await memory.Recall().Vault<User>().Entity(user.UserId)).Match(_ => false, _ => true));
+        Assert.True(await memory.Recall().Vault<User>().Entity(user.UserId).Match(_ => false, _ => true));
     }
 
     [Fact]
@@ -204,7 +204,7 @@ public sealed class FileMemoryTests
 
         Assert.Equal(
             user with { Username = "round 49" },
-            (await memory.Recall().Vault<User>().Entity(user.UserId))
+            await memory.Recall().Vault<User>().Entity(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -587,7 +587,7 @@ public sealed class FileMemoryTests
 
         Assert.Equal(
             late,
-            (await new FileMemory(directory, new ExampleIdentities(), new EmptyWarps()).Recall().Vault<User>().Entity(late.UserId))
+            await new FileMemory(directory, new ExampleIdentities(), new EmptyWarps()).Recall().Vault<User>().Entity(late.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -613,7 +613,7 @@ public sealed class FileMemoryTests
 
         Assert.Equal(
             user with { Username = "changed in round 1" },
-            (await idle.Recall().Vault<User>().Entity(user.UserId))
+            await idle.Recall().Vault<User>().Entity(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
