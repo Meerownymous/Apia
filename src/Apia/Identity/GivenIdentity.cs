@@ -5,14 +5,19 @@ namespace Apia.Identity;
 /// all zeroes throw InvalidOperationException naming the type; give every stored type an identity and every
 /// entity an id of its own.
 /// </summary>
-public sealed class GivenIdentity<T>(IIdentities identities) : IIdentity<T>
+public sealed class GivenIdentity<T>(IIdentities identities) : IdentityEnvelope<T>(
+    new AsIdentity<T>(entity =>
+        identities
+            .Identity<T>()
+            .Match(
+                identity => Identified(identity.Of(entity)),
+                _ => throw new InvalidOperationException(
+                    $"No identity was given for {typeof(T).Name}. Add one to the identities the memory was composed from."
+                )
+            )
+    )
+)
 {
-    public Guid Of(T entity)
-        => identities.Identity<T>().Match(
-            identity => Identified(identity.Of(entity)),
-            _ => throw new InvalidOperationException(
-                $"No identity was given for {typeof(T).Name}. Add one to the identities the memory was composed from."));
-
     /// <summary>That id, where it identifies the entity it came from.</summary>
     private static Guid Identified(Guid id)
         => id == Guid.Empty
@@ -20,6 +25,7 @@ public sealed class GivenIdentity<T>(IIdentities identities) : IIdentity<T>
                 $"The id of this {typeof(T).Name} is all zeroes, which identifies nothing. Give the entity "
                 + "an id of its own before saving it: Marten stores a document whose id is empty under a "
                 + "fresh id of its making, so an entity saved under an empty one would be read back in RAM "
-                + "and from a file and be absent from Postgres.")
+                + "and from a file and be absent from Postgres."
+            )
             : id;
 }
