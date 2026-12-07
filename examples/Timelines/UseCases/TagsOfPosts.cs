@@ -2,7 +2,7 @@ using Apia.Memory;
 using Apia.Query;
 using Timelines.Entities;
 
-namespace Timelines.Query;
+namespace Timelines.UseCases;
 
 /// <summary>Every tag on any of the posts.</summary>
 public sealed record TagsOfPosts(IReadOnlyCollection<Guid> PostIds) : IAggregateQuery<Tag>

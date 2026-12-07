@@ -1,7 +1,9 @@
 using Apia.Identity;
 using Apia.Memory;
-using Timelines.Query;
 using Timelines.UseCases;
+using Timelines.UseCases.DeletingPost;
+using Timelines.UseCases.FindingTagged;
+using Timelines.UseCases.TaggingPost;
 using Timelines.Web.Requests;
 using Timelines.Web.Visitors;
 

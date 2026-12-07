@@ -1,6 +1,6 @@
 using Apia.Memory;
 using Timelines.Entities;
-using Timelines.UseCases;
+using Timelines.UseCases.TaggingPost;
 
 namespace Timelines.Tests.Given;
 

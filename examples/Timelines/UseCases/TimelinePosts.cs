@@ -2,7 +2,7 @@ using Apia.Memory;
 using Apia.Query;
 using Timelines.Entities;
 
-namespace Timelines.Query;
+namespace Timelines.UseCases;
 
 /// <summary>Every post in the timeline, in no particular order.</summary>
 public sealed record TimelinePosts(Guid TimelineId) : IAggregateQuery<Post>

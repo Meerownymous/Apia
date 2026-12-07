@@ -1,9 +1,8 @@
 using Apia.Memory;
 using OneOf;
 using Timelines.Entities;
-using Timelines.Query;
 
-namespace Timelines.UseCases;
+namespace Timelines.UseCases.ListingTimeline;
 
 /// <summary>Lists the posts of a timeline of the person with their labels, newest first.</summary>
 public sealed class TimelineListing(IRecall recall)

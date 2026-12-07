@@ -2,7 +2,7 @@ using Apia.Memory;
 using Apia.Query;
 using Timelines.Entities;
 
-namespace Timelines.Query;
+namespace Timelines.UseCases.FindingTagged;
 
 /// <summary>Every post of the person that carries the label, across all their timelines.</summary>
 public sealed record PostsTagged(Guid OwnerId, string Label) : IAggregateQuery<Post>

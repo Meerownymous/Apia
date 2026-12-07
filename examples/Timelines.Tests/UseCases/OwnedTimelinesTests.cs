@@ -1,6 +1,6 @@
 using Timelines.Tests.Backend;
 using Timelines.Tests.Given;
-using Timelines.UseCases;
+using Timelines.UseCases.ListingTimelines;
 using Xunit;
 
 namespace Timelines.Tests.UseCases;

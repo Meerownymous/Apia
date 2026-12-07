@@ -1,7 +1,7 @@
 using Apia.Memory;
 using Timelines.Entities;
 
-namespace Timelines.UseCases;
+namespace Timelines.UseCases.ListingTimelines;
 
 /// <summary>Lists all timelines of a person, by title.</summary>
 public sealed class OwnedTimelines(IRecall recall) : IUseCase<ListTimelines, IReadOnlyList<Timeline>>

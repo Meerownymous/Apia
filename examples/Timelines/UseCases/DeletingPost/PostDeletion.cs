@@ -2,9 +2,8 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
 using Timelines.Entities;
-using Timelines.Query;
 
-namespace Timelines.UseCases;
+namespace Timelines.UseCases.DeletingPost;
 
 /// <summary>Deletes a post of the person together with its tags.</summary>
 public sealed class PostDeletion(IBranches branches)

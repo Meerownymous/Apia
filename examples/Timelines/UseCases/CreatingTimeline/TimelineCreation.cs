@@ -3,7 +3,7 @@ using Apia.Memory.Branch.Commit;
 using OneOf;
 using Timelines.Entities;
 
-namespace Timelines.UseCases;
+namespace Timelines.UseCases.CreatingTimeline;
 
 /// <summary>Gives a person a new timeline; any number of timelines per person is possible.</summary>
 public sealed class TimelineCreation(IBranches branches)

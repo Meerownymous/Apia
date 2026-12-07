@@ -1,6 +1,6 @@
 using Apia.Memory;
 using Timelines.Entities;
-using Timelines.UseCases;
+using Timelines.UseCases.CreatingTimeline;
 
 namespace Timelines.Tests.Given;
 

@@ -1,7 +1,7 @@
 using Timelines.Entities;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Given;
-using Timelines.UseCases;
+using Timelines.UseCases.FindingTagged;
 using Xunit;
 
 namespace Timelines.Tests.UseCases;

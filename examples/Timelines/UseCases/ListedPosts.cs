@@ -2,7 +2,7 @@ using Apia.Memory;
 using Apia.Query;
 using Timelines.Entities;
 
-namespace Timelines.Query;
+namespace Timelines.UseCases;
 
 /// <summary>The given posts with their labels, newest first.</summary>
 public sealed record ListedPosts(IReadOnlyCollection<Post> Posts) : IAggregateQuery<ListedPost>

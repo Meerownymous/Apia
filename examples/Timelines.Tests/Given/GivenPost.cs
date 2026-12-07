@@ -1,7 +1,7 @@
 using Apia.Memory;
 using Timelines.Clock;
 using Timelines.Entities;
-using Timelines.UseCases;
+using Timelines.UseCases.Posting;
 
 namespace Timelines.Tests.Given;
 

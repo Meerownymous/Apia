@@ -3,9 +3,8 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
 using Timelines.Entities;
-using Timelines.Identity;
 
-namespace Timelines.UseCases;
+namespace Timelines.UseCases.TaggingPost;
 
 /// <summary>Labels a post of the person; the same label on the same post is one tag.</summary>
 public sealed class PostTagging(IBranches branches)

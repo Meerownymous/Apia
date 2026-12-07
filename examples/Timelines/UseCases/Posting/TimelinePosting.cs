@@ -4,7 +4,7 @@ using OneOf;
 using Timelines.Clock;
 using Timelines.Entities;
 
-namespace Timelines.UseCases;
+namespace Timelines.UseCases.Posting;
 
 /// <summary>Posts a place, a link or a text into a timeline of the person.</summary>
 public sealed class TimelinePosting(IBranches branches, IClock clock)
