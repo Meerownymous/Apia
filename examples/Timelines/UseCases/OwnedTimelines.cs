@@ -1,13 +1,16 @@
 using Apia.Memory;
 using Timelines.Entities;
 
-namespace Timelines.UseCases.OwnedTimelines;
+namespace Timelines.UseCases;
 
 /// <summary>Lists all timelines of a person, by title.</summary>
-public sealed class OwnedTimelines(IRecall recall) : UseCaseEnvelope<ListOwnedTimelines, IReadOnlyList<Timeline>>(
-    async request => ByTitle(await Owned(recall, request.OwnerId))
+public sealed class OwnedTimelines(IRecall recall) : UseCaseEnvelope<OwnedTimelines.Wish, IReadOnlyList<Timeline>>(
+    async wish => ByTitle(await Owned(recall, wish.OwnerId))
 )
 {
+    /// <summary>A person's wish to see all their timelines.</summary>
+    public sealed record Wish(Guid OwnerId);
+
     /// <summary>Every timeline of the person.</summary>
     private static async Task<IReadOnlyList<Timeline>> Owned(IRecall recall, Guid ownerId) => await
         recall.Vault<Timeline>().Matching(timeline => timeline.OwnerId == ownerId).ToListAsync();

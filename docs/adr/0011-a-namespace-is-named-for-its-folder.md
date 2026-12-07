@@ -12,9 +12,6 @@ Each file declares the namespace its folder spells, so a type's namespace leads 
 A folder under a published root carries a name that no type reaches unqualified, in this repo or in a
 consumer's file, the BCL's names first.
 
-In `examples`, a use case stands in a folder of its own name. The name then means the namespace inside
-`Timelines.UseCases`, where use cases stay apart from one another.
-
 ## Why
 
 C# name lookup walks the enclosing namespaces from the innermost outwards and considers each one's

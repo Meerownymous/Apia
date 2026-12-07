@@ -1,7 +1,6 @@
 using Apia;
 using Timelines.Tests.Backend;
-using Timelines.UseCases.OwnedTimelines;
-using Timelines.UseCases.TimelineCreation;
+using Timelines.UseCases;
 using Xunit;
 
 namespace Timelines.Tests.UseCases;
@@ -14,11 +13,11 @@ public sealed class TimelineCreationTests
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
-        await new TimelineCreation(memory.Branches()).Run(new CreateTimeline(person, "Travel"));
+        await new TimelineCreation(memory.Branches()).Run(new(person, "Travel"));
 
         Assert.Equal(
             ["Travel"],
-            (await new OwnedTimelines(memory.Recall()).Run(new ListOwnedTimelines(person))).Select(t => t.Title)
+            (await new OwnedTimelines(memory.Recall()).Run(new(person))).Select(t => t.Title)
         );
     }
 
@@ -27,7 +26,7 @@ public sealed class TimelineCreationTests
     public async Task Run_IsUnacceptable_WhenTheTitleIsBlank(IFreshMemories memories) =>
         Assert.True(
             await new TimelineCreation(memories.Memory().Branches())
-                .Run(new CreateTimeline(Guid.NewGuid(), "  "))
+                .Run(new(Guid.NewGuid(), "  "))
                 .Match(_ => false, _ => true, _ => false)
         );
 }

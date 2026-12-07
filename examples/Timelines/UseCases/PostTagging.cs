@@ -8,18 +8,18 @@ using Apia.Memory.Branch.Commit;
 using OneOf;
 using Timelines.Entities;
 
-namespace Timelines.UseCases.PostTagging;
+namespace Timelines.UseCases;
 
 /// <summary>Labels a post of the person; the same label on the same post is one tag.</summary>
 public sealed class PostTagging(IBranches branches)
-    : UseCaseEnvelope<TagPost, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async request =>
+    : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async wish =>
     {
         var branch = branches.Branch();
-        var owns = await Owns(branch.Recall(), request);
-        var tag = NewTag(request);
+        var owns = await Owns(branch.Recall(), wish);
+        var tag = NewTag(wish);
         return !owns
-            ? new NoSuchPost(request.PostId)
-            : string.IsNullOrWhiteSpace(request.Label)
+            ? new NoSuchPost(wish.PostId)
+            : string.IsNullOrWhiteSpace(wish.Label)
                 ? new Unacceptable("A tag needs a label.")
                 : await branch.Save(tag)
                     .Then(branch.Commit) is { Value: Stale stale }
@@ -27,19 +27,22 @@ public sealed class PostTagging(IBranches branches)
                         : tag;
     })
 {
-    /// <summary>Whether the post the request names is one of the person's.</summary>
-    private static async Task<bool> Owns(IRecall recall, TagPost request) => await
-        recall.Vault<Post>()
-            .Entity(request.PostId)
-            .Match(post => post.OwnerId == request.OwnerId, _ => false);
+    /// <summary>A person's wish to label one of their posts.</summary>
+    public sealed record Wish(Guid OwnerId, Guid PostId, string Label);
 
-    /// <summary>The tag the request asks for, under the id of its post and label.</summary>
-    private static Tag NewTag(TagPost request) =>
+    /// <summary>Whether the post the wish names is one of the person's.</summary>
+    private static async Task<bool> Owns(IRecall recall, Wish wish) => await
+        recall.Vault<Post>()
+            .Entity(wish.PostId)
+            .Match(post => post.OwnerId == wish.OwnerId, _ => false);
+
+    /// <summary>The tag the wish asks for, under the id of its post and label.</summary>
+    private static Tag NewTag(Wish wish) =>
         new(
-            new TagIdFromPostAndLabel().Of(new PostAndLabel(request.PostId, request.Label)),
-            request.PostId,
-            request.OwnerId,
-            request.Label
+            new TagIdFromPostAndLabel().Of(new PostAndLabel(wish.PostId, wish.Label)),
+            wish.PostId,
+            wish.OwnerId,
+            wish.Label
         );
 
     /// <summary>The pair a tag is identified by: one post carries one label once.</summary>

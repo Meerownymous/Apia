@@ -4,8 +4,7 @@ using Timelines.Entities;
 using Timelines.Query;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
-using Timelines.UseCases.PostDeletion;
-using Timelines.UseCases.TaggedFinding;
+using Timelines.UseCases;
 using Xunit;
 
 namespace Timelines.Tests.UseCases;
@@ -35,7 +34,7 @@ public sealed class PostDeletionTests
         await new Seed<Timeline>(travel, new PostOfTimeline(postId, "gone", new LabelsOfPost("city"))).Plant(memory);
         await new PostDeletion(memory.Branches()).Run(new(travel.OwnerId, postId));
 
-        Assert.Empty(await new TaggedFinding(memory.Recall()).Run(new FindTagged(travel.OwnerId, "city")));
+        Assert.Empty(await new TaggedFinding(memory.Recall()).Run(new(travel.OwnerId, "city")));
     }
 
     [SkippableTheory]
@@ -55,7 +54,7 @@ public sealed class PostDeletionTests
 
         Assert.Equal(
             ["kept"],
-            (await new TaggedFinding(memory.Recall()).Run(new FindTagged(travel.OwnerId, "city")))
+            (await new TaggedFinding(memory.Recall()).Run(new(travel.OwnerId, "city")))
                 .Select(listed => listed.Post.Content)
         );
     }

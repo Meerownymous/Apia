@@ -6,7 +6,7 @@ using OneOf;
 using Timelines.Entities;
 using Timelines.Query;
 
-namespace Timelines.UseCases.PostDeletion;
+namespace Timelines.UseCases;
 
 /// <summary>Deletes a post of the person together with its tags.</summary>
 public sealed class PostDeletion(IBranches branches)

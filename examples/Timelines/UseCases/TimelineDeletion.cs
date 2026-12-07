@@ -6,28 +6,31 @@ using OneOf;
 using Timelines.Entities;
 using Timelines.Query;
 
-namespace Timelines.UseCases.TimelineDeletion;
+namespace Timelines.UseCases;
 
 /// <summary>Deletes a timeline of the person together with its posts and their tags.</summary>
 public sealed class TimelineDeletion(IBranches branches)
-    : UseCaseEnvelope<DeleteTimeline, OneOf<Deleted, NoSuchTimeline, Stale>>(async request =>
+    : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(async wish =>
     {
         var branch = branches.Branch();
-        var owns = await Owns(branch.Recall(), request);
+        var owns = await Owns(branch.Recall(), wish);
         return !owns
-            ? new NoSuchTimeline(request.TimelineId)
-            : await branch.Delete<Timeline>(request.TimelineId)
-                .Then(() => DeletePostsWithTags(branch, request.TimelineId))
+            ? new NoSuchTimeline(wish.TimelineId)
+            : await branch.Delete<Timeline>(wish.TimelineId)
+                .Then(() => DeletePostsWithTags(branch, wish.TimelineId))
                 .Then(branch.Commit) is { Value: Stale stale }
                     ? stale
-                    : new Deleted(request.TimelineId);
+                    : new Deleted(wish.TimelineId);
     })
 {
-    /// <summary>Whether the timeline the request names is one of the person's.</summary>
-    private static async Task<bool> Owns(IRecall recall, DeleteTimeline request) => await
+    /// <summary>A person's wish to forget one of their timelines with everything in it.</summary>
+    public sealed record Wish(Guid OwnerId, Guid TimelineId);
+
+    /// <summary>Whether the timeline the wish names is one of the person's.</summary>
+    private static async Task<bool> Owns(IRecall recall, Wish wish) => await
         recall.Vault<Timeline>()
-            .Entity(request.TimelineId)
-            .Match(timeline => timeline.OwnerId == request.OwnerId, _ => false);
+            .Entity(wish.TimelineId)
+            .Match(timeline => timeline.OwnerId == wish.OwnerId, _ => false);
 
     /// <summary>Deletes every post of the timeline and every tag on them.</summary>
     private static async Task DeletePostsWithTags(IBranch branch, Guid timelineId)

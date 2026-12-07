@@ -3,7 +3,7 @@ using Apia.Seeding;
 using Timelines.Entities;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
-using Timelines.UseCases.TimelineListing;
+using Timelines.UseCases;
 using Xunit;
 
 namespace Timelines.Tests.UseCases;
@@ -28,7 +28,7 @@ public sealed class TimelineListingTests
         Assert.Equal(
             ["third", "second", "first"],
             await new TimelineListing(memory.Recall())
-                .Run(new ListTimeline(travel.OwnerId, travel.TimelineId))
+                .Run(new(travel.OwnerId, travel.TimelineId))
                 .Match(listed => listed.Select(entry => entry.Post.Content), _ => [])
         );
     }
@@ -44,7 +44,7 @@ public sealed class TimelineListingTests
         Assert.Equal(
             0,
             await new TimelineListing(memory.Recall())
-                .Run(new ListTimeline(travel.OwnerId, travel.TimelineId))
+                .Run(new(travel.OwnerId, travel.TimelineId))
                 .Match(listed => listed.Count, _ => -1)
         );
     }
@@ -65,7 +65,7 @@ public sealed class TimelineListingTests
         Assert.Equal(
             ["Vienna"],
             await new TimelineListing(memory.Recall())
-                .Run(new ListTimeline(travel.OwnerId, travel.TimelineId))
+                .Run(new(travel.OwnerId, travel.TimelineId))
                 .Match(listed => listed.Select(entry => entry.Post.Content), _ => [])
         );
     }
@@ -80,7 +80,7 @@ public sealed class TimelineListingTests
 
         Assert.True(
             await new TimelineListing(memory.Recall())
-                .Run(new ListTimeline(Guid.NewGuid(), travel.TimelineId))
+                .Run(new(Guid.NewGuid(), travel.TimelineId))
                 .Match(_ => false, _ => true)
         );
     }

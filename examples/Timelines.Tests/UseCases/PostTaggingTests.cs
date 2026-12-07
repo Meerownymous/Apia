@@ -4,7 +4,7 @@ using Timelines.Entities;
 using Timelines.Query;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
-using Timelines.UseCases.PostTagging;
+using Timelines.UseCases;
 using Xunit;
 
 namespace Timelines.Tests.UseCases;
@@ -19,7 +19,7 @@ public sealed class PostTaggingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(travel, new PostOfTimeline(postId, "Café Central")).Plant(memory);
-        await new PostTagging(memory.Branches()).Run(new TagPost(travel.OwnerId, postId, "coffee"));
+        await new PostTagging(memory.Branches()).Run(new(travel.OwnerId, postId, "coffee"));
 
         Assert.Equal(["coffee"], (await memory.Aggregate(new ListedPosts(new TimelinePosts(travel.TimelineId))).SingleAsync()).Labels);
     }
@@ -32,8 +32,8 @@ public sealed class PostTaggingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(travel, new PostOfTimeline(postId, "Café Central")).Plant(memory);
-        await new PostTagging(memory.Branches()).Run(new TagPost(travel.OwnerId, postId, "vienna"));
-        await new PostTagging(memory.Branches()).Run(new TagPost(travel.OwnerId, postId, "coffee"));
+        await new PostTagging(memory.Branches()).Run(new(travel.OwnerId, postId, "vienna"));
+        await new PostTagging(memory.Branches()).Run(new(travel.OwnerId, postId, "coffee"));
 
         Assert.Equal(["coffee", "vienna"], (await memory.Aggregate(new ListedPosts(new TimelinePosts(travel.TimelineId))).SingleAsync()).Labels);
     }
@@ -46,8 +46,8 @@ public sealed class PostTaggingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(travel, new PostOfTimeline(postId, "Café Central")).Plant(memory);
-        await new PostTagging(memory.Branches()).Run(new TagPost(travel.OwnerId, postId, "coffee"));
-        await new PostTagging(memory.Branches()).Run(new TagPost(travel.OwnerId, postId, "coffee"));
+        await new PostTagging(memory.Branches()).Run(new(travel.OwnerId, postId, "coffee"));
+        await new PostTagging(memory.Branches()).Run(new(travel.OwnerId, postId, "coffee"));
 
         Assert.Equal(["coffee"], (await memory.Aggregate(new ListedPosts(new TimelinePosts(travel.TimelineId))).SingleAsync()).Labels);
     }
@@ -63,7 +63,7 @@ public sealed class PostTaggingTests
 
         Assert.True(
             await new PostTagging(memory.Branches())
-                .Run(new TagPost(Guid.NewGuid(), postId, "stolen"))
+                .Run(new(Guid.NewGuid(), postId, "stolen"))
                 .Match(_ => false, _ => true, _ => false, _ => false)
         );
     }
@@ -79,7 +79,7 @@ public sealed class PostTaggingTests
 
         Assert.True(
             await new PostTagging(memory.Branches())
-                .Run(new TagPost(travel.OwnerId, postId, " "))
+                .Run(new(travel.OwnerId, postId, " "))
                 .Match(_ => false, _ => false, _ => true, _ => false)
         );
     }

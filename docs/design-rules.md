@@ -60,24 +60,28 @@ The body shows the whole flow: what it reads, what it refuses, what it saves and
 
 ```csharp
 public sealed class PostTagging(IBranches branches)
-    : UseCaseEnvelope<TagPost, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async request =>
+    : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async wish =>
     {
         var branch = branches.Branch();
-        var owns = await Owns(branch.Recall(), request);
-        var tag = NewTag(request);
+        var owns = await Owns(branch.Recall(), wish);
+        var tag = NewTag(wish);
         return !owns
-            ? new NoSuchPost(request.PostId)
-            : string.IsNullOrWhiteSpace(request.Label)
+            ? new NoSuchPost(wish.PostId)
+            : string.IsNullOrWhiteSpace(wish.Label)
                 ? new Unacceptable("A tag needs a label.")
                 : await branch.Save(tag)
                     .Then(branch.Commit) is { Value: Stale stale }
                         ? stale
                         : tag;
     })
+{
+    /// <summary>A person's wish to label one of their posts.</summary>
+    public sealed record Wish(Guid OwnerId, Guid PostId, string Label);
+}
 ```
 
 - One line for each step that matters. A reader follows the use case from the body alone.
-- A use case stands in a folder of its own name with its request beside it, and the request is that name's words as a wish: `OwnedTimelines` is asked with `ListOwnedTimelines`.
+- A use case is one file in `UseCases`, and the class holds its request as a nested record named `Wish`: `PostTagging` is asked with `PostTagging.Wish`. An outcome that several use cases share stands beside them.
 - A well-named method carries the detail of a step and does the one thing its name says.
 
 ### One return
@@ -169,10 +173,10 @@ await new Seed<Timeline>(
 - A broken expression-bodied member ends its signature line with `=>`, with `=> await` where the body awaits, and the expression begins the next line.
 
 ```csharp
-private static async Task<bool> Owns(IRecall recall, DeletePost request) => await
+private static async Task<bool> Owns(IRecall recall, Wish wish) => await
     recall.Vault<Post>()
-        .Entity(request.PostId)
-        .Match(post => post.OwnerId == request.OwnerId, _ => false);
+        .Entity(wish.PostId)
+        .Match(post => post.OwnerId == wish.OwnerId, _ => false);
 ```
 
 ## Tests

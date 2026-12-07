@@ -2,7 +2,7 @@ using Apia.Seeding;
 using Timelines.Entities;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
-using Timelines.UseCases.TaggedFinding;
+using Timelines.UseCases;
 using Xunit;
 
 namespace Timelines.Tests.UseCases;
@@ -31,7 +31,7 @@ public sealed class TaggedFindingTests
 
         Assert.Equal(
             ["Sachertorte", "Café Central"],
-            (await new TaggedFinding(memory.Recall()).Run(new FindTagged(person, "vienna")))
+            (await new TaggedFinding(memory.Recall()).Run(new(person, "vienna")))
                 .Select(listed => listed.Post.Content)
         );
     }
@@ -56,7 +56,7 @@ public sealed class TaggedFindingTests
 
         Assert.Equal(
             ["mine"],
-            (await new TaggedFinding(memory.Recall()).Run(new FindTagged(person, "x")))
+            (await new TaggedFinding(memory.Recall()).Run(new(person, "x")))
                 .Select(listed => listed.Post.Content)
         );
     }
@@ -70,6 +70,6 @@ public sealed class TaggedFindingTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(travel, new PostOfTimeline(postId, "untagged")).Plant(memory);
 
-        Assert.Empty(await new TaggedFinding(memory.Recall()).Run(new FindTagged(travel.OwnerId, "city")));
+        Assert.Empty(await new TaggedFinding(memory.Recall()).Run(new(travel.OwnerId, "city")));
     }
 }

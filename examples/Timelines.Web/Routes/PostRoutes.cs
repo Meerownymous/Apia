@@ -2,9 +2,7 @@ using Apia;
 using Apia.Identity;
 using Apia.Memory;
 using Timelines.Query;
-using Timelines.UseCases.PostDeletion;
-using Timelines.UseCases.TaggedFinding;
-using Timelines.UseCases.PostTagging;
+using Timelines.UseCases;
 using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;
@@ -23,11 +21,11 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
     }
 
     private Task<IReadOnlyList<ListedPost>> Tagged(string person, string label) =>
-        new TaggedFinding(memory.Recall()).Run(new FindTagged(Id(person), label));
+        new TaggedFinding(memory.Recall()).Run(new(Id(person), label));
 
     private Task<IResult> Labelled(string person, Guid postId, NewTag tag) =>
         new PostTagging(memory.Branches())
-            .Run(new TagPost(Id(person), postId, tag.Label))
+            .Run(new(Id(person), postId, tag.Label))
             .Match(
                 labelled => Results.Ok(labelled),
                 _ => Results.NotFound(),
