@@ -12,7 +12,9 @@ is written. The `InvalidOperationException` names the entity type and the reason
 
 Marten stores a document with an empty `Guid` id under a fresh id of its own, so Postgres answered
 `NotFound` where Ram and File read the entity back. Marten's configuration is the use case's (ADR-0003),
-so Apia closes the divergence by refusing the id everywhere.
+so Apia closes the divergence by refusing the id everywhere. Amended by
+[ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md): a memory composed from a
+connection string configures Marten from the identities, and refuses the id there too.
 
 ## Consequences
 

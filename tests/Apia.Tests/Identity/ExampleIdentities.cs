@@ -17,4 +17,6 @@ public sealed class ExampleIdentities : IIdentities
             .With(new ConcertId());
 
     public OneOf<IIdentity<T>, None> Identity<T>() => identities.Identity<T>();
+
+    public void NoteIdMembers(IIdMembers members) => identities.NoteIdMembers(members);
 }

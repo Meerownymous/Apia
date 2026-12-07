@@ -1,3 +1,4 @@
+using Apia.Composition;
 using Apia.Identity;
 using OneOf;
 
@@ -8,4 +9,7 @@ public sealed class BlobIdentities(IBlobs blobs, IIdentities inner) : IIdentitie
 {
     public OneOf<IIdentity<T>, None> Identity<T>()
         => blobs.Identity<T>().Match(OneOf<IIdentity<T>, None>.FromT0, _ => inner.Identity<T>());
+
+    public void NoteIdMembers(IIdMembers members)
+        => inner.NoteIdMembers(new IdMembersExcept(new BlobIdentities(blobs, new EmptyIdentities()), members));
 }
