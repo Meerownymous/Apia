@@ -15,6 +15,6 @@ public sealed class PostgresMemoriesWithPostStore(string connection) : TheoryMem
     new PostgresMemories(
         connection,
         new EmptyStores<IDocumentSession>()
-            .With(session => new PostgresStore<Post>(session, new PostId()))
+            .With(session => new PostgresStore<Post>(session, new PostIdentity()))
     )
 );

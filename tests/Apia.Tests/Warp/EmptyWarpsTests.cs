@@ -11,7 +11,7 @@ public sealed class EmptyWarpsTests
     public void ReadTypes_AreNone_ForAnAggregate() =>
         Assert.True(
             new EmptyWarps()
-                .ReadTypes(new AllPosts())
+                .ReadTypes(new AllPostsQuery())
                 .Match(_ => false, _ => true)
         );
 
@@ -20,7 +20,7 @@ public sealed class EmptyWarpsTests
         Assert.True(
             new EmptyWarps()
                 .ReadTypes(
-                    new PostCount(Guid.NewGuid())
+                    new PostCountQuery(Guid.NewGuid())
                 )
                 .Match(_ => false, _ => true)
         );

@@ -322,8 +322,9 @@ public sealed class RacingCommitTests
                 }))
                 .ToList();
             released.SetResult();
-            foreach (var (own, _) in (await Task.WhenAll(commits))
-                .Where(raced => raced.Outcome.Match(_ => false, _ => true))
+            foreach (var (own, _) in
+                (await Task.WhenAll(commits))
+                    .Where(raced => raced.Outcome.Match(_ => false, _ => true))
             )
                 await memory.Recall()
                     .Vault<User>()

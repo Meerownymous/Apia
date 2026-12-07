@@ -261,9 +261,11 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     /// <summary>The empty list of moves, once the files of an incomplete record and the record are gone.</summary>
     private IReadOnlyCollection<PendingMove> Discarded(IEnumerable<string> recorded)
     {
-        foreach (var move in Moves(
-            Steps(recorded)
-        ))
+        foreach (var move in
+            Moves(
+                Steps(recorded)
+            )
+        )
             Delete(move.Pending);
         System.IO.File.Delete(record);
         return [];
@@ -395,13 +397,15 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     /// <summary>Overwrites the bytes and deletes the files these steps name.</summary>
     private static void Carry(IReadOnlyCollection<OneOf<Erasure, Leftover>> due, bool flushed)
     {
-        foreach (var erased in Erasures(due)
-            .GroupBy(erasure => erasure.File)
-            .Where(erased => System.IO.File.Exists(erased.Key))
+        foreach (var erased in
+            Erasures(due)
+                .GroupBy(erasure => erasure.File)
+                .Where(erased => System.IO.File.Exists(erased.Key))
         )
             Erase(erased.Key, erased.ToList(), flushed);
-        foreach (var leftover in Leftovers(due)
-            .Where(leftover => leftover.Waiting.Type != LogReaders)
+        foreach (var leftover in
+            Leftovers(due)
+                .Where(leftover => leftover.Waiting.Type != LogReaders)
         )
             Delete(leftover.File);
         Retire(

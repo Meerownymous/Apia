@@ -106,14 +106,14 @@ public interface IProjectionQuery<T> { Task<T> Result(IRecall recall); }
 The implementation is written in C#, against the recall it is handed, using the vault:
 
 ```csharp
-public sealed class UserFeed(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
+public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
     recall => Feed(userId, limit, recall)
 )
 {
     private readonly Guid userId = userId;
     private readonly int limit = limit;
 
-    public abstract class WarpEnvelope : IAggregateWarp<UserFeed, UserPostSummary>
+    public abstract class WarpEnvelope : IAggregateWarp<UserFeedQuery, UserPostSummary>
     {
         // takes the answer a warp gives and hands it userId and limit
     }
@@ -148,7 +148,7 @@ public sealed class UserFeed(Guid userId, int limit) : AggregateQueryEnvelope<Us
 Asking it is one call:
 
 ```csharp
-await foreach (var summary in memory.Aggregate(new UserFeed(userId, 20)))
+await foreach (var summary in memory.Aggregate(new UserFeedQuery(userId, 20)))
     Console.WriteLine(summary.Content);
 ```
 
@@ -179,7 +179,7 @@ public sealed class PostId : IIdentity<Post>
     public Guid Of(Post entity) => entity.PostId;
 }
 
-var identities = new EmptyIdentities().With(new UserId()).With(new PostId()).With(new CommentId());
+var identities = new EmptyIdentities().With(new UserIdentity()).With(new PostIdentity()).With(new CommentIdentity());
 
 var prototype  = new RamMemory(identities, new EmptyWarps());
 var onDisk     = new FileMemory("/var/lib/myapp", identities, new EmptyWarps());
@@ -199,12 +199,12 @@ two-phase construction existed to break a circular dependency that ADR-0002 remo
 
 ## Optimizing One Query: Warps
 
-`UserFeed` above reads every post and every comment and filters in process. For a prototype and for
+`UserFeedQuery` above reads every post and every comment and filters in process. For a prototype and for
 most workloads, that is the right amount of machinery. When production says otherwise, the composition
 supplies a warp for that one query: the backend's own, shorter way to the same answer.
 
 ```csharp
-public sealed class PostgresUserFeed(IDocumentStore store) : UserFeed.WarpEnvelope(
+public sealed class PostgresUserFeed(IDocumentStore store) : UserFeedQuery.WarpEnvelope(
     // one statement, joined and grouped in the database, for the user and the limit the query hands over
     (userId, limit, recall, conditions) => ...,
     typeof(User), typeof(Post), typeof(Comment)
@@ -217,7 +217,7 @@ var memory = new PostgresMemory(
     new ProcessGuard(new SemaphoreSlim(20, 20)));
 ```
 
-The use case still calls `memory.Aggregate(new UserFeed(userId, 20))`. It never names the warp and
+The use case still calls `memory.Aggregate(new UserFeedQuery(userId, 20))`. It never names the warp and
 cannot tell which implementation answered. The tests keep running against `RamMemory`, where the query
 answers itself.
 
@@ -258,7 +258,7 @@ var branch = memory.Branch();
 await branch.Save(post with { LikeCount = post.LikeCount + 1 });
 
 // reads the like it just staged
-await foreach (var summary in branch.Memory().Aggregate(new UserFeed(userId, 20))) { }
+await foreach (var summary in branch.Memory().Aggregate(new UserFeedQuery(userId, 20))) { }
 
 await branch.Commit();
 ```
@@ -356,7 +356,7 @@ Every use case can be exercised against `RamMemory`. No mocks, no containers, no
 public async Task PostAppearsInFeed()
 {
     var memory = new RamMemory(
-        new EmptyIdentities().With(new UserId()).With(new PostId()).With(new CommentId()),
+        new EmptyIdentities().With(new UserIdentity()).With(new PostIdentity()).With(new CommentIdentity()),
         new EmptyWarps());
     var user = new User(Guid.NewGuid(), "alice");
     var branch = memory.Branch();
@@ -364,7 +364,7 @@ public async Task PostAppearsInFeed()
     await branch.Save(new Post(Guid.NewGuid(), user.UserId, "Hello, world", LikeCount: 0, DateTime.UtcNow));
     await branch.Commit();
 
-    Assert.Single(await memory.Aggregate(new UserFeed(user.UserId, 10)).ToListAsync());
+    Assert.Single(await memory.Aggregate(new UserFeedQuery(user.UserId, 10)).ToListAsync());
 }
 ```
 
@@ -413,7 +413,7 @@ warp for the one query that profiling actually names. The use cases do not chang
 that sequence, because none of them ever knew where an entity was kept.
 
 The vocabulary — memory, vault, store, branch, commit, stale, aggregate, projection, warp, scope,
-filter — is in [CONTEXT.md](CONTEXT.md). The `UserFeed` query and the two author scopes above are the
+filter — is in [CONTEXT.md](CONTEXT.md). The `UserFeedQuery` query and the two author scopes above are the
 ones the test project runs, under `tests/Apia.Tests/`, where the contract suite in
 `Contract/MemoryTests.cs` asks each of these promises on Ram, on File and on Postgres. The Postgres
 warp is a sketch: one is written per project, against the statement that project needs.

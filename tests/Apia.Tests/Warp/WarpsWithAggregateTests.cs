@@ -16,7 +16,7 @@ public sealed class WarpsWithAggregateTests
             new EmptyWarps()
                 .With(new HandWrittenUserFeed())
                 .ReadTypes(
-                    new UserFeed(Guid.NewGuid(), 3)
+                    new UserFeedQuery(Guid.NewGuid(), 3)
                 )
                 .Match(named => named, _ => Type.EmptyTypes)
         );
@@ -26,7 +26,7 @@ public sealed class WarpsWithAggregateTests
         Assert.True(
             new EmptyWarps()
                 .With(new HandWrittenUserFeed())
-                .ReadTypes(new AllPosts())
+                .ReadTypes(new AllPostsQuery())
                 .Match(_ => false, _ => true)
         );
 
@@ -40,7 +40,7 @@ public sealed class WarpsWithAggregateTests
                 )
                 .With(new HandWrittenUserFeed())
                 .ReadTypes(
-                    new PostCount(Guid.NewGuid())
+                    new PostCountQuery(Guid.NewGuid())
                 )
                 .Match(named => named, _ => Type.EmptyTypes)
         );

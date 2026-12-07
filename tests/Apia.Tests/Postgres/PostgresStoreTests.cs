@@ -264,7 +264,7 @@ public sealed class PostgresStoreTests
             await seeding.SaveChangesAsync();
         }
         await using var session = documents.LightweightSession();
-        await new PostgresStore<Photo>(session, new PhotoId())
+        await new PostgresStore<Photo>(session, new PhotoIdentity())
             .Write(
                 [],
                 [clip.MediumId],
@@ -305,7 +305,7 @@ public sealed class PostgresStoreTests
         await removing.SaveChangesAsync();
         keeping.Store(comments);
         await keeping.SaveChangesAsync();
-        await new PostgresStore<Comment>(removing, new CommentId())
+        await new PostgresStore<Comment>(removing, new CommentIdentity())
             .Write(
                 [],
                 comments.Select(comment => comment.CommentId)
@@ -346,7 +346,7 @@ public sealed class PostgresStoreTests
         await using var session = documents.LightweightSession();
         session.Store(comments);
         await session.SaveChangesAsync();
-        await new PostgresStore<Comment>(session, new CommentId())
+        await new PostgresStore<Comment>(session, new CommentIdentity())
             .Write(
                 [],
                 comments.Select(comment => comment.CommentId)

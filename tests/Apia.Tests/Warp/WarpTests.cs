@@ -34,7 +34,7 @@ public sealed class WarpTests
         Assert.Equal(
             answer,
             (
-                await memory.Aggregate(new AllPosts())
+                await memory.Aggregate(new AllPostsQuery())
                     .ToListAsync()
             )
                 .Single()
@@ -54,7 +54,7 @@ public sealed class WarpTests
         Assert.Equal(
             stored,
             (
-                await memory.Aggregate(new AllPosts())
+                await memory.Aggregate(new AllPostsQuery())
                     .ToListAsync()
             )
                 .Single()
@@ -75,7 +75,7 @@ public sealed class WarpTests
             new[] { user.ToString(), user.ToString(), user.ToString() },
             (
                 await memory.Aggregate(
-                    new UserFeed(user, 3)
+                    new UserFeedQuery(user, 3)
                 )
                     .ToListAsync()
             )
@@ -97,7 +97,7 @@ public sealed class WarpTests
         Assert.Equal(
             41,
             await memory.Projection(
-                new PostCount(Guid.NewGuid())
+                new PostCountQuery(Guid.NewGuid())
             )
         );
     }
@@ -116,7 +116,7 @@ public sealed class WarpTests
                     .With(new AuthorScope()),
                 Guid.NewGuid()
             )
-                .Projection(new MeasurementCount())
+                .Projection(new MeasurementCountQuery())
         );
 
     [Fact]
@@ -137,7 +137,7 @@ public sealed class WarpTests
                 Guid.NewGuid()
             )
                 .Projection(
-                    new PostCount(Guid.NewGuid())
+                    new PostCountQuery(Guid.NewGuid())
                 )
         );
 }

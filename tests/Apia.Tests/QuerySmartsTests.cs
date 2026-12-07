@@ -20,7 +20,7 @@ public sealed class QuerySmartsTests
 
         Assert.Equal(
             [post],
-            await branch.Aggregate(new AllPosts())
+            await branch.Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
     }
@@ -39,7 +39,7 @@ public sealed class QuerySmartsTests
         Assert.Equal(
             1,
             await branch.Projection(
-                new PostCount(author)
+                new PostCountQuery(author)
             )
         );
     }
@@ -48,7 +48,7 @@ public sealed class QuerySmartsTests
     public async Task Aggregate_GivesNothingOfAnEmptyMemory() =>
         Assert.Empty(
             await new RamMemory(new ExampleIdentities(), new EmptyWarps())
-                .Aggregate(new AllPosts())
+                .Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
 
@@ -58,7 +58,7 @@ public sealed class QuerySmartsTests
             0,
             await new RamMemory(new ExampleIdentities(), new EmptyWarps())
                 .Projection(
-                    new PostCount(Guid.NewGuid())
+                    new PostCountQuery(Guid.NewGuid())
                 )
         );
 }

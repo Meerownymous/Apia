@@ -35,6 +35,8 @@ public sealed class CrowdedTokens(SyntaxNode root) : IEnumerable<SyntaxToken>
             ),
             LambdaExpressionSyntax { ExpressionBody: { } body } => Body(body),
             ArrowExpressionClauseSyntax arrow => Body(arrow.Expression),
+            ForEachStatementSyntax loop => Body(loop.Expression),
+            ForEachVariableStatementSyntax loop => Body(loop.Expression),
             ExpressionSyntax end => LaterCalls(end),
             _ => Enumerable.Empty<SyntaxToken>()
         };

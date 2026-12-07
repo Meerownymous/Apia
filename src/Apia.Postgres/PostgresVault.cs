@@ -24,8 +24,9 @@ public sealed class PostgresVault<T>(IDocumentStore store, IIdentities identitie
     public async IAsyncEnumerable<T> All()
     {
         await using var session = store.LightweightSession();
-        await foreach (var entity in Vault(session)
-            .All()
+        await foreach (var entity in
+            Vault(session)
+                .All()
         )
             yield return entity;
     }
@@ -33,8 +34,9 @@ public sealed class PostgresVault<T>(IDocumentStore store, IIdentities identitie
     public async IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
     {
         await using var session = store.LightweightSession();
-        await foreach (var entity in Vault(session)
-            .Matching(conditions)
+        await foreach (var entity in
+            Vault(session)
+                .Matching(conditions)
         )
             yield return entity;
     }

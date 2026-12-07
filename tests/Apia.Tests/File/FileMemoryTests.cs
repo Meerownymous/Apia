@@ -510,9 +510,10 @@ public sealed class FileMemoryTests
         var received = 0;
         try
         {
-            await foreach (var _ in memory.Recall()
-                .Vault<User>()
-                .All()
+            await foreach (var _ in
+                memory.Recall()
+                    .Vault<User>()
+                    .All()
             )
                 received++;
         }

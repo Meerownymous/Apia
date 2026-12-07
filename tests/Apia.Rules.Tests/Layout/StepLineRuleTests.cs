@@ -231,4 +231,28 @@ public sealed class StepLineRuleTests
                 """
             )
         );
+
+    [Fact]
+    public void Rule_ReportsACrowdedSourceBesideTheLoopItFeeds() =>
+        Assert.Contains(
+            "APIA2005",
+            new ReportedIds(
+                new StepLineRule(),
+                """
+                using System.Linq;
+
+                public class Sum
+                {
+                    public void Value(int[] numbers)
+                    {
+                        foreach (var number in numbers.Distinct()
+                            .Reverse()
+                        )
+                        {
+                        }
+                    }
+                }
+                """
+            )
+        );
 }

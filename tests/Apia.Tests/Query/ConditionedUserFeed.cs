@@ -3,8 +3,8 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A backend's own answer to <see cref="UserFeed"/>, picking the user's posts by a condition every backend evaluates, through its recall alone.</summary>
-public sealed class ConditionedUserFeed() : UserFeed.WarpEnvelope(
+/// <summary>A backend's own answer to <see cref="UserFeedQuery"/>, picking the user's posts by a condition every backend evaluates, through its recall alone.</summary>
+public sealed class ConditionedUserFeed() : UserFeedQuery.WarpEnvelope(
     (userId, limit, recall, _) => Feed(userId, limit, recall)
 )
 {
@@ -29,8 +29,9 @@ public sealed class ConditionedUserFeed() : UserFeed.WarpEnvelope(
         var comments = await recall.Vault<Comment>()
             .All()
             .ToListAsync();
-        foreach (var post in posts.OrderByDescending(post => post.CreatedAt)
-            .Take(limit)
+        foreach (var post in
+            posts.OrderByDescending(post => post.CreatedAt)
+                .Take(limit)
         )
             yield return new UserPostSummary(
                 PostId: post.PostId,

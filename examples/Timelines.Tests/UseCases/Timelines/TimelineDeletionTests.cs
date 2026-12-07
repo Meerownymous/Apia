@@ -3,12 +3,20 @@ using Apia.Seeding;
 using Xunit;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
-using Timelines.UseCases.Posts.PostTagging;
-using Timelines.UseCases.Posts.Shared;
-using Timelines.UseCases.Posts.TaggedPostListing;
-using Timelines.UseCases.Timelines.Data;
-using Timelines.UseCases.Timelines.OwnedTimelineListing;
-using Timelines.UseCases.Timelines.TimelineDeletion;
+using Timelines.UseCases;
+using Timelines.UseCases.Posts;
+using Timelines.UseCases.Posts.ByOwnerAndTag;
+using Timelines.UseCases.Posts.ByTimeline;
+using Timelines.UseCases.Posts.Deletion;
+using Timelines.UseCases.Posts.SharedQueries;
+using Timelines.UseCases.Posts.Tagging;
+using Timelines.UseCases.Tags;
+using Timelines.UseCases.Tags.SharedQueries;
+using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Timelines.ByOwner;
+using Timelines.UseCases.Timelines.Creation;
+using Timelines.UseCases.Timelines.Deletion;
+using Timelines.UseCases.Timelines.Posting;
 
 namespace Timelines.Tests.UseCases.Timelines;
 
@@ -26,7 +34,7 @@ public sealed class TimelineDeletionTests
             .Run(new(travel.OwnerId, travel.TimelineId));
 
         Assert.Empty(
-            await new OwnedTimelineListing(memory.Recall())
+            await new TimelinesByOwner(memory.Recall())
                 .Run(new(travel.OwnerId))
         );
     }
@@ -51,7 +59,7 @@ public sealed class TimelineDeletionTests
             .Run(new(travel.OwnerId, travel.TimelineId));
 
         Assert.Empty(
-            await new TaggedPostListing(memory.Recall())
+            await new PostsByOwnerAndTag(memory.Recall())
                 .Run(new(travel.OwnerId, "city"))
         );
     }
@@ -103,8 +111,8 @@ public sealed class TimelineDeletionTests
         Assert.Equal(
             ["kept"],
             await memory.Aggregate(
-                new ListedPosts(
-                    new TimelinePosts(kept.TimelineId)
+                new PostsWithLabelsQuery(
+                    new TimelinePostsQuery(kept.TimelineId)
                 )
             )
                 .Select(listed => listed.Post.Content)

@@ -41,7 +41,7 @@ public sealed class VerifiedWarpsTests
             new UserPostSummary(post.PostId, author.Username, post.Content, post.LikeCount, 1, written),
             (
                 await memory.Aggregate(
-                    new UserFeed(author.UserId, 1)
+                    new UserFeedQuery(author.UserId, 1)
                 )
                     .ToListAsync()
             )
@@ -76,7 +76,7 @@ public sealed class VerifiedWarpsTests
         Assert.Equal(
             2,
             await memory.Projection(
-                new PostCount(author)
+                new PostCountQuery(author)
             )
         );
     }
@@ -104,7 +104,7 @@ public sealed class VerifiedWarpsTests
         Assert.Equal(
             2,
             (
-                await memory.Aggregate(new AllPosts())
+                await memory.Aggregate(new AllPostsQuery())
                     .ToListAsync()
             ).Count
         );
@@ -122,7 +122,7 @@ public sealed class VerifiedWarpsTests
                     )
                 )
                     .Aggregate(
-                        new UserFeed(Guid.NewGuid(), 3)
+                        new UserFeedQuery(Guid.NewGuid(), 3)
                     )
                     .ToListAsync()
         );
@@ -141,14 +141,14 @@ public sealed class VerifiedWarpsTests
                     )
                 )
                     .Projection(
-                        new PostCount(Guid.NewGuid())
+                        new PostCountQuery(Guid.NewGuid())
                     )
         );
 
     [Fact]
     public async Task Projection_Result_FailsNamingTheQuery_WhenTheWarpAnswersOtherwise() =>
         Assert.Equal(
-            "The warp of PostCount answers 41 where PostCount itself answers 0.",
+            "The warp of PostCountQuery answers 41 where PostCountQuery itself answers 0.",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
@@ -162,7 +162,7 @@ public sealed class VerifiedWarpsTests
                             )
                         )
                             .Projection(
-                                new PostCount(Guid.NewGuid())
+                                new PostCountQuery(Guid.NewGuid())
                             )
                 )
             ).Message
@@ -171,8 +171,8 @@ public sealed class VerifiedWarpsTests
     [Fact]
     public async Task Projection_Result_FailsNamingTheTypeTheWarpLeavesOut() =>
         Assert.Equal(
-            "PostCount reads Post, which its warp leaves out. Name typeof(Post) in the ReadTypes() of " +
-            "the warp of PostCount, which lists every entity type the warp's own statement reads.",
+            "PostCountQuery reads Post, which its warp leaves out. Name typeof(Post) in the ReadTypes() of " +
+            "the warp of PostCountQuery, which lists every entity type the warp's own statement reads.",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
@@ -184,7 +184,7 @@ public sealed class VerifiedWarpsTests
                             )
                         )
                             .Projection(
-                                new PostCount(Guid.NewGuid())
+                                new PostCountQuery(Guid.NewGuid())
                             )
                 )
             ).Message
@@ -193,8 +193,8 @@ public sealed class VerifiedWarpsTests
     [Fact]
     public async Task Projection_Result_FailsNamingTheTypeOfTheQueryItsQueryAsks_WhenTheWarpLeavesItOut() =>
         Assert.Equal(
-            "AskedMeasurementCount reads Measurement, which its warp leaves out. Name typeof(Measurement) in " +
-            "the ReadTypes() of the warp of AskedMeasurementCount, which lists every entity type the warp's " +
+            "AskedMeasurementCountQuery reads Measurement, which its warp leaves out. Name typeof(Measurement) in " +
+            "the ReadTypes() of the warp of AskedMeasurementCountQuery, which lists every entity type the warp's " +
             "own statement reads.",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
@@ -206,7 +206,7 @@ public sealed class VerifiedWarpsTests
                                     .With(new PostListedMeasurementCount())
                             )
                         )
-                            .Projection(new AskedMeasurementCount())
+                            .Projection(new AskedMeasurementCountQuery())
                 )
             ).Message
         );
@@ -216,7 +216,7 @@ public sealed class VerifiedWarpsTests
         Assert.True(
             new VerifiedWarps(new EmptyWarps())
                 .Results(
-                    new AllPosts(),
+                    new AllPostsQuery(),
                     new RamMemory(new ExampleIdentities(), new EmptyWarps())
                         .Recall(),
                     new UnscopedConditions()
@@ -229,7 +229,7 @@ public sealed class VerifiedWarpsTests
         Assert.True(
             new VerifiedWarps(new EmptyWarps())
                 .Result(
-                    new PostCount(Guid.NewGuid()),
+                    new PostCountQuery(Guid.NewGuid()),
                     new RamMemory(new ExampleIdentities(), new EmptyWarps())
                         .Recall()
                 )
@@ -245,7 +245,7 @@ public sealed class VerifiedWarpsTests
                     .With(new HandWrittenUserFeed())
             )
                 .ReadTypes(
-                    new UserFeed(Guid.NewGuid(), 3)
+                    new UserFeedQuery(Guid.NewGuid(), 3)
                 )
                 .Match(named => named, _ => Type.EmptyTypes)
         );
@@ -293,7 +293,7 @@ public sealed class VerifiedWarpsTests
                 reader
             )
                 .Aggregate(
-                    new LatestPosts(10)
+                    new LatestPostsQuery(10)
                 )
                 .Select(post => post.Content)
                 .ToListAsync()
@@ -342,7 +342,7 @@ public sealed class VerifiedWarpsTests
                 reader
             )
                 .Aggregate(
-                    new LatestPosts(1)
+                    new LatestPostsQuery(1)
                 )
                 .ToListAsync()
         );

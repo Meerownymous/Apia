@@ -20,22 +20,22 @@ namespace Apia.Query;
 /// </remarks>
 /// <example>
 /// <code>
-/// public sealed class LatestPosts(int limit) : AggregateQueryEnvelope&lt;Post&gt;(...)
+/// public sealed class LatestPostsQuery(int limit) : AggregateQueryEnvelope&lt;Post&gt;(...)
 /// {
 ///     private readonly int limit = limit;
 ///
-///     public abstract class WarpEnvelope : IAggregateWarp&lt;LatestPosts, Post&gt;
+///     public abstract class WarpEnvelope : IAggregateWarp&lt;LatestPostsQuery, Post&gt;
 ///     {
 ///         // a public constructor takes the answer and the types its statement reads
 ///
 ///         public IEnumerable&lt;Type&gt; ReadTypes() => read;
 ///
-///         public IAsyncEnumerable&lt;Post&gt; Results(LatestPosts query, IRecall recall, IConditions conditions)
+///         public IAsyncEnumerable&lt;Post&gt; Results(LatestPostsQuery query, IRecall recall, IConditions conditions)
 ///             => answer(query.limit, recall, conditions);
 ///     }
 /// }
 ///
-/// public sealed class PostgresLatestPosts(IDocumentStore store) : LatestPosts.WarpEnvelope(
+/// public sealed class PostgresLatestPosts(IDocumentStore store) : LatestPostsQuery.WarpEnvelope(
 ///     (limit, recall, conditions) => Latest(store, limit, conditions),
 ///     typeof(Post)
 /// );

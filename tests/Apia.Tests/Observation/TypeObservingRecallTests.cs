@@ -57,7 +57,7 @@ public sealed class TypeObservingRecallTests
             new EmptyWarps(),
             opened
         )
-            .Aggregate(new AllPosts())
+            .Aggregate(new AllPostsQuery())
             .ToListAsync();
 
         Assert.Equal(new[] { typeof(Post) }, opened);
@@ -73,7 +73,7 @@ public sealed class TypeObservingRecallTests
             new EmptyWarps(),
             opened
         )
-            .Projection(new AskedMeasurementCount());
+            .Projection(new AskedMeasurementCountQuery());
 
         Assert.Contains(typeof(Measurement), opened);
     }
@@ -92,7 +92,7 @@ public sealed class TypeObservingRecallTests
             opened
         )
             .Projection(
-                new PostCount(Guid.NewGuid())
+                new PostCountQuery(Guid.NewGuid())
             );
 
         Assert.Equal(new[] { typeof(Post) }, opened);
@@ -112,7 +112,7 @@ public sealed class TypeObservingRecallTests
                 new ConcurrentBag<Type>()
             )
                 .Projection(
-                    new PostCount(Guid.NewGuid())
+                    new PostCountQuery(Guid.NewGuid())
                 )
         );
 
@@ -133,7 +133,7 @@ public sealed class TypeObservingRecallTests
             opened
         )
             .Aggregate(
-                new UserFeed(author.UserId, 3)
+                new UserFeedQuery(author.UserId, 3)
             )
             .ToListAsync();
 

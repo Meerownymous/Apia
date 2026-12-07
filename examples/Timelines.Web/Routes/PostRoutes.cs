@@ -1,10 +1,20 @@
 using Apia;
 using Apia.Identity;
 using Apia.Memory;
-using Timelines.UseCases.Posts.PostDeletion;
-using Timelines.UseCases.Posts.PostTagging;
-using Timelines.UseCases.Posts.Shared;
-using Timelines.UseCases.Posts.TaggedPostListing;
+using Timelines.UseCases;
+using Timelines.UseCases.Posts;
+using Timelines.UseCases.Posts.ByOwnerAndTag;
+using Timelines.UseCases.Posts.ByTimeline;
+using Timelines.UseCases.Posts.Deletion;
+using Timelines.UseCases.Posts.SharedQueries;
+using Timelines.UseCases.Posts.Tagging;
+using Timelines.UseCases.Tags;
+using Timelines.UseCases.Tags.SharedQueries;
+using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Timelines.ByOwner;
+using Timelines.UseCases.Timelines.Creation;
+using Timelines.UseCases.Timelines.Deletion;
+using Timelines.UseCases.Timelines.Posting;
 using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;
@@ -12,7 +22,7 @@ namespace Timelines.Web.Routes;
 /// <summary>A visitor's posts across all timelines: find them by label, label one and forget one.</summary>
 public sealed class PostRoutes(IMemory memory) : IRoutes
 {
-    private readonly IIdentity<Visitor> owner = new OwnerIdOfVisitor();
+    private readonly IIdentity<Visitor> owner = new OwnerIdentityOfVisitor();
 
     public void Map(IEndpointRouteBuilder application)
     {
@@ -22,8 +32,8 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
         posts.MapDelete("/{postId:guid}", Forgotten);
     }
 
-    private Task<IReadOnlyList<ListedPost>> Tagged(string person, string label) =>
-        new TaggedPostListing(memory.Recall())
+    private Task<IReadOnlyList<PostWithLabels>> Tagged(string person, string label) =>
+        new PostsByOwnerAndTag(memory.Recall())
             .Run(
                 new(
                     Id(person),

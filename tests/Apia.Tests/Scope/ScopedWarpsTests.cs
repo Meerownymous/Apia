@@ -24,7 +24,7 @@ public sealed class ScopedWarpsTests
                 Guid.NewGuid()
             )
                 .ReadTypes(
-                    new PostCount(Guid.NewGuid())
+                    new PostCountQuery(Guid.NewGuid())
                 )
                 .Match(_ => false, _ => true)
         );
@@ -44,7 +44,7 @@ public sealed class ScopedWarpsTests
                     .With(new ConditionedAuthorScope()),
                 Guid.NewGuid()
             )
-                .ReadTypes(new AllPosts())
+                .ReadTypes(new AllPostsQuery())
                 .Match(named => named, _ => Type.EmptyTypes)
         );
 
@@ -62,7 +62,7 @@ public sealed class ScopedWarpsTests
                     .With(new AuthorScope()),
                 Guid.NewGuid()
             )
-                .ReadTypes(new AllPosts())
+                .ReadTypes(new AllPostsQuery())
                 .Match(_ => false, _ => true)
         );
 
@@ -77,7 +77,7 @@ public sealed class ScopedWarpsTests
                 Guid.NewGuid()
             )
                 .ReadTypes(
-                    new UserFeed(Guid.NewGuid(), 3)
+                    new UserFeedQuery(Guid.NewGuid(), 3)
                 )
                 .Match(_ => false, _ => true)
         );

@@ -2,8 +2,8 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A backend's own answer to <see cref="UserFeed"/>, answered from the question alone.</summary>
-public sealed class HandWrittenUserFeed() : UserFeed.WarpEnvelope(
+/// <summary>A backend's own answer to <see cref="UserFeedQuery"/>, answered from the question alone.</summary>
+public sealed class HandWrittenUserFeed() : UserFeedQuery.WarpEnvelope(
     (userId, limit, _, _) =>
         Enumerable
             .Range(0, limit)

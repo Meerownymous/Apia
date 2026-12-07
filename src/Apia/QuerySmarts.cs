@@ -4,7 +4,7 @@ using Apia.Query;
 
 namespace Apia;
 
-/// <summary>Asks a query of a branch or a memory in one call: <c>branch.Aggregate(new TagsOfPosts(postIds))</c>.</summary>
+/// <summary>Asks a query of a branch or a memory in one call: <c>branch.Aggregate(new TagsOfPostsQuery(postIds))</c>.</summary>
 public static class QuerySmarts
 {
     /// <summary>The results of the query, as this branch gives them back.</summary>

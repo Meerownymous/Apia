@@ -11,12 +11,14 @@ public sealed class WarpedStorages : TheoryData<IStorage>
 {
     public WarpedStorages()
     {
-        foreach (var storage in (IEnumerable<IStorage>)new Storages(
-            new EmptyWarps()
-                .With(
-                    new HandWrittenPostCount(7)
-                )
-        ))
+        foreach (var storage in
+            (IEnumerable<IStorage>)new Storages(
+                new EmptyWarps()
+                    .With(
+                        new HandWrittenPostCount(7)
+                    )
+            )
+        )
             Add(storage);
     }
 }

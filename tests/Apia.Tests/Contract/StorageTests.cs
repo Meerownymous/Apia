@@ -68,7 +68,7 @@ public sealed class StorageTests
             )
                 .In(storage)
                 .Projection(
-                    new PostCount(Guid.NewGuid())
+                    new PostCountQuery(Guid.NewGuid())
                 )
         );
 }

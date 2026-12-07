@@ -165,8 +165,9 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     private static IReadOnlyList<Erasure> Erasures(IEnumerable<StoredPlace> places, Readers waiting)
     {
         var erasures = new List<Erasure>();
-        foreach (var place in places.OrderBy(place => place.File, StringComparer.Ordinal)
-            .ThenBy(place => place.Offset)
+        foreach (var place in
+            places.OrderBy(place => place.File, StringComparer.Ordinal)
+                .ThenBy(place => place.Offset)
         )
             if (erasures.Count > 0 && Adjoins(erasures[^1], place))
                 erasures[^1] = erasures[^1] with { Length = (int)(place.Offset - erasures[^1].Offset) + place.Length };

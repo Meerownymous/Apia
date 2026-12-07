@@ -2,13 +2,20 @@ using Apia;
 using Apia.Identity;
 using Apia.Memory;
 using Timelines.Clock;
-using Timelines.UseCases.Posts.Data;
-using Timelines.UseCases.Timelines.Data;
-using Timelines.UseCases.Timelines.OwnedTimelineListing;
-using Timelines.UseCases.Timelines.TimelineCreation;
-using Timelines.UseCases.Timelines.TimelineDeletion;
-using Timelines.UseCases.Timelines.TimelineListing;
-using Timelines.UseCases.Timelines.TimelinePosting;
+using Timelines.UseCases;
+using Timelines.UseCases.Posts;
+using Timelines.UseCases.Posts.ByOwnerAndTag;
+using Timelines.UseCases.Posts.ByTimeline;
+using Timelines.UseCases.Posts.Deletion;
+using Timelines.UseCases.Posts.SharedQueries;
+using Timelines.UseCases.Posts.Tagging;
+using Timelines.UseCases.Tags;
+using Timelines.UseCases.Tags.SharedQueries;
+using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Timelines.ByOwner;
+using Timelines.UseCases.Timelines.Creation;
+using Timelines.UseCases.Timelines.Deletion;
+using Timelines.UseCases.Timelines.Posting;
 using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;
@@ -16,7 +23,7 @@ namespace Timelines.Web.Routes;
 /// <summary>A visitor's timelines: see them, start one, read one, post into it and forget it.</summary>
 public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
 {
-    private readonly IIdentity<Visitor> owner = new OwnerIdOfVisitor();
+    private readonly IIdentity<Visitor> owner = new OwnerIdentityOfVisitor();
 
     public void Map(IEndpointRouteBuilder application)
     {
@@ -29,7 +36,7 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
     }
 
     private Task<IReadOnlyList<Timeline>> Owned(string person) =>
-        new OwnedTimelineListing(memory.Recall())
+        new TimelinesByOwner(memory.Recall())
             .Run(
                 new(
                     Id(person)
@@ -51,7 +58,7 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
             );
 
     private Task<IResult> Listed(string person, Guid timelineId) =>
-        new TimelineListing(memory.Recall())
+        new PostsByTimeline(memory.Recall())
             .Run(
                 new(
                     Id(person),

@@ -86,7 +86,7 @@ create the schema ahead.
 
 - A query that reads while it streams holds two connections. The default pool carries 16 such queries at
   once; of 32, 21 ran into Npgsql's timeout. A pool of 40 carries 32. A query gathers its stream first, as
-  `UserFeed` does, or the connection string names a wider pool.
+  `UserFeedQuery` does, or the connection string names a wider pool.
 - A caller who names a `Maximum Pool Size` sets the turn with it.
 - Each memory holds a pool of its own for the life of the process. A stock server's 100 connections serve four of them.
 - Behind a pooler that keeps no prepared statements, the connection string says `Max Auto Prepare=0`.

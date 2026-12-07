@@ -15,7 +15,7 @@ public sealed class IdentitiesWithTests
         var noted = new List<string>();
         new EmptyIdentities()
             .With<Post>(post => post.AuthorId)
-            .With(new PostId())
+            .With(new PostIdentity())
             .NoteIdMembers(
                 new RecordedIdMembers(noted)
             );

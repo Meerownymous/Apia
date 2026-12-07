@@ -46,7 +46,7 @@ public abstract class IdentityEnvelope<TEntity> : IIdentity<TEntity>
     public Guid Of(TEntity entity) => inner(entity);
 }
 
-public sealed class PostId() : IdentityEnvelope<Post>(entity => entity.PostId);
+public sealed class PostIdentity() : IdentityEnvelope<Post>(entity => entity.PostId);
 ```
 
 - A class that fits an envelope wears it, in `src`, `tests` and `examples` alike.
@@ -83,10 +83,12 @@ public sealed class PostTagging(IBranches branches)
 
 - One line for each step that matters. A reader follows the use case from the body alone.
 - `UseCases` holds a folder for each entity of the problem domain, named in the plural: `Timelines`, `Posts`, `Tags`. What every use case shares stands in `UseCases` itself. `examples/Timelines/UseCases` shows it.
-- In an entity's folder, each use case stands in a folder of its own name, with the queries it alone asks beside it. A query stays a public class there, so that a warp can name it.
-- `Shared` holds the queries that several use cases ask, with their result types. `Data` holds the record of the entity, its identity and its outcomes.
+- An entity's folder holds its record, its identity and its outcomes directly: `Posts/Post.cs`, `Posts/PostIdentity.cs`, `Posts/NoSuchPost.cs`.
+- Each use case stands in a folder below, named for what it does there, the entity left to the folder above: `Posts/Tagging/PostTagging.cs`, `Posts/ByOwnerAndTag/PostsByOwnerAndTag.cs`. The queries it alone asks stand beside it.
+- A folder's name says what it holds. `SharedQueries` holds the queries that several use cases ask, with their result types.
 - The class of a use case holds its request as a nested record named `Wish`: `PostTagging` is asked with `PostTagging.Wish`.
-- A use case is named for what it does, the entity first: `TimelineCreation`, `PostTagging`, `OwnedTimelineListing`, `TaggedPostListing`. A query is named for what it finds: `ListedPosts`, `TagsOfPosts`.
+- A use case that changes something is named for what it does, the entity first: `TimelineCreation`, `PostTagging`. A use case that reads is named for what it hands back and by what: `PostsByTimeline`, `TimelinesByOwner`.
+- A query ends in `Query`: `PostsByOwnerAndTagQuery`, `PostsWithLabelsQuery`. A class that identifies an entity ends in `Identity`: `PostIdentity`.
 - A well-named method carries the detail of a step and does the one thing its name says.
 
 ### One return
@@ -111,10 +113,10 @@ no type, a conditional takes its place and is typed by its target:
 
 - A query is a class that wears `AggregateQueryEnvelope` or `ProjectionQueryEnvelope`.
 - A query keeps the values it asks with private. For its warps it nests a `WarpEnvelope` that hands them over:
-  `tests/Apia.Tests/Query/LatestPosts.cs`.
-- `QuerySmarts` asks a query of a branch or a memory in one call: `branch.Aggregate(new TagsOfPosts(postIds))`, and
+  `tests/Apia.Tests/Query/LatestPostsQuery.cs`.
+- `QuerySmarts` asks a query of a branch or a memory in one call: `branch.Aggregate(new TagsOfPostsQuery(postIds))`, and
   `Projection` likewise.
-- A query that one use case asks stands in that use case's folder; one that several ask stands in the entity's `Shared`.
+- A query that one use case asks stands in that use case's folder; one that several ask stands in the entity's `SharedQueries`.
 
 ### Decorator, Empty and Smarts
 
@@ -127,7 +129,7 @@ no type, a conditional takes its place and is typed by its target:
 ### Private nested helper
 
 A helper that one class alone uses, and whose object stays inside it, is a private type nested in that class:
-`PostTagging` holds its `TagIdFromPostAndLabel`.
+`PostTagging` holds its `TagIdentityFromPostAndLabel`.
 
 ### Scenario
 
@@ -176,7 +178,7 @@ await new Seed<Timeline>(
 - A variable is declared where it is used twice, or where it names a step of a flow.
 - Long blocks break into well-named private methods, and control flow stays flat.
 - A lambda parameter that nothing reads is `_`, and a file states the usings it needs.
-- A line holds one step, whatever its length. A call behind the first of its chain begins a line. Where a call holds a call that takes arguments, each of its arguments begins a line. A body of more than one step begins on the line under its `=>`. A call without arguments, a target-typed `new(…)` and a lambda holding one call count as values. APIA2005 warns.
+- A line holds one step, whatever its length. A call behind the first of its chain begins a line. Where a call holds a call that takes arguments, each of its arguments begins a line. A body of more than one step begins on the line under its `=>`, and the source of a `foreach` on the line under its `in`. A call without arguments, a target-typed `new(…)` and a lambda holding one call count as values. APIA2005 warns.
 - A broken fluent chain keeps one step on its first line, a name with its first call or a construction by itself, and gives every further call a line of its own, one level under that line.
 - A broken conditional keeps its condition on the first line, and `?` and `:` each begin a line one level deeper; two levels deeper where the condition is a broken chain.
 - A broken expression-bodied member ends its signature line with `=>`, with `=> await` where the body awaits, and the expression begins the next line.
@@ -191,8 +193,8 @@ private static async Task<bool> Owns(IRecall recall, Wish wish) => await
 ```csharp
 await recall
     .Aggregate(
-        new ListedPosts(
-            new OwnedPostsTagged(wish.OwnerId, wish.Label)
+        new PostsWithLabelsQuery(
+            new PostsByOwnerAndTagQuery(wish.OwnerId, wish.Label)
         )
     )
     .ToListAsync()

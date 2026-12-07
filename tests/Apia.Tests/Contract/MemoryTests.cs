@@ -213,7 +213,7 @@ public sealed class MemoryTests
             new UserPostSummary(post.PostId, "Ada", post.Content, 1, 1, post.CreatedAt),
             (
                 await memory.Aggregate(
-                    new UserFeed(author.UserId, 20)
+                    new UserFeedQuery(author.UserId, 20)
                 )
                     .ToListAsync()
             )
@@ -237,7 +237,7 @@ public sealed class MemoryTests
 
         Assert.Empty(
             await memory.Aggregate(
-                new UserFeed(author.UserId, 20)
+                new UserFeedQuery(author.UserId, 20)
             )
                 .ToListAsync()
         );
@@ -258,7 +258,7 @@ public sealed class MemoryTests
 
         Assert.Empty(
             await memory.Aggregate(
-                new UserFeed(unstoredAuthor, 20)
+                new UserFeedQuery(unstoredAuthor, 20)
             )
                 .ToListAsync()
         );
@@ -286,7 +286,7 @@ public sealed class MemoryTests
         Assert.Equal(
             2,
             await memory.Projection(
-                new PostCount(author)
+                new PostCountQuery(author)
             )
         );
     }
@@ -312,7 +312,7 @@ public sealed class MemoryTests
             3,
             (
                 await memory.Aggregate(
-                    new UserFeed(author.UserId, 3)
+                    new UserFeedQuery(author.UserId, 3)
                 )
                     .ToListAsync()
             ).Count
@@ -340,7 +340,7 @@ public sealed class MemoryTests
         Assert.Equal(
             41,
             await memory.Projection(
-                new PostCount(author)
+                new PostCountQuery(author)
             )
         );
     }
@@ -382,14 +382,14 @@ public sealed class MemoryTests
         Assert.Equal(
             (
                 await plain.Aggregate(
-                    new UserFeed(author.UserId, 1)
+                    new UserFeedQuery(author.UserId, 1)
                 )
                     .ToListAsync()
             )
                 .Single(),
             (
                 await warped.Aggregate(
-                    new UserFeed(author.UserId, 1)
+                    new UserFeedQuery(author.UserId, 1)
                 )
                     .ToListAsync()
             )
@@ -425,10 +425,10 @@ public sealed class MemoryTests
 
         Assert.Equal(
             await plain.Projection(
-                new PostCount(author)
+                new PostCountQuery(author)
             ),
             await warped.Projection(
-                new PostCount(author)
+                new PostCountQuery(author)
             )
         );
     }
@@ -455,7 +455,7 @@ public sealed class MemoryTests
         Assert.Equal(
             2,
             await memory.Projection(
-                new PostCount(author)
+                new PostCountQuery(author)
             )
         );
     }
@@ -513,7 +513,7 @@ public sealed class MemoryTests
         );
 
         Assert.Single(
-            await branch.Aggregate(new AllPosts())
+            await branch.Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
     }
@@ -539,7 +539,7 @@ public sealed class MemoryTests
         Assert.Equal(
             2,
             await branch.Projection(
-                new PostCount(author)
+                new PostCountQuery(author)
             )
         );
     }
@@ -564,7 +564,7 @@ public sealed class MemoryTests
             new UserPostSummary(post.PostId, author.Username, post.Content, post.LikeCount, 1, staged),
             (
                 await branch.Aggregate(
-                    new UserFeed(author.UserId, 1)
+                    new UserFeedQuery(author.UserId, 1)
                 )
                     .ToListAsync()
             )
@@ -592,7 +592,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             3,
-            await memory.Projection(new AskedMeasurementCount())
+            await memory.Projection(new AskedMeasurementCountQuery())
         );
     }
 
@@ -1027,7 +1027,7 @@ public sealed class MemoryTests
                         .With(new AuthorScope()),
                     author
                 )
-                    .Aggregate(new AllPosts())
+                    .Aggregate(new AllPostsQuery())
                     .ToListAsync()
             )
                 .Single().Content
@@ -1061,7 +1061,7 @@ public sealed class MemoryTests
                 reader
             )
                 .Aggregate(
-                    new UserFeed(stranger.UserId, 20)
+                    new UserFeedQuery(stranger.UserId, 20)
                 )
                 .ToListAsync()
         );
@@ -1099,7 +1099,7 @@ public sealed class MemoryTests
         Assert.Equal(
             new[] { "mine, committed", "mine, staged" },
             (
-                await branch.Aggregate(new AllPosts())
+                await branch.Aggregate(new AllPostsQuery())
                     .ToListAsync()
             )
                 .Select(post => post.Content)
@@ -1135,7 +1135,7 @@ public sealed class MemoryTests
                 .Branches()
                 .Branch()
                 .Projection(
-                    new PostCount(stranger)
+                    new PostCountQuery(stranger)
                 )
         );
     }
@@ -1170,7 +1170,7 @@ public sealed class MemoryTests
                 author
             )
                 .Projection(
-                    new PostCount(stranger)
+                    new PostCountQuery(stranger)
                 )
         );
     }

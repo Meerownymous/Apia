@@ -18,7 +18,7 @@ public sealed class WarpsWithProjectionTests
                     new HandWrittenPostCount(41)
                 )
                 .ReadTypes(
-                    new PostCount(Guid.NewGuid())
+                    new PostCountQuery(Guid.NewGuid())
                 )
                 .Match(named => named, _ => Type.EmptyTypes)
         );
@@ -30,7 +30,7 @@ public sealed class WarpsWithProjectionTests
                 .With(
                     new HandWrittenPostCount(41)
                 )
-                .ReadTypes(new MeasurementCount())
+                .ReadTypes(new MeasurementCountQuery())
                 .Match(_ => false, _ => true)
         );
 
@@ -44,7 +44,7 @@ public sealed class WarpsWithProjectionTests
                     new HandWrittenPostCount(41)
                 )
                 .ReadTypes(
-                    new UserFeed(Guid.NewGuid(), 3)
+                    new UserFeedQuery(Guid.NewGuid(), 3)
                 )
                 .Match(named => named, _ => Type.EmptyTypes)
         );

@@ -2,10 +2,20 @@ using Apia;
 using Apia.Seeding;
 using Xunit;
 using Timelines.Tests.Backend;
-using Timelines.UseCases.Posts.Data;
-using Timelines.UseCases.Posts.Shared;
-using Timelines.UseCases.Timelines.Data;
-using Timelines.UseCases.Timelines.TimelinePosting;
+using Timelines.UseCases;
+using Timelines.UseCases.Posts;
+using Timelines.UseCases.Posts.ByOwnerAndTag;
+using Timelines.UseCases.Posts.ByTimeline;
+using Timelines.UseCases.Posts.Deletion;
+using Timelines.UseCases.Posts.SharedQueries;
+using Timelines.UseCases.Posts.Tagging;
+using Timelines.UseCases.Tags;
+using Timelines.UseCases.Tags.SharedQueries;
+using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Timelines.ByOwner;
+using Timelines.UseCases.Timelines.Creation;
+using Timelines.UseCases.Timelines.Deletion;
+using Timelines.UseCases.Timelines.Posting;
 
 namespace Timelines.Tests.UseCases.Timelines;
 
@@ -25,8 +35,8 @@ public sealed class TimelinePostingTests
         Assert.Equal(
             (PostKind.Place, "Café Central, Vienna"),
             await memory.Aggregate(
-                new ListedPosts(
-                    new TimelinePosts(travel.TimelineId)
+                new PostsWithLabelsQuery(
+                    new TimelinePostsQuery(travel.TimelineId)
                 )
             )
                 .Select(listed => (listed.Post.Kind, listed.Post.Content))
@@ -48,8 +58,8 @@ public sealed class TimelinePostingTests
         Assert.Equal(
             (PostKind.Link, "https://example.org/article"),
             await memory.Aggregate(
-                new ListedPosts(
-                    new TimelinePosts(travel.TimelineId)
+                new PostsWithLabelsQuery(
+                    new TimelinePostsQuery(travel.TimelineId)
                 )
             )
                 .Select(listed => (listed.Post.Kind, listed.Post.Content))
@@ -71,8 +81,8 @@ public sealed class TimelinePostingTests
         Assert.Equal(
             (PostKind.Text, "Two eggs, one pinch of salt"),
             await memory.Aggregate(
-                new ListedPosts(
-                    new TimelinePosts(travel.TimelineId)
+                new PostsWithLabelsQuery(
+                    new TimelinePostsQuery(travel.TimelineId)
                 )
             )
                 .Select(listed => (listed.Post.Kind, listed.Post.Content))
@@ -96,8 +106,8 @@ public sealed class TimelinePostingTests
                 .Moment(),
             (
                 await memory.Aggregate(
-                    new ListedPosts(
-                        new TimelinePosts(travel.TimelineId)
+                    new PostsWithLabelsQuery(
+                        new TimelinePostsQuery(travel.TimelineId)
                     )
                 )
                     .SingleAsync()

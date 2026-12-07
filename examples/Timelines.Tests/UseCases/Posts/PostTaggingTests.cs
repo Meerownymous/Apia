@@ -3,9 +3,20 @@ using Apia.Seeding;
 using Xunit;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
-using Timelines.UseCases.Posts.PostTagging;
-using Timelines.UseCases.Posts.Shared;
-using Timelines.UseCases.Timelines.Data;
+using Timelines.UseCases;
+using Timelines.UseCases.Posts;
+using Timelines.UseCases.Posts.ByOwnerAndTag;
+using Timelines.UseCases.Posts.ByTimeline;
+using Timelines.UseCases.Posts.Deletion;
+using Timelines.UseCases.Posts.SharedQueries;
+using Timelines.UseCases.Posts.Tagging;
+using Timelines.UseCases.Tags;
+using Timelines.UseCases.Tags.SharedQueries;
+using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Timelines.ByOwner;
+using Timelines.UseCases.Timelines.Creation;
+using Timelines.UseCases.Timelines.Deletion;
+using Timelines.UseCases.Timelines.Posting;
 
 namespace Timelines.Tests.UseCases.Posts;
 
@@ -30,8 +41,8 @@ public sealed class PostTaggingTests
             ["coffee"],
             (
                 await memory.Aggregate(
-                    new ListedPosts(
-                        new TimelinePosts(travel.TimelineId)
+                    new PostsWithLabelsQuery(
+                        new TimelinePostsQuery(travel.TimelineId)
                     )
                 )
                     .SingleAsync()
@@ -60,8 +71,8 @@ public sealed class PostTaggingTests
             ["coffee", "vienna"],
             (
                 await memory.Aggregate(
-                    new ListedPosts(
-                        new TimelinePosts(travel.TimelineId)
+                    new PostsWithLabelsQuery(
+                        new TimelinePostsQuery(travel.TimelineId)
                     )
                 )
                     .SingleAsync()
@@ -90,8 +101,8 @@ public sealed class PostTaggingTests
             ["coffee"],
             (
                 await memory.Aggregate(
-                    new ListedPosts(
-                        new TimelinePosts(travel.TimelineId)
+                    new PostsWithLabelsQuery(
+                        new TimelinePostsQuery(travel.TimelineId)
                     )
                 )
                     .SingleAsync()

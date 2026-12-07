@@ -39,7 +39,7 @@ public sealed class ScopeBoundaryTests
                     .With(new ConditionedAuthorScope()),
                 author
             )
-                .Aggregate(new AllPosts())
+                .Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
                 .ToListAsync(),
             await new ScopeMemory<Guid>(
@@ -52,7 +52,7 @@ public sealed class ScopeBoundaryTests
                     .With(new ConditionedAuthorScope()),
                 author
             )
-                .Aggregate(new AllPosts())
+                .Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -76,7 +76,7 @@ public sealed class ScopeBoundaryTests
                     .With(new ConditionedAuthorScope()),
                 Guid.NewGuid()
             )
-                .Aggregate(new AllPosts())
+                .Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
 
@@ -106,7 +106,7 @@ public sealed class ScopeBoundaryTests
                 reader
             )
                 .Aggregate(
-                    new UserFeed(stranger.UserId, 20)
+                    new UserFeedQuery(stranger.UserId, 20)
                 )
                 .CountAsync(),
             await new ScopeMemory<Guid>(
@@ -118,7 +118,7 @@ public sealed class ScopeBoundaryTests
                 reader
             )
                 .Aggregate(
-                    new UserFeed(stranger.UserId, 20)
+                    new UserFeedQuery(stranger.UserId, 20)
                 )
                 .CountAsync()
         );
@@ -152,7 +152,7 @@ public sealed class ScopeBoundaryTests
                 reader
             )
                 .Projection(
-                    new PostCount(stranger)
+                    new PostCountQuery(stranger)
                 ),
             await new ScopeMemory<Guid>(
                 memory,
@@ -165,7 +165,7 @@ public sealed class ScopeBoundaryTests
                 reader
             )
                 .Projection(
-                    new PostCount(stranger)
+                    new PostCountQuery(stranger)
                 )
         );
     }
@@ -185,7 +185,7 @@ public sealed class ScopeBoundaryTests
                     .With(new AuthorScope()),
                 Guid.NewGuid()
             )
-                .Projection(new MeasurementCount())
+                .Projection(new MeasurementCountQuery())
         );
 
     [SkippableTheory]
@@ -203,7 +203,7 @@ public sealed class ScopeBoundaryTests
                 .With(new ConditionedAuthorScope()),
             Guid.NewGuid()
         )
-            .Aggregate(new AllPosts())
+            .Aggregate(new AllPostsQuery())
             .ToListAsync();
 
         Assert.False(
@@ -234,7 +234,7 @@ public sealed class ScopeBoundaryTests
             )
                 .Branches()
                 .Branch()
-                .Aggregate(new AllPosts())
+                .Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
 
@@ -304,7 +304,7 @@ public sealed class ScopeBoundaryTests
                 reader
             )
                 .Aggregate(
-                    new LatestPosts(2)
+                    new LatestPostsQuery(2)
                 )
                 .Select(post => post.Content)
                 .ToListAsync(),
@@ -319,7 +319,7 @@ public sealed class ScopeBoundaryTests
                 reader
             )
                 .Aggregate(
-                    new LatestPosts(2)
+                    new LatestPostsQuery(2)
                 )
                 .Select(post => post.Content)
                 .ToListAsync()
@@ -392,7 +392,7 @@ public sealed class ScopeBoundaryTests
                 reader
             )
                 .Aggregate(
-                    new LatestPosts(2)
+                    new LatestPostsQuery(2)
                 )
                 .Select(post => post.Content)
                 .ToListAsync(),
@@ -407,7 +407,7 @@ public sealed class ScopeBoundaryTests
                 reader
             )
                 .Aggregate(
-                    new LatestPosts(2)
+                    new LatestPostsQuery(2)
                 )
                 .Select(post => post.Content)
                 .ToListAsync()

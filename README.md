@@ -117,15 +117,15 @@ types a query reads are recorded while it answers
 ([ADR-0018](docs/adr/0018-a-query-is-observed-and-a-warp-names-its-types.md)).
 
 ```csharp
-public sealed class UserFeed(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
+public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
     recall => ...
 );
 
-await foreach (var summary in memory.Aggregate(new UserFeed(userId, 20)))
+await foreach (var summary in memory.Aggregate(new UserFeedQuery(userId, 20)))
     Console.WriteLine(summary.Content);
 ```
 
-The full query is [`tests/Apia.Tests/Query/UserFeed.cs`](tests/Apia.Tests/Query/UserFeed.cs). It runs
+The full query is [`tests/Apia.Tests/Query/UserFeedQuery.cs`](tests/Apia.Tests/Query/UserFeedQuery.cs). It runs
 unchanged on every backend.
 
 ## Warps
@@ -135,23 +135,23 @@ private and nests an envelope for its warps, which hands them over. A warp names
 statement reads. A query without a warp runs its own implementation.
 
 ```csharp
-public sealed class UserFeed(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(...)
+public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(...)
 {
     private readonly Guid userId = userId;
     private readonly int limit = limit;
 
-    public abstract class WarpEnvelope : IAggregateWarp<UserFeed, UserPostSummary>
+    public abstract class WarpEnvelope : IAggregateWarp<UserFeedQuery, UserPostSummary>
     {
         // a public constructor takes the answer and the types its statement reads
 
         public IEnumerable<Type> ReadTypes() => read;
 
-        public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall, IConditions conditions) =>
+        public IAsyncEnumerable<UserPostSummary> Results(UserFeedQuery query, IRecall recall, IConditions conditions) =>
             answer(query.userId, query.limit, recall, conditions);
     }
 }
 
-public sealed class PostgresUserFeed(IDocumentStore store) : UserFeed.WarpEnvelope(
+public sealed class PostgresUserFeed(IDocumentStore store) : UserFeedQuery.WarpEnvelope(
     (userId, limit, recall, conditions) => ...,
     typeof(User), typeof(Post), typeof(Comment)
 );
