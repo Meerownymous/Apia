@@ -862,6 +862,56 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
+    public async Task Commit_WritesBothTypes_WhenSavesOfManyPrecedeAWritingOnAReadOfAnotherType(
+        ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var comment = new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "read", DateTime.UnixEpoch);
+        var seeding = memory.Branches().Branch();
+        await seeding.Save(comment);
+        await seeding.Commit();
+        var branch = memory.Branches().Branch();
+        foreach (var index in Enumerable.Range(0, 100))
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
+        await branch.Recall().Vault<Comment>().Entity(comment.CommentId);
+        await branch.Save(comment with { Text = "rewritten" });
+        await branch.Commit();
+
+        Assert.Equal(
+            (100, "rewritten"),
+            (await memory.Recall().Vault<Post>().All().CountAsync(),
+                (await memory.Recall().Vault<Comment>().Entity(comment.CommentId))
+                .Match(found => found.Text, _ => throw new InvalidOperationException("NotFound"))));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Commit_ReportsStaleNamingTheEntity_WhenSavesOfManyPrecedeAMovedReadOfAnotherType(
+        ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var comment = new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "read", DateTime.UnixEpoch);
+        var seeding = memory.Branches().Branch();
+        await seeding.Save(comment);
+        await seeding.Commit();
+        var branch = memory.Branches().Branch();
+        foreach (var index in Enumerable.Range(0, 100))
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
+        await branch.Recall().Vault<Comment>().Entity(comment.CommentId);
+        var rewriting = memory.Branches().Branch();
+        await rewriting.Save(comment with { Text = "rewritten" });
+        await rewriting.Commit();
+        await branch.Save(comment with { Text = "read before" });
+
+        Assert.Equal(
+            new[] { new Changed(typeof(Comment), comment.CommentId) },
+            (await branch.Commit()).Match(
+                _ => throw new InvalidOperationException("Committed"),
+                stale => stale.Changes));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
     public async Task Commit_ReportsStaleNamingTheEntity_WhenACommitOfManyReadItBeforeItChanged(
         ITheoryMemories memories)
     {
