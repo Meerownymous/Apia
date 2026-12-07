@@ -82,6 +82,34 @@ public sealed class PostTagging(IBranches branches)
 ```
 
 - One line for each step that matters. A reader follows the use case from the body alone.
+- A well-named method carries the detail of a step and does the one thing its name says.
+
+### Folders of an application
+
+The folders are the entities of the problem domain, and each name says what the folder or file holds.
+
+```text
+UseCases/
+├── IUseCase, UseCaseEnvelope, AsUseCase     the shape of a use case
+├── Deleted, Unacceptable                    outcomes that every entity shares
+├── Posts/
+│   ├── Post, PostKind, PostIdentity, NoSuchPost
+│   ├── ByOwnerAndTag/      PostsByOwnerAndTag, PostsByOwnerAndTagQuery
+│   ├── ByTimeline/         PostsByTimeline
+│   ├── Deletion/           PostDeletion
+│   ├── Tagging/            PostTagging
+│   └── SharedQueries/      PostsWithLabelsQuery, PostWithLabels, TimelinePostsQuery
+├── Timelines/
+│   ├── Timeline, TimelineIdentity, NoSuchTimeline
+│   ├── ByOwner/            TimelinesByOwner
+│   ├── Creation/           TimelineCreation
+│   ├── Deletion/           TimelineDeletion
+│   └── Posting/            TimelinePosting
+└── Tags/
+    ├── Tag, TagIdentity
+    └── SharedQueries/      TagsOfPostsQuery
+```
+
 - `UseCases` holds a folder for each entity of the problem domain, named in the plural: `Timelines`, `Posts`, `Tags`. What every use case shares stands in `UseCases` itself. `examples/Timelines/UseCases` shows it.
 - An entity's folder holds its record, its identity and its outcomes directly: `Posts/Post.cs`, `Posts/PostIdentity.cs`, `Posts/NoSuchPost.cs`.
 - Each use case stands in a folder below, named for what it does there, the entity left to the folder above: `Posts/Tagging/PostTagging.cs`, `Posts/ByOwnerAndTag/PostsByOwnerAndTag.cs`. The queries it alone asks stand beside it.
@@ -89,7 +117,6 @@ public sealed class PostTagging(IBranches branches)
 - The class of a use case holds its request as a nested record named `Wish`: `PostTagging` is asked with `PostTagging.Wish`.
 - A use case that changes something is named for what it does, the entity first: `TimelineCreation`, `PostTagging`. A use case that reads is named for what it hands back and by what: `PostsByTimeline`, `TimelinesByOwner`.
 - A query ends in `Query`: `PostsByOwnerAndTagQuery`, `PostsWithLabelsQuery`. A class that identifies an entity ends in `Identity`: `PostIdentity`.
-- A well-named method carries the detail of a step and does the one thing its name says.
 
 ### One return
 
