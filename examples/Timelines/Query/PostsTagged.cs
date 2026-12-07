@@ -9,10 +9,6 @@ public sealed class PostsTagged(Guid ownerId, string label) : AggregateQueryEnve
     recall => Tagged(ownerId, label, recall)
 )
 {
-    public Guid OwnerId { get; } = ownerId;
-
-    public string Label { get; } = label;
-
     private static async IAsyncEnumerable<Post> Tagged(Guid ownerId, string label, IRecall recall)
     {
         var tagged = await recall.Vault<Tag>()

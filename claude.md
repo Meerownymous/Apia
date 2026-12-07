@@ -9,6 +9,7 @@ The patterns with their examples, and which rule has an analyzer, stand in `docs
 - No null, ever
 - Every object carries data or behaviour. A type that signals something by its name alone is an anti-pattern (Elegant Objects): an outcome carries what it is about, as `Deleted(Guid Id)` does beside `NoSuchPost(Guid PostId)`. APIA1008 warns where a type carries neither.
 - No getters
+- A class's public members are the ones its interface defines, and an interface declares no property. Constructors, overrides, tests, extension methods and the values of a record pass. APIA1010 fails the build.
 - No setters
 - No public or internal members
 - Small, composable objects
@@ -33,7 +34,7 @@ The patterns with their examples, and which rule has an analyzer, stand in `docs
 - Decorator pattern is favorited (composable objects)
 - No internal methods, classes, or members
 - Classes that do not implement interfaces are forbidden, except record and record struct types that carry values and have no behaviour
-- A record is pure data. Whatever has behaviour is a class, a query among them: it wears AggregateQueryEnvelope or ProjectionQueryEnvelope, and the values it asks with stay readable, because a warp is handed the query object. APIA1009 warns where a record has behaviour.
+- A record is pure data. Whatever has behaviour is a class, a query among them: it wears AggregateQueryEnvelope or ProjectionQueryEnvelope and keeps the values it asks with to itself. APIA1009 warns where a record has behaviour.
 - Marker interfaces are forbidden
 - Reflection is forbidden, exception: type inspection
 - Public static methods that are not extensions are forbidde

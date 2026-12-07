@@ -9,8 +9,6 @@ public sealed class ListedPosts(IAggregateQuery<Post> posts) : AggregateQueryEnv
     recall => Labelled(posts, recall)
 )
 {
-    public IAggregateQuery<Post> Posts { get; } = posts;
-
     private static async IAsyncEnumerable<ListedPost> Labelled(IAggregateQuery<Post> posts, IRecall recall)
     {
         var found = await recall.Aggregate(posts).ToListAsync();

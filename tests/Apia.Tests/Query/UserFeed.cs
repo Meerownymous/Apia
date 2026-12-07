@@ -9,9 +9,12 @@ public sealed class UserFeed(Guid userId, int limit) : AggregateQueryEnvelope<Us
     recall => Feed(userId, limit, recall)
 )
 {
+// A warp reads these values; the getters stay until a warp receives them another way.
+#pragma warning disable APIA1010
     public Guid UserId { get; } = userId;
 
     public int Limit { get; } = limit;
+#pragma warning restore APIA1010
 
     private static async IAsyncEnumerable<UserPostSummary> Feed(Guid userId, int limit, IRecall recall)
     {

@@ -18,6 +18,7 @@ so a change to a rule changes both files.
 | APIA1007 | fails | Types and members are public or private. |
 | APIA1008 | warns | A type carries data or behaviour. |
 | APIA1009 | warns | A record is pure data. |
+| APIA1010 | fails | No getters: a public member is one an interface defines, and an interface declares no property. |
 | APIA2001 | fails | A `)` stands level with the line that opened its pair. |
 | APIA3001 | warns | A method, accessor, local function or lambda holds one return statement. |
 
@@ -86,7 +87,7 @@ An expression carries one await. `OutcomeSmarts` chains and matches what is stil
 ### Query
 
 - A query is a class that wears `AggregateQueryEnvelope` or `ProjectionQueryEnvelope`.
-- The values it asks with stay readable, because a warp is handed the query object.
+- A query keeps the values it asks with to itself.
 - Queries stand in a folder `Query`, beside `UseCases`.
 
 ### Decorator, Empty and Smarts
@@ -110,7 +111,8 @@ A helper that one class alone uses, and whose object stays inside it, is a priva
 - A class implements one interface, and its public methods are the ones of that interface.
 - An interface has five methods at most, each documented there.
 - The library keeps few interfaces. `src/Apia` holds only interfaces that every backend shares.
-- Objects have behaviour in place of getters and setters.
+- Objects have behaviour in place of getters and setters. Constructors, overrides, tests, extension methods and the
+  values of a record are the public members beside those an interface defines.
 - Static code is limited to private helpers and to extension methods.
 - Null stays at the border of a third-party API. Elsewhere an outcome is a `OneOf`, answered with `Match`.
 - Generic parameters go without `where T : notnull`, unless a third-party API demands it.
