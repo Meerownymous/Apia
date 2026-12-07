@@ -22,7 +22,7 @@ public sealed class TimelineListingTests
 
         Assert.Equal(
             ["third", "second", "first"],
-            (await new GivenListing(memory, timeline).Result()).Select(listed => listed.Post.Content)
+            await new GivenListing(memory, timeline).Select(listed => listed.Post.Content).ToListAsync()
         );
     }
 
@@ -33,7 +33,7 @@ public sealed class TimelineListingTests
         var memory = memories.Memory();
         var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
 
-        Assert.Empty(await new GivenListing(memory, timeline).Result());
+        Assert.Empty(await new GivenListing(memory, timeline).ToListAsync());
     }
 
     [SkippableTheory]
@@ -50,7 +50,7 @@ public sealed class TimelineListingTests
 
         Assert.Equal(
             ["Vienna"],
-            (await new GivenListing(memory, travel).Result()).Select(listed => listed.Post.Content)
+            await new GivenListing(memory, travel).Select(listed => listed.Post.Content).ToListAsync()
         );
     }
 
@@ -62,7 +62,8 @@ public sealed class TimelineListingTests
         var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
 
         Assert.True(
-            await new TimelineListing(memory.Recall()).Run(new ListTimeline(Guid.NewGuid(), timeline.TimelineId))
+            await new TimelineListing(memory.Recall())
+                .Run(new ListTimeline(Guid.NewGuid(), timeline.TimelineId))
                 .Match(_ => false, _ => true)
         );
     }

@@ -36,9 +36,9 @@ public sealed class ConditionalLineRule : DiagnosticAnalyzer
     {
         var text = context.Tree.GetText(context.CancellationToken);
         foreach (var conditional in context.Tree.GetRoot(context.CancellationToken)
-                     .DescendantNodes()
-                     .OfType<ConditionalExpressionSyntax>()
-                     .Where(conditional => SpansLines(text, conditional)))
+            .DescendantNodes()
+            .OfType<ConditionalExpressionSyntax>()
+            .Where(conditional => SpansLines(text, conditional)))
         {
             var start = conditional.GetFirstToken();
             var levels = HoldsBrokenChain(text, conditional.Condition) ? 2 : 1;

@@ -20,7 +20,7 @@ so a change to a rule changes both files.
 | APIA1009 | warns | A record is pure data. |
 | APIA1010 | fails | No getters: a public member is one an interface defines, and an interface declares no property. |
 | APIA2001 | fails | A `)` stands level with the line that opened its pair. |
-| APIA2002 | warns | A broken chain gives every call behind the first a line of its own, one level deeper. |
+| APIA2002 | warns | A broken chain gives every call behind its first step a line of its own, one level deeper. |
 | APIA2003 | warns | A broken conditional begins a line with `?` and with `:`. |
 | APIA2004 | warns | A broken expression body begins below its `=>`, and `await` stands beside the arrow. |
 | APIA3001 | warns | A method, accessor, local function or lambda holds one return statement. |
@@ -146,7 +146,7 @@ A helper that one class alone uses, and whose object stays inside it, is a priva
 
 - A variable is declared where it is used twice, or where it names a step of a flow.
 - Long blocks break into well-named private methods, and control flow stays flat.
-- A broken fluent chain gives every call behind the first a line of its own, one level under the line the chain starts on.
+- A broken fluent chain keeps one step on its first line, a name with its first call or a construction by itself, and gives every further call a line of its own, one level under that line.
 - A broken conditional keeps its condition on the first line, and `?` and `:` each begin a line one level deeper; two levels deeper where the condition is a broken chain.
 - A broken expression-bodied member ends its signature line with `=>`, with `=> await` where the body awaits, and the expression begins the next line.
 

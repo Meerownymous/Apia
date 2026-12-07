@@ -26,7 +26,7 @@ public sealed class ChainLinks(ExpressionSyntax end) : IEnumerable<(SyntaxToken 
     private static IEnumerable<(SyntaxToken Dot, SyntaxToken Start, bool IsLaterCall)> Linked(IReadOnlyList<ExpressionSyntax> parts)
     {
         var start = parts[0].GetFirstToken();
-        var called = parts[0].Parent is InvocationExpressionSyntax;
+        var called = !IsName(parts[0]);
         foreach (var access in parts.OfType<MemberAccessExpressionSyntax>())
         {
             yield return (access.OperatorToken, start, called && IsCall(access));
@@ -41,6 +41,11 @@ public sealed class ChainLinks(ExpressionSyntax end) : IEnumerable<(SyntaxToken 
             yield return part;
         yield return part;
     }
+
+    /// <summary>Whether the start only names something, so that the first call joins it on its line.</summary>
+    private static bool IsName(ExpressionSyntax start) =>
+        start is SimpleNameSyntax or InstanceExpressionSyntax or PredefinedTypeSyntax or AliasQualifiedNameSyntax &&
+        start.Parent is not InvocationExpressionSyntax;
 
     private static bool IsPart(ExpressionSyntax part) =>
         part.Parent is ExpressionSyntax whole && IsStep(whole) && Under(whole) == part;

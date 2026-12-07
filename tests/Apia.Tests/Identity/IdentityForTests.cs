@@ -26,7 +26,8 @@ public sealed class IdentityForTests
     public void Identity_NamesTheTypeItHasNoneFor() =>
         Assert.Equal(
             typeof(Post),
-            new IdentityFor<User>(user => user.UserId).Identity<Post>()
+            new IdentityFor<User>(user => user.UserId)
+                .Identity<Post>()
                 .Match(_ => typeof(User), none => none.Sought)
         );
 

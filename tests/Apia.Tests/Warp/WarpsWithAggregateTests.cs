@@ -13,7 +13,8 @@ public sealed class WarpsWithAggregateTests
     public void ReadTypes_AreTheWarps_ForItsOwnQuery() =>
         Assert.Equal(
             new[] { typeof(User), typeof(Post), typeof(Comment) },
-            new EmptyWarps().With(new HandWrittenUserFeed())
+            new EmptyWarps()
+                .With(new HandWrittenUserFeed())
                 .ReadTypes(new UserFeed(Guid.NewGuid(), 3))
                 .Match(named => named, _ => Type.EmptyTypes)
         );
@@ -21,7 +22,8 @@ public sealed class WarpsWithAggregateTests
     [Fact]
     public void ReadTypes_AreNone_ForAnotherAggregate() =>
         Assert.True(
-            new EmptyWarps().With(new HandWrittenUserFeed())
+            new EmptyWarps()
+                .With(new HandWrittenUserFeed())
                 .ReadTypes(new AllPosts())
                 .Match(_ => false, _ => true)
         );
@@ -30,7 +32,8 @@ public sealed class WarpsWithAggregateTests
     public void ReadTypes_ComeFromTheWarpsItExtends_ForAProjection() =>
         Assert.Equal(
             new[] { typeof(Post) },
-            new EmptyWarps().With(new HandWrittenPostCount(41))
+            new EmptyWarps()
+                .With(new HandWrittenPostCount(41))
                 .With(new HandWrittenUserFeed())
                 .ReadTypes(new PostCount(Guid.NewGuid()))
                 .Match(named => named, _ => Type.EmptyTypes)

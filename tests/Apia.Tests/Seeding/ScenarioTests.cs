@@ -75,7 +75,8 @@ public sealed class ScenarioTests
         var memory = new Blueprint(new IdentityFor<User>(user => user.UserId)).In(storage);
 
         Assert.True(
-            await new OvertakenSeed(memory, new User(Guid.NewGuid(), "Ada")).Plant(memory)
+            await new OvertakenSeed(memory, new User(Guid.NewGuid(), "Ada"))
+                .Plant(memory)
                 .Match(_ => false, _ => true)
         );
     }

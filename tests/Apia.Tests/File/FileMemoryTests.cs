@@ -591,7 +591,8 @@ public sealed class FileMemoryTests
 
         Assert.Equal(
             late,
-            await new FileMemory(directory, new ExampleIdentities(), new EmptyWarps()).Recall()
+            await new FileMemory(directory, new ExampleIdentities(), new EmptyWarps())
+                .Recall()
                 .Vault<User>()
                 .Entity(late.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))

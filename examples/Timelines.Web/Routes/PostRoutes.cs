@@ -27,7 +27,8 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
         new TaggedFinding(memory.Recall()).Run(new FindTagged(Id(person), label));
 
     private Task<IResult> Labelled(string person, Guid postId, NewTag tag) =>
-        new PostTagging(memory.Branches()).Run(new TagPost(Id(person), postId, tag.Label))
+        new PostTagging(memory.Branches())
+            .Run(new TagPost(Id(person), postId, tag.Label))
             .Match(
                 labelled => Results.Ok(labelled),
                 _ => Results.NotFound(),
@@ -36,7 +37,8 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
             );
 
     private Task<IResult> Forgotten(string person, Guid postId) =>
-        new PostDeletion(memory.Branches()).Run(new DeletePost(Id(person), postId))
+        new PostDeletion(memory.Branches())
+            .Run(new DeletePost(Id(person), postId))
             .Match(
                 _ => Results.NoContent(),
                 _ => Results.NotFound(),

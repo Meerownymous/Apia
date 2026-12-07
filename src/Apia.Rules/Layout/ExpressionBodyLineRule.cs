@@ -36,8 +36,8 @@ public sealed class ExpressionBodyLineRule : DiagnosticAnalyzer
     {
         var text = context.Tree.GetText(context.CancellationToken);
         foreach (var body in context.Tree.GetRoot(context.CancellationToken)
-                     .DescendantNodes()
-                     .OfType<ArrowExpressionClauseSyntax>())
+            .DescendantNodes()
+            .OfType<ArrowExpressionClauseSyntax>())
             if (BeginsLine(text, body.ArrowToken))
                 Report(context, body.ArrowToken, "End the line before with this '=>'.");
             else if (body.Expression is AwaitExpressionSyntax awaited && BeginsLine(text, awaited.AwaitKeyword))

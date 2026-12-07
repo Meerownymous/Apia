@@ -139,4 +139,46 @@ public sealed class ChainLineRuleTests
                 """
             )
         );
+
+    [Fact]
+    public void Rule_ReportsACallBesideTheConstructionABrokenChainStartsWith() =>
+        Assert.Contains(
+            "APIA2002",
+            new ReportedIds(
+                new ChainLineRule(),
+                """
+                using System.Linq;
+
+                public class Sum
+                {
+                    public int Value(int[] numbers)
+                    {
+                        return new System.Collections.Generic.List<int>(numbers).Distinct()
+                            .Count();
+                    }
+                }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesAConstructionAloneOnTheFirstLine() =>
+        Assert.Empty(
+            new ReportedIds(
+                new ChainLineRule(),
+                """
+                using System.Linq;
+
+                public class Sum
+                {
+                    public int Value(int[] numbers)
+                    {
+                        return new System.Collections.Generic.List<int>(numbers)
+                            .Distinct()
+                            .Count();
+                    }
+                }
+                """
+            )
+        );
 }

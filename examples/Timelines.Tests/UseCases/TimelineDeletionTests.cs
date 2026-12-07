@@ -46,7 +46,8 @@ public sealed class TimelineDeletionTests
         await new TimelineDeletion(memory.Branches()).Run(new DeleteTimeline(timeline.OwnerId, timeline.TimelineId));
 
         Assert.True(
-            await new PostTagging(memory.Branches()).Run(new TagPost(post.OwnerId, post.PostId, "city"))
+            await new PostTagging(memory.Branches())
+                .Run(new TagPost(post.OwnerId, post.PostId, "city"))
                 .Match(_ => false, _ => true, _ => false, _ => false)
         );
     }
@@ -66,7 +67,7 @@ public sealed class TimelineDeletionTests
 
         Assert.Equal(
             ["kept"],
-            (await new GivenListing(memory, kept).Result()).Select(listed => listed.Post.Content)
+            await new GivenListing(memory, kept).Select(listed => listed.Post.Content).ToListAsync()
         );
     }
 
@@ -78,7 +79,8 @@ public sealed class TimelineDeletionTests
         var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
 
         Assert.True(
-            await new TimelineDeletion(memory.Branches()).Run(new DeleteTimeline(Guid.NewGuid(), timeline.TimelineId))
+            await new TimelineDeletion(memory.Branches())
+                .Run(new DeleteTimeline(Guid.NewGuid(), timeline.TimelineId))
                 .Match(_ => false, _ => true, _ => false)
         );
     }

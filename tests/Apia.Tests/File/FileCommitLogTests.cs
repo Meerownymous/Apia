@@ -47,7 +47,8 @@ public sealed class FileCommitLogTests
 
         Assert.Equal(
             user,
-            await new FileMemory(directory, new ExampleIdentities(), new EmptyWarps()).Recall()
+            await new FileMemory(directory, new ExampleIdentities(), new EmptyWarps())
+                .Recall()
                 .Vault<User>()
                 .Entity(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
@@ -77,7 +78,8 @@ public sealed class FileCommitLogTests
 
         Assert.Equal(
             user,
-            await new FileMemory(directory, new ExampleIdentities(), new EmptyWarps()).Recall()
+            await new FileMemory(directory, new ExampleIdentities(), new EmptyWarps())
+                .Recall()
                 .Vault<User>()
                 .Entity(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))

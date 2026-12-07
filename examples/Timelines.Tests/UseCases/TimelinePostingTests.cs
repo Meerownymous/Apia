@@ -19,7 +19,7 @@ public sealed class TimelinePostingTests
 
         Assert.Equal(
             (PostKind.Place, "Café Central, Vienna"),
-            (await new GivenListing(memory, timeline).Result()).Select(listed => (listed.Post.Kind, listed.Post.Content)).Single()
+            await new GivenListing(memory, timeline).Select(listed => (listed.Post.Kind, listed.Post.Content)).SingleAsync()
         );
     }
 
@@ -33,7 +33,7 @@ public sealed class TimelinePostingTests
 
         Assert.Equal(
             (PostKind.Link, "https://example.org/article"),
-            (await new GivenListing(memory, timeline).Result()).Select(listed => (listed.Post.Kind, listed.Post.Content)).Single()
+            await new GivenListing(memory, timeline).Select(listed => (listed.Post.Kind, listed.Post.Content)).SingleAsync()
         );
     }
 
@@ -47,7 +47,7 @@ public sealed class TimelinePostingTests
 
         Assert.Equal(
             (PostKind.Text, "Two eggs, one pinch of salt"),
-            (await new GivenListing(memory, timeline).Result()).Select(listed => (listed.Post.Kind, listed.Post.Content)).Single()
+            await new GivenListing(memory, timeline).Select(listed => (listed.Post.Kind, listed.Post.Content)).SingleAsync()
         );
     }
 
@@ -59,7 +59,7 @@ public sealed class TimelinePostingTests
         var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
         var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Text, "Arrived").Result();
 
-        Assert.Equal(post.PostedAt, (await new GivenListing(memory, timeline).Result()).Single().Post.PostedAt);
+        Assert.Equal(post.PostedAt, (await new GivenListing(memory, timeline).SingleAsync()).Post.PostedAt);
     }
 
     [SkippableTheory]

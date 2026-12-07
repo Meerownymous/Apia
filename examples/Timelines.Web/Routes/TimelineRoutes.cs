@@ -31,7 +31,8 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
         new OwnedTimelines(memory.Recall()).Run(new ListTimelines(Id(person)));
 
     private Task<IResult> Started(string person, NewTimeline timeline) =>
-        new TimelineCreation(memory.Branches()).Run(new CreateTimeline(Id(person), timeline.Title))
+        new TimelineCreation(memory.Branches())
+            .Run(new CreateTimeline(Id(person), timeline.Title))
             .Match(
                 started => Results.Ok(started),
                 unacceptable => Results.BadRequest(unacceptable),
@@ -39,7 +40,8 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
             );
 
     private Task<IResult> Listed(string person, Guid timelineId) =>
-        new TimelineListing(memory.Recall()).Run(new ListTimeline(Id(person), timelineId))
+        new TimelineListing(memory.Recall())
+            .Run(new ListTimeline(Id(person), timelineId))
             .Match(
                 posts => Results.Ok(posts),
                 _ => Results.NotFound()
@@ -56,7 +58,8 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
             );
 
     private Task<IResult> Forgotten(string person, Guid timelineId) =>
-        new TimelineDeletion(memory.Branches()).Run(new DeleteTimeline(Id(person), timelineId))
+        new TimelineDeletion(memory.Branches())
+            .Run(new DeleteTimeline(Id(person), timelineId))
             .Match(
                 _ => Results.NoContent(),
                 _ => Results.NotFound(),

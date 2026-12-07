@@ -19,7 +19,7 @@ public sealed class PostDeletionTests
         var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Text, "gone").Result();
         await new PostDeletion(memory.Branches()).Run(new DeletePost(post.OwnerId, post.PostId));
 
-        Assert.Empty(await new GivenListing(memory, timeline).Result());
+        Assert.Empty(await new GivenListing(memory, timeline).ToListAsync());
     }
 
     [SkippableTheory]
@@ -64,7 +64,8 @@ public sealed class PostDeletionTests
         var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Text, "mine").Result();
 
         Assert.True(
-            await new PostDeletion(memory.Branches()).Run(new DeletePost(Guid.NewGuid(), post.PostId))
+            await new PostDeletion(memory.Branches())
+                .Run(new DeletePost(Guid.NewGuid(), post.PostId))
                 .Match(_ => false, _ => true, _ => false)
         );
     }
