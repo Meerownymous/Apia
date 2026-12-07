@@ -26,5 +26,6 @@ public interface IEntityIndex
     Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> Merged(
         IEnumerable<OneOf<SavedEntity, RemovedEntity>> changes,
         long sequence,
-        long waited);
+        long waited
+    );
 }

@@ -57,7 +57,8 @@ public sealed class PostgresMemory : IMemory
 
     /// <summary>A memory in which every entity type keeps the Marten document table Postgres gives it.</summary>
     public PostgresMemory(
-        IDocumentStore store, IIdentities identities, IWarps warps, IGuard commits)
+        IDocumentStore store, IIdentities identities, IWarps warps, IGuard commits
+    )
         : this(store, identities, warps, commits, new EmptyStores<IDocumentSession>())
     {
     }
@@ -68,19 +69,22 @@ public sealed class PostgresMemory : IMemory
         IIdentities identities,
         IWarps warps,
         IGuard commits,
-        IStoresIn<IDocumentSession> stores)
+        IStoresIn<IDocumentSession> stores
+    )
     {
         recall = new ComposedRecall(new PostgresVaults(store, identities, stores), warps);
         branches = new PostgresBranches(store, identities, warps, commits, stores);
     }
 
     private PostgresMemory(
-        NpgsqlConnectionStringBuilder settings, string schema, IIdentities identities, IWarps warps)
+        NpgsqlConnectionStringBuilder settings, string schema, IIdentities identities, IWarps warps
+    )
         : this(
             Documents(settings.ConnectionString, schema, identities),
             new IdentitiesByMember(identities),
             warps,
-            new ProcessGuard(new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)))
+            new ProcessGuard(new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize))
+        )
     {
     }
 

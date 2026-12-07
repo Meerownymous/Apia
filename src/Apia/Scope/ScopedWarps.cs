@@ -12,7 +12,8 @@ public sealed class ScopedWarps<TFilter>(IWarps inner, IScopes<TFilter> scopes, 
         => Answers(query)
             ? inner.Results(query, recall, conditions).Match<OneOf<IAsyncEnumerable<T>, None>>(
                 results => OneOf<IAsyncEnumerable<T>, None>.FromT0(Included(results)),
-                none => none)
+                none => none
+            )
             : new None();
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall)
@@ -31,10 +32,12 @@ public sealed class ScopedWarps<TFilter>(IWarps inner, IScopes<TFilter> scopes, 
     private bool Answers<T>(IAggregateQuery<T> query)
         => inner.ReadTypes(query).Match(
             named => !named.Any(type => type != typeof(T) && scopes.Covers(type)),
-            _ => true)
+            _ => true
+        )
             && scopes.Scope<T>().Match(
                 scope => scope.Condition(filter).Match(_ => true, _ => false),
-                _ => true);
+                _ => true
+            );
 
     /// <summary>Whether the projection's warp names only unscoped types, since the scope tests entities and a projection computes a value.</summary>
     private bool Answers<T>(IProjectionQuery<T> query)
@@ -44,5 +47,6 @@ public sealed class ScopedWarps<TFilter>(IWarps inner, IScopes<TFilter> scopes, 
     private IAsyncEnumerable<T> Included<T>(IAsyncEnumerable<T> results)
         => scopes.Scope<T>().Match(
             scope => results.Where(result => scope.Includes(result, filter)),
-            _ => results);
+            _ => results
+        );
 }

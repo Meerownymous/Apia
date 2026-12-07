@@ -10,7 +10,8 @@ namespace Apia.Composition;
 /// </summary>
 public sealed class WarpsWithProjection<TQuery, TResult>(
     IWarps inner,
-    IProjectionWarp<TQuery, TResult> given)
+    IProjectionWarp<TQuery, TResult> given
+)
     : IWarps where TQuery : IProjectionQuery<TResult>
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions)

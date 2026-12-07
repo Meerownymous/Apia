@@ -8,7 +8,8 @@ namespace Apia.Memory.Store;
 public sealed class SpecialisedStores<TTransaction>(
     IStores own,
     IStoresIn<TTransaction> specialised,
-    TTransaction transaction)
+    TTransaction transaction
+)
     : IStores
 {
     private readonly ConcurrentDictionary<Type, object> made = new();

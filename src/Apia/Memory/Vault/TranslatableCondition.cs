@@ -17,8 +17,10 @@ public sealed class TranslatableCondition<T>(Expression<Func<T, bool>> condition
                 "of the entity read, a value, comparisons of those joined by &&, || and !, the " +
                 "narrowing reads of a string, and a containment test over a collection of values. " +
                 "Narrow by what the language holds and work the rest out over what the read returns, " +
-                "or give the query a warp."),
-            _ => condition);
+                "or give the query a warp."
+            ),
+            _ => condition
+        );
 
     /// <summary>The first construct this piece holds outside the language, or <see cref="None"/> where the language holds them all.</summary>
     private static OneOf<string, None> Refused(Expression piece)
@@ -39,7 +41,9 @@ public sealed class TranslatableCondition<T>(Expression<Func<T, bool>> condition
             new None(),
             (found, piece) => found.Match<OneOf<string, None>>(
                 construct => construct,
-                _ => Refused(piece)));
+                _ => Refused(piece)
+            )
+        );
 
     /// <summary>What a call is made on, where it has an instance, followed by its arguments.</summary>
     private static IEnumerable<Expression> Pieces(MethodCallExpression call)

@@ -13,7 +13,8 @@ public sealed class PostgresBranches(
     IIdentities identities,
     IWarps warps,
     IGuard commits,
-    IStoresIn<IDocumentSession> stores)
+    IStoresIn<IDocumentSession> stores
+)
     : IBranches
 {
     public IBranch Branch() => new PostgresBranch(store, identities, warps, commits, stores);

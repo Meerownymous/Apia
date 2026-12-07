@@ -11,5 +11,6 @@ public sealed class MartenDocumentIds(StoreOptions options) : IIdMembers
 {
     public void Note<T>(Expression<Func<T, Guid>> member)
         => options.Schema.For<T>().Identity(
-            Expression.Lambda<Func<T, object>>(Expression.Convert(member.Body, typeof(object)), member.Parameters));
+            Expression.Lambda<Func<T, object>>(Expression.Convert(member.Body, typeof(object)), member.Parameters)
+        );
 }

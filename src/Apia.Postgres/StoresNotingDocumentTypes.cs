@@ -16,5 +16,6 @@ public sealed class StoresNotingDocumentTypes(IStoresIn<IDocumentSession> inner,
             {
                 documents.Add(typeof(T));
                 return none;
-            });
+            }
+        );
 }

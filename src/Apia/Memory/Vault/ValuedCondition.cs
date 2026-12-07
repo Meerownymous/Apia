@@ -48,9 +48,12 @@ public sealed class ValuedCondition<T>(Expression<Func<T, bool>> condition) : IC
                 Clocked(
                     Expression
                         .Lambda<Func<object?>>(Expression.Convert(piece.Expression, typeof(object)))
-                        .Compile(preferInterpretation: true)()),
-                piece.Expression.Type),
-            false);
+                        .Compile(preferInterpretation: true)()
+                ),
+                piece.Expression.Type
+            ),
+            false
+        );
 
     /// <summary>That value with its time zone dropped where it is a DateTime, and as it is otherwise.</summary>
     private static object? Clocked(object? evaluated)
@@ -71,7 +74,8 @@ public sealed class ValuedCondition<T>(Expression<Func<T, bool>> condition) : IC
         // The node's conversion goes back as it came, the BCL's null included.
         return new Piece(
             binary.Update(left.Expression, binary.Conversion, right.Expression),
-            left.NamesEntity || right.NamesEntity);
+            left.NamesEntity || right.NamesEntity
+        );
     }
 
     private static Piece Rebuilt(MemberExpression member)
@@ -93,7 +97,8 @@ public sealed class ValuedCondition<T>(Expression<Func<T, bool>> condition) : IC
         var called = Restated(instance);
         return new Piece(
             call.Update(called.Expression, Expressions(arguments)),
-            named || called.NamesEntity);
+            named || called.NamesEntity
+        );
     }
 
     private static Piece Rebuilt(ConditionalExpression choice)
@@ -103,7 +108,8 @@ public sealed class ValuedCondition<T>(Expression<Func<T, bool>> condition) : IC
         var unmet = Restated(choice.IfFalse);
         return new Piece(
             choice.Update(asked.Expression, met.Expression, unmet.Expression),
-            asked.NamesEntity || met.NamesEntity || unmet.NamesEntity);
+            asked.NamesEntity || met.NamesEntity || unmet.NamesEntity
+        );
     }
 
     private static Piece Rebuilt(InvocationExpression invocation)
@@ -112,7 +118,8 @@ public sealed class ValuedCondition<T>(Expression<Func<T, bool>> condition) : IC
         var arguments = invocation.Arguments.Select(Restated).ToList();
         return new Piece(
             invocation.Update(invoked.Expression, Expressions(arguments)),
-            invoked.NamesEntity || arguments.Any(argument => argument.NamesEntity));
+            invoked.NamesEntity || arguments.Any(argument => argument.NamesEntity)
+        );
     }
 
     private static Piece Rebuilt(NewExpression made)
@@ -139,7 +146,8 @@ public sealed class ValuedCondition<T>(Expression<Func<T, bool>> condition) : IC
         var body = Restated(lambda.Body);
         return new Piece(
             Expression.Lambda(lambda.Type, body.Expression, lambda.Parameters),
-            body.NamesEntity);
+            body.NamesEntity
+        );
     }
 
     private static IEnumerable<Expression> Expressions(IEnumerable<Piece> pieces)

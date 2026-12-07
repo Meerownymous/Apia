@@ -15,5 +15,6 @@ public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
 
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
         => inner.Matching(
-            conditions.Select(condition => new ValuedCondition<T>(condition).Statement()).ToArray());
+            conditions.Select(condition => new ValuedCondition<T>(condition).Statement()).ToArray()
+        );
 }

@@ -52,12 +52,14 @@ public sealed class FileMemory : IMemory
         var publication = new FilePublication(
             directory,
             new DirectoryGuard(directory, Visible, new SemaphoreSlim(1, 1)),
-            new FileCommitLog(directory));
+            new FileCommitLog(directory)
+        );
         var readers = new SharedDirectoryGuard(directory, Visible);
         var specialised = new SpecialisedStores<IPublication>(
             new FileStores(directory, identities, publication, readers),
             new PublishedStores(stores, readers),
-            publication);
+            publication
+        );
         recall = new ComposedRecall(new StoreVaults(specialised), warps);
         branches = new StoreBranches(
             specialised,
@@ -65,7 +67,9 @@ public sealed class FileMemory : IMemory
             warps,
             new QueuedCommitStep(
                 new DirectoryGuard(directory, Turn, new SemaphoreSlim(1, 1)),
-                new FileCommitStep(publication, new StoreCommitStep(specialised))));
+                new FileCommitStep(publication, new StoreCommitStep(specialised))
+            )
+        );
     }
 
     public IRecall Recall() => recall;

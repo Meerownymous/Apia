@@ -7,7 +7,8 @@ public sealed class ResolvedChanges<T>(
     IStore<T> store,
     IReadOnlyCollection<T> saved,
     IReadOnlyCollection<Guid> removed,
-    Reads read)
+    Reads read
+)
     : IWriting
 {
     public Task Write()

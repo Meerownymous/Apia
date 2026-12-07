@@ -18,8 +18,10 @@ public sealed class IdentitiesByMember(IIdentities inner) : IIdentities
                 : throw new InvalidOperationException(
                     $"The identity of {typeof(T).Name} is hand-written, so it names no member Marten could keep "
                     + $"the id in. Give it as With<{typeof(T).Name}>(entity => entity.Member), or compose "
-                    + "PostgresMemory with a Marten document store of your own."),
-            none => none);
+                    + "PostgresMemory with a Marten document store of your own."
+                ),
+            none => none
+        );
 
     public void NoteIdMembers(IIdMembers members) => inner.NoteIdMembers(members);
 

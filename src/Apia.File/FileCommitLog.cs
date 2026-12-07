@@ -47,7 +47,8 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     public async Task Append(
         LogState basis,
         IReadOnlyCollection<OneOf<SavedEntity, RemovedEntity>> changes,
-        IReadOnlyCollection<string> waiting)
+        IReadOnlyCollection<string> waiting
+    )
     {
         Directory.CreateDirectory(directory);
         var frame = Frame(basis.Sequence + 1, changes, waiting);
@@ -141,7 +142,8 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         => bytes.Length >= Head
             ? Number(bytes.AsSpan(0, 19)).Match(
                 sequence => Framed(known with { Sequence = sequence, Length = Head }, bytes.AsSpan(Head).ToArray(), Head),
-                _ => known)
+                _ => known
+            )
             : known;
 
     /// <summary>
@@ -169,7 +171,8 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                     at += FrameHead + frame.Length + FrameTail;
                     return true;
                 },
-                _ => false);
+                _ => false
+            );
         return frames;
     }
 
@@ -178,7 +181,8 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         => bytes.Length - at >= FrameHead
             ? Opened(bytes.AsSpan((int)at, FrameHead), at).Match<OneOf<FrameSpan, None>>(
                 frame => bytes.Length - at >= FrameHead + frame.Length + FrameTail ? frame : new None(),
-                none => none)
+                none => none
+            )
             : new None();
 
     /// <summary>The frame a head spells, starting at this offset, or <see cref="None"/> where the bytes spell no head.</summary>
@@ -190,8 +194,10 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         return Number(head.Slice(2, 19)).Match<OneOf<FrameSpan, None>>(
             sequence => length.Match<OneOf<FrameSpan, None>>(
                 counted => counted <= int.MaxValue ? new FrameSpan(at, sequence, (int)counted) : new None(),
-                none => none),
-            none => none);
+                none => none
+            ),
+            none => none
+        );
     }
 
     /// <summary>Whether the checksum at the tail of this frame matches its head and changes.</summary>
@@ -221,7 +227,8 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             {
                 case ["S", var folder, var type, var id, var version, var length]:
                     types[Path.Combine(folder, type)] = Changed(types, folder, type, frame.Sequence, Guid.ParseExact(id, "N"),
-                        new StoredPlace(state.Log, Guid.ParseExact(version, "N"), offset + at, int.Parse(length)));
+                        new StoredPlace(state.Log, Guid.ParseExact(version, "N"), offset + at, int.Parse(length))
+                    );
                     at += int.Parse(length) + 1;
                     changes++;
                     break;
@@ -251,7 +258,8 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         string type,
         long sequence,
         Guid id,
-        OneOf<StoredPlace, None> entry)
+        OneOf<StoredPlace, None> entry
+    )
         => types.TryGetValue(Path.Combine(folder, type), out var known)
             ? known with { Generation = sequence, Entries = known.Entries.SetItem(id, entry) }
             : new TypeLog(folder, type, sequence, ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty.Add(id, entry));
@@ -260,7 +268,8 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     private static byte[] Frame(
         long sequence,
         IReadOnlyCollection<OneOf<SavedEntity, RemovedEntity>> changes,
-        IReadOnlyCollection<string> waiting)
+        IReadOnlyCollection<string> waiting
+    )
     {
         using var body = new MemoryStream();
         foreach (var change in changes)
@@ -271,7 +280,8 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                     body.Write(saved.Body);
                     body.WriteByte((byte)'\n');
                 },
-                removed => body.Write(Encoding.UTF8.GetBytes($"R\t{removed.Directory}\t{removed.Type}\t{removed.Id:N}\n")));
+                removed => body.Write(Encoding.UTF8.GetBytes($"R\t{removed.Directory}\t{removed.Type}\t{removed.Id:N}\n"))
+            );
         foreach (var line in waiting)
             body.Write(Encoding.UTF8.GetBytes($"{line}\n"));
         using var frame = new MemoryStream();

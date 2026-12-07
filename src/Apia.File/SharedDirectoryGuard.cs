@@ -30,7 +30,8 @@ public sealed class SharedDirectoryGuard(string directory, string name) : IGuard
             if (waited >= Patience)
                 throw new TimeoutException(
                     $"A sole holder of {directory} has kept {name} for longer than {Patience}. A read of "
-                    + "this directory is waiting on it.");
+                    + "this directory is waiting on it."
+                );
             await Task.Delay(TimeSpan.FromMilliseconds(5));
             waited += TimeSpan.FromMilliseconds(5);
         }

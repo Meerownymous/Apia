@@ -17,7 +17,8 @@ namespace Apia.Postgres;
 /// <see cref="PatientCommitStep"/>.
 /// </summary>
 public sealed class PostgresCommitStep(
-    IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores)
+    IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores
+)
     : ICommitStep
 {
     public async Task<OneOf<Committed, Stale>> Outcome(IStagings staged)
@@ -32,7 +33,8 @@ public sealed class PostgresCommitStep(
         // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.
         return await outcome.Match(
             _ => Published(session, transaction),
-            stale => Task.FromResult<OneOf<Committed, Stale>>(stale));
+            stale => Task.FromResult<OneOf<Committed, Stale>>(stale)
+        );
     }
 
     /// <summary>
@@ -46,7 +48,8 @@ public sealed class PostgresCommitStep(
         // Asking for the changes notes each document type. Resolving them throws for an entity no id can be read
         // from, ahead of anything Marten would say about its type.
         new StagedBranchChanges(
-                staged.Changes(new PostgresStores(session, identities, new StoresNotingDocumentTypes(stores, documents))))
+            staged.Changes(new PostgresStores(session, identities, new StoresNotingDocumentTypes(stores, documents)))
+        )
             .Resolution();
         foreach (var document in documents)
             await store.Storage.Database.EnsureStorageExistsAsync(document);

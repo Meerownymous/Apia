@@ -26,7 +26,8 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         if (Logged(logged).Entries.TryGetValue(id, out var entry))
             return await entry.Match<Task<OneOf<Versioned<T>, NotFound>>>(
                 async place => new Versioned<T>(json.Entity(await Bytes(place)), place.Version),
-                _ => Task.FromResult<OneOf<Versioned<T>, NotFound>>(new NotFound()));
+                _ => Task.FromResult<OneOf<Versioned<T>, NotFound>>(new NotFound())
+            );
         return (await index.Places([id])).Places.TryGetValue(id, out var stored)
             ? new Versioned<T>(json.Entity(await Bytes(stored)), stored.Version)
             : new NotFound();
@@ -68,7 +69,8 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     public async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>> Changes(
         IReadOnlyDictionary<Guid, Versioned<T>> saved,
         IReadOnlyCollection<Guid> removed,
-        LogState logged)
+        LogState logged
+    )
     {
         // Every saved entity is serialised before anything is staged, so one that cannot be leaves the commit
         // with nothing to publish.
@@ -87,7 +89,8 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         // Only ids stored somewhere end bytes: the ones the index found, and the ones the log saved.
         steps.AddRange(
             Erasures(based.Places.Values.Concat(Logged(ids, entries)), readers)
-                .Select<Erasure, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(erasure => erasure));
+                .Select<Erasure, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(erasure => erasure)
+        );
         steps.Add(new Leftover(Path.Combine(directory, $"{type}.{readers.Generation}.reading"), readers));
         return steps;
     }
@@ -128,7 +131,8 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
             ? Array.Empty<StoredPlace>()
             : ids.SelectMany(id => entries.Entries.TryGetValue(id, out var entry)
                 ? entry.Match(place => new[] { place }, _ => Array.Empty<StoredPlace>())
-                : Array.Empty<StoredPlace>());
+                : Array.Empty<StoredPlace>()
+            );
 
     /// <summary>A mark file opened for reading, beside every other reader of its state.</summary>
     private static FileStream Mark(string path)
@@ -146,7 +150,8 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         IAsyncEnumerable<StoredEntity> based,
         TypeLog entries,
         IReadOnlyList<IDisposable> marks,
-        OneOf<SafeFileHandle, None> log)
+        OneOf<SafeFileHandle, None> log
+    )
     {
         try
         {

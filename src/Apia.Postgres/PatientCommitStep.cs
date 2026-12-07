@@ -19,7 +19,8 @@ namespace Apia.Postgres;
 /// A commit the database keeps refusing while every read stands ends in TimeoutException after thirty seconds.
 /// </remarks>
 public sealed class PatientCommitStep(
-    IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores, ICommitStep inner)
+    IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores, ICommitStep inner
+)
     : ICommitStep
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
@@ -43,7 +44,8 @@ public sealed class PatientCommitStep(
                         $"Postgres refused this commit for longer than {Patience}, and every time it did, "
                         + "asking the branch's reads again found all of them standing as they were read. "
                         + "The commit contradicts nothing and the database will not take it.",
-                        refused);
+                        refused
+                    );
             }
         }
     }

@@ -40,7 +40,8 @@ public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim 
             if (waited >= Patience)
                 throw new TimeoutException(
                     $"Another holder of {directory} has kept {name} for longer than {Patience}. A commit "
-                    + "or a read of this directory is waiting on it.");
+                    + "or a read of this directory is waiting on it."
+                );
             await Task.Delay(TimeSpan.FromMilliseconds(5));
             waited += TimeSpan.FromMilliseconds(5);
         }

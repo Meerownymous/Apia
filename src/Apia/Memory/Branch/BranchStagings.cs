@@ -21,7 +21,8 @@ public sealed class BranchStagings(IIdentities identities) : IStagings
             new LatestSaved<T>(new GivenIdentity<T>(identities)),
             new HashSet<Guid>(),
             new Dictionary<Guid, Guid>(),
-            new HashSet<Guid>());
+            new HashSet<Guid>()
+        );
         entries[typeof(T)] = created;
         staged.Add(new StagedTypeEntries<T>(created));
         return created;

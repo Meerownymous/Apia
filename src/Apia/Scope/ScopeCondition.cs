@@ -9,5 +9,6 @@ public sealed class ScopeCondition<T, TFilter>(IScope<T, TFilter> scope, TFilter
     public Expression<Func<T, bool>> Statement()
         => scope.Condition(filter).Match(
             stated => stated,
-            _ => new EveryEntity<T>().Statement());
+            _ => new EveryEntity<T>().Statement()
+        );
 }

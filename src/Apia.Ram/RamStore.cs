@@ -21,13 +21,15 @@ public sealed class RamStore<T>(IIdentity<T> identity, ICollection<IWriting> hel
         => Task.FromResult(
             entities.TryGetValue(id, out var stored)
                 ? OneOf<Versioned<T>, NotFound>.FromT0(stored)
-                : new NotFound());
+                : new NotFound()
+        );
 
     public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
         => Task.FromResult<IReadOnlyDictionary<Guid, Guid>>(
             ids.Distinct()
                 .Where(entities.ContainsKey)
-                .ToDictionary(id => id, id => entities[id].Version));
+                .ToDictionary(id => id, id => entities[id].Version)
+        );
 
     public IAsyncEnumerable<T> All()
         => entities.Values.Select(stored => stored.Entity).ToAsyncEnumerable();
@@ -36,7 +38,8 @@ public sealed class RamStore<T>(IIdentity<T> identity, ICollection<IWriting> hel
         => conditions
             .Aggregate(
                 entities.Values.Select(stored => stored.Entity),
-                (narrowed, condition) => narrowed.Where(condition.Compile()))
+                (narrowed, condition) => narrowed.Where(condition.Compile())
+            )
             .ToAsyncEnumerable();
 
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)

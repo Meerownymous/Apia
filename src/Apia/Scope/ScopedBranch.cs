@@ -14,7 +14,8 @@ public sealed class ScopedBranch<TFilter>(
     IBranch inner,
     IWarps warps,
     IScopes<TFilter> scopes,
-    TFilter filter)
+    TFilter filter
+)
     : IBranch
 {
     public IRecall Recall() => new ScopeRecall<TFilter>(inner.Recall(), warps, scopes, filter);
@@ -24,14 +25,17 @@ public sealed class ScopedBranch<TFilter>(
             scope => scope.CanWrite(entity, filter)
                 ? inner.Save(entity)
                 : throw new UnauthorizedAccessException(
-                    $"Cannot save {typeof(T).Name}: the scope in force does not permit writing it."),
-            _ => inner.Save(entity));
+                    $"Cannot save {typeof(T).Name}: the scope in force does not permit writing it."
+                ),
+            _ => inner.Save(entity)
+        );
 
     public async Task Delete<T>(Guid id)
     {
         await scopes.Scope<T>().Match(
             scope => Refuse(scope, id),
-            _ => Task.CompletedTask);
+            _ => Task.CompletedTask
+        );
         await inner.Delete<T>(id);
     }
 
@@ -43,7 +47,9 @@ public sealed class ScopedBranch<TFilter>(
             {
                 if (!scope.CanDelete(entity, filter))
                     throw new UnauthorizedAccessException(
-                        $"Cannot delete {typeof(T).Name} {id}: the scope in force does not permit removing it.");
+                        $"Cannot delete {typeof(T).Name} {id}: the scope in force does not permit removing it."
+                    );
             },
-            _ => { });
+            _ => { }
+        );
 }

@@ -13,5 +13,6 @@ public sealed class TranslatableVault<T>(IVault<T> inner) : IVault<T>
 
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
         => inner.Matching(
-            conditions.Select(condition => new TranslatableCondition<T>(condition).Statement()).ToArray());
+            conditions.Select(condition => new TranslatableCondition<T>(condition).Statement()).ToArray()
+        );
 }

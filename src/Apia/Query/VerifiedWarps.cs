@@ -20,8 +20,11 @@ public sealed class VerifiedWarps(IWarps inner) : IWarps
                         warped.Where(conditions.Condition<T>().Statement().Compile()),
                         Named(inner.ReadTypes(query)).Concat(warpOpened),
                         recall,
-                        this)),
-                none => none);
+                        this
+                    )
+                ),
+                none => none
+            );
     }
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall)
@@ -30,8 +33,10 @@ public sealed class VerifiedWarps(IWarps inner) : IWarps
         return inner.Result(query, new TypeObservingRecall(recall, this, warpOpened))
             .Match<OneOf<Task<T>, None>>(
                 warped => OneOf<Task<T>, None>.FromT0(
-                    Verified(query, warped, Named(inner.ReadTypes(query)).Concat(warpOpened), recall, this)),
-                none => none);
+                    Verified(query, warped, Named(inner.ReadTypes(query)).Concat(warpOpened), recall, this)
+                ),
+                none => none
+            );
     }
 
     public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IAggregateQuery<T> query) => inner.ReadTypes(query);
@@ -44,7 +49,8 @@ public sealed class VerifiedWarps(IWarps inner) : IWarps
         IAsyncEnumerable<T> warped,
         IEnumerable<Type> covered,
         IRecall recall,
-        IWarps warps)
+        IWarps warps
+    )
     {
         var answer = await warped.ToListAsync();
         var opened = new ConcurrentBag<Type>();
@@ -53,7 +59,8 @@ public sealed class VerifiedWarps(IWarps inner) : IWarps
             CanonicalUnordered(answer),
             CanonicalUnordered(await query.Results(new TypeObservingRecall(recall, warps, opened)).ToListAsync()),
             opened,
-            covered);
+            covered
+        );
         foreach (var result in answer)
             yield return result;
     }
@@ -64,7 +71,8 @@ public sealed class VerifiedWarps(IWarps inner) : IWarps
         Task<T> warped,
         IEnumerable<Type> covered,
         IRecall recall,
-        IWarps warps)
+        IWarps warps
+    )
     {
         var answer = await warped;
         var opened = new ConcurrentBag<Type>();
@@ -73,7 +81,8 @@ public sealed class VerifiedWarps(IWarps inner) : IWarps
             Canonical(answer),
             Canonical(await query.Result(new TypeObservingRecall(recall, warps, opened))),
             opened,
-            covered);
+            covered
+        );
         return answer;
     }
 
@@ -82,13 +91,15 @@ public sealed class VerifiedWarps(IWarps inner) : IWarps
     {
         if (warped != own)
             throw new InvalidOperationException(
-                $"The warp of {asked.Name} answers {warped} where {asked.Name} itself answers {own}.");
+                $"The warp of {asked.Name} answers {warped} where {asked.Name} itself answers {own}."
+            );
         var missing = opened.Except(covered).Select(type => type.Name).Order(StringComparer.Ordinal).ToList();
         if (missing.Count > 0)
             throw new InvalidOperationException(
                 $"{asked.Name} reads {string.Join(", ", missing)}, which its warp leaves out. Name " +
                 $"{string.Join(", ", missing.Select(name => $"typeof({name})"))} in the ReadTypes() of the warp " +
-                $"of {asked.Name}, which lists every entity type the warp's own statement reads.");
+                $"of {asked.Name}, which lists every entity type the warp's own statement reads."
+            );
     }
 
     /// <summary>The types a warp names, none where no warp was given.</summary>

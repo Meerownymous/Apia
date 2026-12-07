@@ -16,7 +16,8 @@ public sealed class FileStore<T>(
     IIdentity<T> identity,
     IPublication publication,
     IGuard guard,
-    IEntityFile<T> file)
+    IEntityFile<T> file
+)
     : IStore<T>
 {
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)

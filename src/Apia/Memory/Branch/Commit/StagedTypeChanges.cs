@@ -26,7 +26,8 @@ public sealed class StagedTypeChanges<T>(IStore<T> store, Staged<T> staged) : IS
             store,
             saved.Values.ToList(),
             staged.Removed.Where(id => !saved.ContainsKey(id)).ToList(),
-            Read());
+            Read()
+        );
 
     /// <summary>What the branch read of this type, at a version or as absent.</summary>
     private Reads Read() => new(staged.Read, staged.Absent);

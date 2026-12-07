@@ -23,7 +23,8 @@ public sealed class StandingReads(IDocumentType mapping, Reads read) : IStorageO
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
     {
         builder.Append(
-            $"select d.id, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d where d.id = any(");
+            $"select d.id, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d where d.id = any("
+        );
         builder.AppendParameter(new ReadIds(read).ToArray());
         builder.Append(")");
         if (mapping.TenancyStyle != TenancyStyle.Conjoined)
@@ -59,6 +60,7 @@ public sealed class StandingReads(IDocumentType mapping, Reads read) : IStorageO
                 new DBConcurrencyException($"A read of {mapping.DocumentType.Name} has moved since the branch made it.")
                 {
                     Data = { [typeof(Changed)] = moved }
-                });
+                }
+            );
     }
 }

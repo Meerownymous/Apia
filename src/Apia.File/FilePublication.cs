@@ -99,7 +99,8 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         {
             foreach (var (type, changes) in await Merged(state))
                 merged.AddRange(
-                    await new SortedEntityIndex(type.Directory, type.Type).Merged(changes, sequence, type.Generation));
+                    await new SortedEntityIndex(type.Directory, type.Type).Merged(changes, sequence, type.Generation)
+                );
             merged.Add(await log.Successor(state, sequence));
         }
         catch
@@ -114,7 +115,8 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
             kept.Select(Line)
                 .Concat(merged.Select(step => step.Match(move => Line(move), erasure => Line(erasure), leftover => Line(leftover))))
                 .Concat(state.Waiting.Except(Settled(state)))
-                .Append(Line(new Leftover(state.Log, new Readers(directory, LogReaders, state.Generation)))));
+                .Append(Line(new Leftover(state.Log, new Readers(directory, LogReaders, state.Generation))))
+        );
         await Settle(await log.State());
     }
 
@@ -131,7 +133,8 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
             foreach (var (id, entry) in type.Entries)
                 changes.Add(await entry.Match<Task<OneOf<SavedEntity, RemovedEntity>>>(
                     async place => new SavedEntity(type.Directory, type.Type, id, place.Version, await Body(place)),
-                    _ => Task.FromResult<OneOf<SavedEntity, RemovedEntity>>(new RemovedEntity(type.Directory, type.Type, id))));
+                    _ => Task.FromResult<OneOf<SavedEntity, RemovedEntity>>(new RemovedEntity(type.Directory, type.Type, id))
+                ));
             merged[key] = (type, changes);
         }
         // A store stages its type's changes one after another, so the type is looked up once per run of them,
@@ -151,12 +154,14 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     private static List<OneOf<SavedEntity, RemovedEntity>> Into(
         Dictionary<string, (TypeLog Type, List<OneOf<SavedEntity, RemovedEntity>> Changes)> merged,
         string folder,
-        string name)
+        string name
+    )
     {
         if (!merged.TryGetValue(Path.Combine(folder, name), out var type))
             merged[Path.Combine(folder, name)] = type = (
                 new TypeLog(folder, name, 0, System.Collections.Immutable.ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty),
-                new List<OneOf<SavedEntity, RemovedEntity>>());
+                new List<OneOf<SavedEntity, RemovedEntity>>()
+            );
         return type.Changes;
     }
 
@@ -265,7 +270,8 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
             waiting
                 .Except(due)
                 .Concat(Leftovers(due).Where(leftover => System.IO.File.Exists(leftover.File)).Select<Leftover, OneOf<Erasure, Leftover>>(leftover => leftover))
-                .ToList());
+                .ToList()
+        );
     }
 
     /// <summary>The steps among these whose readers have all finished.</summary>
@@ -401,7 +407,8 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         => step.Match(
             move => $"M\t{move.Pending}\t{move.Target}",
             erasure => $"E\t{erasure.File}\t{erasure.Offset}\t{erasure.Length}\t{erasure.Waiting.Directory}\t{erasure.Waiting.Type}\t{erasure.Waiting.Generation}",
-            leftover => $"L\t{leftover.File}\t{leftover.Waiting.Directory}\t{leftover.Waiting.Type}\t{leftover.Waiting.Generation}");
+            leftover => $"L\t{leftover.File}\t{leftover.Waiting.Directory}\t{leftover.Waiting.Type}\t{leftover.Waiting.Generation}"
+        );
 
     /// <summary>Every step the lines name, each by its first field.</summary>
     private static IEnumerable<OneOf<PendingMove, Erasure, Leftover>> Steps(IEnumerable<string> lines)
@@ -423,7 +430,8 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         => steps.SelectMany(step => step.Match(
             _ => Array.Empty<OneOf<Erasure, Leftover>>(),
             erasure => new OneOf<Erasure, Leftover>[] { erasure },
-            leftover => new OneOf<Erasure, Leftover>[] { leftover }));
+            leftover => new OneOf<Erasure, Leftover>[] { leftover }
+        ));
 
     private static IEnumerable<Erasure> Erasures(IEnumerable<OneOf<Erasure, Leftover>> steps)
         => steps.SelectMany(step => step.Match(erasure => new[] { erasure }, _ => Array.Empty<Erasure>()));

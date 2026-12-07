@@ -16,5 +16,6 @@ public sealed class MemberIdentity<T>(Expression<Func<T, Guid>> member) : IIdent
             : throw new ArgumentException(
                 $"The id of {typeof(T).Name} is given by {member}, which reads no member of the entity itself. "
                 + $"Name the member that holds the id, or implement IIdentity<{typeof(T).Name}>.",
-                nameof(member));
+                nameof(member)
+            );
 }

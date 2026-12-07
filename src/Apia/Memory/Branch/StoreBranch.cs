@@ -14,7 +14,8 @@ public sealed class StoreBranch(
     IStores stores,
     IIdentities identities,
     IWarps warps,
-    ICommitStep step)
+    ICommitStep step
+)
     : IBranch
 {
     private readonly IStagings stagings = new BranchStagings(identities);
