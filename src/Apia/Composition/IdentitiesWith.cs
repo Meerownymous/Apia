@@ -10,10 +10,8 @@ namespace Apia.Composition;
 public sealed class IdentitiesWith<TEntity>(IIdentities inner, IIdentity<TEntity> identity)
     : IIdentities
 {
-    private readonly Expression<Func<TEntity, Guid>> called = entity => identity.Of(entity);
+    private readonly Expression<Func<TEntity, Guid>> id = entity => identity.Of(entity);
 
     public OneOf<Expression<Func<T, Guid>>, None> Identity<T>()
-        => called is Expression<Func<T, Guid>> stated
-            ? OneOf<Expression<Func<T, Guid>>, None>.FromT0(stated)
-            : inner.Identity<T>();
+        => id is Expression<Func<T, Guid>> stated ? stated : inner.Identity<T>();
 }

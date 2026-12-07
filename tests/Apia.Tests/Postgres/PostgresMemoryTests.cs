@@ -126,6 +126,29 @@ public sealed class PostgresMemoryTests
     }
 
     [SkippableFact]
+    public async Task Vault_Matching_ReadsThePrimaryKey_ForAConditionOnTheIdMember()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var memory = new PostgresMemory(
+            $"{connection};Maximum Pool Size=4;Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            schema,
+            new IdentityFor<Post>(post => post.PostId));
+        var id = Guid.NewGuid();
+        var branch = memory.Branches().Branch();
+        await branch.Save(new Post(id, Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch));
+        await branch.Commit();
+        await using var database = NpgsqlDataSource.Create(connection);
+        // The document now names another id than its row, so only a search of the row's key finds it.
+        await using var parted = database.CreateCommand(
+            $"update {schema}.mt_doc_post set data = jsonb_set(data, '{{PostId}}', to_jsonb(gen_random_uuid()))");
+        await parted.ExecuteNonQueryAsync();
+
+        Assert.True(await memory.Recall().Vault<Post>().Matching(post => post.PostId == id).AnyAsync());
+    }
+
+    [SkippableFact]
     public async Task Branch_Commit_Removes_AsTheFirstThingAskedOfAMemory()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;

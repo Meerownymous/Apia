@@ -11,7 +11,7 @@ public sealed class JoinedIdentities(params IIdentities[] given) : IIdentities
 
     public OneOf<Expression<Func<T, Guid>>, None> Identity<T>()
     {
-        // A memory asks this for every entity it saves: the latest part knowing T answers, allocating nothing.
+        // A memory may ask this on every operation: the latest part knowing T answers, allocating nothing.
         for (var index = parts.Length - 1; index >= 0; index--)
         {
             var answer = parts[index].Identity<T>();

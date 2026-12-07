@@ -18,17 +18,17 @@ public sealed class StoresNotingIdMembers(
 {
     public OneOf<IStore<T>, None> Store<T>(IDocumentSession session)
     {
-        identities.Identity<T>().Switch(
-            stated =>
-            {
-                // A computed id names no member, which leaves the type to Marten's own convention.
-                // Looking first spares every later read the lock a write takes; writing twice writes the same member.
-                if (stated.Body is MemberExpression { Expression: ParameterExpression } named
-                    && !members.ContainsKey(typeof(T)))
-                    members[typeof(T)] = named.Member;
-            },
-            _ => { }
-        );
+        identities.Identity<T>().Switch(Note, _ => { });
         return inner.Store<T>(session);
+    }
+
+    /// <summary>
+    /// Notes the member of type T where its id names one; a computed id leaves the type to Marten's own convention.
+    /// </summary>
+    private void Note<T>(Expression<Func<T, Guid>> id)
+    {
+        // Looking first spares every later read the lock a write takes; writing twice writes the same member.
+        if (id.Body is MemberExpression { Expression: ParameterExpression } named && !members.ContainsKey(typeof(T)))
+            members[typeof(T)] = named.Member;
     }
 }

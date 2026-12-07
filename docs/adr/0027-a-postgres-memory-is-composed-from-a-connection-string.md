@@ -102,7 +102,7 @@ create the schema ahead.
   tests.
 - Amends [ADR-0003](0003-memory-is-constructed.md): identities also come as a list.
 - A lookup is asked of the latest identity first and ends at the first that knows the type, since a memory
-  asks it for every entity it saves. `JoinedIdentitiesTests` holds that.
+  may ask it on every operation. `JoinedIdentitiesTests` holds that.
 
 ## Considered Options
 

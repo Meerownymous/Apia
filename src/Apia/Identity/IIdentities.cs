@@ -12,8 +12,8 @@ public interface IIdentities
 {
     /// <summary>
     /// The id of an entity of type T, stated as an expression over the entity, or <see cref="None"/> when the
-    /// composition has none for T. A type is answered with the same expression every time, since a memory compiles
-    /// an expression once.
+    /// composition has none for T. The answer for a type holds as long as the identities do: a memory compiles it
+    /// once.
     /// </summary>
     OneOf<Expression<Func<T, Guid>>, None> Identity<T>();
 }

@@ -15,8 +15,8 @@ public sealed class IdentitiesByMember(IIdentities inner) : IIdentities
             stated => stated.Body is MemberExpression { Expression: ParameterExpression }
                 ? stated
                 : throw new InvalidOperationException(
-                    $"The identity of {typeof(T).Name} is hand-written, so it names no member Marten could keep "
-                    + $"the id in. Give it as With<{typeof(T).Name}>(entity => entity.Member), or compose "
+                    $"The identity of {typeof(T).Name} computes the id, so it names no member Marten could keep "
+                    + $"it in. Give it as With<{typeof(T).Name}>(entity => entity.Member), or compose "
                     + "PostgresMemory with a Marten document store of your own."),
             none => none
         );

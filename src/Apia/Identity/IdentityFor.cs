@@ -9,12 +9,10 @@ namespace Apia.Identity;
 /// </summary>
 public sealed class IdentityFor<TEntity>(Expression<Func<TEntity, Guid>> member) : IIdentities
 {
-    private readonly Expression<Func<TEntity, Guid>> own = OwnMember(member);
+    private readonly Expression<Func<TEntity, Guid>> id = OwnMember(member);
 
     public OneOf<Expression<Func<T, Guid>>, None> Identity<T>()
-        => own is Expression<Func<T, Guid>> stated
-            ? OneOf<Expression<Func<T, Guid>>, None>.FromT0(stated)
-            : new None();
+        => id is Expression<Func<T, Guid>> stated ? stated : new None();
 
     /// <summary>The expression, where it reads a member of the entity itself, which every backend can follow.</summary>
     private static Expression<Func<TEntity, Guid>> OwnMember(Expression<Func<TEntity, Guid>> member)

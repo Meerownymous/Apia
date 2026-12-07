@@ -23,14 +23,14 @@ one user. A condition already reaches a backend as an expression it may translat
 ## Consequences
 
 - `IIdentities` has one method. `IIdMembers`, `IdMembersExcept` and `MemberIdentity` are gone.
-- `IIdentity<T>`, the compositions a caller writes, the Postgres tables and every answer of a memory stay.
-- A type is answered with the same expression every time. A memory compiles an expression once and keeps it as
-  long as the expression lives, so `IIdentities` written from scratch hold their expressions in fields.
-- `IIdentities` written from scratch that answer a member expression work on Postgres.
+- `IIdentity<T>`, the compositions a caller writes, the Postgres tables and the answers of a memory stay.
+- The answer for a type holds as long as the identities do. A memory compiles it once for each `IIdentities` it
+  is composed from.
+- Marten learns a type at its first use, so whatever Marten has to say about a type is said then.
 - Amends [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md): the member is read from
   the expression, type by type as the memory first uses it.
-- `PostgresMemoryTests` holds that a memory finds and removes what another one saved as the first thing it is
-  asked, and that many first reads at once all answer.
+- `PostgresMemoryTests` holds that a condition on the id member reads the primary key, that a memory finds and
+  removes what another one saved as the first thing it is asked, and that many first reads at once all answer.
 
 ## Considered Options
 
