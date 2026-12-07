@@ -61,21 +61,18 @@ The body shows the whole flow: what it reads, what it refuses, what it saves and
 
 ```csharp
 public sealed class PostTagging(IBranches branches)
-    : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(
-        stale => stale,
-        async (wish, answer) =>
-        {
-            var branch = branches.Branch();
-            var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
-                .Includes(wish.PostId);
-            var blank = string.IsNullOrWhiteSpace(wish.Label);
-            var tag = NewTag(wish);
-            await branch.Save(tag);
-            return await answer.When(!owns, () => new NoSuchPost(wish.PostId))
-                .When(blank, () => new Unacceptable("A tag needs a label."))
-                .ElseCommit(branch, tag);
-        }
-    )
+    : WritingUseCaseEnvelope<PostTagging.Wish, Tag, NoSuchPost, Unacceptable>(async (wish, answer) =>
+    {
+        var branch = branches.Branch();
+        var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
+            .Includes(wish.PostId);
+        var blank = string.IsNullOrWhiteSpace(wish.Label);
+        var tag = NewTag(wish);
+        await branch.Save(tag);
+        return await answer.When(!owns, () => new NoSuchPost(wish.PostId))
+            .When(blank, () => new Unacceptable("A tag needs a label."))
+            .ElseCommit(branch, tag);
+    })
 {
     /// <summary>A person's wish to label one of their posts.</summary>
     public sealed record Wish(Guid OwnerId, Guid PostId, string Label);
@@ -90,8 +87,8 @@ public sealed class PostTagging(IBranches branches)
 - The first refusal that applies wins and leaves the branch uncommitted. Where none applies, `ElseCommit` commits the
   branch and answers with the success it is handed or with the stale outcome.
 - A condition that takes a call is named in a variable above the chain: `blank`, `untitled`, `acceptable`.
-- The `IAnswer` comes from `UseCaseEnvelope`, whose first argument states once what a stale branch is answered with:
-  `stale => stale`.
+- A use case that writes wears `WritingUseCaseEnvelope`: it names its outcomes, the envelope adds `Stale` to them and
+  hands the body the `IAnswer`.
 
 ### Folders of an application
 
@@ -100,6 +97,7 @@ The folders are the entities of the problem domain, and each name says what the 
 ```text
 UseCases/
 ├── IUseCase, UseCaseEnvelope, AsUseCase     the shape of a use case
+├── WritingUseCaseEnvelope                   the shape of a use case that writes
 ├── IOwnership, IChange                      the shape of a step that use cases share
 ├── IAnswer, OpenAnswer, RefusedAnswer       the answer a writing use case ends in
 ├── Deleted, Unacceptable                    outcomes that every entity shares

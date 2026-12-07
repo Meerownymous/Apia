@@ -1,7 +1,5 @@
 using Apia.Memory;
 using Apia.Memory.Branch;
-using Apia.Memory.Branch.Commit;
-using OneOf;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Tags;
@@ -10,22 +8,19 @@ namespace Timelines.UseCases.Timelines.Deletion;
 
 /// <summary>Deletes a timeline of the person together with its posts and their tags.</summary>
 public sealed class TimelineDeletion(IBranches branches)
-    : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(
-        stale => stale,
-        async (wish, answer) =>
-        {
-            var branch = branches.Branch();
-            var owns = await new TimelineOwnership(branch.Recall(), wish.OwnerId)
-                .Includes(wish.TimelineId);
-            await branch.Delete<Timeline>(wish.TimelineId);
-            await DeletePostsWithTags(branch, wish.TimelineId);
-            return await answer.When(!owns, () => new NoSuchTimeline(wish.TimelineId))
-                .ElseCommit(
-                    branch,
-                    new Deleted(wish.TimelineId)
-                );
-        }
-    )
+    : WritingUseCaseEnvelope<TimelineDeletion.Wish, Deleted, NoSuchTimeline>(async (wish, answer) =>
+    {
+        var branch = branches.Branch();
+        var owns = await new TimelineOwnership(branch.Recall(), wish.OwnerId)
+            .Includes(wish.TimelineId);
+        await branch.Delete<Timeline>(wish.TimelineId);
+        await DeletePostsWithTags(branch, wish.TimelineId);
+        return await answer.When(!owns, () => new NoSuchTimeline(wish.TimelineId))
+            .ElseCommit(
+                branch,
+                new Deleted(wish.TimelineId)
+            );
+    })
 {
     /// <summary>A person's wish to forget one of their timelines with everything in it.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId);
