@@ -1,4 +1,5 @@
 using Apia;
+using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
@@ -23,6 +24,12 @@ public sealed class RamMemory : IMemory
 {
     private readonly IRecall recall;
     private readonly IBranches branches;
+
+    /// <summary>A memory of the identified types, whose queries all answer by their own implementation.</summary>
+    public RamMemory(params IIdentities[] identities)
+        : this(new JoinedIdentities(identities), new EmptyWarps())
+    {
+    }
 
     /// <summary>A memory in which every entity type keeps the in-process store Ram gives it.</summary>
     public RamMemory(IIdentities identities, IWarps warps)

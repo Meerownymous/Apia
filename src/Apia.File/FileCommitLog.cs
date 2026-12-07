@@ -32,7 +32,8 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         try
         {
             var known = Current(latest.Match(state => state, _ => Empty(Newest())));
-            var length = System.IO.File.Exists(known.Log) ? new FileInfo(known.Log).Length : 0;
+            var file = new FileInfo(known.Log);
+            var length = file.Exists ? file.Length : 0;
             var read = length > known.Length ? await ReadOn(known, length) : known;
             latest = read;
             return read;
@@ -101,12 +102,19 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                 .Max()
             : 0;
 
-    /// <summary>The known state, or the empty state of a later log where a merge has started one since.</summary>
+    /// <summary>
+    /// The known state while its log is the newest, else the empty state of the newest log. A merge starts the next
+    /// log and older logs go oldest first, so a standing log without a successor is the newest, and a log that is
+    /// gone leaves the newest to be looked up among the files.
+    /// </summary>
     private LogState Current(LogState known)
     {
         var generation = known.Generation;
+        // The successor is asked for first: a log still standing after its successor was found missing had none.
         while (System.IO.File.Exists(Log(generation + 1)))
             generation++;
+        if (!System.IO.File.Exists(Log(generation)))
+            generation = Newest();
         return generation == known.Generation ? known : Empty(generation);
     }
 
