@@ -17,7 +17,10 @@ Once the log holds more than 256 changed entities or a mebibyte, the commit that
 log and its own changes into the index and bodies of each type, as [ADR-0019](0019-a-file-commit-appends-what-it-changed.md)
 writes them, and starts the log of the next generation, empty. The merge goes out as a publication record,
 so it stays all or nothing across types and a run that finds the record finishes it. The old log goes once
-no stream reads it, which streams show by a mark of their own, `.apia.<generation>.reading`.
+no stream reads it, which streams show by a mark of their own, `.apia.<generation>.reading`. Old logs go
+oldest first, and one the system keeps holds every newer one back. A memory therefore holds the newest log
+while its own stands without a successor, and one that finds its log gone looks the newest up among the
+directory's files.
 
 What a frame replaced or deleted is overwritten without a flush, after every point read of an earlier state
 has ended. The log names those erasures until the merge, which flushes the bodies they lie in; a memory that
@@ -68,8 +71,13 @@ one process took 313–631 ms before and 332–668 ms after; the disk sets much 
 - Every 256 changed entities, or every mebibyte of log, one commit also merges the log: it costs what a commit
   of ADR-0019 cost, the copy of the index included, plus the flush of the empty next log.
 - A commit of more than 256 entities goes straight to the merge, so seeding writes each body once.
-- A read opens the log's directory entry beside the index: it asks whether a next log exists and how long the
-  current one is, and reads only frames it has not read yet.
+- A read opens the log's directory entry beside the index: it asks whether a next log exists, whether the
+  current one stands and how long it is, and reads only frames it has not read yet.
+- A memory whose log is gone lists the directory to find the newest: once after standing idle through two
+  merges or more, and on every read of a directory that has no log yet, until its first commit. A listing took
+  9 µs in a directory of five files, beside a point read of 60 µs.
+- The order of deletion holds where every process over a directory runs a version that keeps it. An earlier
+  one deletes newer logs first and writes on to a log it fell behind on.
 - A memory holds what the log says of every type, at most 256 entities and their places.
 - A frame's erasures reach the disk with the merge or a later flush of the same file. Until then the log
   names them, and a memory that starts afresh carries them out again.
