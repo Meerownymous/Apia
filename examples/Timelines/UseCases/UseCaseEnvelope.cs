@@ -5,10 +5,13 @@ namespace Timelines.UseCases;
 /// </summary>
 public abstract class UseCaseEnvelope<TRequest, TOutcome> : IUseCase<TRequest, TOutcome>
 {
-    private readonly IUseCase<TRequest, TOutcome> inner;
+    private readonly Func<TRequest, Task<TOutcome>> inner;
 
     /// <summary>The use case that answers as the one given.</summary>
-    public UseCaseEnvelope(IUseCase<TRequest, TOutcome> inner) => this.inner = inner;
+    public UseCaseEnvelope(Func<TRequest, Task<TOutcome>> inner) => this.inner = inner;
 
-    public Task<TOutcome> Run(TRequest request) => inner.Run(request);
+    /// <summary>The use case that answers as the one given.</summary>
+    public UseCaseEnvelope(IUseCase<TRequest, TOutcome> inner) : this(inner.Run){ }
+
+    public async Task<TOutcome> Run(TRequest request) => await inner(request);
 }
