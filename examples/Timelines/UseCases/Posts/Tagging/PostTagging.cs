@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text;
-using Apia;
 using Apia.Identity;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
@@ -17,14 +16,14 @@ public sealed class PostTagging(IBranches branches)
         var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
             .Includes(wish.PostId);
         var tag = NewTag(wish);
-        return !owns
-            ? new NoSuchPost(wish.PostId)
-            : string.IsNullOrWhiteSpace(wish.Label)
-                ? new Unacceptable("A tag needs a label.")
-                : await branch.Save(tag)
-                    .Then(branch.Commit) is { Value: Stale stale }
-                        ? stale
-                        : tag;
+        await branch.Save(tag);
+        return owns switch
+        {
+            false => new NoSuchPost(wish.PostId),
+            _ when string.IsNullOrWhiteSpace(wish.Label) => new Unacceptable("A tag needs a label."),
+            _ when await branch.Commit() is { Value: Stale stale } => stale,
+            _ => tag
+        };
     })
 {
     /// <summary>A person's wish to label one of their posts.</summary>
@@ -35,7 +34,7 @@ public sealed class PostTagging(IBranches branches)
         new(
             new TagIdentityFromPostAndLabel()
                 .Of(
-                    new PostAndLabel(wish.PostId, wish.Label)
+                    new TagKey(wish.PostId, wish.Label)
                 ),
             wish.PostId,
             wish.OwnerId,
@@ -43,10 +42,10 @@ public sealed class PostTagging(IBranches branches)
         );
 
     /// <summary>The pair a tag is identified by: one post carries one label once.</summary>
-    private sealed record PostAndLabel(Guid PostId, string Label);
+    private sealed record TagKey(Guid PostId, string Label);
 
     /// <summary>The id of a tag derived from its post and label, so that labelling twice is one tag and a racing label meets the first.</summary>
-    private sealed class TagIdentityFromPostAndLabel() : IdentityEnvelope<PostAndLabel>(
+    private sealed class TagIdentityFromPostAndLabel() : IdentityEnvelope<TagKey>(
         entity =>
             new Guid(
                 MD5.HashData(

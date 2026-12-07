@@ -1,4 +1,3 @@
-using Apia;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
@@ -15,14 +14,14 @@ public sealed class TimelinePosting(IBranches branches, IClock clock)
         var owns = await new TimelineOwnership(branch.Recall(), wish.OwnerId)
             .Includes(wish.TimelineId);
         var post = NewPost(wish, clock);
-        return !owns
-            ? new NoSuchTimeline(wish.TimelineId)
-            : !Acceptable(wish)
-                ? Refusal(wish)
-                : await branch.Save(post)
-                    .Then(branch.Commit) is { Value: Stale stale }
-                        ? stale
-                        : post;
+        await branch.Save(post);
+        return owns switch
+        {
+            false => new NoSuchTimeline(wish.TimelineId),
+            _ when !Acceptable(wish) => Refusal(wish),
+            _ when await branch.Commit() is { Value: Stale stale } => stale,
+            _ => post
+        };
     })
 {
     /// <summary>A person's wish to remember a place, a link or a text in one of their timelines.</summary>

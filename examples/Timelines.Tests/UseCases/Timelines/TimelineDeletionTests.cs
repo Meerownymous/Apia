@@ -1,3 +1,4 @@
+using Timelines.UseCases.Posts;
 using Apia;
 using Apia.Seeding;
 using Xunit;
@@ -125,6 +126,44 @@ public sealed class TimelineDeletionTests
             await new TimelineDeletion(memory.Branches())
                 .Run(new(Guid.NewGuid(), travel.TimelineId))
                 .Match(_ => false, _ => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Run_KeepsTheTimeline_WhenItBelongsToSomeoneElse(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel)
+            .Plant(memory);
+        await new TimelineDeletion(memory.Branches())
+            .Run(new(Guid.NewGuid(), travel.TimelineId));
+
+        Assert.Single(
+            await memory.All<Timeline>()
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Run_KeepsThePosts_WhenTheTimelineBelongsToSomeoneElse(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(
+            travel,
+            new PostOfTimeline(postId, "mine")
+        )
+            .Plant(memory);
+        await new TimelineDeletion(memory.Branches())
+            .Run(new(Guid.NewGuid(), travel.TimelineId));
+
+        Assert.Single(
+            await memory.All<Post>()
+                .ToListAsync()
         );
     }
 }

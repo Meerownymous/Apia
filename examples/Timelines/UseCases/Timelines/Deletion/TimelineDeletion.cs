@@ -1,4 +1,3 @@
-using Apia;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
@@ -16,13 +15,14 @@ public sealed class TimelineDeletion(IBranches branches)
         var branch = branches.Branch();
         var owns = await new TimelineOwnership(branch.Recall(), wish.OwnerId)
             .Includes(wish.TimelineId);
-        return !owns
-            ? new NoSuchTimeline(wish.TimelineId)
-            : await branch.Delete<Timeline>(wish.TimelineId)
-                .Then(() => DeletePostsWithTags(branch, wish.TimelineId))
-                .Then(branch.Commit) is { Value: Stale stale }
-                    ? stale
-                    : new Deleted(wish.TimelineId);
+        await branch.Delete<Timeline>(wish.TimelineId);
+        await DeletePostsWithTags(branch, wish.TimelineId);
+        return owns switch
+        {
+            false => new NoSuchTimeline(wish.TimelineId),
+            _ when await branch.Commit() is { Value: Stale stale } => stale,
+            _ => new Deleted(wish.TimelineId)
+        };
     })
 {
     /// <summary>A person's wish to forget one of their timelines with everything in it.</summary>
