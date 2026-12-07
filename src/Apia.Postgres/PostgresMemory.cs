@@ -45,7 +45,13 @@ public sealed class PostgresMemory : IMemory
 
     /// <summary>The memory of the connection string and the identities, keeping its tables in the given schema.</summary>
     public PostgresMemory(string connection, string schema, params IIdentities[] identities)
-        : this(Settings(connection), schema, new JoinedIdentities(identities))
+        : this(Settings(connection), schema, new JoinedIdentities(identities), new EmptyWarps())
+    {
+    }
+
+    /// <summary>The memory of the connection string in the given schema, with the warps for its queries.</summary>
+    public PostgresMemory(string connection, string schema, IIdentities identities, IWarps warps)
+        : this(Settings(connection), schema, identities, warps)
     {
     }
 
@@ -68,11 +74,12 @@ public sealed class PostgresMemory : IMemory
         branches = new PostgresBranches(store, identities, warps, commits, stores);
     }
 
-    private PostgresMemory(NpgsqlConnectionStringBuilder settings, string schema, IIdentities identities)
+    private PostgresMemory(
+        NpgsqlConnectionStringBuilder settings, string schema, IIdentities identities, IWarps warps)
         : this(
             Documents(settings.ConnectionString, schema, identities),
             new IdentitiesByMember(identities),
-            new EmptyWarps(),
+            warps,
             new ProcessGuard(new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)))
     {
     }

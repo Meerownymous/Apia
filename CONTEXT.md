@@ -21,6 +21,15 @@ The one object a bounded context's state goes through, handed out as a **Recall*
 (`IMemory`; `RamMemory`, `FileMemory`, `PostgresMemory`).
 _Avoid_: Repository, context, store
 
+**Blueprint**:
+What a **Memory** is to hold, declared free of any **Backend**: the identities of its entity types.
+_Avoid_: Setup, configuration, schema
+
+**Storage**:
+A **Backend** at one location, such as a directory or a database schema, in which a **Blueprint** is built
+into a **Memory** (`IStorage`).
+_Avoid_: Storage technique, provider
+
 **Recall**:
 What a **Memory** gives back, asked as a **Query** or read through a **Vault**; given to reading use cases
 and handed out by a **Branch** to writing ones ([ADR-0007](docs/adr/0007-writing-has-its-own-entry.md)).

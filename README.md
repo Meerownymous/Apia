@@ -68,6 +68,22 @@ var memory = new RamMemory(
 An id derived by hand implements `IIdentity<T>`, as in `With(new LikeId())`. Ram and File take it as it is;
 Postgres takes it with a document store of your own, below.
 
+A blueprint holds those identities free of any backend, and a storage turns it into a memory:
+
+```csharp
+var blueprint = new Blueprint(
+    new IdentityFor<User>(user => user.UserId),
+    new IdentityFor<Post>(post => post.PostId));
+
+var prototype  = blueprint.In(new RamStorage());
+var onDisk     = blueprint.In(new FileStorage("/var/lib/myapp"));
+var inPostgres = blueprint.In(new PostgresStorage("Host=db;Database=app;Username=app;Password=…"));
+```
+
+A storage takes the warps for its queries. Each `In` builds another memory, on Postgres with a pool of its
+own, so build one per process. An id derived by hand works in a blueprint on Ram and File
+([ADR-0028](docs/adr/0028-a-blueprint-is-built-in-a-storage.md)).
+
 ## Postgres
 
 `new PostgresMemory(connection, identities)` configures Marten from the identities, creates and updates its
@@ -81,7 +97,7 @@ connection string naming `Maximum Pool Size` or `Max Auto Prepare` sets its own
 A query that reads while it streams holds two connections, and the default pool carries 16 of those at once.
 Gather the stream first, or name a wider pool.
 
-Warps, specialised stores and Marten settings of your own take a document store and a guard:
+Specialised stores and Marten settings of your own take a document store and a guard:
 
 ```csharp
 var inPostgres = new PostgresMemory(
