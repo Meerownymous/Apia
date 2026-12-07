@@ -63,10 +63,10 @@ public sealed class WarpTests
             41,
             await new ScopeMemory<Guid>(
                     new RamMemory(new ExampleIdentities(), new EmptyWarps()),
-                    new EmptyWarps().With(new HandWrittenPostCount(41)),
+                    new EmptyWarps().With(new HandWrittenMeasurementCount(41)),
                     new EmptyScopes<Guid>().With(new AuthorScope()),
                     Guid.NewGuid())
-                .Recall().Projection(new PostCount(Guid.NewGuid())));
+                .Recall().Projection(new MeasurementCount()));
 
     [Fact]
     public async Task Projection_Result_ComesFromTheQuery_WhenTheScopedMemoryWasGivenNoWarp()

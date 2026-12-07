@@ -27,10 +27,10 @@ public sealed class QueuedStore<T>(IGuard guard, IStore<T> inner) : IStore<T>
             yield return entity;
     }
 
-    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
+    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
         => guard.Outcome(async () =>
         {
-            await inner.Write(saved, removed);
+            await inner.Write(saved, removed, read);
             return new Written();
         });
 

@@ -1,0 +1,56 @@
+using Apia.Composition;
+using Apia.Query;
+using Apia.Scope;
+using Apia.Tests.Entities;
+using Apia.Tests.Query;
+using Apia.Tests.Scoping;
+using Xunit;
+
+namespace Apia.Tests.Scope;
+
+/// <summary>Warps behind a scope name a warp's types only where that warp answers inside the scope.</summary>
+public sealed class ScopedWarpsTests
+{
+    [Fact]
+    public void ReadTypes_AreNone_WhenTheProjectionsWarpNamesAScopedType()
+        => Assert.True(
+            new ScopedWarps<Guid>(
+                    new EmptyWarps().With(new HandWrittenPostCount(41)),
+                    new EmptyScopes<Guid>().With(new AuthorScope()),
+                    Guid.NewGuid())
+                .ReadTypes(new PostCount(Guid.NewGuid()))
+                .Match(_ => false, _ => true));
+
+    [Fact]
+    public void ReadTypes_AreTheWarps_WhenTheAggregatesWarpNamesOnlyTheScopedTypeItReturns()
+        => Assert.Equal(
+            new[] { typeof(Post) },
+            new ScopedWarps<Guid>(
+                    new EmptyWarps().With(new HandWrittenAllPosts(
+                        new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow))),
+                    new EmptyScopes<Guid>().With(new ConditionedAuthorScope()),
+                    Guid.NewGuid())
+                .ReadTypes(new AllPosts())
+                .Match(named => named, _ => Type.EmptyTypes));
+
+    [Fact]
+    public void ReadTypes_AreNone_WhenTheScopeOfTheResultTypeStatesNoCondition()
+        => Assert.True(
+            new ScopedWarps<Guid>(
+                    new EmptyWarps().With(new HandWrittenAllPosts(
+                        new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow))),
+                    new EmptyScopes<Guid>().With(new AuthorScope()),
+                    Guid.NewGuid())
+                .ReadTypes(new AllPosts())
+                .Match(_ => false, _ => true));
+
+    [Fact]
+    public void ReadTypes_AreNone_WhenTheAggregatesWarpNamesAScopedTypeItDoesNotReturn()
+        => Assert.True(
+            new ScopedWarps<Guid>(
+                    new EmptyWarps().With(new HandWrittenUserFeed()),
+                    new EmptyScopes<Guid>().With(new AuthorScope()),
+                    Guid.NewGuid())
+                .ReadTypes(new UserFeed(Guid.NewGuid(), 3))
+                .Match(_ => false, _ => true));
+}

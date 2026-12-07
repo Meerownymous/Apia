@@ -1,14 +1,19 @@
 using System.Collections.Concurrent;
+using System.Data;
 using System.Linq.Expressions;
 using Apia;
 using Apia.Identity;
+using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using OneOf;
 
 namespace Apia.Ram;
 
-/// <summary>Entities of type T kept in process, given a new version on every write.</summary>
-public sealed class RamStore<T>(IIdentity<T> identity) : IStore<T>
+/// <summary>
+/// Entities of type T kept in process, given a new version on every write. A write joins the memory's
+/// held-back writings and becomes visible when the commit writes them all.
+/// </summary>
+public sealed class RamStore<T>(IIdentity<T> identity, ICollection<IWriting> held) : IStore<T>
 {
     private readonly ConcurrentDictionary<Guid, Versioned<T>> entities = new();
 
@@ -34,15 +39,13 @@ public sealed class RamStore<T>(IIdentity<T> identity) : IStore<T>
                 (narrowed, condition) => narrowed.Where(condition.Compile()))
             .ToAsyncEnumerable();
 
-    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed)
+    public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
     {
-        foreach (var entity in IdentifiedEntities(saved))
-            entities[entity.Key] = new Versioned<T>(entity.Value, Guid.NewGuid());
-        foreach (var id in removed)
-            entities.TryRemove(id, out _);
-        return Task.CompletedTask;
+        if (new MovedReads(read, await Versions(new ReadIds(read))).Any())
+            throw new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.");
+        held.Add(new RamChanges<T>(entities, IdentifiedEntities(saved), removed.ToList()));
     }
 
-    private IEnumerable<KeyValuePair<Guid, T>> IdentifiedEntities(IEnumerable<T> saved)
+    private IReadOnlyCollection<KeyValuePair<Guid, T>> IdentifiedEntities(IEnumerable<T> saved)
         => saved.Select(entity => new KeyValuePair<Guid, T>(identity.Of(entity), entity)).ToList();
 }

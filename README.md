@@ -64,6 +64,14 @@ The Postgres guard admits as many commits at once as the connection pool carries
 ([ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)). The Marten
 document store is configured to agree with the identities.
 
+Give the connection string `Max Auto Prepare=32`. Npgsql then prepares the statements a memory sends
+again and again, which made point reads 14 % faster and commits 6 % faster
+([ADR-0021](docs/adr/0021-a-postgres-store-streams-and-saves-many-entities-at-once.md)):
+
+```csharp
+options.Connection("Host=db;Database=app;Username=app;Password=…;Max Auto Prepare=32");
+```
+
 ## Queries
 
 A query carries its own implementation. An aggregate yields many results, a projection one. The entity
@@ -94,13 +102,17 @@ public sealed class PostgresUserFeed(IDocumentStore store) : IAggregateWarp<User
 {
     public IEnumerable<Type> ReadTypes() => [typeof(User), typeof(Post), typeof(Comment)];
 
-    public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall) => ...;
+    public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall, IConditions conditions) => ...;
 }
 
 var warps = new EmptyWarps().With(new PostgresUserFeed(documentStore));
 ```
 
-A warp reads past scopes ([ADR-0001](docs/adr/0001-backend-overrides-bypass-scopes.md)).
+A warp answers within every scope: an aggregate's results pass the scope's inclusion rule, and a query
+whose warp names a scoped type the scope cannot test in its answer answers through its own implementation
+inside that scope ([ADR-0006](docs/adr/0006-scopes-hold-for-warps.md)). An aggregate warp narrows by the
+conditions it is handed before any limit; behind a scope that states no condition for its result type,
+the query answers itself.
 
 An application's tests compose its warps into `VerifiedWarps`, which answers every warped question by
 the query's own implementation as well and fails when the two answers differ or the query read a type

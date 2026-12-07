@@ -13,4 +13,7 @@ public interface IScopes<TFilter>
     /// unrestricted.
     /// </summary>
     OneOf<IScope<T, TFilter>, None> Scope<T>();
+
+    /// <summary>Whether a scope was given for entities of the given type.</summary>
+    bool Covers(Type entityType);
 }
