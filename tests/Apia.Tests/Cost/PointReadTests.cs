@@ -29,12 +29,15 @@ public sealed class PointReadTests
                 stored,
                 Encoding.UTF8.GetBytes(
                     Encoding.UTF8.GetString(await System.IO.File.ReadAllBytesAsync(stored))
-                        .Replace("\"spoiled\"", "#########")));
+                        .Replace("\"spoiled\"", "#########")
+                )
+            );
 
         Assert.Equal(
             sought,
             (await memory.Recall().Vault<User>().Entity(sought.UserId))
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound")));
+                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+        );
     }
 
     [Theory]
@@ -55,7 +58,8 @@ public sealed class PointReadTests
             new GivenIdentity<User>(new ExampleIdentities()),
             new FilePublication(directory, new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1)), new FileCommitLog(directory)),
             new SharedDirectoryGuard(directory, ".apia.visible"),
-            new IndexedEntityFile<User>(directory, new RecordedEntityJson<User>(new EntityJson<User>(), parsed)));
+            new IndexedEntityFile<User>(directory, new RecordedEntityJson<User>(new EntityJson<User>(), parsed))
+        );
         await store.Entity(Guid.ParseExact($"{stored:x32}", "N"));
 
         Assert.Single(parsed);

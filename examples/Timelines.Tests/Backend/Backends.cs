@@ -15,6 +15,7 @@ public sealed class Backends : TheoryData<IFreshMemories>
     private static IFreshMemories Postgres(string connection)
         => connection.Length == 0
             ? new UnreachablePostgres(
-                "APIA_POSTGRES_CONNECTION is not set, so no database was available to run against")
+                "APIA_POSTGRES_CONNECTION is not set, so no database was available to run against"
+            )
             : new FreshPostgresMemories(connection);
 }

@@ -9,5 +9,6 @@ public sealed class ScopeInterfaceTests
     [Fact]
     public void Scope_CarriesNoImplementation()
         => Assert.Empty(
-            typeof(IScope<,>).GetMethods().Where(rule => !rule.IsAbstract).Select(rule => rule.Name));
+            typeof(IScope<,>).GetMethods().Where(rule => !rule.IsAbstract).Select(rule => rule.Name)
+        );
 }

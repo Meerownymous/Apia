@@ -20,6 +20,7 @@ public sealed class RamStorageTests
         await branch.Commit();
 
         Assert.True(
-            (await blueprint.In(storage).Recall().Vault<User>().Entity(ada.UserId)).Match(_ => false, _ => true));
+            (await blueprint.In(storage).Recall().Vault<User>().Entity(ada.UserId)).Match(_ => false, _ => true)
+        );
     }
 }

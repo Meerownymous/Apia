@@ -35,29 +35,34 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
             .Match(
                 started => Results.Ok(started),
                 unacceptable => Results.BadRequest(unacceptable),
-                _ => Results.Conflict());
+                _ => Results.Conflict()
+            );
 
     private async Task<IResult> Listed(string person, Guid timelineId)
         => (await new TimelineListing(memory.Recall()).Run(new ListTimeline(Id(person), timelineId)))
             .Match(
                 posts => Results.Ok(posts),
-                _ => Results.NotFound());
+                _ => Results.NotFound()
+            );
 
     private async Task<IResult> Posted(string person, Guid timelineId, NewPost post)
         => (await new TimelinePosting(memory.Branches(), clock)
-                .Run(new PostToTimeline(Id(person), timelineId, post.Kind, post.Content)))
+                .Run(new PostToTimeline(Id(person), timelineId, post.Kind, post.Content))
+        )
             .Match(
                 posted => Results.Ok(posted),
                 _ => Results.NotFound(),
                 unacceptable => Results.BadRequest(unacceptable),
-                _ => Results.Conflict());
+                _ => Results.Conflict()
+            );
 
     private async Task<IResult> Forgotten(string person, Guid timelineId)
         => (await new TimelineDeletion(memory.Branches()).Run(new DeleteTimeline(Id(person), timelineId)))
             .Match(
                 _ => Results.NoContent(),
                 _ => Results.NotFound(),
-                _ => Results.Conflict());
+                _ => Results.Conflict()
+            );
 
     private Guid Id(string person) => owner.Of(new Visitor(person));
 }

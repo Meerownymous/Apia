@@ -18,7 +18,8 @@ public sealed class TimelineCreationTests
 
         Assert.Equal(
             ["Travel"],
-            (await new OwnedTimelines(memory.Recall()).Run(new ListTimelines(person))).Select(t => t.Title));
+            (await new OwnedTimelines(memory.Recall()).Run(new ListTimelines(person))).Select(t => t.Title)
+        );
     }
 
     [SkippableTheory]
@@ -26,6 +27,8 @@ public sealed class TimelineCreationTests
     public async Task Run_IsUnacceptable_WhenTheTitleIsBlank(IFreshMemories memories)
         => Assert.True(
             (await new TimelineCreation(memories.Memory().Branches())
-                .Run(new CreateTimeline(Guid.NewGuid(), "  ")))
-            .Match(_ => false, _ => true, _ => false));
+                .Run(new CreateTimeline(Guid.NewGuid(), "  "))
+            )
+            .Match(_ => false, _ => true, _ => false)
+        );
 }

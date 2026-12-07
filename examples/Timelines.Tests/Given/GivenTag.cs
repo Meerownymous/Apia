@@ -9,10 +9,12 @@ public sealed class GivenTag(IMemory memory, Post post, string label) : IGiven<T
 {
     public async Task<Tag> Result()
         => (await new PostTagging(memory.Branches())
-                .Run(new TagPost(post.OwnerId, post.PostId, label)))
+                .Run(new TagPost(post.OwnerId, post.PostId, label))
+        )
             .Match(
                 tag => tag,
                 missing => throw new InvalidOperationException($"The post {missing.PostId} is missing."),
                 unacceptable => throw new InvalidOperationException(unacceptable.Reason),
-                stale => throw new InvalidOperationException("Tagging went stale."));
+                stale => throw new InvalidOperationException("Tagging went stale.")
+            );
 }

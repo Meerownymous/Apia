@@ -34,7 +34,10 @@ public sealed class PublishedStoreTests
                     new GivenIdentity<Post>(new ExampleIdentities()),
                     publication,
                     new SharedDirectoryGuard(Path.Combine(directory, "posts"), ".posts.readers"),
-                    new IndexedEntityFile<Post>(Path.Combine(directory, "posts"), new EntityJson<Post>())))));
+                    new IndexedEntityFile<Post>(Path.Combine(directory, "posts"), new EntityJson<Post>())
+                )
+            ))
+        );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "read beside a publication", 0, DateTime.UnixEpoch);
         var seeding = memory.Branches().Branch();
         await seeding.Save(post);
@@ -49,7 +52,8 @@ public sealed class PublishedStoreTests
         Assert.Equal(
             post,
             (await reading.WaitAsync(TimeSpan.FromSeconds(90)))
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound")));
+                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+        );
         await committing;
     }
 
@@ -70,7 +74,10 @@ public sealed class PublishedStoreTests
                     new GivenIdentity<Post>(new ExampleIdentities()),
                     publication,
                     new SharedDirectoryGuard(Path.Combine(directory, "posts"), ".posts.readers"),
-                    new IndexedEntityFile<Post>(Path.Combine(directory, "posts"), new EntityJson<Post>())))));
+                    new IndexedEntityFile<Post>(Path.Combine(directory, "posts"), new EntityJson<Post>())
+                )
+            ))
+        );
         var seeding = memory.Branches().Branch();
         foreach (var number in Enumerable.Range(0, 2))
             await seeding.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"seeded {number}", 0, DateTime.UnixEpoch));

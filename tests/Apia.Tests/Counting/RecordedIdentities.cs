@@ -9,7 +9,8 @@ public sealed class RecordedIdentities(IIdentities inner, List<Guid> resolved) :
     public OneOf<IIdentity<T>, None> Identity<T>()
         => inner.Identity<T>().Match<OneOf<IIdentity<T>, None>>(
             identity => new RecordedIdentity<T>(identity, resolved),
-            missing => missing);
+            missing => missing
+        );
 
     public void NoteIdMembers(IIdMembers members) => inner.NoteIdMembers(members);
 }

@@ -15,14 +15,16 @@ public sealed class WarpsWithProjectionTests
             new[] { typeof(Post) },
             new EmptyWarps().With(new HandWrittenPostCount(41))
                 .ReadTypes(new PostCount(Guid.NewGuid()))
-                .Match(named => named, _ => Type.EmptyTypes));
+                .Match(named => named, _ => Type.EmptyTypes)
+        );
 
     [Fact]
     public void ReadTypes_AreNone_ForAnotherProjection()
         => Assert.True(
             new EmptyWarps().With(new HandWrittenPostCount(41))
                 .ReadTypes(new MeasurementCount())
-                .Match(_ => false, _ => true));
+                .Match(_ => false, _ => true)
+        );
 
     [Fact]
     public void ReadTypes_ComeFromTheWarpsItExtends_ForAnAggregate()
@@ -30,5 +32,6 @@ public sealed class WarpsWithProjectionTests
             new[] { typeof(User), typeof(Post), typeof(Comment) },
             new EmptyWarps().With(new HandWrittenUserFeed()).With(new HandWrittenPostCount(41))
                 .ReadTypes(new UserFeed(Guid.NewGuid(), 3))
-                .Match(named => named, _ => Type.EmptyTypes));
+                .Match(named => named, _ => Type.EmptyTypes)
+        );
 }

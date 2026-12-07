@@ -15,7 +15,9 @@ public sealed class ConditionedUserFeed : IAggregateWarp<UserFeed, UserPostSumma
         await foreach (var summary in
             (await recall.Vault<User>().Entity(query.UserId)).Match(
                 author => Summaries(author, query, recall),
-                _ => AsyncEnumerable.Empty<UserPostSummary>()))
+                _ => AsyncEnumerable.Empty<UserPostSummary>()
+            )
+        )
             yield return summary;
     }
 
@@ -30,6 +32,7 @@ public sealed class ConditionedUserFeed : IAggregateWarp<UserFeed, UserPostSumma
                 Content: post.Content,
                 LikeCount: post.LikeCount,
                 CommentCount: comments.Count(comment => comment.PostId == post.PostId),
-                CreatedAt: post.CreatedAt);
+                CreatedAt: post.CreatedAt
+            );
     }
 }

@@ -42,13 +42,15 @@ public sealed class TimelineSite(IMemory memory, IClock clock, string url) : ISi
             ["--files", var directory] => new FileTimelineMemory(directory),
             ["--postgres", var connection] => new PostgresTimelineMemory(connection, "timelines"),
             _ => throw new ArgumentException(
-                "Start with no arguments, with --files <directory> or with --postgres <connection string>.")
+                "Start with no arguments, with --files <directory> or with --postgres <connection string>."
+            )
         };
 
     private static WebApplication Application(IMemory memory, IClock clock, string url)
     {
         var builder = WebApplication.CreateBuilder(
-            new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory });
+            new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory }
+        );
         builder.WebHost.UseUrls(url);
         builder.Logging.SetMinimumLevel(LogLevel.Warning);
         builder.Services.ConfigureHttpJsonOptions(options => Tighten(options.SerializerOptions));

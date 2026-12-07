@@ -28,6 +28,7 @@ public sealed class ScopedReadTests
             await new ScopedVault<Post, Guid>(memory.Recall().Vault<Post>(), scope, author)
                 .Matching(post => post.LikeCount > 3)
                 .Select(post => post.Content)
-                .ToListAsync());
+                .ToListAsync()
+        );
     }
 }

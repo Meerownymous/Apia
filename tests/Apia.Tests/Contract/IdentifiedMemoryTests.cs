@@ -26,7 +26,8 @@ public sealed class IdentifiedMemoryTests
         Assert.Equal(
             ada,
             (await memory.Recall().Vault<User>().Entity(ada.UserId))
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound")));
+                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+        );
     }
 
     [SkippableTheory]
@@ -35,7 +36,8 @@ public sealed class IdentifiedMemoryTests
     {
         var memory = memories.Memory(
             new IdentityFor<User>(user => user.UserId),
-            new IdentityFor<Post>(post => post.PostId));
+            new IdentityFor<Post>(post => post.PostId)
+        );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         var branch = memory.Branches().Branch();
         await branch.Save(post);
@@ -44,7 +46,8 @@ public sealed class IdentifiedMemoryTests
         Assert.Equal(
             post,
             (await memory.Recall().Vault<Post>().Entity(post.PostId))
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound")));
+                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+        );
     }
 
     [SkippableTheory]
@@ -60,7 +63,8 @@ public sealed class IdentifiedMemoryTests
         Assert.Equal(
             photo,
             (await memory.Recall().Vault<Photo>().Entity(photo.MediumId))
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound")));
+                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+        );
     }
 
     [SkippableTheory]
@@ -94,6 +98,7 @@ public sealed class IdentifiedMemoryTests
             {
                 await branch.Save(new Note(Guid.NewGuid(), "nobody gave an identity"));
                 await branch.Commit();
-            })).Message);
+            })).Message
+        );
     }
 }

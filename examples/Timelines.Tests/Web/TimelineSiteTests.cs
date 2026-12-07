@@ -57,18 +57,21 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timeline = await new GivenTimeline(
-            memory, new OwnerIdOfVisitor().Of(new Visitor("ada")), "Reading").Result();
+            memory, new OwnerIdOfVisitor().Of(new Visitor("ada")), "Reading"
+        ).Result();
         var site = await new GivenSite(memory).Result();
         using var client = new HttpClient { BaseAddress = site.Address() };
         await client.PostAsJsonAsync(
             $"/people/ada/timelines/{timeline.TimelineId}/posts",
-            new { kind = "Link", content = "https://example.org/book" });
+            new { kind = "Link", content = "https://example.org/book" }
+        );
         var posts = await client.GetFromJsonAsync<JsonElement>($"/people/ada/timelines/{timeline.TimelineId}/posts");
         await site.Close();
 
         Assert.Equal(
             ["https://example.org/book"],
-            posts.EnumerateArray().Select(p => p.GetProperty("post").GetProperty("content").GetString()));
+            posts.EnumerateArray().Select(p => p.GetProperty("post").GetProperty("content").GetString())
+        );
     }
 
     [SkippableTheory]
@@ -77,7 +80,8 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timeline = await new GivenTimeline(
-            memory, new OwnerIdOfVisitor().Of(new Visitor("ada")), "Travel").Result();
+            memory, new OwnerIdOfVisitor().Of(new Visitor("ada")), "Travel"
+        ).Result();
         await new GivenPost(memory, new StepClock(), timeline, PostKind.Place, "Café Central").Result();
         var site = await new GivenSite(memory).Result();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -93,7 +97,8 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timeline = await new GivenTimeline(
-            memory, new OwnerIdOfVisitor().Of(new Visitor("ada")), "Travel").Result();
+            memory, new OwnerIdOfVisitor().Of(new Visitor("ada")), "Travel"
+        ).Result();
         var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Place, "Café Central").Result();
         var site = await new GivenSite(memory).Result();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -103,7 +108,8 @@ public sealed class TimelineSiteTests
 
         Assert.Equal(
             ["Café Central"],
-            found.EnumerateArray().Select(p => p.GetProperty("post").GetProperty("content").GetString()));
+            found.EnumerateArray().Select(p => p.GetProperty("post").GetProperty("content").GetString())
+        );
     }
 
     [SkippableTheory]
@@ -112,7 +118,8 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timeline = await new GivenTimeline(
-            memory, new OwnerIdOfVisitor().Of(new Visitor("ada")), "Travel").Result();
+            memory, new OwnerIdOfVisitor().Of(new Visitor("ada")), "Travel"
+        ).Result();
         var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Text, "Gone").Result();
         var site = await new GivenSite(memory).Result();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -129,7 +136,8 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timeline = await new GivenTimeline(
-            memory, new OwnerIdOfVisitor().Of(new Visitor("ada")), "Travel").Result();
+            memory, new OwnerIdOfVisitor().Of(new Visitor("ada")), "Travel"
+        ).Result();
         var site = await new GivenSite(memory).Result();
         using var client = new HttpClient { BaseAddress = site.Address() };
         await client.DeleteAsync($"/people/ada/timelines/{timeline.TimelineId}");
@@ -145,7 +153,8 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timeline = await new GivenTimeline(
-            memory, new OwnerIdOfVisitor().Of(new Visitor("ada")), "Travel").Result();
+            memory, new OwnerIdOfVisitor().Of(new Visitor("ada")), "Travel"
+        ).Result();
         var site = await new GivenSite(memory).Result();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var response = await client.DeleteAsync($"/people/bob/timelines/{timeline.TimelineId}");
@@ -164,7 +173,8 @@ public sealed class TimelineSiteTests
 
         Assert.Equal(
             "A timeline needs a title.",
-            (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("reason").GetString());
+            (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("reason").GetString()
+        );
     }
 
     [Theory]
@@ -176,7 +186,8 @@ public sealed class TimelineSiteTests
         var site = await new GivenSite(new RamTimelineMemory()).Result();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var response = await client.PostAsync(
-            "/people/ada/timelines", new StringContent(body, Encoding.UTF8, "application/json"));
+            "/people/ada/timelines", new StringContent(body, Encoding.UTF8, "application/json")
+        );
         await site.Close();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -189,12 +200,14 @@ public sealed class TimelineSiteTests
     {
         var memory = new RamTimelineMemory();
         var timeline = await new GivenTimeline(
-            memory, new OwnerIdOfVisitor().Of(new Visitor("ada")), "Travel").Result();
+            memory, new OwnerIdOfVisitor().Of(new Visitor("ada")), "Travel"
+        ).Result();
         var site = await new GivenSite(memory).Result();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var response = await client.PostAsync(
             $"/people/ada/timelines/{timeline.TimelineId}/posts",
-            new StringContent($"{{\"kind\":{kind},\"content\":\"x\"}}", Encoding.UTF8, "application/json"));
+            new StringContent($"{{\"kind\":{kind},\"content\":\"x\"}}", Encoding.UTF8, "application/json")
+        );
         await site.Close();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

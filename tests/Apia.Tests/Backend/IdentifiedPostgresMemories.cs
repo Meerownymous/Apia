@@ -14,5 +14,6 @@ public sealed class IdentifiedPostgresMemories(string connection) : IIdentifiedM
         => new PostgresMemory(
             $"{connection};Maximum Pool Size=4;Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
-            identities);
+            identities
+        );
 }

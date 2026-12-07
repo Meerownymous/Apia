@@ -18,13 +18,17 @@ public sealed class QuerySurfaceTests
                     .GetConstructors()
                     .Concat<MethodBase>(
                         type.GetMethods(
-                                BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static |
-                                BindingFlags.DeclaredOnly)
+                            BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static |
+                            BindingFlags.DeclaredOnly
+                        )
                             // An override of a member System.Object declares takes an object because
                             // System.Object says so, which is not this library asking for one.
-                            .Where(member => member.GetBaseDefinition() == member))
+                            .Where(member => member.GetBaseDefinition() == member)
+                    )
                     .Where(member => member.GetParameters().Any(parameter => parameter.ParameterType == typeof(object)))
-                    .Select(member => $"{type.Name}.{member.Name}")));
+                    .Select(member => $"{type.Name}.{member.Name}")
+                )
+        );
 
     [Theory]
     [ClassData(typeof(ApiaAssemblies))]
@@ -36,17 +40,24 @@ public sealed class QuerySurfaceTests
                 .Where(type => type != typeof(WarpSmarts))
                 .Where(type => type
                     .GetMethods(
-                        BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                        BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly
+                    )
                     .SelectMany(member => member
                         .GetParameters()
                         .Select(parameter => parameter.ParameterType)
                         .Append(member.ReturnType)
-                        .Concat(member.GetGenericArguments().SelectMany(asked => asked.GetGenericParameterConstraints())))
+                        .Concat(member.GetGenericArguments().SelectMany(asked => asked.GetGenericParameterConstraints()))
+                    )
                     .Concat(type.GetConstructors()
-                        .SelectMany(made => made.GetParameters().Select(parameter => parameter.ParameterType)))
+                        .SelectMany(made => made.GetParameters().Select(parameter => parameter.ParameterType))
+                    )
                     .Concat(type.GetGenericArguments().SelectMany(asked => asked.GetGenericParameterConstraints()))
                     .Any(signature => signature.IsGenericType &&
                                       (signature.GetGenericTypeDefinition() == typeof(IAggregateQuery<>) ||
-                                       signature.GetGenericTypeDefinition() == typeof(IProjectionQuery<>))))
-                .Select(type => type.Name));
+                                       signature.GetGenericTypeDefinition() == typeof(IProjectionQuery<>)
+                                      )
+                    )
+                )
+                .Select(type => type.Name)
+        );
 }

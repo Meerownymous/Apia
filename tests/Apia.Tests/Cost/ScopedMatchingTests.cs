@@ -18,11 +18,13 @@ public sealed class ScopedMatchingTests
     {
         var asked = new List<IReadOnlyCollection<Expression<Func<Post, bool>>>>();
         new ScopedVault<Post, Guid>(
-                new RecordedVault<Post>(
-                    new RamMemory(new ExampleIdentities(), new EmptyWarps()).Recall().Vault<Post>(),
-                    asked),
-                new ConditionedAuthorScope(),
-                Guid.NewGuid())
+            new RecordedVault<Post>(
+                new RamMemory(new ExampleIdentities(), new EmptyWarps()).Recall().Vault<Post>(),
+                asked
+            ),
+            new ConditionedAuthorScope(),
+            Guid.NewGuid()
+        )
             .Matching(post => post.LikeCount > 3);
 
         Assert.Equal(2, asked.Single().Count);

@@ -50,7 +50,8 @@ public sealed class PostDeletionTests
         Assert.Equal(
             ["kept"],
             (await new TaggedFinding(memory.Recall()).Run(new FindTagged(kept.OwnerId, "city")))
-            .Select(listed => listed.Post.Content));
+            .Select(listed => listed.Post.Content)
+        );
     }
 
     [SkippableTheory]
@@ -63,6 +64,7 @@ public sealed class PostDeletionTests
 
         Assert.True(
             (await new PostDeletion(memory.Branches()).Run(new DeletePost(Guid.NewGuid(), post.PostId)))
-            .Match(_ => false, _ => true, _ => false));
+            .Match(_ => false, _ => true, _ => false)
+        );
     }
 }

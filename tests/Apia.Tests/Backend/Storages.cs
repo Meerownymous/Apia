@@ -22,10 +22,13 @@ public sealed class Storages : TheoryData<IStorage>
         Add(new FileStorage(Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"), warps));
         Add(connection.Length == 0
             ? new UnreachableStorage(
-                "APIA_POSTGRES_CONNECTION is not set, so no database was available to run against")
+                "APIA_POSTGRES_CONNECTION is not set, so no database was available to run against"
+            )
             : new PostgresStorage(
                 $"{connection};Maximum Pool Size=4;Connection Idle Lifetime=1;Connection Pruning Interval=1",
                 $"apia_{Guid.NewGuid():N}",
-                warps));
+                warps
+            )
+        );
     }
 }

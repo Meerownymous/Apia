@@ -11,10 +11,12 @@ public sealed class GivenPost(IMemory memory, IClock clock, Timeline timeline, P
 {
     public async Task<Post> Result()
         => (await new TimelinePosting(memory.Branches(), clock)
-                .Run(new PostToTimeline(timeline.OwnerId, timeline.TimelineId, kind, content)))
+                .Run(new PostToTimeline(timeline.OwnerId, timeline.TimelineId, kind, content))
+        )
             .Match(
                 post => post,
                 missing => throw new InvalidOperationException($"The timeline {missing.TimelineId} is missing."),
                 unacceptable => throw new InvalidOperationException(unacceptable.Reason),
-                stale => throw new InvalidOperationException("Posting went stale."));
+                stale => throw new InvalidOperationException("Posting went stale.")
+            );
 }

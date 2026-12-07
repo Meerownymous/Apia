@@ -26,7 +26,8 @@ public sealed class TaggedFindingTests
         Assert.Equal(
             ["Sachertorte", "Café Central"],
             (await new TaggedFinding(memory.Recall()).Run(new FindTagged(person, "vienna")))
-            .Select(listed => listed.Post.Content));
+            .Select(listed => listed.Post.Content)
+        );
     }
 
     [SkippableTheory]
@@ -43,7 +44,8 @@ public sealed class TaggedFindingTests
         Assert.Equal(
             ["mine"],
             (await new TaggedFinding(memory.Recall()).Run(new FindTagged(mine.OwnerId, "x")))
-            .Select(listed => listed.Post.Content));
+            .Select(listed => listed.Post.Content)
+        );
     }
 
     [SkippableTheory]

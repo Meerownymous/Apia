@@ -48,7 +48,8 @@ public sealed class FileCommitLogTests
         Assert.Equal(
             user,
             (await new FileMemory(directory, new ExampleIdentities(), new EmptyWarps()).Recall().Vault<User>().Entity(user.UserId))
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound")));
+                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+        );
     }
 
     [Fact]
@@ -69,12 +70,14 @@ public sealed class FileCommitLogTests
         var written = await System.IO.File.ReadAllBytesAsync(log);
         await System.IO.File.WriteAllBytesAsync(
             log,
-            [.. whole, .. System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(written[whole.Length..]).Replace("\"spoiled\"", "\"spoilt!\""))]);
+            [.. whole, .. System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(written[whole.Length..]).Replace("\"spoiled\"", "\"spoilt!\""))]
+        );
 
         Assert.Equal(
             user,
             (await new FileMemory(directory, new ExampleIdentities(), new EmptyWarps()).Recall().Vault<User>().Entity(user.UserId))
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound")));
+                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+        );
     }
 
     [Fact]
@@ -100,7 +103,8 @@ public sealed class FileCommitLogTests
             new[] { "after", "before" },
             (await new FileMemory(directory, new ExampleIdentities(), new EmptyWarps()).Recall().Vault<User>().All().ToListAsync())
                 .Select(user => user.Username)
-                .Order());
+                .Order()
+        );
     }
 
     [Fact]
@@ -127,6 +131,7 @@ public sealed class FileCommitLogTests
         Assert.Equal(
             user with { Username = "latest" },
             (await reading.Recall().Vault<User>().Entity(user.UserId))
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound")));
+                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+        );
     }
 }

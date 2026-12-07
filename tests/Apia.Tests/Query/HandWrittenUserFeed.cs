@@ -19,6 +19,7 @@ public sealed class HandWrittenUserFeed : IAggregateWarp<UserFeed, UserPostSumma
                 Content: string.Empty,
                 LikeCount: 0,
                 CommentCount: 0,
-                CreatedAt: DateTime.UnixEpoch))
+                CreatedAt: DateTime.UnixEpoch
+            ))
             .ToAsyncEnumerable();
 }

@@ -24,7 +24,8 @@ public sealed class FileReadTests
             Path.Combine(directory, ".apia.turn"),
             FileMode.OpenOrCreate,
             FileAccess.ReadWrite,
-            FileShare.None);
+            FileShare.None
+        );
         var reading = memory.Recall().Vault<User>().Entity(user.UserId);
 
         Assert.Same(reading, await Task.WhenAny(reading, Task.Delay(TimeSpan.FromSeconds(5))));

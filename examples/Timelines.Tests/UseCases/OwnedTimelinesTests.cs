@@ -19,7 +19,8 @@ public sealed class OwnedTimelinesTests
 
         Assert.Equal(
             ["Reading", "Recipes", "Travel"],
-            (await new OwnedTimelines(memory.Recall()).Run(new ListTimelines(person))).Select(t => t.Title));
+            (await new OwnedTimelines(memory.Recall()).Run(new ListTimelines(person))).Select(t => t.Title)
+        );
     }
 
     [SkippableTheory]

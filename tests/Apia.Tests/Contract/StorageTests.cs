@@ -24,7 +24,8 @@ public sealed class StorageTests
         Assert.Equal(
             ada,
             (await memory.Recall().Vault<User>().Entity(ada.UserId))
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound")));
+                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+        );
     }
 
     [SkippableTheory]
@@ -40,7 +41,8 @@ public sealed class StorageTests
         Assert.Equal(
             ada,
             (await blueprint.In(storage).Recall().Vault<User>().Entity(ada.UserId))
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound")));
+                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+        );
     }
 
     [SkippableTheory]
@@ -51,5 +53,6 @@ public sealed class StorageTests
             await new Blueprint(new IdentityFor<Post>(post => post.PostId))
                 .In(storage)
                 .Recall()
-                .Projection(new PostCount(Guid.NewGuid())));
+                .Projection(new PostCount(Guid.NewGuid()))
+        );
 }

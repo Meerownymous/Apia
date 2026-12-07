@@ -25,7 +25,9 @@ public sealed class IndexedEntityFileTests
             (await new IndexedEntityFile<User>(directory, new EntityJson<User>()).Changes(
                 new Dictionary<Guid, Versioned<User>>(),
                 users.Select(user => user.UserId).ToList(),
-                await new FileCommitLog(directory).State()))
-            .Count(step => step.Match(_ => false, _ => true, _ => false, _ => false, _ => false)));
+                await new FileCommitLog(directory).State()
+            ))
+            .Count(step => step.Match(_ => false, _ => true, _ => false, _ => false, _ => false))
+        );
     }
 }

@@ -21,7 +21,8 @@ public sealed class PostgresStoreTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         var executed = new List<string>();
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
@@ -34,7 +35,8 @@ public sealed class PostgresStoreTests
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4)));
+            new ProcessGuard(new SemaphoreSlim(4, 4))
+        );
         var warming = memory.Branches().Branch();
         await warming.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch));
         await warming.Commit();
@@ -53,7 +55,8 @@ public sealed class PostgresStoreTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
@@ -65,7 +68,8 @@ public sealed class PostgresStoreTests
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4)));
+            new ProcessGuard(new SemaphoreSlim(4, 4))
+        );
         var branch = memory.Branches().Branch();
         foreach (var index in Enumerable.Range(0, 100))
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
@@ -73,7 +77,8 @@ public sealed class PostgresStoreTests
         await using var database = new NpgsqlConnection(connection);
         await database.OpenAsync();
         await using var query = new NpgsqlCommand(
-            $"select distinct mt_dotnet_type from {schema}.mt_doc_post", database);
+            $"select distinct mt_dotnet_type from {schema}.mt_doc_post", database
+        );
         var named = new List<string>();
         await using var rows = await query.ExecuteReaderAsync();
         while (await rows.ReadAsync())
@@ -88,7 +93,8 @@ public sealed class PostgresStoreTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         var read = new List<Type>();
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
@@ -101,7 +107,8 @@ public sealed class PostgresStoreTests
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4)));
+            new ProcessGuard(new SemaphoreSlim(4, 4))
+        );
         var branch = memory.Branches().Branch();
         foreach (var index in Enumerable.Range(0, 200))
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
@@ -119,7 +126,8 @@ public sealed class PostgresStoreTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         var read = new List<Type>();
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
@@ -132,7 +140,8 @@ public sealed class PostgresStoreTests
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4)));
+            new ProcessGuard(new SemaphoreSlim(4, 4))
+        );
         var branch = memory.Branches().Branch();
         foreach (var index in Enumerable.Range(0, 200))
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
@@ -152,7 +161,8 @@ public sealed class PostgresStoreTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         var executed = new List<string>();
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
@@ -165,7 +175,8 @@ public sealed class PostgresStoreTests
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4)));
+            new ProcessGuard(new SemaphoreSlim(4, 4))
+        );
         var posts = Enumerable.Range(0, 1000)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
@@ -188,7 +199,8 @@ public sealed class PostgresStoreTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         using var documents = DocumentStore.For(options =>
         {
             options.Connection(connection);
@@ -216,7 +228,8 @@ public sealed class PostgresStoreTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         using var documents = DocumentStore.For(options =>
         {
             options.Connection(connection);
@@ -236,12 +249,14 @@ public sealed class PostgresStoreTests
         await new PostgresStore<Comment>(removing, new CommentId()).Write(
             [],
             comments.Select(comment => comment.CommentId).ToList(),
-            new Reads(new Dictionary<Guid, Guid>(), []));
+            new Reads(new Dictionary<Guid, Guid>(), [])
+        );
         await removing.SaveChangesAsync();
 
         Assert.Equal(
             (0, 100),
-            (await removing.Query<Comment>().CountAsync(), await keeping.Query<Comment>().CountAsync()));
+            (await removing.Query<Comment>().CountAsync(), await keeping.Query<Comment>().CountAsync())
+        );
     }
 
     [SkippableFact]
@@ -250,7 +265,8 @@ public sealed class PostgresStoreTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         using var documents = DocumentStore.For(options =>
         {
             options.Connection(connection);
@@ -267,7 +283,8 @@ public sealed class PostgresStoreTests
         await new PostgresStore<Comment>(session, new CommentId()).Write(
             [],
             comments.Select(comment => comment.CommentId).ToList(),
-            new Reads(new Dictionary<Guid, Guid>(), []));
+            new Reads(new Dictionary<Guid, Guid>(), [])
+        );
         await session.SaveChangesAsync();
 
         Assert.Equal(100, await session.Query<Comment>().Where(comment => comment.IsDeleted()).CountAsync());

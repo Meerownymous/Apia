@@ -12,7 +12,9 @@ public sealed record UserFeed(Guid UserId, int Limit) : IAggregateQuery<UserPost
         await foreach (var summary in
             (await recall.Vault<User>().Entity(UserId)).Match(
                 author => Summaries(author, recall),
-                _ => AsyncEnumerable.Empty<UserPostSummary>()))
+                _ => AsyncEnumerable.Empty<UserPostSummary>()
+            )
+        )
             yield return summary;
     }
 
@@ -27,6 +29,7 @@ public sealed record UserFeed(Guid UserId, int Limit) : IAggregateQuery<UserPost
                 Content: post.Content,
                 LikeCount: post.LikeCount,
                 CommentCount: comments.Count(comment => comment.PostId == post.PostId),
-                CreatedAt: post.CreatedAt);
+                CreatedAt: post.CreatedAt
+            );
     }
 }

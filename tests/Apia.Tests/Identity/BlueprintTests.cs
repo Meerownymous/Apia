@@ -16,7 +16,8 @@ public sealed class BlueprintTests
 
         Assert.Equal(
             user.UserId,
-            new GivenIdentity<User>(new Blueprint(new IdentityFor<User>(each => each.UserId))).Of(user));
+            new GivenIdentity<User>(new Blueprint(new IdentityFor<User>(each => each.UserId))).Of(user)
+        );
     }
 
     [Fact]
@@ -24,8 +25,9 @@ public sealed class BlueprintTests
     {
         var noted = new List<string>();
         new Blueprint(
-                new IdentityFor<User>(user => user.UserId),
-                new IdentityFor<Post>(post => post.PostId))
+            new IdentityFor<User>(user => user.UserId),
+            new IdentityFor<Post>(post => post.PostId)
+        )
             .NoteIdMembers(new RecordedIdMembers(noted));
 
         Assert.Equal(new[] { "User: user => user.UserId", "Post: post => post.PostId" }, noted);

@@ -50,7 +50,8 @@ public sealed class PostgresMemories(string connection, int pool, IStoresIn<IDoc
             new ExampleIdentities(),
             warps,
             new ProcessGuard(new SemaphoreSlim(pool, pool)),
-            specialised);
+            specialised
+        );
 
     private static string Pooled(string connection, int pool)
         => new NpgsqlConnectionStringBuilder(connection)

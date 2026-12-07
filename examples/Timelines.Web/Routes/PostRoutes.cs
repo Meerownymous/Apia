@@ -31,14 +31,16 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
                 labelled => Results.Ok(labelled),
                 _ => Results.NotFound(),
                 unacceptable => Results.BadRequest(unacceptable),
-                _ => Results.Conflict());
+                _ => Results.Conflict()
+            );
 
     private async Task<IResult> Forgotten(string person, Guid postId)
         => (await new PostDeletion(memory.Branches()).Run(new DeletePost(Id(person), postId)))
             .Match(
                 _ => Results.NoContent(),
                 _ => Results.NotFound(),
-                _ => Results.Conflict());
+                _ => Results.Conflict()
+            );
 
     private Guid Id(string person) => owner.Of(new Visitor(person));
 }

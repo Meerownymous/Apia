@@ -26,7 +26,8 @@ public sealed class MemoryTests
         Assert.Equal(
             user,
             (await memory.Recall().Vault<User>().Entity(user.UserId))
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound")));
+                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+        );
     }
 
     [SkippableTheory]
@@ -72,7 +73,8 @@ public sealed class MemoryTests
         Assert.Equal(
             "Ralph",
             (await memory.Recall().Vault<User>().Entity(user.UserId))
-                .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound")));
+                .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound"))
+        );
     }
 
     [SkippableTheory]
@@ -100,7 +102,8 @@ public sealed class MemoryTests
 
         Assert.Equal(
             "liked",
-            (await memory.Recall().Vault<Post>().Matching(post => post.LikeCount > 3).ToListAsync()).Single().Content);
+            (await memory.Recall().Vault<Post>().Matching(post => post.LikeCount > 3).ToListAsync()).Single().Content
+        );
     }
 
     [SkippableTheory]
@@ -118,7 +121,8 @@ public sealed class MemoryTests
 
         Assert.Equal(
             new UserPostSummary(post.PostId, "Ada", post.Content, 1, 1, post.CreatedAt),
-            (await memory.Recall().Aggregate(new UserFeed(author.UserId, 20)).ToListAsync()).Single());
+            (await memory.Recall().Aggregate(new UserFeed(author.UserId, 20)).ToListAsync()).Single()
+        );
     }
 
     [SkippableTheory]
@@ -212,7 +216,8 @@ public sealed class MemoryTests
 
         Assert.Equal(
             (await plain.Recall().Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single(),
-            (await warped.Recall().Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single());
+            (await warped.Recall().Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single()
+        );
     }
 
     [SkippableTheory]
@@ -233,7 +238,8 @@ public sealed class MemoryTests
 
         Assert.Equal(
             await plain.Recall().Projection(new PostCount(author)),
-            await warped.Recall().Projection(new PostCount(author)));
+            await warped.Recall().Projection(new PostCount(author))
+        );
     }
 
     [SkippableTheory]
@@ -262,7 +268,8 @@ public sealed class MemoryTests
         Assert.Equal(
             user,
             (await branch.Recall().Vault<User>().Entity(user.UserId))
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound")));
+                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+        );
     }
 
     [SkippableTheory]
@@ -318,7 +325,8 @@ public sealed class MemoryTests
 
         Assert.Equal(
             new UserPostSummary(post.PostId, author.Username, post.Content, post.LikeCount, 1, staged),
-            (await branch.Recall().Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single());
+            (await branch.Recall().Aggregate(new UserFeed(author.UserId, 1)).ToListAsync()).Single()
+        );
     }
 
     [SkippableTheory]
@@ -348,7 +356,8 @@ public sealed class MemoryTests
 
         Assert.True(
             (await memory.Recall().Vault<Measurement>().Entity(measurement.MeasurementId))
-            .Match(_ => false, _ => true));
+            .Match(_ => false, _ => true)
+        );
     }
 
     [SkippableTheory]
@@ -387,7 +396,9 @@ public sealed class MemoryTests
             new[] { new Changed(typeof(User), user.UserId) },
             (await reading.Commit()).Match(
                 _ => throw new InvalidOperationException("Committed"),
-                stale => stale.Changes));
+                stale => stale.Changes
+            )
+        );
     }
 
     [SkippableTheory]
@@ -413,7 +424,9 @@ public sealed class MemoryTests
             new[] { new Changed(typeof(User), moved.UserId) },
             (await reading.Commit()).Match(
                 _ => throw new InvalidOperationException("Committed"),
-                stale => stale.Changes));
+                stale => stale.Changes
+            )
+        );
     }
 
     [SkippableTheory]
@@ -443,7 +456,9 @@ public sealed class MemoryTests
             },
             (await reading.Commit()).Match(
                 _ => throw new InvalidOperationException("Committed"),
-                stale => stale.Changes.ToHashSet()));
+                stale => stale.Changes.ToHashSet()
+            )
+        );
     }
 
     [SkippableTheory]
@@ -482,13 +497,16 @@ public sealed class MemoryTests
             new[] { new Changed(typeof(User), user.UserId) },
             (await reading.Commit()).Match(
                 _ => throw new InvalidOperationException("Committed"),
-                stale => stale.Changes));
+                stale => stale.Changes
+            )
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Commit_ReportsStaleNamingTheEntityOnce_WhenAnIdItReadAsAbsentIsFoundOnASecondRead(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -504,7 +522,9 @@ public sealed class MemoryTests
             new[] { new Changed(typeof(User), user.UserId) },
             (await reading.Commit()).Match(
                 _ => throw new InvalidOperationException("Committed"),
-                stale => stale.Changes));
+                stale => stale.Changes
+            )
+        );
     }
 
     [SkippableTheory]
@@ -571,7 +591,8 @@ public sealed class MemoryTests
         Assert.Equal(
             "Ralph",
             (await memory.Recall().Vault<User>().Entity(user.UserId))
-                .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound")));
+                .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound"))
+        );
     }
 
     [SkippableTheory]
@@ -587,8 +608,10 @@ public sealed class MemoryTests
         Assert.True(
             (await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), Guid.NewGuid())
                 .Recall().Vault<Post>()
-                .Entity(post.PostId))
-            .Match(_ => false, _ => true));
+                .Entity(post.PostId)
+            )
+            .Match(_ => false, _ => true)
+        );
     }
 
     [SkippableTheory]
@@ -608,8 +631,10 @@ public sealed class MemoryTests
             (await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), author)
                 .Recall().Vault<Post>()
                 .All()
-                .ToListAsync())
-            .Count);
+                .ToListAsync()
+            )
+            .Count
+        );
     }
 
     [SkippableTheory]
@@ -627,8 +652,10 @@ public sealed class MemoryTests
             "mine",
             (await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), author)
                 .Recall().Aggregate(new AllPosts())
-                .ToListAsync())
-            .Single().Content);
+                .ToListAsync()
+            )
+            .Single().Content
+        );
     }
 
     [SkippableTheory]
@@ -647,7 +674,8 @@ public sealed class MemoryTests
         Assert.Empty(
             await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), reader)
                 .Recall().Aggregate(new UserFeed(stranger.UserId, 20))
-                .ToListAsync());
+                .ToListAsync()
+        );
     }
 
     [SkippableTheory]
@@ -662,7 +690,8 @@ public sealed class MemoryTests
         await seeding.Commit();
         var branch =
             new ScopeMemory<Guid>(
-                    memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), author)
+                memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), author
+            )
                 .Branches()
                 .Branch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine, staged", 0, DateTime.UtcNow));
@@ -671,7 +700,8 @@ public sealed class MemoryTests
             new[] { "mine, committed", "mine, staged" },
             (await branch.Recall().Aggregate(new AllPosts()).ToListAsync())
                 .Select(post => post.Content)
-                .Order());
+                .Order()
+        );
     }
 
     [SkippableTheory]
@@ -689,7 +719,8 @@ public sealed class MemoryTests
             0,
             await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), Guid.NewGuid())
                 .Branches().Branch()
-                .Recall().Projection(new PostCount(stranger)));
+                .Recall().Projection(new PostCount(stranger))
+        );
     }
 
     [SkippableTheory]
@@ -708,7 +739,8 @@ public sealed class MemoryTests
         Assert.Equal(
             0,
             await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), author)
-                .Recall().Projection(new PostCount(stranger)));
+                .Recall().Projection(new PostCount(stranger))
+        );
     }
 
     [SkippableTheory]
@@ -727,8 +759,10 @@ public sealed class MemoryTests
             (await new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new ConditionedAuthorScope()), author)
                 .Recall().Vault<Post>()
                 .All()
-                .ToListAsync())
-            .Single().Content);
+                .ToListAsync()
+            )
+            .Single().Content
+        );
     }
 
     [SkippableTheory]
@@ -762,7 +796,8 @@ public sealed class MemoryTests
         Assert.Equal(
             "Ralph",
             (await memory.Recall().Vault<User>().Entity(user.UserId))
-                .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound")));
+                .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound"))
+        );
     }
 
     [SkippableTheory]
@@ -778,7 +813,8 @@ public sealed class MemoryTests
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Vault_Matching_StreamsOnlyEntitiesSatisfyingTheCondition_WhenItNamesAnInstantInUtc(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var cutoff = DateTime.UtcNow;
@@ -790,7 +826,8 @@ public sealed class MemoryTests
         Assert.Equal(
             "after",
             (await memory.Recall().Vault<Post>().Matching(post => post.CreatedAt > cutoff).ToListAsync())
-                .Single().Content);
+                .Single().Content
+        );
     }
     [SkippableTheory]
     [ClassData(typeof(Backends))]
@@ -807,7 +844,8 @@ public sealed class MemoryTests
 
         Assert.Equal(
             posts.OrderBy(post => post.PostId),
-            (await memory.Recall().Vault<Post>().All().ToListAsync()).OrderBy(post => post.PostId));
+            (await memory.Recall().Vault<Post>().All().ToListAsync()).OrderBy(post => post.PostId)
+        );
     }
 
     [SkippableTheory]
@@ -830,7 +868,8 @@ public sealed class MemoryTests
         Assert.Equal(
             "rewritten",
             (await memory.Recall().Vault<Post>().Entity(posts[42].PostId))
-                .Match(found => found.Content, _ => throw new InvalidOperationException("NotFound")));
+                .Match(found => found.Content, _ => throw new InvalidOperationException("NotFound"))
+        );
     }
 
     [SkippableTheory]
@@ -857,13 +896,16 @@ public sealed class MemoryTests
             new[] { new Changed(typeof(Post), posts[42].PostId) },
             (await reading.Commit()).Match(
                 _ => throw new InvalidOperationException("Committed"),
-                stale => stale.Changes));
+                stale => stale.Changes
+            )
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Commit_ReportsStaleNamingTheEntity_WhenACommitOfManyReadItBeforeItChanged(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(0, 100)
@@ -885,7 +927,9 @@ public sealed class MemoryTests
             new[] { new Changed(typeof(Post), posts[42].PostId) },
             (await reading.Commit()).Match(
                 _ => throw new InvalidOperationException("Committed"),
-                stale => stale.Changes));
+                stale => stale.Changes
+            )
+        );
     }
 
     [SkippableTheory]
@@ -907,7 +951,8 @@ public sealed class MemoryTests
 
         Assert.Equal(
             posts.Where(post => post.LikeCount % 7 == 0).OrderBy(post => post.PostId),
-            (await memory.Recall().Vault<Post>().All().ToListAsync()).OrderBy(post => post.PostId));
+            (await memory.Recall().Vault<Post>().All().ToListAsync()).OrderBy(post => post.PostId)
+        );
     }
 
     [SkippableTheory]
@@ -956,7 +1001,9 @@ public sealed class MemoryTests
             new[] { new Changed(typeof(Post), posts[42].PostId) },
             (await removing.Commit()).Match(
                 _ => throw new InvalidOperationException("Committed"),
-                stale => stale.Changes));
+                stale => stale.Changes
+            )
+        );
     }
 
     [SkippableTheory]

@@ -12,5 +12,6 @@ public sealed class GivenListing(IMemory memory, Timeline timeline) : IGiven<IRe
         => (await new TimelineListing(memory.Recall()).Run(new ListTimeline(timeline.OwnerId, timeline.TimelineId)))
             .Match(
                 listed => listed,
-                missing => throw new InvalidOperationException($"The timeline {missing.TimelineId} is missing."));
+                missing => throw new InvalidOperationException($"The timeline {missing.TimelineId} is missing.")
+            );
 }

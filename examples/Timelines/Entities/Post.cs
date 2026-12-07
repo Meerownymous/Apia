@@ -7,4 +7,5 @@ public sealed record Post(
     Guid OwnerId,
     PostKind Kind,
     string Content,
-    DateTime PostedAt);
+    DateTime PostedAt
+);

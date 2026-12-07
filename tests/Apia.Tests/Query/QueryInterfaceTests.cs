@@ -16,7 +16,8 @@ public sealed class QueryInterfaceTests
                 .Single(member => member.Name == nameof(IAggregateQuery<object>.Results))
                 .GetParameters()
                 .Single()
-                .ParameterType);
+                .ParameterType
+        );
 
     [Fact]
     public void ProjectionQuery_ProducesItsResultFromARecall()
@@ -27,7 +28,8 @@ public sealed class QueryInterfaceTests
                 .Single(member => member.Name == nameof(IProjectionQuery<object>.Result))
                 .GetParameters()
                 .Single()
-                .ParameterType);
+                .ParameterType
+        );
 
     [Fact]
     public void Aggregate_StreamsTheTypeItsQueryDeclares()
@@ -35,7 +37,8 @@ public sealed class QueryInterfaceTests
         var aggregate = typeof(IRecall).GetMethods().Single(member => member.Name == nameof(IRecall.Aggregate));
         Assert.Equal(
             aggregate.GetParameters().Single().ParameterType.GetGenericArguments().Single(),
-            aggregate.ReturnType.GetGenericArguments().Single());
+            aggregate.ReturnType.GetGenericArguments().Single()
+        );
     }
 
     [Fact]
@@ -44,6 +47,7 @@ public sealed class QueryInterfaceTests
         var projection = typeof(IRecall).GetMethods().Single(member => member.Name == nameof(IRecall.Projection));
         Assert.Equal(
             projection.GetParameters().Single().ParameterType.GetGenericArguments().Single(),
-            projection.ReturnType.GetGenericArguments().Single());
+            projection.ReturnType.GetGenericArguments().Single()
+        );
     }
 }

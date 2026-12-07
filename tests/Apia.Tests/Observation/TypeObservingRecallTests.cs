@@ -33,7 +33,8 @@ public sealed class TypeObservingRecallTests
 
         Assert.Single(
             await new TypeObservingRecall(memory.Recall(), new EmptyWarps(), new ConcurrentBag<Type>())
-                .Vault<Post>().All().ToListAsync());
+                .Vault<Post>().All().ToListAsync()
+        );
     }
 
     [Fact]
@@ -61,9 +62,10 @@ public sealed class TypeObservingRecallTests
     {
         var opened = new ConcurrentBag<Type>();
         await new TypeObservingRecall(
-                new RamMemory(new ExampleIdentities(), new EmptyWarps()).Recall(),
-                new EmptyWarps().With(new HandWrittenPostCount(41)),
-                opened)
+            new RamMemory(new ExampleIdentities(), new EmptyWarps()).Recall(),
+            new EmptyWarps().With(new HandWrittenPostCount(41)),
+            opened
+        )
             .Projection(new PostCount(Guid.NewGuid()));
 
         Assert.Equal(new[] { typeof(Post) }, opened);
@@ -74,10 +76,12 @@ public sealed class TypeObservingRecallTests
         => Assert.Equal(
             41,
             await new TypeObservingRecall(
-                    new RamMemory(new ExampleIdentities(), new EmptyWarps()).Recall(),
-                    new EmptyWarps().With(new HandWrittenPostCount(41)),
-                    new ConcurrentBag<Type>())
-                .Projection(new PostCount(Guid.NewGuid())));
+                new RamMemory(new ExampleIdentities(), new EmptyWarps()).Recall(),
+                new EmptyWarps().With(new HandWrittenPostCount(41)),
+                new ConcurrentBag<Type>()
+            )
+                .Projection(new PostCount(Guid.NewGuid()))
+        );
 
     [Fact]
     public async Task Aggregate_RecordsWhatTheWarpOpensThroughItsRecall()
@@ -93,6 +97,7 @@ public sealed class TypeObservingRecallTests
 
         Assert.Equal(
             new[] { typeof(Comment), typeof(Post), typeof(User) },
-            opened.Distinct().OrderBy(type => type.Name));
+            opened.Distinct().OrderBy(type => type.Name)
+        );
     }
 }

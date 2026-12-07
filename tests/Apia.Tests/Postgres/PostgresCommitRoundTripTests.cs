@@ -19,7 +19,8 @@ public sealed class PostgresCommitRoundTripTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         var counted = new List<int>();
         foreach (var read in new[] { 1, 50 })
         {
@@ -35,7 +36,8 @@ public sealed class PostgresCommitRoundTripTests
                 }),
                 new ExampleIdentities(),
                 new EmptyWarps(),
-                new ProcessGuard(new SemaphoreSlim(4, 4)));
+                new ProcessGuard(new SemaphoreSlim(4, 4))
+            );
             var posts = Enumerable.Range(0, read)
                 .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
                 .ToList();
@@ -61,7 +63,8 @@ public sealed class PostgresCommitRoundTripTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         var executed = new List<string>();
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
@@ -74,7 +77,8 @@ public sealed class PostgresCommitRoundTripTests
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4)));
+            new ProcessGuard(new SemaphoreSlim(4, 4))
+        );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var seeding = memory.Branches().Branch();
         await seeding.Save(post);
@@ -94,7 +98,8 @@ public sealed class PostgresCommitRoundTripTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         var executed = new List<string>();
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
@@ -108,7 +113,8 @@ public sealed class PostgresCommitRoundTripTests
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4)));
+            new ProcessGuard(new SemaphoreSlim(4, 4))
+        );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var seeding = memory.Branches().Branch();
         await seeding.Save(post);
@@ -129,7 +135,8 @@ public sealed class PostgresCommitRoundTripTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         var executed = new List<string>();
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
@@ -143,7 +150,8 @@ public sealed class PostgresCommitRoundTripTests
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4)));
+            new ProcessGuard(new SemaphoreSlim(4, 4))
+        );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var comment = new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "first", DateTime.UnixEpoch);
         var seeding = memory.Branches().Branch();
@@ -167,7 +175,8 @@ public sealed class PostgresCommitRoundTripTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         var executed = new List<string>();
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
@@ -180,7 +189,8 @@ public sealed class PostgresCommitRoundTripTests
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4)));
+            new ProcessGuard(new SemaphoreSlim(4, 4))
+        );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var seeding = memory.Branches().Branch();
         await seeding.Save(post);

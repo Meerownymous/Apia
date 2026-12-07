@@ -46,7 +46,8 @@ public sealed class WarpTests
         Assert.Equal(
             new[] { user.ToString(), user.ToString(), user.ToString() },
             (await memory.Recall().Aggregate(new UserFeed(user, 3)).ToListAsync())
-            .Select(summary => summary.AuthorName));
+            .Select(summary => summary.AuthorName)
+        );
     }
 
     [Fact]
@@ -62,20 +63,24 @@ public sealed class WarpTests
         => Assert.Equal(
             41,
             await new ScopeMemory<Guid>(
-                    new RamMemory(new ExampleIdentities(), new EmptyWarps()),
-                    new EmptyWarps().With(new HandWrittenMeasurementCount(41)),
-                    new EmptyScopes<Guid>().With(new AuthorScope()),
-                    Guid.NewGuid())
-                .Recall().Projection(new MeasurementCount()));
+                new RamMemory(new ExampleIdentities(), new EmptyWarps()),
+                new EmptyWarps().With(new HandWrittenMeasurementCount(41)),
+                new EmptyScopes<Guid>().With(new AuthorScope()),
+                Guid.NewGuid()
+            )
+                .Recall().Projection(new MeasurementCount())
+        );
 
     [Fact]
     public async Task Projection_Result_ComesFromTheQuery_WhenTheScopedMemoryWasGivenNoWarp()
         => Assert.Equal(
             0,
             await new ScopeMemory<Guid>(
-                    new RamMemory(new ExampleIdentities(), new EmptyWarps().With(new HandWrittenPostCount(41))),
-                    new EmptyWarps(),
-                    new EmptyScopes<Guid>().With(new AuthorScope()),
-                    Guid.NewGuid())
-                .Recall().Projection(new PostCount(Guid.NewGuid())));
+                new RamMemory(new ExampleIdentities(), new EmptyWarps().With(new HandWrittenPostCount(41))),
+                new EmptyWarps(),
+                new EmptyScopes<Guid>().With(new AuthorScope()),
+                Guid.NewGuid()
+            )
+                .Recall().Projection(new PostCount(Guid.NewGuid()))
+        );
 }

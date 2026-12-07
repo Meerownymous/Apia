@@ -18,7 +18,8 @@ public sealed class TimelinePostingTests
 
         Assert.Equal(
             (PostKind.Place, "Café Central, Vienna"),
-            (await new GivenListing(memory, timeline).Result()).Select(listed => (listed.Post.Kind, listed.Post.Content)).Single());
+            (await new GivenListing(memory, timeline).Result()).Select(listed => (listed.Post.Kind, listed.Post.Content)).Single()
+        );
     }
 
     [SkippableTheory]
@@ -31,7 +32,8 @@ public sealed class TimelinePostingTests
 
         Assert.Equal(
             (PostKind.Link, "https://example.org/article"),
-            (await new GivenListing(memory, timeline).Result()).Select(listed => (listed.Post.Kind, listed.Post.Content)).Single());
+            (await new GivenListing(memory, timeline).Result()).Select(listed => (listed.Post.Kind, listed.Post.Content)).Single()
+        );
     }
 
     [SkippableTheory]
@@ -44,7 +46,8 @@ public sealed class TimelinePostingTests
 
         Assert.Equal(
             (PostKind.Text, "Two eggs, one pinch of salt"),
-            (await new GivenListing(memory, timeline).Result()).Select(listed => (listed.Post.Kind, listed.Post.Content)).Single());
+            (await new GivenListing(memory, timeline).Result()).Select(listed => (listed.Post.Kind, listed.Post.Content)).Single()
+        );
     }
 
     [SkippableTheory]
@@ -67,8 +70,10 @@ public sealed class TimelinePostingTests
 
         Assert.True(
             (await new TimelinePosting(memory.Branches(), new StepClock())
-                .Run(new PostToTimeline(timeline.OwnerId, timeline.TimelineId, PostKind.Link, "not an address")))
-            .Match(_ => false, _ => false, _ => true, _ => false));
+                .Run(new PostToTimeline(timeline.OwnerId, timeline.TimelineId, PostKind.Link, "not an address"))
+            )
+            .Match(_ => false, _ => false, _ => true, _ => false)
+        );
     }
 
     [SkippableTheory]
@@ -80,8 +85,10 @@ public sealed class TimelinePostingTests
 
         Assert.True(
             (await new TimelinePosting(memory.Branches(), new StepClock())
-                .Run(new PostToTimeline(timeline.OwnerId, timeline.TimelineId, PostKind.Link, "ftp://example.org/file")))
-            .Match(_ => false, _ => false, _ => true, _ => false));
+                .Run(new PostToTimeline(timeline.OwnerId, timeline.TimelineId, PostKind.Link, "ftp://example.org/file"))
+            )
+            .Match(_ => false, _ => false, _ => true, _ => false)
+        );
     }
 
     [SkippableTheory]
@@ -93,8 +100,10 @@ public sealed class TimelinePostingTests
 
         Assert.True(
             (await new TimelinePosting(memory.Branches(), new StepClock())
-                .Run(new PostToTimeline(timeline.OwnerId, timeline.TimelineId, PostKind.Text, "   ")))
-            .Match(_ => false, _ => false, _ => true, _ => false));
+                .Run(new PostToTimeline(timeline.OwnerId, timeline.TimelineId, PostKind.Text, "   "))
+            )
+            .Match(_ => false, _ => false, _ => true, _ => false)
+        );
     }
 
     [SkippableTheory]
@@ -106,8 +115,10 @@ public sealed class TimelinePostingTests
 
         Assert.True(
             (await new TimelinePosting(memory.Branches(), new StepClock())
-                .Run(new PostToTimeline(timeline.OwnerId, timeline.TimelineId, PostKind.Place, "")))
-            .Match(_ => false, _ => false, _ => true, _ => false));
+                .Run(new PostToTimeline(timeline.OwnerId, timeline.TimelineId, PostKind.Place, ""))
+            )
+            .Match(_ => false, _ => false, _ => true, _ => false)
+        );
     }
 
     [SkippableTheory]
@@ -119,8 +130,10 @@ public sealed class TimelinePostingTests
 
         Assert.True(
             (await new TimelinePosting(memory.Branches(), new StepClock())
-                .Run(new PostToTimeline(Guid.NewGuid(), timeline.TimelineId, PostKind.Text, "Not mine")))
-            .Match(_ => false, _ => true, _ => false, _ => false));
+                .Run(new PostToTimeline(Guid.NewGuid(), timeline.TimelineId, PostKind.Text, "Not mine"))
+            )
+            .Match(_ => false, _ => true, _ => false, _ => false)
+        );
     }
 
     [SkippableTheory]
@@ -128,6 +141,8 @@ public sealed class TimelinePostingTests
     public async Task Run_AnswersNoSuchTimeline_WhenTheTimelineIsUnknown(IFreshMemories memories)
         => Assert.True(
             (await new TimelinePosting(memories.Memory().Branches(), new StepClock())
-                .Run(new PostToTimeline(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Nowhere")))
-            .Match(_ => false, _ => true, _ => false, _ => false));
+                .Run(new PostToTimeline(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Nowhere"))
+            )
+            .Match(_ => false, _ => true, _ => false, _ => false)
+        );
 }

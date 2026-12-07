@@ -12,5 +12,6 @@ public sealed class GivenTimeline(IMemory memory, Guid ownerId, string title) : 
             .Match(
                 timeline => timeline,
                 unacceptable => throw new InvalidOperationException(unacceptable.Reason),
-                stale => throw new InvalidOperationException("Creating the timeline went stale."));
+                stale => throw new InvalidOperationException("Creating the timeline went stale.")
+            );
 }

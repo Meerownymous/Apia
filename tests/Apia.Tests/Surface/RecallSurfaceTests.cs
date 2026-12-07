@@ -18,8 +18,11 @@ public sealed class RecallSurfaceTests
                 .SelectMany(type => type
                     .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                     .Where(member => typeof(IBranch).IsAssignableFrom(member.ReturnType) ||
-                                     typeof(IBranches).IsAssignableFrom(member.ReturnType))
-                    .Select(member => $"{type.Name}.{member.Name}")));
+                                     typeof(IBranches).IsAssignableFrom(member.ReturnType)
+                    )
+                    .Select(member => $"{type.Name}.{member.Name}")
+                )
+        );
 
     [Theory]
     [ClassData(typeof(ApiaAssemblies))]
@@ -30,6 +33,9 @@ public sealed class RecallSurfaceTests
                 .SelectMany(type => type
                     .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                     .Where(member => typeof(IMemory).IsAssignableFrom(member.ReturnType) ||
-                                     typeof(IBranches).IsAssignableFrom(member.ReturnType))
-                    .Select(member => $"{type.Name}.{member.Name}")));
+                                     typeof(IBranches).IsAssignableFrom(member.ReturnType)
+                    )
+                    .Select(member => $"{type.Name}.{member.Name}")
+                )
+        );
 }

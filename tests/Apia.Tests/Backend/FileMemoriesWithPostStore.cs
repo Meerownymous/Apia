@@ -21,7 +21,8 @@ public sealed class FileMemoriesWithPostStore : ITheoryMemories
     private static IMemory Composed(
         string directory,
         IWarps warps,
-        Func<IStoresIn<IPublication>, IStoresIn<IPublication>> extended)
+        Func<IStoresIn<IPublication>, IStoresIn<IPublication>> extended
+    )
         => new FileMemory(directory, new ExampleIdentities(), warps, extended(PostStore(directory)));
 
     private static string Fresh() => Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
@@ -35,5 +36,6 @@ public sealed class FileMemoriesWithPostStore : ITheoryMemories
             new GivenIdentity<Post>(new ExampleIdentities()),
             publication,
             new SharedDirectoryGuard(folder, ".posts.readers"),
-            new IndexedEntityFile<Post>(folder, new EntityJson<Post>())));
+            new IndexedEntityFile<Post>(folder, new EntityJson<Post>())
+        ));
 }

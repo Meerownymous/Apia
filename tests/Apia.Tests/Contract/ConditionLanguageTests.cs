@@ -14,7 +14,8 @@ public sealed class ConditionLanguageTests
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Vault_Matching_StreamsTheEntitiesOfOneAuthor_WhenTheConditionComparesAMemberToAValue(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -26,13 +27,15 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             new[] { "mine" },
             await memory.Recall().Vault<Post>().Matching(post => post.AuthorId == author)
-                .Select(post => post.Content).ToListAsync());
+                .Select(post => post.Content).ToListAsync()
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Vault_Matching_StreamsTheOtherEntities_WhenTheConditionComparesAMemberAgainstAValue(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches().Branch();
@@ -43,13 +46,15 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             new[] { "liked" },
             await memory.Recall().Vault<Post>().Matching(post => post.LikeCount != 0)
-                .Select(post => post.Content).ToListAsync());
+                .Select(post => post.Content).ToListAsync()
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Vault_Matching_StreamsTheEntitiesUpToABound_WhenTheConditionOrdersAMember(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches().Branch();
@@ -60,13 +65,15 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             new[] { "unliked" },
             await memory.Recall().Vault<Post>().Matching(post => post.LikeCount <= 3)
-                .Select(post => post.Content).ToListAsync());
+                .Select(post => post.Content).ToListAsync()
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Vault_Matching_StreamsTheEntitiesSatisfyingBoth_WhenTheConditionJoinsTwoComparisons(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -80,13 +87,15 @@ public sealed class ConditionLanguageTests
             new[] { "mine, liked" },
             await memory.Recall().Vault<Post>()
                 .Matching(post => post.AuthorId == author && post.LikeCount > 3)
-                .Select(post => post.Content).ToListAsync());
+                .Select(post => post.Content).ToListAsync()
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Vault_Matching_StreamsTheEntitiesSatisfyingEither_WhenTheConditionOffersTwoComparisons(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches().Branch();
@@ -98,13 +107,16 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             2,
             (await memory.Recall().Vault<Post>()
-                .Matching(post => post.LikeCount > 3 || post.Content == "named").ToListAsync()).Count);
+                .Matching(post => post.LikeCount > 3 || post.Content == "named").ToListAsync()
+            ).Count
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Vault_Matching_StreamsTheEntitiesFailingAComparison_WhenTheConditionNegatesIt(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches().Branch();
@@ -115,13 +127,15 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             new[] { "unliked" },
             await memory.Recall().Vault<Post>().Matching(post => !(post.LikeCount > 3))
-                .Select(post => post.Content).ToListAsync());
+                .Select(post => post.Content).ToListAsync()
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Vault_Matching_StreamsTheEntitiesHoldingASubstring_WhenTheConditionAsksContains(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches().Branch();
@@ -132,13 +146,15 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             new[] { "liked" },
             await memory.Recall().Vault<Post>().Matching(post => post.Content.Contains("ike"))
-                .Select(post => post.Content).ToListAsync());
+                .Select(post => post.Content).ToListAsync()
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Vault_Matching_StreamsTheEntitiesOpeningWithAString_WhenTheConditionAsksStartsWith(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches().Branch();
@@ -149,13 +165,15 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             new[] { "liked" },
             await memory.Recall().Vault<Post>().Matching(post => post.Content.StartsWith("li"))
-                .Select(post => post.Content).ToListAsync());
+                .Select(post => post.Content).ToListAsync()
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Vault_Matching_StreamsTheEntitiesClosingWithAString_WhenTheConditionAsksEndsWith(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches().Branch();
@@ -166,13 +184,15 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             new[] { "liked" },
             await memory.Recall().Vault<Post>().Matching(post => post.Content.EndsWith("ked"))
-                .Select(post => post.Content).ToListAsync());
+                .Select(post => post.Content).ToListAsync()
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Vault_Matching_StreamsTheEntitiesACollectionNames_WhenTheConditionAsksContains(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var wanted = Guid.NewGuid();
@@ -185,13 +205,15 @@ public sealed class ConditionLanguageTests
             new[] { "wanted" },
             await memory.Recall().Vault<Post>()
                 .Matching(post => new[] { wanted }.Contains(post.AuthorId))
-                .Select(post => post.Content).ToListAsync());
+                .Select(post => post.Content).ToListAsync()
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public void Vault_Matching_NamesTheConstruct_WhenTheConditionComparesAMemberOfAMember(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
         => Assert.Equal(
             "A condition on Post uses MemberAccess in post.Content.Length, which Apia's condition language " +
             "does not hold. The language is written down on IVault<T>.Matching: it holds a member of " +
@@ -201,7 +223,9 @@ public sealed class ConditionLanguageTests
             "a warp.",
             Assert.Throws<InvalidOperationException>(
                 () => memories.Memory(new EmptyWarps()).Recall().Vault<Post>()
-                    .Matching(post => post.Content.Length > 5)).Message);
+                    .Matching(post => post.Content.Length > 5)
+            ).Message
+        );
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
@@ -215,12 +239,15 @@ public sealed class ConditionLanguageTests
             "a warp.",
             Assert.Throws<InvalidOperationException>(
                 () => memories.Memory(new EmptyWarps()).Recall().Vault<Post>()
-                    .Matching(post => post.LikeCount + 1 > 4)).Message);
+                    .Matching(post => post.LikeCount + 1 > 4)
+            ).Message
+        );
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public void Vault_Matching_NamesTheConstruct_WhenTheConditionCallsAMethodOnAMember(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
         => Assert.Equal(
             "A condition on Post uses String.ToUpper in post.Content.ToUpper(), which Apia's condition language " +
             "does not hold. The language is written down on IVault<T>.Matching: it holds a member of " +
@@ -230,12 +257,15 @@ public sealed class ConditionLanguageTests
             "a warp.",
             Assert.Throws<InvalidOperationException>(
                 () => memories.Memory(new EmptyWarps()).Recall().Vault<Post>()
-                    .Matching(post => post.Content.ToUpper() == "LIKED")).Message);
+                    .Matching(post => post.Content.ToUpper() == "LIKED")
+            ).Message
+        );
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public void Vault_Matching_NamesTheConstruct_WhenTheConditionAsksALambdaOverTheEntity(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
         => Assert.Equal(
             "A condition on Post uses Enumerable.Any in value(System.String[]).Any(content => " +
             "(content == post.Content)), which Apia's condition language " +
@@ -246,13 +276,16 @@ public sealed class ConditionLanguageTests
             "a warp.",
             Assert.Throws<InvalidOperationException>(
                 () => memories.Memory(new EmptyWarps()).Recall().Vault<Post>()
-                    .Matching(post => new[] { "liked" }.Any(content => content == post.Content)))
-                .Message);
+                    .Matching(post => new[] { "liked" }.Any(content => content == post.Content))
+            )
+                .Message
+        );
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public void Scoped_Vault_All_NamesTheConstruct_WhenTheScopeStatesSuchACondition(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
         => Assert.Equal(
             "A condition on Post uses String.ToUpper in post.Content.ToUpper(), which Apia's condition language " +
             "does not hold. The language is written down on IVault<T>.Matching: it holds a member of " +
@@ -262,16 +295,20 @@ public sealed class ConditionLanguageTests
             "a warp.",
             Assert.Throws<InvalidOperationException>(
                 () => new ScopeMemory<Guid>(
-                        memories.Memory(new EmptyWarps()),
-                        new EmptyWarps(),
-                        new EmptyScopes<Guid>().With(new UntranslatableAuthorScope()),
-                        Guid.NewGuid())
-                    .Recall().Vault<Post>().All()).Message);
+                    memories.Memory(new EmptyWarps()),
+                    new EmptyWarps(),
+                    new EmptyScopes<Guid>().With(new UntranslatableAuthorScope()),
+                    Guid.NewGuid()
+                )
+                    .Recall().Vault<Post>().All()
+            ).Message
+        );
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Vault_Matching_StreamsTheEntitiesAWiderValueNames_WhenTheConditionConvertsAMember(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         long liked = 7;
@@ -283,13 +320,15 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             new[] { "liked" },
             await memory.Recall().Vault<Post>().Matching(post => post.LikeCount == liked)
-                .Select(post => post.Content).ToListAsync());
+                .Select(post => post.Content).ToListAsync()
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Vault_Matching_StreamsTheEntitiesHoldingOneValueTwice_WhenTheConditionComparesTwoMembers(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var shared = Guid.NewGuid();
@@ -301,13 +340,15 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             new[] { "its own author" },
             await memory.Recall().Vault<Post>().Matching(post => post.PostId == post.AuthorId)
-                .Select(post => post.Content).ToListAsync());
+                .Select(post => post.Content).ToListAsync()
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public void Vault_Matching_NamesTheConstruct_WhenTheConditionAsksALambdaOverValues(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var authors = new[] { Guid.Empty, Guid.NewGuid() };
 
@@ -321,14 +362,17 @@ public sealed class ConditionLanguageTests
             "a warp.",
             Assert.Throws<InvalidOperationException>(
                 () => memories.Memory(new EmptyWarps()).Recall().Vault<Post>()
-                    .Matching(post => post.AuthorId == authors.First(named => named != Guid.Empty)))
-                .Message);
+                    .Matching(post => post.AuthorId == authors.First(named => named != Guid.Empty))
+            )
+                .Message
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Vault_Matching_StreamsTheEntitiesAListNames_WhenTheConditionAsksContains(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -344,14 +388,17 @@ public sealed class ConditionLanguageTests
             await memory.Recall().Vault<Post>()
                 .Matching(
                     post => wanted.Contains(post.AuthorId),
-                    post => alsoWanted.Contains(post.AuthorId))
-                .Select(post => post.Content).ToListAsync());
+                    post => alsoWanted.Contains(post.AuthorId)
+                )
+                .Select(post => post.Content).ToListAsync()
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public void Vault_Matching_NamesTheConstruct_WhenAStringReadIsAskedWithAComparisonRule(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
         => Assert.Equal(
             "A condition on Post uses String.StartsWith in post.Content.StartsWith(\"li\", Ordinal), " +
             "which Apia's condition language " +
@@ -362,6 +409,8 @@ public sealed class ConditionLanguageTests
             "a warp.",
             Assert.Throws<InvalidOperationException>(
                 () => memories.Memory(new EmptyWarps()).Recall().Vault<Post>()
-                    .Matching(post => post.Content.StartsWith("li", StringComparison.Ordinal)))
-                .Message);
+                    .Matching(post => post.Content.StartsWith("li", StringComparison.Ordinal))
+            )
+                .Message
+        );
 }

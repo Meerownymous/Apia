@@ -46,7 +46,8 @@ public sealed class TimelineDeletionTests
 
         Assert.True(
             (await new PostTagging(memory.Branches()).Run(new TagPost(post.OwnerId, post.PostId, "city")))
-            .Match(_ => false, _ => true, _ => false, _ => false));
+            .Match(_ => false, _ => true, _ => false, _ => false)
+        );
     }
 
     [SkippableTheory]
@@ -64,7 +65,8 @@ public sealed class TimelineDeletionTests
 
         Assert.Equal(
             ["kept"],
-            (await new GivenListing(memory, kept).Result()).Select(listed => listed.Post.Content));
+            (await new GivenListing(memory, kept).Result()).Select(listed => listed.Post.Content)
+        );
     }
 
     [SkippableTheory]
@@ -76,6 +78,7 @@ public sealed class TimelineDeletionTests
 
         Assert.True(
             (await new TimelineDeletion(memory.Branches()).Run(new DeleteTimeline(Guid.NewGuid(), timeline.TimelineId)))
-            .Match(_ => false, _ => true, _ => false));
+            .Match(_ => false, _ => true, _ => false)
+        );
     }
 }

@@ -17,13 +17,15 @@ public sealed class ScenarioTests
     {
         var memory = new Blueprint(new IdentityFor<User>(user => user.UserId)).In(storage);
         await new Scenario(
-                new Scenario(new Seed<User>(new User(Guid.NewGuid(), "Ada"))),
-                new Seed<User>(new User(Guid.NewGuid(), "Bob")))
+            new Scenario(new Seed<User>(new User(Guid.NewGuid(), "Ada"))),
+            new Seed<User>(new User(Guid.NewGuid(), "Bob"))
+        )
             .Plant(memory);
 
         Assert.Equal(
             new[] { "Ada", "Bob" },
-            (await memory.Recall().Vault<User>().All().ToListAsync()).Select(user => user.Username).Order());
+            (await memory.Recall().Vault<User>().All().ToListAsync()).Select(user => user.Username).Order()
+        );
     }
 
     [SkippableTheory]
@@ -37,7 +39,8 @@ public sealed class ScenarioTests
         Assert.Equal(
             "Grace",
             (await memory.Recall().Vault<User>().Entity(ada.UserId))
-                .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound")));
+                .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound"))
+        );
     }
 
     [SkippableTheory]
@@ -48,7 +51,8 @@ public sealed class ScenarioTests
         var ada = new User(Guid.NewGuid(), "Ada");
         await Record.ExceptionAsync(
             () => new Scenario(new Seed<User>(ada), new Seed<Note>(new Note(Guid.NewGuid(), "unidentified")))
-                .Plant(memory));
+                .Plant(memory)
+        );
 
         Assert.True((await memory.Recall().Vault<User>().Entity(ada.UserId)).Match(_ => false, _ => true));
     }
@@ -58,8 +62,10 @@ public sealed class ScenarioTests
     public async Task Plant_AnswersCommitted(IStorage storage)
         => Assert.True(
             (await new Scenario(new Seed<User>(new User(Guid.NewGuid(), "Ada")))
-                .Plant(new Blueprint(new IdentityFor<User>(user => user.UserId)).In(storage)))
-            .Match(_ => true, _ => false));
+                .Plant(new Blueprint(new IdentityFor<User>(user => user.UserId)).In(storage))
+            )
+            .Match(_ => true, _ => false)
+        );
 
     [SkippableTheory]
     [ClassData(typeof(Storages))]
@@ -69,7 +75,8 @@ public sealed class ScenarioTests
 
         Assert.True(
             (await new OvertakenSeed(memory, new User(Guid.NewGuid(), "Ada")).Plant(memory))
-            .Match(_ => false, _ => true));
+            .Match(_ => false, _ => true)
+        );
     }
 
     [SkippableTheory]
@@ -83,6 +90,7 @@ public sealed class ScenarioTests
         Assert.Equal(
             "Ada",
             (await memory.Recall().Vault<User>().Entity(ada.UserId))
-                .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound")));
+                .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound"))
+        );
     }
 }

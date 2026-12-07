@@ -12,7 +12,9 @@ public sealed class IdentifiedBackends : TheoryData<IIdentifiedMemories>
         Add(new IdentifiedFileMemories());
         Add(connection.Length == 0
             ? new UnreachableIdentifiedPostgres(
-                "APIA_POSTGRES_CONNECTION is not set, so no database was available to run against")
-            : new IdentifiedPostgresMemories(connection));
+                "APIA_POSTGRES_CONNECTION is not set, so no database was available to run against"
+            )
+            : new IdentifiedPostgresMemories(connection)
+        );
     }
 }

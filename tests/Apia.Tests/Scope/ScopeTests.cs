@@ -18,14 +18,16 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var branch =
             new ScopeMemory<Guid>(
-                    new RamMemory(new ExampleIdentities(), new EmptyWarps()),
-                    new EmptyWarps(),
-                    new EmptyScopes<Guid>().With(new ReadOnlyAuthorScope()),
-                    author)
+                new RamMemory(new ExampleIdentities(), new EmptyWarps()),
+                new EmptyWarps(),
+                new EmptyScopes<Guid>().With(new ReadOnlyAuthorScope()),
+                author
+            )
                 .Branches().Branch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
-            async () => await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)));
+            async () => await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow))
+        );
     }
 
     [Fact]
@@ -35,10 +37,11 @@ public sealed class ScopeTests
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var branch =
             new ScopeMemory<Guid>(
-                    new RamMemory(new ExampleIdentities(), new EmptyWarps()),
-                    new EmptyWarps(),
-                    new EmptyScopes<Guid>().With(new AuthorScope()),
-                    author)
+                new RamMemory(new ExampleIdentities(), new EmptyWarps()),
+                new EmptyWarps(),
+                new EmptyScopes<Guid>().With(new AuthorScope()),
+                author
+            )
                 .Branches().Branch();
         await branch.Save(post);
         await branch.Commit();
@@ -84,10 +87,11 @@ public sealed class ScopeTests
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var branch =
             new ScopeMemory<Guid>(
-                    new RamMemory(new ExampleIdentities(), new EmptyWarps()),
-                    new EmptyWarps(),
-                    new EmptyScopes<Guid>().With(new IndelibleAuthorScope()),
-                    author)
+                new RamMemory(new ExampleIdentities(), new EmptyWarps()),
+                new EmptyWarps(),
+                new EmptyScopes<Guid>().With(new IndelibleAuthorScope()),
+                author
+            )
                 .Branches().Branch();
         await branch.Save(post);
         await branch.Commit();

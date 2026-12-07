@@ -12,13 +12,15 @@ public sealed class WarpInterfaceTests
     public void AggregateWarp_AnswersAQueryReturningItsOwnResultType()
         => Assert.Equal(
             typeof(IAggregateQuery<>).MakeGenericType(typeof(IAggregateWarp<,>).GetGenericArguments()[1]),
-            typeof(IAggregateWarp<,>).GetGenericArguments()[0].GetGenericParameterConstraints().Single());
+            typeof(IAggregateWarp<,>).GetGenericArguments()[0].GetGenericParameterConstraints().Single()
+        );
 
     [Fact]
     public void ProjectionWarp_AnswersAQueryReturningItsOwnResultType()
         => Assert.Equal(
             typeof(IProjectionQuery<>).MakeGenericType(typeof(IProjectionWarp<,>).GetGenericArguments()[1]),
-            typeof(IProjectionWarp<,>).GetGenericArguments()[0].GetGenericParameterConstraints().Single());
+            typeof(IProjectionWarp<,>).GetGenericArguments()[0].GetGenericParameterConstraints().Single()
+        );
 
     [Fact]
     public void AggregateWarp_NamesTheEntityTypesItsStatementReads()
@@ -27,7 +29,8 @@ public sealed class WarpInterfaceTests
             typeof(IAggregateWarp<,>)
                 .GetMethods()
                 .Single(member => member.Name == nameof(IAggregateWarp<IAggregateQuery<object>, object>.ReadTypes))
-                .ReturnType);
+                .ReturnType
+        );
 
     [Fact]
     public void ProjectionWarp_NamesTheEntityTypesItsStatementReads()
@@ -36,7 +39,8 @@ public sealed class WarpInterfaceTests
             typeof(IProjectionWarp<,>)
                 .GetMethods()
                 .Single(member => member.Name == nameof(IProjectionWarp<IProjectionQuery<object>, object>.ReadTypes))
-                .ReturnType);
+                .ReturnType
+        );
 
     [Fact]
     public void With_TakesOnlyAWarpOfAQueryReturningTheSameResultType()
@@ -45,6 +49,8 @@ public sealed class WarpInterfaceTests
                 .GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
                 .Where(supplying =>
                     supplying.GetGenericArguments()[0].GetGenericParameterConstraints().Single()
-                        .GetGenericArguments().Single() != supplying.GetGenericArguments()[1])
-                .Select(supplying => supplying.GetParameters().Last().ParameterType.Name));
+                        .GetGenericArguments().Single() != supplying.GetGenericArguments()[1]
+                )
+                .Select(supplying => supplying.GetParameters().Last().ParameterType.Name)
+        );
 }

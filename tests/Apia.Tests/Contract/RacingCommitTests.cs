@@ -41,7 +41,8 @@ public sealed class RacingCommitTests
                 .ToList();
             released.SetResult();
             committed.Add(
-                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false)));
+                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false))
+            );
         }
 
         Assert.Equal(new[] { 1 }, committed.Distinct());
@@ -74,7 +75,8 @@ public sealed class RacingCommitTests
                 .ToList();
             released.SetResult();
             committed.Add(
-                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false)));
+                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false))
+            );
         }
 
         Assert.Equal(new[] { 1 }, committed.Distinct());
@@ -102,7 +104,8 @@ public sealed class RacingCommitTests
                 .ToList();
             released.SetResult();
             committed.Add(
-                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false)));
+                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false))
+            );
         }
 
         Assert.Equal(new[] { 8 }, committed.Distinct());
@@ -111,7 +114,8 @@ public sealed class RacingCommitTests
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Commit_ReportsEveryOneCommitted_WhenBranchesRaceToCreateDistinctIdsTheyReadAsAbsent(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var committed = new List<int>();
@@ -136,7 +140,8 @@ public sealed class RacingCommitTests
                 .ToList();
             released.SetResult();
             committed.Add(
-                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false)));
+                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false))
+            );
         }
 
         Assert.Equal(new[] { 8 }, committed.Distinct());
@@ -145,7 +150,8 @@ public sealed class RacingCommitTests
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Commit_ReportsEveryOneCommitted_WhenBranchesRaceToUpdateDistinctEntitiesTheyRead(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var committed = new List<int>();
@@ -174,7 +180,8 @@ public sealed class RacingCommitTests
                 .ToList();
             released.SetResult();
             committed.Add(
-                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false)));
+                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false))
+            );
         }
 
         Assert.Equal(new[] { 8 }, committed.Distinct());
@@ -212,7 +219,8 @@ public sealed class RacingCommitTests
                 .ToList();
             released.SetResult();
             committed.Add(
-                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false)));
+                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false))
+            );
         }
 
         Assert.Equal(new[] { 1 }, committed.Distinct());
@@ -235,7 +243,8 @@ public sealed class RacingCommitTests
                 .Select(index => (
                     Branch: memory.Branches().Branch(),
                     Own: new User(Guid.NewGuid(), "own"),
-                    Contesting: index % 2 == 0))
+                    Contesting: index % 2 == 0
+                ))
                 .ToList();
             foreach (var (branch, own, contesting) in racing)
             {
@@ -258,7 +267,8 @@ public sealed class RacingCommitTests
                 .ToList();
             released.SetResult();
             foreach (var (own, _) in (await Task.WhenAll(commits))
-                         .Where(raced => raced.Outcome.Match(_ => false, _ => true)))
+                         .Where(raced => raced.Outcome.Match(_ => false, _ => true))
+            )
                 (await memory.Recall().Vault<User>().Entity(own.UserId))
                     .Switch(_ => writtenWhileStale.Add(own.UserId), _ => { });
         }

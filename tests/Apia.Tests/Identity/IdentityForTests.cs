@@ -19,7 +19,8 @@ public sealed class IdentityForTests
     [Fact]
     public void Identity_AnswersNone_ForAnotherType()
         => Assert.True(
-            new IdentityFor<User>(user => user.UserId).Identity<Post>().Match(_ => false, _ => true));
+            new IdentityFor<User>(user => user.UserId).Identity<Post>().Match(_ => false, _ => true)
+        );
 
     [Fact]
     public void NoteIdMembers_NamesItsMember()
