@@ -2,10 +2,12 @@ using Apia.Memory.Branch;
 
 namespace Timelines.UseCases;
 
-/// <summary>A refused answer: it is the refusal and leaves the branch uncommitted.</summary>
-public sealed class RefusedAnswer<TOutcome>(TOutcome refusal) : IAnswer<TOutcome>
+/// <summary>A refused answer: it is the refusal and leaves the branch as it was.</summary>
+public sealed class RefusedAnswer<TSuccess, TOutcome>(TOutcome refusal) : IAnswer<TSuccess, TOutcome>
 {
-    public IAnswer<TOutcome> Require(bool holds, Func<TOutcome> other) => this;
+    public IAnswer<TSuccess, TOutcome> Require(bool holds, Func<TOutcome> other) => this;
 
-    public Task<TOutcome> ThenCommit(IBranch branch, TOutcome success) => Task.FromResult(refusal);
+    public Task<TOutcome> ThenSave(IBranch branch, TSuccess entity) => Task.FromResult(refusal);
+
+    public Task<TOutcome> ThenCommit(IBranch branch, TSuccess success) => Task.FromResult(refusal);
 }

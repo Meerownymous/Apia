@@ -4,17 +4,27 @@ using Apia.Memory.Branch.Commit;
 
 namespace Timelines.UseCases;
 
-/// <summary>An answer nothing has refused yet; a stale branch is answered with the outcome the given function makes of it.</summary>
-public sealed class OpenAnswer<TOutcome>(Func<Stale, TOutcome> stale) : IAnswer<TOutcome>
+/// <summary>An answer nothing has refused yet, worded by the two functions given: one for success, one for a stale branch.</summary>
+public sealed class OpenAnswer<TSuccess, TOutcome>(Func<TSuccess, TOutcome> done, Func<Stale, TOutcome> stale)
+    : IAnswer<TSuccess, TOutcome>
 {
-    public IAnswer<TOutcome> Require(bool holds, Func<TOutcome> refusal) =>
+    public IAnswer<TSuccess, TOutcome> Require(bool holds, Func<TOutcome> refusal) =>
         holds
             ? this
-            : new RefusedAnswer<TOutcome>(
+            : new RefusedAnswer<TSuccess, TOutcome>(
                 refusal()
             );
 
-    public async Task<TOutcome> ThenCommit(IBranch branch, TOutcome success) => await
+    public async Task<TOutcome> ThenSave(IBranch branch, TSuccess entity)
+    {
+        await branch.Save(entity);
+        return await ThenCommit(branch, entity);
+    }
+
+    public async Task<TOutcome> ThenCommit(IBranch branch, TSuccess success) => await
         branch.Commit()
-            .Match(_ => success, stale);
+            .Match(
+                _ => done(success),
+                stale
+            );
 }

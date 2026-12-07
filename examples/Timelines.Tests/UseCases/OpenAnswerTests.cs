@@ -13,7 +13,7 @@ public sealed class OpenAnswerTests
     public async Task ThenCommit_GivesTheAnswer_OnceTheBranchIsCommitted(IFreshMemories memories) =>
         Assert.Equal(
             "answered",
-            await new OpenAnswer<string>(_ => "stale")
+            await new OpenAnswer<string, string>(success => success, _ => "stale")
                 .ThenCommit(
                     memories.Memory()
                         .Branches()
@@ -39,7 +39,7 @@ public sealed class OpenAnswerTests
 
         Assert.Equal(
             "stale",
-            await new OpenAnswer<string>(_ => "stale")
+            await new OpenAnswer<string, string>(success => success, _ => "stale")
                 .ThenCommit(branch, "answered")
         );
     }
@@ -49,7 +49,7 @@ public sealed class OpenAnswerTests
     public async Task Require_AnswersWithTheRefusal_WhereTheRequirementFails(IFreshMemories memories) =>
         Assert.Equal(
             "refused",
-            await new OpenAnswer<string>(_ => "stale")
+            await new OpenAnswer<string, string>(success => success, _ => "stale")
                 .Require(false, () => "refused")
                 .ThenCommit(
                     memories.Memory()
@@ -64,7 +64,7 @@ public sealed class OpenAnswerTests
     public async Task Require_LeavesTheAnswer_WhereTheRequirementHolds(IFreshMemories memories) =>
         Assert.Equal(
             "answered",
-            await new OpenAnswer<string>(_ => "stale")
+            await new OpenAnswer<string, string>(success => success, _ => "stale")
                 .Require(true, () => "refused")
                 .ThenCommit(
                     memories.Memory()
@@ -73,4 +73,22 @@ public sealed class OpenAnswerTests
                     "answered"
                 )
         );
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task ThenSave_SavesTheEntity_WhereNothingIsRefused(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        await new OpenAnswer<Timeline, string>(_ => "saved", _ => "stale")
+            .ThenSave(
+                memory.Branches()
+                    .Branch(),
+                new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel")
+            );
+
+        Assert.Single(
+            await memory.All<Timeline>()
+                .ToListAsync()
+        );
+    }
 }
