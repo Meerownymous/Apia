@@ -66,12 +66,12 @@ public sealed class PostTagging(IBranches branches)
         var branch = branches.Branch();
         var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
             .Includes(wish.PostId);
-        var blank = string.IsNullOrWhiteSpace(wish.Label);
+        var labelled = !string.IsNullOrWhiteSpace(wish.Label);
         var tag = NewTag(wish);
         await branch.Save(tag);
-        return await answer.When(!owns, () => new NoSuchPost(wish.PostId))
-            .When(blank, () => new Unacceptable("A tag needs a label."))
-            .ElseCommit(branch, tag);
+        return await answer.Require(owns, () => new NoSuchPost(wish.PostId))
+            .Require(labelled, () => new Unacceptable("A tag needs a label."))
+            .ThenCommit(branch, tag);
     })
 {
     /// <summary>A person's wish to label one of their posts.</summary>
@@ -81,12 +81,13 @@ public sealed class PostTagging(IBranches branches)
 
 - One line for each step that matters. A reader follows the use case from the body alone.
 - A well-named method carries the detail of a step and does the one thing its name says.
-- A use case that writes stages its changes first and ends in a chain on its answer, one line for each case: `When` for
-  each refusal, then `ElseCommit`. Staging writes nothing, so a refusal leaves the memory as it was, and a test holds
-  each refusal to that.
-- The first refusal that applies wins and leaves the branch uncommitted. Where none applies, `ElseCommit` commits the
-  branch and answers with the success it is handed or with the stale outcome.
-- A condition that takes a call is named in a variable above the chain: `blank`, `untitled`, `acceptable`.
+- A use case that writes stages its changes first and ends in a chain on its answer, one line for each case: `Require`
+  for each requirement, then `ThenCommit`. Staging writes nothing, so a refusal leaves the memory as it was, and a test
+  holds each refusal to that.
+- A requirement is stated in the affirmative: `owns`, `labelled`, `titled`, `acceptable`. One that takes a call is named
+  in a variable above the chain.
+- The first requirement that fails answers with its refusal and leaves the branch uncommitted. Where all hold,
+  `ThenCommit` commits the branch and answers with the success it is handed or with the stale outcome.
 - A use case that writes wears `WritingUseCaseEnvelope`: it names its outcomes, the envelope adds `Stale` to them and
   hands the body the `IAnswer`.
 

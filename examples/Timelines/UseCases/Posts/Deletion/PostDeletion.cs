@@ -13,8 +13,8 @@ public sealed class PostDeletion(IBranches branches)
         await branch.Delete<Post>(wish.PostId);
         await new TagsOfPostsDeletion([wish.PostId])
             .Stage(branch);
-        return await answer.When(!owns, () => new NoSuchPost(wish.PostId))
-            .ElseCommit(
+        return await answer.Require(owns, () => new NoSuchPost(wish.PostId))
+            .ThenCommit(
                 branch,
                 new Deleted(wish.PostId)
             );
