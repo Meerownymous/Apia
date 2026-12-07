@@ -10,18 +10,16 @@ namespace Timelines.UseCases.DeletingTimeline;
 
 /// <summary>Deletes a timeline of the person together with its posts and their tags.</summary>
 public sealed class TimelineDeletion(IBranches branches)
-    : UseCaseEnvelope<DeleteTimeline, OneOf<Deleted, NoSuchTimeline, Stale>>(
-        new AsUseCase<DeleteTimeline, OneOf<Deleted, NoSuchTimeline, Stale>>(async request =>
-        {
-            var branch = branches.Branch();
-            if (!await Owns(branch.Recall(), request)) return new NoSuchTimeline(request.TimelineId);
-            await branch.Delete<Timeline>(request.TimelineId);
-            var postIds = await PostIds(branch.Recall(), request.TimelineId);
-            await DeletePosts(branch, postIds);
-            await DeleteTags(branch, postIds);
-            return await Committed(branch, new Deleted(request.TimelineId));
-        })
-    )
+    : UseCaseEnvelope<DeleteTimeline, OneOf<Deleted, NoSuchTimeline, Stale>>(async request =>
+    {
+        var branch = branches.Branch();
+        if (!await Owns(branch.Recall(), request)) return new NoSuchTimeline(request.TimelineId);
+        await branch.Delete<Timeline>(request.TimelineId);
+        var postIds = await PostIds(branch.Recall(), request.TimelineId);
+        await DeletePosts(branch, postIds);
+        await DeleteTags(branch, postIds);
+        return await Committed(branch, new Deleted(request.TimelineId));
+    })
 {
     /// <summary>Whether the timeline the request names is one of the person's.</summary>
     private static async Task<bool> Owns(IRecall recall, DeleteTimeline request)

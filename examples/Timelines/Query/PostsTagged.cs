@@ -6,7 +6,7 @@ namespace Timelines.Query;
 
 /// <summary>Every post of the person that carries the label, across all their timelines.</summary>
 public sealed class PostsTagged(Guid ownerId, string label) : AggregateQueryEnvelope<Post>(
-    new AsAggregateQuery<Post>(recall => Tagged(ownerId, label, recall))
+    recall => Tagged(ownerId, label, recall)
 )
 {
     public Guid OwnerId { get; } = ownerId;

@@ -4,7 +4,7 @@ namespace Apia.Identity;
 
 /// <summary>The id an entity of type T keeps in one of its own members, such as <c>post => post.PostId</c>.</summary>
 public sealed class MemberIdentity<T>(Expression<Func<T, Guid>> member) : IdentityEnvelope<T>(
-    new AsIdentity<T>(OwnMember(member).Compile())
+    OwnMember(member).Compile()
 )
 {
     /// <summary>The expression, where it reads a member of the entity itself, which every backend can follow.</summary>

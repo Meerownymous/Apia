@@ -5,17 +5,15 @@ namespace Apia.Identity;
 /// all zeroes throw InvalidOperationException naming the type; give every stored type an identity and every
 /// entity an id of its own.
 /// </summary>
-public sealed class GivenIdentity<T>(IIdentities identities) : IdentityEnvelope<T>(
-    new AsIdentity<T>(entity =>
-        identities
-            .Identity<T>()
-            .Match(
-                identity => Identified(identity.Of(entity)),
-                _ => throw new InvalidOperationException(
-                    $"No identity was given for {typeof(T).Name}. Add one to the identities the memory was composed from."
-                )
+public sealed class GivenIdentity<T>(IIdentities identities) : IdentityEnvelope<T>(entity =>
+    identities
+        .Identity<T>()
+        .Match(
+            identity => Identified(identity.Of(entity)),
+            _ => throw new InvalidOperationException(
+                $"No identity was given for {typeof(T).Name}. Add one to the identities the memory was composed from."
             )
-    )
+        )
 )
 {
     /// <summary>That id, where it identifies the entity it came from.</summary>

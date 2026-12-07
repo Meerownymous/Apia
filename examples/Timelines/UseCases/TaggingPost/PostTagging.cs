@@ -12,17 +12,15 @@ namespace Timelines.UseCases.TaggingPost;
 
 /// <summary>Labels a post of the person; the same label on the same post is one tag.</summary>
 public sealed class PostTagging(IBranches branches)
-    : UseCaseEnvelope<TagPost, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(
-        new AsUseCase<TagPost, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async request =>
-        {
-            var branch = branches.Branch();
-            if (!await Owns(branch.Recall(), request)) return new NoSuchPost(request.PostId);
-            if (string.IsNullOrWhiteSpace(request.Label)) return new Unacceptable("A tag needs a label.");
-            var tag = NewTag(request);
-            await branch.Save(tag);
-            return await Committed(branch, tag);
-        })
-    )
+    : UseCaseEnvelope<TagPost, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async request =>
+    {
+        var branch = branches.Branch();
+        if (!await Owns(branch.Recall(), request)) return new NoSuchPost(request.PostId);
+        if (string.IsNullOrWhiteSpace(request.Label)) return new Unacceptable("A tag needs a label.");
+        var tag = NewTag(request);
+        await branch.Save(tag);
+        return await Committed(branch, tag);
+    })
 {
     /// <summary>Whether the post the request names is one of the person's.</summary>
     private static async Task<bool> Owns(IRecall recall, TagPost request)
@@ -47,8 +45,6 @@ public sealed class PostTagging(IBranches branches)
 
     /// <summary>The id of a tag derived from its post and label, so that labelling twice is one tag and a racing label meets the first.</summary>
     private sealed class TagIdFromPostAndLabel() : IdentityEnvelope<PostAndLabel>(
-        new AsIdentity<PostAndLabel>(
-            entity => new Guid(MD5.HashData(Encoding.UTF8.GetBytes($"{entity.PostId:N}/{entity.Label}")))
-        )
+        entity => new Guid(MD5.HashData(Encoding.UTF8.GetBytes($"{entity.PostId:N}/{entity.Label}")))
     );
 }

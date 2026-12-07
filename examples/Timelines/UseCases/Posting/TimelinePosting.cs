@@ -10,17 +10,15 @@ namespace Timelines.UseCases.Posting;
 
 /// <summary>Posts a place, a link or a text into a timeline of the person.</summary>
 public sealed class TimelinePosting(IBranches branches, IClock clock)
-    : UseCaseEnvelope<PostToTimeline, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-        new AsUseCase<PostToTimeline, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async request =>
-        {
-            var branch = branches.Branch();
-            if (!await Owns(branch.Recall(), request)) return new NoSuchTimeline(request.TimelineId);
-            if (!Acceptable(request)) return new Unacceptable($"A {request.Kind} cannot be remembered from \"{request.Content}\".");
-            var post = NewPost(request, clock);
-            await branch.Save(post);
-            return await Committed(branch, post);
-        })
-    )
+    : UseCaseEnvelope<PostToTimeline, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async request =>
+    {
+        var branch = branches.Branch();
+        if (!await Owns(branch.Recall(), request)) return new NoSuchTimeline(request.TimelineId);
+        if (!Acceptable(request)) return new Unacceptable($"A {request.Kind} cannot be remembered from \"{request.Content}\".");
+        var post = NewPost(request, clock);
+        await branch.Save(post);
+        return await Committed(branch, post);
+    })
 {
     /// <summary>Whether the timeline the request names is one of the person's.</summary>
     private static async Task<bool> Owns(IRecall recall, PostToTimeline request)

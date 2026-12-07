@@ -6,7 +6,7 @@ namespace Apia.Tests.Query;
 
 /// <summary>The user's feed: their posts, most recent first, with comment counts; user and limit are readable for a warp.</summary>
 public sealed class UserFeed(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
-    new AsAggregateQuery<UserPostSummary>(recall => Feed(userId, limit, recall))
+    recall => Feed(userId, limit, recall)
 )
 {
     public Guid UserId { get; } = userId;

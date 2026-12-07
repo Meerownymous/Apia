@@ -6,7 +6,7 @@ namespace Timelines.Query;
 
 /// <summary>The posts the given query finds, with their labels, newest first.</summary>
 public sealed class ListedPosts(IAggregateQuery<Post> posts) : AggregateQueryEnvelope<ListedPost>(
-    new AsAggregateQuery<ListedPost>(recall => Labelled(posts, recall))
+    recall => Labelled(posts, recall)
 )
 {
     public IAggregateQuery<Post> Posts { get; } = posts;

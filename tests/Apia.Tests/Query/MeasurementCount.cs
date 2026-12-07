@@ -5,5 +5,5 @@ namespace Apia.Tests.Query;
 
 /// <summary>How many measurements there are, counted through the vault of the type it names.</summary>
 public sealed class MeasurementCount() : ProjectionQueryEnvelope<int>(
-    new AsProjectionQuery<int>(async recall => await recall.Vault<Measurement>().All().CountAsync())
+    async recall => await recall.Vault<Measurement>().All().CountAsync()
 );

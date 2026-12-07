@@ -10,16 +10,14 @@ namespace Timelines.UseCases.DeletingPost;
 
 /// <summary>Deletes a post of the person together with its tags.</summary>
 public sealed class PostDeletion(IBranches branches)
-    : UseCaseEnvelope<DeletePost, OneOf<Deleted, NoSuchPost, Stale>>(
-        new AsUseCase<DeletePost, OneOf<Deleted, NoSuchPost, Stale>>(async request =>
-        {
-            var branch = branches.Branch();
-            if (!await Owns(branch.Recall(), request)) return new NoSuchPost(request.PostId);
-            await branch.Delete<Post>(request.PostId);
-            await DeleteTags(branch, [request.PostId]);
-            return await Committed(branch, new Deleted(request.PostId));
-        })
-    )
+    : UseCaseEnvelope<DeletePost, OneOf<Deleted, NoSuchPost, Stale>>(async request =>
+    {
+        var branch = branches.Branch();
+        if (!await Owns(branch.Recall(), request)) return new NoSuchPost(request.PostId);
+        await branch.Delete<Post>(request.PostId);
+        await DeleteTags(branch, [request.PostId]);
+        return await Committed(branch, new Deleted(request.PostId));
+    })
 {
     /// <summary>Whether the post the request names is one of the person's.</summary>
     private static async Task<bool> Owns(IRecall recall, DeletePost request)

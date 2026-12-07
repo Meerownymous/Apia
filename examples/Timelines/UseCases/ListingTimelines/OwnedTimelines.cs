@@ -5,9 +5,7 @@ namespace Timelines.UseCases.ListingTimelines;
 
 /// <summary>Lists all timelines of a person, by title.</summary>
 public sealed class OwnedTimelines(IRecall recall) : UseCaseEnvelope<ListTimelines, IReadOnlyList<Timeline>>(
-    new AsUseCase<ListTimelines, IReadOnlyList<Timeline>>(
-        async request => ByTitle(await Owned(recall, request.OwnerId))
-    )
+    async request => ByTitle(await Owned(recall, request.OwnerId))
 )
 {
     /// <summary>Every timeline of the person.</summary>
