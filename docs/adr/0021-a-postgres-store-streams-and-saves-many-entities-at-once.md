@@ -8,7 +8,9 @@ status: accepted
 saves on, a write queues one statement per thousand entities that runs Marten's own upsert function over
 `unnest`, so every column is written as Marten writes it. A type whose upsert function takes more than
 the document, or a type held per tenant, keeps the session's path. The store takes the type's
-`IIdentity`, as the Ram and File stores do, to name each entity's id.
+`IIdentity`, as the Ram and File stores do, to name each entity's id. Amended by
+[ADR-0030](0030-a-bulk-save-reads-each-row-back-by-index.md): a write of 64 or more saves has the function
+read each row back by index.
 
 ## Why
 

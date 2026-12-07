@@ -59,8 +59,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         // Queued ahead of the writes, the question reads the versions they replace, and goes out in their batch.
         if (new ReadIds(read).Count > 0)
             session.QueueOperation(new StandingReads(mapping, read));
-        if (saved.Count >= SetBased && await Plain(mapping))
-            QueueUpserts(mapping, saved);
+        if (saved.Count >= SetBased)
+            await QueueMany(mapping, saved);
         else
             StoreEach(saved);
         if (removed.Count >= RemovedAtOnce || removed.Count > 0 && mapping.DocumentType != typeof(T))
@@ -87,6 +87,23 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
 
     /// <summary>The upsert signature Marten gives a type that keeps no column beyond its document.</summary>
     private const string PlainUpsert = "doc jsonb, docdotnettype character varying, docid uuid, docversion uuid";
+
+    /// <summary>
+    /// Many saves queued between the statements that make the upsert function find each row by its id. The
+    /// function reads every row back, the connection keeps the plan of that read, and a plan made for a small
+    /// table scans it: n saves then read n²/2 rows. Discarding the connection's plans has the read planned anew,
+    /// with the sequential scan ruled out.
+    /// </summary>
+    private async Task QueueMany(IDocumentType mapping, IReadOnlyCollection<T> saved)
+    {
+        session.QueueSqlCommand("set local enable_seqscan = off");
+        session.QueueSqlCommand("discard plans");
+        if (await Plain(mapping))
+            QueueUpserts(mapping, saved);
+        else
+            StoreEach(saved);
+        session.QueueSqlCommand("set local enable_seqscan to default");
+    }
 
     /// <summary>Each entity handed to the session, which queues one upsert per document.</summary>
     private void StoreEach(IEnumerable<T> saved)
