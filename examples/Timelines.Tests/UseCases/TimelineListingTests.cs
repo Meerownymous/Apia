@@ -1,8 +1,9 @@
 using Apia;
+using Apia.Seeding;
 using Timelines.Entities;
 using Timelines.Tests.Backend;
-using Timelines.Tests.Given;
-using Timelines.UseCases.ListingTimeline;
+using Timelines.Tests.Scenarios;
+using Timelines.UseCases.TimelineListing;
 using Xunit;
 
 namespace Timelines.Tests.UseCases;
@@ -15,14 +16,20 @@ public sealed class TimelineListingTests
     {
         var memory = memories.Memory();
         var clock = new StepClock();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
-        await new GivenPost(memory, clock, timeline, PostKind.Text, "first").Result();
-        await new GivenPost(memory, clock, timeline, PostKind.Text, "second").Result();
-        await new GivenPost(memory, clock, timeline, PostKind.Text, "third").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(
+            travel,
+            new PostOfTimeline(clock.Moment(), "first"),
+            new PostOfTimeline(clock.Moment(), "second"),
+            new PostOfTimeline(clock.Moment(), "third")
+        )
+            .Plant(memory);
 
         Assert.Equal(
             ["third", "second", "first"],
-            await new GivenListing(memory, timeline).Select(listed => listed.Post.Content).ToListAsync()
+            await new TimelineListing(memory.Recall())
+                .Run(new ListTimeline(travel.OwnerId, travel.TimelineId))
+                .Match(listed => listed.Select(entry => entry.Post.Content), _ => [])
         );
     }
 
@@ -31,9 +38,15 @@ public sealed class TimelineListingTests
     public async Task Run_ListsNothing_WhenTheTimelineHoldsNoPost(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel).Plant(memory);
 
-        Assert.Empty(await new GivenListing(memory, timeline).ToListAsync());
+        Assert.Equal(
+            0,
+            await new TimelineListing(memory.Recall())
+                .Run(new ListTimeline(travel.OwnerId, travel.TimelineId))
+                .Match(listed => listed.Count, _ => -1)
+        );
     }
 
     [SkippableTheory]
@@ -41,16 +54,19 @@ public sealed class TimelineListingTests
     public async Task Run_ListsOnlyThePostsOfThatTimeline(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var clock = new StepClock();
         var person = Guid.NewGuid();
-        var travel = await new GivenTimeline(memory, person, "Travel").Result();
-        var reading = await new GivenTimeline(memory, person, "Reading").Result();
-        await new GivenPost(memory, clock, travel, PostKind.Place, "Vienna").Result();
-        await new GivenPost(memory, clock, reading, PostKind.Link, "https://example.org").Result();
+        var travel = new Timeline(Guid.NewGuid(), person, "Travel");
+        await new Scenario(
+            new Seed<Timeline>(travel, new PostOfTimeline("Vienna")),
+            new Seed<Timeline>(new Timeline(Guid.NewGuid(), person, "Reading"), new PostOfTimeline("A book"))
+        )
+            .Plant(memory);
 
         Assert.Equal(
             ["Vienna"],
-            await new GivenListing(memory, travel).Select(listed => listed.Post.Content).ToListAsync()
+            await new TimelineListing(memory.Recall())
+                .Run(new ListTimeline(travel.OwnerId, travel.TimelineId))
+                .Match(listed => listed.Select(entry => entry.Post.Content), _ => [])
         );
     }
 
@@ -59,11 +75,12 @@ public sealed class TimelineListingTests
     public async Task Run_AnswersNoSuchTimeline_WhenItBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel).Plant(memory);
 
         Assert.True(
             await new TimelineListing(memory.Recall())
-                .Run(new ListTimeline(Guid.NewGuid(), timeline.TimelineId))
+                .Run(new ListTimeline(Guid.NewGuid(), travel.TimelineId))
                 .Match(_ => false, _ => true)
         );
     }

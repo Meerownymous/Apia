@@ -1,11 +1,13 @@
 using Apia;
+using Apia.Seeding;
 using Timelines.Entities;
+using Timelines.Query;
 using Timelines.Tests.Backend;
-using Timelines.Tests.Given;
-using Timelines.UseCases.DeletingTimeline;
-using Timelines.UseCases.FindingTagged;
-using Timelines.UseCases.ListingTimelines;
-using Timelines.UseCases.TaggingPost;
+using Timelines.Tests.Scenarios;
+using Timelines.UseCases.OwnedTimelines;
+using Timelines.UseCases.PostTagging;
+using Timelines.UseCases.TaggedFinding;
+using Timelines.UseCases.TimelineDeletion;
 using Xunit;
 
 namespace Timelines.Tests.UseCases;
@@ -17,10 +19,11 @@ public sealed class TimelineDeletionTests
     public async Task Run_RemovesTheTimeline(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
-        await new TimelineDeletion(memory.Branches()).Run(new DeleteTimeline(timeline.OwnerId, timeline.TimelineId));
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel).Plant(memory);
+        await new TimelineDeletion(memory.Branches()).Run(new DeleteTimeline(travel.OwnerId, travel.TimelineId));
 
-        Assert.Empty(await new OwnedTimelines(memory.Recall()).Run(new ListTimelines(timeline.OwnerId)));
+        Assert.Empty(await new OwnedTimelines(memory.Recall()).Run(new ListOwnedTimelines(travel.OwnerId)));
     }
 
     [SkippableTheory]
@@ -28,12 +31,12 @@ public sealed class TimelineDeletionTests
     public async Task Run_RemovesTheTagsOfThePostsInIt(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
-        var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Place, "Vienna").Result();
-        await new GivenTag(memory, post, "city").Result();
-        await new TimelineDeletion(memory.Branches()).Run(new DeleteTimeline(timeline.OwnerId, timeline.TimelineId));
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "Vienna", new LabelsOfPost("city"))).Plant(memory);
+        await new TimelineDeletion(memory.Branches()).Run(new DeleteTimeline(travel.OwnerId, travel.TimelineId));
 
-        Assert.Empty(await new TaggedFinding(memory.Recall()).Run(new FindTagged(timeline.OwnerId, "city")));
+        Assert.Empty(await new TaggedFinding(memory.Recall()).Run(new FindTagged(travel.OwnerId, "city")));
     }
 
     [SkippableTheory]
@@ -41,13 +44,14 @@ public sealed class TimelineDeletionTests
     public async Task Run_RemovesThePostsInIt(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
-        var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Place, "Vienna").Result();
-        await new TimelineDeletion(memory.Branches()).Run(new DeleteTimeline(timeline.OwnerId, timeline.TimelineId));
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "Vienna")).Plant(memory);
+        await new TimelineDeletion(memory.Branches()).Run(new DeleteTimeline(travel.OwnerId, travel.TimelineId));
 
         Assert.True(
             await new PostTagging(memory.Branches())
-                .Run(new TagPost(post.OwnerId, post.PostId, "city"))
+                .Run(new TagPost(travel.OwnerId, postId, "city"))
                 .Match(_ => false, _ => true, _ => false, _ => false)
         );
     }
@@ -57,17 +61,21 @@ public sealed class TimelineDeletionTests
     public async Task Run_KeepsTheOtherTimelinesWithTheirPosts(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var clock = new StepClock();
         var person = Guid.NewGuid();
-        var gone = await new GivenTimeline(memory, person, "Travel").Result();
-        var kept = await new GivenTimeline(memory, person, "Reading").Result();
-        await new GivenPost(memory, clock, gone, PostKind.Text, "gone").Result();
-        await new GivenPost(memory, clock, kept, PostKind.Text, "kept").Result();
+        var gone = new Timeline(Guid.NewGuid(), person, "Travel");
+        var kept = new Timeline(Guid.NewGuid(), person, "Reading");
+        await new Scenario(
+            new Seed<Timeline>(gone, new PostOfTimeline("gone")),
+            new Seed<Timeline>(kept, new PostOfTimeline("kept"))
+        )
+            .Plant(memory);
         await new TimelineDeletion(memory.Branches()).Run(new DeleteTimeline(person, gone.TimelineId));
 
         Assert.Equal(
             ["kept"],
-            await new GivenListing(memory, kept).Select(listed => listed.Post.Content).ToListAsync()
+            await memory.Aggregate(new ListedPosts(new TimelinePosts(kept.TimelineId)))
+                .Select(listed => listed.Post.Content)
+                .ToListAsync()
         );
     }
 
@@ -76,11 +84,12 @@ public sealed class TimelineDeletionTests
     public async Task Run_AnswersNoSuchTimeline_WhenItBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel).Plant(memory);
 
         Assert.True(
             await new TimelineDeletion(memory.Branches())
-                .Run(new DeleteTimeline(Guid.NewGuid(), timeline.TimelineId))
+                .Run(new DeleteTimeline(Guid.NewGuid(), travel.TimelineId))
                 .Match(_ => false, _ => true, _ => false)
         );
     }

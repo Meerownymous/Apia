@@ -77,6 +77,7 @@ public sealed class PostTagging(IBranches branches)
 ```
 
 - One line for each step that matters. A reader follows the use case from the body alone.
+- A use case stands in a folder of its own name with its request beside it, and the request is that name's words as a wish: `OwnedTimelines` is asked with `ListOwnedTimelines`.
 - A well-named method carries the detail of a step and does the one thing its name says.
 
 ### One return
@@ -118,6 +119,22 @@ no type, a conditional takes its place and is typed by its target:
 
 A helper that one class alone uses, and whose object stays inside it, is a private type nested in that class:
 `PostTagging` holds its `TagIdFromPostAndLabel`.
+
+### Scenario
+
+A test starts from entities planted into the memory.
+
+```csharp
+await new Seed<Timeline>(
+    travel,
+    new PostOfTimeline("Café Central", new LabelsOfPost("vienna"))
+)
+    .Plant(memory);
+```
+
+- What belongs to an entity is handed to its seed as `IBelonging<T>`, so the test shows the whole situation.
+- A situation that comes up often is a class wearing `PlantableEnvelope`.
+- A use case runs in a test where it is the thing under test.
 
 ## Objects
 

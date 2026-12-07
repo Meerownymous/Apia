@@ -37,6 +37,9 @@ _Avoid_: Fixture, priming, test data
 **Seed**:
 One **Entity** of a **Scenario**.
 
+**Belonging**:
+What belongs to a seeded **Entity** and takes from it what it needs, as a post does from its timeline.
+
 **Recall**:
 What a **Memory** gives back, asked as a **Query** or read through a **Vault**; given to reading use cases
 and handed out by a **Branch** to writing ones ([ADR-0007](docs/adr/0007-writing-has-its-own-entry.md)).

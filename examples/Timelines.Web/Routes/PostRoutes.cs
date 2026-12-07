@@ -3,9 +3,9 @@ using Apia.Identity;
 using Apia.Memory;
 using Timelines.Query;
 using Timelines.UseCases;
-using Timelines.UseCases.DeletingPost;
-using Timelines.UseCases.FindingTagged;
-using Timelines.UseCases.TaggingPost;
+using Timelines.UseCases.PostDeletion;
+using Timelines.UseCases.TaggedFinding;
+using Timelines.UseCases.PostTagging;
 using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;

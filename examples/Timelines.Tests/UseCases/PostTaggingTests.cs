@@ -1,8 +1,10 @@
 using Apia;
+using Apia.Seeding;
 using Timelines.Entities;
+using Timelines.Query;
 using Timelines.Tests.Backend;
-using Timelines.Tests.Given;
-using Timelines.UseCases.TaggingPost;
+using Timelines.Tests.Scenarios;
+using Timelines.UseCases.PostTagging;
 using Xunit;
 
 namespace Timelines.Tests.UseCases;
@@ -14,11 +16,12 @@ public sealed class PostTaggingTests
     public async Task Run_LabelsThePost(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
-        var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Place, "Café Central").Result();
-        await new GivenTag(memory, post, "coffee").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "Café Central")).Plant(memory);
+        await new PostTagging(memory.Branches()).Run(new TagPost(travel.OwnerId, postId, "coffee"));
 
-        Assert.Equal(["coffee"], (await new GivenListing(memory, timeline).SingleAsync()).Labels);
+        Assert.Equal(["coffee"], (await memory.Aggregate(new ListedPosts(new TimelinePosts(travel.TimelineId))).SingleAsync()).Labels);
     }
 
     [SkippableTheory]
@@ -26,12 +29,13 @@ public sealed class PostTaggingTests
     public async Task Run_KeepsAPostWithSeveralLabels(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
-        var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Place, "Café Central").Result();
-        await new GivenTag(memory, post, "vienna").Result();
-        await new GivenTag(memory, post, "coffee").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "Café Central")).Plant(memory);
+        await new PostTagging(memory.Branches()).Run(new TagPost(travel.OwnerId, postId, "vienna"));
+        await new PostTagging(memory.Branches()).Run(new TagPost(travel.OwnerId, postId, "coffee"));
 
-        Assert.Equal(["coffee", "vienna"], (await new GivenListing(memory, timeline).SingleAsync()).Labels);
+        Assert.Equal(["coffee", "vienna"], (await memory.Aggregate(new ListedPosts(new TimelinePosts(travel.TimelineId))).SingleAsync()).Labels);
     }
 
     [SkippableTheory]
@@ -39,12 +43,13 @@ public sealed class PostTaggingTests
     public async Task Run_KeepsOneTag_WhenTheSameLabelComesAgain(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
-        var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Place, "Café Central").Result();
-        await new GivenTag(memory, post, "coffee").Result();
-        await new GivenTag(memory, post, "coffee").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "Café Central")).Plant(memory);
+        await new PostTagging(memory.Branches()).Run(new TagPost(travel.OwnerId, postId, "coffee"));
+        await new PostTagging(memory.Branches()).Run(new TagPost(travel.OwnerId, postId, "coffee"));
 
-        Assert.Equal(["coffee"], (await new GivenListing(memory, timeline).SingleAsync()).Labels);
+        Assert.Equal(["coffee"], (await memory.Aggregate(new ListedPosts(new TimelinePosts(travel.TimelineId))).SingleAsync()).Labels);
     }
 
     [SkippableTheory]
@@ -52,12 +57,13 @@ public sealed class PostTaggingTests
     public async Task Run_AnswersNoSuchPost_WhenItBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
-        var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Text, "Mine").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "Mine")).Plant(memory);
 
         Assert.True(
             await new PostTagging(memory.Branches())
-                .Run(new TagPost(Guid.NewGuid(), post.PostId, "stolen"))
+                .Run(new TagPost(Guid.NewGuid(), postId, "stolen"))
                 .Match(_ => false, _ => true, _ => false, _ => false)
         );
     }
@@ -67,12 +73,13 @@ public sealed class PostTaggingTests
     public async Task Run_IsUnacceptable_WhenTheLabelIsBlank(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
-        var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Text, "Mine").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "Mine")).Plant(memory);
 
         Assert.True(
             await new PostTagging(memory.Branches())
-                .Run(new TagPost(post.OwnerId, post.PostId, " "))
+                .Run(new TagPost(travel.OwnerId, postId, " "))
                 .Match(_ => false, _ => false, _ => true, _ => false)
         );
     }

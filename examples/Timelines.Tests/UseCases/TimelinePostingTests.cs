@@ -1,8 +1,9 @@
 using Apia;
+using Apia.Seeding;
 using Timelines.Entities;
+using Timelines.Query;
 using Timelines.Tests.Backend;
-using Timelines.Tests.Given;
-using Timelines.UseCases.Posting;
+using Timelines.UseCases.TimelinePosting;
 using Xunit;
 
 namespace Timelines.Tests.UseCases;
@@ -14,12 +15,16 @@ public sealed class TimelinePostingTests
     public async Task Run_RemembersAPlace(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
-        await new GivenPost(memory, new StepClock(), timeline, PostKind.Place, "Café Central, Vienna").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel).Plant(memory);
+        await new TimelinePosting(memory.Branches(), new StepClock())
+            .Run(new PostToTimeline(travel.OwnerId, travel.TimelineId, PostKind.Place, "Café Central, Vienna"));
 
         Assert.Equal(
             (PostKind.Place, "Café Central, Vienna"),
-            await new GivenListing(memory, timeline).Select(listed => (listed.Post.Kind, listed.Post.Content)).SingleAsync()
+            await memory.Aggregate(new ListedPosts(new TimelinePosts(travel.TimelineId)))
+                .Select(listed => (listed.Post.Kind, listed.Post.Content))
+                .SingleAsync()
         );
     }
 
@@ -28,12 +33,16 @@ public sealed class TimelinePostingTests
     public async Task Run_RemembersALink(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Reading").Result();
-        await new GivenPost(memory, new StepClock(), timeline, PostKind.Link, "https://example.org/article").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel).Plant(memory);
+        await new TimelinePosting(memory.Branches(), new StepClock())
+            .Run(new PostToTimeline(travel.OwnerId, travel.TimelineId, PostKind.Link, "https://example.org/article"));
 
         Assert.Equal(
             (PostKind.Link, "https://example.org/article"),
-            await new GivenListing(memory, timeline).Select(listed => (listed.Post.Kind, listed.Post.Content)).SingleAsync()
+            await memory.Aggregate(new ListedPosts(new TimelinePosts(travel.TimelineId)))
+                .Select(listed => (listed.Post.Kind, listed.Post.Content))
+                .SingleAsync()
         );
     }
 
@@ -42,12 +51,16 @@ public sealed class TimelinePostingTests
     public async Task Run_RemembersAText(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Recipes").Result();
-        await new GivenPost(memory, new StepClock(), timeline, PostKind.Text, "Two eggs, one pinch of salt").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel).Plant(memory);
+        await new TimelinePosting(memory.Branches(), new StepClock())
+            .Run(new PostToTimeline(travel.OwnerId, travel.TimelineId, PostKind.Text, "Two eggs, one pinch of salt"));
 
         Assert.Equal(
             (PostKind.Text, "Two eggs, one pinch of salt"),
-            await new GivenListing(memory, timeline).Select(listed => (listed.Post.Kind, listed.Post.Content)).SingleAsync()
+            await memory.Aggregate(new ListedPosts(new TimelinePosts(travel.TimelineId)))
+                .Select(listed => (listed.Post.Kind, listed.Post.Content))
+                .SingleAsync()
         );
     }
 
@@ -56,10 +69,12 @@ public sealed class TimelinePostingTests
     public async Task Run_KeepsTheMomentOfPosting_OnEveryBackend(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
-        var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Text, "Arrived").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel).Plant(memory);
+        await new TimelinePosting(memory.Branches(), new StepClock())
+            .Run(new PostToTimeline(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"));
 
-        Assert.Equal(post.PostedAt, (await new GivenListing(memory, timeline).SingleAsync()).Post.PostedAt);
+        Assert.Equal(new StepClock().Moment(), (await memory.Aggregate(new ListedPosts(new TimelinePosts(travel.TimelineId))).SingleAsync()).Post.PostedAt);
     }
 
     [SkippableTheory]
@@ -67,11 +82,12 @@ public sealed class TimelinePostingTests
     public async Task Run_IsUnacceptable_WhenALinkIsNoWebAddress(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Reading").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel).Plant(memory);
 
         Assert.True(
             await new TimelinePosting(memory.Branches(), new StepClock())
-                .Run(new PostToTimeline(timeline.OwnerId, timeline.TimelineId, PostKind.Link, "not an address"))
+                .Run(new PostToTimeline(travel.OwnerId, travel.TimelineId, PostKind.Link, "not an address"))
                 .Match(_ => false, _ => false, _ => true, _ => false)
         );
     }
@@ -81,11 +97,12 @@ public sealed class TimelinePostingTests
     public async Task Run_IsUnacceptable_WhenALinkUsesAnotherScheme(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Reading").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel).Plant(memory);
 
         Assert.True(
             await new TimelinePosting(memory.Branches(), new StepClock())
-                .Run(new PostToTimeline(timeline.OwnerId, timeline.TimelineId, PostKind.Link, "ftp://example.org/file"))
+                .Run(new PostToTimeline(travel.OwnerId, travel.TimelineId, PostKind.Link, "ftp://example.org/file"))
                 .Match(_ => false, _ => false, _ => true, _ => false)
         );
     }
@@ -95,11 +112,12 @@ public sealed class TimelinePostingTests
     public async Task Run_IsUnacceptable_WhenATextIsBlank(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Recipes").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel).Plant(memory);
 
         Assert.True(
             await new TimelinePosting(memory.Branches(), new StepClock())
-                .Run(new PostToTimeline(timeline.OwnerId, timeline.TimelineId, PostKind.Text, "   "))
+                .Run(new PostToTimeline(travel.OwnerId, travel.TimelineId, PostKind.Text, "   "))
                 .Match(_ => false, _ => false, _ => true, _ => false)
         );
     }
@@ -109,11 +127,12 @@ public sealed class TimelinePostingTests
     public async Task Run_IsUnacceptable_WhenAPlaceIsBlank(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel).Plant(memory);
 
         Assert.True(
             await new TimelinePosting(memory.Branches(), new StepClock())
-                .Run(new PostToTimeline(timeline.OwnerId, timeline.TimelineId, PostKind.Place, ""))
+                .Run(new PostToTimeline(travel.OwnerId, travel.TimelineId, PostKind.Place, ""))
                 .Match(_ => false, _ => false, _ => true, _ => false)
         );
     }
@@ -123,11 +142,12 @@ public sealed class TimelinePostingTests
     public async Task Run_AnswersNoSuchTimeline_WhenItBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel).Plant(memory);
 
         Assert.True(
             await new TimelinePosting(memory.Branches(), new StepClock())
-                .Run(new PostToTimeline(Guid.NewGuid(), timeline.TimelineId, PostKind.Text, "Not mine"))
+                .Run(new PostToTimeline(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "Not mine"))
                 .Match(_ => false, _ => true, _ => false, _ => false)
         );
     }

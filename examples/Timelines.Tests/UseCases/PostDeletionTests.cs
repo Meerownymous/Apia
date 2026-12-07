@@ -1,9 +1,11 @@
 using Apia;
+using Apia.Seeding;
 using Timelines.Entities;
+using Timelines.Query;
 using Timelines.Tests.Backend;
-using Timelines.Tests.Given;
-using Timelines.UseCases.DeletingPost;
-using Timelines.UseCases.FindingTagged;
+using Timelines.Tests.Scenarios;
+using Timelines.UseCases.PostDeletion;
+using Timelines.UseCases.TaggedFinding;
 using Xunit;
 
 namespace Timelines.Tests.UseCases;
@@ -15,11 +17,12 @@ public sealed class PostDeletionTests
     public async Task Run_RemovesThePostFromItsTimeline(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
-        var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Text, "gone").Result();
-        await new PostDeletion(memory.Branches()).Run(new DeletePost(post.OwnerId, post.PostId));
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "gone")).Plant(memory);
+        await new PostDeletion(memory.Branches()).Run(new DeletePost(travel.OwnerId, postId));
 
-        Assert.Empty(await new GivenListing(memory, timeline).ToListAsync());
+        Assert.Empty(await memory.Aggregate(new ListedPosts(new TimelinePosts(travel.TimelineId))).ToListAsync());
     }
 
     [SkippableTheory]
@@ -27,12 +30,12 @@ public sealed class PostDeletionTests
     public async Task Run_RemovesTheTagsOfThePost(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
-        var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Text, "gone").Result();
-        await new GivenTag(memory, post, "city").Result();
-        await new PostDeletion(memory.Branches()).Run(new DeletePost(post.OwnerId, post.PostId));
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "gone", new LabelsOfPost("city"))).Plant(memory);
+        await new PostDeletion(memory.Branches()).Run(new DeletePost(travel.OwnerId, postId));
 
-        Assert.Empty(await new TaggedFinding(memory.Recall()).Run(new FindTagged(post.OwnerId, "city")));
+        Assert.Empty(await new TaggedFinding(memory.Recall()).Run(new FindTagged(travel.OwnerId, "city")));
     }
 
     [SkippableTheory]
@@ -40,17 +43,19 @@ public sealed class PostDeletionTests
     public async Task Run_KeepsTheOtherPostsAndTheirTags(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var clock = new StepClock();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
-        var gone = await new GivenPost(memory, clock, timeline, PostKind.Text, "gone").Result();
-        var kept = await new GivenPost(memory, clock, timeline, PostKind.Text, "kept").Result();
-        await new GivenTag(memory, gone, "city").Result();
-        await new GivenTag(memory, kept, "city").Result();
-        await new PostDeletion(memory.Branches()).Run(new DeletePost(gone.OwnerId, gone.PostId));
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var gone = Guid.NewGuid();
+        await new Seed<Timeline>(
+            travel,
+            new PostOfTimeline(gone, "gone", new LabelsOfPost("city")),
+            new PostOfTimeline("kept", new LabelsOfPost("city"))
+        )
+            .Plant(memory);
+        await new PostDeletion(memory.Branches()).Run(new DeletePost(travel.OwnerId, gone));
 
         Assert.Equal(
             ["kept"],
-            (await new TaggedFinding(memory.Recall()).Run(new FindTagged(kept.OwnerId, "city")))
+            (await new TaggedFinding(memory.Recall()).Run(new FindTagged(travel.OwnerId, "city")))
                 .Select(listed => listed.Post.Content)
         );
     }
@@ -60,12 +65,13 @@ public sealed class PostDeletionTests
     public async Task Run_AnswersNoSuchPost_WhenItBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
-        var post = await new GivenPost(memory, new StepClock(), timeline, PostKind.Text, "mine").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "mine")).Plant(memory);
 
         Assert.True(
             await new PostDeletion(memory.Branches())
-                .Run(new DeletePost(Guid.NewGuid(), post.PostId))
+                .Run(new DeletePost(Guid.NewGuid(), postId))
                 .Match(_ => false, _ => true, _ => false)
         );
     }

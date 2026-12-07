@@ -3,11 +3,11 @@ using Apia.Identity;
 using Apia.Memory;
 using Timelines.Clock;
 using Timelines.Entities;
-using Timelines.UseCases.CreatingTimeline;
-using Timelines.UseCases.DeletingTimeline;
-using Timelines.UseCases.ListingTimeline;
-using Timelines.UseCases.ListingTimelines;
-using Timelines.UseCases.Posting;
+using Timelines.UseCases.TimelineCreation;
+using Timelines.UseCases.TimelineDeletion;
+using Timelines.UseCases.TimelineListing;
+using Timelines.UseCases.OwnedTimelines;
+using Timelines.UseCases.TimelinePosting;
 using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;
@@ -28,7 +28,7 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
     }
 
     private Task<IReadOnlyList<Timeline>> Owned(string person) =>
-        new OwnedTimelines(memory.Recall()).Run(new ListTimelines(Id(person)));
+        new OwnedTimelines(memory.Recall()).Run(new ListOwnedTimelines(Id(person)));
 
     private Task<IResult> Started(string person, NewTimeline timeline) =>
         new TimelineCreation(memory.Branches())

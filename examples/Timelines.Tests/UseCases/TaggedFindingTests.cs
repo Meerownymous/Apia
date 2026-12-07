@@ -1,7 +1,8 @@
+using Apia.Seeding;
 using Timelines.Entities;
 using Timelines.Tests.Backend;
-using Timelines.Tests.Given;
-using Timelines.UseCases.FindingTagged;
+using Timelines.Tests.Scenarios;
+using Timelines.UseCases.TaggedFinding;
 using Xunit;
 
 namespace Timelines.Tests.UseCases;
@@ -15,13 +16,18 @@ public sealed class TaggedFindingTests
         var memory = memories.Memory();
         var clock = new StepClock();
         var person = Guid.NewGuid();
-        var travel = await new GivenTimeline(memory, person, "Travel").Result();
-        var recipes = await new GivenTimeline(memory, person, "Recipes").Result();
-        var cafe = await new GivenPost(memory, clock, travel, PostKind.Place, "Café Central").Result();
-        var cake = await new GivenPost(memory, clock, recipes, PostKind.Text, "Sachertorte").Result();
-        await new GivenPost(memory, clock, recipes, PostKind.Text, "Soup").Result();
-        await new GivenTag(memory, cafe, "vienna").Result();
-        await new GivenTag(memory, cake, "vienna").Result();
+        await new Scenario(
+            new Seed<Timeline>(
+                new Timeline(Guid.NewGuid(), person, "Travel"),
+                new PostOfTimeline(clock.Moment(), "Café Central", new LabelsOfPost("vienna"))
+            ),
+            new Seed<Timeline>(
+                new Timeline(Guid.NewGuid(), person, "Recipes"),
+                new PostOfTimeline(clock.Moment(), "Sachertorte", new LabelsOfPost("vienna")),
+                new PostOfTimeline(clock.Moment(), "Soup")
+            )
+        )
+            .Plant(memory);
 
         Assert.Equal(
             ["Sachertorte", "Café Central"],
@@ -35,15 +41,22 @@ public sealed class TaggedFindingTests
     public async Task Run_LeavesOutThePostsOfOtherPeople(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var clock = new StepClock();
-        var mine = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
-        var theirs = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
-        await new GivenTag(memory, await new GivenPost(memory, clock, mine, PostKind.Text, "mine").Result(), "x").Result();
-        await new GivenTag(memory, await new GivenPost(memory, clock, theirs, PostKind.Text, "theirs").Result(), "x").Result();
+        var person = Guid.NewGuid();
+        await new Scenario(
+            new Seed<Timeline>(
+                new Timeline(Guid.NewGuid(), person, "Travel"),
+                new PostOfTimeline("mine", new LabelsOfPost("x"))
+            ),
+            new Seed<Timeline>(
+                new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"),
+                new PostOfTimeline("theirs", new LabelsOfPost("x"))
+            )
+        )
+            .Plant(memory);
 
         Assert.Equal(
             ["mine"],
-            (await new TaggedFinding(memory.Recall()).Run(new FindTagged(mine.OwnerId, "x")))
+            (await new TaggedFinding(memory.Recall()).Run(new FindTagged(person, "x")))
                 .Select(listed => listed.Post.Content)
         );
     }
@@ -53,9 +66,10 @@ public sealed class TaggedFindingTests
     public async Task Run_FindsNothing_WhenNoPostCarriesTheLabel(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var timeline = await new GivenTimeline(memory, Guid.NewGuid(), "Travel").Result();
-        await new GivenPost(memory, new StepClock(), timeline, PostKind.Text, "untagged").Result();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(travel, new PostOfTimeline(postId, "untagged")).Plant(memory);
 
-        Assert.Empty(await new TaggedFinding(memory.Recall()).Run(new FindTagged(timeline.OwnerId, "city")));
+        Assert.Empty(await new TaggedFinding(memory.Recall()).Run(new FindTagged(travel.OwnerId, "city")));
     }
 }

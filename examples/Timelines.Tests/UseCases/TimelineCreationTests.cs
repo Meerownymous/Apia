@@ -1,8 +1,7 @@
 using Apia;
 using Timelines.Tests.Backend;
-using Timelines.Tests.Given;
-using Timelines.UseCases.CreatingTimeline;
-using Timelines.UseCases.ListingTimelines;
+using Timelines.UseCases.OwnedTimelines;
+using Timelines.UseCases.TimelineCreation;
 using Xunit;
 
 namespace Timelines.Tests.UseCases;
@@ -15,11 +14,11 @@ public sealed class TimelineCreationTests
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
-        await new GivenTimeline(memory, person, "Travel").Result();
+        await new TimelineCreation(memory.Branches()).Run(new CreateTimeline(person, "Travel"));
 
         Assert.Equal(
             ["Travel"],
-            (await new OwnedTimelines(memory.Recall()).Run(new ListTimelines(person))).Select(t => t.Title)
+            (await new OwnedTimelines(memory.Recall()).Run(new ListOwnedTimelines(person))).Select(t => t.Title)
         );
     }
 

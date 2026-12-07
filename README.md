@@ -253,6 +253,25 @@ var adaGreets = new Scenario(
 await adaGreets.Plant(memory);
 ```
 
+What belongs to an entity is handed to its seed, so the situation reads as one tree. A class of yours says how it
+belongs, and takes from its owner what it needs:
+
+```csharp
+public sealed class PostOfUser(string content) : IBelonging<User>
+{
+    public IPlantable Of(User user) =>
+        new Seed<Post>(new Post(Guid.NewGuid(), user.UserId, content, 0, DateTime.UtcNow));
+}
+
+await new Seed<User>(ada, new PostOfUser("Hello"), new PostOfUser("Bye")).Plant(memory);
+```
+
+A situation that comes up often gets a name by wearing `PlantableEnvelope`:
+
+```csharp
+public sealed class GreetingUser(User user) : PlantableEnvelope(new Seed<User>(user, new PostOfUser("Hello")));
+```
+
 A seed replaces what is stored under its id, so plant into a durable memory only what may be reset
 ([ADR-0029](docs/adr/0029-a-scenario-is-planted-beside-the-blueprint.md)).
 
