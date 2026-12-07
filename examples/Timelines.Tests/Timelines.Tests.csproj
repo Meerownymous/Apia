@@ -19,6 +19,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Timelines\Timelines.csproj" />
+        <ProjectReference Include="..\Timelines.Web\Timelines.Web.csproj" />
     </ItemGroup>
 
 </Project>

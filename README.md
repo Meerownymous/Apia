@@ -201,6 +201,16 @@ post places, links and texts into them, tag them and find them again by tag. It 
 alone, composes a memory for RAM, File and Postgres, and
 [`examples/Timelines.Tests`](examples/Timelines.Tests) runs every use case against all three.
 
+[`examples/Timelines.Web`](examples/Timelines.Web) puts every use case on one page at `http://127.0.0.1:5080`.
+It takes every visitor's name on trust, so it is a demonstration for your own machine.
+
+```bash
+dotnet run --project examples/Timelines.Web
+```
+
+That keeps the timelines in RAM. Add `-- --files <directory>` or `-- --postgres "<connection string>"` to
+keep them.
+
 ## More
 
 The glossary is [CONTEXT.md](CONTEXT.md), the decisions are in [docs/adr](docs/adr). The projects are

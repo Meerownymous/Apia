@@ -25,6 +25,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apia.Rules", "src\Apia.Rule
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apia.Rules.Tests", "tests\Apia.Rules.Tests\Apia.Rules.Tests.csproj", "{887CDA71-DBD9-4821-B885-59EDD64B6CE9}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Timelines.Web", "examples\Timelines.Web\Timelines.Web.csproj", "{5AEC272A-3C58-48AF-9FD0-C5754B1646AE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -67,9 +69,14 @@ Global
 		{887CDA71-DBD9-4821-B885-59EDD64B6CE9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{887CDA71-DBD9-4821-B885-59EDD64B6CE9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{887CDA71-DBD9-4821-B885-59EDD64B6CE9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5AEC272A-3C58-48AF-9FD0-C5754B1646AE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5AEC272A-3C58-48AF-9FD0-C5754B1646AE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5AEC272A-3C58-48AF-9FD0-C5754B1646AE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5AEC272A-3C58-48AF-9FD0-C5754B1646AE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{843CFF1B-5326-4B99-A134-2E21CFC37213} = {0DB07B76-A82D-4940-A29F-109F8F9A80F6}
 		{27D6A2A4-4786-443F-A79B-183524105445} = {0DB07B76-A82D-4940-A29F-109F8F9A80F6}
+		{5AEC272A-3C58-48AF-9FD0-C5754B1646AE} = {0DB07B76-A82D-4940-A29F-109F8F9A80F6}
 	EndGlobalSection
 EndGlobal
