@@ -14,19 +14,19 @@ namespace Timelines.UseCases.Timelines.Deletion;
 
 /// <summary>Deletes a timeline of the person together with its posts, their tags and their photos.</summary>
 public sealed class TimelineDeletion(IBranches branches)
-    : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(async wish =>
+    : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(async (wish, answer) =>
     {
         var branch = branches.Branch();
         var known = await branch.Recall()
             .Entity<Timeline>(wish.TimelineId)
             .Match(_ => true, _ => false);
-        return !known
-            ? new NoSuchTimeline(wish.TimelineId)
-            : await branch.Delete<Timeline>(wish.TimelineId)
-                .Then(() => DeletePostsWithTagsAndPhotos(branch, wish.TimelineId))
-                .Then(branch.Commit) is { Value: Stale stale }
-                    ? stale
-                    : new Deleted(wish.TimelineId);
+        return await answer.Require(known, () => new NoSuchTimeline(wish.TimelineId))
+            .Then(async () =>
+            {
+                await branch.Delete<Timeline>(wish.TimelineId);
+                await DeletePostsWithTagsAndPhotos(branch, wish.TimelineId);
+                return await branch.Commit() is { Value: Stale stale } ? stale : new Deleted(wish.TimelineId);
+            });
     })
 {
     /// <summary>A person's wish to forget one of their timelines with everything in it.</summary>

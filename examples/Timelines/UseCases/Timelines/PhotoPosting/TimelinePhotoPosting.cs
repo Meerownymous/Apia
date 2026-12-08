@@ -11,26 +11,24 @@ namespace Timelines.UseCases.Timelines.PhotoPosting;
 
 /// <summary>Posts the given picture into a timeline of the person, its caption as the post and the picture as the photo of that post.</summary>
 public sealed class TimelinePhotoPosting(IBranches branches, Func<DateTime> now, IContent picture)
-    : UseCaseEnvelope<TimelinePhotoPosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async wish =>
+    : UseCaseEnvelope<TimelinePhotoPosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async (wish, answer) =>
     {
         var branch = branches.Branch();
         var known = await branch.Recall()
             .Entity<Timeline>(wish.TimelineId)
             .Match(_ => true, _ => false);
+        var acceptable = Acceptable(wish);
         var post = NewPost(wish, now);
-        return !known
-            ? new NoSuchTimeline(wish.TimelineId)
-            : !Acceptable(wish)
-                ? Refusal(wish)
-                : await branch.Save(post)
-                    .Then(() =>
-                        branch.Save(
-                            Photo(post, wish, picture)
-                        )
-                    )
-                    .Then(branch.Commit) is { Value: Stale stale }
-                        ? stale
-                        : post;
+        return await answer.Require(known, () => new NoSuchTimeline(wish.TimelineId))
+            .Require(acceptable, () => Refusal(wish))
+            .Then(async () =>
+            {
+                await branch.Save(post);
+                await branch.Save(
+                    Photo(post, wish, picture)
+                );
+                return await branch.Commit() is { Value: Stale stale } ? stale : post;
+            });
     })
 {
     /// <summary>A person's wish to remember a picture with its caption in one of their timelines.</summary>

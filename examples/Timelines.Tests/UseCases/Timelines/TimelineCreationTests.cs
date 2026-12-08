@@ -1,8 +1,9 @@
 using Apia;
-using Xunit;
 using Timelines.Tests.Backend;
 using Timelines.UseCases.Timelines.ByOwner;
 using Timelines.UseCases.Timelines.Creation;
+using Timelines.UseCases.Timelines;
+using Xunit;
 
 namespace Timelines.Tests.UseCases.Timelines;
 
@@ -38,4 +39,18 @@ public sealed class TimelineCreationTests
                 .Run(new(Guid.NewGuid(), "  "))
                 .Match(_ => false, _ => true, _ => false)
         );
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Run_LeavesNoTimeline_WhenTheTitleIsBlank(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        await new TimelineCreation(memory.Branches())
+            .Run(new(Guid.NewGuid(), "  "));
+
+        Assert.Empty(
+            await memory.All<Timeline>()
+                .ToListAsync()
+        );
+    }
 }

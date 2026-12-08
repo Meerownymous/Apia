@@ -9,6 +9,7 @@ using Timelines.UseCases.Photos;
 using Timelines.UseCases.Posts.ByOwnerAndTag;
 using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Posts.Tagging;
+using Timelines.UseCases.Posts;
 using Timelines.UseCases.Timelines.ByOwner;
 using Timelines.UseCases.Timelines.Deletion;
 using Timelines.UseCases.Timelines;
@@ -159,6 +160,52 @@ public sealed class TimelineDeletionTests
             )
                 .Run(new(Guid.NewGuid(), travel.TimelineId))
                 .Match(_ => false, _ => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Run_KeepsTheTimeline_WhenItBelongsToSomeoneElse(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel)
+            .Plant(memory);
+        await new OwnedUseCase<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(
+            memory,
+            wish => wish.OwnerId,
+            owned => new TimelineDeletion(owned.Branches())
+        )
+            .Run(new(Guid.NewGuid(), travel.TimelineId));
+
+        Assert.Single(
+            await memory.All<Timeline>()
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Run_KeepsThePosts_WhenTheTimelineBelongsToSomeoneElse(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(
+            travel,
+            new PostOfTimeline(postId, "mine")
+        )
+            .Plant(memory);
+        await new OwnedUseCase<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(
+            memory,
+            wish => wish.OwnerId,
+            owned => new TimelineDeletion(owned.Branches())
+        )
+            .Run(new(Guid.NewGuid(), travel.TimelineId));
+
+        Assert.Single(
+            await memory.All<Post>()
+                .ToListAsync()
         );
     }
 }

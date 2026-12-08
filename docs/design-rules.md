@@ -61,21 +61,21 @@ The body shows the whole flow: what it reads, what it refuses, what it saves and
 
 ```csharp
 public sealed class PostTagging(IBranches branches)
-    : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async wish =>
+    : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
     {
         var branch = branches.Branch();
         var known = await branch.Recall()
             .Entity<Post>(wish.PostId)
             .Match(_ => true, _ => false);
+        var labelled = !string.IsNullOrWhiteSpace(wish.Label);
         var tag = NewTag(wish);
-        return !known
-            ? new NoSuchPost(wish.PostId)
-            : string.IsNullOrWhiteSpace(wish.Label)
-                ? new Unacceptable("A tag needs a label.")
-                : await branch.Save(tag)
-                    .Then(branch.Commit) is { Value: Stale stale }
-                        ? stale
-                        : tag;
+        return await answer.Require(known, () => new NoSuchPost(wish.PostId))
+            .Require(labelled, () => new Unacceptable("A tag needs a label."))
+            .Then(async () =>
+            {
+                await branch.Save(tag);
+                return await branch.Commit() is { Value: Stale stale } ? stale : tag;
+            });
     })
 {
     /// <summary>A person's wish to label one of their posts.</summary>
@@ -85,6 +85,13 @@ public sealed class PostTagging(IBranches branches)
 
 - One line for each step that matters. A reader follows the use case from the body alone.
 - A well-named method carries the detail of a step and does the one thing its name says.
+- A use case that writes states what it requires and then what it does: `Require` for each requirement, then `Then`,
+  whose body saves or deletes, commits and answers.
+- A requirement is stated in the affirmative: `known`, `labelled`, `titled`, `acceptable`. One that takes a call is named
+  in a variable above the chain.
+- The first requirement that fails answers with its refusal and the body of `Then` stays unrun, so the memory is as it
+  was, and a test holds each refusal to that.
+- `UseCaseEnvelope` hands the body its `IAnswer`.
 
 ### Folders of an application
 
@@ -93,6 +100,7 @@ The folders are the entities of the problem domain, and each name says what the 
 ```text
 UseCases/
 ├── IUseCase, UseCaseEnvelope, AsUseCase     the shape of a use case
+├── IAnswer, OpenAnswer, RefusedAnswer       what a use case requires before it acts
 ├── OwnedUseCase                             a use case in the memory of the person who wishes it
 ├── Deleted, Unacceptable                    outcomes that every entity shares
 ├── Photos/
@@ -119,7 +127,7 @@ UseCases/
 
 - `UseCases` holds a folder for each entity of the problem domain, named in the plural: `Timelines`, `Posts`, `Tags`. What every use case shares stands in `UseCases` itself. `examples/Timelines/UseCases` shows it.
 - An entity's folder holds its record, its identity and its outcomes directly: `Posts/Post.cs`, `Posts/PostIdentity.cs`, `Posts/NoSuchPost.cs`.
-- An application declares no interface of its own besides `IUseCase`, so its reader learns Apia's interfaces and that one. A step that several use cases take is a private method in each. A read that a decision rests on goes by id through the recall of the branch, so the commit protects it.
+- An application declares no interface of its own besides `IUseCase` and the `IAnswer` a use case is handed, so its reader learns Apia's interfaces and these two. A step that several use cases take is a private method in each. A read that a decision rests on goes by id through the recall of the branch, so the commit protects it.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it, so whatever another person owns reads as missing and the use case answers it as unknown. An entity's folder holds its scope: `Posts/PostOfOwner.cs`.
 - Each use case stands in a folder below, named for what it does there, the entity left to the folder above: `Posts/Tagging/PostTagging.cs`, `Posts/ByOwnerAndTag/PostsByOwnerAndTag.cs`. The queries it alone asks stand beside it.
 - A folder's name says what it holds. `SharedQueries` holds the queries that several use cases ask, with their result types.
@@ -143,7 +151,7 @@ An expression carries one await. `OutcomeSmarts` chains and matches what is stil
 
 A union is spelled once, where it is declared. `Match` infers its result from its cases; where the two cases share
 no type, a conditional takes its place and is typed by its target:
-`await branch.Save(tag).Then(branch.Commit) is { Value: Stale stale } ? stale : tag`.
+`await branch.Commit() is { Value: Stale stale } ? stale : tag`.
 
 ### Reading entities
 
