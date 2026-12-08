@@ -12,14 +12,21 @@ public sealed class RamStorageTests
     [Fact]
     public async Task Memory_StartsEmpty_WhateverAnEarlierOneHolds()
     {
-        var blueprint = new Blueprint(new IdentityFor<User>(user => user.UserId));
+        var blueprint = new Blueprint(
+            new IdentityFor<User>(user => user.UserId)
+        );
         var storage = new RamStorage();
         var ada = new User(Guid.NewGuid(), "Ada");
-        var branch = blueprint.In(storage).Branches().Branch();
+        var branch = blueprint.In(storage)
+            .Branches()
+            .Branch();
         await branch.Save(ada);
         await branch.Commit();
 
         Assert.True(
-            (await blueprint.In(storage).Recall().Vault<User>().Entity(ada.UserId)).Match(_ => false, _ => true));
+            await blueprint.In(storage)
+                .Entity<User>(ada.UserId)
+                .Match(_ => false, _ => true)
+        );
     }
 }

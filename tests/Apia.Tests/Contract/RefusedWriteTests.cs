@@ -16,8 +16,12 @@ public sealed class RefusedWriteTests
     [ClassData(typeof(Backends))]
     public async Task Commit_Throws_WhenAStoreRefusesItsWrite(ITheoryMemories memories)
     {
-        var branch = memories.Memory(new EmptyWarps(), new RefusingStore<Comment>()).Branches().Branch();
-        await branch.Save(new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "refused", DateTime.UnixEpoch));
+        var branch = memories.Memory(new EmptyWarps(), new RefusingStore<Comment>())
+            .Branches()
+            .Branch();
+        await branch.Save(
+            new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "refused", DateTime.UnixEpoch)
+        );
 
         await Assert.ThrowsAsync<IOException>(() => branch.Commit());
     }
@@ -28,12 +32,18 @@ public sealed class RefusedWriteTests
     {
         var memory = memories.Memory(new EmptyWarps(), new RefusingStore<Comment>());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "written first", 0, DateTime.UnixEpoch);
-        var branch = memory.Branches().Branch();
+        var branch = memory.Branches()
+            .Branch();
         await branch.Save(post);
-        await branch.Save(new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "refused", DateTime.UnixEpoch));
+        await branch.Save(
+            new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "refused", DateTime.UnixEpoch)
+        );
         try { await branch.Commit(); } catch (IOException) { }
 
-        Assert.True((await memory.Recall().Vault<Post>().Entity(post.PostId)).Match(_ => false, _ => true));
+        Assert.True(
+            await memory.Entity<Post>(post.PostId)
+                .Match(_ => false, _ => true)
+        );
     }
 
     [SkippableTheory]
@@ -41,12 +51,22 @@ public sealed class RefusedWriteTests
     public async Task Vault_All_StreamsNothing_WhenAnotherStoreRefusedTheCommit(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps(), new RefusingStore<Comment>());
-        var branch = memory.Branches().Branch();
-        await branch.Save(new User(Guid.NewGuid(), "Ada"));
-        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "written second", 0, DateTime.UnixEpoch));
-        await branch.Save(new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "refused", DateTime.UnixEpoch));
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+        await branch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "written second", 0, DateTime.UnixEpoch)
+        );
+        await branch.Save(
+            new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "refused", DateTime.UnixEpoch)
+        );
         try { await branch.Commit(); } catch (IOException) { }
 
-        Assert.Empty(await memory.Recall().Vault<User>().All().ToListAsync());
+        Assert.Empty(
+            await memory.All<User>()
+                .ToListAsync()
+        );
     }
 }

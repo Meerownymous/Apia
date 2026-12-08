@@ -27,7 +27,8 @@ public sealed class ScopeMemory<TFilter>(
     IMemory inner,
     IWarps warps,
     IScopes<TFilter> scopes,
-    TFilter filter)
+    TFilter filter
+)
     : IMemory
 {
     public IRecall Recall() => new ScopeRecall<TFilter>(inner.Recall(), warps, scopes, filter);

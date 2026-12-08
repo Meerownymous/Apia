@@ -12,8 +12,14 @@ public sealed class FileMemories : ITheoryMemories
 {
     public IMemory Memory(IWarps warps) => new FileMemory(Fresh(), new ExampleIdentities(), warps);
 
-    public IMemory Memory<T>(IWarps warps, IStore<T> store)
-        => new FileMemory(Fresh(), new ExampleIdentities(), warps, new EmptyStores<IPublication>().With(_ => store));
+    public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
+        new FileMemory(
+            Fresh(),
+            new ExampleIdentities(),
+            warps,
+            new EmptyStores<IPublication>()
+                .With(_ => store)
+        );
 
     private static string Fresh() => Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
 }

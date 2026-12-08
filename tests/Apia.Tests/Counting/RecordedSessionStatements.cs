@@ -11,11 +11,15 @@ public sealed class RecordedSessionStatements(List<string> executed) : IMartenSe
 
     public void LogFailure(NpgsqlCommand command, Exception thrown) => executed.Add(command.CommandText);
 
-    public void LogSuccess(NpgsqlBatch batch)
-        => executed.AddRange(batch.BatchCommands.Select<NpgsqlBatchCommand, string>(sent => sent.CommandText));
+    public void LogSuccess(NpgsqlBatch batch) =>
+        executed.AddRange(
+            batch.BatchCommands.Select<NpgsqlBatchCommand, string>(sent => sent.CommandText)
+        );
 
-    public void LogFailure(NpgsqlBatch batch, Exception thrown)
-        => executed.AddRange(batch.BatchCommands.Select<NpgsqlBatchCommand, string>(sent => sent.CommandText));
+    public void LogFailure(NpgsqlBatch batch, Exception thrown) =>
+        executed.AddRange(
+            batch.BatchCommands.Select<NpgsqlBatchCommand, string>(sent => sent.CommandText)
+        );
 
     public void LogFailure(Exception thrown, string message) => executed.Add(message);
 

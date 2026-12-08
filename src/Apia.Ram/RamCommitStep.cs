@@ -18,7 +18,10 @@ public sealed class RamCommitStep(ICollection<IWriting> held, ICommitStep inner)
         {
             var outcome = await inner.Outcome(staged);
             // The finally drops whatever a stale outcome held back.
-            await outcome.Match(_ => new ResolvedBranchChanges(held.ToList()).Write(), _ => Task.CompletedTask);
+            await outcome.Match(_ =>
+                new ResolvedBranchChanges(held.ToList())
+                    .Write(), _ => Task.CompletedTask
+            );
             return outcome;
         }
         finally

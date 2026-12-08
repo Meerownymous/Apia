@@ -15,6 +15,12 @@ public sealed class BlueprintTests
 
         Assert.Equal(
             user.UserId,
-            new GivenIdentity<User>(new Blueprint(new IdentityFor<User>(each => each.UserId))).Of(user));
+            new GivenIdentity<User>(
+                new Blueprint(
+                    new IdentityFor<User>(each => each.UserId)
+                )
+            )
+                .Of(user)
+        );
     }
 }

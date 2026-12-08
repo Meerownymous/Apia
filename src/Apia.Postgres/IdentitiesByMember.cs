@@ -10,14 +10,16 @@ namespace Apia.Postgres;
 /// </summary>
 public sealed class IdentitiesByMember(IIdentities inner) : IIdentities
 {
-    public OneOf<Expression<Func<T, Guid>>, None> Identity<T>()
-        => inner.Identity<T>().Match<OneOf<Expression<Func<T, Guid>>, None>>(
-            stated => stated.Body is MemberExpression { Expression: ParameterExpression }
-                ? stated
-                : throw new InvalidOperationException(
-                    $"The identity of {typeof(T).Name} computes the id, so it names no member Marten could keep "
-                    + $"it in. Give it as With<{typeof(T).Name}>(entity => entity.Member), or compose "
-                    + "PostgresMemory with a Marten document store of your own."),
-            none => none
-        );
+    public OneOf<Expression<Func<T, Guid>>, None> Identity<T>() =>
+        inner.Identity<T>()
+            .Match<OneOf<Expression<Func<T, Guid>>, None>>(
+                stated => stated.Body is MemberExpression { Expression: ParameterExpression }
+                    ? stated
+                    : throw new InvalidOperationException(
+                        $"The identity of {typeof(T).Name} computes the id, so it names no member Marten could keep "
+                        + $"it in. Give it as With<{typeof(T).Name}>(entity => entity.Member), or compose "
+                        + "PostgresMemory with a Marten document store of your own."
+                    ),
+                none => none
+            );
 }

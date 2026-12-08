@@ -1,5 +1,4 @@
 using System.Linq.Expressions;
-using Apia.Memory.Branch.Commit;
 using OneOf;
 
 namespace Apia.Memory.Store;
@@ -12,8 +11,8 @@ public sealed class QueuedStore<T>(IGuard guard, IStore<T> inner) : IStore<T>
 {
     public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => guard.Outcome(() => inner.Entity(id));
 
-    public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
-        => guard.Outcome(() => inner.Versions(ids));
+    public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids) =>
+        guard.Outcome(() => inner.Versions(ids));
 
     public async IAsyncEnumerable<T> All()
     {
@@ -23,15 +22,21 @@ public sealed class QueuedStore<T>(IGuard guard, IStore<T> inner) : IStore<T>
 
     public async IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
     {
-        foreach (var entity in await guard.Outcome(() => Settled(inner.Matching(conditions))))
+        foreach (var entity in
+            await guard.Outcome(() =>
+                Settled(
+                    inner.Matching(conditions)
+                )
+            )
+        )
             yield return entity;
     }
 
-    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
-        => guard.Outcome(async () =>
+    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read) =>
+        guard.Outcome(async () =>
         {
             await inner.Write(saved, removed, read);
-            return new Written();
+            return saved;
         });
 
     private static async Task<IReadOnlyCollection<T>> Settled(IAsyncEnumerable<T> streamed)

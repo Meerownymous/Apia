@@ -1,6 +1,5 @@
 using System.Linq.Expressions;
 using System.Reflection;
-using Apia;
 using Apia.Identity;
 using Apia.Memory.Store;
 using Marten;
@@ -13,12 +12,14 @@ namespace Apia.Postgres;
 /// type's first use.
 /// </summary>
 public sealed class StoresNotingIdMembers(
-    IIdentities identities, IDictionary<Type, MemberInfo> members, IStoresIn<IDocumentSession> inner)
+    IIdentities identities, IDictionary<Type, MemberInfo> members, IStoresIn<IDocumentSession> inner
+)
     : IStoresIn<IDocumentSession>
 {
     public OneOf<IStore<T>, None> Store<T>(IDocumentSession session)
     {
-        identities.Identity<T>().Switch(Note, _ => { });
+        identities.Identity<T>()
+            .Switch(Note, _ => { });
         return inner.Store<T>(session);
     }
 

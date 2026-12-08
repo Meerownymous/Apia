@@ -11,7 +11,9 @@ public sealed class ComparedCommitStep(IStores stores, ICommitStep inner) : ICom
 {
     public async Task<OneOf<Committed, Stale>> Outcome(IStagings staged)
     {
-        var changes = new StagedBranchChanges(staged.Changes(stores));
+        var changes = new StagedBranchChanges(
+            staged.Changes(stores)
+        );
         // Resolving every change first makes an unidentifiable entity throw before the comparison, as it does on
         // a medium that compares while it writes.
         changes.Resolution();

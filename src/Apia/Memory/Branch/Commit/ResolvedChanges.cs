@@ -7,11 +7,12 @@ public sealed class ResolvedChanges<T>(
     IStore<T> store,
     IReadOnlyCollection<T> saved,
     IReadOnlyCollection<Guid> removed,
-    Reads read)
+    Reads read
+)
     : IWriting
 {
-    public Task Write()
-        => saved.Count == 0 && removed.Count == 0 && new ReadIds(read).Count == 0
+    public Task Write() =>
+        saved.Count == 0 && removed.Count == 0 && new ReadIds(read).Count == 0
             ? Task.CompletedTask
             : store.Write(saved, removed, read);
 }

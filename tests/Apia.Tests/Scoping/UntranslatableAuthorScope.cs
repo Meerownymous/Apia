@@ -14,6 +14,6 @@ public sealed class UntranslatableAuthorScope : IScope<Post, Guid>
 
     public bool CanDelete(Post entity, Guid authorId) => entity.AuthorId == authorId;
 
-    public OneOf<Expression<Func<Post, bool>>, None> Condition(Guid authorId)
-        => (Expression<Func<Post, bool>>)(post => post.Content.ToUpper() == "MINE");
+    public OneOf<Expression<Func<Post, bool>>, None> Condition(Guid authorId) =>
+        (Expression<Func<Post, bool>>)(post => post.Content.ToUpper() == "MINE");
 }

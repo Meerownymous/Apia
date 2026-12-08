@@ -1,8 +1,6 @@
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Branch;
 using Apia.Memory.Store;
-using Apia.Memory.Vault;
-using Apia.Memory;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Tests.Counting;
@@ -24,13 +22,29 @@ public sealed class CommitComparisonTests
         var identities = new ExampleIdentities();
         var warps = new EmptyWarps();
         var held = new List<IWriting>();
-        var stores = new RecordedStores(new RamStores(identities, held), asked);
-        var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
+        var stores = new RecordedStores(
+            new RamStores(identities, held),
+            asked
+        );
+        var guard = new ProcessGuard(
+            new SemaphoreSlim(1, 1)
+        );
         var queued = new QueuedStores(guard, stores);
         var branches = new StoreBranches(
-            queued, identities, warps, new QueuedCommitStep(
+            queued,
+            identities,
+            warps,
+            new QueuedCommitStep(
                 guard,
-                new RamCommitStep(held, new ComparedCommitStep(stores, new StoreCommitStep(stores)))));
+                new RamCommitStep(
+                    held,
+                    new ComparedCommitStep(
+                        stores,
+                        new StoreCommitStep(stores)
+                    )
+                )
+            )
+        );
         var posts = Enumerable.Range(0, read)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
@@ -40,7 +54,7 @@ public sealed class CommitComparisonTests
         await seeding.Commit();
         var branch = branches.Branch();
         foreach (var post in posts)
-            await branch.Recall().Vault<Post>().Entity(post.PostId);
+            await branch.Entity<Post>(post.PostId);
         await branch.Save(posts[0] with { Content = "rewritten" });
         asked.Clear();
         await branch.Commit();

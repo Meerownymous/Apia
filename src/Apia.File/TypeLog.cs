@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using OneOf;
-using Apia;
 
 namespace Apia.File;
 
@@ -12,4 +11,5 @@ public sealed record TypeLog(
     string Directory,
     string Type,
     long Generation,
-    ImmutableDictionary<Guid, OneOf<StoredPlace, None>> Entries);
+    ImmutableDictionary<Guid, OneOf<StoredPlace, None>> Entries
+);

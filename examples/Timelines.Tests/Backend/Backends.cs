@@ -9,12 +9,17 @@ public sealed class Backends : TheoryData<IFreshMemories>
     {
         Add(new FreshRamMemories());
         Add(new FreshFileMemories());
-        Add(Postgres(Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty));
+        Add(
+            Postgres(
+                Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty
+            )
+        );
     }
 
-    private static IFreshMemories Postgres(string connection)
-        => connection.Length == 0
+    private static IFreshMemories Postgres(string connection) =>
+        connection.Length == 0
             ? new UnreachablePostgres(
-                "APIA_POSTGRES_CONNECTION is not set, so no database was available to run against")
+                "APIA_POSTGRES_CONNECTION is not set, so no database was available to run against"
+            )
             : new FreshPostgresMemories(connection);
 }

@@ -14,17 +14,22 @@ public sealed class StoreBranch(
     IStores stores,
     IIdentities identities,
     IWarps warps,
-    ICommitStep step)
+    ICommitStep step
+)
     : IBranch
 {
     private readonly IStagings stagings = new BranchStagings(identities);
 
-    public IRecall Recall()
-        => new ComposedRecall(new StagedVaults(stores, stagings, identities), warps);
+    public IRecall Recall() =>
+        new ComposedRecall(
+            new StagedVaults(stores, stagings, identities),
+            warps
+        );
 
     public Task Save<T>(T entity)
     {
-        stagings.Entries<T>().Latest.Hold(entity);
+        stagings.Entries<T>().Latest
+            .Hold(entity);
         return Task.CompletedTask;
     }
 

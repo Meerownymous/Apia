@@ -19,8 +19,10 @@ public sealed class JoinedIdentitiesTests
         Assert.Equal(
             ("user => user.UserId", "post => post.PostId"),
             (
-                chained.Identity<User>().Match(stated => stated.ToString(), _ => string.Empty),
-                chained.Identity<Post>().Match(stated => stated.ToString(), _ => string.Empty)
+                chained.Identity<User>()
+                    .Match(stated => stated.ToString(), _ => string.Empty),
+                chained.Identity<Post>()
+                    .Match(stated => stated.ToString(), _ => string.Empty)
             )
         );
     }
@@ -33,10 +35,13 @@ public sealed class JoinedIdentitiesTests
         Assert.Equal(
             comment.CommentId,
             new GivenIdentity<Comment>(
-                    new JoinedIdentities(
-                        new IdentityFor<Comment>(each => each.PostId),
-                        new IdentityFor<Comment>(each => each.CommentId)))
-                .Of(comment));
+                new JoinedIdentities(
+                    new IdentityFor<Comment>(each => each.PostId),
+                    new IdentityFor<Comment>(each => each.CommentId)
+                )
+            )
+                .Of(comment)
+        );
     }
 
     [Fact]
@@ -44,8 +49,12 @@ public sealed class JoinedIdentitiesTests
     {
         var asked = new List<Type>();
         new JoinedIdentities(
-                new AskedIdentities(new IdentityFor<User>(user => user.UserId), asked),
-                new IdentityFor<Post>(post => post.PostId))
+            new AskedIdentities(
+                new IdentityFor<User>(user => user.UserId),
+                asked
+            ),
+            new IdentityFor<Post>(post => post.PostId)
+        )
             .Identity<Post>();
 
         Assert.Empty(asked);

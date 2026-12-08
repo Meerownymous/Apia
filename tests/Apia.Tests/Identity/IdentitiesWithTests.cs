@@ -10,11 +10,11 @@ namespace Apia.Tests.Identity;
 public sealed class IdentitiesWithTests
 {
     [Fact]
-    public void Identity_StatesNoMember_WhenAHandWrittenIdentityTakesItsPlace()
-        => Assert.False(
+    public void Identity_StatesNoMember_WhenAHandWrittenIdentityTakesItsPlace() =>
+        Assert.False(
             new EmptyIdentities()
                 .With<Post>(post => post.AuthorId)
-                .With(new PostId())
+                .With(new PostIdentity())
                 .Identity<Post>()
                 .Match(stated => stated.Body is MemberExpression, _ => true)
         );
@@ -24,6 +24,13 @@ public sealed class IdentitiesWithTests
     {
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hi", 0, DateTime.UnixEpoch);
 
-        Assert.Equal(post.PostId, new GivenIdentity<Post>(new EmptyIdentities().With(new PostId())).Of(post));
+        Assert.Equal(
+            post.PostId,
+            new GivenIdentity<Post>(
+                new EmptyIdentities()
+                    .With(new PostIdentity())
+            )
+                .Of(post)
+        );
     }
 }

@@ -8,6 +8,9 @@ status: accepted
 `IPlantable`: `Stage(branch)` saves into a branch of the caller's, and `Plant(memory)` saves the whole in one
 commit and answers it.
 
+A seed takes what belongs to its entity as `IBelonging<T>`, which makes its own plantable from the owner, so a
+test names an id once. A scenario that comes up often is a class of its own wearing `PlantableEnvelope`.
+
 ## Why
 
 A test scenario reads as the objects it is made of, and scenarios compose.

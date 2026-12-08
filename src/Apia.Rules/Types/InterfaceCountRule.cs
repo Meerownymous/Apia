@@ -33,9 +33,15 @@ public sealed class InterfaceCountRule : DiagnosticAnalyzer
         var type = (INamedTypeSymbol)context.Symbol;
         if (type.TypeKind is not (TypeKind.Class or TypeKind.Struct) || type.AllInterfaces.Length < 2)
             return;
-        var count = new ChosenInterfaces(type, SourceInterfaces(type)).Count();
+        var count = new ChosenInterfaces(
+            type,
+            SourceInterfaces(type)
+        )
+            .Count();
         if (count > 1)
-            context.ReportDiagnostic(Diagnostic.Create(Descriptor, type.Locations[0], type.Name, count));
+            context.ReportDiagnostic(
+                Diagnostic.Create(Descriptor, type.Locations[0], type.Name, count)
+            );
     }
 
     /// <summary>The interfaces the type and its base classes in source declare, each once.</summary>

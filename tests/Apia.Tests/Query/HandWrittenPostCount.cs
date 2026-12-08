@@ -4,10 +4,10 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A backend's own answer to <see cref="PostCount"/>, standing in for a counting statement.</summary>
-public sealed class HandWrittenPostCount(int count) : IProjectionWarp<PostCount, int>
+/// <summary>A backend's own answer to <see cref="PostCountQuery"/>, standing in for a counting statement.</summary>
+public sealed class HandWrittenPostCount(int count) : IProjectionWarp<PostCountQuery, int>
 {
     public IEnumerable<Type> ReadTypes() => [typeof(Post)];
 
-    public Task<int> Result(PostCount query, IRecall recall) => Task.FromResult(count);
+    public Task<int> Result(PostCountQuery query, IRecall recall) => Task.FromResult(count);
 }

@@ -31,34 +31,45 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                 $"select d.data, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d "
                 + $"where d.id = @id{Tenanted(mapping)}",
                 mapping,
-                id));
+                id
+            )
+        );
         return await rows.ReadAsync()
             ? OneOf<Versioned<T>, NotFound>.FromT0(
                 new Versioned<T>(
-                    session.DocumentStore.Options.Serializer().FromJson<T>(rows, 0),
-                    rows.GetGuid(1)))
-            : new NotFound();
+                    session.DocumentStore.Options.Serializer()
+                        .FromJson<T>(rows, 0),
+                    rows.GetGuid(1)
+                )
+            )
+            : new NotFound(id);
     }
 
     public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
     {
-        var wanted = ids.Distinct().ToArray();
+        var wanted = ids.Distinct()
+            .ToArray();
         return wanted.Length == 0
             ? new Dictionary<Guid, Guid>()
             : await Stored(wanted);
     }
 
-    public IAsyncEnumerable<T> All() => session.Query<T>().ToAsyncEnumerable();
+    public IAsyncEnumerable<T> All() =>
+        session.Query<T>()
+            .ToAsyncEnumerable();
 
-    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
-        => Narrowed(session.Query<T>(), conditions).ToAsyncEnumerable();
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
+        Narrowed(session.Query<T>(), conditions)
+            .ToAsyncEnumerable();
 
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
     {
         var mapping = await Mapping();
         // Queued ahead of the writes, the question reads the versions they replace, and goes out in their batch.
         if (new ReadIds(read).Count > 0)
-            session.QueueOperation(new StandingReads(mapping, read));
+            session.QueueOperation(
+                new StandingReads(mapping, read)
+            );
         if (saved.Count >= SetBased)
             await QueueMany(mapping, saved);
         else
@@ -123,8 +134,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// One delete naming every id, queued as Marten's own deletion of T, so a tenant, a soft delete and a document
     /// hierarchy hold for it as Marten holds them.
     /// </summary>
-    private void QueueRemoval(Guid[] removed)
-        => session.DeleteWhere<T>(entity => entity!.MatchesSql("id = any(?)", removed));
+    private void QueueRemoval(Guid[] removed) =>
+        session.DeleteWhere<T>(entity => entity!.MatchesSql("id = any(?)", removed));
 
     /// <summary>The saves queued in the session's unit of work, one statement for each thousand entities.</summary>
     private void QueueUpserts(IDocumentType mapping, IReadOnlyCollection<T> saved)
@@ -133,9 +144,17 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             session.QueueOperation(
                 new ChunkUpsert(
                     mapping,
-                    chunk.Select(entity => session.DocumentStore.Options.Serializer().ToJson(entity)).ToArray(),
-                    chunk.Select(TypeName).ToArray(),
-                    chunk.Select(identity.Of).ToArray()));
+                    chunk.Select(entity =>
+                        session.DocumentStore.Options.Serializer()
+                            .ToJson(entity)
+                    )
+                        .ToArray(),
+                    chunk.Select(TypeName)
+                        .ToArray(),
+                    chunk.Select(identity.Of)
+                        .ToArray()
+                )
+            );
     }
 
     /// <summary>The name Marten records for the entity's type, empty where .NET gives the type none.</summary>
@@ -145,13 +164,16 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// Whether the type's upsert function takes the document alone; a type held per tenant, or with duplicated
     /// fields, revisions or further metadata, is written through Marten's session.
     /// </summary>
-    private async Task<bool> Plain(IDocumentType mapping)
+    private async Task<bool> Plain(IDocumentType mapping) =>
+        mapping.TenancyStyle != TenancyStyle.Conjoined && await UpsertsTheDocumentAlone(mapping);
+
+    /// <summary>Whether the upsert function the database holds for the type takes the document alone.</summary>
+    private async Task<bool> UpsertsTheDocumentAlone(IDocumentType mapping)
     {
-        if (mapping.TenancyStyle == TenancyStyle.Conjoined)
-            return false;
         var query = new NpgsqlCommand(
             "select pg_get_function_identity_arguments(p.oid) from pg_proc p "
-            + "join pg_namespace n on n.oid = p.pronamespace where n.nspname = @schema and p.proname = @function");
+            + "join pg_namespace n on n.oid = p.pronamespace where n.nspname = @schema and p.proname = @function"
+        );
         query.Parameters.AddWithValue("schema", mapping.UpsertFunction.Schema);
         query.Parameters.AddWithValue("function", mapping.UpsertFunction.Name);
         await using var rows = await session.ExecuteReaderAsync(query);
@@ -161,8 +183,9 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// <summary>The query narrowed by every condition, which Marten translates into one statement.</summary>
     private static IQueryable<T> Narrowed(
         IQueryable<T> queried,
-        IEnumerable<Expression<Func<T, bool>>> conditions)
-        => conditions.Aggregate(queried, (narrowed, condition) => narrowed.Where(condition));
+        IEnumerable<Expression<Func<T, bool>>> conditions
+    ) =>
+        conditions.Aggregate(queried, (narrowed, condition) => narrowed.Where(condition));
 
     /// <summary>The version each id is stored at, for the session's tenant, asked in one query.</summary>
     private async Task<IReadOnlyDictionary<Guid, Guid>> Stored(Guid[] ids)
@@ -170,7 +193,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         var mapping = await Mapping();
         var query = new NpgsqlCommand(
             $"select d.id, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d "
-            + $"where d.id = any(@ids){Tenanted(mapping)}");
+            + $"where d.id = any(@ids){Tenanted(mapping)}"
+        );
         query.Parameters.AddWithValue("ids", ids);
         if (mapping.TenancyStyle == TenancyStyle.Conjoined)
             query.Parameters.AddWithValue("tenant", session.TenantId);
@@ -182,8 +206,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     }
 
     /// <summary>The clause confining the query to the session's tenant, empty for a type held once.</summary>
-    private static string Tenanted(IDocumentType mapping)
-        => mapping.TenancyStyle == TenancyStyle.Conjoined
+    private static string Tenanted(IDocumentType mapping) =>
+        mapping.TenancyStyle == TenancyStyle.Conjoined
             ? $" and d.{mapping.Metadata.TenantId.Name} = @tenant"
             : string.Empty;
 

@@ -22,7 +22,8 @@ public interface ICommitLog
     Task Append(
         LogState basis,
         IReadOnlyCollection<OneOf<SavedEntity, RemovedEntity>> changes,
-        IReadOnlyCollection<string> waiting);
+        IReadOnlyCollection<string> waiting
+    );
 
     /// <summary>
     /// The empty log of the next generation, starting at this sequence, written and flushed beside its target

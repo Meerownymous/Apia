@@ -5,11 +5,12 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A backend's own answer to <see cref="AllPosts"/>, standing in for a hand-written statement.</summary>
-public sealed class HandWrittenAllPosts(Post post) : IAggregateWarp<AllPosts, Post>
+/// <summary>A backend's own answer to <see cref="AllPostsQuery"/>, standing in for a hand-written statement.</summary>
+public sealed class HandWrittenAllPosts(Post post) : IAggregateWarp<AllPostsQuery, Post>
 {
     public IEnumerable<Type> ReadTypes() => [typeof(Post)];
 
-    public IAsyncEnumerable<Post> Results(AllPosts query, IRecall recall, IConditions conditions)
-        => new[] { post }.ToAsyncEnumerable();
+    public IAsyncEnumerable<Post> Results(AllPostsQuery query, IRecall recall, IConditions conditions) =>
+        new[] { post }
+            .ToAsyncEnumerable();
 }

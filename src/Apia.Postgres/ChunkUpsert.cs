@@ -29,7 +29,10 @@ public sealed class ChunkUpsert(IDocumentType mapping, string[] documents, strin
         builder.Append("::varchar[], ");
         builder.AppendParameter(ids);
         builder.Append("::uuid[], ");
-        builder.AppendParameter(ids.Select(_ => Guid.NewGuid()).ToArray());
+        builder.AppendParameter(
+            ids.Select(_ => Guid.NewGuid())
+                .ToArray()
+        );
         builder.Append("::uuid[]) as u(doc, kind, id, version)");
     }
 
@@ -37,8 +40,8 @@ public sealed class ChunkUpsert(IDocumentType mapping, string[] documents, strin
     {
     }
 
-    public Task PostprocessAsync(DbDataReader reader, IList<Exception> exceptions, CancellationToken token)
-        => Task.CompletedTask;
+    public Task PostprocessAsync(DbDataReader reader, IList<Exception> exceptions, CancellationToken token) =>
+        Task.CompletedTask;
 
     public OperationRole Role() => OperationRole.Other;
 }

@@ -35,8 +35,11 @@ public interface IVault<T>
 `Entity` answers `OneOf<T, NotFound>`, unpacked with `Match`. `Matching` streams the entities that meet
 every condition.
 
+`recall.Entity<User>(id)`, `recall.All<User>()` and `recall.Matching<User>(user => …)` read through the vault
+in one call, and a branch and a memory take the same three. This is the preferred way to read.
+
 ```csharp
-var greeting = (await recall.Vault<User>().Entity(id)).Match(
+var greeting = await recall.Entity<User>(id).Match(
     user => $"Hello, {user.Username}",
     _    => "Nobody here by that id");
 ```
@@ -65,7 +68,7 @@ var memory = new RamMemory(
     new IdentityFor<Post>(post => post.PostId));
 ```
 
-An id derived by hand implements `IIdentity<T>`, as in `With(new LikeId())`. Ram and File take it as it is;
+An id derived by hand implements `IIdentity<T>`, as in `With(new LikeIdentity())`. Ram and File take it as it is;
 Postgres takes it with a document store of your own, below.
 
 `IIdentities` answers the id of each type as an expression over the entity: Ram and File run it, and Postgres
@@ -121,31 +124,44 @@ types a query reads are recorded while it answers
 ([ADR-0018](docs/adr/0018-a-query-is-observed-and-a-warp-names-its-types.md)).
 
 ```csharp
-public sealed record UserFeed(Guid UserId, int Limit) : IAggregateQuery<UserPostSummary>
-{
-    public IAsyncEnumerable<UserPostSummary> Results(IRecall recall) => ...;
-}
+public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
+    recall => ...
+);
 
-await foreach (var summary in memory.Recall().Aggregate(new UserFeed(userId, 20)))
+await foreach (var summary in memory.Aggregate(new UserFeedQuery(userId, 20)))
     Console.WriteLine(summary.Content);
 ```
 
-The full query is [`tests/Apia.Tests/Query/UserFeed.cs`](tests/Apia.Tests/Query/UserFeed.cs). It runs
+The full query is [`tests/Apia.Tests/Query/UserFeedQuery.cs`](tests/Apia.Tests/Query/UserFeedQuery.cs). It runs
 unchanged on every backend.
 
 ## Warps
 
-The composition may give a backend a shorter way to a query's answer: a warp. The warp receives the
-query, so a query keeps its values public, as the record above does. A warp names the entity types its
-own statement reads. A query without a warp runs its own implementation.
+The composition may give a backend a shorter way to a query's answer: a warp. A query keeps its values
+private and nests an envelope for its warps, which hands them over. A warp names the entity types its own
+statement reads. A query without a warp runs its own implementation.
 
 ```csharp
-public sealed class PostgresUserFeed(IDocumentStore store) : IAggregateWarp<UserFeed, UserPostSummary>
+public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(...)
 {
-    public IEnumerable<Type> ReadTypes() => [typeof(User), typeof(Post), typeof(Comment)];
+    private readonly Guid userId = userId;
+    private readonly int limit = limit;
 
-    public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall, IConditions conditions) => ...;
+    public abstract class WarpEnvelope : IAggregateWarp<UserFeedQuery, UserPostSummary>
+    {
+        // a public constructor takes the answer and the types its statement reads
+
+        public IEnumerable<Type> ReadTypes() => read;
+
+        public IAsyncEnumerable<UserPostSummary> Results(UserFeedQuery query, IRecall recall, IConditions conditions) =>
+            answer(query.userId, query.limit, recall, conditions);
+    }
 }
+
+public sealed class PostgresUserFeed(IDocumentStore store) : UserFeedQuery.WarpEnvelope(
+    (userId, limit, recall, conditions) => ...,
+    typeof(User), typeof(Post), typeof(Comment)
+);
 
 var warps = new EmptyWarps().With(new PostgresUserFeed(documentStore));
 ```
@@ -178,7 +194,7 @@ public interface IBranch
 var branch = memory.Branches().Branch();
 await branch.Save(post with { LikeCount = post.LikeCount + 1 });
 
-(await branch.Commit()).Match(
+await branch.Commit().Switch(
     committed => Log("saved"),
     stale     => Log(string.Join(", ", stale.Changes.Select(c => $"{c.EntityType.Name} {c.Id}"))));
 ```
@@ -201,8 +217,8 @@ public sealed class ConditionedAuthorScope : IScope<Post, Guid>
     public bool CanWrite(Post entity, Guid authorId)  => entity.AuthorId == authorId;
     public bool CanDelete(Post entity, Guid authorId) => entity.AuthorId == authorId;
 
-    public OneOf<Expression<Func<Post, bool>>, None> Condition(Guid authorId)
-        => (Expression<Func<Post, bool>>)(post => post.AuthorId == authorId);
+    public OneOf<Expression<Func<Post, bool>>, None> Condition(Guid authorId) =>
+        (Expression<Func<Post, bool>>)(post => post.AuthorId == authorId);
 }
 
 var scoped = new ScopeMemory<Guid>(
@@ -242,6 +258,25 @@ var adaGreets = new Scenario(
     new Seed<Post>(new Post(Guid.NewGuid(), ada.UserId, "Hello", 0, DateTime.UtcNow)));
 
 await adaGreets.Plant(memory);
+```
+
+What belongs to an entity is handed to its seed, so the situation reads as one tree. A class of yours says how it
+belongs, and takes from its owner what it needs:
+
+```csharp
+public sealed class PostOfUser(string content) : IBelonging<User>
+{
+    public IPlantable Of(User user) =>
+        new Seed<Post>(new Post(Guid.NewGuid(), user.UserId, content, 0, DateTime.UtcNow));
+}
+
+await new Seed<User>(ada, new PostOfUser("Hello"), new PostOfUser("Bye")).Plant(memory);
+```
+
+A situation that comes up often gets a name by wearing `PlantableEnvelope`:
+
+```csharp
+public sealed class GreetingUser(User user) : PlantableEnvelope(new Seed<User>(user, new PostOfUser("Hello")));
 ```
 
 A seed replaces what is stored under its id, so plant into a durable memory only what may be reset

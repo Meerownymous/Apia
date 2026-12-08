@@ -1,5 +1,4 @@
 using System.Linq.Expressions;
-using Apia;
 using Apia.Memory.Store;
 using OneOf;
 
@@ -28,8 +27,10 @@ public sealed class PublishedStore<T>(IPublication publication, IGuard guard, IS
 
     public IAsyncEnumerable<T> All() => Begun(inner.All());
 
-    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
-        => Begun(inner.Matching(conditions));
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
+        Begun(
+            inner.Matching(conditions)
+        );
 
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
     {

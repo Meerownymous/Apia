@@ -29,34 +29,42 @@ public sealed class TimelineSite(IMemory memory, IClock clock, string url) : ISi
 
     private static async Task Main(string[] arguments)
     {
-        var site = new TimelineSite(Kept(arguments), new SystemClock(), "http://127.0.0.1:5080");
+        var site = new TimelineSite(
+            Kept(arguments),
+            new SystemClock(),
+            "http://127.0.0.1:5080"
+        );
         await site.Open();
         Console.WriteLine($"Timelines are open at {site.Address()}");
         await site.Closure();
     }
 
-    private static IMemory Kept(string[] arguments)
-        => arguments switch
+    private static IMemory Kept(string[] arguments) =>
+        arguments switch
         {
             [] => new RamTimelineMemory(),
             ["--files", var directory] => new FileTimelineMemory(directory),
             ["--postgres", var connection] => new PostgresTimelineMemory(connection, "timelines"),
             _ => throw new ArgumentException(
-                "Start with no arguments, with --files <directory> or with --postgres <connection string>.")
+                "Start with no arguments, with --files <directory> or with --postgres <connection string>."
+            )
         };
 
     private static WebApplication Application(IMemory memory, IClock clock, string url)
     {
         var builder = WebApplication.CreateBuilder(
-            new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory });
+            new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory }
+        );
         builder.WebHost.UseUrls(url);
         builder.Logging.SetMinimumLevel(LogLevel.Warning);
         builder.Services.ConfigureHttpJsonOptions(options => Tighten(options.SerializerOptions));
         var application = builder.Build();
         application.UseDefaultFiles();
         application.UseStaticFiles();
-        new TimelineRoutes(memory, clock).Map(application);
-        new PostRoutes(memory).Map(application);
+        new TimelineRoutes(memory, clock)
+            .Map(application);
+        new PostRoutes(memory)
+            .Map(application);
         return application;
     }
 
@@ -65,6 +73,8 @@ public sealed class TimelineSite(IMemory memory, IClock clock, string url) : ISi
     {
         options.RespectNullableAnnotations = true;
         options.RespectRequiredConstructorParameters = true;
-        options.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
+        options.Converters.Add(
+            new JsonStringEnumConverter(allowIntegerValues: false)
+        );
     }
 }

@@ -14,19 +14,30 @@ public sealed class StagedTypeChanges<T>(IStore<T> store, Staged<T> staged) : IS
         var asked = new ReadIds(Read());
         return asked.Count == 0
             ? Array.Empty<Changed>()
-            : new MovedReads(Read(), await store.Versions(asked))
+            : new MovedReads(
+                Read(),
+                await store.Versions(asked)
+            )
                 .Select(id => new Changed(typeof(T), id))
                 .ToList();
     }
 
+    public IReadOnlyCollection<Changed> Writes() =>
+        staged.Latest.Entities().Keys
+            .Union(staged.Removed)
+            .Select(id => new Changed(typeof(T), id))
+            .ToList();
+
     public IWriting Resolution() => Resolution(staged.Latest.Entities());
 
-    private IWriting Resolution(IReadOnlyDictionary<Guid, T> saved)
-        => new ResolvedChanges<T>(
+    private IWriting Resolution(IReadOnlyDictionary<Guid, T> saved) =>
+        new ResolvedChanges<T>(
             store,
             saved.Values.ToList(),
-            staged.Removed.Where(id => !saved.ContainsKey(id)).ToList(),
-            Read());
+            staged.Removed.Where(id => !saved.ContainsKey(id))
+                .ToList(),
+            Read()
+        );
 
     /// <summary>What the branch read of this type, at a version or as absent.</summary>
     private Reads Read() => new(staged.Read, staged.Absent);

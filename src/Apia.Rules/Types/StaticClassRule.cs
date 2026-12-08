@@ -31,9 +31,13 @@ public sealed class StaticClassRule : DiagnosticAnalyzer
     {
         var type = (INamedTypeSymbol)context.Symbol;
         if (type.TypeKind == TypeKind.Class && type.IsStatic && !HoldsExtensions(type))
-            context.ReportDiagnostic(Diagnostic.Create(Descriptor, type.Locations[0], type.Name));
+            context.ReportDiagnostic(
+                Diagnostic.Create(Descriptor, type.Locations[0], type.Name)
+            );
     }
 
     private static bool HoldsExtensions(INamedTypeSymbol type) =>
-        type.GetMembers().OfType<IMethodSymbol>().Any(method => method.IsExtensionMethod);
+        type.GetMembers()
+            .OfType<IMethodSymbol>()
+            .Any(method => method.IsExtensionMethod);
 }
