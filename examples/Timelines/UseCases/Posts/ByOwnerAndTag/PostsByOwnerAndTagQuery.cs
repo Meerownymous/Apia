@@ -14,7 +14,7 @@ public sealed class PostsByOwnerAndTagQuery(Guid ownerId, string label) : Aggreg
     {
         var tagged = await recall.Matching<Tag>(tag => tag.OwnerId == ownerId && tag.Label == label)
             .Select(tag => tag.PostId)
-            .ToListAsync();
+            .ToHashSetAsync();
         await foreach (var post in
             recall.Matching<Post>(post => tagged.Contains(post.PostId))
         )
