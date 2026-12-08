@@ -211,7 +211,7 @@ await new Seed<Timeline>(
 - A record is pure data. Whatever has behaviour is a class.
 - A record holds values. An interface of the code stands for an object with behaviour, so a record holds none, directly
   or as an element; the interfaces of the System namespaces, the read-only collections among them, pass as values.
-  `StagedWrites<T>` holds an `IReadOnlyDictionary<Guid, T>` where `IEntitiesById<T>` would bring an object along.
+  `Reads` holds an `IReadOnlyDictionary<Guid, Guid>` and an `IReadOnlyCollection<Guid>`.
 - A class implements one interface, and its public methods are the ones of that interface.
 - An interface has five methods at most, each documented there.
 - A class declares four private fields at most; its constants and the parameters of its primary constructor stand

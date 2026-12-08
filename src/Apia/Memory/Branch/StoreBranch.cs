@@ -50,22 +50,21 @@ public sealed class StoreBranch(
         new AsRecall(
             new StagedVaults(
                 new BlobStores(blobs, contents, staged, stores),
-                stagings,
-                identities
+                stagings
             ),
             warps
         );
 
     public async Task Save<T>(T entity) =>
-        stagings.Entries<T>()
+        stagings.Staging<T>()
             .Save(
                 await Staged(entity)
             );
 
     public Task Delete<T>(Guid id)
     {
-        stagings.Entries<T>()
-            .Remove(id);
+        stagings.Staging<T>()
+            .Delete(id);
         return Task.CompletedTask;
     }
 
