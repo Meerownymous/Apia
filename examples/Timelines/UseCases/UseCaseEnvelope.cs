@@ -13,5 +13,14 @@ public abstract class UseCaseEnvelope<TRequest, TOutcome> : IUseCase<TRequest, T
     /// <summary>The use case that answers as the one given.</summary>
     public UseCaseEnvelope(IUseCase<TRequest, TOutcome> inner) : this(inner.Run){ }
 
+    /// <summary>A use case that requires something before it acts: its body ends in the answer it is handed.</summary>
+    public UseCaseEnvelope(Func<TRequest, IAnswer<TOutcome>, Task<TOutcome>> inner)
+        : this(request =>
+            inner(
+                request,
+                new OpenAnswer<TOutcome>()
+            )
+        ) { }
+
     public async Task<TOutcome> Run(TRequest request) => await inner(request);
 }

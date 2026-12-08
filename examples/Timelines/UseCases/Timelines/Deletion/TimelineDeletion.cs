@@ -1,4 +1,3 @@
-using Apia;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
@@ -11,18 +10,18 @@ namespace Timelines.UseCases.Timelines.Deletion;
 
 /// <summary>Deletes a timeline of the person together with its posts and their tags.</summary>
 public sealed class TimelineDeletion(IBranches branches)
-    : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(async wish =>
+    : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(async (wish, answer) =>
     {
         var branch = branches.Branch();
         var owns = await new TimelineOwnership(branch.Recall(), wish.OwnerId)
             .Includes(wish.TimelineId);
-        return !owns
-            ? new NoSuchTimeline(wish.TimelineId)
-            : await branch.Delete<Timeline>(wish.TimelineId)
-                .Then(() => DeletePostsWithTags(branch, wish.TimelineId))
-                .Then(branch.Commit) is { Value: Stale stale }
-                    ? stale
-                    : new Deleted(wish.TimelineId);
+        return await answer.Require(owns, () => new NoSuchTimeline(wish.TimelineId))
+            .Then(async () =>
+            {
+                await branch.Delete<Timeline>(wish.TimelineId);
+                await DeletePostsWithTags(branch, wish.TimelineId);
+                return await branch.Commit() is { Value: Stale stale } ? stale : new Deleted(wish.TimelineId);
+            });
     })
 {
     /// <summary>A person's wish to forget one of their timelines with everything in it.</summary>
