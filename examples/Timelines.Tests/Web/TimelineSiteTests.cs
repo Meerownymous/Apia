@@ -171,6 +171,102 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
+    public async Task Open_ServesThePictureOfAPostedPhoto(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        var raw = Enumerable.Range(0, 100_000)
+            .Select(index => (byte)(index % 251))
+            .ToArray();
+        await new AdasTimeline(timelineId)
+            .Plant(memory);
+        var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var posted = await client.PostAsync(
+            $"/people/ada/timelines/{timelineId}/photos?caption=Vienna",
+            new ByteArrayContent(raw) { Headers = { ContentType = new("image/png") } }
+        );
+        var post = await posted.Content.ReadFromJsonAsync<JsonElement>();
+        var picture = await client.GetByteArrayAsync(
+            $"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/photo"
+        );
+        await site.Close();
+
+        Assert.Equal(raw, picture);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Open_ServesThePictureInItsMediaType(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        await new AdasTimeline(timelineId)
+            .Plant(memory);
+        var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var posted = await client.PostAsync(
+            $"/people/ada/timelines/{timelineId}/photos?caption=Vienna",
+            new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("image/png") } }
+        );
+        var post = await posted.Content.ReadFromJsonAsync<JsonElement>();
+        var response = await client.GetAsync(
+            $"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/photo"
+        );
+        await site.Close();
+
+        Assert.Equal("image/png", response.Content.Headers.ContentType?.MediaType);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Open_RefusesAPhotoThatIsNoImage(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        await new AdasTimeline(timelineId)
+            .Plant(memory);
+        var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var response = await client.PostAsync(
+            $"/people/ada/timelines/{timelineId}/photos?caption=Ticket",
+            new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("application/pdf") } }
+        );
+        await site.Close();
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Open_AnswersNotFoundForAnotherVisitorsPicture(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        var postId = Guid.NewGuid();
+        await new AdasTimeline(
+            timelineId,
+            new PostOfTimeline(
+                postId,
+                "Vienna",
+                new PhotoOfPost(1, 2, 3)
+            )
+        )
+            .Plant(memory);
+        var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var response = await client.GetAsync($"/people/bob/posts/{postId}/photo");
+        await site.Close();
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
     public async Task Open_DeletesATimeline(IFreshMemories memories)
     {
         var memory = memories.Memory();

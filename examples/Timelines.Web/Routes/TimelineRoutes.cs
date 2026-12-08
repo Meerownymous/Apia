@@ -1,4 +1,5 @@
 using Apia;
+using Apia.Blobs;
 using Apia.Identity;
 using Apia.Memory;
 using Timelines.Clock;
@@ -8,12 +9,13 @@ using Timelines.UseCases.Timelines;
 using Timelines.UseCases.Timelines.ByOwner;
 using Timelines.UseCases.Timelines.Creation;
 using Timelines.UseCases.Timelines.Deletion;
+using Timelines.UseCases.Timelines.PhotoPosting;
 using Timelines.UseCases.Timelines.Posting;
 using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;
 
-/// <summary>A visitor's timelines: see them, start one, read one, post into it and forget it.</summary>
+/// <summary>A visitor's timelines: see them, start one, read one, post into it, post a photo into it and forget it.</summary>
 public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
 {
     private readonly IIdentity<Visitor> owner = new OwnerIdentityOfVisitor();
@@ -25,6 +27,7 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
         timelines.MapPost("", Started);
         timelines.MapGet("/{timelineId:guid}/posts", Listed);
         timelines.MapPost("/{timelineId:guid}/posts", Posted);
+        timelines.MapPost("/{timelineId:guid}/photos", PhotoPosted);
         timelines.MapDelete("/{timelineId:guid}", Forgotten);
     }
 
@@ -71,6 +74,28 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
                     timelineId,
                     post.Kind,
                     post.Content
+                )
+            )
+            .Match(
+                posted => Results.Ok(posted),
+                _ => Results.NotFound(),
+                unacceptable => Results.BadRequest(unacceptable),
+                _ => Results.Conflict()
+            );
+
+    /// <summary>The photo whose picture is the request's body, streamed into the memory as it arrives.</summary>
+    private Task<IResult> PhotoPosted(string person, Guid timelineId, string caption, HttpRequest request) =>
+        new TimelinePhotoPosting(
+            memory.Branches(),
+            clock,
+            new GivenContent(request.Body)
+        )
+            .Run(
+                new(
+                    Id(person),
+                    timelineId,
+                    caption,
+                    request.ContentType ?? string.Empty
                 )
             )
             .Match(

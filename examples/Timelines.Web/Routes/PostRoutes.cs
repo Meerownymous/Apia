@@ -1,6 +1,9 @@
 using Apia;
+using Apia.Blobs;
 using Apia.Identity;
 using Apia.Memory;
+using Timelines.UseCases.Photos;
+using Timelines.UseCases.Photos.ByPost;
 using Timelines.UseCases.Posts.ByOwnerAndTag;
 using Timelines.UseCases.Posts.Deletion;
 using Timelines.UseCases.Posts.SharedQueries;
@@ -9,7 +12,7 @@ using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;
 
-/// <summary>A visitor's posts across all timelines: find them by label, label one and forget one.</summary>
+/// <summary>A visitor's posts across all timelines: find them by label, label one, see the picture of one and forget one.</summary>
 public sealed class PostRoutes(IMemory memory) : IRoutes
 {
     private readonly IIdentity<Visitor> owner = new OwnerIdentityOfVisitor();
@@ -19,6 +22,7 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
         var posts = application.MapGroup("/people/{person}/posts");
         posts.MapGet("", Tagged);
         posts.MapPost("/{postId:guid}/tags", Labelled);
+        posts.MapGet("/{postId:guid}/photo", Pictured);
         posts.MapDelete("/{postId:guid}", Forgotten);
     }
 
@@ -47,6 +51,23 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
                 _ => Results.Conflict()
             );
 
+    /// <summary>The picture of the post's photo, streamed out of the memory in its own media type.</summary>
+    private Task<IResult> Pictured(string person, Guid postId) =>
+        new PhotoByPost(memory.Recall())
+            .Run(
+                new(
+                    Id(person),
+                    postId
+                )
+            )
+            .Match(
+                photo => Results.Stream(
+                    body => Copy(photo, body),
+                    photo.Details().MediaType
+                ),
+                _ => Results.NotFound()
+            );
+
     private Task<IResult> Forgotten(string person, Guid postId) =>
         new PostDeletion(memory.Branches())
             .Run(
@@ -65,6 +86,13 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
         owner.Of(
             new Visitor(person)
         );
+
+    /// <summary>Copies the picture of the photo into the body of the response.</summary>
+    private static async Task Copy(IBlob<Photo> photo, Stream body)
+    {
+        await using var picture = await photo.Stream();
+        await picture.CopyToAsync(body);
+    }
 
     /// <summary>What a visitor sends to label a post.</summary>
     private sealed record NewTag(string Label);
