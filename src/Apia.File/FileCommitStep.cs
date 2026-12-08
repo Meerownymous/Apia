@@ -8,9 +8,8 @@ namespace Apia.File;
 /// A commit on disk whose entity types all become visible at once; an interrupted commit is finished or
 /// discarded by the next one.
 /// </summary>
-public sealed class FileCommitStep(IPublication publication, ICommitStep inner) : ICommitStep
-{
-    public async Task<OneOf<Committed, Stale>> Outcome(IStagings staged)
+public sealed class FileCommitStep(IPublication publication, ICommitStep inner)
+    : CommitStepEnvelope(async staged =>
     {
         await publication.Resume();
         try
@@ -25,5 +24,4 @@ public sealed class FileCommitStep(IPublication publication, ICommitStep inner) 
             await publication.Discard();
             throw;
         }
-    }
-}
+    });

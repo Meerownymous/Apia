@@ -11,7 +11,12 @@ public sealed class PostOfTimeline(
     string content,
     params IBelonging<Post>[] belongings
 )
-    : IBelonging<Timeline>
+    : BelongingEnvelope<Timeline>(timeline =>
+        new Seed<Post>(
+            new Post(postId, timeline.TimelineId, timeline.OwnerId, PostKind.Text, content, postedAt),
+            belongings
+        )
+    )
 {
     /// <summary>A post whose id and moment the test leaves open.</summary>
     public PostOfTimeline(string content, params IBelonging<Post>[] belongings)
@@ -29,10 +34,4 @@ public sealed class PostOfTimeline(
     /// <summary>A post of a moment the test cares about.</summary>
     public PostOfTimeline(DateTime postedAt, string content, params IBelonging<Post>[] belongings)
         : this(Guid.NewGuid(), postedAt, content, belongings) { }
-
-    public IPlantable Of(Timeline timeline) =>
-        new Seed<Post>(
-            new Post(postId, timeline.TimelineId, timeline.OwnerId, PostKind.Text, content, postedAt),
-            belongings
-        );
 }

@@ -17,7 +17,6 @@ public sealed class PostgresBranches(
     IGuard commits,
     IStoresIn<IDocumentSession> stores
 )
-    : IBranches
-{
-    public IBranch Branch() => new PostgresBranch(store, identities, warps, blobs, contents, commits, stores);
-}
+    : BranchesEnvelope(() =>
+        new PostgresBranch(store, identities, warps, blobs, contents, commits, stores)
+    );

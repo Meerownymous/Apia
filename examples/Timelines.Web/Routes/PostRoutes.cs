@@ -18,20 +18,24 @@ using Timelines.Web.Visitors;
 namespace Timelines.Web.Routes;
 
 /// <summary>A visitor's posts across all timelines: find them by label, label one, see the picture of one and forget one.</summary>
-public sealed class PostRoutes(IMemory memory) : IRoutes
+public sealed class PostRoutes(IMemory memory)
+    : RoutesEnvelope(application =>
+        Mapped(
+            application.MapGroup("/people/{person}/posts"),
+            memory
+        )
+    )
 {
-    private readonly IIdentity<Visitor> owner = new OwnerIdentityOfVisitor();
-
-    public void Map(IEndpointRouteBuilder application)
+    /// <summary>Maps each route of the group onto its handler, every handler handed the memory.</summary>
+    private static void Mapped(RouteGroupBuilder posts, IMemory memory)
     {
-        var posts = application.MapGroup("/people/{person}/posts");
-        posts.MapGet("", Tagged);
-        posts.MapPost("/{postId:guid}/tags", Labelled);
-        posts.MapGet("/{postId:guid}/photo", Pictured);
-        posts.MapDelete("/{postId:guid}", Forgotten);
+        posts.MapGet("", (string person, string label) => Tagged(memory, person, label));
+        posts.MapPost("/{postId:guid}/tags", (string person, Guid postId, NewTag tag) => Labelled(memory, person, postId, tag));
+        posts.MapGet("/{postId:guid}/photo", (string person, Guid postId) => Pictured(memory, person, postId));
+        posts.MapDelete("/{postId:guid}", (string person, Guid postId) => Forgotten(memory, person, postId));
     }
 
-    private Task<IReadOnlyList<PostAndLabels>> Tagged(string person, string label) =>
+    private static Task<IReadOnlyList<PostAndLabels>> Tagged(IMemory memory, string person, string label) =>
         new PostsByOwnerAndTag(memory.Recall())
             .Run(
                 new(
@@ -40,7 +44,7 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
                 )
             );
 
-    private Task<IResult> Labelled(string person, Guid postId, NewTag tag) =>
+    private static Task<IResult> Labelled(IMemory memory, string person, Guid postId, NewTag tag) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new PostTagging(owned.Branches())
@@ -60,7 +64,7 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
             );
 
     /// <summary>The picture of the post's photo, streamed out of the memory in its own media type.</summary>
-    private Task<IResult> Pictured(string person, Guid postId) =>
+    private static Task<IResult> Pictured(IMemory memory, string person, Guid postId) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new PhotoByPost(owned.Recall())
@@ -79,7 +83,7 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
                 _ => Results.NotFound()
             );
 
-    private Task<IResult> Forgotten(string person, Guid postId) =>
+    private static Task<IResult> Forgotten(IMemory memory, string person, Guid postId) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new PostDeletion(owned.Branches())
@@ -96,10 +100,11 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
                 _ => Results.Conflict()
             );
 
-    private Guid Id(string person) =>
-        owner.Of(
-            new Visitor(person)
-        );
+    private static Guid Id(string person) =>
+        new OwnerIdentityOfVisitor()
+            .Of(
+                new Visitor(person)
+            );
 
     /// <summary>Copies the picture of the photo into the body of the response.</summary>
     private static async Task Copy(IBlob<Photo> photo, Stream body)

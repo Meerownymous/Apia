@@ -3,7 +3,7 @@ using System.Linq.Expressions;
 namespace Apia.Memory.Vault;
 
 /// <summary>A condition every entity of type T satisfies.</summary>
-public sealed class EveryEntity<T> : ICondition<T>
-{
-    public Expression<Func<T, bool>> Statement() => _ => true;
-}
+public sealed class EveryEntity<T>()
+    : ConditionEnvelope<T>(() =>
+        _ => true
+    );

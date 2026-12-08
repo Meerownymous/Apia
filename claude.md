@@ -33,6 +33,7 @@ The patterns with their examples, and which rule has an analyzer, stand in `docs
 - internal modifiers are strictly forbidden
 - protected modifiers are strictly forbidden
 - Decorator pattern is favorited (composable objects)
+- Every interface has its envelope beside it, and a class that fits an envelope wears it: a class whose one member a lambda states hands that lambda to the envelope, its helpers private and static. `RamStorage` and `TimelineRoutes` show it.
 - No internal methods, classes, or members
 - Classes that do not implement interfaces are forbidden, except record and record struct types that carry values and have no behaviour
 - A record is pure data. Whatever has behaviour is a class, a query among them: it wears AggregateQueryEnvelope or ProjectionQueryEnvelope and keeps the values it asks with private. A query that is warped with them nests a WarpEnvelope, which hands them to the warps that wear it: `tests/Apia.Tests/Query/LatestPostsQuery.cs` shows it. APIA1009 warns where a record has behaviour.

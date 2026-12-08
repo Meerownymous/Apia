@@ -20,11 +20,7 @@ namespace Apia.Postgres;
 public sealed class PatientCommitStep(
     IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores, ICommitStep inner
 )
-    : ICommitStep
-{
-    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
-
-    public async Task<OneOf<Committed, Stale>> Outcome(IStagings staged)
+    : CommitStepEnvelope(async staged =>
     {
         var waited = Stopwatch.StartNew();
         OneOf<Committed, Stale> outcome = new Stale([]);
@@ -38,7 +34,7 @@ public sealed class PatientCommitStep(
             }
             catch (Exception refused) when (Refusal(refused))
             {
-                var changed = await Overtaken(staged);
+                var changed = await Overtaken(store, identities, stores, staged);
                 outcome = new Stale(changed);
                 settled = changed.Count > 0;
                 if (!settled && waited.Elapsed >= Patience)
@@ -51,10 +47,20 @@ public sealed class PatientCommitStep(
             }
         }
         return outcome;
-    }
+
+    })
+{
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
+
+
 
     /// <summary>The branch's reads another commit has written since, asked in a session of its own.</summary>
-    private async Task<IReadOnlyCollection<Changed>> Overtaken(IStagings staged)
+    private static async Task<IReadOnlyCollection<Changed>> Overtaken(
+        IDocumentStore store,
+        IIdentities identities,
+        IStoresIn<IDocumentSession> stores,
+        IStagings staged
+    )
     {
         await using var naming = store.LightweightSession();
         return await new StagedBranchChanges(

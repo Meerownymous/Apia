@@ -8,7 +8,10 @@ namespace Apia.Postgres;
 /// A schema of the database at a connection string as a storage, shared by every memory built in it, with the
 /// settings of <see cref="PostgresMemory"/> composed from a connection string.
 /// </summary>
-public sealed class PostgresStorage(string connection, string schema, IWarps warps) : IStorage
+public sealed class PostgresStorage(string connection, string schema, IWarps warps)
+    : StorageEnvelope(identities =>
+        new PostgresMemory(connection, schema, identities, warps)
+    )
 {
     /// <summary>Marten's default schema, whose memories answer every query by its own implementation.</summary>
     public PostgresStorage(string connection)
@@ -27,6 +30,4 @@ public sealed class PostgresStorage(string connection, string schema, IWarps war
         : this(connection, "public", warps)
     {
     }
-
-    public IMemory Memory(IIdentities identities) => new PostgresMemory(connection, schema, identities, warps);
 }

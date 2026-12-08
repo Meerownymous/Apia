@@ -49,7 +49,9 @@ public abstract class IdentityEnvelope<TEntity> : IIdentity<TEntity>
 public sealed class PostIdentity() : IdentityEnvelope<Post>(entity => entity.PostId);
 ```
 
-- A class that fits an envelope wears it, in `src`, `tests` and `examples` alike.
+- Every interface has its envelope beside it: `IStore` has `StoreEnvelope`, `IRoutes` has `RoutesEnvelope`.
+- A class that fits an envelope wears it, in `src`, `tests` and `examples` alike. A class whose one member a lambda
+  states wears the envelope with that lambda, its helpers private and static: `RamStorage`, `TimelineRoutes`.
 - A class that wears an envelope hands a composed object or a lambda to its constructor and forwards nothing itself.
 - An envelope of one member takes a lambda, and the interface as well. A larger envelope takes the object.
 - The constructor is public over a private field, since a primary constructor of an abstract class is protected.

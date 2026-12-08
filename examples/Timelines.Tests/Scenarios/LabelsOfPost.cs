@@ -5,9 +5,8 @@ using Timelines.UseCases.Tags;
 namespace Timelines.Tests.Scenarios;
 
 /// <summary>A tag for each label on the post it belongs to.</summary>
-public sealed class LabelsOfPost(params string[] labels) : IBelonging<Post>
-{
-    public IPlantable Of(Post post) =>
+public sealed class LabelsOfPost(params string[] labels)
+    : BelongingEnvelope<Post>(post =>
         new Scenario(
             labels
                 .Select(label =>
@@ -16,5 +15,5 @@ public sealed class LabelsOfPost(params string[] labels) : IBelonging<Post>
                     )
                 )
                 .ToArray<IPlantable>()
-        );
-}
+        )
+    );

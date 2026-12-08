@@ -15,7 +15,6 @@ public sealed class StoreBranches(
     IContents contents,
     ICommitStep step
 )
-    : IBranches
-{
-    public IBranch Branch() => new StoreBranch(stores, identities, warps, blobs, contents, step);
-}
+    : BranchesEnvelope(() =>
+        new StoreBranch(stores, identities, warps, blobs, contents, step)
+    );

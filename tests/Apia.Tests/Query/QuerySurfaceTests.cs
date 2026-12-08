@@ -41,6 +41,7 @@ public sealed class QuerySurfaceTests
             assembly.GetTypes()
                 .Where(type => !typeof(IRecall).IsAssignableFrom(type) && !typeof(IWarps).IsAssignableFrom(type))
                 .Where(type => type != typeof(IAggregateWarp<,>) && type != typeof(IProjectionWarp<,>))
+                .Where(type => type != typeof(AggregateWarpEnvelope<,>) && type != typeof(ProjectionWarpEnvelope<,>))
                 .Where(type => type != typeof(WarpSmarts) && type != typeof(QuerySmarts))
                 .Where(type => type != typeof(AggregateQueryEnvelope<>) && type != typeof(ProjectionQueryEnvelope<>))
                 .Where(type =>
