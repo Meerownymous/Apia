@@ -5,9 +5,9 @@ status: accepted
 # A Postgres memory is composed from a connection string
 
 `new PostgresMemory(connection, identities)` builds the Marten document store itself. An identity given as
-a member is the one declaration of an id: `IIdentities.NoteIdMembers` hands each member to an `IIdMembers`,
-and Postgres makes it Marten's document id. `RamMemory(identities)` and `FileMemory(directory, identities)`
-take the same identities.
+a member is the one declaration of an id: Postgres reads the member from the expression the identities answer
+([ADR-0031](0031-an-identity-reaches-a-backend-as-an-expression.md)) and makes it Marten's document id.
+`RamMemory(identities)` and `FileMemory(directory, identities)` take the same identities.
 
 Two forms declare it, over the same code:
 
@@ -33,8 +33,9 @@ The connection string gets, wherever it names no value of its own:
 | `Max Auto Prepare` | 32 ([ADR-0021](0021-a-postgres-store-streams-and-saves-many-entities-at-once.md)) |
 
 The commit turn is as wide as the pool. Marten keeps its own schema and creates and updates it as it does
-by default; a second argument ahead of the identities names another schema. Warps, specialised stores and
-further Marten settings stay with the constructor that takes a document store.
+by default; a second argument ahead of the identities names another schema. Specialised stores and further
+Marten settings stay with the constructor that takes a document store. Warps come with a connection string
+too ([ADR-0028](0028-a-blueprint-is-built-in-a-storage.md)).
 
 ## Why
 
@@ -85,7 +86,7 @@ create the schema ahead.
 
 - A query that reads while it streams holds two connections. The default pool carries 16 such queries at
   once; of 32, 21 ran into Npgsql's timeout. A pool of 40 carries 32. A query gathers its stream first, as
-  `UserFeed` does, or the connection string names a wider pool.
+  `UserFeedQuery` does, or the connection string names a wider pool.
 - A caller who names a `Maximum Pool Size` sets the turn with it.
 - Each memory holds a pool of its own for the life of the process. A stock server's 100 connections serve four of them.
 - Behind a pooler that keeps no prepared statements, the connection string says `Max Auto Prepare=0`.
@@ -101,7 +102,7 @@ create the schema ahead.
   tests.
 - Amends [ADR-0003](0003-memory-is-constructed.md): identities also come as a list.
 - A lookup is asked of the latest identity first and ends at the first that knows the type, since a memory
-  asks it for every entity it saves. `JoinedIdentitiesTests` holds that.
+  may ask it on every operation. `JoinedIdentitiesTests` holds that.
 
 ## Considered Options
 

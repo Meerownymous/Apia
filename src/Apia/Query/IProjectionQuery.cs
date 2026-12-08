@@ -10,8 +10,9 @@ namespace Apia.Query;
 /// Statistics such as likes of a post or followers of a profile belong here as projections over facts: save one
 /// entity per event and count them in the query. A counter entity that every writer updates makes all racing
 /// writers but one answer Stale. A rule that must hold, such as seats left, rests on an entity every writer
-/// reads by id, as <see cref="Apia.Memory.Branch.IBranch"/> describes. Keep the values public for warps, and
-/// register an <see cref="IProjectionWarp{TQuery,T}"/> where counting through the vault is too slow.
+/// reads by id, as <see cref="Apia.Memory.Branch.IBranch"/> describes. Write it as a class wearing
+/// <see cref="ProjectionQueryEnvelope{T}"/>, keep its values private, and register an
+/// <see cref="IProjectionWarp{TQuery,T}"/> where counting through the vault is too slow.
 /// </remarks>
 public interface IProjectionQuery<T>
 {

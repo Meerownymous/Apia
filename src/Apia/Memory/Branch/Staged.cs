@@ -8,4 +8,5 @@ public sealed record Staged<T>(
     IEntitiesById<T> Latest,
     HashSet<Guid> Removed,
     Dictionary<Guid, Guid> Read,
-    HashSet<Guid> Absent);
+    HashSet<Guid> Absent
+);

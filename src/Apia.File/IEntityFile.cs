@@ -1,5 +1,4 @@
 using OneOf;
-using Apia;
 using Apia.Memory.Store;
 
 namespace Apia.File;
@@ -31,5 +30,6 @@ public interface IEntityFile<T>
     Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>> Changes(
         IReadOnlyDictionary<Guid, Versioned<T>> saved,
         IReadOnlyCollection<Guid> removed,
-        LogState logged);
+        LogState logged
+    );
 }

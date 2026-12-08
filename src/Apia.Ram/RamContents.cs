@@ -17,12 +17,15 @@ public sealed class RamContents : IContents
         held[location] = copy;
     }
 
-    public Task<Stream> Content(Guid location)
-        => held.TryGetValue(location, out var raw)
-            ? Task.FromResult<Stream>(new MemoryStream(raw.GetBuffer(), 0, (int)raw.Length, writable: false))
+    public Task<Stream> Content(Guid location) =>
+        held.TryGetValue(location, out var raw)
+            ? Task.FromResult<Stream>(
+                new MemoryStream(raw.GetBuffer(), 0, (int)raw.Length, writable: false)
+            )
             : throw new InvalidOperationException(
                 $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
-                + "since that blob was read. Read the blob again.");
+                + "since that blob was read. Read the blob again."
+            );
 
     public Task Remove(IReadOnlyCollection<Guid> locations)
     {
@@ -37,6 +40,8 @@ public sealed class RamContents : IContents
         var chunk = new byte[Chunk];
         int read;
         while ((read = await raw.ReadAsync(chunk)) > 0)
-            await target.WriteAsync(chunk.AsMemory(0, read));
+            await target.WriteAsync(
+                chunk.AsMemory(0, read)
+            );
     }
 }

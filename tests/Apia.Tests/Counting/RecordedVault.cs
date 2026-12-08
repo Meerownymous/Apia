@@ -8,7 +8,8 @@ namespace Apia.Tests.Counting;
 /// <summary>A vault that records the conditions of every narrowed read, one entry per read.</summary>
 public sealed class RecordedVault<T>(
     IVault<T> inner,
-    List<IReadOnlyCollection<Expression<Func<T, bool>>>> asked)
+    List<IReadOnlyCollection<Expression<Func<T, bool>>>> asked
+)
     : IVault<T>
 {
     public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);

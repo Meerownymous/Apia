@@ -1,11 +1,11 @@
-using Apia;
+using System.Collections.Concurrent;
+using System.Reflection;
 using Apia.Blobs;
 using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Store;
-using Apia.Memory.Vault;
 using Apia.Query;
 using Marten;
 using Npgsql;
@@ -48,13 +48,30 @@ public sealed class PostgresMemory : IMemory
 
     /// <summary>The memory of the connection string and the identities, keeping its tables in the given schema.</summary>
     public PostgresMemory(string connection, string schema, params IIdentities[] identities)
-        : this(Settings(connection), schema, new JoinedIdentities(identities))
+        : this(
+            Settings(connection),
+            schema,
+            new JoinedIdentities(identities),
+            new EmptyWarps()
+        )
+    {
+    }
+
+    /// <summary>The memory of the connection string in the given schema, with the warps for its queries.</summary>
+    public PostgresMemory(string connection, string schema, IIdentities identities, IWarps warps)
+        : this(
+            Settings(connection),
+            schema,
+            identities,
+            warps
+        )
     {
     }
 
     /// <summary>A memory in which every entity type keeps the Marten document table Postgres gives it, keeping no blobs.</summary>
     public PostgresMemory(
-        IDocumentStore store, IIdentities identities, IWarps warps, IGuard commits)
+        IDocumentStore store, IIdentities identities, IWarps warps, IGuard commits
+    )
         : this(store, identities, warps, new EmptyBlobs(), commits, new EmptyStores<IDocumentSession>())
     {
     }
@@ -65,14 +82,16 @@ public sealed class PostgresMemory : IMemory
         IIdentities identities,
         IWarps warps,
         IGuard commits,
-        IStoresIn<IDocumentSession> stores)
+        IStoresIn<IDocumentSession> stores
+    )
         : this(store, identities, warps, new EmptyBlobs(), commits, stores)
     {
     }
 
     /// <summary>A memory in which every entity type keeps the Marten document table Postgres gives it, keeping blobs of the given blob types.</summary>
     public PostgresMemory(
-        IDocumentStore store, IIdentities identities, IWarps warps, IBlobs blobs, IGuard commits)
+        IDocumentStore store, IIdentities identities, IWarps warps, IBlobs blobs, IGuard commits
+    )
         : this(store, identities, warps, blobs, commits, new EmptyStores<IDocumentSession>())
     {
     }
@@ -84,29 +103,55 @@ public sealed class PostgresMemory : IMemory
         IWarps warps,
         IBlobs blobs,
         IGuard commits,
-        IStoresIn<IDocumentSession> stores)
+        IStoresIn<IDocumentSession> stores
+    )
     {
         var contents = new PostgresContents(store);
         var identified = new BlobIdentities(blobs, identities);
         recall = new ComposedRecall(
-            new BlobVaults(blobs, contents, new PostgresVaults(store, identified, stores)),
-            warps);
-        branches = new PostgresBranches(
-            store,
-            identified,
-            warps,
-            blobs,
-            contents,
-            commits,
-            stores);
+            new BlobVaults(
+                blobs,
+                contents,
+                new PostgresVaults(store, identified, stores)
+            ),
+            warps
+        );
+        branches = new PostgresBranches(store, identified, warps, blobs, contents, commits, stores);
     }
 
-    private PostgresMemory(NpgsqlConnectionStringBuilder settings, string schema, IIdentities identities)
+    private PostgresMemory(
+        NpgsqlConnectionStringBuilder settings, string schema, IIdentities identities, IWarps warps
+    )
         : this(
-            Documents(settings.ConnectionString, schema, identities),
+            settings,
+            schema,
+            identities,
+            warps,
+            new ConcurrentDictionary<Type, MemberInfo>()
+        )
+    {
+    }
+
+    private PostgresMemory(
+        NpgsqlConnectionStringBuilder settings,
+        string schema,
+        IIdentities identities,
+        IWarps warps,
+        IDictionary<Type, MemberInfo> members
+    )
+        : this(
+            Documents(settings.ConnectionString, schema, members),
             new IdentitiesByMember(identities),
-            new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)))
+            warps,
+            new ProcessGuard(
+                new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)
+            ),
+            new StoresNotingIdMembers(
+                identities,
+                members,
+                new EmptyStores<IDocumentSession>()
+            )
+        )
     {
     }
 
@@ -125,12 +170,19 @@ public sealed class PostgresMemory : IMemory
         return settings;
     }
 
-    /// <summary>A Marten store keeping each identified type's id in the member its identity names.</summary>
-    private static IDocumentStore Documents(string connection, string schema, IIdentities identities)
-        => DocumentStore.For(options =>
+    /// <summary>
+    /// A Marten store over the schema, which keeps the documents of a type under the member noted for it by the time
+    /// Marten first lays the type out.
+    /// </summary>
+    private static IDocumentStore Documents(string connection, string schema, IDictionary<Type, MemberInfo> members) =>
+        DocumentStore.For(options =>
         {
             options.Connection(connection);
             options.DatabaseSchemaName = schema;
-            identities.NoteIdMembers(new MartenDocumentIds(options));
+            options.Policies.ForAllDocuments(mapping =>
+            {
+                if (members.TryGetValue(mapping.DocumentType, out var member))
+                    mapping.IdMember = member;
+            });
         });
 }

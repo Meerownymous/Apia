@@ -11,7 +11,13 @@ public sealed class FileContents(string directory) : IContents
     {
         Directory.CreateDirectory(directory);
         await using var file = new FileStream(
-            Placed(location), FileMode.CreateNew, FileAccess.Write, FileShare.None, Chunk, useAsync: true);
+            Placed(location),
+            FileMode.CreateNew,
+            FileAccess.Write,
+            FileShare.None,
+            Chunk,
+            useAsync: true
+        );
         await Copy(raw, file);
         file.Flush(flushToDisk: true);
     }
@@ -27,21 +33,26 @@ public sealed class FileContents(string directory) : IContents
                     FileAccess.Read,
                     FileShare.Read | FileShare.Delete,
                     Chunk,
-                    useAsync: true));
+                    useAsync: true
+                )
+            );
         }
         catch (Exception missing) when (missing is FileNotFoundException or DirectoryNotFoundException)
         {
             throw new InvalidOperationException(
                 $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
                 + "since that blob was read. Read the blob again.",
-                missing);
+                missing
+            );
         }
     }
 
     public Task Remove(IReadOnlyCollection<Guid> locations)
     {
         foreach (var location in locations)
-            Delete(Placed(location));
+            Delete(
+                Placed(location)
+            );
         return Task.CompletedTask;
     }
 
@@ -67,6 +78,8 @@ public sealed class FileContents(string directory) : IContents
         var chunk = new byte[Chunk];
         int read;
         while ((read = await raw.ReadAsync(chunk)) > 0)
-            await target.WriteAsync(chunk.AsMemory(0, read));
+            await target.WriteAsync(
+                chunk.AsMemory(0, read)
+            );
     }
 }

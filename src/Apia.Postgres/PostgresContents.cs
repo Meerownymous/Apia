@@ -27,7 +27,11 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
         // Raw data of one part takes one insert; longer raw data streams through one copy statement.
         // Every raw data holds a first part, so empty raw data reads back apart from raw data that is gone.
         if (filled < Part)
-            await Insert(connection, location, new ArraySegment<byte>(buffer, 0, filled));
+            await Insert(
+                connection,
+                location,
+                new ArraySegment<byte>(buffer, 0, filled)
+            );
         else
             await Copy(connection, location, raw, buffer);
     }
@@ -74,9 +78,12 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
             await rows.DisposeAsync();
             throw new InvalidOperationException(
                 $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
-                + "since that blob was read. Read the blob again.");
+                + "since that blob was read. Read the blob again."
+            );
         }
-        var pipe = new Pipe(new PipeOptions(pauseWriterThreshold: 4 * Part, resumeWriterThreshold: 2 * Part));
+        var pipe = new Pipe(
+            new PipeOptions(pauseWriterThreshold: 4 * Part, resumeWriterThreshold: 2 * Part)
+        );
         _ = Pump(connection, rows, pipe.Writer);
         return pipe.Reader.AsStream();
     }
@@ -92,14 +99,18 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
 
     private async Task Ensure(NpgsqlConnection connection)
     {
-        if (created)
-            return;
+        if (!created)
+            await Settle(connection);
+    }
+
+    /// <summary>Creates the table once, while no other caller of this memory creates it.</summary>
+    private async Task Settle(NpgsqlConnection connection)
+    {
         await creation.WaitAsync();
         try
         {
-            if (created)
-                return;
-            await Create(connection);
+            if (!created)
+                await Create(connection);
             created = true;
         }
         finally
@@ -114,16 +125,18 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
         try
         {
             await new NpgsqlCommand(
-                    $"create schema if not exists {store.Options.DatabaseSchemaName}; "
-                    + $"create table if not exists {table} "
-                    + "(id uuid not null, part integer not null, data bytea not null, primary key (id, part))",
-                    connection)
+                $"create schema if not exists {store.Options.DatabaseSchemaName}; "
+                + $"create table if not exists {table} "
+                + "(id uuid not null, part integer not null, data bytea not null, primary key (id, part))",
+                connection
+            )
                 .ExecuteNonQueryAsync();
         }
         catch (PostgresException raced) when (
             raced.SqlState is PostgresErrorCodes.UniqueViolation
                 or PostgresErrorCodes.DuplicateTable
-                or PostgresErrorCodes.DuplicateSchema)
+                or PostgresErrorCodes.DuplicateSchema
+        )
         {
         }
     }
@@ -132,7 +145,9 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
     {
         var insertion = new NpgsqlCommand($"insert into {table} (id, part, data) values (@id, 0, @data)", connection);
         insertion.Parameters.AddWithValue("id", location);
-        insertion.Parameters.Add(new NpgsqlParameter<ArraySegment<byte>>("data", NpgsqlDbType.Bytea) { TypedValue = data });
+        insertion.Parameters.Add(
+            new NpgsqlParameter<ArraySegment<byte>>("data", NpgsqlDbType.Bytea) { TypedValue = data }
+        );
         await insertion.ExecuteNonQueryAsync();
     }
 
@@ -143,7 +158,8 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
     private async Task Copy(NpgsqlConnection connection, Guid location, Stream raw, byte[] buffer)
     {
         await using var import = await connection.BeginBinaryImportAsync(
-            $"copy {table} (id, part, data) from stdin (format binary)");
+            $"copy {table} (id, part, data) from stdin (format binary)"
+        );
         var part = 0;
         var filled = buffer.Length;
         while (filled > 0)
@@ -151,7 +167,10 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
             await import.StartRowAsync();
             await import.WriteAsync(location, NpgsqlDbType.Uuid);
             await import.WriteAsync(part++, NpgsqlDbType.Integer);
-            await import.WriteAsync(new ArraySegment<byte>(buffer, 0, filled), NpgsqlDbType.Bytea);
+            await import.WriteAsync(
+                new ArraySegment<byte>(buffer, 0, filled),
+                NpgsqlDbType.Bytea
+            );
             filled = filled == buffer.Length ? await Filled(raw, buffer) : 0;
         }
         await import.CompleteAsync();
@@ -161,9 +180,14 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
     private static async Task<int> Filled(Stream raw, byte[] buffer)
     {
         var filled = 0;
-        int read;
-        while (filled < buffer.Length && (read = await raw.ReadAsync(buffer.AsMemory(filled))) > 0)
+        var read = 1;
+        while (filled < buffer.Length && read > 0)
+        {
+            read = await raw.ReadAsync(
+                buffer.AsMemory(filled)
+            );
             filled += read;
+        }
         return filled;
     }
 
@@ -172,11 +196,12 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
     {
         try
         {
+            var reading = true;
             do
             {
-                if ((await pipe.WriteAsync(await rows.GetFieldValueAsync<byte[]>(0))).IsCompleted)
-                    break;
-            } while (await rows.ReadAsync());
+                var part = await rows.GetFieldValueAsync<byte[]>(0);
+                reading = !(await pipe.WriteAsync(part)).IsCompleted;
+            } while (reading && await rows.ReadAsync());
             await pipe.CompleteAsync();
         }
         catch (Exception broken)

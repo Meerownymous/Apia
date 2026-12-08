@@ -30,7 +30,8 @@ public sealed class StoreBranch : IBranch
         IWarps warps,
         IBlobs blobs,
         IContents contents,
-        ICommitStep step)
+        ICommitStep step
+    )
     {
         this.stores = stores;
         this.identities = identities;
@@ -42,14 +43,21 @@ public sealed class StoreBranch : IBranch
         stagings = new BranchStagings(identities, blobs, contents, staged);
     }
 
-    public IRecall Recall()
-        => new ComposedRecall(
-            new StagedVaults(new BlobStores(blobs, contents, staged, stores), stagings, identities),
-            warps);
+    public IRecall Recall() =>
+        new ComposedRecall(
+            new StagedVaults(
+                new BlobStores(blobs, contents, staged, stores),
+                stagings,
+                identities
+            ),
+            warps
+        );
 
-    public async Task Save<T>(T entity)
-        => stagings.Entries<T>().Latest.Hold(
-            await blobs.Type<T>().Match(type => type.Staged(entity, staged), _ => Task.FromResult(entity)));
+    public async Task Save<T>(T entity) =>
+        stagings.Entries<T>().Latest
+            .Hold(
+                await Staged(entity)
+            );
 
     public Task Delete<T>(Guid id)
     {
@@ -78,6 +86,14 @@ public sealed class StoreBranch : IBranch
             throw;
         }
     }
+
+    /// <summary>The entity as the branch holds it, a blob's raw data staged in the contents first.</summary>
+    private Task<T> Staged<T>(T entity) =>
+        blobs.Type<T>()
+            .Match(
+                type => type.Staged(entity, staged),
+                _ => Task.FromResult(entity)
+            );
 
     private static void Remove<T>(Staged<T> staged, Guid id)
     {

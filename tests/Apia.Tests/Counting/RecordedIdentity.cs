@@ -3,11 +3,17 @@ using Apia.Identity;
 namespace Apia.Tests.Counting;
 
 /// <summary>An identity that records every id it resolves.</summary>
-public sealed class RecordedIdentity<T>(IIdentity<T> inner, List<Guid> resolved) : IIdentity<T>
+public sealed class RecordedIdentity<T>(IIdentity<T> inner, List<Guid> resolved) : IdentityEnvelope<T>(
+    entity =>
+        Recorded(
+            inner.Of(entity),
+            resolved
+        )
+)
 {
-    public Guid Of(T entity)
+    /// <summary>That id, once it stands among the resolved ones.</summary>
+    private static Guid Recorded(Guid id, List<Guid> resolved)
     {
-        var id = inner.Of(entity);
         resolved.Add(id);
         return id;
     }

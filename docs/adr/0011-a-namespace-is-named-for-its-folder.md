@@ -6,10 +6,15 @@ status: accepted
 
 Each file declares the namespace its folder spells, so a type's namespace leads to its file: `Apia`
 (holding `None`), `Apia.Composition`, `Apia.Identity`, `Apia.Memory`, `Apia.Memory.Branch`,
-`Apia.Memory.Branch.Commit`, `Apia.Memory.Store`, `Apia.Memory.Vault`, `Apia.Query`, `Apia.Scope`.
+`Apia.Memory.Branch.Commit`, `Apia.Memory.Store`, `Apia.Memory.Vault`, `Apia.Query`, `Apia.Scope`,
+`Apia.Seeding`.
 
 A folder under a published root carries a name that no type reaches unqualified, in this repo or in a
 consumer's file, the BCL's names first.
+
+In `examples`, the folder of a domain entity is named in the plural, `Timelines` for `Timeline`: a namespace
+`Timeline` would hide the record. A use case's folder there is named for what it does, `Posts/Tagging` for
+`PostTagging`, which leaves the class's name free.
 
 ## Why
 

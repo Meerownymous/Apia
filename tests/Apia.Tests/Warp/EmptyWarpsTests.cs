@@ -8,10 +8,20 @@ namespace Apia.Tests.Warp;
 public sealed class EmptyWarpsTests
 {
     [Fact]
-    public void ReadTypes_AreNone_ForAnAggregate()
-        => Assert.True(new EmptyWarps().ReadTypes(new AllPosts()).Match(_ => false, _ => true));
+    public void ReadTypes_AreNone_ForAnAggregate() =>
+        Assert.True(
+            new EmptyWarps()
+                .ReadTypes(new AllPostsQuery())
+                .Match(_ => false, _ => true)
+        );
 
     [Fact]
-    public void ReadTypes_AreNone_ForAProjection()
-        => Assert.True(new EmptyWarps().ReadTypes(new PostCount(Guid.NewGuid())).Match(_ => false, _ => true));
+    public void ReadTypes_AreNone_ForAProjection() =>
+        Assert.True(
+            new EmptyWarps()
+                .ReadTypes(
+                    new PostCountQuery(Guid.NewGuid())
+                )
+                .Match(_ => false, _ => true)
+        );
 }

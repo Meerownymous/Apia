@@ -14,10 +14,12 @@ public sealed class RamMemories : ITheoryMemories
 {
     public IMemory Memory(IWarps warps) => new RamMemory(new ExampleIdentities(), warps, new ExampleBlobs());
 
-    public IMemory Memory<T>(IWarps warps, IStore<T> store)
-        => new RamMemory(
+    public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
+        new RamMemory(
             new ExampleIdentities(),
             warps,
             new ExampleBlobs(),
-            new EmptyStores<ICollection<IWriting>>().With(_ => store));
+            new EmptyStores<ICollection<IWriting>>()
+                .With(_ => store)
+        );
 }

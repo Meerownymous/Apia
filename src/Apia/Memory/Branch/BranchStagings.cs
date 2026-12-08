@@ -13,26 +13,41 @@ public sealed class BranchStagings(
     IIdentities identities,
     IBlobs blobs,
     IContents contents,
-    IStagedContents staged)
+    IStagedContents staged
+)
     : IStagings
 {
     private readonly Dictionary<Type, object> entries = new();
     private readonly List<IChangesOverStores> types = new();
 
-    public Staged<T> Entries<T>()
+    public Staged<T> Entries<T>() =>
+        entries.TryGetValue(typeof(T), out var touched) ? (Staged<T>)touched : FirstEntries<T>();
+
+    public IReadOnlyCollection<IStagedChanges> Changes(IStores stores) =>
+        ChangesOver(
+            new BlobStores(blobs, contents, staged, stores)
+        );
+
+    /// <summary>The staged changes of every type the branch touches, written over the given stores.</summary>
+    private IReadOnlyCollection<IStagedChanges> ChangesOver(IStores stores) =>
+        types.Select(entry => entry.Changes(stores))
+            .ToList();
+
+    /// <summary>The empty entries of a type the branch touches for the first time, kept from now on.</summary>
+    private Staged<T> FirstEntries<T>()
     {
-        if (entries.TryGetValue(typeof(T), out var touched))
-            return (Staged<T>)touched;
         var created = new Staged<T>(
-            new LatestSaved<T>(new GivenIdentity<T>(identities)),
+            new LatestSaved<T>(
+                new GivenIdentity<T>(identities)
+            ),
             new HashSet<Guid>(),
             new Dictionary<Guid, Guid>(),
-            new HashSet<Guid>());
+            new HashSet<Guid>()
+        );
         entries[typeof(T)] = created;
-        types.Add(new StagedTypeEntries<T>(created));
+        types.Add(
+            new StagedTypeEntries<T>(created)
+        );
         return created;
     }
-
-    public IReadOnlyCollection<IStagedChanges> Changes(IStores stores)
-        => types.Select(entry => entry.Changes(new BlobStores(blobs, contents, staged, stores))).ToList();
 }

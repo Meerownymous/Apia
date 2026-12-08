@@ -30,8 +30,12 @@ public sealed class MarkerInterfaceRule : DiagnosticAnalyzer
     private static void Analyze(SymbolAnalysisContext context)
     {
         var type = (INamedTypeSymbol)context.Symbol;
-        if (type.TypeKind == TypeKind.Interface && !type.GetMembers().Any(IsBehaviour))
-            context.ReportDiagnostic(Diagnostic.Create(Descriptor, type.Locations[0], type.Name));
+        if (type.TypeKind == TypeKind.Interface && !type.GetMembers()
+            .Any(IsBehaviour)
+        )
+            context.ReportDiagnostic(
+                Diagnostic.Create(Descriptor, type.Locations[0], type.Name)
+            );
     }
 
     /// <summary>Whether the member is a method, property or event, which a constant or a nested type is not.</summary>

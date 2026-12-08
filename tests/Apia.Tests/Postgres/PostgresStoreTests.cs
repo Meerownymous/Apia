@@ -7,6 +7,7 @@ using Apia.Tests.Identity;
 using JasperFx;
 using Marten;
 using Marten.Linq.SoftDeletes;
+using Marten.Services;
 using Npgsql;
 using Xunit;
 
@@ -21,7 +22,8 @@ public sealed class PostgresStoreTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         var executed = new List<string>();
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
@@ -29,22 +31,249 @@ public sealed class PostgresStoreTests
                 options.Connection(connection);
                 options.AutoCreateSchemaObjects = AutoCreate.All;
                 options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<Post>().Identity(post => post.PostId);
-                options.Logger(new RecordedStatements(executed));
+                options.Schema.For<Post>()
+                    .Identity(post => post.PostId);
+                options.Logger(
+                    new RecordedStatements(executed)
+                );
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4)));
-        var warming = memory.Branches().Branch();
-        await warming.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch));
+            new ProcessGuard(
+                new SemaphoreSlim(4, 4)
+            )
+        );
+        var warming = memory.Branches()
+            .Branch();
+        await warming.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch)
+        );
         await warming.Commit();
-        var branch = memory.Branches().Branch();
+        var branch = memory.Branches()
+            .Branch();
         foreach (var index in Enumerable.Range(0, 1000))
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
+            await branch.Save(
+                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
+            );
         executed.Clear();
         await branch.Commit();
 
         Assert.Single(executed, statement => statement.Contains("mt_upsert_post"));
+    }
+
+    [SkippableFact]
+    public async Task Write_OfAThousandPosts_ScansTheTableForNone_WhenItWasAnalysedSmall()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(
+            connection.Length == 0,
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
+        var schema = $"apia_{Guid.NewGuid():N}";
+        using var documents = DocumentStore.For(options =>
+        {
+            options.Connection(connection);
+            options.AutoCreateSchemaObjects = AutoCreate.All;
+            options.DatabaseSchemaName = schema;
+            options.Schema.For<Post>()
+                .Identity(post => post.PostId);
+        });
+        await using (var seeding = documents.LightweightSession())
+        {
+            seeding.Store(
+                Enumerable.Range(0, 100)
+                    .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"seed-{index}", index, DateTime.UnixEpoch))
+                    .ToArray()
+            );
+            await seeding.SaveChangesAsync();
+        }
+        await using var database = documents.Storage.Database.CreateConnection();
+        await database.OpenAsync();
+        await using (var analysing = new NpgsqlCommand($"analyze {schema}.mt_doc_post", database))
+            await analysing.ExecuteNonQueryAsync();
+        await using var transaction = await database.BeginTransactionAsync();
+        await using var session = documents.LightweightSession(
+            SessionOptions.ForTransaction(transaction)
+        );
+        await using var scans = new NpgsqlCommand(
+            $"select seq_scan from pg_stat_xact_user_tables where schemaname = '{schema}' and relname = 'mt_doc_post'",
+            database
+        );
+        var before = await scans.ExecuteScalarAsync();
+        await new PostgresStore<Post>(session, new PostIdentity())
+            .Write(
+                Enumerable.Range(0, 1000)
+                    .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+                    .ToArray(),
+                [],
+                new Reads(new Dictionary<Guid, Guid>(), [])
+            );
+        await session.SaveChangesAsync();
+
+        Assert.Equal(before, await scans.ExecuteScalarAsync());
+    }
+
+    [SkippableFact]
+    public async Task Write_OfAThousandPosts_ScansTheTableForNone_WhenItsConnectionHasScannedItBefore()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(
+            connection.Length == 0,
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
+        var schema = $"apia_{Guid.NewGuid():N}";
+        using var documents = DocumentStore.For(options =>
+        {
+            options.Connection(connection);
+            options.AutoCreateSchemaObjects = AutoCreate.All;
+            options.DatabaseSchemaName = schema;
+            options.Schema.For<Post>()
+                .Identity(post => post.PostId);
+        });
+        await using (var seeding = documents.LightweightSession())
+        {
+            seeding.Store(
+                Enumerable.Range(0, 100)
+                    .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"seed-{index}", index, DateTime.UnixEpoch))
+                    .ToArray()
+            );
+            await seeding.SaveChangesAsync();
+        }
+        await using var database = documents.Storage.Database.CreateConnection();
+        await database.OpenAsync();
+        await using (var analysing = new NpgsqlCommand($"analyze {schema}.mt_doc_post", database))
+            await analysing.ExecuteNonQueryAsync();
+        await using var transaction = await database.BeginTransactionAsync();
+        await using var session = documents.LightweightSession(
+            SessionOptions.ForTransaction(transaction)
+        );
+        // Ten saves are enough for the connection to keep the plan the upsert function reads a row back with.
+        await new PostgresStore<Post>(session, new PostIdentity())
+            .Write(
+                Enumerable.Range(0, 10)
+                    .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"warm-{index}", index, DateTime.UnixEpoch))
+                    .ToArray(),
+                [],
+                new Reads(new Dictionary<Guid, Guid>(), [])
+            );
+        await session.SaveChangesAsync();
+        await using var scans = new NpgsqlCommand(
+            $"select seq_scan from pg_stat_xact_user_tables where schemaname = '{schema}' and relname = 'mt_doc_post'",
+            database
+        );
+        var before = await scans.ExecuteScalarAsync();
+        await new PostgresStore<Post>(session, new PostIdentity())
+            .Write(
+                Enumerable.Range(0, 1000)
+                    .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+                    .ToArray(),
+                [],
+                new Reads(new Dictionary<Guid, Guid>(), [])
+            );
+        await session.SaveChangesAsync();
+
+        Assert.Equal(before, await scans.ExecuteScalarAsync());
+    }
+
+    [SkippableFact]
+    public async Task Write_OfAThousandPosts_ScansTheTableForNone_WhenTheSessionStoresThemOneByOne()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(
+            connection.Length == 0,
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
+        var schema = $"apia_{Guid.NewGuid():N}";
+        using var documents = DocumentStore.For(options =>
+        {
+            options.Connection(connection);
+            options.AutoCreateSchemaObjects = AutoCreate.All;
+            options.DatabaseSchemaName = schema;
+            options.Schema.For<Post>()
+                .Identity(post => post.PostId)
+                .Duplicate(post => post.AuthorId);
+        });
+        await using (var seeding = documents.LightweightSession())
+        {
+            seeding.Store(
+                Enumerable.Range(0, 100)
+                    .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"seed-{index}", index, DateTime.UnixEpoch))
+                    .ToArray()
+            );
+            await seeding.SaveChangesAsync();
+        }
+        await using var database = documents.Storage.Database.CreateConnection();
+        await database.OpenAsync();
+        await using (var analysing = new NpgsqlCommand($"analyze {schema}.mt_doc_post", database))
+            await analysing.ExecuteNonQueryAsync();
+        await using var transaction = await database.BeginTransactionAsync();
+        await using var session = documents.LightweightSession(
+            SessionOptions.ForTransaction(transaction)
+        );
+        await using var scans = new NpgsqlCommand(
+            $"select seq_scan from pg_stat_xact_user_tables where schemaname = '{schema}' and relname = 'mt_doc_post'",
+            database
+        );
+        var before = await scans.ExecuteScalarAsync();
+        await new PostgresStore<Post>(session, new PostIdentity())
+            .Write(
+                Enumerable.Range(0, 1000)
+                    .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+                    .ToArray(),
+                [],
+                new Reads(new Dictionary<Guid, Guid>(), [])
+            );
+        await session.SaveChangesAsync();
+
+        Assert.Equal(before, await scans.ExecuteScalarAsync());
+    }
+
+    [SkippableFact]
+    public async Task Commit_OfFifteenHundredPosts_Throws_WhenTheDatabaseRefusesOneOfTheSecondThousand()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(
+            connection.Length == 0,
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var memory = new PostgresMemory(
+            DocumentStore.For(options =>
+            {
+                options.Connection(connection);
+                options.AutoCreateSchemaObjects = AutoCreate.All;
+                options.DatabaseSchemaName = schema;
+                options.Schema.For<Post>()
+                    .Identity(post => post.PostId);
+            }),
+            new ExampleIdentities(),
+            new EmptyWarps(),
+            new ProcessGuard(
+                new SemaphoreSlim(4, 4)
+            )
+        );
+        var warming = memory.Branches()
+            .Branch();
+        await warming.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch)
+        );
+        await warming.Commit();
+        await using var database = new NpgsqlConnection(connection);
+        await database.OpenAsync();
+        await using (var refusing = new NpgsqlCommand(
+                         $"alter table {schema}.mt_doc_post add check ((data ->> 'LikeCount')::int < 1200)",
+                         database
+        )
+        )
+            await refusing.ExecuteNonQueryAsync();
+        var branch = memory.Branches()
+            .Branch();
+        foreach (var index in Enumerable.Range(0, 1500))
+            await branch.Save(
+                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
+            );
+
+        await Assert.ThrowsAnyAsync<Exception>(() => branch.Commit());
     }
 
     [SkippableFact]
@@ -53,7 +282,8 @@ public sealed class PostgresStoreTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
@@ -61,23 +291,33 @@ public sealed class PostgresStoreTests
                 options.Connection(connection);
                 options.AutoCreateSchemaObjects = AutoCreate.All;
                 options.DatabaseSchemaName = schema;
-                options.Schema.For<Post>().Identity(post => post.PostId);
+                options.Schema.For<Post>()
+                    .Identity(post => post.PostId);
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4)));
-        var branch = memory.Branches().Branch();
+            new ProcessGuard(
+                new SemaphoreSlim(4, 4)
+            )
+        );
+        var branch = memory.Branches()
+            .Branch();
         foreach (var index in Enumerable.Range(0, 100))
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
+            await branch.Save(
+                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
+            );
         await branch.Commit();
         await using var database = new NpgsqlConnection(connection);
         await database.OpenAsync();
         await using var query = new NpgsqlCommand(
-            $"select distinct mt_dotnet_type from {schema}.mt_doc_post", database);
+            $"select distinct mt_dotnet_type from {schema}.mt_doc_post", database
+        );
         var named = new List<string>();
         await using var rows = await query.ExecuteReaderAsync();
         while (await rows.ReadAsync())
-            named.Add(rows.GetString(0));
+            named.Add(
+                rows.GetString(0)
+            );
 
         Assert.Equal(new[] { typeof(Post).FullName }, named);
     }
@@ -88,7 +328,8 @@ public sealed class PostgresStoreTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         var read = new List<Type>();
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
@@ -96,18 +337,28 @@ public sealed class PostgresStoreTests
                 options.Connection(connection);
                 options.AutoCreateSchemaObjects = AutoCreate.All;
                 options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<Post>().Identity(post => post.PostId);
-                options.Serializer(new RecordedSerializer(options.Serializer(), read));
+                options.Schema.For<Post>()
+                    .Identity(post => post.PostId);
+                options.Serializer(
+                    new RecordedSerializer(options.Serializer(), read)
+                );
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4)));
-        var branch = memory.Branches().Branch();
+            new ProcessGuard(
+                new SemaphoreSlim(4, 4)
+            )
+        );
+        var branch = memory.Branches()
+            .Branch();
         foreach (var index in Enumerable.Range(0, 200))
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
+            await branch.Save(
+                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
+            );
         await branch.Commit();
         read.Clear();
-        await using var streamed = memory.Recall().Vault<Post>().All().GetAsyncEnumerator();
+        await using var streamed = memory.All<Post>()
+            .GetAsyncEnumerator();
         await streamed.MoveNextAsync();
 
         Assert.Single(read);
@@ -119,7 +370,8 @@ public sealed class PostgresStoreTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         var read = new List<Type>();
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
@@ -127,19 +379,27 @@ public sealed class PostgresStoreTests
                 options.Connection(connection);
                 options.AutoCreateSchemaObjects = AutoCreate.All;
                 options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<Post>().Identity(post => post.PostId);
-                options.Serializer(new RecordedSerializer(options.Serializer(), read));
+                options.Schema.For<Post>()
+                    .Identity(post => post.PostId);
+                options.Serializer(
+                    new RecordedSerializer(options.Serializer(), read)
+                );
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4)));
-        var branch = memory.Branches().Branch();
+            new ProcessGuard(
+                new SemaphoreSlim(4, 4)
+            )
+        );
+        var branch = memory.Branches()
+            .Branch();
         foreach (var index in Enumerable.Range(0, 200))
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
+            await branch.Save(
+                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
+            );
         await branch.Commit();
         read.Clear();
-        await using var streamed = memory.Recall().Vault<Post>()
-            .Matching(post => post.LikeCount >= 0)
+        await using var streamed = memory.Matching<Post>(post => post.LikeCount >= 0)
             .GetAsyncEnumerator();
         await streamed.MoveNextAsync();
 
@@ -152,7 +412,8 @@ public sealed class PostgresStoreTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         var executed = new List<string>();
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
@@ -160,20 +421,28 @@ public sealed class PostgresStoreTests
                 options.Connection(connection);
                 options.AutoCreateSchemaObjects = AutoCreate.All;
                 options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<Post>().Identity(post => post.PostId);
-                options.Logger(new RecordedStatements(executed));
+                options.Schema.For<Post>()
+                    .Identity(post => post.PostId);
+                options.Logger(
+                    new RecordedStatements(executed)
+                );
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
-            new ProcessGuard(new SemaphoreSlim(4, 4)));
+            new ProcessGuard(
+                new SemaphoreSlim(4, 4)
+            )
+        );
         var posts = Enumerable.Range(0, 1000)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seeding = memory.Branches().Branch();
+        var seeding = memory.Branches()
+            .Branch();
         foreach (var post in posts)
             await seeding.Save(post);
         await seeding.Commit();
-        var removing = memory.Branches().Branch();
+        var removing = memory.Branches()
+            .Branch();
         foreach (var post in posts)
             await removing.Delete<Post>(post.PostId);
         executed.Clear();
@@ -188,13 +457,17 @@ public sealed class PostgresStoreTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         using var documents = DocumentStore.For(options =>
         {
             options.Connection(connection);
             options.AutoCreateSchemaObjects = AutoCreate.All;
             options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-            options.Schema.For<Medium>().Identity(medium => medium.MediumId).AddSubClass<Photo>().AddSubClass<Clip>();
+            options.Schema.For<Medium>()
+                .Identity(medium => medium.MediumId)
+                .AddSubClass<Photo>()
+                .AddSubClass<Clip>();
         });
         var clip = new Clip(Guid.NewGuid());
         await using (var seeding = documents.LightweightSession())
@@ -203,11 +476,19 @@ public sealed class PostgresStoreTests
             await seeding.SaveChangesAsync();
         }
         await using var session = documents.LightweightSession();
-        await new PostgresStore<Photo>(session, new PhotoId())
-            .Write([], [clip.MediumId], new Reads(new Dictionary<Guid, Guid>(), []));
+        await new PostgresStore<Photo>(session, new PhotoIdentity())
+            .Write(
+                [],
+                [clip.MediumId],
+                new Reads(new Dictionary<Guid, Guid>(), [])
+            );
         await session.SaveChangesAsync();
 
-        Assert.Equal(1, await session.Query<Clip>().CountAsync());
+        Assert.Equal(
+            1,
+            await session.Query<Clip>()
+                .CountAsync()
+        );
     }
 
     [SkippableFact]
@@ -216,13 +497,16 @@ public sealed class PostgresStoreTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         using var documents = DocumentStore.For(options =>
         {
             options.Connection(connection);
             options.AutoCreateSchemaObjects = AutoCreate.All;
             options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-            options.Schema.For<Comment>().Identity(comment => comment.CommentId).MultiTenanted();
+            options.Schema.For<Comment>()
+                .Identity(comment => comment.CommentId)
+                .MultiTenanted();
         });
         var comments = Enumerable.Range(0, 100)
             .Select(index => new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), $"comment-{index}", DateTime.UnixEpoch))
@@ -233,15 +517,22 @@ public sealed class PostgresStoreTests
         await removing.SaveChangesAsync();
         keeping.Store(comments);
         await keeping.SaveChangesAsync();
-        await new PostgresStore<Comment>(removing, new CommentId()).Write(
-            [],
-            comments.Select(comment => comment.CommentId).ToList(),
-            new Reads(new Dictionary<Guid, Guid>(), []));
+        await new PostgresStore<Comment>(removing, new CommentIdentity())
+            .Write(
+                [],
+                comments.Select(comment => comment.CommentId)
+                    .ToList(),
+                new Reads(new Dictionary<Guid, Guid>(), [])
+            );
         await removing.SaveChangesAsync();
 
         Assert.Equal(
             (0, 100),
-            (await removing.Query<Comment>().CountAsync(), await keeping.Query<Comment>().CountAsync()));
+            (await removing.Query<Comment>()
+                .CountAsync(), await keeping.Query<Comment>()
+                    .CountAsync()
+            )
+        );
     }
 
     [SkippableFact]
@@ -250,13 +541,16 @@ public sealed class PostgresStoreTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
             connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available");
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
         using var documents = DocumentStore.For(options =>
         {
             options.Connection(connection);
             options.AutoCreateSchemaObjects = AutoCreate.All;
             options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-            options.Schema.For<Comment>().Identity(comment => comment.CommentId).SoftDeleted();
+            options.Schema.For<Comment>()
+                .Identity(comment => comment.CommentId)
+                .SoftDeleted();
         });
         var comments = Enumerable.Range(0, 100)
             .Select(index => new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), $"comment-{index}", DateTime.UnixEpoch))
@@ -264,12 +558,20 @@ public sealed class PostgresStoreTests
         await using var session = documents.LightweightSession();
         session.Store(comments);
         await session.SaveChangesAsync();
-        await new PostgresStore<Comment>(session, new CommentId()).Write(
-            [],
-            comments.Select(comment => comment.CommentId).ToList(),
-            new Reads(new Dictionary<Guid, Guid>(), []));
+        await new PostgresStore<Comment>(session, new CommentIdentity())
+            .Write(
+                [],
+                comments.Select(comment => comment.CommentId)
+                    .ToList(),
+                new Reads(new Dictionary<Guid, Guid>(), [])
+            );
         await session.SaveChangesAsync();
 
-        Assert.Equal(100, await session.Query<Comment>().Where(comment => comment.IsDeleted()).CountAsync());
+        Assert.Equal(
+            100,
+            await session.Query<Comment>()
+                .Where(comment => comment.IsDeleted())
+                .CountAsync()
+        );
     }
 }

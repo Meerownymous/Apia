@@ -18,7 +18,8 @@
 
     <!--
       Apia.Rules enforces the design rules of claude.md at compile time on every project, and its
-      diagnostics are errors. Apia.Rules itself builds without it, since a project cannot analyse itself
+      diagnostics are errors, save APIA1008, APIA1009, APIA2002 to APIA2004 and APIA3001, which warn.
+      Apia.Rules itself builds without it, since a project cannot analyse itself
       with its own output. Apia.Rules.Tests references it as an analyser and as an assembly at once, so
       it states that reference in its own project file.
 

@@ -1,6 +1,5 @@
 using System.Data;
 using System.Diagnostics;
-using Apia;
 using Apia.Identity;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
@@ -19,7 +18,8 @@ namespace Apia.Postgres;
 /// A commit the database keeps refusing while every read stands ends in TimeoutException after thirty seconds.
 /// </remarks>
 public sealed class PatientCommitStep(
-    IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores, ICommitStep inner)
+    IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores, ICommitStep inner
+)
     : ICommitStep
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
@@ -27,46 +27,55 @@ public sealed class PatientCommitStep(
     public async Task<OneOf<Committed, Stale>> Outcome(IStagings staged)
     {
         var waited = Stopwatch.StartNew();
-        while (true)
+        OneOf<Committed, Stale> outcome = new Stale([]);
+        var settled = false;
+        while (!settled)
         {
             try
             {
-                return await inner.Outcome(staged);
+                outcome = await inner.Outcome(staged);
+                settled = true;
             }
             catch (Exception refused) when (Refusal(refused))
             {
                 var changed = await Overtaken(staged);
-                if (changed.Count > 0)
-                    return new Stale(changed);
-                if (waited.Elapsed >= Patience)
+                outcome = new Stale(changed);
+                settled = changed.Count > 0;
+                if (!settled && waited.Elapsed >= Patience)
                     throw new TimeoutException(
                         $"Postgres refused this commit for longer than {Patience}, and every time it did, "
                         + "asking the branch's reads again found all of them standing as they were read. "
                         + "The commit contradicts nothing and the database will not take it.",
-                        refused);
+                        refused
+                    );
             }
         }
+        return outcome;
     }
 
     /// <summary>The branch's reads another commit has written since, asked in a session of its own.</summary>
     private async Task<IReadOnlyCollection<Changed>> Overtaken(IStagings staged)
     {
         await using var naming = store.LightweightSession();
-        return await new StagedBranchChanges(staged.Changes(new PostgresStores(naming, identities, stores)))
+        return await new StagedBranchChanges(
+            staged.Changes(
+                new PostgresStores(naming, identities, stores)
+            )
+        )
             .StaleReads();
     }
 
-    private static bool Refusal(Exception thrown)
-        => Moved(thrown)
-           || Reports(thrown, PostgresErrorCodes.SerializationFailure)
-           || Reports(thrown, PostgresErrorCodes.DeadlockDetected)
-           || Reports(thrown, PostgresErrorCodes.UniqueViolation);
+    private static bool Refusal(Exception thrown) =>
+        Moved(thrown)
+            || Reports(thrown, PostgresErrorCodes.SerializationFailure)
+            || Reports(thrown, PostgresErrorCodes.DeadlockDetected)
+            || Reports(thrown, PostgresErrorCodes.UniqueViolation);
 
     /// <summary>Whether a read the commit stands on refused it, as the exception or one it wraps reports.</summary>
-    private static bool Moved(Exception thrown)
-        => thrown is DBConcurrencyException || (thrown.InnerException is { } wrapped && Moved(wrapped));
+    private static bool Moved(Exception thrown) =>
+        thrown is DBConcurrencyException || (thrown.InnerException is { } wrapped && Moved(wrapped));
 
-    private static bool Reports(Exception thrown, string state)
-        => thrown is PostgresException refused && refused.SqlState == state
-           || (thrown.InnerException is { } wrapped && Reports(wrapped, state));
+    private static bool Reports(Exception thrown, string state) =>
+        thrown is PostgresException refused && refused.SqlState == state
+            || (thrown.InnerException is { } wrapped && Reports(wrapped, state));
 }

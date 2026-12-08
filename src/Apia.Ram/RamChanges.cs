@@ -8,7 +8,8 @@ namespace Apia.Ram;
 public sealed class RamChanges<T>(
     ConcurrentDictionary<Guid, Versioned<T>> entities,
     IReadOnlyCollection<KeyValuePair<Guid, T>> saved,
-    IReadOnlyCollection<Guid> removed)
+    IReadOnlyCollection<Guid> removed
+)
     : IWriting
 {
     public Task Write()

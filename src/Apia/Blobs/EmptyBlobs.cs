@@ -1,4 +1,4 @@
-using Apia.Identity;
+using System.Linq.Expressions;
 using OneOf;
 
 namespace Apia.Blobs;
@@ -8,5 +8,5 @@ public sealed class EmptyBlobs : IBlobs
 {
     public OneOf<IBlobType<T>, None> Type<T>() => new None();
 
-    public OneOf<IIdentity<T>, None> Identity<T>() => new None();
+    public OneOf<Expression<Func<T, Guid>>, None> Identity<T>() => new None();
 }

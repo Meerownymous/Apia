@@ -20,13 +20,19 @@ public sealed class RacingCommitTests
         foreach (var round in Enumerable.Range(0, 20))
         {
             var user = new User(Guid.NewGuid(), $"round-{round}");
-            var seeding = memory.Branches().Branch();
+            var seeding = memory.Branches()
+                .Branch();
             await seeding.Save(user);
             await seeding.Commit();
-            var racing = Enumerable.Range(0, 8).Select(_ => memory.Branches().Branch()).ToList();
+            var racing = Enumerable.Range(0, 8)
+                .Select(_ =>
+                    memory.Branches()
+                        .Branch()
+                )
+                .ToList();
             foreach (var branch in racing)
             {
-                await branch.Recall().Vault<User>().Entity(user.UserId);
+                await branch.Entity<User>(user.UserId);
                 await branch.Save(user with { Username = "racer" });
             }
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -41,7 +47,9 @@ public sealed class RacingCommitTests
                 .ToList();
             released.SetResult();
             committed.Add(
-                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false)));
+                (await Task.WhenAll(commits))
+                    .Count(outcome => outcome.Match(_ => true, _ => false))
+            );
         }
 
         Assert.Equal(new[] { 1 }, committed.Distinct());
@@ -56,10 +64,15 @@ public sealed class RacingCommitTests
         foreach (var round in Enumerable.Range(0, 20))
         {
             var user = new User(Guid.NewGuid(), $"round-{round}");
-            var racing = Enumerable.Range(0, 8).Select(_ => memory.Branches().Branch()).ToList();
+            var racing = Enumerable.Range(0, 8)
+                .Select(_ =>
+                    memory.Branches()
+                        .Branch()
+                )
+                .ToList();
             foreach (var branch in racing)
             {
-                await branch.Recall().Vault<User>().Entity(user.UserId);
+                await branch.Entity<User>(user.UserId);
                 await branch.Save(user);
             }
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -74,7 +87,9 @@ public sealed class RacingCommitTests
                 .ToList();
             released.SetResult();
             committed.Add(
-                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false)));
+                (await Task.WhenAll(commits))
+                    .Count(outcome => outcome.Match(_ => true, _ => false))
+            );
         }
 
         Assert.Equal(new[] { 1 }, committed.Distinct());
@@ -87,9 +102,16 @@ public sealed class RacingCommitTests
         var committed = new List<int>();
         foreach (var round in Enumerable.Range(0, 20))
         {
-            var racing = Enumerable.Range(0, 8).Select(_ => memory.Branches().Branch()).ToList();
+            var racing = Enumerable.Range(0, 8)
+                .Select(_ =>
+                    memory.Branches()
+                        .Branch()
+                )
+                .ToList();
             foreach (var branch in racing)
-                await branch.Save(new User(Guid.NewGuid(), $"round-{round}"));
+                await branch.Save(
+                    new User(Guid.NewGuid(), $"round-{round}")
+                );
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             // Held in a variable: the commits have to be scheduled and waiting
             // before the gate opens, or they start one after another and never race at all.
@@ -102,7 +124,9 @@ public sealed class RacingCommitTests
                 .ToList();
             released.SetResult();
             committed.Add(
-                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false)));
+                (await Task.WhenAll(commits))
+                    .Count(outcome => outcome.Match(_ => true, _ => false))
+            );
         }
 
         Assert.Equal(new[] { 8 }, committed.Distinct());
@@ -111,17 +135,23 @@ public sealed class RacingCommitTests
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Commit_ReportsEveryOneCommitted_WhenBranchesRaceToCreateDistinctIdsTheyReadAsAbsent(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var committed = new List<int>();
         foreach (var round in Enumerable.Range(0, 20))
         {
-            var racing = Enumerable.Range(0, 8).Select(_ => memory.Branches().Branch()).ToList();
+            var racing = Enumerable.Range(0, 8)
+                .Select(_ =>
+                    memory.Branches()
+                        .Branch()
+                )
+                .ToList();
             foreach (var branch in racing)
             {
                 var user = new User(Guid.NewGuid(), $"round-{round}");
-                await branch.Recall().Vault<User>().Entity(user.UserId);
+                await branch.Entity<User>(user.UserId);
                 await branch.Save(user);
             }
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -136,7 +166,9 @@ public sealed class RacingCommitTests
                 .ToList();
             released.SetResult();
             committed.Add(
-                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false)));
+                (await Task.WhenAll(commits))
+                    .Count(outcome => outcome.Match(_ => true, _ => false))
+            );
         }
 
         Assert.Equal(new[] { 8 }, committed.Distinct());
@@ -145,21 +177,28 @@ public sealed class RacingCommitTests
     [SkippableTheory]
     [ClassData(typeof(Backends))]
     public async Task Commit_ReportsEveryOneCommitted_WhenBranchesRaceToUpdateDistinctEntitiesTheyRead(
-        ITheoryMemories memories)
+        ITheoryMemories memories
+    )
     {
         var memory = memories.Memory(new EmptyWarps());
         var committed = new List<int>();
         foreach (var round in Enumerable.Range(0, 20))
         {
-            var users = Enumerable.Range(0, 8).Select(_ => new User(Guid.NewGuid(), $"round-{round}")).ToList();
-            var seeding = memory.Branches().Branch();
+            var users = Enumerable.Range(0, 8)
+                .Select(_ => new User(Guid.NewGuid(), $"round-{round}"))
+                .ToList();
+            var seeding = memory.Branches()
+                .Branch();
             foreach (var user in users)
                 await seeding.Save(user);
             await seeding.Commit();
-            var racing = users.Select(user => (Branch: memory.Branches().Branch(), User: user)).ToList();
+            var racing = users.Select(user => (Branch: memory.Branches()
+                .Branch(), User: user
+            ))
+                .ToList();
             foreach (var (branch, user) in racing)
             {
-                await branch.Recall().Vault<User>().Entity(user.UserId);
+                await branch.Entity<User>(user.UserId);
                 await branch.Save(user with { Username = "racer" });
             }
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -174,7 +213,9 @@ public sealed class RacingCommitTests
                 .ToList();
             released.SetResult();
             committed.Add(
-                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false)));
+                (await Task.WhenAll(commits))
+                    .Count(outcome => outcome.Match(_ => true, _ => false))
+            );
         }
 
         Assert.Equal(new[] { 8 }, committed.Distinct());
@@ -190,15 +231,18 @@ public sealed class RacingCommitTests
         {
             var first = new User(Guid.NewGuid(), $"round-{round}");
             var second = new User(Guid.NewGuid(), $"round-{round}");
-            var seeding = memory.Branches().Branch();
+            var seeding = memory.Branches()
+                .Branch();
             await seeding.Save(first);
             await seeding.Save(second);
             await seeding.Commit();
-            var readingFirst = memory.Branches().Branch();
-            await readingFirst.Recall().Vault<User>().Entity(first.UserId);
+            var readingFirst = memory.Branches()
+                .Branch();
+            await readingFirst.Entity<User>(first.UserId);
             await readingFirst.Save(second with { Username = "skewed" });
-            var readingSecond = memory.Branches().Branch();
-            await readingSecond.Recall().Vault<User>().Entity(second.UserId);
+            var readingSecond = memory.Branches()
+                .Branch();
+            await readingSecond.Entity<User>(second.UserId);
             await readingSecond.Save(first with { Username = "skewed" });
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             // Held in a variable: the commits have to be scheduled and waiting
@@ -212,7 +256,9 @@ public sealed class RacingCommitTests
                 .ToList();
             released.SetResult();
             committed.Add(
-                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false)));
+                (await Task.WhenAll(commits))
+                    .Count(outcome => outcome.Match(_ => true, _ => false))
+            );
         }
 
         Assert.Equal(new[] { 1 }, committed.Distinct());
@@ -227,23 +273,26 @@ public sealed class RacingCommitTests
         foreach (var round in Enumerable.Range(0, 20))
         {
             var contested = new User(Guid.NewGuid(), $"round-{round}");
-            var seeding = memory.Branches().Branch();
+            var seeding = memory.Branches()
+                .Branch();
             await seeding.Save(contested);
             await seeding.Commit();
             // Half of the branches also race for one entity, so that some of them come back stale for a reason.
             var racing = Enumerable.Range(0, 8)
                 .Select(index => (
-                    Branch: memory.Branches().Branch(),
+                    Branch: memory.Branches()
+                        .Branch(),
                     Own: new User(Guid.NewGuid(), "own"),
-                    Contesting: index % 2 == 0))
+                    Contesting: index % 2 == 0
+                ))
                 .ToList();
             foreach (var (branch, own, contesting) in racing)
             {
-                await branch.Recall().Vault<User>().Entity(own.UserId);
+                await branch.Entity<User>(own.UserId);
                 await branch.Save(own);
                 if (!contesting)
                     continue;
-                await branch.Recall().Vault<User>().Entity(contested.UserId);
+                await branch.Entity<User>(contested.UserId);
                 await branch.Save(contested with { Username = "racer" });
             }
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -257,9 +306,11 @@ public sealed class RacingCommitTests
                 }))
                 .ToList();
             released.SetResult();
-            foreach (var (own, _) in (await Task.WhenAll(commits))
-                         .Where(raced => raced.Outcome.Match(_ => false, _ => true)))
-                (await memory.Recall().Vault<User>().Entity(own.UserId))
+            foreach (var (own, _) in
+                (await Task.WhenAll(commits))
+                    .Where(raced => raced.Outcome.Match(_ => false, _ => true))
+            )
+                await memory.Entity<User>(own.UserId)
                     .Switch(_ => writtenWhileStale.Add(own.UserId), _ => { });
         }
 

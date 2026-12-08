@@ -6,8 +6,8 @@ namespace Apia.Rules.Tests.Types;
 public sealed class InterfaceRequiredRuleTests
 {
     [Fact]
-    public void Rule_ReportsAClassWithoutInterface()
-        => Assert.Contains(
+    public void Rule_ReportsAClassWithoutInterface() =>
+        Assert.Contains(
             "APIA1003",
             new ReportedIds(
                 new InterfaceRequiredRule(),
@@ -16,8 +16,8 @@ public sealed class InterfaceRequiredRuleTests
         );
 
     [Fact]
-    public void Rule_ReportsARecordWithBehaviourAndWithoutInterface()
-        => Assert.Contains(
+    public void Rule_ReportsARecordWithBehaviourAndWithoutInterface() =>
+        Assert.Contains(
             "APIA1003",
             new ReportedIds(
                 new InterfaceRequiredRule(),
@@ -26,8 +26,8 @@ public sealed class InterfaceRequiredRuleTests
         );
 
     [Fact]
-    public void Rule_ReportsARecordWithComputedPropertyAndWithoutInterface()
-        => Assert.Contains(
+    public void Rule_ReportsARecordWithComputedPropertyAndWithoutInterface() =>
+        Assert.Contains(
             "APIA1003",
             new ReportedIds(
                 new InterfaceRequiredRule(),
@@ -36,8 +36,8 @@ public sealed class InterfaceRequiredRuleTests
         );
 
     [Fact]
-    public void Rule_ReportsADerivedRecordWithBehaviourAndWithoutInterface()
-        => Assert.Contains(
+    public void Rule_ReportsADerivedRecordWithBehaviourAndWithoutInterface() =>
+        Assert.Contains(
             "APIA1003",
             new ReportedIds(
                 new InterfaceRequiredRule(),
@@ -49,8 +49,8 @@ public sealed class InterfaceRequiredRuleTests
         );
 
     [Fact]
-    public void Rule_PassesAClassWithInterface()
-        => Assert.Empty(
+    public void Rule_PassesAClassWithInterface() =>
+        Assert.Empty(
             new ReportedIds(
                 new InterfaceRequiredRule(),
                 """
@@ -61,8 +61,8 @@ public sealed class InterfaceRequiredRuleTests
         );
 
     [Fact]
-    public void Rule_PassesARecordThatCarriesValues()
-        => Assert.Empty(
+    public void Rule_PassesARecordThatCarriesValues() =>
+        Assert.Empty(
             new ReportedIds(
                 new InterfaceRequiredRule(),
                 "public sealed record Person(string Given, int Age);"
@@ -70,8 +70,8 @@ public sealed class InterfaceRequiredRuleTests
         );
 
     [Fact]
-    public void Rule_PassesATestClass()
-        => Assert.Empty(
+    public void Rule_PassesATestClass() =>
+        Assert.Empty(
             new ReportedIds(
                 new InterfaceRequiredRule(),
                 """

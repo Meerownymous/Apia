@@ -14,4 +14,5 @@ public sealed record LogState(
     long Length,
     int Changes,
     ImmutableDictionary<string, TypeLog> Types,
-    ImmutableList<string> Waiting);
+    ImmutableList<string> Waiting
+);

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timelines</title>
+<style>
+  :root { color-scheme: light dark; --line: color-mix(in srgb, currentColor 18%, transparent); }
+  body { font: 16px/1.45 system-ui, sans-serif; max-width: 58rem; margin: 0 auto; padding: 1rem; }
+  header, form, .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  [hidden] { display: none !important; }
+  header { justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: .5rem; }
+  main { display: grid; grid-template-columns: 15rem 1fr; gap: 1.5rem; margin-top: 1rem; }
+  @media (max-width: 40rem) { main { grid-template-columns: 1fr; } }
+  input, select, button { font: inherit; padding: .3rem .6rem; }
+  input { min-width: 0; flex: 1; }
+  ul { list-style: none; padding: 0; margin: .75rem 0; }
+  nav li button { width: 100%; text-align: left; background: none; border: 0; border-radius: .4rem; color: inherit; }
+  nav li button[aria-current="true"] { background: var(--line); font-weight: 600; }
+  article { border: 1px solid var(--line); border-radius: .6rem; padding: .75rem; margin-bottom: .75rem; }
+  article p { margin: .25rem 0 .5rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+  small { opacity: .7; }
+  #posts { margin-top: .75rem; }
+  .tag { border: 1px solid var(--line); border-radius: 1rem; background: none; color: inherit; font-size: .85rem; }
+  #problem { color: light-dark(#a40000, #ff9a9a); min-height: 1.45em; margin: .5rem 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Timelines</h1>
+  <form id="who">
+    <label for="person">You are</label>
+    <input id="person" required pattern=".*[^ .].*">
+    <button>Switch</button>
+  </form>
+  <form id="search">
+    <input id="wanted" placeholder="Find by tag" aria-label="Find by tag" required>
+    <button>Find</button>
+  </form>
+</header>
+<p id="problem" role="alert"></p>
+<main>
+  <nav>
+    <form id="start">
+      <input id="title" placeholder="New timeline" aria-label="New timeline">
+      <button>Create</button>
+    </form>
+    <ul id="timelines"></ul>
+  </nav>
+  <section>
+    <div class="row">
+      <h2 id="heading"></h2>
+      <button id="forget" hidden>Delete timeline</button>
+    </div>
+    <form id="post" hidden>
+      <select id="kind" aria-label="Kind"><option>Text</option><option>Place</option><option>Link</option></select>
+      <input id="content" placeholder="What do you want to remember?" aria-label="Content">
+      <button>Post</button>
+    </form>
+    <div id="posts"></div>
+  </section>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const state = { person: localStorage.getItem("person") || "ada", timeline: "", label: "" };
+  let latest = 0;
+
+  const element = (name, properties = {}, ...children) => {
+    const made = Object.assign(document.createElement(name), properties);
+    made.append(...children);
+    return made;
+  };
+
+  const base = () => `/people/${encodeURIComponent(state.person)}`;
+
+  const call = async (method, path, body) => {
+    const response = await fetch(base() + path, {
+      method,
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (response.ok) return response.status === 204 ? {} : response.json();
+    const answer = await response.json().catch(() => ({}));
+    const meaning = { 404: "That is gone already.", 409: "Someone else changed it first. Try again." };
+    throw new Error(answer.reason || meaning[response.status] || `The request failed (${response.status}).`);
+  };
+
+  const attempt = async action => {
+    byId("problem").textContent = "";
+    try { await action(); }
+    catch (error) { byId("problem").textContent = error.message; }
+    try { await show(); }
+    catch (error) { byId("problem").textContent = error.message; }
+  };
+
+  const show = async () => {
+    const turn = ++latest;
+    const timelines = await call("GET", "/timelines");
+    if (!timelines.some(t => t.timelineId === state.timeline))
+      state.timeline = timelines[0]?.timelineId || "";
+    const posts = state.label
+      ? await call("GET", `/posts?label=${encodeURIComponent(state.label)}`)
+      : state.timeline ? await call("GET", `/timelines/${state.timeline}/posts`) : [];
+    if (turn !== latest) return;
+
+    byId("person").value = state.person;
+    byId("timelines").replaceChildren(...timelines.map(timeline => entry(timeline)));
+    const chosen = timelines.find(t => t.timelineId === state.timeline);
+    byId("heading").textContent =
+      state.label ? `Tagged “${state.label}”` : chosen ? chosen.title : "Create your first timeline";
+    byId("post").hidden = byId("forget").hidden = Boolean(state.label) || !chosen;
+    byId("forget").textContent = "Delete timeline";
+    byId("posts").replaceChildren(
+      ...posts.map(listed => card(listed, timelines)),
+      ...(posts.length === 0 && (state.label || chosen) ? [element("small", {}, "Nothing here yet.")] : []));
+  };
+
+  const entry = timeline => {
+    const button = element("button", {
+      type: "button",
+      onclick: () => attempt(async () => { state.timeline = timeline.timelineId; state.label = ""; })
+    }, timeline.title);
+    button.setAttribute("aria-current", !state.label && timeline.timelineId === state.timeline);
+    return element("li", {}, button);
+  };
+
+  const card = ({ post, labels }, timelines) => {
+    const where = state.label ? timelines.find(t => t.timelineId === post.timelineId)?.title : "";
+    const content = post.kind === "Link"
+      ? element("a", { href: post.content, target: "_blank", rel: "noopener noreferrer" }, post.content)
+      : post.content;
+    const label = element("input", { placeholder: "Add tag" });
+    label.setAttribute("aria-label", "Add tag");
+    const tagging = element("form", {
+      onsubmit: event => {
+        event.preventDefault();
+        attempt(() => call("POST", `/posts/${post.postId}/tags`, { label: label.value }));
+      }
+    }, label, element("button", {}, "Tag"));
+    return element("article", {},
+      element("small", {}, [post.kind, new Date(post.postedAt).toLocaleString(), where].filter(Boolean).join(" · ")),
+      element("p", {}, content),
+      element("div", { className: "row" },
+        ...labels.map(name => element("button", {
+          type: "button",
+          className: "tag",
+          onclick: () => attempt(async () => { state.label = name; })
+        }, name)),
+        tagging,
+        element("button", {
+          type: "button",
+          onclick: () => attempt(() => call("DELETE", `/posts/${post.postId}`))
+        }, "Delete")));
+  };
+
+  const submit = (form, action) => byId(form).addEventListener("submit", event => {
+    event.preventDefault();
+    attempt(action);
+  });
+
+  submit("who", async () => {
+    Object.assign(state, { person: byId("person").value.trim(), timeline: "", label: "" });
+    localStorage.setItem("person", state.person);
+    byId("wanted").value = "";
+  });
+  submit("search", async () => { state.label = byId("wanted").value; });
+  submit("start", async () => {
+    const started = await call("POST", "/timelines", { title: byId("title").value });
+    Object.assign(state, { timeline: started.timelineId, label: "" });
+    byId("title").value = "";
+  });
+  submit("post", async () => {
+    await call("POST", `/timelines/${state.timeline}/posts`, { kind: byId("kind").value, content: byId("content").value });
+    byId("content").value = "";
+  });
+  byId("forget").addEventListener("click", () => {
+    if (byId("forget").textContent !== "Really delete?") {
+      byId("forget").textContent = "Really delete?";
+      return;
+    }
+    attempt(() => call("DELETE", `/timelines/${state.timeline}`));
+  });
+
+  attempt(async () => {});
+</script>
+</body>
+</html>

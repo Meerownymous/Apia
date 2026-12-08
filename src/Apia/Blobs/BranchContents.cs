@@ -19,16 +19,20 @@ public sealed class BranchContents(IContents contents) : IStagedContents
         return new StoredContent(contents, location);
     }
 
-    public OneOf<Guid, None> Location<T>(Guid blob)
-        => latest.TryGetValue((typeof(T), blob), out var location)
+    public OneOf<Guid, None> Location<T>(Guid blob) =>
+        latest.TryGetValue((typeof(T), blob), out var location)
             ? location
             : new None();
 
     public void Release(Guid location) => released.Add(location);
 
-    public Task Keep()
-        => contents.Remove(
-            staged.Except(latest.Values).Concat(released).Distinct().ToList());
+    public Task Keep() =>
+        contents.Remove(
+            staged.Except(latest.Values)
+                .Concat(released)
+                .Distinct()
+                .ToList()
+        );
 
     public Task Discard() => contents.Remove(staged.ToList());
 }

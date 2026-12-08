@@ -35,8 +35,11 @@ public interface IVault<T>
 `Entity` answers `OneOf<T, NotFound>`, unpacked with `Match`. `Matching` streams the entities that meet
 every condition.
 
+`recall.Entity<User>(id)`, `recall.All<User>()` and `recall.Matching<User>(user => …)` read through the vault
+in one call, and a branch and a memory take the same three. This is the preferred way to read.
+
 ```csharp
-var greeting = (await recall.Vault<User>().Entity(id)).Match(
+var greeting = await recall.Entity<User>(id).Match(
     user => $"Hello, {user.Username}",
     _    => "Nobody here by that id");
 ```
@@ -65,8 +68,28 @@ var memory = new RamMemory(
     new IdentityFor<Post>(post => post.PostId));
 ```
 
-An id derived by hand implements `IIdentity<T>`, as in `With(new LikeId())`. Ram and File take it as it is;
+An id derived by hand implements `IIdentity<T>`, as in `With(new LikeIdentity())`. Ram and File take it as it is;
 Postgres takes it with a document store of your own, below.
+
+`IIdentities` answers the id of each type as an expression over the entity: Ram and File run it, and Postgres
+also reads the id member from it
+([ADR-0031](docs/adr/0031-an-identity-reaches-a-backend-as-an-expression.md)).
+
+A blueprint holds those identities free of any backend, and a storage turns it into a memory:
+
+```csharp
+var blueprint = new Blueprint(
+    new IdentityFor<User>(user => user.UserId),
+    new IdentityFor<Post>(post => post.PostId));
+
+var prototype  = blueprint.In(new RamStorage());
+var onDisk     = blueprint.In(new FileStorage("/var/lib/myapp"));
+var inPostgres = blueprint.In(new PostgresStorage("Host=db;Database=app;Username=app;Password=…"));
+```
+
+A storage takes the warps for its queries. Each `In` builds another memory, on Postgres with a pool of its
+own, so build one per process. An id derived by hand works in a blueprint on Ram and File
+([ADR-0028](docs/adr/0028-a-blueprint-is-built-in-a-storage.md)).
 
 ## Postgres
 
@@ -81,7 +104,7 @@ connection string naming `Maximum Pool Size` or `Max Auto Prepare` sets its own
 A query that reads while it streams holds two connections, and the default pool carries 16 of those at once.
 Gather the stream first, or name a wider pool.
 
-Warps, specialised stores and Marten settings of your own take a document store and a guard:
+Specialised stores and Marten settings of your own take a document store and a guard:
 
 ```csharp
 var inPostgres = new PostgresMemory(
@@ -101,31 +124,44 @@ types a query reads are recorded while it answers
 ([ADR-0018](docs/adr/0018-a-query-is-observed-and-a-warp-names-its-types.md)).
 
 ```csharp
-public sealed record UserFeed(Guid UserId, int Limit) : IAggregateQuery<UserPostSummary>
-{
-    public IAsyncEnumerable<UserPostSummary> Results(IRecall recall) => ...;
-}
+public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
+    recall => ...
+);
 
-await foreach (var summary in memory.Recall().Aggregate(new UserFeed(userId, 20)))
+await foreach (var summary in memory.Aggregate(new UserFeedQuery(userId, 20)))
     Console.WriteLine(summary.Content);
 ```
 
-The full query is [`tests/Apia.Tests/Query/UserFeed.cs`](tests/Apia.Tests/Query/UserFeed.cs). It runs
+The full query is [`tests/Apia.Tests/Query/UserFeedQuery.cs`](tests/Apia.Tests/Query/UserFeedQuery.cs). It runs
 unchanged on every backend.
 
 ## Warps
 
-The composition may give a backend a shorter way to a query's answer: a warp. The warp receives the
-query, so a query keeps its values public, as the record above does. A warp names the entity types its
-own statement reads. A query without a warp runs its own implementation.
+The composition may give a backend a shorter way to a query's answer: a warp. A query keeps its values
+private and nests an envelope for its warps, which hands them over. A warp names the entity types its own
+statement reads. A query without a warp runs its own implementation.
 
 ```csharp
-public sealed class PostgresUserFeed(IDocumentStore store) : IAggregateWarp<UserFeed, UserPostSummary>
+public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(...)
 {
-    public IEnumerable<Type> ReadTypes() => [typeof(User), typeof(Post), typeof(Comment)];
+    private readonly Guid userId = userId;
+    private readonly int limit = limit;
 
-    public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IRecall recall, IConditions conditions) => ...;
+    public abstract class WarpEnvelope : IAggregateWarp<UserFeedQuery, UserPostSummary>
+    {
+        // a public constructor takes the answer and the types its statement reads
+
+        public IEnumerable<Type> ReadTypes() => read;
+
+        public IAsyncEnumerable<UserPostSummary> Results(UserFeedQuery query, IRecall recall, IConditions conditions) =>
+            answer(query.userId, query.limit, recall, conditions);
+    }
 }
+
+public sealed class PostgresUserFeed(IDocumentStore store) : UserFeedQuery.WarpEnvelope(
+    (userId, limit, recall, conditions) => ...,
+    typeof(User), typeof(Post), typeof(Comment)
+);
 
 var warps = new EmptyWarps().With(new PostgresUserFeed(documentStore));
 ```
@@ -158,7 +194,7 @@ public interface IBranch
 var branch = memory.Branches().Branch();
 await branch.Save(post with { LikeCount = post.LikeCount + 1 });
 
-(await branch.Commit()).Match(
+await branch.Commit().Switch(
     committed => Log("saved"),
     stale     => Log(string.Join(", ", stale.Changes.Select(c => $"{c.EntityType.Name} {c.Id}"))));
 ```
@@ -181,8 +217,8 @@ public sealed class ConditionedAuthorScope : IScope<Post, Guid>
     public bool CanWrite(Post entity, Guid authorId)  => entity.AuthorId == authorId;
     public bool CanDelete(Post entity, Guid authorId) => entity.AuthorId == authorId;
 
-    public OneOf<Expression<Func<Post, bool>>, None> Condition(Guid authorId)
-        => (Expression<Func<Post, bool>>)(post => post.AuthorId == authorId);
+    public OneOf<Expression<Func<Post, bool>>, None> Condition(Guid authorId) =>
+        (Expression<Func<Post, bool>>)(post => post.AuthorId == authorId);
 }
 
 var scoped = new ScopeMemory<Guid>(
@@ -212,9 +248,60 @@ await branch.Save(new User(userId, "alice"));
 await branch.Commit();
 ```
 
+A situation to start from is built from objects. A `Seed` is one entity, a `Scenario` is seeds and smaller
+scenarios, and `Plant` saves the whole in one commit, on every backend:
+
+```csharp
+var ada = new User(Guid.NewGuid(), "Ada");
+var adaGreets = new Scenario(
+    new Seed<User>(ada),
+    new Seed<Post>(new Post(Guid.NewGuid(), ada.UserId, "Hello", 0, DateTime.UtcNow)));
+
+await adaGreets.Plant(memory);
+```
+
+What belongs to an entity is handed to its seed, so the situation reads as one tree. A class of yours says how it
+belongs, and takes from its owner what it needs:
+
+```csharp
+public sealed class PostOfUser(string content) : IBelonging<User>
+{
+    public IPlantable Of(User user) =>
+        new Seed<Post>(new Post(Guid.NewGuid(), user.UserId, content, 0, DateTime.UtcNow));
+}
+
+await new Seed<User>(ada, new PostOfUser("Hello"), new PostOfUser("Bye")).Plant(memory);
+```
+
+A situation that comes up often gets a name by wearing `PlantableEnvelope`:
+
+```csharp
+public sealed class GreetingUser(User user) : PlantableEnvelope(new Seed<User>(user, new PostOfUser("Hello")));
+```
+
+A seed replaces what is stored under its id, so plant into a durable memory only what may be reset
+([ADR-0029](docs/adr/0029-a-scenario-is-planted-beside-the-blueprint.md)).
+
 The library's contract suite, [`MemoryTests`](tests/Apia.Tests/Contract/MemoryTests.cs), runs every
 promise above on all three backends. Set `APIA_POSTGRES_CONNECTION` to include Postgres; an unreachable
 backend is reported as skipped by name.
+
+## Examples
+
+[`examples/Timelines`](examples/Timelines) is a personal timelines application: people create timelines and
+post places, links and texts into them, tag them and find them again by tag. It uses Apia's public surface
+alone, composes a memory for RAM, File and Postgres, and
+[`examples/Timelines.Tests`](examples/Timelines.Tests) runs every use case against all three.
+
+[`examples/Timelines.Web`](examples/Timelines.Web) puts every use case on one page at `http://127.0.0.1:5080`.
+It takes every visitor's name on trust, so it is a demonstration for your own machine.
+
+```bash
+dotnet run --project examples/Timelines.Web
+```
+
+That keeps the timelines in RAM. Add `-- --files <directory>` or `-- --postgres "<connection string>"` to
+keep them.
 
 ## More
 

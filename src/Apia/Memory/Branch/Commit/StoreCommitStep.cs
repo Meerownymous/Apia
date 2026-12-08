@@ -13,17 +13,21 @@ public sealed class StoreCommitStep(IStores stores) : ICommitStep
 {
     public async Task<OneOf<Committed, Stale>> Outcome(IStagings staged)
     {
-        var changes = new StagedBranchChanges(staged.Changes(stores));
+        var changes = new StagedBranchChanges(
+            staged.Changes(stores)
+        );
         // Resolving every change first makes an unidentifiable entity throw before the first write.
         var resolved = changes.Resolution();
+        OneOf<Committed, Stale> outcome;
         try
         {
             await resolved.Write();
-            return new Committed();
+            outcome = new Committed(changes.Writes());
         }
         catch (DBConcurrencyException)
         {
-            return new Stale(await changes.StaleReads());
+            outcome = new Stale(await changes.StaleReads());
         }
+        return outcome;
     }
 }

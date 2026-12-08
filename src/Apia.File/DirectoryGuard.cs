@@ -1,4 +1,3 @@
-using Apia;
 using Apia.Memory.Store;
 
 namespace Apia.File;
@@ -20,7 +19,9 @@ public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim 
         await gate.WaitAsync();
         try
         {
-            await using var held = await Held(Path.Combine(directory, name));
+            await using var held = await Held(
+                Path.Combine(directory, name)
+            );
             return await work();
         }
         finally
@@ -40,8 +41,11 @@ public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim 
             if (waited >= Patience)
                 throw new TimeoutException(
                     $"Another holder of {directory} has kept {name} for longer than {Patience}. A commit "
-                    + "or a read of this directory is waiting on it.");
-            await Task.Delay(TimeSpan.FromMilliseconds(5));
+                    + "or a read of this directory is waiting on it."
+                );
+            await Task.Delay(
+                TimeSpan.FromMilliseconds(5)
+            );
             waited += TimeSpan.FromMilliseconds(5);
         }
     }
@@ -49,17 +53,15 @@ public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim 
     /// <summary>The lock file opened alone, or default while another holder has it.</summary>
     private static FileStream? Opened(string path)
     {
+        FileStream? opened;
         try
         {
-            return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            opened = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         }
-        catch (IOException)
+        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
         {
-            return default;
+            opened = default;
         }
-        catch (UnauthorizedAccessException)
-        {
-            return default;
-        }
+        return opened;
     }
 }
