@@ -152,8 +152,8 @@ public sealed class FileMemory : MemoryEnvelope
             new PublishedStores(stores, readers),
             staged
         );
-        return new ComposedMemory(
-            new ComposedRecall(
+        return new AsMemory(
+            new AsRecall(
                 new BlobVaults(
                     blobs,
                     contents,

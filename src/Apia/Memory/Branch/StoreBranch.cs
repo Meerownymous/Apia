@@ -47,7 +47,7 @@ public sealed class StoreBranch(
     }
 
     public IRecall Recall() =>
-        new ComposedRecall(
+        new AsRecall(
             new StagedVaults(
                 new BlobStores(blobs, contents, staged, stores),
                 stagings,

@@ -7,7 +7,7 @@ namespace Apia.Memory;
 /// What a memory gives back over the given vaults and warps: a query answers through its warp or itself, and
 /// every condition is held to Apia's condition language.
 /// </summary>
-public sealed class ComposedRecall(IVaults vaults, IWarps warps) : IRecall
+public sealed class AsRecall(IVaults vaults, IWarps warps) : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
         warps.Results(query, this, new UnscopedConditions())

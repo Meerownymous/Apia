@@ -228,8 +228,8 @@ public sealed class PostgresMemory : MemoryEnvelope
     )
     {
         var identified = new BlobIdentities(blobs, identities);
-        return new ComposedMemory(
-            new ComposedRecall(
+        return new AsMemory(
+            new AsRecall(
                 new BlobVaults(
                     blobs,
                     contents,

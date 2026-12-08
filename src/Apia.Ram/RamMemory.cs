@@ -100,8 +100,8 @@ public sealed class RamMemory : MemoryEnvelope
             new SemaphoreSlim(1, 1)
         );
         var queued = new QueuedStores(guard, specialised);
-        return new ComposedMemory(
-            new ComposedRecall(
+        return new AsMemory(
+            new AsRecall(
                 new BlobVaults(
                     blobs,
                     contents,
