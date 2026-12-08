@@ -1,4 +1,4 @@
-using System.Linq.Expressions;
+using Apia.Identity;
 using OneOf;
 
 namespace Apia.Blobs;
@@ -13,5 +13,5 @@ public abstract class BlobsEnvelope : IBlobs
 
     public OneOf<IBlobType<T>, None> Type<T>() => inner.Type<T>();
 
-    public OneOf<Expression<Func<T, Guid>>, None> Identity<T>() => inner.Identity<T>();
+    public IIdentities Identities() => inner.Identities();
 }

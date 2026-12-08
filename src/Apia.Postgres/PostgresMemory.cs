@@ -4,7 +4,6 @@ using Apia.Blobs;
 using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory;
-using Apia.Memory.Branch;
 using Apia.Memory.Store;
 using Apia.Query;
 using Marten;
@@ -26,7 +25,7 @@ namespace Apia.Postgres;
 /// data lies in <c>apia_contents</c> of the store's schema, written outside the commit's transaction and reached once
 /// the commit goes through.
 /// </remarks>
-public sealed class PostgresMemory : IMemory
+public sealed class PostgresMemory : MemoryEnvelope
 {
     /// <summary>The connections a memory's pool holds at most, where the connection string names no number.</summary>
     private const int Pool = 20;
@@ -34,8 +33,6 @@ public sealed class PostgresMemory : IMemory
     /// <summary>The statements a connection keeps prepared, where the connection string names no number.</summary>
     private const int Prepared = 32;
 
-    private readonly IRecall recall;
-    private readonly IBranches branches;
 
     /// <summary>
     /// A memory of the identified types in the database at the connection string, in Marten's default schema, which
@@ -130,17 +127,18 @@ public sealed class PostgresMemory : IMemory
         IGuard commits,
         IStoresIn<IDocumentSession> stores
     )
-    {
-        var identified = new BlobIdentities(blobs, identities);
-        recall = new ComposedRecall(
-            new BlobVaults(
+        : base(
+            Composed(
+                store,
+                identities,
+                warps,
                 blobs,
                 contents,
-                new PostgresVaults(store, identified, stores)
-            ),
-            warps
-        );
-        branches = new PostgresBranches(store, identified, warps, blobs, contents, commits, stores);
+                commits,
+                stores
+            )
+        )
+    {
     }
 
     private PostgresMemory(
@@ -179,9 +177,6 @@ public sealed class PostgresMemory : IMemory
     {
     }
 
-    public IRecall Recall() => recall;
-
-    public IBranches Branches() => branches;
 
     /// <summary>The connection string with a bounded pool and prepared statements, wherever it names neither.</summary>
     private static NpgsqlConnectionStringBuilder Settings(string connection)
@@ -209,4 +204,29 @@ public sealed class PostgresMemory : IMemory
                     mapping.IdMember = member;
             });
         });
+
+    /// <summary>The memory over the Marten store, its commits passing the given guard.</summary>
+    private static IMemory Composed(
+        IDocumentStore store,
+        IIdentities identities,
+        IWarps warps,
+        IBlobs blobs,
+        IContents contents,
+        IGuard commits,
+        IStoresIn<IDocumentSession> stores
+    )
+    {
+        var identified = new BlobIdentities(blobs, identities);
+        return new ComposedMemory(
+            new ComposedRecall(
+                new BlobVaults(
+                    blobs,
+                    contents,
+                    new PostgresVaults(store, identified, stores)
+                ),
+                warps
+            ),
+            new PostgresBranches(store, identified, warps, blobs, contents, commits, stores)
+        );
+    }
 }

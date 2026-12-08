@@ -1,5 +1,4 @@
 using Apia.Memory;
-using Apia.Memory.Branch;
 using Apia.Query;
 
 namespace Apia.Scope;
@@ -29,9 +28,7 @@ public sealed class ScopeMemory<TFilter>(
     IScopes<TFilter> scopes,
     TFilter filter
 )
-    : IMemory
-{
-    public IRecall Recall() => new ScopeRecall<TFilter>(inner.Recall(), warps, scopes, filter);
-
-    public IBranches Branches() => new ScopeBranches<TFilter>(inner.Branches(), warps, scopes, filter);
-}
+    : MemoryEnvelope(
+        () => new ScopeRecall<TFilter>(inner.Recall(), warps, scopes, filter),
+        () => new ScopeBranches<TFilter>(inner.Branches(), warps, scopes, filter)
+    );

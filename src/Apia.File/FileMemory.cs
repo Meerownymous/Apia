@@ -27,14 +27,12 @@ namespace Apia.File;
 /// the state its All and Matching stream by their first entity, and commits go out while the rest streams. A
 /// blob's raw data lies in a file of its own under <c>contents</c>.
 /// </remarks>
-public sealed class FileMemory : IMemory
+public sealed class FileMemory : MemoryEnvelope
 {
     private const string Turn = ".apia.turn";
     private const string Visible = ".apia.visible";
     private const string Contents = "contents";
 
-    private readonly IRecall recall;
-    private readonly IBranches branches;
 
     /// <summary>A memory of the identified types under the directory, whose queries all answer by their own implementation, keeping no blobs.</summary>
     public FileMemory(string directory, params IIdentities[] identities)
@@ -97,6 +95,28 @@ public sealed class FileMemory : IMemory
         IContents contents,
         IStoresIn<IPublication> stores
     )
+        : base(
+            Composed(
+                directory,
+                identities,
+                warps,
+                blobs,
+                contents,
+                stores
+            )
+        )
+    {
+    }
+
+    /// <summary>The memory under the directory, whose files a commit publishes together.</summary>
+    private static IMemory Composed(
+        string directory,
+        IIdentities identities,
+        IWarps warps,
+        IBlobs blobs,
+        IContents contents,
+        IStoresIn<IPublication> stores
+    )
     {
         var identified = new BlobIdentities(blobs, identities);
         var publication = new FilePublication(
@@ -114,35 +134,33 @@ public sealed class FileMemory : IMemory
             new PublishedStores(stores, readers),
             publication
         );
-        recall = new ComposedRecall(
-            new BlobVaults(
+        return new ComposedMemory(
+            new ComposedRecall(
+                new BlobVaults(
+                    blobs,
+                    contents,
+                    new StoreVaults(specialised)
+                ),
+                warps
+            ),
+            new StoreBranches(
+                specialised,
+                identified,
+                warps,
                 blobs,
                 contents,
-                new StoreVaults(specialised)
-            ),
-            warps
-        );
-        branches = new StoreBranches(
-            specialised,
-            identified,
-            warps,
-            blobs,
-            contents,
-            new QueuedCommitStep(
-                new DirectoryGuard(
-                    directory,
-                    Turn,
-                    new SemaphoreSlim(1, 1)
-                ),
-                new FileCommitStep(
-                    publication,
-                    new StoreCommitStep(specialised)
+                new QueuedCommitStep(
+                    new DirectoryGuard(
+                        directory,
+                        Turn,
+                        new SemaphoreSlim(1, 1)
+                    ),
+                    new FileCommitStep(
+                        publication,
+                        new StoreCommitStep(specialised)
+                    )
                 )
             )
         );
     }
-
-    public IRecall Recall() => recall;
-
-    public IBranches Branches() => branches;
 }

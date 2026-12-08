@@ -21,10 +21,8 @@ namespace Apia.Ram;
 /// held-back writings, and every store writes through it. Name the blob types it keeps through a constructor
 /// that takes <see cref="IBlobs"/>.
 /// </remarks>
-public sealed class RamMemory : IMemory
+public sealed class RamMemory : MemoryEnvelope
 {
-    private readonly IRecall recall;
-    private readonly IBranches branches;
 
     /// <summary>A memory of the identified types, whose queries all answer by their own implementation, keeping no blobs.</summary>
     public RamMemory(params IIdentities[] identities)
@@ -70,6 +68,26 @@ public sealed class RamMemory : IMemory
         IContents contents,
         IStoresIn<ICollection<IWriting>> stores
     )
+        : base(
+            Composed(
+                identities,
+                warps,
+                blobs,
+                contents,
+                stores
+            )
+        )
+    {
+    }
+
+    /// <summary>The memory over Ram, its stores queued behind one guard of the process.</summary>
+    private static IMemory Composed(
+        IIdentities identities,
+        IWarps warps,
+        IBlobs blobs,
+        IContents contents,
+        IStoresIn<ICollection<IWriting>> stores
+    )
     {
         var identified = new BlobIdentities(blobs, identities);
         var held = new List<IWriting>();
@@ -82,34 +100,32 @@ public sealed class RamMemory : IMemory
             new SemaphoreSlim(1, 1)
         );
         var queued = new QueuedStores(guard, specialised);
-        recall = new ComposedRecall(
-            new BlobVaults(
+        return new ComposedMemory(
+            new ComposedRecall(
+                new BlobVaults(
+                    blobs,
+                    contents,
+                    new StoreVaults(queued)
+                ),
+                warps
+            ),
+            new StoreBranches(
+                queued,
+                identified,
+                warps,
                 blobs,
                 contents,
-                new StoreVaults(queued)
-            ),
-            warps
-        );
-        branches = new StoreBranches(
-            queued,
-            identified,
-            warps,
-            blobs,
-            contents,
-            new QueuedCommitStep(
-                guard,
-                new RamCommitStep(
-                    held,
-                    new ComparedCommitStep(
-                        specialised,
-                        new StoreCommitStep(specialised)
+                new QueuedCommitStep(
+                    guard,
+                    new RamCommitStep(
+                        held,
+                        new ComparedCommitStep(
+                            specialised,
+                            new StoreCommitStep(specialised)
+                        )
                     )
                 )
             )
         );
     }
-
-    public IRecall Recall() => recall;
-
-    public IBranches Branches() => branches;
 }
