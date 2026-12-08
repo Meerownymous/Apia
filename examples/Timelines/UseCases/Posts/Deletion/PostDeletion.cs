@@ -23,7 +23,7 @@ public sealed class PostDeletion(IBranches branches)
             {
                 await branch.Delete<Post>(wish.PostId);
                 await DeleteTags(branch, wish.PostId);
-                await branch.Delete<Blob<Photo>>(wish.PostId);
+                await branch.Delete<AsBlob<Photo>>(wish.PostId);
                 return await branch.Commit() is { Value: Stale stale } ? stale : new Deleted(wish.PostId);
             });
     })

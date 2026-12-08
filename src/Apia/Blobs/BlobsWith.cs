@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Blobs;
 
-/// <summary>The given blob types, extended by <see cref="Blob{T}"/> over details of type TDetails.</summary>
+/// <summary>The given blob types, extended by <see cref="AsBlob{T}"/> over details of type TDetails.</summary>
 public sealed class BlobsWith<TDetails>(IBlobs inner) : IBlobs
 {
     private readonly BlobOf<TDetails> type = new();
@@ -18,6 +18,6 @@ public sealed class BlobsWith<TDetails>(IBlobs inner) : IBlobs
         inner.Identities()
             .With<BlobHead<TDetails>>(head => head.Id)
             .With(
-                new AsIdentity<Blob<TDetails>>(blob => blob.Id())
+                new AsIdentity<AsBlob<TDetails>>(blob => blob.Id())
             );
 }

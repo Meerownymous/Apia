@@ -14,26 +14,26 @@ public sealed class BlobStore<TDetails>(
     IContents contents,
     IStagedContents staged
 )
-    : IStore<Blob<TDetails>>
+    : IStore<AsBlob<TDetails>>
 {
-    public async Task<OneOf<Versioned<Blob<TDetails>>, NotFound>> Entity(Guid id) =>
+    public async Task<OneOf<Versioned<AsBlob<TDetails>>, NotFound>> Entity(Guid id) =>
         await details.Entity(id) is { Value: Versioned<BlobHead<TDetails>> head }
-            ? new Versioned<Blob<TDetails>>(
-                Blob(head.Entity, contents),
+            ? new Versioned<AsBlob<TDetails>>(
+                AsBlob(head.Entity, contents),
                 head.Version
             )
             : new NotFound(id);
 
     public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids) => details.Versions(ids);
 
-    public IAsyncEnumerable<Blob<TDetails>> All() =>
+    public IAsyncEnumerable<AsBlob<TDetails>> All() =>
         details.All()
-            .Select(head => Blob(head, contents));
+            .Select(head => AsBlob(head, contents));
 
-    public IAsyncEnumerable<Blob<TDetails>> Matching(params Expression<Func<Blob<TDetails>, bool>>[] conditions) =>
+    public IAsyncEnumerable<AsBlob<TDetails>> Matching(params Expression<Func<AsBlob<TDetails>, bool>>[] conditions) =>
         throw Refusal();
 
-    public async Task Write(IReadOnlyCollection<Blob<TDetails>> saved, IReadOnlyCollection<Guid> removed, Reads read)
+    public async Task Write(IReadOnlyCollection<AsBlob<TDetails>> saved, IReadOnlyCollection<Guid> removed, Reads read)
     {
         var written = Written(saved);
         await Release(
@@ -43,18 +43,18 @@ public sealed class BlobStore<TDetails>(
                 .Concat(removed)
         );
         foreach (var id in removed)
-            staged.Location<Blob<TDetails>>(id)
+            staged.Location<AsBlob<TDetails>>(id)
                 .Switch(staged.Release, _ => { });
         await details.Write(written, removed, read);
     }
 
     /// <summary>The saved blobs as their details store keeps them, each naming the raw data staged for it.</summary>
-    private IReadOnlyCollection<BlobHead<TDetails>> Written(IEnumerable<Blob<TDetails>> saved) =>
+    private IReadOnlyCollection<BlobHead<TDetails>> Written(IEnumerable<AsBlob<TDetails>> saved) =>
         saved.Select(Head)
             .ToList();
 
     /// <summary>The blob as its details store keeps it, naming the raw data staged for it.</summary>
-    private BlobHead<TDetails> Head(Blob<TDetails> blob) =>
+    private BlobHead<TDetails> Head(AsBlob<TDetails> blob) =>
         new(
             blob.Id(),
             blob.Details(),
@@ -86,16 +86,16 @@ public sealed class BlobStore<TDetails>(
 
     /// <summary>Where the raw data staged for the blob with this id lies.</summary>
     private Guid Located(Guid id) =>
-        staged.Location<Blob<TDetails>>(id)
+        staged.Location<AsBlob<TDetails>>(id)
             .Match(
                 location => location,
                 _ => throw new InvalidOperationException(
-                    $"A Blob<{typeof(TDetails).Name}> with id {id} reached a commit without raw data staged for it. "
+                    $"A AsBlob<{typeof(TDetails).Name}> with id {id} reached a commit without raw data staged for it. "
                     + "A blob is saved through the branch that commits it, which stages its raw data on saving."
                 )
             );
 
-    private static Blob<TDetails> Blob(BlobHead<TDetails> head, IContents contents) =>
+    private static AsBlob<TDetails> AsBlob(BlobHead<TDetails> head, IContents contents) =>
         new(
             head.Id,
             head.Details,
@@ -105,7 +105,7 @@ public sealed class BlobStore<TDetails>(
     /// <summary>The refusal of a condition read of a blob type.</summary>
     private static InvalidOperationException Refusal() =>
         new(
-            $"Blob<{typeof(TDetails).Name}> was read with a condition. A blob is read by id or as a whole: keep "
+            $"AsBlob<{typeof(TDetails).Name}> was read with a condition. A blob is read by id or as a whole: keep "
             + "what a use case searches by in an entity that refers to the blob by id, and let a scope over a "
             + "blob type answer None for its condition, so that it decides by Includes."
         );

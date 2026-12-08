@@ -22,9 +22,9 @@ public sealed class CommitComparisonTests
         var asked = new List<IReadOnlyCollection<Guid>>();
         var identities = new ExampleIdentities();
         var warps = new EmptyWarps();
-        var held = new List<IWriting>();
+        var writings = new RamStagedWritings();
         var stores = new RecordedStores(
-            new RamStores(identities, held),
+            new RamStores(identities, writings),
             asked
         );
         var guard = new ProcessGuard(
@@ -40,7 +40,7 @@ public sealed class CommitComparisonTests
             new QueuedCommitStep(
                 guard,
                 new RamCommitStep(
-                    held,
+                    writings,
                     new ComparedCommitStep(
                         stores,
                         new StoreCommitStep(stores)

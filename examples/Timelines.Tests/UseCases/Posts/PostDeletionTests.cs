@@ -88,7 +88,7 @@ public sealed class PostDeletionTests
             .Run(new(travel.OwnerId, postId));
 
         Assert.True(
-            await memory.Entity<Blob<Photo>>(postId)
+            await memory.Entity<AsBlob<Photo>>(postId)
                 .Match(_ => false, _ => true)
         );
     }

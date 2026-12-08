@@ -20,7 +20,7 @@ public sealed class RamMemories : ITheoryMemories
             new ExampleIdentities(),
             warps,
             new ExampleBlobs(),
-            new EmptyStores<ICollection<IWriting>>()
+            new EmptyStores<IStagedWritings>()
                 .With(_ => store)
         );
 
@@ -30,6 +30,6 @@ public sealed class RamMemories : ITheoryMemories
             warps,
             new ExampleBlobs(),
             contents,
-            new EmptyStores<ICollection<IWriting>>()
+            new EmptyStores<IStagedWritings>()
         );
 }

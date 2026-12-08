@@ -18,7 +18,7 @@ namespace Apia.Ram;
 /// Entities stay in memory as the instances saved, so give the use case immutable entities. Commits run one at
 /// a time and a read sees the state before or after a commit. One entity type takes a specialised store at
 /// composition, the seam that replaces it without touching a use case; every store writes into the
-/// held-back writings of the commit it is made for. Name the blob types it keeps through a constructor
+/// staged writings of the memory. Name the blob types it keeps through a constructor
 /// that takes <see cref="IBlobs"/>.
 /// </remarks>
 public sealed class RamMemory : MemoryEnvelope
@@ -35,38 +35,38 @@ public sealed class RamMemory : MemoryEnvelope
 
     /// <summary>A memory in which every entity type keeps the in-process store Ram gives it, keeping no blobs.</summary>
     public RamMemory(IIdentities identities, IWarps warps)
-        : this(identities, warps, new EmptyBlobs(), new EmptyStores<ICollection<IWriting>>())
+        : this(identities, warps, new EmptyBlobs(), new EmptyStores<IStagedWritings>())
     {
     }
 
     /// <summary>A memory in which the given types keep a specialised store, made once in the writings a commit holds back until every store has taken its share.</summary>
-    public RamMemory(IIdentities identities, IWarps warps, IStoresPerCommit<ICollection<IWriting>> stores)
+    public RamMemory(IIdentities identities, IWarps warps, IStoresPerCommit<IStagedWritings> stores)
         : this(identities, warps, new EmptyBlobs(), stores)
     {
     }
 
     /// <summary>A memory in which every entity type keeps the in-process store Ram gives it, keeping blobs of the given blob types.</summary>
     public RamMemory(IIdentities identities, IWarps warps, IBlobs blobs)
-        : this(identities, warps, blobs, new EmptyStores<ICollection<IWriting>>())
+        : this(identities, warps, blobs, new EmptyStores<IStagedWritings>())
     {
     }
 
-    /// <summary>A memory keeping blobs of the given blob types, in which the given types keep a specialised store made once in the held-back writings.</summary>
-    public RamMemory(IIdentities identities, IWarps warps, IBlobs blobs, IStoresPerCommit<ICollection<IWriting>> stores)
+    /// <summary>A memory keeping blobs of the given blob types, in which the given types keep a specialised store made once, staging into the memory's staged writings.</summary>
+    public RamMemory(IIdentities identities, IWarps warps, IBlobs blobs, IStoresPerCommit<IStagedWritings> stores)
         : this(identities, warps, blobs, new RamContents(), stores)
     {
     }
 
     /// <summary>
     /// A memory keeping blobs of the given blob types with their raw data in the given contents, an object store as
-    /// well, in which the given types keep a specialised store made once in the held-back writings.
+    /// well, in which the given types keep a specialised store made once, staging into the memory's staged writings.
     /// </summary>
     public RamMemory(
         IIdentities identities,
         IWarps warps,
         IBlobs blobs,
         IContents contents,
-        IStoresPerCommit<ICollection<IWriting>> stores
+        IStoresPerCommit<IStagedWritings> stores
     )
         : base(() =>
             Composed(
@@ -86,15 +86,15 @@ public sealed class RamMemory : MemoryEnvelope
         IWarps warps,
         IBlobs blobs,
         IContents contents,
-        IStoresPerCommit<ICollection<IWriting>> stores
+        IStoresPerCommit<IStagedWritings> stores
     )
     {
         var identified = new BlobIdentities(blobs, identities);
-        var held = new List<IWriting>();
-        var specialised = new SpecialisedStores<ICollection<IWriting>>(
-            new RamStores(identified, held),
+        var writings = new RamStagedWritings();
+        var specialised = new SpecialisedStores<IStagedWritings>(
+            new RamStores(identified, writings),
             stores,
-            held
+            writings
         );
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
@@ -118,7 +118,7 @@ public sealed class RamMemory : MemoryEnvelope
                 new QueuedCommitStep(
                     guard,
                     new RamCommitStep(
-                        held,
+                        writings,
                         new ComparedCommitStep(
                             specialised,
                             new StoreCommitStep(specialised)

@@ -35,12 +35,12 @@ public sealed class RamMemoriesWithPostStore : ITheoryMemories
             PostStore()
         );
 
-    private static IStoresPerCommit<ICollection<IWriting>> PostStore() =>
-        new EmptyStores<ICollection<IWriting>>()
-            .With(held =>
+    private static IStoresPerCommit<IStagedWritings> PostStore() =>
+        new EmptyStores<IStagedWritings>()
+            .With(writings =>
                 new RamStore<Post>(
                     new GivenIdentity<Post>(new ExampleIdentities()),
-                    held
+                    writings
                 )
             );
 }

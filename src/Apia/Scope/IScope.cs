@@ -34,7 +34,7 @@ public interface IScope<T, TFilter>
     /// <summary>
     /// The condition equivalent of <see cref="Includes"/> in Apia's condition language, pushed into the
     /// backend; answer <see cref="None"/> where the rule lies outside the language and <see cref="Includes"/>
-    /// filters. A scope over a <see cref="Blobs.Blob{T}"/> type answers <see cref="None"/>, since a blob type
+    /// filters. A scope over a <see cref="Blobs.AsBlob{T}"/> type answers <see cref="None"/>, since a blob type
     /// refuses every condition read.
     /// </summary>
     OneOf<Expression<Func<T, bool>>, None> Condition(TFilter filter);

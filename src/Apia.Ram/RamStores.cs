@@ -6,7 +6,7 @@ using Apia.Memory.Store;
 namespace Apia.Ram;
 
 /// <summary>The in-process stores of one memory, one per entity type, all holding their writes back in one place.</summary>
-public sealed class RamStores(IIdentities identities, ICollection<IWriting> held) : IStores
+public sealed class RamStores(IIdentities identities, IStagedWritings writings) : IStores
 {
     private readonly ConcurrentDictionary<Type, object> stores = new();
 
@@ -16,7 +16,7 @@ public sealed class RamStores(IIdentities identities, ICollection<IWriting> held
             _ =>
                 new RamStore<T>(
                     new GivenIdentity<T>(identities),
-                    held
+                    writings
                 )
         );
 }

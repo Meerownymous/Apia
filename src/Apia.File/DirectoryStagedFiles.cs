@@ -13,7 +13,7 @@ namespace Apia.File;
 /// <param name="directory">The directory these staged files move into place.</param>
 /// <param name="visible">The turn readers share and the moves take alone.</param>
 /// <param name="log">The log the directory's commits are appended to.</param>
-public sealed class StagedFiles(string directory, IGuard visible, ICommitLog log) : IStagedFiles
+public sealed class DirectoryStagedFiles(string directory, IGuard visible, ICommitLog log) : IStagedFiles
 {
     private const string Complete = ".";
     // The most entities a log holds changed before it is merged into the indexes.

@@ -137,7 +137,7 @@ public sealed class FileMemory : MemoryEnvelope
     )
     {
         var identified = new BlobIdentities(blobs, identities);
-        var staged = new StagedFiles(
+        var staged = new DirectoryStagedFiles(
             directory,
             new DirectoryGuard(
                 directory,

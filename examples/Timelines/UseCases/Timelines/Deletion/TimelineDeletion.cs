@@ -54,7 +54,7 @@ public sealed class TimelineDeletion(IBranches branches)
         foreach (var postId in postIds)
         {
             await branch.Delete<Post>(postId);
-            await branch.Delete<Blob<Photo>>(postId);
+            await branch.Delete<AsBlob<Photo>>(postId);
         }
     }
 

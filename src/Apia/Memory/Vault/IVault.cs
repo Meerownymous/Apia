@@ -31,7 +31,7 @@ public interface IVault<T>
     /// Contains/StartsWith/EndsWith with values, Contains over a collection of values), and any other construct
     /// stops the read on every backend with a message naming it; compute the rest before the read or give the
     /// query a warp. See docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md. A read of a
-    /// <see cref="Blobs.Blob{T}"/> type stops as well: a blob is read by id or as a whole.
+    /// <see cref="Blobs.AsBlob{T}"/> type stops as well: a blob is read by id or as a whole.
     /// </summary>
     IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 }

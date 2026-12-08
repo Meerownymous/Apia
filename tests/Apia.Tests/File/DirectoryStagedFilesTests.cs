@@ -4,7 +4,7 @@ using Xunit;
 namespace Apia.Tests.File;
 
 /// <summary>The staged files of one directory finish what they recorded, whatever stopped them part-way.</summary>
-public sealed class StagedFilesTests
+public sealed class DirectoryStagedFilesTests
 {
     [Fact]
     public async Task Resume_FinishesThePublication_WhenAMoveFailedPartWay()
@@ -12,7 +12,7 @@ public sealed class StagedFilesTests
         var directory = Directory.CreateDirectory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
         ).FullName;
-        var staged = new StagedFiles(
+        var staged = new DirectoryStagedFiles(
             directory,
             new DirectoryGuard(
                 directory,
@@ -60,7 +60,7 @@ public sealed class StagedFilesTests
         var directory = Directory.CreateDirectory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
         ).FullName;
-        var staged = new StagedFiles(
+        var staged = new DirectoryStagedFiles(
             directory,
             new DirectoryGuard(
                 directory,
@@ -129,7 +129,7 @@ public sealed class StagedFilesTests
         try
         {
             await Assert.ThrowsAnyAsync<UnauthorizedAccessException>(() =>
-                new StagedFiles(
+                new DirectoryStagedFiles(
                     directory,
                     new DirectoryGuard(
                         directory,

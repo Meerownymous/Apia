@@ -8,7 +8,7 @@ namespace Apia.Blobs;
 /// and keep what a use case searches by in an entity that refers to it. Hand raw data in as a
 /// <see cref="GivenContent"/>; a blob read back opens its raw data as a fresh stream on every call.
 /// </remarks>
-public sealed class Blob<TDetails>(Guid id, TDetails details, IContent content) : IBlob<TDetails>
+public sealed class AsBlob<TDetails>(Guid id, TDetails details, IContent content) : IBlob<TDetails>
 {
     public Guid Id() => id;
 
