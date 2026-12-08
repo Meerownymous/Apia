@@ -208,6 +208,8 @@ await new Seed<Timeline>(
 - A record is pure data. Whatever has behaviour is a class.
 - A class implements one interface, and its public methods are the ones of that interface.
 - An interface has five methods at most, each documented there.
+- A class declares four private fields at most; its constants and the parameters of its primary constructor stand
+  beside them. What it holds beyond that, it composes into an object of its own.
 - The library keeps few interfaces. `src/Apia` holds only interfaces that every backend shares.
 - Objects have behaviour in place of getters and setters. Constructors, overrides, tests, extension methods and the
   values of a record are the public members beside those an interface defines.

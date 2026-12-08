@@ -23,10 +23,6 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     // The name the marks of a log's readers start with: .apia.<generation>.reading.
     private const string LogReaders = ".apia";
 
-    private readonly string record = Path.Combine(directory, ".apia.publication");
-    private readonly string recording = Path.Combine(directory, ".apia.publication.written");
-    private readonly string deferred = Path.Combine(directory, ".apia.deferred");
-    private readonly string deferring = Path.Combine(directory, ".apia.deferred.written");
     // The staged changes of entities, and apart from them the staged steps a record keeps.
     private readonly List<OneOf<SavedEntity, RemovedEntity>> changed = new();
     private readonly List<OneOf<PendingMove, Erasure, Leftover>> kept = new();
@@ -72,7 +68,7 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     }
 
     public Task Resume() =>
-        System.IO.File.Exists(record)
+        System.IO.File.Exists(RecordPath())
             ? visible.Outcome(Finish)
             : Task.CompletedTask;
 
@@ -230,10 +226,10 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     private async Task Move(IEnumerable<string> lines)
     {
         await Write(
-            record,
-            recording,
+            RecordPath(),
+            RecordingPath(),
             lines.Concat(
-                await Lines(deferred)
+                await Lines(DeferredPath())
             )
                 .Append(Complete)
         );
@@ -248,9 +244,9 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     /// wait on readers; an incomplete record, which only an earlier version leaves, is discarded with its files.
     /// </summary>
     private async Task<IReadOnlyCollection<PendingMove>> Finish() =>
-        System.IO.File.Exists(record)
+        System.IO.File.Exists(RecordPath())
             ? Finished(
-                await System.IO.File.ReadAllLinesAsync(record)
+                await System.IO.File.ReadAllLinesAsync(RecordPath())
             )
             : [];
 
@@ -267,7 +263,7 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
             )
         )
             Delete(move.Pending);
-        System.IO.File.Delete(record);
+        System.IO.File.Delete(RecordPath());
         return [];
     }
 
@@ -286,7 +282,7 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
             System.IO.File.Move(move.Pending, move.Target, overwrite: true);
         // The record already holds every step that waits, so it becomes the list of them in one move; a
         // record the system refuses to move throws, since left standing it would finish its steps again.
-        System.IO.File.Move(record, deferred, overwrite: true);
+        System.IO.File.Move(RecordPath(), DeferredPath(), overwrite: true);
         return moved;
     }
 
@@ -353,7 +349,7 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     {
         var waiting = Later(
             Steps(
-                await Lines(deferred)
+                await Lines(DeferredPath())
             )
         )
             .Distinct()
@@ -479,12 +475,12 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
     {
         if (waiting.Count > 0)
             await Write(
-                deferred,
-                deferring,
+                DeferredPath(),
+                DeferringPath(),
                 waiting.Select(WaitingLine)
             );
         else
-            System.IO.File.Delete(deferred);
+            System.IO.File.Delete(DeferredPath());
     }
 
     /// <summary>
@@ -613,4 +609,16 @@ public sealed class FilePublication(string directory, IGuard visible, ICommitLog
         {
         }
     }
+
+    /// <summary>The record of a publication under way.</summary>
+    private string RecordPath() => Path.Combine(directory, ".apia.publication");
+
+    /// <summary>The record while it is being written.</summary>
+    private string RecordingPath() => Path.Combine(directory, ".apia.publication.written");
+
+    /// <summary>The steps that wait on readers.</summary>
+    private string DeferredPath() => Path.Combine(directory, ".apia.deferred");
+
+    /// <summary>The waiting steps while they are being written.</summary>
+    private string DeferringPath() => Path.Combine(directory, ".apia.deferred.written");
 }

@@ -12,16 +12,18 @@ namespace Apia.Memory.Branch;
 /// a memory hands it out through <c>Branches()</c>. A blob's raw data goes into the contents as the blob is
 /// saved, and the commit's outcome keeps or removes it.
 /// </summary>
-public sealed class StoreBranch : IBranch
+public sealed class StoreBranch(
+    IStores stores,
+    IIdentities identities,
+    IWarps warps,
+    IBlobs blobs,
+    IContents contents,
+    ICommitStep step,
+    IStagedContents staged
+)
+    : IBranch
 {
-    private readonly IStores stores;
-    private readonly IIdentities identities;
-    private readonly IWarps warps;
-    private readonly IBlobs blobs;
-    private readonly IContents contents;
-    private readonly ICommitStep step;
-    private readonly IStagedContents staged;
-    private readonly IStagings stagings;
+    private readonly IStagings stagings = new BranchStagings(identities, blobs, contents, staged);
 
     /// <summary>A unit of work over the given stores, staging raw data in the given contents and committing through the given step.</summary>
     public StoreBranch(
@@ -32,15 +34,16 @@ public sealed class StoreBranch : IBranch
         IContents contents,
         ICommitStep step
     )
+        : this(
+            stores,
+            identities,
+            warps,
+            blobs,
+            contents,
+            step,
+            new BranchContents(contents)
+        )
     {
-        this.stores = stores;
-        this.identities = identities;
-        this.warps = warps;
-        this.blobs = blobs;
-        this.contents = contents;
-        this.step = step;
-        staged = new BranchContents(contents);
-        stagings = new BranchStagings(identities, blobs, contents, staged);
     }
 
     public IRecall Recall() =>
