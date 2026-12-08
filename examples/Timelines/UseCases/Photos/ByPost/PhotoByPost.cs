@@ -10,8 +10,9 @@ namespace Timelines.UseCases.Photos.ByPost;
 public sealed class PhotoByPost(IRecall recall)
     : UseCaseEnvelope<PhotoByPost.Wish, OneOf<Blob<Photo>, NoSuchPhoto>>(async wish =>
     {
-        var owns = await Owns(recall, wish);
-        return !owns
+        var known = await recall.Entity<Post>(wish.PostId)
+            .Match(_ => true, _ => false);
+        return !known
             ? new NoSuchPhoto(wish.PostId)
             : await recall.Entity<Blob<Photo>>(wish.PostId) is { Value: Blob<Photo> photo }
                 ? photo
@@ -20,9 +21,4 @@ public sealed class PhotoByPost(IRecall recall)
 {
     /// <summary>A person's wish to see the picture of one of their photo posts.</summary>
     public sealed record Wish(Guid OwnerId, Guid PostId);
-
-    /// <summary>Whether the post is the person's, read by id, so the commit protects the answer.</summary>
-    private static async Task<bool> Owns(IRecall recall, Wish wish) => await
-        recall.Entity<Post>(wish.PostId)
-            .Match(post => post.OwnerId == wish.OwnerId, _ => false);
 }

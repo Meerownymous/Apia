@@ -1,11 +1,16 @@
-using Apia;
+using Apia.Memory.Branch.Commit;
 using Apia.Seeding;
-using Xunit;
+using Apia;
+using OneOf;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
 using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Posts.Tagging;
+using Timelines.UseCases.Posts;
+using Timelines.UseCases.Tags;
 using Timelines.UseCases.Timelines;
+using Timelines.UseCases;
+using Xunit;
 
 namespace Timelines.Tests.UseCases.Posts;
 
@@ -113,7 +118,11 @@ public sealed class PostTaggingTests
             .Plant(memory);
 
         Assert.True(
-            await new PostTagging(memory.Branches())
+            await new OwnedUseCase<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(
+                memory,
+                wish => wish.OwnerId,
+                owned => new PostTagging(owned.Branches())
+            )
                 .Run(new(Guid.NewGuid(), postId, "stolen"))
                 .Match(_ => false, _ => true, _ => false, _ => false)
         );

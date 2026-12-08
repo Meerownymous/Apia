@@ -15,8 +15,10 @@ public sealed class PostDeletion(IBranches branches)
     : UseCaseEnvelope<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(async wish =>
     {
         var branch = branches.Branch();
-        var owns = await Owns(branch.Recall(), wish);
-        return !owns
+        var known = await branch.Recall()
+            .Entity<Post>(wish.PostId)
+            .Match(_ => true, _ => false);
+        return !known
             ? new NoSuchPost(wish.PostId)
             : await branch.Delete<Post>(wish.PostId)
                 .Then(() => DeleteTags(branch, wish.PostId))
@@ -28,11 +30,6 @@ public sealed class PostDeletion(IBranches branches)
 {
     /// <summary>A person's wish to forget one of their posts.</summary>
     public sealed record Wish(Guid OwnerId, Guid PostId);
-
-    /// <summary>Whether the post is the person's, read by id, so the commit protects the answer.</summary>
-    private static async Task<bool> Owns(IRecall recall, Wish wish) => await
-        recall.Entity<Post>(wish.PostId)
-            .Match(post => post.OwnerId == wish.OwnerId, _ => false);
 
     /// <summary>Deletes every tag on the post.</summary>
     private static async Task DeleteTags(IBranch branch, Guid postId)

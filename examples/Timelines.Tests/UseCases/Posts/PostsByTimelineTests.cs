@@ -1,10 +1,13 @@
-using Apia;
 using Apia.Seeding;
-using Xunit;
+using Apia;
+using OneOf;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
 using Timelines.UseCases.Posts.ByTimeline;
+using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Timelines;
+using Timelines.UseCases;
+using Xunit;
 
 namespace Timelines.Tests.UseCases.Posts;
 
@@ -95,7 +98,11 @@ public sealed class PostsByTimelineTests
             .Plant(memory);
 
         Assert.True(
-            await new PostsByTimeline(memory.Recall())
+            await new OwnedUseCase<PostsByTimeline.Wish, OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(
+                memory,
+                wish => wish.OwnerId,
+                owned => new PostsByTimeline(owned.Recall())
+            )
                 .Run(new(Guid.NewGuid(), travel.TimelineId))
                 .Match(_ => false, _ => true)
         );

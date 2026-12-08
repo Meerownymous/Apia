@@ -1,15 +1,19 @@
-using Apia;
 using Apia.Blobs;
 using Apia.Identity;
+using Apia.Memory.Branch.Commit;
 using Apia.Memory;
-using Timelines.UseCases.Posts;
+using Apia;
+using OneOf;
 using Timelines.UseCases.Posts.ByTimeline;
-using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Posts.SharedQueries;
+using Timelines.UseCases.Posts;
 using Timelines.UseCases.Timelines.ByOwner;
 using Timelines.UseCases.Timelines.Creation;
 using Timelines.UseCases.Timelines.Deletion;
 using Timelines.UseCases.Timelines.PhotoPosting;
 using Timelines.UseCases.Timelines.Posting;
+using Timelines.UseCases.Timelines;
+using Timelines.UseCases;
 using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;
@@ -53,7 +57,11 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now) : IRoutes
             );
 
     private Task<IResult> Listed(string person, Guid timelineId) =>
-        new PostsByTimeline(memory.Recall())
+        new OwnedUseCase<PostsByTimeline.Wish, OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(
+            memory,
+            wish => wish.OwnerId,
+            owned => new PostsByTimeline(owned.Recall())
+        )
             .Run(
                 new(
                     Id(person),
@@ -66,7 +74,11 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now) : IRoutes
             );
 
     private Task<IResult> Posted(string person, Guid timelineId, NewPost post) =>
-        new TimelinePosting(memory.Branches(), now)
+        new OwnedUseCase<TimelinePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
+            memory,
+            wish => wish.OwnerId,
+            owned => new TimelinePosting(owned.Branches(), now)
+        )
             .Run(
                 new(
                     Id(person),
@@ -84,10 +96,15 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now) : IRoutes
 
     /// <summary>The photo whose picture is the request's body, streamed into the memory as it arrives.</summary>
     private Task<IResult> PhotoPosted(string person, Guid timelineId, string caption, HttpRequest request) =>
-        new TimelinePhotoPosting(
-            memory.Branches(),
-            now,
-            new GivenContent(request.Body)
+        new OwnedUseCase<TimelinePhotoPosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
+            memory,
+            wish => wish.OwnerId,
+            owned =>
+                new TimelinePhotoPosting(
+                    owned.Branches(),
+                    now,
+                    new GivenContent(request.Body)
+                )
         )
             .Run(
                 new(
@@ -105,7 +122,11 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now) : IRoutes
             );
 
     private Task<IResult> Forgotten(string person, Guid timelineId) =>
-        new TimelineDeletion(memory.Branches())
+        new OwnedUseCase<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(
+            memory,
+            wish => wish.OwnerId,
+            owned => new TimelineDeletion(owned.Branches())
+        )
             .Run(
                 new(
                     Id(person),

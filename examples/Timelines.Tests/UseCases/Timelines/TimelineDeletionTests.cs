@@ -1,16 +1,19 @@
-using Apia;
 using Apia.Blobs;
+using Apia.Memory.Branch.Commit;
 using Apia.Seeding;
-using Xunit;
+using Apia;
+using OneOf;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
 using Timelines.UseCases.Photos;
 using Timelines.UseCases.Posts.ByOwnerAndTag;
 using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Posts.Tagging;
-using Timelines.UseCases.Timelines;
 using Timelines.UseCases.Timelines.ByOwner;
 using Timelines.UseCases.Timelines.Deletion;
+using Timelines.UseCases.Timelines;
+using Timelines.UseCases;
+using Xunit;
 
 namespace Timelines.Tests.UseCases.Timelines;
 
@@ -149,7 +152,11 @@ public sealed class TimelineDeletionTests
             .Plant(memory);
 
         Assert.True(
-            await new TimelineDeletion(memory.Branches())
+            await new OwnedUseCase<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(
+                memory,
+                wish => wish.OwnerId,
+                owned => new TimelineDeletion(owned.Branches())
+            )
                 .Run(new(Guid.NewGuid(), travel.TimelineId))
                 .Match(_ => false, _ => true, _ => false)
         );

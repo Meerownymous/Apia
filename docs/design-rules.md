@@ -64,9 +64,11 @@ public sealed class PostTagging(IBranches branches)
     : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async wish =>
     {
         var branch = branches.Branch();
-        var owns = await Owns(branch.Recall(), wish);
+        var known = await branch.Recall()
+            .Entity<Post>(wish.PostId)
+            .Match(_ => true, _ => false);
         var tag = NewTag(wish);
-        return !owns
+        return !known
             ? new NoSuchPost(wish.PostId)
             : string.IsNullOrWhiteSpace(wish.Label)
                 ? new Unacceptable("A tag needs a label.")
@@ -78,11 +80,6 @@ public sealed class PostTagging(IBranches branches)
 {
     /// <summary>A person's wish to label one of their posts.</summary>
     public sealed record Wish(Guid OwnerId, Guid PostId, string Label);
-
-    /// <summary>Whether the post is the person's, read by id, so the commit protects the answer.</summary>
-    private static async Task<bool> Owns(IRecall recall, Wish wish) => await
-        recall.Entity<Post>(wish.PostId)
-            .Match(post => post.OwnerId == wish.OwnerId, _ => false);
 }
 ```
 
@@ -96,32 +93,34 @@ The folders are the entities of the problem domain, and each name says what the 
 ```text
 UseCases/
 ├── IUseCase, UseCaseEnvelope, AsUseCase     the shape of a use case
+├── OwnedUseCase                             a use case in the memory of the person who wishes it
 ├── Deleted, Unacceptable                    outcomes that every entity shares
 ├── Photos/
 │   ├── Photo, NoSuchPhoto
 │   └── ByPost/             PhotoByPost
 ├── Posts/
-│   ├── Post, PostKind, PostIdentity, NoSuchPost
+│   ├── Post, PostKind, PostIdentity, NoSuchPost, PostOfOwner
 │   ├── ByOwnerAndTag/      PostsByOwnerAndTag, PostsByOwnerAndTagQuery
 │   ├── ByTimeline/         PostsByTimeline
 │   ├── Deletion/           PostDeletion
 │   ├── Tagging/            PostTagging
 │   └── SharedQueries/      PostsAndLabelsQuery, PostAndLabels, TimelinePostsQuery
 ├── Timelines/
-│   ├── Timeline, TimelineIdentity, NoSuchTimeline
+│   ├── Timeline, TimelineIdentity, NoSuchTimeline, TimelineOfOwner
 │   ├── ByOwner/            TimelinesByOwner
 │   ├── Creation/           TimelineCreation
 │   ├── Deletion/           TimelineDeletion
 │   ├── PhotoPosting/       TimelinePhotoPosting
 │   └── Posting/            TimelinePosting
 └── Tags/
-    ├── Tag, TagIdentity
+    ├── Tag, TagIdentity, TagOfOwner
     └── SharedQueries/      TagsOfPostsQuery
 ```
 
 - `UseCases` holds a folder for each entity of the problem domain, named in the plural: `Timelines`, `Posts`, `Tags`. What every use case shares stands in `UseCases` itself. `examples/Timelines/UseCases` shows it.
 - An entity's folder holds its record, its identity and its outcomes directly: `Posts/Post.cs`, `Posts/PostIdentity.cs`, `Posts/NoSuchPost.cs`.
-- An application declares no interface of its own besides `IUseCase`, so its reader learns Apia's interfaces and that one. A step that several use cases take is a private method in each. A read that a decision rests on goes by id through the recall of the branch, so the commit protects it: `Owns(branch.Recall(), wish)`.
+- An application declares no interface of its own besides `IUseCase`, so its reader learns Apia's interfaces and that one. A step that several use cases take is a private method in each. A read that a decision rests on goes by id through the recall of the branch, so the commit protects it.
+- `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it, so whatever another person owns reads as missing and the use case answers it as unknown. An entity's folder holds its scope: `Posts/PostOfOwner.cs`.
 - Each use case stands in a folder below, named for what it does there, the entity left to the folder above: `Posts/Tagging/PostTagging.cs`, `Posts/ByOwnerAndTag/PostsByOwnerAndTag.cs`. The queries it alone asks stand beside it.
 - A folder's name says what it holds. `SharedQueries` holds the queries that several use cases ask, with their result types.
 - The class of a use case holds its request as a nested record named `Wish`: `PostTagging` is asked with `PostTagging.Wish`.

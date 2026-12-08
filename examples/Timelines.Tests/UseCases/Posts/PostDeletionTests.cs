@@ -1,14 +1,18 @@
-using Apia;
 using Apia.Blobs;
+using Apia.Memory.Branch.Commit;
 using Apia.Seeding;
-using Xunit;
+using Apia;
+using OneOf;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
 using Timelines.UseCases.Photos;
 using Timelines.UseCases.Posts.ByOwnerAndTag;
 using Timelines.UseCases.Posts.Deletion;
 using Timelines.UseCases.Posts.SharedQueries;
+using Timelines.UseCases.Posts;
 using Timelines.UseCases.Timelines;
+using Timelines.UseCases;
+using Xunit;
 
 namespace Timelines.Tests.UseCases.Posts;
 
@@ -136,7 +140,11 @@ public sealed class PostDeletionTests
             .Plant(memory);
 
         Assert.True(
-            await new PostDeletion(memory.Branches())
+            await new OwnedUseCase<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(
+                memory,
+                wish => wish.OwnerId,
+                owned => new PostDeletion(owned.Branches())
+            )
                 .Run(new(Guid.NewGuid(), postId))
                 .Match(_ => false, _ => true, _ => false)
         );

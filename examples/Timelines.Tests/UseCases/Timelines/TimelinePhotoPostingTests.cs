@@ -1,13 +1,17 @@
-using Apia;
 using Apia.Blobs;
+using Apia.Memory.Branch.Commit;
 using Apia.Seeding;
-using Xunit;
+using Apia;
+using OneOf;
 using Timelines.Tests.Backend;
 using Timelines.UseCases.Photos.ByPost;
-using Timelines.UseCases.Posts;
+using Timelines.UseCases.Photos;
 using Timelines.UseCases.Posts.SharedQueries;
-using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Posts;
 using Timelines.UseCases.Timelines.PhotoPosting;
+using Timelines.UseCases.Timelines;
+using Timelines.UseCases;
+using Xunit;
 
 namespace Timelines.Tests.UseCases.Timelines;
 
@@ -108,12 +112,17 @@ public sealed class TimelinePhotoPostingTests
             .Plant(memory);
 
         Assert.True(
-            await new TimelinePhotoPosting(
-                memory.Branches(),
-                () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
-                new GivenContent(
-                    new MemoryStream([1, 2, 3])
-                )
+            await new OwnedUseCase<TimelinePhotoPosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
+                memory,
+                wish => wish.OwnerId,
+                owned =>
+                    new TimelinePhotoPosting(
+                        owned.Branches(),
+                        () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
+                        new GivenContent(
+                            new MemoryStream([1, 2, 3])
+                        )
+                    )
             )
                 .Run(new(Guid.NewGuid(), travel.TimelineId, "Vienna at night", "image/jpeg"))
                 .Match(_ => false, _ => true, _ => false, _ => false)

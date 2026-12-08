@@ -1,11 +1,14 @@
-using Apia;
+using Apia.Memory.Branch.Commit;
 using Apia.Seeding;
-using Xunit;
+using Apia;
+using OneOf;
 using Timelines.Tests.Backend;
-using Timelines.UseCases.Posts;
 using Timelines.UseCases.Posts.SharedQueries;
-using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Posts;
 using Timelines.UseCases.Timelines.Posting;
+using Timelines.UseCases.Timelines;
+using Timelines.UseCases;
+using Xunit;
 
 namespace Timelines.Tests.UseCases.Timelines;
 
@@ -194,7 +197,11 @@ public sealed class TimelinePostingTests
             .Plant(memory);
 
         Assert.True(
-            await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
+            await new OwnedUseCase<TimelinePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
+                memory,
+                wish => wish.OwnerId,
+                owned => new TimelinePosting(owned.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
+            )
                 .Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "Not mine"))
                 .Match(_ => false, _ => true, _ => false, _ => false)
         );

@@ -17,8 +17,10 @@ public sealed class TimelineDeletion(IBranches branches)
     : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(async wish =>
     {
         var branch = branches.Branch();
-        var owns = await Owns(branch.Recall(), wish);
-        return !owns
+        var known = await branch.Recall()
+            .Entity<Timeline>(wish.TimelineId)
+            .Match(_ => true, _ => false);
+        return !known
             ? new NoSuchTimeline(wish.TimelineId)
             : await branch.Delete<Timeline>(wish.TimelineId)
                 .Then(() => DeletePostsWithTagsAndPhotos(branch, wish.TimelineId))
@@ -29,11 +31,6 @@ public sealed class TimelineDeletion(IBranches branches)
 {
     /// <summary>A person's wish to forget one of their timelines with everything in it.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId);
-
-    /// <summary>Whether the timeline is the person's, read by id, so the commit protects the answer.</summary>
-    private static async Task<bool> Owns(IRecall recall, Wish wish) => await
-        recall.Entity<Timeline>(wish.TimelineId)
-            .Match(timeline => timeline.OwnerId == wish.OwnerId, _ => false);
 
     /// <summary>Deletes every post of the timeline, every tag on them and their photos.</summary>
     private static async Task DeletePostsWithTagsAndPhotos(IBranch branch, Guid timelineId)

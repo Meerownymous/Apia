@@ -14,9 +14,11 @@ public sealed class TimelinePhotoPosting(IBranches branches, Func<DateTime> now,
     : UseCaseEnvelope<TimelinePhotoPosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async wish =>
     {
         var branch = branches.Branch();
-        var owns = await Owns(branch.Recall(), wish);
+        var known = await branch.Recall()
+            .Entity<Timeline>(wish.TimelineId)
+            .Match(_ => true, _ => false);
         var post = NewPost(wish, now);
-        return !owns
+        return !known
             ? new NoSuchTimeline(wish.TimelineId)
             : !Acceptable(wish)
                 ? Refusal(wish)
@@ -33,11 +35,6 @@ public sealed class TimelinePhotoPosting(IBranches branches, Func<DateTime> now,
 {
     /// <summary>A person's wish to remember a picture with its caption in one of their timelines.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId, string Caption, string MediaType);
-
-    /// <summary>Whether the timeline is the person's, read by id, so the commit protects the answer.</summary>
-    private static async Task<bool> Owns(IRecall recall, Wish wish) => await
-        recall.Entity<Timeline>(wish.TimelineId)
-            .Match(timeline => timeline.OwnerId == wish.OwnerId, _ => false);
 
     /// <summary>Why the picture of the wish cannot be remembered.</summary>
     private static Unacceptable Refusal(Wish wish) =>

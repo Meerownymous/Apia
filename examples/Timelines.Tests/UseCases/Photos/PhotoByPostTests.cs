@@ -1,10 +1,14 @@
-using Apia;
+using Apia.Blobs;
 using Apia.Seeding;
-using Xunit;
+using Apia;
+using OneOf;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
 using Timelines.UseCases.Photos.ByPost;
+using Timelines.UseCases.Photos;
 using Timelines.UseCases.Timelines;
+using Timelines.UseCases;
+using Xunit;
 
 namespace Timelines.Tests.UseCases.Photos;
 
@@ -53,7 +57,11 @@ public sealed class PhotoByPostTests
             .Plant(memory);
 
         Assert.True(
-            await new PhotoByPost(memory.Recall())
+            await new OwnedUseCase<PhotoByPost.Wish, OneOf<Blob<Photo>, NoSuchPhoto>>(
+                memory,
+                wish => wish.OwnerId,
+                owned => new PhotoByPost(owned.Recall())
+            )
                 .Run(new(Guid.NewGuid(), postId))
                 .Match(_ => false, _ => true)
         );

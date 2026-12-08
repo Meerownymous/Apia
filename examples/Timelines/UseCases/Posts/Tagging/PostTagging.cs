@@ -15,9 +15,11 @@ public sealed class PostTagging(IBranches branches)
     : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async wish =>
     {
         var branch = branches.Branch();
-        var owns = await Owns(branch.Recall(), wish);
+        var known = await branch.Recall()
+            .Entity<Post>(wish.PostId)
+            .Match(_ => true, _ => false);
         var tag = NewTag(wish);
-        return !owns
+        return !known
             ? new NoSuchPost(wish.PostId)
             : string.IsNullOrWhiteSpace(wish.Label)
                 ? new Unacceptable("A tag needs a label.")
@@ -29,11 +31,6 @@ public sealed class PostTagging(IBranches branches)
 {
     /// <summary>A person's wish to label one of their posts.</summary>
     public sealed record Wish(Guid OwnerId, Guid PostId, string Label);
-
-    /// <summary>Whether the post is the person's, read by id, so the commit protects the answer.</summary>
-    private static async Task<bool> Owns(IRecall recall, Wish wish) => await
-        recall.Entity<Post>(wish.PostId)
-            .Match(post => post.OwnerId == wish.OwnerId, _ => false);
 
     /// <summary>The tag the wish asks for, under the id of its post and label.</summary>
     private static Tag NewTag(Wish wish) =>
