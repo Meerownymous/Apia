@@ -10,13 +10,15 @@ writes, in its own write, so the record of a write reaches the medium exactly wh
 - A **question** reads every type commit before it is asked, and keeps those of the types it opened.
 - **Before the turn**, a question whose types show a newer commit is asked again over the stores, beside the
   branch's staged changes as they stood at the first ask. An unchanged answer is confirmed at the commits read.
-- **Inside the turn** the commit compares type commits alone. Where one moved in between, the commit leaves the turn,
-  asks the question again and takes another turn.
+- **Inside the turn** the commit compares type commits alone, and reads only the records of its questions' types, by
+  id. Where one moved in between, the commit leaves the turn, asks the question again and takes another turn.
 - A type's commits are **spread** across records, and a commit writes one picked at random: Ram and File keep one
   record per type, Postgres 64.
 
 On Postgres the serializable transaction of ADR-0009 orders a commit that read a type's records against one that
-wrote one of them, so the comparison inside the turn holds without a lock of its own.
+wrote one of them, so the comparison inside the turn holds without a lock of its own. A commit carrying questions
+turns sequential scans off in its transaction: the type commits' table is small enough for Postgres to scan it
+whenever it may, and a scan locks the whole table against every commit, since every commit writes a record there.
 
 ## Why
 
@@ -36,6 +38,17 @@ pool of 12, 400 commits:
 Commits a second, two or three runs each, with the session owning its transaction as it did before
 [ADR-0020](0020-a-postgres-commit-owns-its-transaction.md).
 
+Racers that each count a type nobody writes and save one post, Postgres, 200 commits, milliseconds:
+
+| Racers | Without the question | Whole table read in the turn | Records by id, sequential scans off |
+| --- | --- | --- | --- |
+| 1 | 228–355 | 815–824 | 882–955 |
+| 8 | 145–162 | 621–696 | 238–254 |
+| 64 | 146–223 | 816–889 | 234–242 |
+
+The whole-table read rolled back about 2 000 transactions per 200 commits at 64 racers, each as a read/write
+dependency among serializable transactions; records by id with sequential scans off rolled back none.
+
 ## Consequences
 
 - Reads by id and fresh ids add one type commit to a commit's write; they stay as cheap as before.
@@ -48,7 +61,10 @@ Commits a second, two or three runs each, with the session owning its transactio
 - A question settles its stream in memory when first asked, so the use case reads exactly what was fingerprinted: a
   remembered `All` over a large type holds that type once. Asked again, it streams.
 - An aggregate's fingerprint is the sum of its elements' hashes modulo 2^256, built while the stream runs.
-- A commit reads the type commits once before the turn and once inside it, whatever the number of questions.
+- A commit reads the type commits once before the turn and once inside it, whatever the number of questions; inside
+  the turn it reads the records of its questions' types alone, spread times their number. Ram and File read them
+  through `Matching`, which compiles its condition: a commit carrying questions costs 0,1 ms more there, up to 1 ms
+  with 100 questions.
 - A commit leaves the turn and asks again for as long as other commits keep writing its types; a branch whose
   questions span a type written without pause waits on it.
 - Amends guardrails 4, 7 and 8 of [ADR-0004](0004-commit-protects-query-decisions-by-answer-comparison.md):

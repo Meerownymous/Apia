@@ -19,4 +19,7 @@ public interface IQuestion
     /// last confirmed; the changed answer naming the query otherwise, which asking again may still confirm.
     /// </summary>
     OneOf<Held, ChangedAnswer> Standing(IReadOnlyCollection<TypeCommit> commits);
+
+    /// <summary>The ids that the <see cref="TypeCommit"/> records name the entity types the answer rests on by.</summary>
+    IReadOnlyCollection<Guid> Types();
 }

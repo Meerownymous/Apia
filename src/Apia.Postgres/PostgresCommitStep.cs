@@ -30,6 +30,8 @@ public sealed class PostgresCommitStep(
         await connection.OpenAsync();
         // The transaction belongs to this step, so whatever Marten writes lands only when this step commits it.
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.Serializable);
+        if (staged.Questions().Count > 0)
+            await IndexOnly(connection, transaction);
         await using var session = store.LightweightSession(
             SessionOptions.ForTransaction(transaction)
         );
@@ -43,6 +45,19 @@ public sealed class PostgresCommitStep(
             committed => Published(session, transaction, committed),
             stale => Task.FromResult<OneOf<Committed, Stale>>(stale)
         );
+    }
+
+    /// <summary>
+    /// Has the transaction read through indexes, for a branch that asked questions: a sequential scan locks a whole
+    /// table against serializable writers, and the type commits' table is small enough for Postgres to scan it
+    /// whenever it may.
+    /// </summary>
+    private static async Task IndexOnly(DbConnection connection, DbTransaction transaction)
+    {
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "set local enable_seqscan = off";
+        await command.ExecuteNonQueryAsync();
     }
 
     /// <summary>

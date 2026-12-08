@@ -38,6 +38,11 @@ public sealed class AskedQuestion(
             ? new Held(changed.Query)
             : changed;
 
+    public IReadOnlyCollection<Guid> Types() =>
+        types
+            .Select(named.Of)
+            .ToHashSet();
+
     /// <summary>The answer asked again over these stores, which confirms it at these commits where it answers the same.</summary>
     private async Task<OneOf<Held, ChangedAnswer>> Asked(IStores stores, IReadOnlyCollection<TypeCommit> commits)
     {
@@ -62,9 +67,7 @@ public sealed class AskedQuestion(
     /// <summary>Whether the answer holds at these commits, which record every type it rests on as the confirmed ones did.</summary>
     private bool Holds(IReadOnlyCollection<TypeCommit> current)
     {
-        var ids = types
-            .Select(named.Of)
-            .ToHashSet();
+        var ids = Types();
         return Of(current, ids)
             .SetEquals(
                 Of(confirmed, ids)
@@ -83,7 +86,7 @@ public sealed class AskedQuestion(
         );
 
     /// <summary>The commits recorded for the types with these ids.</summary>
-    private static HashSet<TypeCommit> Of(IEnumerable<TypeCommit> commits, IReadOnlySet<Guid> ids) =>
+    private static HashSet<TypeCommit> Of(IEnumerable<TypeCommit> commits, IReadOnlyCollection<Guid> ids) =>
         commits
             .Where(commit => ids.Contains(commit.Type))
             .ToHashSet();
