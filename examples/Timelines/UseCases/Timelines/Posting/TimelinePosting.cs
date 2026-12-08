@@ -1,4 +1,3 @@
-using Apia;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
@@ -9,20 +8,20 @@ namespace Timelines.UseCases.Timelines.Posting;
 
 /// <summary>Posts a place, a link or a text into a timeline of the person.</summary>
 public sealed class TimelinePosting(IBranches branches, IClock clock)
-    : UseCaseEnvelope<TimelinePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async wish =>
+    : UseCaseEnvelope<TimelinePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async (wish, answer) =>
     {
         var branch = branches.Branch();
         var owns = await new TimelineOwnership(branch.Recall(), wish.OwnerId)
             .Includes(wish.TimelineId);
+        var acceptable = Acceptable(wish);
         var post = NewPost(wish, clock);
-        return !owns
-            ? new NoSuchTimeline(wish.TimelineId)
-            : !Acceptable(wish)
-                ? Refusal(wish)
-                : await branch.Save(post)
-                    .Then(branch.Commit) is { Value: Stale stale }
-                        ? stale
-                        : post;
+        return await answer.Require(owns, () => new NoSuchTimeline(wish.TimelineId))
+            .Require(acceptable, () => Refusal(wish))
+            .Then(async () =>
+            {
+                await branch.Save(post);
+                return await branch.Commit() is { Value: Stale stale } ? stale : post;
+            });
     })
 {
     /// <summary>A person's wish to remember a place, a link or a text in one of their timelines.</summary>
