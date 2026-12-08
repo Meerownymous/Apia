@@ -43,12 +43,17 @@ public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<
         return new NotFound(id);
     }
 
-    /// <summary>The conditions as one compiled test, applied to what the branch staged.</summary>
+    /// <summary>
+    /// The conditions as one test, applied to what the branch staged and compiled at its first use, so a read
+    /// over a type the branch staged nothing of compiles nothing.
+    /// </summary>
     private static Func<T, bool> Satisfying(IReadOnlyCollection<Expression<Func<T, bool>>> conditions)
     {
-        var compiled = conditions.Select(condition => condition.Compile())
-            .ToList();
-        return entity => compiled.All(satisfied => satisfied(entity));
+        var compiled = new Lazy<List<Func<T, bool>>>(() =>
+            conditions.Select(condition => condition.Compile())
+                .ToList()
+        );
+        return entity => compiled.Value.All(satisfied => satisfied(entity));
     }
 
     private async IAsyncEnumerable<T> Overlay(IAsyncEnumerable<T> stored, Func<T, bool> satisfied)

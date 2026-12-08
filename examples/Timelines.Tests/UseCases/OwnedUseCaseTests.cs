@@ -56,4 +56,30 @@ public sealed class OwnedUseCaseTests
                 .Run(travel.TimelineId)
         );
     }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Run_RefusesToSaveATimelineOfAnotherPerson(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
+            async () =>
+                await new OwnedUseCase<Timeline, bool>(
+                    memory,
+                    _ => Guid.NewGuid(),
+                    owned =>
+                        new AsUseCase<Timeline, bool>(async timeline =>
+                        {
+                            await owned.Branches()
+                                .Branch()
+                                .Save(timeline);
+                            return true;
+                        })
+                )
+                    .Run(
+                        new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel")
+                    )
+        );
+    }
 }

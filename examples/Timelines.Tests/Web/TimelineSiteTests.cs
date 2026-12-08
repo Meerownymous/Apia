@@ -299,6 +299,117 @@ public sealed class TimelineSiteTests
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Open_AnswersNotFoundForThePostsOfAnotherVisitorsTimeline(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        var postId = Guid.NewGuid();
+        await new AdasTimeline(
+            timelineId,
+            new PostOfTimeline(postId, "Vienna")
+        )
+            .Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var response = await client.GetAsync($"/people/bob/timelines/{timelineId}/posts");
+        await site.Close();
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Open_AnswersNotFoundForAPostIntoAnotherVisitorsTimeline(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        var postId = Guid.NewGuid();
+        await new AdasTimeline(
+            timelineId,
+            new PostOfTimeline(postId, "Vienna")
+        )
+            .Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var response = await client.PostAsJsonAsync(
+            $"/people/bob/timelines/{timelineId}/posts",
+            new { kind = "Text", content = "mine now" }
+        );
+        await site.Close();
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Open_AnswersNotFoundForAPhotoIntoAnotherVisitorsTimeline(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        var postId = Guid.NewGuid();
+        await new AdasTimeline(
+            timelineId,
+            new PostOfTimeline(postId, "Vienna")
+        )
+            .Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var response = await client.PostAsync(
+            $"/people/bob/timelines/{timelineId}/photos?caption=Vienna",
+            new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("image/png") } }
+        );
+        await site.Close();
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Open_AnswersNotFoundForATagOnAnotherVisitorsPost(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        var postId = Guid.NewGuid();
+        await new AdasTimeline(
+            timelineId,
+            new PostOfTimeline(postId, "Vienna")
+        )
+            .Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var response = await client.PostAsJsonAsync($"/people/bob/posts/{postId}/tags", new { label = "mine" });
+        await site.Close();
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Open_AnswersNotFoundForTheDeletionOfAnotherVisitorsPost(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        var postId = Guid.NewGuid();
+        await new AdasTimeline(
+            timelineId,
+            new PostOfTimeline(postId, "Vienna")
+        )
+            .Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var response = await client.DeleteAsync($"/people/bob/posts/{postId}");
+        await site.Close();
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
     [Fact]
     public async Task Open_SaysWhyARequestIsUnacceptable()
     {
