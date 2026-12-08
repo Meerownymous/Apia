@@ -1,4 +1,4 @@
-using Apia;
+using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
@@ -10,16 +10,20 @@ using Apia.Query;
 namespace Apia.File;
 
 /// <summary>
-/// A memory keeping its entities in files under one directory, for small apps, command-line tools, development
-/// and offline use.
+/// A memory for a single process keeping its entities in files under one directory, for small apps,
+/// command-line tools, development and offline use.
 /// </summary>
 /// <remarks>
-/// Memories and processes over one directory take turns safely. A commit is atomic across entity types, and a
-/// read sees the state before or after a commit. Each type lives in <c>&lt;Type&gt;.entities</c>, so a point
-/// read stays cheap as the type grows, and All, Matching and a commit read and write the whole type. Move to
-/// Postgres once those grow expensive; the use cases stay. One entity type takes a specialised store at
-/// composition, the seam that replaces it without touching a use case; the memory keeps one transaction, its
-/// publication, and every store stages its files there.
+/// Memories over one directory take turns. A commit is all or nothing across entity types: it appends the
+/// entities it changed to the directory's log as one frame and flushes it to the disk once, and the log is
+/// merged into the types' files every few hundred changes. The bytes of what a commit replaced or deleted are
+/// overwritten once no stream reads a state that named them. A read sees the state before or after a commit.
+/// Each type lives in <c>&lt;Type&gt;.index</c> and its bodies, so a point read and a commit stay cheap as the
+/// type grows, and All and Matching stream the whole type from one state while commits go ahead. A directory an earlier
+/// version of this backend wrote throws InvalidOperationException. Move to Postgres once those grow expensive; the use cases stay. One entity type
+/// takes a specialised store at composition, the seam that replaces it without touching a use case; the memory
+/// keeps one transaction, its publication, and every store stages its files there. A specialised store takes
+/// the state its All and Matching stream by their first entity, and commits go out while the rest streams.
 /// </remarks>
 public sealed class FileMemory : IMemory
 {
@@ -28,6 +32,16 @@ public sealed class FileMemory : IMemory
 
     private readonly IRecall recall;
     private readonly IBranches branches;
+
+    /// <summary>A memory of the identified types under the directory, whose queries all answer by their own implementation.</summary>
+    public FileMemory(string directory, params IIdentities[] identities)
+        : this(
+            directory,
+            new JoinedIdentities(identities),
+            new EmptyWarps()
+        )
+    {
+    }
 
     /// <summary>A memory in which every entity type keeps the file File gives it.</summary>
     public FileMemory(string directory, IIdentities identities, IWarps warps)
@@ -38,22 +52,44 @@ public sealed class FileMemory : IMemory
     /// <summary>A memory in which the given types keep a specialised store, made once in the publication whose files become visible together.</summary>
     public FileMemory(string directory, IIdentities identities, IWarps warps, IStoresIn<IPublication> stores)
     {
-        var publication = new SolePublication(
-            new DirectoryGuard(directory, Visible, new SemaphoreSlim(1, 1)),
-            new FilePublication(directory));
+        var publication = new FilePublication(
+            directory,
+            new DirectoryGuard(
+                directory,
+                Visible,
+                new SemaphoreSlim(1, 1)
+            ),
+            new FileCommitLog(directory)
+        );
         var readers = new SharedDirectoryGuard(directory, Visible);
         var specialised = new SpecialisedStores<IPublication>(
             new FileStores(directory, identities, publication, readers),
             new PublishedStores(stores, readers),
-            publication);
-        recall = new ComposedRecall(new StoreVaults(specialised), warps);
+            publication
+        );
+        recall = new ComposedRecall(
+            new StoreVaults(specialised),
+            warps
+        );
         branches = new StoreBranches(
             specialised,
             identities,
             warps,
             new QueuedCommitStep(
-                new DirectoryGuard(directory, Turn, new SemaphoreSlim(1, 1)),
-                new FileCommitStep(publication, new StoreCommitStep(specialised, 1))));
+                new DirectoryGuard(
+                    directory,
+                    Turn,
+                    new SemaphoreSlim(1, 1)
+                ),
+                new FileCommitStep(
+                    publication,
+                    new StoreCommitStep(
+                        specialised,
+                        1
+                    )
+                )
+            )
+        );
     }
 
     public IRecall Recall() => recall;

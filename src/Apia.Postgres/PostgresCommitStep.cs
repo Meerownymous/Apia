@@ -1,6 +1,5 @@
 using System.Data;
 using System.Data.Common;
-using Apia;
 using Apia.Identity;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
@@ -17,55 +16,116 @@ namespace Apia.Postgres;
 /// <see cref="PatientCommitStep"/>.
 /// </summary>
 public sealed class PostgresCommitStep(
-    IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores)
+    IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores
+)
     : ICommitStep
 {
-    // Commits running at once rarely pick one record of a type among this many; measured in ADR-0019.
+    // Commits running at once rarely pick one record of a type among this many; measured in ADR-0032.
     private const int Spread = 64;
 
     public async Task<OneOf<Committed, Stale>> Outcome(IStagings staged)
     {
+        await Furnish(staged);
         await using var connection = store.Storage.Database.CreateConnection();
         await connection.OpenAsync();
         // The transaction belongs to this step, so whatever Marten writes lands only when this step commits it.
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.Serializable);
-        await using var session = store.LightweightSession(SessionOptions.ForTransaction(transaction));
-        var outcome = await new StoreCommitStep(new PostgresStores(session, identities, stores), Spread)
+        await using var session = store.LightweightSession(
+            SessionOptions.ForTransaction(transaction)
+        );
+        var outcome = await new StoreCommitStep(
+            new PostgresStores(session, identities, stores),
+            Spread
+        )
             .Outcome(staged);
         // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.
         return await outcome.Match(
-            _ => Published(session, transaction),
-            stale => Task.FromResult<OneOf<Committed, Stale>>(stale));
+            committed => Published(session, transaction, committed),
+            stale => Task.FromResult<OneOf<Committed, Stale>>(stale)
+        );
+    }
+
+    /// <summary>
+    /// Creates the document tables the commit touches before it takes its connection, the type commits among them:
+    /// Marten creates a table on a connection of its own, and a pool as narrow as the turn has none left once every
+    /// commit holds one.
+    /// </summary>
+    private async Task Furnish(IStagings staged)
+    {
+        var documents = new HashSet<Type> { typeof(TypeCommit) };
+        await using var session = store.LightweightSession();
+        // Asking for the changes notes each document type. Resolving them throws for an entity no id can be read
+        // from, ahead of anything Marten would say about its type.
+        new StagedBranchChanges(
+            staged.Changes(
+                new PostgresStores(
+                    session,
+                    identities,
+                    new StoresNotingDocumentTypes(stores, documents)
+                )
+            )
+        )
+            .Resolution();
+        foreach (var document in documents)
+            await store.Storage.Database.EnsureStorageExistsAsync(document);
     }
 
     /// <summary>
     /// Committed once what the stores queued has gone out as one batch and the transaction has committed, or
     /// Stale naming every read the batch found moved.
     /// </summary>
-    private static async Task<OneOf<Committed, Stale>> Published(IDocumentSession session, DbTransaction transaction)
+    private static async Task<OneOf<Committed, Stale>> Published(
+        IDocumentSession session, DbTransaction transaction, Committed committed
+    )
     {
+        OneOf<Committed, Stale> outcome;
         try
         {
             await session.SaveChangesAsync();
+            outcome = committed;
         }
-        catch (Exception refused) when (Named(refused).Any())
+        catch (Exception refused) when (Named(refused)
+            .Any()
+        )
         {
-            return new Stale(Named(refused).ToList());
+            outcome = new Stale(
+                Named(refused)
+                    .ToList()
+            );
         }
-        await transaction.CommitAsync();
-        return new Committed();
+        await outcome.Match(_ => transaction.CommitAsync(), _ => Task.CompletedTask);
+        return outcome;
     }
 
     /// <summary>The moved reads the exception and every exception it wraps name.</summary>
-    private static IEnumerable<Changed> Named(Exception thrown)
-        => (thrown.Data[typeof(Changed)] as IReadOnlyCollection<Changed> ?? Array.Empty<Changed>())
-            .Concat(Wrapped(thrown).SelectMany(Named));
+    private static IEnumerable<Changed> Named(Exception thrown) =>
+        (thrown.Data[typeof(Changed)] as IReadOnlyCollection<Changed> ?? Array.Empty<Changed>())
+            .Concat(
+                Wrapped(thrown)
+                    .SelectMany(Named)
+            );
 
-    private static IEnumerable<Exception> Wrapped(Exception thrown)
-        => thrown switch
+    private static IEnumerable<Exception> Wrapped(Exception thrown) =>
+        thrown switch
         {
             AggregateException many => many.InnerExceptions,
             { InnerException: { } one } => new[] { one },
             _ => Array.Empty<Exception>()
         };
+
+    /// <summary>The given specialised stores, noting every type they leave to a Marten document table.</summary>
+    private sealed class StoresNotingDocumentTypes(IStoresIn<IDocumentSession> inner, ICollection<Type> documents)
+        : IStoresIn<IDocumentSession>
+    {
+        public OneOf<IStore<T>, None> Store<T>(IDocumentSession session) =>
+            inner.Store<T>(session)
+                .Match<OneOf<IStore<T>, None>>(
+                    specialised => OneOf<IStore<T>, None>.FromT0(specialised),
+                    none =>
+                    {
+                        documents.Add(typeof(T));
+                        return none;
+                    }
+                );
+    }
 }

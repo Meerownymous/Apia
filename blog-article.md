@@ -41,7 +41,7 @@ public interface IMemory
 }
 ```
 
-`Vault<T>()` reads the entities of one type. `Aggregate` and `Projection` ask a query — many results,
+`Vault<T>()` reads the entities of one type, and `Entity<T>(id)`, `All<T>()` and `Matching<T>(…)` do so in one call. `Aggregate` and `Projection` ask a query — many results,
 or exactly one computed result. `Branch()` opens a unit of work. There is no session object, no
 connection, no backend type in the signature, and nothing here is registered anywhere.
 
@@ -75,7 +75,7 @@ public interface IVault<T>
 compiler makes sure it was considered:
 
 ```csharp
-var greeting = (await memory.Vault<User>().Entity(id)).Match(
+var greeting = await memory.Entity<User>(id).Match(
     user => $"Hello, {user.Username}",
     _    => "Nobody here by that id");
 ```
@@ -99,29 +99,41 @@ it runs, and it says nothing about what it costs.
 Apia takes the opposite position. A query is an object that states what is asked and answers it:
 
 ```csharp
-public interface IAggregateQuery<T>  { IAsyncEnumerable<T> Results(IMemory memory); }
-public interface IProjectionQuery<T> { Task<T> Result(IMemory memory); }
+public interface IAggregateQuery<T>  { IAsyncEnumerable<T> Results(IRecall recall); }
+public interface IProjectionQuery<T> { Task<T> Result(IRecall recall); }
 ```
 
-The implementation is written in C#, against the memory it is handed, using the vault:
+The implementation is written in C#, against the recall it is handed, using the vault:
 
 ```csharp
-public sealed record UserFeed(Guid UserId, int Limit) : IAggregateQuery<UserPostSummary>
+public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
+    recall => Feed(userId, limit, recall)
+)
 {
-    public async IAsyncEnumerable<UserPostSummary> Results(IMemory memory)
+    private readonly Guid userId = userId;
+    private readonly int limit = limit;
+
+    public abstract class WarpEnvelope : IAggregateWarp<UserFeedQuery, UserPostSummary>
+    {
+        // takes the answer a warp gives and hands it userId and limit
+    }
+
+    private static async IAsyncEnumerable<UserPostSummary> Feed(Guid userId, int limit, IRecall recall)
     {
         await foreach (var summary in
-            (await memory.Vault<User>().Entity(UserId)).Match(
-                author => Summaries(author, memory),
-                _      => AsyncEnumerable.Empty<UserPostSummary>()))
+            await recall.Entity<User>(userId).Match(
+                author => Summaries(author, limit, recall),
+                _      => AsyncEnumerable.Empty<UserPostSummary>()
+            )
+        )
             yield return summary;
     }
 
-    private async IAsyncEnumerable<UserPostSummary> Summaries(User author, IMemory memory)
+    private static async IAsyncEnumerable<UserPostSummary> Summaries(User author, int limit, IRecall recall)
     {
-        var posts = await memory.Vault<Post>().All().Where(post => post.AuthorId == UserId).ToListAsync();
-        var comments = await memory.Vault<Comment>().All().ToListAsync();
-        foreach (var post in posts.OrderByDescending(post => post.CreatedAt).Take(Limit))
+        var posts = await recall.All<Post>().Where(post => post.AuthorId == author.UserId).ToListAsync();
+        var comments = await recall.All<Comment>().ToListAsync();
+        foreach (var post in posts.OrderByDescending(post => post.CreatedAt).Take(limit))
             yield return new UserPostSummary(
                 PostId: post.PostId,
                 AuthorName: author.Username,
@@ -136,7 +148,7 @@ public sealed record UserFeed(Guid UserId, int Limit) : IAggregateQuery<UserPost
 Asking it is one call:
 
 ```csharp
-await foreach (var summary in memory.Aggregate(new UserFeed(userId, 20)))
+await foreach (var summary in memory.Aggregate(new UserFeedQuery(userId, 20)))
     Console.WriteLine(summary.Content);
 ```
 
@@ -162,17 +174,17 @@ A memory is finished when its constructor returns. Its whole configuration is th
 stored types — where each entity keeps its id — which are backend-neutral:
 
 ```csharp
-public sealed class PostId : IIdentity<Post>
+public sealed class PostIdentity : IIdentity<Post>
 {
     public Guid Of(Post entity) => entity.PostId;
 }
 
-var identities = new EmptyIdentities().With(new UserId()).With(new PostId()).With(new CommentId());
+var identities = new EmptyIdentities().With(new UserIdentity()).With(new PostIdentity()).With(new CommentIdentity());
 
-var prototype  = new RamMemory(identities, new EmptyOverrides());
-var onDisk     = new FileMemory("/var/lib/myapp", identities, new EmptyOverrides());
+var prototype  = new RamMemory(identities, new EmptyWarps());
+var onDisk     = new FileMemory("/var/lib/myapp", identities, new EmptyWarps());
 var inPostgres = new PostgresMemory(
-    documentStore, identities, new EmptyOverrides(), new ProcessGuard(new SemaphoreSlim(20, 20)));
+    documentStore, identities, new EmptyWarps(), new ProcessGuard(new SemaphoreSlim(20, 20)));
 ```
 
 The same identities compose all three. Starting a project on `RamMemory` costs nothing, and moving it
@@ -185,43 +197,42 @@ two-phase construction existed to break a circular dependency that ADR-0002 remo
 
 ---
 
-## Optimizing One Query: Backend Overrides
+## Optimizing One Query: Warps
 
-`UserFeed` above reads every post and every comment and filters in process. For a prototype and for
+`UserFeedQuery` above reads every post and every comment and filters in process. For a prototype and for
 most workloads, that is the right amount of machinery. When production says otherwise, the composition
-supplies an override for that one query:
+supplies a warp for that one query: the backend's own, shorter way to the same answer.
 
 ```csharp
-public sealed class PostgresUserFeed(IDocumentStore store) : IAggregateOverride<UserFeed, UserPostSummary>
-{
-    // one statement, joined and grouped in the database, for the user and the limit the query names
-    public IAsyncEnumerable<UserPostSummary> Results(UserFeed query, IMemory memory) => ...;
-}
+public sealed class PostgresUserFeed(IDocumentStore store) : UserFeedQuery.WarpEnvelope(
+    // one statement, joined and grouped in the database, for the user and the limit the query hands over
+    (userId, limit, recall, conditions) => ...,
+    typeof(User), typeof(Post), typeof(Comment)
+);
 
 var memory = new PostgresMemory(
     documentStore,
     identities,
-    new EmptyOverrides().With(new PostgresUserFeed(documentStore)),
+    new EmptyWarps().With(new PostgresUserFeed(documentStore)),
     new ProcessGuard(new SemaphoreSlim(20, 20)));
 ```
 
-The use case still calls `memory.Aggregate(new UserFeed(userId, 20))`. It never names the override and
+The use case still calls `memory.Aggregate(new UserFeedQuery(userId, 20))`. It never names the warp and
 cannot tell which implementation answered. The tests keep running against `RamMemory`, where the query
 answers itself.
 
-An override is handed the query object, which is how it learns what was asked. That has a consequence
-for how a query is written: the values it asks with are readable by anyone holding it — the `record`
-above — because a value in a private field is reachable only by the query's own implementation. This is
-the one place where the project's design rules allow a record to carry behaviour, and the reason is
-exactly this.
+A warp is handed the query object, and the query tells it what was asked: the values stay private, and
+the envelope nested in the query hands them to the warp that wears it.
 
-The constraint tying a query to its result type lives on the `With` method, so supplying an override
+The constraint tying a query to its result type lives on the `With` method, so supplying a warp
 for the wrong result type is a build error. Supplying none is not an error at all.
 
-One thing an override does not do is respect a scope. It reads past the vault, and therefore past every
-rule a scope states. That is accepted and written down in
-[ADR-0001](docs/adr/0001-backend-overrides-bypass-scopes.md): supplying an override for a query that
-touches scope-protected entities is a security decision as much as a performance decision.
+A warp answers within every scope, exactly as the query it replaces would. Its results pass the
+scope's inclusion rule, it narrows by the scope's condition before any limit, behind a scope that states none the
+query answers itself, and a query whose warp
+names a scoped type the scope cannot test in its answer answers through its own implementation inside that scope. That is
+written down in [ADR-0006](docs/adr/0006-scopes-hold-for-warps.md): a scoped memory is a complete
+boundary.
 
 ---
 
@@ -247,7 +258,7 @@ var branch = memory.Branch();
 await branch.Save(post with { LikeCount = post.LikeCount + 1 });
 
 // reads the like it just staged
-await foreach (var summary in branch.Memory().Aggregate(new UserFeed(userId, 20))) { }
+await foreach (var summary in branch.Memory().Aggregate(new UserFeedQuery(userId, 20))) { }
 
 await branch.Commit();
 ```
@@ -260,7 +271,7 @@ Nothing reaches a store until `Commit`.
 another branch had written that entity, is told so:
 
 ```csharp
-(await branch.Commit()).Match(
+await branch.Commit().Switch(
     committed => Log("saved"),
     stale     => Log(
         "someone else got there first: "
@@ -308,12 +319,12 @@ public sealed class ConditionedAuthorScope : IScope<Post, Guid>
     public bool CanWrite(Post entity, Guid authorId)  => entity.AuthorId == authorId;
     public bool CanDelete(Post entity, Guid authorId) => entity.AuthorId == authorId;
 
-    public OneOf<Expression<Func<Post, bool>>, None> Condition(Guid authorId)
-        => (Expression<Func<Post, bool>>)(post => post.AuthorId == authorId);
+    public OneOf<Expression<Func<Post, bool>>, None> Condition(Guid authorId) =>
+        (Expression<Func<Post, bool>>)(post => post.AuthorId == authorId);
 }
 
 var scoped = new ScopeMemory<Guid>(
-    memory, new EmptyOverrides(), new EmptyScopes<Guid>().With(new ConditionedAuthorScope()), signedInUserId);
+    memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new ConditionedAuthorScope()), signedInUserId);
 ```
 
 Every scope states all three rules. There are no default interface implementations in this library, so
@@ -332,7 +343,7 @@ cannot, the scope answers `None` and the filtering happens in process. The test 
 rule both ways: the class above, and `AuthorScope`, which states the same three rules and answers `None`.
 The contract suite asks each of them.
 
-The honest limit, again: an override reads past all of this.
+A warp answers inside all of this, as the query it replaces would.
 
 ---
 
@@ -345,15 +356,15 @@ Every use case can be exercised against `RamMemory`. No mocks, no containers, no
 public async Task PostAppearsInFeed()
 {
     var memory = new RamMemory(
-        new EmptyIdentities().With(new UserId()).With(new PostId()).With(new CommentId()),
-        new EmptyOverrides());
+        new EmptyIdentities().With(new UserIdentity()).With(new PostIdentity()).With(new CommentIdentity()),
+        new EmptyWarps());
     var user = new User(Guid.NewGuid(), "alice");
     var branch = memory.Branch();
     await branch.Save(user);
     await branch.Save(new Post(Guid.NewGuid(), user.UserId, "Hello, world", LikeCount: 0, DateTime.UtcNow));
     await branch.Commit();
 
-    Assert.Single(await memory.Aggregate(new UserFeed(user.UserId, 10)).ToListAsync());
+    Assert.Single(await memory.Aggregate(new UserFeedQuery(user.UserId, 10)).ToListAsync());
 }
 ```
 
@@ -364,7 +375,7 @@ that only ran in memory had nothing to say about it. A backend the machine canno
 skipped by name, so a green local run is never mistaken for full coverage, and CI runs the suite
 against a real Postgres.
 
-The suite asks the same query with an override and without one and compares the two answers, which is
+The suite asks the same query with a warp and without one and compares the two answers, which is
 what keeps an optimization from quietly changing a result.
 
 ---
@@ -373,8 +384,8 @@ what keeps an optimization from quietly changing a result.
 
 Apia is not a query engine. A query's own implementation streams entities and filters them in C#. That
 is appropriate for early workloads, for tests, and for most of what an application asks. It is not
-appropriate for a cross-entity aggregation over millions of rows, which is what overrides are for — and
-an override is code someone writes for one backend.
+appropriate for a cross-entity aggregation over millions of rows, which is what warps are for — and
+a warp is code someone writes for one backend.
 
 The Postgres backend stores entities as JSONB documents through Marten. Schema-free iteration comes
 with it, and so does the constraint: hand-crafted tables, composite keys and fine-grained index
@@ -385,8 +396,6 @@ identities. Apia does not configure Marten.
 Optimistic concurrency means callers handle `Stale`. Teams used to last-write-wins have a mental model
 to update and code to write. The library takes the position that a silently lost write is a bug
 deferred, and it is friction either way.
-
-`ScopeMemory` states a rule and stops short of being a complete boundary. An override reads past it.
 
 A codebase with a deep EF Core layer, a migration history and an established repository pattern has a
 lot to replace for what it would gain. Apia is at home in greenfield applications and in bounded
@@ -399,12 +408,12 @@ There is no published package. The projects are consumed from source.
 ## Where This Leaves You
 
 Write use cases against `IMemory`. Write queries as objects that answer themselves. Start on
-`RamMemory`, move to `Apia.File` or `Apia.Postgres` when the application needs it, and supply an
-override for the one query that profiling actually names. The use cases do not change at any point in
+`RamMemory`, move to `Apia.File` or `Apia.Postgres` when the application needs it, and supply a
+warp for the one query that profiling actually names. The use cases do not change at any point in
 that sequence, because none of them ever knew where an entity was kept.
 
-The vocabulary — memory, vault, store, branch, commit, stale, aggregate, projection, override, scope,
-filter — is in [CONTEXT.md](CONTEXT.md). The `UserFeed` query and the two author scopes above are the
+The vocabulary — memory, vault, store, branch, commit, stale, aggregate, projection, warp, scope,
+filter — is in [CONTEXT.md](CONTEXT.md). The `UserFeedQuery` query and the two author scopes above are the
 ones the test project runs, under `tests/Apia.Tests/`, where the contract suite in
 `Contract/MemoryTests.cs` asks each of these promises on Ram, on File and on Postgres. The Postgres
-override is a sketch: one is written per project, against the statement that project needs.
+warp is a sketch: one is written per project, against the statement that project needs.

@@ -32,8 +32,12 @@ public sealed class DefaultImplementationRule : DiagnosticAnalyzer
         var type = (INamedTypeSymbol)context.Symbol;
         if (type.TypeKind != TypeKind.Interface)
             return;
-        foreach (var member in type.GetMembers().Where(IsImplemented))
-            context.ReportDiagnostic(Diagnostic.Create(Descriptor, member.Locations[0], type.Name, member.Name));
+        foreach (var member in type.GetMembers()
+            .Where(IsImplemented)
+        )
+            context.ReportDiagnostic(
+                Diagnostic.Create(Descriptor, member.Locations[0], type.Name, member.Name)
+            );
     }
 
     /// <summary>Whether the member is a method, operator, property or event of its own that is given a body.</summary>

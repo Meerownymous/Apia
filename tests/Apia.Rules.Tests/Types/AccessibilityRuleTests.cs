@@ -6,8 +6,8 @@ namespace Apia.Rules.Tests.Types;
 public sealed class AccessibilityRuleTests
 {
     [Fact]
-    public void Rule_ReportsAnInternalClass()
-        => Assert.Contains(
+    public void Rule_ReportsAnInternalClass() =>
+        Assert.Contains(
             "APIA1007",
             new ReportedIds(
                 new AccessibilityRule(),
@@ -16,8 +16,8 @@ public sealed class AccessibilityRuleTests
         );
 
     [Fact]
-    public void Rule_ReportsATopLevelClassWithoutModifier()
-        => Assert.Contains(
+    public void Rule_ReportsATopLevelClassWithoutModifier() =>
+        Assert.Contains(
             "APIA1007",
             new ReportedIds(
                 new AccessibilityRule(),
@@ -26,8 +26,8 @@ public sealed class AccessibilityRuleTests
         );
 
     [Fact]
-    public void Rule_ReportsAProtectedMethod()
-        => Assert.Contains(
+    public void Rule_ReportsAProtectedMethod() =>
+        Assert.Contains(
             "APIA1007",
             new ReportedIds(
                 new AccessibilityRule(),
@@ -36,8 +36,8 @@ public sealed class AccessibilityRuleTests
         );
 
     [Fact]
-    public void Rule_ReportsAnInternalMethod()
-        => Assert.Contains(
+    public void Rule_ReportsAnInternalMethod() =>
+        Assert.Contains(
             "APIA1007",
             new ReportedIds(
                 new AccessibilityRule(),
@@ -46,8 +46,8 @@ public sealed class AccessibilityRuleTests
         );
 
     [Fact]
-    public void Rule_ReportsAProtectedSetter()
-        => Assert.Contains(
+    public void Rule_ReportsAProtectedSetter() =>
+        Assert.Contains(
             "APIA1007",
             new ReportedIds(
                 new AccessibilityRule(),
@@ -56,8 +56,8 @@ public sealed class AccessibilityRuleTests
         );
 
     [Fact]
-    public void Rule_PassesPublicAndPrivate()
-        => Assert.Empty(
+    public void Rule_PassesPublicAndPrivate() =>
+        Assert.Empty(
             new ReportedIds(
                 new AccessibilityRule(),
                 """
@@ -73,8 +73,8 @@ public sealed class AccessibilityRuleTests
         );
 
     [Fact]
-    public void Rule_PassesARedeclaredProtectedMember()
-        => Assert.Empty(
+    public void Rule_PassesARedeclaredProtectedMember() =>
+        Assert.Empty(
             new ReportedIds(
                 new AccessibilityRule(),
                 """

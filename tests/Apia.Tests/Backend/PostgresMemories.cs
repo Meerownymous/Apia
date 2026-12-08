@@ -32,28 +32,42 @@ public sealed class PostgresMemories(string connection, int pool, IStoresIn<IDoc
 
     public IMemory Memory(IWarps warps) => Composed(warps, stores);
 
-    public IMemory Memory<T>(IWarps warps, IStore<T> store) => Composed(warps, stores.With(_ => store));
+    public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
+        Composed(
+            warps,
+            stores.With(_ => store)
+        );
 
-    private IMemory Composed(IWarps warps, IStoresIn<IDocumentSession> specialised)
-        => new PostgresMemory(
+    private IMemory Composed(IWarps warps, IStoresIn<IDocumentSession> specialised) =>
+        new PostgresMemory(
             DocumentStore.For(options =>
             {
-                options.Connection(Pooled(connection, pool));
+                options.Connection(
+                    Pooled(connection, pool)
+                );
                 options.AutoCreateSchemaObjects = AutoCreate.All;
                 options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<User>().Identity(user => user.UserId);
-                options.Schema.For<Post>().Identity(post => post.PostId);
-                options.Schema.For<Comment>().Identity(comment => comment.CommentId);
-                options.Schema.For<Measurement>().Identity(measurement => measurement.MeasurementId);
-                options.Schema.For<Note>().Identity(note => note.NoteId);
+                options.Schema.For<User>()
+                    .Identity(user => user.UserId);
+                options.Schema.For<Post>()
+                    .Identity(post => post.PostId);
+                options.Schema.For<Comment>()
+                    .Identity(comment => comment.CommentId);
+                options.Schema.For<Measurement>()
+                    .Identity(measurement => measurement.MeasurementId);
+                options.Schema.For<Note>()
+                    .Identity(note => note.NoteId);
             }),
             new ExampleIdentities(),
             warps,
-            new ProcessGuard(new SemaphoreSlim(pool, pool)),
-            specialised);
+            new ProcessGuard(
+                new SemaphoreSlim(pool, pool)
+            ),
+            specialised
+        );
 
-    private static string Pooled(string connection, int pool)
-        => new NpgsqlConnectionStringBuilder(connection)
+    private static string Pooled(string connection, int pool) =>
+        new NpgsqlConnectionStringBuilder(connection)
         {
             MaxPoolSize = pool,
             ConnectionIdleLifetime = 1,

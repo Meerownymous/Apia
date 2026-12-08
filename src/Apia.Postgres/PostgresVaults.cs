@@ -1,4 +1,3 @@
-using Apia;
 using Apia.Identity;
 using Apia.Memory.Store;
 using Apia.Memory.Vault;

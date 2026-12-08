@@ -9,42 +9,54 @@ namespace Apia.Tests.Warp;
 public sealed class WarpInterfaceTests
 {
     [Fact]
-    public void AggregateWarp_AnswersAQueryReturningItsOwnResultType()
-        => Assert.Equal(
+    public void AggregateWarp_AnswersAQueryReturningItsOwnResultType() =>
+        Assert.Equal(
             typeof(IAggregateQuery<>).MakeGenericType(typeof(IAggregateWarp<,>).GetGenericArguments()[1]),
-            typeof(IAggregateWarp<,>).GetGenericArguments()[0].GetGenericParameterConstraints().Single());
+            typeof(IAggregateWarp<,>).GetGenericArguments()[0].GetGenericParameterConstraints().Single()
+        );
 
     [Fact]
-    public void ProjectionWarp_AnswersAQueryReturningItsOwnResultType()
-        => Assert.Equal(
+    public void ProjectionWarp_AnswersAQueryReturningItsOwnResultType() =>
+        Assert.Equal(
             typeof(IProjectionQuery<>).MakeGenericType(typeof(IProjectionWarp<,>).GetGenericArguments()[1]),
-            typeof(IProjectionWarp<,>).GetGenericArguments()[0].GetGenericParameterConstraints().Single());
+            typeof(IProjectionWarp<,>).GetGenericArguments()[0].GetGenericParameterConstraints().Single()
+        );
 
     [Fact]
-    public void AggregateWarp_NamesTheEntityTypesItsStatementReads()
-        => Assert.Equal(
+    public void AggregateWarp_NamesTheEntityTypesItsStatementReads() =>
+        Assert.Equal(
             typeof(IEnumerable<Type>),
             typeof(IAggregateWarp<,>)
                 .GetMethods()
                 .Single(member => member.Name == nameof(IAggregateWarp<IAggregateQuery<object>, object>.ReadTypes))
-                .ReturnType);
+                .ReturnType
+        );
 
     [Fact]
-    public void ProjectionWarp_NamesTheEntityTypesItsStatementReads()
-        => Assert.Equal(
+    public void ProjectionWarp_NamesTheEntityTypesItsStatementReads() =>
+        Assert.Equal(
             typeof(IEnumerable<Type>),
             typeof(IProjectionWarp<,>)
                 .GetMethods()
                 .Single(member => member.Name == nameof(IProjectionWarp<IProjectionQuery<object>, object>.ReadTypes))
-                .ReturnType);
+                .ReturnType
+        );
 
     [Fact]
-    public void With_TakesOnlyAWarpOfAQueryReturningTheSameResultType()
-        => Assert.Empty(
+    public void With_TakesOnlyAWarpOfAQueryReturningTheSameResultType() =>
+        Assert.Empty(
             typeof(WarpSmarts)
                 .GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
                 .Where(supplying =>
-                    supplying.GetGenericArguments()[0].GetGenericParameterConstraints().Single()
-                        .GetGenericArguments().Single() != supplying.GetGenericArguments()[1])
-                .Select(supplying => supplying.GetParameters().Last().ParameterType.Name));
+                    supplying.GetGenericArguments()[0]
+                        .GetGenericParameterConstraints()
+                        .Single()
+                        .GetGenericArguments()
+                        .Single() != supplying.GetGenericArguments()[1]
+                )
+                .Select(supplying =>
+                    supplying.GetParameters()
+                        .Last().ParameterType.Name
+                )
+        );
 }

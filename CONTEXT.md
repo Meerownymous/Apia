@@ -21,6 +21,25 @@ The one object a bounded context's state goes through, handed out as a **Recall*
 (`IMemory`; `RamMemory`, `FileMemory`, `PostgresMemory`).
 _Avoid_: Repository, context, store
 
+**Blueprint**:
+What a **Memory** is to hold, declared free of any **Backend**: the identities of its entity types.
+_Avoid_: Setup, configuration, schema
+
+**Storage**:
+A **Backend** at one location, such as a directory or a database schema, in which a **Blueprint** is built
+into a **Memory** (`IStorage`).
+_Avoid_: Storage technique, provider
+
+**Scenario**:
+Entities to start from, made of **Seeds** and smaller scenarios, planted into a **Memory** in one **Commit**.
+_Avoid_: Fixture, priming, test data
+
+**Seed**:
+One **Entity** of a **Scenario**.
+
+**Belonging**:
+What belongs to a seeded **Entity** and takes from it what it needs, as a post does from its timeline.
+
 **Recall**:
 What a **Memory** gives back, asked as a **Query** or read through a **Vault**; given to reading use cases
 and handed out by a **Branch** to writing ones ([ADR-0007](docs/adr/0007-writing-has-its-own-entry.md)).
@@ -81,7 +100,7 @@ A **Question** whose answer differs at commit, named by its query as the query p
 
 **Type commit**:
 The latest commit that wrote one entity type, kept in the memory beside the entities; a **Question** is asked again
-where its types show a newer one ([ADR-0019](docs/adr/0019-a-type-commit-is-written-with-the-commit.md)).
+where its types show a newer one ([ADR-0032](docs/adr/0032-a-type-commit-is-written-with-the-commit.md)).
 
 **Absent**:
 An id a branch read as empty, remembered so that an entity arriving under it makes the commit **Stale**.

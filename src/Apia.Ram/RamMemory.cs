@@ -1,4 +1,4 @@
-using Apia;
+using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
@@ -24,6 +24,15 @@ public sealed class RamMemory : IMemory
     private readonly IRecall recall;
     private readonly IBranches branches;
 
+    /// <summary>A memory of the identified types, whose queries all answer by their own implementation.</summary>
+    public RamMemory(params IIdentities[] identities)
+        : this(
+            new JoinedIdentities(identities),
+            new EmptyWarps()
+        )
+    {
+    }
+
     /// <summary>A memory in which every entity type keeps the in-process store Ram gives it.</summary>
     public RamMemory(IIdentities identities, IWarps warps)
         : this(identities, warps, new EmptyStores<ICollection<IWriting>>())
@@ -34,15 +43,37 @@ public sealed class RamMemory : IMemory
     public RamMemory(IIdentities identities, IWarps warps, IStoresIn<ICollection<IWriting>> stores)
     {
         var held = new List<IWriting>();
-        var specialised = new SpecialisedStores<ICollection<IWriting>>(new RamStores(identities, held), stores, held);
-        var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
+        var specialised = new SpecialisedStores<ICollection<IWriting>>(
+            new RamStores(identities, held),
+            stores,
+            held
+        );
+        var guard = new ProcessGuard(
+            new SemaphoreSlim(1, 1)
+        );
         var queued = new QueuedStores(guard, specialised);
-        recall = new ComposedRecall(new StoreVaults(queued), warps);
+        recall = new ComposedRecall(
+            new StoreVaults(queued),
+            warps
+        );
         branches = new StoreBranches(
             queued,
             identities,
             warps,
-            new QueuedCommitStep(guard, new RamCommitStep(held, new ComparedCommitStep(specialised, new StoreCommitStep(specialised, 1)))));
+            new QueuedCommitStep(
+                guard,
+                new RamCommitStep(
+                    held,
+                    new ComparedCommitStep(
+                        specialised,
+                        new StoreCommitStep(
+                            specialised,
+                            1
+                        )
+                    )
+                )
+            )
+        );
     }
 
     public IRecall Recall() => recall;

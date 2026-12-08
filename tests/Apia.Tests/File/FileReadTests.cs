@@ -15,7 +15,8 @@ public sealed class FileReadTests
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
         var user = new User(Guid.NewGuid(), "seeded");
-        var seeding = memory.Branches().Branch();
+        var seeding = memory.Branches()
+            .Branch();
         await seeding.Save(user);
         await seeding.Commit();
         // The commit turn is taken from outside the memory and held for as long as the read is given to
@@ -24,9 +25,18 @@ public sealed class FileReadTests
             Path.Combine(directory, ".apia.turn"),
             FileMode.OpenOrCreate,
             FileAccess.ReadWrite,
-            FileShare.None);
-        var reading = memory.Recall().Vault<User>().Entity(user.UserId);
+            FileShare.None
+        );
+        var reading = memory.Entity<User>(user.UserId);
 
-        Assert.Same(reading, await Task.WhenAny(reading, Task.Delay(TimeSpan.FromSeconds(5))));
+        Assert.Same(
+            reading,
+            await Task.WhenAny(
+                reading,
+                Task.Delay(
+                    TimeSpan.FromSeconds(5)
+                )
+            )
+        );
     }
 }

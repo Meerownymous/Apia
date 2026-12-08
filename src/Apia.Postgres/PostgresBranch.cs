@@ -1,4 +1,3 @@
-using Apia;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
@@ -25,7 +24,8 @@ public sealed class PostgresBranch : IBranch
         IIdentities identities,
         IWarps warps,
         IGuard commits,
-        IStoresIn<IDocumentSession> stores)
+        IStoresIn<IDocumentSession> stores
+    )
     {
         session = store.LightweightSession();
         inner = new StoreBranch(
@@ -36,7 +36,12 @@ public sealed class PostgresBranch : IBranch
                 store,
                 identities,
                 stores,
-                new QueuedCommitStep(commits, new PostgresCommitStep(store, identities, stores))));
+                new QueuedCommitStep(
+                    commits,
+                    new PostgresCommitStep(store, identities, stores)
+                )
+            )
+        );
     }
 
     public IRecall Recall() => inner.Recall();

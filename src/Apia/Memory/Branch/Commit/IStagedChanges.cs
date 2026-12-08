@@ -11,12 +11,12 @@ public interface IStagedChanges
     /// </summary>
     Task<IReadOnlyCollection<Changed>> StaleReads();
 
+    /// <summary>Every entity these changes save or remove, each named once.</summary>
+    IReadOnlyCollection<Changed> Writes();
+
     /// <summary>
     /// These changes resolved to the ids they will be written under, as a writing the stores refuse where a read
     /// has moved; an entity without an identifiable id throws here, before anything is written.
     /// </summary>
     IWriting Resolution();
-
-    /// <summary>Every entity type these changes write, empty where they write nothing.</summary>
-    IReadOnlyCollection<Type> WrittenTypes();
 }

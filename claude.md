@@ -1,13 +1,19 @@
 # Design Rules
+The patterns with their examples, and which rule has an analyzer, stand in `docs/design-rules.md`; a change to a rule changes both files.
+
 - No static classes
 - No public static methods, ever
 - No more than 5 methods per interface
 - The library keeps few interfaces, because they are what a reader learns it through. Two shapes with the same member stay one interface even where they promise different things, and the classes carry the difference in their names: ProcessGuard, DirectoryGuard and SharedDirectoryGuard are all IGuard. Classes may be many.
+- `src/Apia` holds only interfaces that every backend shares; what one backend needs stays in its project.
 - No null, ever
+- Every object carries data or behaviour. A type that signals something by its name alone is an anti-pattern (Elegant Objects): an outcome carries what it is about, as `Deleted(Guid Id)` does beside `NoSuchPost(Guid PostId)`. APIA1008 warns where a type carries neither.
 - No getters
+- A class's public members are the ones its interface defines, and an interface declares no property. Constructors, overrides, tests, extension methods and the values of a record pass. APIA1010 fails the build.
 - No setters
 - No public or internal members
 - Small, composable objects
+- A helper that one class alone uses, and whose object never leaves that class, is a private type nested in it: PostTagging holds its TagIdentityFromPostAndLabel.
 - classes can only have public methods which are defined by the interface they implement
 - classes implement maximum of one interface
 - No interface inheritance
@@ -28,7 +34,7 @@
 - Decorator pattern is favorited (composable objects)
 - No internal methods, classes, or members
 - Classes that do not implement interfaces are forbidden, except record and record struct types that carry values and have no behaviour
-- A query is the one shape that may be a record and still carry behaviour: an override is handed the query object, so the values a query asks with have to be readable by something other than the query itself
+- A record is pure data. Whatever has behaviour is a class, a query among them: it wears AggregateQueryEnvelope or ProjectionQueryEnvelope and keeps the values it asks with private. A query that is warped with them nests a WarpEnvelope, which hands them to the warps that wear it: `tests/Apia.Tests/Query/LatestPostsQuery.cs` shows it. APIA1009 warns where a record has behaviour.
 - Marker interfaces are forbidden
 - Reflection is forbidden, exception: type inspection
 - Public static methods that are not extensions are forbidde
@@ -39,7 +45,29 @@
 - Do not declare a variable when it is not used in more than one place, prefer combined objects and fluent calls, object and method names should always present the intent
 - Prefer breaking things up into private static methods, well named, over long hard to read code blocks
 - Prefer flat control flows over nested ones
+- A lambda parameter that nothing reads is `_`, and a file states the usings it needs.
+- A method holds one return statement, and so does an accessor, a local function and a lambda (Elegant Objects). A conditional expression, a switch expression or a Match chooses the value, one line for each case, and a refusal is a case of its own. Where a try, a loop or a catch finds the value, a local carries it to the one return. APIA3001 warns where a second return stands.
+- An expression carries one await. What is still on its way is chained and matched through OutcomeSmarts: `await branch.Save(tag).Then(branch.Commit)`.
+- A union type is spelled once, where it is declared. Where `Match` cannot infer its result from its two cases, a conditional takes its place, which its target types: `await branch.Save(tag).Then(branch.Commit) is { Value: Stale stale } ? stale : tag`.
+- A query is asked of a branch or a memory in one call, through QuerySmarts: `branch.Aggregate(new TagsOfPostsQuery(postIds))`, and `Projection` likewise.
+- Entities are read of a recall, a branch or a memory in one call, through VaultSmarts, which is the preferred way to read: `recall.Entity<Post>(id)`, `recall.All<Post>()`, `recall.Matching<Post>(post => post.TimelineId == timelineId)`. `Vault<T>()` serves where the vault itself is handed on or wrapped.
+- `UseCases` holds a folder for each entity of the problem domain, named in the plural: `Timelines`, `Posts`, `Tags`. What every use case shares stands in `UseCases` itself. `examples/Timelines/UseCases` shows it.
+- An entity's folder holds its record, its identity and its outcomes directly: `Posts/Post.cs`, `Posts/PostIdentity.cs`, `Posts/NoSuchPost.cs`. What several use cases ask of the entity or do to it stands there too: `Posts/PostOwnership.cs`, `Tags/TagsOfPostsDeletion.cs`.
+- A step that several use cases take is a class of its own. A read that a decision rests on goes by id through the recall of the branch, so such a step is an object that is handed that recall: `PostOwnership(branch.Recall(), ownerId)`.
+- Each use case stands in a folder below, named for what it does there, the entity left to the folder above: `Posts/Tagging/PostTagging.cs`, `Posts/ByOwnerAndTag/PostsByOwnerAndTag.cs`. The queries it alone asks stand beside it.
+- A folder's name says what it holds. `SharedQueries` holds the queries that several use cases ask, with their result types.
+- The class of a use case holds its request as a nested record named `Wish`: `PostTagging` is asked with `PostTagging.Wish`.
+- A use case that changes something is named for what it does, the entity first: `TimelineCreation`, `PostTagging`. A use case that reads is named for what it hands back and by what: `PostsByTimeline`, `TimelinesByOwner`.
+- A query ends in `Query`: `PostsByOwnerAndTagQuery`, `PostsAndLabelsQuery`. A class that identifies an entity ends in `Identity`: `PostIdentity`.
+- A test starts from a `Scenario` of `Seed`s planted into the memory; what belongs to an entity is handed to its seed as `IBelonging<T>`, and a situation that comes up often is a class wearing `PlantableEnvelope`. `examples/Timelines.Tests/Scenarios` shows it.
+- The body of a use case shows its whole flow, one line for each step that matters: what it reads, what it refuses, what it saves and where it commits. A reader follows the use case from the body alone. A well-named method carries the detail of a step and does the one thing its name says.
+- A closing parenthesis stands level with the line that opened its pair. Where a pair spans lines, the `)` begins a line of its own at that indentation, behind at most the other closing signs of the same level, and what lies between stands one level deeper. This holds in every file of the repo, tests and examples included. `src/Apia/Identity/GivenIdentity.cs` shows it. APIA2001 fails the build where a `)` stands elsewhere.
+- A line holds one step, whatever its length. A call behind the first of its chain begins a line. Where a call holds a call that takes arguments, each of its arguments begins a line. A body of more than one step begins on the line under its `=>`, and the source of a `foreach` on the line under its `in`. A call without arguments, a target-typed `new(…)` and a lambda holding one call count as values. APIA2005 warns.
+- A broken fluent chain keeps one step on its first line, a name with its first call or a construction by itself, and gives every further call a line of its own, one level under that line: `recall.Entity<Post>(id)` then `.Match(…)`, `new PostsByTimeline(recall)` then `.Run(wish)`. APIA2002 warns.
+- A broken conditional keeps its condition on the first line, and `?` and `:` each begin a line one level deeper; two levels deeper where the condition is a broken chain. `examples/Timelines/UseCases/Posts/Deletion/PostDeletion.cs` shows both. APIA2003 warns.
+- A broken expression-bodied member ends its signature line with `=>`, with `=> await` where the body awaits, and the expression begins the next line. APIA2004 warns.
 - Prose in this repo states a fact in the affirmative, and a sentence carries only what holds. The forms "X, not Y", "X rather than Y" and "X statt Y" are out, in doc comments, commit messages and ADR headings as much as in a report: a statement already excludes everything else by saying itself, so naming one of the things it excludes costs the reader a parse and settles nothing. Where the excluded half carries the information, say it as a fact of its own: "A record, where the other outcomes are record structs". A quotation keeps its source's words.
+- A doc comment is one sentence where one will do, and describes an object by what it does for its caller.
 - No `where T : notnull`. Null does not exist in this API, so the library spends no syntax guarding against it, and a caller who passes one has what it has coming. The constraint stays only at a border where a third-party API demands it.
 - Do not use NULL; do not use NULL as a marker. Null is only relevant when required by a third-party API, and then it must be eliminated as quickly as possible and replaced with other patterns.
 - Prefer OneOf with different outcomes to null

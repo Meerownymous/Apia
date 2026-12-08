@@ -13,6 +13,10 @@ public sealed class MatchingEntitiesTests
     {
         Assert.Equal(
             "MatchingEntities { EntityType = Post, Conditions = [post => (post.LikeCount > 3)] }",
-            new MatchingEntities<Post>(new Expression<Func<Post, bool>>[] { post => post.LikeCount > 3 }).ToString());
+            new MatchingEntities<Post>(
+                new Expression<Func<Post, bool>>[] { post => post.LikeCount > 3 }
+            )
+                .ToString()
+        );
     }
 }

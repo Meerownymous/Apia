@@ -7,6 +7,6 @@ namespace Apia.Scope;
 public static class ScopeSmarts
 {
     /// <summary>These scopes, extended by the rule for one more entity type.</summary>
-    public static IScopes<TFilter> With<T, TFilter>(this IScopes<TFilter> scopes, IScope<T, TFilter> scope)
-        => new ScopesWith<T, TFilter>(scopes, scope);
+    public static IScopes<TFilter> With<T, TFilter>(this IScopes<TFilter> scopes, IScope<T, TFilter> scope) =>
+        new ScopesWith<T, TFilter>(scopes, scope);
 }

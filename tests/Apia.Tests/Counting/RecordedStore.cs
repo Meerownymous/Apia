@@ -22,9 +22,9 @@ public sealed class RecordedStore<T>(IStore<T> inner, List<IReadOnlyCollection<G
 
     public IAsyncEnumerable<T> All() => inner.All();
 
-    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
-        => inner.Matching(conditions);
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
+        inner.Matching(conditions);
 
-    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
-        => inner.Write(saved, removed, read);
+    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read) =>
+        inner.Write(saved, removed, read);
 }

@@ -1,4 +1,3 @@
-using Apia;
 using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory.Branch.Commit;
@@ -12,13 +11,20 @@ namespace Apia.Postgres;
 /// memory was composed with one, Marten's document table for every other type, the commits of each type among them.
 /// </summary>
 public sealed class PostgresStores(
-    IDocumentSession session, IIdentities identities, IStoresIn<IDocumentSession> specialised)
+    IDocumentSession session, IIdentities identities, IStoresIn<IDocumentSession> specialised
+)
     : IStores
 {
     private readonly IIdentities known = identities.With(new TypeCommitId());
 
-    public IStore<T> Store<T>()
-        => specialised.Store<T>(session).Match(
-            store => store,
-            _ => new PostgresStore<T>(session, new GivenIdentity<T>(known)));
+    public IStore<T> Store<T>() =>
+        specialised.Store<T>(session)
+            .Match(
+                store => store,
+                _ =>
+                    new PostgresStore<T>(
+                        session,
+                        new GivenIdentity<T>(known)
+                    )
+            );
 }

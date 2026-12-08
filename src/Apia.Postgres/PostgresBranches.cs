@@ -1,4 +1,3 @@
-using Apia;
 using Apia.Identity;
 using Apia.Memory.Branch;
 using Apia.Memory.Store;
@@ -13,7 +12,8 @@ public sealed class PostgresBranches(
     IIdentities identities,
     IWarps warps,
     IGuard commits,
-    IStoresIn<IDocumentSession> stores)
+    IStoresIn<IDocumentSession> stores
+)
     : IBranches
 {
     public IBranch Branch() => new PostgresBranch(store, identities, warps, commits, stores);

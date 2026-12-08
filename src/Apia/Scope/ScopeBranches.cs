@@ -8,7 +8,8 @@ public sealed class ScopeBranches<TFilter>(
     IBranches inner,
     IWarps warps,
     IScopes<TFilter> scopes,
-    TFilter filter)
+    TFilter filter
+)
     : IBranches
 {
     public IBranch Branch() => new ScopedBranch<TFilter>(inner.Branch(), warps, scopes, filter);

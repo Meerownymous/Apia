@@ -1,4 +1,3 @@
-using Apia;
 using Apia.Memory.Store;
 
 namespace Apia.File;
@@ -15,7 +14,9 @@ public sealed class SharedDirectoryGuard(string directory, string name) : IGuard
 
     public async Task<TOutcome> Outcome<TOutcome>(Func<Task<TOutcome>> work)
     {
-        await using var held = await Held(Path.Combine(directory, name));
+        await using var held = await Held(
+            Path.Combine(directory, name)
+        );
         return await work();
     }
 
@@ -30,8 +31,11 @@ public sealed class SharedDirectoryGuard(string directory, string name) : IGuard
             if (waited >= Patience)
                 throw new TimeoutException(
                     $"A sole holder of {directory} has kept {name} for longer than {Patience}. A read of "
-                    + "this directory is waiting on it.");
-            await Task.Delay(TimeSpan.FromMilliseconds(5));
+                    + "this directory is waiting on it."
+                );
+            await Task.Delay(
+                TimeSpan.FromMilliseconds(5)
+            );
             waited += TimeSpan.FromMilliseconds(5);
         }
     }
@@ -39,17 +43,15 @@ public sealed class SharedDirectoryGuard(string directory, string name) : IGuard
     /// <summary>The lock file opened alongside other shared holders, or default while one holds it alone.</summary>
     private static FileStream? Opened(string path)
     {
+        FileStream? opened;
         try
         {
-            return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite);
+            opened = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite);
         }
-        catch (IOException)
+        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
         {
-            return default;
+            opened = default;
         }
-        catch (UnauthorizedAccessException)
-        {
-            return default;
-        }
+        return opened;
     }
 }

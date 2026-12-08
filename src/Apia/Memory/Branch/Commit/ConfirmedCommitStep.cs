@@ -31,17 +31,20 @@ public sealed class ConfirmedCommitStep(IStores stores, ICommitStep inner) : ICo
     private static async Task<OneOf<Committed, Stale>> Named(
         OneOf<Committed, Stale> outcome,
         IReadOnlyCollection<IQuestion> questions,
-        IStores stores)
+        IStores stores
+    )
         => await outcome.Match<Task<OneOf<Committed, Stale>>>(
             committed => Task.FromResult<OneOf<Committed, Stale>>(committed),
             async stale => stale.Answers.Count == 0
                 ? stale
-                : new Stale(stale.Changes, await Changed(questions, stores)));
+                : new Stale(stale.Changes, await Changed(questions, stores))
+        );
 
     /// <summary>The questions whose answer differs when asked again over these stores.</summary>
     private static async Task<IReadOnlyCollection<ChangedAnswer>> Changed(
         IReadOnlyCollection<IQuestion> questions,
-        IStores stores)
+        IStores stores
+    )
     {
         if (questions.Count == 0)
             return Array.Empty<ChangedAnswer>();

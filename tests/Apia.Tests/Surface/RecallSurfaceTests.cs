@@ -11,25 +11,33 @@ public sealed class RecallSurfaceTests
 {
     [Theory]
     [ClassData(typeof(ApiaAssemblies))]
-    public void Recall_HandsOutNoUnitOfWork(Assembly assembly)
-        => Assert.Empty(
+    public void Recall_HandsOutNoUnitOfWork(Assembly assembly) =>
+        Assert.Empty(
             assembly.GetTypes()
                 .Where(type => typeof(IRecall).IsAssignableFrom(type))
-                .SelectMany(type => type
-                    .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-                    .Where(member => typeof(IBranch).IsAssignableFrom(member.ReturnType) ||
-                                     typeof(IBranches).IsAssignableFrom(member.ReturnType))
-                    .Select(member => $"{type.Name}.{member.Name}")));
+                .SelectMany(type =>
+                    type
+                        .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                        .Where(member => typeof(IBranch).IsAssignableFrom(member.ReturnType) ||
+                                         typeof(IBranches).IsAssignableFrom(member.ReturnType)
+                        )
+                        .Select(member => $"{type.Name}.{member.Name}")
+                )
+        );
 
     [Theory]
     [ClassData(typeof(ApiaAssemblies))]
-    public void Branch_HandsOutNoMemory(Assembly assembly)
-        => Assert.Empty(
+    public void Branch_HandsOutNoMemory(Assembly assembly) =>
+        Assert.Empty(
             assembly.GetTypes()
                 .Where(type => typeof(IBranch).IsAssignableFrom(type))
-                .SelectMany(type => type
-                    .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-                    .Where(member => typeof(IMemory).IsAssignableFrom(member.ReturnType) ||
-                                     typeof(IBranches).IsAssignableFrom(member.ReturnType))
-                    .Select(member => $"{type.Name}.{member.Name}")));
+                .SelectMany(type =>
+                    type
+                        .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                        .Where(member => typeof(IMemory).IsAssignableFrom(member.ReturnType) ||
+                                         typeof(IBranches).IsAssignableFrom(member.ReturnType)
+                        )
+                        .Select(member => $"{type.Name}.{member.Name}")
+                )
+        );
 }

@@ -3,6 +3,7 @@ using Apia;
 using Apia.Identity;
 using Apia.Memory.Store;
 using Marten;
+using Marten.Linq.MatchesSql;
 using Marten.Schema;
 using Marten.Storage;
 using Npgsql;
@@ -15,7 +16,7 @@ namespace Apia.Postgres;
 /// <summary>
 /// Entities of type T kept in one Marten session, saved together when the session commits; reads stream row by
 /// row, a commit asks the reads its writing stands on in the batch of that writing, and a commit of many entities
-/// sends one statement per thousand.
+/// sends one statement per thousand saves and one for its removals.
 /// </summary>
 /// <remarks>
 /// The identity agrees with the id member Marten is configured with for T.
@@ -30,40 +31,53 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                 $"select d.data, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d "
                 + $"where d.id = @id{Tenanted(mapping)}",
                 mapping,
-                id));
+                id
+            )
+        );
         return await rows.ReadAsync()
             ? OneOf<Versioned<T>, NotFound>.FromT0(
                 new Versioned<T>(
-                    session.DocumentStore.Options.Serializer().FromJson<T>(rows, 0),
-                    rows.GetGuid(1)))
-            : new NotFound();
+                    session.DocumentStore.Options.Serializer()
+                        .FromJson<T>(rows, 0),
+                    rows.GetGuid(1)
+                )
+            )
+            : new NotFound(id);
     }
 
     public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
     {
-        var wanted = ids.Distinct().ToArray();
+        var wanted = ids.Distinct()
+            .ToArray();
         return wanted.Length == 0
             ? new Dictionary<Guid, Guid>()
             : await Stored(wanted);
     }
 
-    public IAsyncEnumerable<T> All() => session.Query<T>().ToAsyncEnumerable();
+    public IAsyncEnumerable<T> All() =>
+        session.Query<T>()
+            .ToAsyncEnumerable();
 
-    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
-        => Narrowed(session.Query<T>(), conditions).ToAsyncEnumerable();
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
+        Narrowed(session.Query<T>(), conditions)
+            .ToAsyncEnumerable();
 
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
     {
         var mapping = await Mapping();
         // Queued ahead of the writes, the question reads the versions they replace, and goes out in their batch.
         if (new ReadIds(read).Count > 0)
-            session.QueueOperation(new StandingReads(mapping, read));
-        if (saved.Count >= SetBased && await Plain(mapping))
-            QueueUpserts(mapping, saved);
+            session.QueueOperation(
+                new StandingReads(mapping, read)
+            );
+        if (saved.Count >= SetBased)
+            await QueueMany(mapping, saved);
         else
             StoreEach(saved);
-        foreach (var id in removed)
-            session.Delete<T>(id);
+        if (removed.Count >= RemovedAtOnce || removed.Count > 0 && mapping.DocumentType != typeof(T))
+            QueueRemoval(removed.ToArray());
+        else
+            RemoveEach(removed);
     }
 
     /// <summary>
@@ -75,8 +89,32 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// <summary>The entities a statement of upserts passes at once.</summary>
     private const int Chunk = 1000;
 
+    /// <summary>
+    /// From this many removals on, a write queues one delete naming all of them: Marten's session spends time
+    /// quadratic in the documents it deletes one by one. A subclass of a document hierarchy takes that delete
+    /// from the first removal, since it alone confines the removal to the subclass.
+    /// </summary>
+    private const int RemovedAtOnce = 16;
+
     /// <summary>The upsert signature Marten gives a type that keeps no column beyond its document.</summary>
     private const string PlainUpsert = "doc jsonb, docdotnettype character varying, docid uuid, docversion uuid";
+
+    /// <summary>
+    /// Many saves queued between the statements that make the upsert function find each row by its id. The
+    /// function reads every row back, the connection keeps the plan of that read, and a plan made for a small
+    /// table scans it: n saves then read n²/2 rows. Discarding the connection's plans has the read planned anew,
+    /// with the sequential scan ruled out.
+    /// </summary>
+    private async Task QueueMany(IDocumentType mapping, IReadOnlyCollection<T> saved)
+    {
+        session.QueueSqlCommand("set local enable_seqscan = off");
+        session.QueueSqlCommand("discard plans");
+        if (await Plain(mapping))
+            QueueUpserts(mapping, saved);
+        else
+            StoreEach(saved);
+        session.QueueSqlCommand("set local enable_seqscan to default");
+    }
 
     /// <summary>Each entity handed to the session, which queues one upsert per document.</summary>
     private void StoreEach(IEnumerable<T> saved)
@@ -85,20 +123,38 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             session.Store(entity);
     }
 
+    /// <summary>Each id handed to the session, which queues one delete per document.</summary>
+    private void RemoveEach(IEnumerable<Guid> removed)
+    {
+        foreach (var id in removed)
+            session.Delete<T>(id);
+    }
+
     /// <summary>
-    /// The saves queued in the session's unit of work, each statement passing a thousand entities through Marten's
-    /// own upsert function, so every column is written as Marten writes it.
+    /// One delete naming every id, queued as Marten's own deletion of T, so a tenant, a soft delete and a document
+    /// hierarchy hold for it as Marten holds them.
     /// </summary>
+    private void QueueRemoval(Guid[] removed) =>
+        session.DeleteWhere<T>(entity => entity!.MatchesSql("id = any(?)", removed));
+
+    /// <summary>The saves queued in the session's unit of work, one statement for each thousand entities.</summary>
     private void QueueUpserts(IDocumentType mapping, IReadOnlyCollection<T> saved)
     {
         foreach (var chunk in saved.Chunk(Chunk))
-            session.QueueSqlCommand(
-                $"select {mapping.UpsertFunction.QualifiedName}(u.doc, u.kind, u.id, u.version) "
-                + "from unnest(?::jsonb[], ?::varchar[], ?::uuid[], ?::uuid[]) as u(doc, kind, id, version)",
-                chunk.Select(entity => session.DocumentStore.Options.Serializer().ToJson(entity)).ToArray(),
-                chunk.Select(TypeName).ToArray(),
-                chunk.Select(identity.Of).ToArray(),
-                chunk.Select(_ => Guid.NewGuid()).ToArray());
+            session.QueueOperation(
+                new ChunkUpsert(
+                    mapping,
+                    chunk.Select(entity =>
+                        session.DocumentStore.Options.Serializer()
+                            .ToJson(entity)
+                    )
+                        .ToArray(),
+                    chunk.Select(TypeName)
+                        .ToArray(),
+                    chunk.Select(identity.Of)
+                        .ToArray()
+                )
+            );
     }
 
     /// <summary>The name Marten records for the entity's type, empty where .NET gives the type none.</summary>
@@ -108,13 +164,16 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// Whether the type's upsert function takes the document alone; a type held per tenant, or with duplicated
     /// fields, revisions or further metadata, is written through Marten's session.
     /// </summary>
-    private async Task<bool> Plain(IDocumentType mapping)
+    private async Task<bool> Plain(IDocumentType mapping) =>
+        mapping.TenancyStyle != TenancyStyle.Conjoined && await UpsertsTheDocumentAlone(mapping);
+
+    /// <summary>Whether the upsert function the database holds for the type takes the document alone.</summary>
+    private async Task<bool> UpsertsTheDocumentAlone(IDocumentType mapping)
     {
-        if (mapping.TenancyStyle == TenancyStyle.Conjoined)
-            return false;
         var query = new NpgsqlCommand(
             "select pg_get_function_identity_arguments(p.oid) from pg_proc p "
-            + "join pg_namespace n on n.oid = p.pronamespace where n.nspname = @schema and p.proname = @function");
+            + "join pg_namespace n on n.oid = p.pronamespace where n.nspname = @schema and p.proname = @function"
+        );
         query.Parameters.AddWithValue("schema", mapping.UpsertFunction.Schema);
         query.Parameters.AddWithValue("function", mapping.UpsertFunction.Name);
         await using var rows = await session.ExecuteReaderAsync(query);
@@ -124,8 +183,9 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// <summary>The query narrowed by every condition, which Marten translates into one statement.</summary>
     private static IQueryable<T> Narrowed(
         IQueryable<T> queried,
-        IEnumerable<Expression<Func<T, bool>>> conditions)
-        => conditions.Aggregate(queried, (narrowed, condition) => narrowed.Where(condition));
+        IEnumerable<Expression<Func<T, bool>>> conditions
+    ) =>
+        conditions.Aggregate(queried, (narrowed, condition) => narrowed.Where(condition));
 
     /// <summary>The version each id is stored at, for the session's tenant, asked in one query.</summary>
     private async Task<IReadOnlyDictionary<Guid, Guid>> Stored(Guid[] ids)
@@ -133,7 +193,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         var mapping = await Mapping();
         var query = new NpgsqlCommand(
             $"select d.id, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d "
-            + $"where d.id = any(@ids){Tenanted(mapping)}");
+            + $"where d.id = any(@ids){Tenanted(mapping)}"
+        );
         query.Parameters.AddWithValue("ids", ids);
         if (mapping.TenancyStyle == TenancyStyle.Conjoined)
             query.Parameters.AddWithValue("tenant", session.TenantId);
@@ -145,8 +206,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     }
 
     /// <summary>The clause confining the query to the session's tenant, empty for a type held once.</summary>
-    private static string Tenanted(IDocumentType mapping)
-        => mapping.TenancyStyle == TenancyStyle.Conjoined
+    private static string Tenanted(IDocumentType mapping) =>
+        mapping.TenancyStyle == TenancyStyle.Conjoined
             ? $" and d.{mapping.Metadata.TenantId.Name} = @tenant"
             : string.Empty;
 

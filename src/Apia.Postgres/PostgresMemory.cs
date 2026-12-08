@@ -1,11 +1,13 @@
-using Apia;
+using System.Collections.Concurrent;
+using System.Reflection;
+using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Store;
-using Apia.Memory.Vault;
 using Apia.Query;
 using Marten;
+using Npgsql;
 
 namespace Apia.Postgres;
 
@@ -14,20 +16,59 @@ namespace Apia.Postgres;
 /// one database.
 /// </summary>
 /// <remarks>
-/// Configure the store so that its id members agree with the identities. The guard sets how many commits run at
-/// once: as wide as the connection pool carries, narrower where commits of one entity type race. Reads see
-/// committed state and run outside the guard. One entity type takes a specialised store at composition, the
-/// seam that replaces it without touching a use case; the memory keeps one transaction per commit, the
-/// session's, and every store writes through it.
+/// Composed from a connection string it brings its own settings; make one per process, since each has a
+/// connection pool of its own. Composed from a document store, configure that store so that its id members agree
+/// with the identities; the guard then sets how many commits run at once: as wide as the connection pool carries,
+/// narrower where commits of one entity type race. Reads see committed state and run outside the guard. One
+/// entity type takes a specialised store at composition, the seam that replaces it without touching a use case;
+/// the memory keeps one transaction per commit, the session's, and every store writes through it.
 /// </remarks>
 public sealed class PostgresMemory : IMemory
 {
+    /// <summary>The connections a memory's pool holds at most, where the connection string names no number.</summary>
+    private const int Pool = 20;
+
+    /// <summary>The statements a connection keeps prepared, where the connection string names no number.</summary>
+    private const int Prepared = 32;
+
     private readonly IRecall recall;
     private readonly IBranches branches;
 
+    /// <summary>
+    /// A memory of the identified types in the database at the connection string, in Marten's default schema, which
+    /// it creates and updates as Marten does.
+    /// </summary>
+    public PostgresMemory(string connection, params IIdentities[] identities)
+        : this(connection, "public", identities)
+    {
+    }
+
+    /// <summary>The memory of the connection string and the identities, keeping its tables in the given schema.</summary>
+    public PostgresMemory(string connection, string schema, params IIdentities[] identities)
+        : this(
+            Settings(connection),
+            schema,
+            new JoinedIdentities(identities),
+            new EmptyWarps()
+        )
+    {
+    }
+
+    /// <summary>The memory of the connection string in the given schema, with the warps for its queries.</summary>
+    public PostgresMemory(string connection, string schema, IIdentities identities, IWarps warps)
+        : this(
+            Settings(connection),
+            schema,
+            identities,
+            warps
+        )
+    {
+    }
+
     /// <summary>A memory in which every entity type keeps the Marten document table Postgres gives it.</summary>
     public PostgresMemory(
-        IDocumentStore store, IIdentities identities, IWarps warps, IGuard commits)
+        IDocumentStore store, IIdentities identities, IWarps warps, IGuard commits
+    )
         : this(store, identities, warps, commits, new EmptyStores<IDocumentSession>())
     {
     }
@@ -38,13 +79,80 @@ public sealed class PostgresMemory : IMemory
         IIdentities identities,
         IWarps warps,
         IGuard commits,
-        IStoresIn<IDocumentSession> stores)
+        IStoresIn<IDocumentSession> stores
+    )
     {
-        recall = new ComposedRecall(new PostgresVaults(store, identities, stores), warps);
+        recall = new ComposedRecall(
+            new PostgresVaults(store, identities, stores),
+            warps
+        );
         branches = new PostgresBranches(store, identities, warps, commits, stores);
+    }
+
+    private PostgresMemory(
+        NpgsqlConnectionStringBuilder settings, string schema, IIdentities identities, IWarps warps
+    )
+        : this(
+            settings,
+            schema,
+            identities,
+            warps,
+            new ConcurrentDictionary<Type, MemberInfo>()
+        )
+    {
+    }
+
+    private PostgresMemory(
+        NpgsqlConnectionStringBuilder settings,
+        string schema,
+        IIdentities identities,
+        IWarps warps,
+        IDictionary<Type, MemberInfo> members
+    )
+        : this(
+            Documents(settings.ConnectionString, schema, members),
+            new IdentitiesByMember(identities),
+            warps,
+            new ProcessGuard(
+                new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)
+            ),
+            new StoresNotingIdMembers(
+                identities,
+                members,
+                new EmptyStores<IDocumentSession>()
+            )
+        )
+    {
     }
 
     public IRecall Recall() => recall;
 
     public IBranches Branches() => branches;
+
+    /// <summary>The connection string with a bounded pool and prepared statements, wherever it names neither.</summary>
+    private static NpgsqlConnectionStringBuilder Settings(string connection)
+    {
+        var settings = new NpgsqlConnectionStringBuilder(connection);
+        if (!settings.ShouldSerialize("Maximum Pool Size"))
+            settings.MaxPoolSize = Math.Max(Pool, settings.MinPoolSize);
+        if (!settings.ShouldSerialize("Max Auto Prepare"))
+            settings.MaxAutoPrepare = Prepared;
+        return settings;
+    }
+
+    /// <summary>
+    /// A Marten store over the schema, which keeps the documents of a type under the member noted for it by the time
+    /// Marten first lays the type out.
+    /// </summary>
+    private static IDocumentStore Documents(string connection, string schema, IDictionary<Type, MemberInfo> members) =>
+        DocumentStore.For(options =>
+        {
+            options.Connection(connection);
+            options.DatabaseSchemaName = schema;
+            options.Policies.ForAllDocuments(mapping =>
+            {
+                if (members.TryGetValue(mapping.DocumentType, out var member))
+                    mapping.IdMember = member;
+            });
+        });
 }

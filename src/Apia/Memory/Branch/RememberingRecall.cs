@@ -20,12 +20,25 @@ public sealed class RememberingRecall(IStores stores, IStagings stagings, IIdent
     private static readonly JsonSerializerOptions Canonical = new() { IncludeFields = true };
 
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query)
-        => warps.Results(query, Staged()).Match(results => results, _ => Remembered(query));
+        => warps.Results(query, Staged(), new UnscopedConditions())
+            .Match(
+                results => results,
+                _ => Remembered(query)
+            );
 
     public Task<T> Projection<T>(IProjectionQuery<T> query)
-        => warps.Result(query, Staged()).Match(result => result, _ => Remembered(query));
+        => warps.Result(query, Staged())
+            .Match(
+                result => result,
+                _ => Remembered(query)
+            );
 
-    public IVault<T> Vault<T>() => new RememberingVault<T>(this, Staged().Vault<T>());
+    public IVault<T> Vault<T>()
+        => new ValuedVault<T>(
+            new TranslatableVault<T>(
+                new RememberingVault<T>(this, Staged().Vault<T>())
+            )
+        );
 
     private async IAsyncEnumerable<T> Remembered<T>(IAggregateQuery<T> query)
     {
@@ -42,7 +55,9 @@ public sealed class RememberingRecall(IStores stores, IStagings stagings, IIdent
                 identities,
                 warps,
                 commits,
-                opened));
+                opened
+            )
+        );
         foreach (var result in results)
             yield return result;
     }
@@ -62,12 +77,18 @@ public sealed class RememberingRecall(IStores stores, IStagings stagings, IIdent
                 identities,
                 warps,
                 commits,
-                opened));
+                opened
+            )
+        );
         return result;
     }
 
     /// <summary>The branch's staged changes over the stores, as a query answering itself reads them.</summary>
-    private IRecall Staged() => new ComposedRecall(new StagedVaults(stores, stagings, identities), warps);
+    private IRecall Staged()
+        => new ComposedRecall(
+            new StagedVaults(stores, stagings, identities),
+            warps
+        );
 
     /// <summary>The staged recall, recording every type opened through it.</summary>
     private IRecall Observed(IProducerConsumerCollection<Type> opened)

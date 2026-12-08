@@ -11,24 +11,43 @@ namespace Apia.Memory;
 /// </summary>
 public sealed class TypeObservingRecall(IRecall inner, IWarps warps, IProducerConsumerCollection<Type> opened) : IRecall
 {
-    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query)
-        => warps.Results(query, this).Match(
-            results => Recorded(results, Named(warps.ReadTypes(query)), opened),
-            _ => query.Results(this));
+    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
+        warps.Results(query, this, new UnscopedConditions())
+            .Match(
+                results =>
+                    Recorded(
+                        results,
+                        Named(
+                            warps.ReadTypes(query)
+                        ),
+                        opened
+                    ),
+                _ => query.Results(this)
+            );
 
-    public Task<T> Projection<T>(IProjectionQuery<T> query)
-        => warps.Result(query, this).Match(
-            result => Recorded(result, Named(warps.ReadTypes(query)), opened),
-            _ => query.Result(this));
+    public Task<T> Projection<T>(IProjectionQuery<T> query) =>
+        warps.Result(query, this)
+            .Match(
+                result =>
+                    Recorded(
+                        result,
+                        Named(
+                            warps.ReadTypes(query)
+                        ),
+                        opened
+                    ),
+                _ => query.Result(this)
+            );
 
-    public IVault<T> Vault<T>()
-        => Recorded(inner.Vault<T>(), [typeof(T)], opened);
+    public IVault<T> Vault<T>() =>
+        Recorded(inner.Vault<T>(), [typeof(T)], opened);
 
     /// <summary>The given answer, once the named types are recorded as opened.</summary>
     private static TAnswer Recorded<TAnswer>(
         TAnswer answer,
         IEnumerable<Type> named,
-        IProducerConsumerCollection<Type> opened)
+        IProducerConsumerCollection<Type> opened
+    )
     {
         foreach (var type in named)
             opened.TryAdd(type);
@@ -36,6 +55,6 @@ public sealed class TypeObservingRecall(IRecall inner, IWarps warps, IProducerCo
     }
 
     /// <summary>The types a warp names, none where no warp was given.</summary>
-    private static IEnumerable<Type> Named(OneOf<IEnumerable<Type>, None> readTypes)
-        => readTypes.Match(named => named, _ => Type.EmptyTypes);
+    private static IEnumerable<Type> Named(OneOf<IEnumerable<Type>, None> readTypes) =>
+        readTypes.Match(named => named, _ => Type.EmptyTypes);
 }

@@ -1,5 +1,6 @@
 using Apia.Memory.Branch.Commit;
-using Apia.Tests.Query;
+using Apia.Query;
+using Apia.Tests.Entities;
 using Xunit;
 
 namespace Apia.Tests.Commit;
@@ -8,12 +9,11 @@ namespace Apia.Tests.Commit;
 public sealed class ChangedAnswerTests
 {
     [Fact]
-    public void ToString_NamesTheQueryWithItsValues()
+    public void ToString_NamesTheQueryAsItPrints()
     {
-        var author = Guid.NewGuid();
-
         Assert.Equal(
-            $"ChangedAnswer {{ Query = PostCount {{ AuthorId = {author} }} }}",
-            new ChangedAnswer($"{new PostCount(author)}").ToString());
+            "ChangedAnswer { Query = AllEntities { EntityType = Post } }",
+            new ChangedAnswer($"{new AllEntities<Post>()}").ToString()
+        );
     }
 }

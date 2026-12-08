@@ -18,14 +18,21 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var branch =
             new ScopeMemory<Guid>(
-                    new RamMemory(new ExampleIdentities(), new EmptyWarps()),
-                    new EmptyWarps(),
-                    new EmptyScopes<Guid>().With(new ReadOnlyAuthorScope()),
-                    author)
-                .Branches().Branch();
+                new RamMemory(new ExampleIdentities(), new EmptyWarps()),
+                new EmptyWarps(),
+                new EmptyScopes<Guid>()
+                    .With(new ReadOnlyAuthorScope()),
+                author
+            )
+                .Branches()
+                .Branch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
-            async () => await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)));
+            async () =>
+                await branch.Save(
+                    new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)
+                )
+        );
     }
 
     [Fact]
@@ -35,15 +42,21 @@ public sealed class ScopeTests
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var branch =
             new ScopeMemory<Guid>(
-                    new RamMemory(new ExampleIdentities(), new EmptyWarps()),
-                    new EmptyWarps(),
-                    new EmptyScopes<Guid>().With(new AuthorScope()),
-                    author)
-                .Branches().Branch();
+                new RamMemory(new ExampleIdentities(), new EmptyWarps()),
+                new EmptyWarps(),
+                new EmptyScopes<Guid>()
+                    .With(new AuthorScope()),
+                author
+            )
+                .Branches()
+                .Branch();
         await branch.Save(post);
         await branch.Commit();
 
-        Assert.Single(await branch.Recall().Vault<Post>().All().ToListAsync());
+        Assert.Single(
+            await branch.All<Post>()
+                .ToListAsync()
+        );
     }
 
     [Fact]
@@ -52,12 +65,20 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
-        var seeding = memory.Branches().Branch();
+        var seeding = memory.Branches()
+            .Branch();
         await seeding.Save(post);
         await seeding.Commit();
         var branch =
-            new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new ReadOnlyAuthorScope()), author)
-                .Branches().Branch();
+            new ScopeMemory<Guid>(
+                memory,
+                new EmptyWarps(),
+                new EmptyScopes<Guid>()
+                    .With(new ReadOnlyAuthorScope()),
+                author
+            )
+                .Branches()
+                .Branch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<Post>(post.PostId));
     }
@@ -67,12 +88,20 @@ public sealed class ScopeTests
     {
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
         var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
-        var seeding = memory.Branches().Branch();
+        var seeding = memory.Branches()
+            .Branch();
         await seeding.Save(post);
         await seeding.Commit();
         var branch =
-            new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new AuthorScope()), Guid.NewGuid())
-                .Branches().Branch();
+            new ScopeMemory<Guid>(
+                memory,
+                new EmptyWarps(),
+                new EmptyScopes<Guid>()
+                    .With(new AuthorScope()),
+                Guid.NewGuid()
+            )
+                .Branches()
+                .Branch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<Post>(post.PostId));
     }
@@ -84,15 +113,21 @@ public sealed class ScopeTests
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var branch =
             new ScopeMemory<Guid>(
-                    new RamMemory(new ExampleIdentities(), new EmptyWarps()),
-                    new EmptyWarps(),
-                    new EmptyScopes<Guid>().With(new IndelibleAuthorScope()),
-                    author)
-                .Branches().Branch();
+                new RamMemory(new ExampleIdentities(), new EmptyWarps()),
+                new EmptyWarps(),
+                new EmptyScopes<Guid>()
+                    .With(new IndelibleAuthorScope()),
+                author
+            )
+                .Branches()
+                .Branch();
         await branch.Save(post);
         await branch.Commit();
 
-        Assert.Single(await branch.Recall().Vault<Post>().All().ToListAsync());
+        Assert.Single(
+            await branch.All<Post>()
+                .ToListAsync()
+        );
     }
 
     [Fact]
@@ -101,12 +136,20 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
-        var seeding = memory.Branches().Branch();
+        var seeding = memory.Branches()
+            .Branch();
         await seeding.Save(post);
         await seeding.Commit();
         var branch =
-            new ScopeMemory<Guid>(memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new IndelibleAuthorScope()), author)
-                .Branches().Branch();
+            new ScopeMemory<Guid>(
+                memory,
+                new EmptyWarps(),
+                new EmptyScopes<Guid>()
+                    .With(new IndelibleAuthorScope()),
+                author
+            )
+                .Branches()
+                .Branch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<Post>(post.PostId));
     }

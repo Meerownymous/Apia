@@ -10,7 +10,8 @@ public sealed class ChosenInterfaces(INamedTypeSymbol type, IEnumerable<INamedTy
     : IEnumerable<INamedTypeSymbol>
 {
     public IEnumerator<INamedTypeSymbol> GetEnumerator() =>
-        interfaces.Where(contract => !type.IsRecord || !IsOwnEquality(contract)).GetEnumerator();
+        interfaces.Where(contract => !type.IsRecord || !IsOwnEquality(contract))
+            .GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
@@ -21,5 +22,6 @@ public sealed class ChosenInterfaces(INamedTypeSymbol type, IEnumerable<INamedTy
         IsRecordInLineage(contract.TypeArguments[0]);
 
     private bool IsRecordInLineage(ITypeSymbol equated) =>
-        new Lineage(type).Any(ancestor => ancestor.IsRecord && SymbolEqualityComparer.Default.Equals(ancestor, equated));
+        new Lineage(type)
+            .Any(ancestor => ancestor.IsRecord && SymbolEqualityComparer.Default.Equals(ancestor, equated));
 }

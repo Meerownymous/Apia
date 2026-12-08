@@ -14,7 +14,8 @@ public sealed class StoreBranch(
     IStores stores,
     IIdentities identities,
     IWarps warps,
-    ICommitStep step)
+    ICommitStep step
+)
     : IBranch
 {
     private readonly IStagings stagings = new BranchStagings(identities);
@@ -23,7 +24,8 @@ public sealed class StoreBranch(
 
     public Task Save<T>(T entity)
     {
-        stagings.Entries<T>().Latest.Hold(entity);
+        stagings.Entries<T>().Latest
+            .Hold(entity);
         return Task.CompletedTask;
     }
 

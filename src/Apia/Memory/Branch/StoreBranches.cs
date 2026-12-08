@@ -10,7 +10,8 @@ public sealed class StoreBranches(
     IStores stores,
     IIdentities identities,
     IWarps warps,
-    ICommitStep step)
+    ICommitStep step
+)
     : IBranches
 {
     public IBranch Branch() => new StoreBranch(stores, identities, warps, step);

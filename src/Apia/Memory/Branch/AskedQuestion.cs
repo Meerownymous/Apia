@@ -20,7 +20,8 @@ public sealed class AskedQuestion(
     IIdentities identities,
     IWarps warps,
     IReadOnlyCollection<TypeCommit> commits,
-    IEnumerable<Type> opened)
+    IEnumerable<Type> opened
+)
     : IQuestion
 {
     private readonly IIdentity<Type> named = new NamedTypeId();
@@ -54,9 +55,13 @@ public sealed class AskedQuestion(
     /// <summary>The recall the question is asked again through: these stores beside the staged changes as they stood when it was first asked.</summary>
     private IRecall Frozen(IStores stores, IProducerConsumerCollection<Type> observed)
         => new TypeObservingRecall(
-            new ComposedRecall(new StagedVaults(stores, frozen, identities), warps),
+            new ComposedRecall(
+                new StagedVaults(stores, frozen, identities),
+                warps
+            ),
             warps,
-            observed);
+            observed
+        );
 
     /// <summary>The commits recorded for the types with these ids.</summary>
     private static HashSet<TypeCommit> Of(IEnumerable<TypeCommit> commits, IReadOnlySet<Guid> ids)
