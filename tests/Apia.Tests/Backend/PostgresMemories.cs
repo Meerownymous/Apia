@@ -17,7 +17,7 @@ namespace Apia.Tests.Backend;
 /// The Postgres backend at the given connection, each memory in a schema and a small pool of its own, committing
 /// as widely as that pool, its types kept by the given specialised stores where they name one.
 /// </summary>
-public sealed class PostgresMemories(string connection, int pool, IStoresIn<IDocumentSession> stores)
+public sealed class PostgresMemories(string connection, int pool, IStoresPerCommit<IDocumentSession> stores)
     : ITheoryMemories
 {
     private const int Pool = 12;
@@ -27,7 +27,7 @@ public sealed class PostgresMemories(string connection, int pool, IStoresIn<IDoc
     {
     }
 
-    public PostgresMemories(string connection, IStoresIn<IDocumentSession> stores)
+    public PostgresMemories(string connection, IStoresPerCommit<IDocumentSession> stores)
         : this(connection, Pool, stores)
     {
     }
@@ -45,7 +45,7 @@ public sealed class PostgresMemories(string connection, int pool, IStoresIn<IDoc
 
     private IMemory Composed(
         IWarps warps,
-        IStoresIn<IDocumentSession> specialised,
+        IStoresPerCommit<IDocumentSession> specialised,
         Func<IDocumentStore, IContents> contents
     ) =>
         Composed(
@@ -58,7 +58,7 @@ public sealed class PostgresMemories(string connection, int pool, IStoresIn<IDoc
     private IMemory Composed(
         IDocumentStore documents,
         IWarps warps,
-        IStoresIn<IDocumentSession> specialised,
+        IStoresPerCommit<IDocumentSession> specialised,
         Func<IDocumentStore, IContents> contents
     ) =>
         new PostgresMemory(

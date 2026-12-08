@@ -82,7 +82,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         IIdentities identities,
         IWarps warps,
         IGuard commits,
-        IStoresIn<IDocumentSession> stores
+        IStoresPerCommit<IDocumentSession> stores
     )
         : this(store, identities, warps, new EmptyBlobs(), commits, stores)
     {
@@ -103,7 +103,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         IWarps warps,
         IBlobs blobs,
         IGuard commits,
-        IStoresIn<IDocumentSession> stores
+        IStoresPerCommit<IDocumentSession> stores
     )
         : this(
             store,
@@ -128,7 +128,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         IBlobs blobs,
         IContents contents,
         IGuard commits,
-        IStoresIn<IDocumentSession> stores
+        IStoresPerCommit<IDocumentSession> stores
     )
         : base(() =>
             Composed(
@@ -204,7 +204,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         IWarps warps,
         IBlobs blobs,
         IGuard commits,
-        IStoresIn<IDocumentSession> stores
+        IStoresPerCommit<IDocumentSession> stores
     ) =>
         Composed(
             store,
@@ -224,7 +224,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         IBlobs blobs,
         IContents contents,
         IGuard commits,
-        IStoresIn<IDocumentSession> stores
+        IStoresPerCommit<IDocumentSession> stores
     )
     {
         var identified = new BlobIdentities(blobs, identities);

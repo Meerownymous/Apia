@@ -2,17 +2,16 @@ using Apia.Memory.Store;
 
 namespace Apia.Composition;
 
-/// <summary>Fluent composition of <see cref="IStoresIn{TTransaction}"/> out of <see cref="StoresWith{TTransaction, TEntity}"/>.</summary>
+/// <summary>Fluent composition of <see cref="IStoresPerCommit{TCommit}"/> out of <see cref="StoresWith{TCommit, TEntity}"/>.</summary>
 public static class StoreSmarts
 {
     /// <summary>
-    /// These stores, extended by a specialised store of type T, made in each transaction of the memory.
-    /// The store writes through the transaction it is given and nowhere else, so it commits in the memory's
-    /// one transaction.
+    /// These stores, extended by a specialised store of type T, made for each commit of the memory.
+    /// The store writes through what its commit hands it and nowhere else, so it lands in the memory's one commit.
     /// </summary>
-    public static IStoresIn<TTransaction> With<TTransaction, T>(
-        this IStoresIn<TTransaction> stores,
-        Func<TTransaction, IStore<T>> store
+    public static IStoresPerCommit<TCommit> With<TCommit, T>(
+        this IStoresPerCommit<TCommit> stores,
+        Func<TCommit, IStore<T>> store
     ) =>
-        new StoresWith<TTransaction, T>(stores, store);
+        new StoresWith<TCommit, T>(stores, store);
 }

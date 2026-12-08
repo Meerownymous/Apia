@@ -18,7 +18,7 @@ namespace Apia.Postgres;
 /// A commit the database keeps refusing while every read stands ends in TimeoutException after thirty seconds.
 /// </remarks>
 public sealed class PatientCommitStep(
-    IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores, ICommitStep inner
+    IDocumentStore store, IIdentities identities, IStoresPerCommit<IDocumentSession> stores, ICommitStep inner
 )
     : CommitStepEnvelope(async staged =>
     {
@@ -58,7 +58,7 @@ public sealed class PatientCommitStep(
     private static async Task<IReadOnlyCollection<Changed>> Overtaken(
         IDocumentStore store,
         IIdentities identities,
-        IStoresIn<IDocumentSession> stores,
+        IStoresPerCommit<IDocumentSession> stores,
         IStagings staged
     )
     {

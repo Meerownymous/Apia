@@ -27,7 +27,7 @@ public sealed class PostgresBranch : IBranch
         IBlobs blobs,
         IContents contents,
         IGuard commits,
-        IStoresIn<IDocumentSession> stores
+        IStoresPerCommit<IDocumentSession> stores
     )
         : this(
             new Lazy<IDocumentSession>(() => store.LightweightSession()),
@@ -50,7 +50,7 @@ public sealed class PostgresBranch : IBranch
         IBlobs blobs,
         IContents contents,
         IGuard commits,
-        IStoresIn<IDocumentSession> stores
+        IStoresPerCommit<IDocumentSession> stores
     )
     {
         this.session = session;

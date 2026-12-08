@@ -23,7 +23,7 @@ namespace Apia.File;
 /// type grows, and All and Matching stream the whole type from one state while commits go ahead. A directory an earlier
 /// version of this backend wrote throws InvalidOperationException. Move to Postgres once those grow expensive; the use cases stay. One entity type
 /// takes a specialised store at composition, the seam that replaces it without touching a use case; the memory
-/// keeps one transaction, its publication, and every store stages its files there. A specialised store takes
+/// commits through one publication, and every store stages its files there. A specialised store takes
 /// the state its All and Matching stream by their first entity, and commits go out while the rest streams. A
 /// blob's raw data lies in a file of its own under <c>contents</c>.
 /// </remarks>
@@ -51,7 +51,7 @@ public sealed class FileMemory : MemoryEnvelope
     }
 
     /// <summary>A memory in which the given types keep a specialised store, made once in the publication whose files become visible together.</summary>
-    public FileMemory(string directory, IIdentities identities, IWarps warps, IStoresIn<IPublication> stores)
+    public FileMemory(string directory, IIdentities identities, IWarps warps, IStoresPerCommit<IPublication> stores)
         : this(directory, identities, warps, new EmptyBlobs(), stores)
     {
     }
@@ -68,7 +68,7 @@ public sealed class FileMemory : MemoryEnvelope
         IIdentities identities,
         IWarps warps,
         IBlobs blobs,
-        IStoresIn<IPublication> stores
+        IStoresPerCommit<IPublication> stores
     )
         : base(() =>
             Composed(
@@ -92,7 +92,7 @@ public sealed class FileMemory : MemoryEnvelope
         IWarps warps,
         IBlobs blobs,
         IContents contents,
-        IStoresIn<IPublication> stores
+        IStoresPerCommit<IPublication> stores
     )
         : base(() =>
             Composed(
@@ -113,7 +113,7 @@ public sealed class FileMemory : MemoryEnvelope
         IIdentities identities,
         IWarps warps,
         IBlobs blobs,
-        IStoresIn<IPublication> stores
+        IStoresPerCommit<IPublication> stores
     ) =>
         Composed(
             directory,
@@ -133,7 +133,7 @@ public sealed class FileMemory : MemoryEnvelope
         IWarps warps,
         IBlobs blobs,
         IContents contents,
-        IStoresIn<IPublication> stores
+        IStoresPerCommit<IPublication> stores
     )
     {
         var identified = new BlobIdentities(blobs, identities);

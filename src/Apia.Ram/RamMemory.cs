@@ -17,8 +17,8 @@ namespace Apia.Ram;
 /// <remarks>
 /// Entities stay in memory as the instances saved, so give the use case immutable entities. Commits run one at
 /// a time and a read sees the state before or after a commit. One entity type takes a specialised store at
-/// composition, the seam that replaces it without touching a use case; the memory keeps one transaction, its
-/// held-back writings, and every store writes through it. Name the blob types it keeps through a constructor
+/// composition, the seam that replaces it without touching a use case; every store writes into the
+/// held-back writings of the commit it is made for. Name the blob types it keeps through a constructor
 /// that takes <see cref="IBlobs"/>.
 /// </remarks>
 public sealed class RamMemory : MemoryEnvelope
@@ -40,7 +40,7 @@ public sealed class RamMemory : MemoryEnvelope
     }
 
     /// <summary>A memory in which the given types keep a specialised store, made once in the writings a commit holds back until every store has taken its share.</summary>
-    public RamMemory(IIdentities identities, IWarps warps, IStoresIn<ICollection<IWriting>> stores)
+    public RamMemory(IIdentities identities, IWarps warps, IStoresPerCommit<ICollection<IWriting>> stores)
         : this(identities, warps, new EmptyBlobs(), stores)
     {
     }
@@ -52,7 +52,7 @@ public sealed class RamMemory : MemoryEnvelope
     }
 
     /// <summary>A memory keeping blobs of the given blob types, in which the given types keep a specialised store made once in the held-back writings.</summary>
-    public RamMemory(IIdentities identities, IWarps warps, IBlobs blobs, IStoresIn<ICollection<IWriting>> stores)
+    public RamMemory(IIdentities identities, IWarps warps, IBlobs blobs, IStoresPerCommit<ICollection<IWriting>> stores)
         : this(identities, warps, blobs, new RamContents(), stores)
     {
     }
@@ -66,7 +66,7 @@ public sealed class RamMemory : MemoryEnvelope
         IWarps warps,
         IBlobs blobs,
         IContents contents,
-        IStoresIn<ICollection<IWriting>> stores
+        IStoresPerCommit<ICollection<IWriting>> stores
     )
         : base(() =>
             Composed(
@@ -86,7 +86,7 @@ public sealed class RamMemory : MemoryEnvelope
         IWarps warps,
         IBlobs blobs,
         IContents contents,
-        IStoresIn<ICollection<IWriting>> stores
+        IStoresPerCommit<ICollection<IWriting>> stores
     )
     {
         var identified = new BlobIdentities(blobs, identities);

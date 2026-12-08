@@ -16,7 +16,7 @@ namespace Apia.Postgres;
 /// <see cref="PatientCommitStep"/>.
 /// </summary>
 public sealed class PostgresCommitStep(
-    IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores
+    IDocumentStore store, IIdentities identities, IStoresPerCommit<IDocumentSession> stores
 )
     : CommitStepEnvelope(async staged =>
     {
@@ -47,7 +47,7 @@ public sealed class PostgresCommitStep(
     private static async Task Furnish(
         IDocumentStore store,
         IIdentities identities,
-        IStoresIn<IDocumentSession> stores,
+        IStoresPerCommit<IDocumentSession> stores,
         IStagings staged
     )
     {
@@ -113,8 +113,8 @@ public sealed class PostgresCommitStep(
         };
 
     /// <summary>The given specialised stores, noting every type they leave to a Marten document table.</summary>
-    private sealed class StoresNotingDocumentTypes(IStoresIn<IDocumentSession> inner, ICollection<Type> documents)
-        : IStoresIn<IDocumentSession>
+    private sealed class StoresNotingDocumentTypes(IStoresPerCommit<IDocumentSession> inner, ICollection<Type> documents)
+        : IStoresPerCommit<IDocumentSession>
     {
         public OneOf<IStore<T>, None> Store<T>(IDocumentSession session) =>
             inner.Store<T>(session)

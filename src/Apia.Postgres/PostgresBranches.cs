@@ -15,7 +15,7 @@ public sealed class PostgresBranches(
     IBlobs blobs,
     IContents contents,
     IGuard commits,
-    IStoresIn<IDocumentSession> stores
+    IStoresPerCommit<IDocumentSession> stores
 )
     : BranchesEnvelope(() =>
         new PostgresBranch(store, identities, warps, blobs, contents, commits, stores)

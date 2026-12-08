@@ -25,7 +25,7 @@ public sealed class FileMemoriesWithPostStore : ITheoryMemories
     private static IMemory Composed(
         string directory,
         IWarps warps,
-        Func<IStoresIn<IPublication>, IStoresIn<IPublication>> extended
+        Func<IStoresPerCommit<IPublication>, IStoresPerCommit<IPublication>> extended
     ) =>
         new FileMemory(
             directory,
@@ -50,14 +50,14 @@ public sealed class FileMemoriesWithPostStore : ITheoryMemories
 
     private static string Fresh() => Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
 
-    private static IStoresIn<IPublication> PostStore(string directory) =>
+    private static IStoresPerCommit<IPublication> PostStore(string directory) =>
         PostStore(
             Path.Combine(directory, "posts"),
             new EmptyStores<IPublication>()
         );
 
     /// <summary>The given stores, extended by a file store of posts in their own folder, read beside each other.</summary>
-    private static IStoresIn<IPublication> PostStore(string folder, IStoresIn<IPublication> stores) =>
+    private static IStoresPerCommit<IPublication> PostStore(string folder, IStoresPerCommit<IPublication> stores) =>
         stores.With(publication =>
             new FileStore<Post>(
                 new GivenIdentity<Post>(new ExampleIdentities()),
