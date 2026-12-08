@@ -10,5 +10,8 @@ public enum PostKind
     Link,
 
     /// <summary>A text, whose content is the text itself.</summary>
-    Text
+    Text,
+
+    /// <summary>A photo, whose content is its caption and whose picture is the photo kept under the post's id.</summary>
+    Photo
 }

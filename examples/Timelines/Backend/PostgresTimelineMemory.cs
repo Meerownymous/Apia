@@ -36,6 +36,7 @@ public sealed class PostgresTimelineMemory(string connection, string schema) : M
         }),
         new TimelineIdentities(),
         new EmptyWarps(),
+        new TimelineBlobs(),
         new ProcessGuard(
             new SemaphoreSlim(Pool, Pool)
         )

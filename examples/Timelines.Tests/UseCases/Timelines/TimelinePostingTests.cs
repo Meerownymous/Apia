@@ -107,6 +107,22 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
+    public async Task Run_IsUnacceptable_WhenAPhotoComesWithoutItsPicture(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel)
+            .Plant(memory);
+
+        Assert.True(
+            await new TimelinePosting(memory.Branches(), new StepClock())
+                .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Photo, "Vienna at night"))
+                .Match(_ => false, _ => false, _ => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
     public async Task Run_IsUnacceptable_WhenALinkIsNoWebAddress(IFreshMemories memories)
     {
         var memory = memories.Memory();

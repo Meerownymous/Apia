@@ -36,10 +36,16 @@ public sealed class TimelinePosting(IBranches branches, IClock clock)
     private static Post NewPost(Wish wish, IClock clock) =>
         new(Guid.NewGuid(), wish.TimelineId, wish.OwnerId, wish.Kind, wish.Content, clock.Moment());
 
-    /// <summary>Whether the content is what the kind remembers: a web address for a link, some words otherwise.</summary>
+    /// <summary>
+    /// Whether the content is what the kind remembers: a web address for a link, some words for a place or a text.
+    /// A photo comes with its picture, which <see cref="PhotoPosting.TimelinePhotoPosting"/> takes.
+    /// </summary>
     private static bool Acceptable(Wish wish) =>
-        wish.Kind == PostKind.Link
-            ? Uri.TryCreate(wish.Content, UriKind.Absolute, out var address)
-                && address.Scheme is "http" or "https"
-            : !string.IsNullOrWhiteSpace(wish.Content);
+        wish.Kind switch
+        {
+            PostKind.Link => Uri.TryCreate(wish.Content, UriKind.Absolute, out var address)
+                && address.Scheme is "http" or "https",
+            PostKind.Photo => false,
+            _ => !string.IsNullOrWhiteSpace(wish.Content)
+        };
 }

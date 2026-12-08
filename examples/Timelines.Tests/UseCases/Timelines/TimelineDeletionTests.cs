@@ -1,8 +1,10 @@
 using Apia;
+using Apia.Blobs;
 using Apia.Seeding;
 using Xunit;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
+using Timelines.UseCases.Photos;
 using Timelines.UseCases.Posts.ByOwnerAndTag;
 using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Posts.Tagging;
@@ -28,6 +30,31 @@ public sealed class TimelineDeletionTests
         Assert.Empty(
             await new TimelinesByOwner(memory.Recall())
                 .Run(new(travel.OwnerId))
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Run_RemovesThePhotosOfThePostsInIt(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(
+            travel,
+            new PostOfTimeline(
+                postId,
+                "Vienna at night",
+                new PhotoOfPost(1, 2, 3)
+            )
+        )
+            .Plant(memory);
+        await new TimelineDeletion(memory.Branches())
+            .Run(new(travel.OwnerId, travel.TimelineId));
+
+        Assert.True(
+            await memory.Entity<Blob<Photo>>(postId)
+                .Match(_ => false, _ => true)
         );
     }
 
