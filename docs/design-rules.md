@@ -61,18 +61,20 @@ The body shows the whole flow: what it reads, what it refuses, what it saves and
 
 ```csharp
 public sealed class PostTagging(IBranches branches)
-    : WritingUseCaseEnvelope<PostTagging.Wish, Tag, NoSuchPost, Unacceptable>(async (wish, answer) =>
+    : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async wish =>
     {
         var branch = branches.Branch();
         var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
             .Includes(wish.PostId);
-        var labelled = !string.IsNullOrWhiteSpace(wish.Label);
-        return await answer.Require(owns, () => new NoSuchPost(wish.PostId))
-            .Require(labelled, () => new Unacceptable("A tag needs a label."))
-            .ThenSave(
-                branch,
-                NewTag(wish)
-            );
+        var tag = NewTag(wish);
+        return !owns
+            ? new NoSuchPost(wish.PostId)
+            : string.IsNullOrWhiteSpace(wish.Label)
+                ? new Unacceptable("A tag needs a label.")
+                : await branch.Save(tag)
+                    .Then(branch.Commit) is { Value: Stale stale }
+                        ? stale
+                        : tag;
     })
 {
     /// <summary>A person's wish to label one of their posts.</summary>
@@ -82,16 +84,6 @@ public sealed class PostTagging(IBranches branches)
 
 - One line for each step that matters. A reader follows the use case from the body alone.
 - A well-named method carries the detail of a step and does the one thing its name says.
-- A use case that writes ends in a chain on its answer, one line for each case: `Require` for each requirement, then the
-  write.
-- One that saves a single entity hands it to `ThenSave`, which saves it, commits and answers with it, so the entity is
-  named once. One that changes more stages those changes above the chain and ends in `ThenCommit`.
-- A requirement is stated in the affirmative: `owns`, `labelled`, `titled`, `acceptable`. One that takes a call is named
-  in a variable above the chain.
-- The first requirement that fails answers with its refusal and leaves the memory as it was, and a test holds each
-  refusal to that. A stale commit answers `Stale`.
-- A use case that writes wears `WritingUseCaseEnvelope`: it names its outcomes, success first, the envelope adds `Stale`
-  to them and hands the body the `IAnswer`.
 
 ### Folders of an application
 
@@ -100,9 +92,7 @@ The folders are the entities of the problem domain, and each name says what the 
 ```text
 UseCases/
 ├── IUseCase, UseCaseEnvelope, AsUseCase     the shape of a use case
-├── WritingUseCaseEnvelope                   the shape of a use case that writes
 ├── IOwnership, IChange                      the shape of a step that use cases share
-├── IAnswer, OpenAnswer, RefusedAnswer       the answer a writing use case ends in
 ├── Deleted, Unacceptable                    outcomes that every entity shares
 ├── Posts/
 │   ├── Post, PostKind, PostIdentity, NoSuchPost, PostOwnership
@@ -146,8 +136,8 @@ An expression carries one await. `OutcomeSmarts` chains and matches what is stil
 ### Union types
 
 A union is spelled once, where it is declared. `Match` infers its result from its cases; where the two cases share
-no type, a conditional or a switch takes its place and is typed by its target:
-`owns ? tag : new NoSuchPost(wish.PostId)`.
+no type, a conditional takes its place and is typed by its target:
+`await branch.Save(tag).Then(branch.Commit) is { Value: Stale stale } ? stale : tag`.
 
 ### Reading entities
 

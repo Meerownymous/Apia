@@ -1,25 +1,30 @@
 using System.Security.Cryptography;
 using System.Text;
+using Apia;
 using Apia.Identity;
 using Apia.Memory.Branch;
+using Apia.Memory.Branch.Commit;
+using OneOf;
 using Timelines.UseCases.Tags;
 
 namespace Timelines.UseCases.Posts.Tagging;
 
 /// <summary>Labels a post of the person; the same label on the same post is one tag.</summary>
 public sealed class PostTagging(IBranches branches)
-    : WritingUseCaseEnvelope<PostTagging.Wish, Tag, NoSuchPost, Unacceptable>(async (wish, answer) =>
+    : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async wish =>
     {
         var branch = branches.Branch();
         var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
             .Includes(wish.PostId);
-        var labelled = !string.IsNullOrWhiteSpace(wish.Label);
-        return await answer.Require(owns, () => new NoSuchPost(wish.PostId))
-            .Require(labelled, () => new Unacceptable("A tag needs a label."))
-            .ThenSave(
-                branch,
-                NewTag(wish)
-            );
+        var tag = NewTag(wish);
+        return !owns
+            ? new NoSuchPost(wish.PostId)
+            : string.IsNullOrWhiteSpace(wish.Label)
+                ? new Unacceptable("A tag needs a label.")
+                : await branch.Save(tag)
+                    .Then(branch.Commit) is { Value: Stale stale }
+                        ? stale
+                        : tag;
     })
 {
     /// <summary>A person's wish to label one of their posts.</summary>

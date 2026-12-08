@@ -1,18 +1,23 @@
+using Apia;
 using Apia.Memory.Branch;
+using Apia.Memory.Branch.Commit;
+using OneOf;
 
 namespace Timelines.UseCases.Timelines.Creation;
 
 /// <summary>Gives a person a new timeline; any number of timelines per person is possible.</summary>
 public sealed class TimelineCreation(IBranches branches)
-    : WritingUseCaseEnvelope<TimelineCreation.Wish, Timeline, Unacceptable>(async (wish, answer) =>
+    : UseCaseEnvelope<TimelineCreation.Wish, OneOf<Timeline, Unacceptable, Stale>>(async wish =>
     {
         var branch = branches.Branch();
-        var titled = !string.IsNullOrWhiteSpace(wish.Title);
-        return await answer.Require(titled, () => new Unacceptable("A timeline needs a title."))
-            .ThenSave(
-                branch,
-                new Timeline(Guid.NewGuid(), wish.OwnerId, wish.Title)
-            );
+        var timeline = new Timeline(Guid.NewGuid(), wish.OwnerId, wish.Title);
+        return string.IsNullOrWhiteSpace(wish.Title)
+            ? new Unacceptable("A timeline needs a title.")
+            : await branch
+                .Save(timeline)
+                .Then(branch.Commit) is { Value: Stale stale }
+                    ? stale
+                    : timeline;
     })
 {
     /// <summary>A person's wish for a new timeline of the given title.</summary>
