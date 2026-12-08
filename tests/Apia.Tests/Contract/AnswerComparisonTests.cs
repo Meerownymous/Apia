@@ -20,21 +20,26 @@ public sealed class AnswerComparisonTests
         var author = Guid.NewGuid();
         var asking = memory.Branches()
             .Branch();
-        await asking.Projection(new PostCountQuery(author));
+        await asking.Projection(
+            new PostCountQuery(author)
+        );
         var meddling = memory.Branches()
             .Branch();
         await meddling.Save(
             new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
         );
         await meddling.Commit();
-        await asking.Save(new User(author, "Ada"));
+        await asking.Save(
+            new User(author, "Ada")
+        );
 
         Assert.Equal(
             new[] { new ChangedAnswer($"{new PostCountQuery(author)}") },
-            (await asking.Commit()).Match(
-                _ => throw new InvalidOperationException("Committed"),
-                stale => stale.Answers
-            )
+            (await asking.Commit())
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Answers
+                )
         );
     }
 
@@ -52,7 +57,10 @@ public sealed class AnswerComparisonTests
         await seeding.Commit();
         var asking = memory.Branches()
             .Branch();
-        await asking.Aggregate(new UserFeedQuery(author.UserId, 10))
+        await asking
+            .Aggregate(
+                new UserFeedQuery(author.UserId, 10)
+            )
             .ToListAsync();
         var meddling = memory.Branches()
             .Branch();
@@ -60,14 +68,17 @@ public sealed class AnswerComparisonTests
             new Post(Guid.NewGuid(), author.UserId, "a thought", 0, DateTime.UtcNow)
         );
         await meddling.Commit();
-        await asking.Save(new Measurement(Guid.NewGuid(), 1));
+        await asking.Save(
+            new Measurement(Guid.NewGuid(), 1)
+        );
 
         Assert.Equal(
             new[] { new ChangedAnswer($"{new UserFeedQuery(author.UserId, 10)}") },
-            (await asking.Commit()).Match(
-                _ => throw new InvalidOperationException("Committed"),
-                stale => stale.Answers
-            )
+            (await asking.Commit())
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Answers
+                )
         );
     }
 
@@ -97,10 +108,11 @@ public sealed class AnswerComparisonTests
 
         Assert.Equal(
             new[] { new ChangedAnswer("AllEntities { EntityType = User }") },
-            (await streaming.Commit()).Match(
-                _ => throw new InvalidOperationException("Committed"),
-                stale => stale.Answers
-            )
+            (await streaming.Commit())
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Answers
+                )
         );
     }
 
@@ -117,12 +129,17 @@ public sealed class AnswerComparisonTests
             .ToListAsync();
         var meddling = memory.Branches()
             .Branch();
-        await meddling.Save(new User(Guid.NewGuid(), "Ralph"));
+        await meddling.Save(
+            new User(Guid.NewGuid(), "Ralph")
+        );
         await meddling.Commit();
-        await streaming.Save(new User(Guid.NewGuid(), "Bart"));
+        await streaming.Save(
+            new User(Guid.NewGuid(), "Bart")
+        );
 
         Assert.True(
-            (await streaming.Commit()).Match(_ => false, _ => true)
+            (await streaming.Commit())
+                .Match(_ => false, _ => true)
         );
     }
 
@@ -144,14 +161,17 @@ public sealed class AnswerComparisonTests
             new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
         );
         await meddling.Commit();
-        await asking.Save(new User(author, "Ada"));
+        await asking.Save(
+            new User(author, "Ada")
+        );
 
         Assert.StartsWith(
             "MatchingEntities { EntityType = Post, Conditions = [post => (post.AuthorId == ",
-            (await asking.Commit()).Match(
-                _ => throw new InvalidOperationException("Committed"),
-                stale => stale.Answers.Single().Query
-            )
+            (await asking.Commit())
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Answers.Single().Query
+                )
         );
     }
 
@@ -163,13 +183,16 @@ public sealed class AnswerComparisonTests
         var author = Guid.NewGuid();
         var booking = memory.Branches()
             .Branch();
-        await booking.Projection(new PostCountQuery(author));
+        await booking.Projection(
+            new PostCountQuery(author)
+        );
         await booking.Save(
             new Post(Guid.NewGuid(), author, "booked", 0, DateTime.UtcNow)
         );
 
         Assert.True(
-            (await booking.Commit()).Match(_ => true, _ => false)
+            (await booking.Commit())
+                .Match(_ => true, _ => false)
         );
     }
 
@@ -183,7 +206,9 @@ public sealed class AnswerComparisonTests
         var author = Guid.NewGuid();
         var booking = memory.Branches()
             .Branch();
-        await booking.Projection(new PostCountQuery(author));
+        await booking.Projection(
+            new PostCountQuery(author)
+        );
         await booking.Save(
             new Post(Guid.NewGuid(), author, "booked", 0, DateTime.UtcNow)
         );
@@ -195,7 +220,8 @@ public sealed class AnswerComparisonTests
         await elsewhere.Commit();
 
         Assert.True(
-            (await booking.Commit()).Match(_ => true, _ => false)
+            (await booking.Commit())
+                .Match(_ => true, _ => false)
         );
     }
 
@@ -207,17 +233,22 @@ public sealed class AnswerComparisonTests
         var author = Guid.NewGuid();
         var asking = memory.Branches()
             .Branch();
-        await asking.Projection(new PostCountQuery(author));
+        await asking.Projection(
+            new PostCountQuery(author)
+        );
         var elsewhere = memory.Branches()
             .Branch();
         await elsewhere.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
         );
         await elsewhere.Commit();
-        await asking.Save(new User(author, "Ada"));
+        await asking.Save(
+            new User(author, "Ada")
+        );
 
         Assert.True(
-            (await asking.Commit()).Match(_ => true, _ => false)
+            (await asking.Commit())
+                .Match(_ => true, _ => false)
         );
     }
 
@@ -230,7 +261,9 @@ public sealed class AnswerComparisonTests
         var post = new Post(Guid.NewGuid(), author, "fleeting", 0, DateTime.UtcNow);
         var asking = memory.Branches()
             .Branch();
-        await asking.Projection(new PostCountQuery(author));
+        await asking.Projection(
+            new PostCountQuery(author)
+        );
         var adding = memory.Branches()
             .Branch();
         await adding.Save(post);
@@ -239,10 +272,13 @@ public sealed class AnswerComparisonTests
             .Branch();
         await removing.Delete<Post>(post.PostId);
         await removing.Commit();
-        await asking.Save(new User(author, "Ada"));
+        await asking.Save(
+            new User(author, "Ada")
+        );
 
         Assert.True(
-            (await asking.Commit()).Match(_ => true, _ => false)
+            (await asking.Commit())
+                .Match(_ => true, _ => false)
         );
     }
 
@@ -263,17 +299,22 @@ public sealed class AnswerComparisonTests
         await seeding.Commit();
         var asking = memory.Branches()
             .Branch();
-        await asking.Projection(new AuthoredPostIdsQuery(author));
+        await asking.Projection(
+            new AuthoredPostIdsQuery(author)
+        );
         var elsewhere = memory.Branches()
             .Branch();
         await elsewhere.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
         );
         await elsewhere.Commit();
-        await asking.Save(new User(author, "Ada"));
+        await asking.Save(
+            new User(author, "Ada")
+        );
 
         Assert.True(
-            (await asking.Commit()).Match(_ => true, _ => false)
+            (await asking.Commit())
+                .Match(_ => true, _ => false)
         );
     }
 
@@ -284,7 +325,9 @@ public sealed class AnswerComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var seeding = memory.Branches()
             .Branch();
-        await seeding.Save(new User(Guid.NewGuid(), "Ada"));
+        await seeding.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
         await seeding.Commit();
         var streaming = memory.Branches()
             .Branch();
@@ -296,10 +339,13 @@ public sealed class AnswerComparisonTests
             new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow)
         );
         await elsewhere.Commit();
-        await streaming.Save(new User(Guid.NewGuid(), "Bart"));
+        await streaming.Save(
+            new User(Guid.NewGuid(), "Bart")
+        );
 
         Assert.True(
-            (await streaming.Commit()).Match(_ => true, _ => false)
+            (await streaming.Commit())
+                .Match(_ => true, _ => false)
         );
     }
 }

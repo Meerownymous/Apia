@@ -35,7 +35,9 @@ public sealed class StoreBranch(
         return Task.CompletedTask;
     }
 
-    public Task<OneOf<Committed, Stale>> Commit() => new ConfirmedCommitStep(stores, step).Outcome(stagings);
+    public Task<OneOf<Committed, Stale>> Commit() =>
+        new ConfirmedCommitStep(stores, step)
+            .Outcome(stagings);
 
     private static void Remove<T>(Staged<T> staged, Guid id)
     {

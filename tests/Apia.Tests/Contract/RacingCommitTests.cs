@@ -327,16 +327,32 @@ public sealed class RacingCommitTests
         foreach (var round in Enumerable.Range(0, 20))
         {
             var venue = Guid.NewGuid();
-            var seeding = memory.Branches().Branch();
-            await seeding.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 1", 0, DateTime.UtcNow));
-            await seeding.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 2", 0, DateTime.UtcNow));
+            var seeding = memory.Branches()
+                .Branch();
+            await seeding.Save(
+                new Post(Guid.NewGuid(), venue, $"round-{round} seat 1", 0, DateTime.UtcNow)
+            );
+            await seeding.Save(
+                new Post(Guid.NewGuid(), venue, $"round-{round} seat 2", 0, DateTime.UtcNow)
+            );
             await seeding.Commit();
-            var racing = Enumerable.Range(0, 8).Select(_ => memory.Branches().Branch()).ToList();
+            var racing = Enumerable
+                .Range(0, 8)
+                .Select(_ =>
+                    memory.Branches()
+                        .Branch()
+                )
+                .ToList();
             foreach (var branch in racing)
-                if (await branch.Projection(new PostCountQuery(venue)) < 3)
+            {
+                var seated = await branch.Projection(
+                    new PostCountQuery(venue)
+                );
+                if (seated < 3)
                     await branch.Save(
                         new Post(Guid.NewGuid(), venue, $"round-{round} seat 3", 0, DateTime.UtcNow)
                     );
+            }
             var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             // Held in a variable: the commits have to be scheduled and waiting
             // before the gate opens, or they start one after another and never race at all.
@@ -349,7 +365,8 @@ public sealed class RacingCommitTests
                 .ToList();
             released.SetResult();
             committed.Add(
-                (await Task.WhenAll(commits)).Count(outcome => outcome.Match(_ => true, _ => false))
+                (await Task.WhenAll(commits))
+                    .Count(outcome => outcome.Match(_ => true, _ => false))
             );
         }
 

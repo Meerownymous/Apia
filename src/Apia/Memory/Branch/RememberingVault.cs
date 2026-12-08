@@ -16,8 +16,8 @@ public sealed class RememberingVault<T>(IRecall remembering, IVault<T> inner) : 
 
     public IAsyncEnumerable<T> All() => remembering.Aggregate(new AllEntities<T>());
 
-    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
-        => remembering.Aggregate(
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
+        remembering.Aggregate(
             new MatchingEntities<T>(conditions)
         );
 }

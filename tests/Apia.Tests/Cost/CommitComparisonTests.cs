@@ -71,12 +71,22 @@ public sealed class CommitComparisonTests
     {
         var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
         var askings = new List<Guid>();
-        var asking = memory.Branches().Branch();
-        await asking.Recall().Projection(new TalliedPostCountQuery(Guid.NewGuid(), askings));
-        var elsewhere = memory.Branches().Branch();
-        await elsewhere.Save(new User(Guid.NewGuid(), "Ralph"));
+        var asking = memory.Branches()
+            .Branch();
+        await asking
+            .Recall()
+            .Projection(
+                new TalliedPostCountQuery(Guid.NewGuid(), askings)
+            );
+        var elsewhere = memory.Branches()
+            .Branch();
+        await elsewhere.Save(
+            new User(Guid.NewGuid(), "Ralph")
+        );
         await elsewhere.Commit();
-        await asking.Save(new Measurement(Guid.NewGuid(), 1));
+        await asking.Save(
+            new Measurement(Guid.NewGuid(), 1)
+        );
         await asking.Commit();
 
         Assert.Single(askings);
@@ -87,12 +97,22 @@ public sealed class CommitComparisonTests
     {
         var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
         var askings = new List<Guid>();
-        var asking = memory.Branches().Branch();
-        await asking.Recall().Projection(new TalliedPostCountQuery(Guid.NewGuid(), askings));
-        var elsewhere = memory.Branches().Branch();
-        await elsewhere.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
+        var asking = memory.Branches()
+            .Branch();
+        await asking
+            .Recall()
+            .Projection(
+                new TalliedPostCountQuery(Guid.NewGuid(), askings)
+            );
+        var elsewhere = memory.Branches()
+            .Branch();
+        await elsewhere.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+        );
         await elsewhere.Commit();
-        await asking.Save(new Measurement(Guid.NewGuid(), 1));
+        await asking.Save(
+            new Measurement(Guid.NewGuid(), 1)
+        );
         await asking.Commit();
 
         Assert.Equal(2, askings.Count);

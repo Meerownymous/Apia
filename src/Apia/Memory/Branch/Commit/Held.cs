@@ -1,4 +1,4 @@
 namespace Apia.Memory.Branch.Commit;
 
-/// <summary>That an answer a branch decided on still holds.</summary>
-public readonly record struct Held;
+/// <summary>A question a branch asked whose answer still holds, named by its query as the query prints.</summary>
+public readonly record struct Held(string Query);

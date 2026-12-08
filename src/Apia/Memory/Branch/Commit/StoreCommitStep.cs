@@ -28,13 +28,20 @@ public sealed class StoreCommitStep(IStores stores, int spread) : ICommitStep
             staged.Questions(),
             stores
         );
-        if (unconfirmed.Count > 0)
-            return new Stale(await changes.StaleReads(), unconfirmed);
+        return unconfirmed.Count > 0
+            ? new Stale(await changes.StaleReads(), unconfirmed)
+            : await Written(changes, resolved);
+    }
+
+    /// <summary>Committed once the changes and their type commits are written, Stale where a store refuses the writing.</summary>
+    private async Task<OneOf<Committed, Stale>> Written(IStagedChanges changes, IWriting resolved)
+    {
         OneOf<Committed, Stale> outcome;
         try
         {
             await resolved.Write();
-            await Recorded(changes.Writes()).Write();
+            await Recorded(changes.Writes())
+                .Write();
             outcome = new Committed(changes.Writes());
         }
         catch (DBConcurrencyException)
@@ -45,21 +52,38 @@ public sealed class StoreCommitStep(IStores stores, int spread) : ICommitStep
     }
 
     /// <summary>A fresh commit of each type these entities belong to, ready to be written beside the changes, standing on no read.</summary>
-    private IWriting Recorded(IEnumerable<Changed> written)
-        => new ResolvedChanges<TypeCommit>(
+    private IWriting Recorded(IEnumerable<Changed> written) =>
+        new ResolvedChanges<TypeCommit>(
             stores.Store<TypeCommit>(),
-            written.Select(entity => entity.EntityType)
+            written
+                .Select(entity => entity.EntityType)
                 .Distinct()
-                .Select(type => Recorded(named.Of(type), Random.Shared.Next(spread)))
+                .Select(Recorded)
                 .ToList(),
             Array.Empty<Guid>(),
-            new Reads(new Dictionary<Guid, Guid>(), Array.Empty<Guid>())
+            new Reads(
+                new Dictionary<Guid, Guid>(),
+                Array.Empty<Guid>()
+            )
+        );
+
+    /// <summary>A fresh commit of this type, on one of its records picked at random.</summary>
+    private TypeCommit Recorded(Type type) =>
+        Recorded(
+            named.Of(type),
+            Random.Shared.Next(spread)
         );
 
     /// <summary>A fresh commit of the type with this id, on the record of the type this number picks.</summary>
-    private static TypeCommit Recorded(Guid type, int record)
-        => new(
-            new Guid(SHA256.HashData(Encoding.UTF8.GetBytes($"{type:N}/{record}")).AsSpan(0, 16)),
+    private static TypeCommit Recorded(Guid type, int record) =>
+        new(
+            new Guid(
+                SHA256
+                    .HashData(
+                        Encoding.UTF8.GetBytes($"{type:N}/{record}")
+                    )
+                    .AsSpan(0, 16)
+            ),
             type,
             Guid.NewGuid()
         );
@@ -70,12 +94,17 @@ public sealed class StoreCommitStep(IStores stores, int spread) : ICommitStep
         IStores stores
     )
     {
-        if (questions.Count == 0)
-            return Array.Empty<ChangedAnswer>();
-        var commits = await stores.Store<TypeCommit>().All().ToListAsync();
         var unconfirmed = new List<ChangedAnswer>();
+        var commits = questions.Count == 0
+            ? new List<TypeCommit>()
+            : await stores
+                .Store<TypeCommit>()
+                .All()
+                .ToListAsync();
         foreach (var question in questions)
-            question.Standing(commits).Switch(_ => { }, unconfirmed.Add);
+            question
+                .Standing(commits)
+                .Switch(_ => { }, unconfirmed.Add);
         return unconfirmed;
     }
 }

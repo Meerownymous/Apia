@@ -10,6 +10,10 @@ public sealed class AllEntitiesTests
     [Fact]
     public void ToString_NamesTheEntityType()
     {
-        Assert.Equal("AllEntities { EntityType = Post }", new AllEntities<Post>().ToString());
+        Assert.Equal(
+            "AllEntities { EntityType = Post }",
+            new AllEntities<Post>()
+                .ToString()
+        );
     }
 }

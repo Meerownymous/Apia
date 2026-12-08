@@ -13,7 +13,8 @@ public sealed class ChangedAnswerTests
     {
         Assert.Equal(
             "ChangedAnswer { Query = AllEntities { EntityType = Post } }",
-            new ChangedAnswer($"{new AllEntities<Post>()}").ToString()
+            new ChangedAnswer($"{new AllEntities<Post>()}")
+                .ToString()
         );
     }
 }

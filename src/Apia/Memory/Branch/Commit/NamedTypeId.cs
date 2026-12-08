@@ -8,6 +8,12 @@ namespace Apia.Memory.Branch.Commit;
 public sealed class NamedTypeId : IIdentity<Type>
 {
     // The BCL names a generic parameter with a null FullName; such a type is never an entity type.
-    public Guid Of(Type entity)
-        => new(SHA256.HashData(Encoding.UTF8.GetBytes(entity.FullName ?? entity.Name)).AsSpan(0, 16));
+    public Guid Of(Type entity) =>
+        new(
+            SHA256
+                .HashData(
+                    Encoding.UTF8.GetBytes(entity.FullName ?? entity.Name)
+                )
+                .AsSpan(0, 16)
+        );
 }
