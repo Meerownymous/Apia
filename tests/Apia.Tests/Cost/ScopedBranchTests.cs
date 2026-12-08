@@ -14,7 +14,7 @@ using Xunit;
 namespace Apia.Tests.Cost;
 
 /// <summary>What a removal behind a scope costs its store, counted in reads by id.</summary>
-public sealed class ScopedDeletionTests
+public sealed class ScopedBranchTests
 {
     [Fact]
     public async Task Delete_ReadsNothingMore_WhenTheBranchReadTheEntity()

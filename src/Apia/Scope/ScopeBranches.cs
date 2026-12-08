@@ -12,5 +12,13 @@ public sealed class ScopeBranches<TFilter>(
 )
     : IBranches
 {
-    public IBranch Branch() => new ScopedBranch<TFilter>(inner.Branch(), warps, scopes, filter);
+    public IBranch Branch() =>
+        new ScopedBranch<TFilter>(
+            new RememberingBranch(
+                inner.Branch()
+            ),
+            warps,
+            scopes,
+            filter
+        );
 }

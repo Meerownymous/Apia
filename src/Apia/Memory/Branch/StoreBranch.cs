@@ -69,7 +69,7 @@ public sealed class StoreBranch : IBranch
     {
         var outcome = await Outcome();
         // Settled after the outcome is known, so tidying up after a commit that went through never undoes it.
-        await outcome.Match(_ => staged.Keep(), _ => staged.Discard());
+        await outcome.Match(_ => staged.Tidy(), _ => staged.Discard());
         return outcome;
     }
 

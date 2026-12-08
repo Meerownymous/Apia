@@ -26,7 +26,7 @@ public sealed class BranchContents(IContents contents) : IStagedContents
 
     public void Release(Guid location) => released.Add(location);
 
-    public Task Keep() =>
+    public Task Tidy() =>
         contents.Remove(
             staged.Except(latest.Values)
                 .Concat(released)

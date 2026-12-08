@@ -28,7 +28,13 @@ public sealed class OwnedUseCase<TWish, TOutcome>(
     /// <summary>Timelines, posts and tags, each visible and writable for its owner alone.</summary>
     private static IScopes<Guid> OwnerScopes() =>
         new EmptyScopes<Guid>()
-            .With(new TimelineOfOwner())
-            .With(new PostOfOwner())
-            .With(new TagOfOwner());
+            .With(
+                new OwnerScope<Timeline>(timeline => timeline.OwnerId)
+            )
+            .With(
+                new OwnerScope<Post>(post => post.OwnerId)
+            )
+            .With(
+                new OwnerScope<Tag>(tag => tag.OwnerId)
+            );
 }

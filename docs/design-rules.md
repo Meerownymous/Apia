@@ -107,28 +107,28 @@ UseCases/
 │   ├── Photo, NoSuchPhoto
 │   └── ByPost/             PhotoByPost
 ├── Posts/
-│   ├── Post, PostKind, PostIdentity, NoSuchPost, PostOfOwner
+│   ├── Post, PostKind, PostIdentity, NoSuchPost
 │   ├── ByOwnerAndTag/      PostsByOwnerAndTag, PostsByOwnerAndTagQuery
 │   ├── ByTimeline/         PostsByTimeline
 │   ├── Deletion/           PostDeletion
 │   ├── Tagging/            PostTagging
 │   └── SharedQueries/      PostsAndLabelsQuery, PostAndLabels, TimelinePostsQuery
 ├── Timelines/
-│   ├── Timeline, TimelineIdentity, NoSuchTimeline, TimelineOfOwner
+│   ├── Timeline, TimelineIdentity, NoSuchTimeline
 │   ├── ByOwner/            TimelinesByOwner
 │   ├── Creation/           TimelineCreation
 │   ├── Deletion/           TimelineDeletion
 │   ├── PhotoPosting/       TimelinePhotoPosting
 │   └── Posting/            TimelinePosting
 └── Tags/
-    ├── Tag, TagIdentity, TagOfOwner
+    ├── Tag, TagIdentity
     └── SharedQueries/      TagsOfPostsQuery
 ```
 
 - `UseCases` holds a folder for each entity of the problem domain, named in the plural: `Timelines`, `Posts`, `Tags`. What every use case shares stands in `UseCases` itself. `examples/Timelines/UseCases` shows it.
 - An entity's folder holds its record, its identity and its outcomes directly: `Posts/Post.cs`, `Posts/PostIdentity.cs`, `Posts/NoSuchPost.cs`.
 - An application declares no interface of its own besides `IUseCase` and the `IAnswer` a use case is handed, so its reader learns Apia's interfaces and these two. A step that several use cases take is a private method in each. A read that a decision rests on goes by id through the recall of the branch, so the commit protects it.
-- `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it, so whatever another person owns reads as missing and the use case answers it as unknown. An entity's folder holds its scope: `Posts/PostOfOwner.cs`.
+- `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it, so whatever another person owns reads as missing and the use case answers it as unknown. One `OwnerScope` per entity type names the owner: `new OwnerScope<Post>(post => post.OwnerId)`.
 - Each use case stands in a folder below, named for what it does there, the entity left to the folder above: `Posts/Tagging/PostTagging.cs`, `Posts/ByOwnerAndTag/PostsByOwnerAndTag.cs`. The queries it alone asks stand beside it.
 - A folder's name says what it holds. `SharedQueries` holds the queries that several use cases ask, with their result types.
 - The class of a use case holds its request as a nested record named `Wish`: `PostTagging` is asked with `PostTagging.Wish`.

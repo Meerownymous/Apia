@@ -18,7 +18,7 @@ public interface IStagedContents
     void Release(Guid location);
 
     /// <summary>Removes what a commit that went through left unnamed: released raw data and staged raw data a later staging replaced.</summary>
-    Task Keep();
+    Task Tidy();
 
     /// <summary>Removes every raw data this branch staged, for a commit that went stale or failed.</summary>
     Task Discard();
