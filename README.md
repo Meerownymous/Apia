@@ -75,21 +75,18 @@ Postgres takes it with a document store of your own, below.
 also reads the id member from it
 ([ADR-0031](docs/adr/0031-an-identity-reaches-a-backend-as-an-expression.md)).
 
-A blueprint holds those identities free of any backend, and a storage turns it into a memory:
+Each backend builds a memory from those identities:
 
 ```csharp
-var blueprint = new Blueprint(
+var prototype  = new RamMemory(
     new IdentityFor<User>(user => user.UserId),
     new IdentityFor<Post>(post => post.PostId));
-
-var prototype  = blueprint.In(new RamStorage());
-var onDisk     = blueprint.In(new FileStorage("/var/lib/myapp"));
-var inPostgres = blueprint.In(new PostgresStorage("Host=db;Database=app;Username=app;Password=…"));
+var onDisk     = new FileMemory("/var/lib/myapp", new IdentityFor<User>(user => user.UserId));
+var inPostgres = new PostgresMemory("Host=db;Database=app;Username=app;Password=…", new IdentityFor<User>(user => user.UserId));
 ```
 
-A storage takes the warps for its queries. Each `In` builds another memory, on Postgres with a pool of its
-own, so build one per process. An id derived by hand works in a blueprint on Ram and File
-([ADR-0028](docs/adr/0028-a-blueprint-is-built-in-a-storage.md)).
+Each memory over Postgres opens a pool of its own, so build one per process. An id derived by hand works on Ram
+and File.
 
 ## Postgres
 
@@ -248,7 +245,8 @@ await branch.Save(new User(userId, "alice"));
 await branch.Commit();
 ```
 
-A situation to start from is built from objects. A `Seed` is one entity, a `Scenario` is seeds and smaller
+A test starts from a situation built of objects, which `Apia.Test.Shared` holds for every test project of the
+repository. A `Seed` is one entity, a `Scenario` is seeds and smaller
 scenarios, and `Plant` saves the whole in one commit, on every backend:
 
 ```csharp

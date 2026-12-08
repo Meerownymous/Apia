@@ -1,4 +1,4 @@
-namespace Apia.Seeding;
+namespace Apia.Test.Shared.Seeding;
 
 /// <summary>What belongs to an entity to start from, and takes from it what it needs to know.</summary>
 public interface IBelonging<T>

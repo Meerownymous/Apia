@@ -1,4 +1,4 @@
-namespace Apia.Seeding;
+namespace Apia.Test.Shared.Seeding;
 
 /// <summary>Answers as the given <see cref="IBelonging{T}"/> does; a class that is a composition of one wears this envelope.</summary>
 public abstract class BelongingEnvelope<T> : IBelonging<T>

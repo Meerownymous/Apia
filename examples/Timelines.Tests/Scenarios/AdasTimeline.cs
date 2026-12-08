@@ -1,4 +1,4 @@
-using Apia.Seeding;
+using Apia.Test.Shared.Seeding;
 using Timelines.UseCases.Timelines;
 using Timelines.Web.Visitors;
 

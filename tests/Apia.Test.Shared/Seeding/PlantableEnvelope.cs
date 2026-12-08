@@ -3,7 +3,7 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
 
-namespace Apia.Seeding;
+namespace Apia.Test.Shared.Seeding;
 
 /// <summary>Envelope for a scenario that carries a name of its own.</summary>
 public abstract class PlantableEnvelope : IPlantable

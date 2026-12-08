@@ -1,7 +1,8 @@
 using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory;
-using Apia.Seeding;
+using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Theories;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Xunit;
@@ -11,14 +12,14 @@ namespace Apia.Tests.Seeding;
 public sealed class SeedTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Storages))]
-    public async Task Plant_SavesWhatBelongsToTheEntity(IStorage storage)
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Plant_SavesWhatBelongsToTheEntity(ITheoryMemory backend)
     {
         var memory = new Blueprint(
             new IdentityFor<User>(user => user.UserId),
             new IdentityFor<Post>(post => post.PostId)
         )
-            .In(storage);
+            .In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
         await new Seed<User>(
             ada,

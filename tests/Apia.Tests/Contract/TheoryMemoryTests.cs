@@ -1,6 +1,7 @@
 using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory;
+using Apia.Test.Shared.Theories;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Query;
@@ -8,17 +9,17 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>What a blueprint built in a storage promises on every backend.</summary>
-public sealed class StorageTests
+/// <summary>What a blueprint built in a backend promises on every backend.</summary>
+public sealed class TheoryMemoryTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Storages))]
-    public async Task Memory_HoldsWhatABranchCommits(IStorage storage)
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Memory_HoldsWhatABranchCommits(ITheoryMemory backend)
     {
         var memory = new Blueprint(
             new IdentityFor<User>(user => user.UserId)
         )
-            .In(storage);
+            .In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = memory.Branches()
             .Branch();
@@ -33,14 +34,14 @@ public sealed class StorageTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(DurableStorages))]
-    public async Task Memory_HoldsWhatAnEarlierMemoryOfItsStorageCommitted(IStorage storage)
+    [ClassData(typeof(DurableTheoryMemoryBundle))]
+    public async Task Memory_HoldsWhatAnEarlierMemoryAtItsLocationCommitted(ITheoryMemory backend)
     {
         var blueprint = new Blueprint(
             new IdentityFor<User>(user => user.UserId)
         );
         var ada = new User(Guid.NewGuid(), "Ada");
-        var branch = blueprint.In(storage)
+        var branch = blueprint.In(backend)
             .Branches()
             .Branch();
         await branch.Save(ada);
@@ -48,21 +49,21 @@ public sealed class StorageTests
 
         Assert.Equal(
             ada,
-            await blueprint.In(storage)
+            await blueprint.In(backend)
                 .Entity<User>(ada.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
 
     [SkippableTheory]
-    [ClassData(typeof(WarpedStorages))]
-    public async Task Memory_AnswersThroughTheWarpsOfItsStorage(IStorage storage) =>
+    [ClassData(typeof(WarpedTheoryMemoryBundle))]
+    public async Task Memory_AnswersThroughTheWarpsOfItsTheoryMemory(ITheoryMemory backend) =>
         Assert.Equal(
             7,
             await new Blueprint(
                 new IdentityFor<Post>(post => post.PostId)
             )
-                .In(storage)
+                .In(backend)
                 .Projection(
                     new PostCountQuery(Guid.NewGuid())
                 )

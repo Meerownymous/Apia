@@ -3,7 +3,7 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
 
-namespace Apia.Seeding;
+namespace Apia.Test.Shared.Seeding;
 
 /// <summary>
 /// One entity to start from together with what belongs to it, replacing whatever is stored under their ids.

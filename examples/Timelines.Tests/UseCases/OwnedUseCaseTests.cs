@@ -1,5 +1,5 @@
 using Apia;
-using Apia.Seeding;
+using Apia.Test.Shared.Seeding;
 using Timelines.Tests.Backend;
 using Timelines.UseCases;
 using Timelines.UseCases.Timelines;
