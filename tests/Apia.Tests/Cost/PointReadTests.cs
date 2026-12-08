@@ -68,7 +68,7 @@ public sealed class PointReadTests
         // Composed by hand, so that what the file hands to a parse is counted where it happens.
         var store = new FileStore<User>(
             new GivenIdentity<User>(new ExampleIdentities()),
-            new FilePublication(
+            new StagedFiles(
                 directory,
                 new DirectoryGuard(
                     directory,

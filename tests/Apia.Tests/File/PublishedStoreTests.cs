@@ -30,13 +30,13 @@ public sealed class PublishedStoreTests
             directory,
             new ExampleIdentities(),
             new EmptyWarps(),
-            new EmptyStores<IPublication>()
-                .With(publication =>
+            new EmptyStores<IStagedFiles>()
+                .With(staged =>
                     new GatedStore<Post>(
                         recorded,
                         new FileStore<Post>(
                             new GivenIdentity<Post>(new ExampleIdentities()),
-                            publication,
+                            staged,
                             new SharedDirectoryGuard(
                                 Path.Combine(directory, "posts"),
                                 ".posts.readers"
@@ -84,14 +84,14 @@ public sealed class PublishedStoreTests
             directory,
             new ExampleIdentities(),
             new EmptyWarps(),
-            new EmptyStores<IPublication>()
-                .With(publication =>
+            new EmptyStores<IStagedFiles>()
+                .With(staged =>
                     new GatedStreamStore<Post>(
                         begun,
                         committed.Task,
                         new FileStore<Post>(
                             new GivenIdentity<Post>(new ExampleIdentities()),
-                            publication,
+                            staged,
                             new SharedDirectoryGuard(
                                 Path.Combine(directory, "posts"),
                                 ".posts.readers"

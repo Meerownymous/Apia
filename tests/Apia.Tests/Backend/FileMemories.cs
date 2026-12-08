@@ -20,7 +20,7 @@ public sealed class FileMemories : ITheoryMemories
             new ExampleIdentities(),
             warps,
             new ExampleBlobs(),
-            new EmptyStores<IPublication>()
+            new EmptyStores<IStagedFiles>()
                 .With(_ => store)
         );
 
@@ -31,7 +31,7 @@ public sealed class FileMemories : ITheoryMemories
             warps,
             new ExampleBlobs(),
             contents,
-            new EmptyStores<IPublication>()
+            new EmptyStores<IStagedFiles>()
         );
 
     private static string Fresh() => Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");

@@ -6,7 +6,7 @@ namespace Apia.File;
 /// What a commit changes in one directory, made visible all at once, and the bytes and files it ends, cleared
 /// once no reader needs them.
 /// </summary>
-public interface IPublication
+public interface IStagedFiles
 {
     /// <summary>
     /// Takes these steps, in their order: entities to be saved or removed when the publication goes out, files

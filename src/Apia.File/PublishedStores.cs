@@ -4,19 +4,19 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// The given specialised stores, each one read only while the memory's publication stands whole; each is made in
-/// the publication as already resumed, since its reads run inside the readers' turn.
+/// The given specialised stores, each one read only while the memory's staged files stand whole; each is made
+/// with the staged files as already resumed, since its reads run inside the readers' turn.
 /// </summary>
-public sealed class PublishedStores(IStoresPerCommit<IPublication> inner, IGuard guard) : IStoresPerCommit<IPublication>
+public sealed class PublishedStores(IStoresPerCommit<IStagedFiles> inner, IGuard guard) : IStoresPerCommit<IStagedFiles>
 {
-    public OneOf<IStore<T>, None> Store<T>(IPublication commit) =>
+    public OneOf<IStore<T>, None> Store<T>(IStagedFiles staged) =>
         inner.Store<T>(
-            new ResumedPublication(commit)
+            new ResumedStagedFiles(staged)
         )
             .Match(
                 store =>
                     OneOf<IStore<T>, None>.FromT0(
-                        new PublishedStore<T>(commit, guard, store)
+                        new PublishedStore<T>(staged, guard, store)
                     ),
                 none => none
             );

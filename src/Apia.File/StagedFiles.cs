@@ -4,16 +4,16 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// The publication of one directory: a commit is appended to the directory's log as one frame, flushed to the
+/// The staged files of one directory: a commit is appended to the directory's log as one frame, flushed to the
 /// disk once, and the log is merged into the indexes of its entity types once it has grown, by files that move
 /// over their targets together while readers wait. What no reader waits on any longer is then overwritten and
 /// deleted, and the rest stays recorded until a later publication finds its readers gone; the next run
 /// finishes or discards an interrupted publication.
 /// </summary>
-/// <param name="directory">The directory whose files the publication moves.</param>
+/// <param name="directory">The directory these staged files move into place.</param>
 /// <param name="visible">The turn readers share and the moves take alone.</param>
 /// <param name="log">The log the directory's commits are appended to.</param>
-public sealed class FilePublication(string directory, IGuard visible, ICommitLog log) : IPublication
+public sealed class StagedFiles(string directory, IGuard visible, ICommitLog log) : IStagedFiles
 {
     private const string Complete = ".";
     // The most entities a log holds changed before it is merged into the indexes.

@@ -4,11 +4,11 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>The on-disk stores of one memory under one directory, all publishing through one publication.</summary>
+/// <summary>The on-disk stores of one memory under one directory, all staging into the same staged files.</summary>
 public sealed class FileStores(
     string directory,
     IIdentities identities,
-    IPublication publication,
+    IStagedFiles staged,
     IGuard guard
 )
     : IStores
@@ -21,7 +21,7 @@ public sealed class FileStores(
             _ =>
                 new FileStore<T>(
                     new GivenIdentity<T>(identities),
-                    publication,
+                    staged,
                     guard,
                     new IndexedEntityFile<T>(directory, new EntityJson<T>())
                 )

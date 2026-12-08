@@ -9,7 +9,7 @@ namespace Apia.Memory.Store;
 /// another bounded context with a memory of its own.
 /// </summary>
 /// <typeparam name="TCommit">
-/// What a backend's commit writes through: the held-back writings on Ram, the publication on File, the session on
+/// What a backend's commit writes through: the held-back writings on Ram, the staged files on File, the session on
 /// Postgres.
 /// </typeparam>
 public interface IStoresPerCommit<in TCommit>

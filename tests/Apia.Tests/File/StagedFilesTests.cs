@@ -3,8 +3,8 @@ using Xunit;
 
 namespace Apia.Tests.File;
 
-/// <summary>A publication of one directory finishes what it recorded, whatever stopped it part-way.</summary>
-public sealed class FilePublicationTests
+/// <summary>The staged files of one directory finish what they recorded, whatever stopped them part-way.</summary>
+public sealed class StagedFilesTests
 {
     [Fact]
     public async Task Resume_FinishesThePublication_WhenAMoveFailedPartWay()
@@ -12,7 +12,7 @@ public sealed class FilePublicationTests
         var directory = Directory.CreateDirectory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
         ).FullName;
-        var publication = new FilePublication(
+        var staged = new StagedFiles(
             directory,
             new DirectoryGuard(
                 directory,
@@ -29,7 +29,7 @@ public sealed class FilePublicationTests
         ).FullName;
         await System.IO.File.WriteAllTextAsync(first, "first");
         await System.IO.File.WriteAllTextAsync(second, "second");
-        publication.Stage(
+        staged.Stage(
             [
                 new PendingMove(
                     first,
@@ -37,16 +37,16 @@ public sealed class FilePublicationTests
                 )
             ]
         );
-        publication.Stage(
+        staged.Stage(
             [
                 new PendingMove(second, blocked)
             ]
         );
-        try { await publication.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-        // A failed commit discards its publication, as FileCommitStep does.
-        await publication.Discard();
+        try { await staged.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        // A failed commit discards its staged files, as FileCommitStep does.
+        await staged.Discard();
         Directory.Delete(blocked);
-        await publication.Resume();
+        await staged.Resume();
 
         Assert.Equal(
             "second",
@@ -60,7 +60,7 @@ public sealed class FilePublicationTests
         var directory = Directory.CreateDirectory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
         ).FullName;
-        var publication = new FilePublication(
+        var staged = new StagedFiles(
             directory,
             new DirectoryGuard(
                 directory,
@@ -77,12 +77,12 @@ public sealed class FilePublicationTests
         ).FullName;
         await System.IO.File.WriteAllTextAsync(kept, "visible secret");
         await System.IO.File.WriteAllTextAsync(pending, "next");
-        publication.Stage(
+        staged.Stage(
             [
                 new PendingMove(pending, blocked)
             ]
         );
-        publication.Stage(
+        staged.Stage(
             [
                 new Erasure(
                     kept,
@@ -92,12 +92,12 @@ public sealed class FilePublicationTests
                 )
             ]
         );
-        try { await publication.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-        await publication.Discard();
+        try { await staged.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        await staged.Discard();
         Directory.Delete(blocked);
-        await publication.Resume();
+        await staged.Resume();
         // The next commit's publication settles what the interrupted one kept.
-        await publication.Publish();
+        await staged.Publish();
 
         Assert.Equal(
             "visible       ",
@@ -129,7 +129,7 @@ public sealed class FilePublicationTests
         try
         {
             await Assert.ThrowsAnyAsync<UnauthorizedAccessException>(() =>
-                new FilePublication(
+                new StagedFiles(
                     directory,
                     new DirectoryGuard(
                         directory,
