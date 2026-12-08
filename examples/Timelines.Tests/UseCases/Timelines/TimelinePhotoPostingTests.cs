@@ -26,7 +26,7 @@ public sealed class TimelinePhotoPostingTests
             .Plant(memory);
         var postId = await new TimelinePhotoPosting(
             memory.Branches(),
-            new StepClock(),
+            () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             new GivenContent(
                 new MemoryStream(raw)
             )
@@ -53,7 +53,7 @@ public sealed class TimelinePhotoPostingTests
             .Plant(memory);
         var postId = await new TimelinePhotoPosting(
             memory.Branches(),
-            new StepClock(),
+            () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             new GivenContent(
                 new MemoryStream([1, 2, 3])
             )
@@ -79,7 +79,7 @@ public sealed class TimelinePhotoPostingTests
             .Plant(memory);
         await new TimelinePhotoPosting(
             memory.Branches(),
-            new StepClock(),
+            () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             new GivenContent(
                 new MemoryStream([1, 2, 3])
             )
@@ -110,7 +110,7 @@ public sealed class TimelinePhotoPostingTests
         Assert.True(
             await new TimelinePhotoPosting(
                 memory.Branches(),
-                new StepClock(),
+                () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
                 new GivenContent(
                     new MemoryStream([1, 2, 3])
                 )
@@ -132,7 +132,7 @@ public sealed class TimelinePhotoPostingTests
         Assert.True(
             await new TimelinePhotoPosting(
                 memory.Branches(),
-                new StepClock(),
+                () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
                 new GivenContent(
                     new MemoryStream([1, 2, 3])
                 )

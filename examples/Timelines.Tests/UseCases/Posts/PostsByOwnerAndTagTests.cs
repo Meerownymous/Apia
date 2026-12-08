@@ -14,13 +14,12 @@ public sealed class PostsByOwnerAndTagTests
     public async Task Run_FindsThePostsAcrossAllTimelinesOfThePerson(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var clock = new StepClock();
         var person = Guid.NewGuid();
         await new Scenario(
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new PostOfTimeline(
-                    clock.Moment(),
+                    new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
                     "Café Central",
                     new LabelsOfPost("vienna")
                 )
@@ -28,11 +27,14 @@ public sealed class PostsByOwnerAndTagTests
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Recipes"),
                 new PostOfTimeline(
-                    clock.Moment(),
+                    new DateTime(2026, 1, 1, 12, 2, 0, DateTimeKind.Utc),
                     "Sachertorte",
                     new LabelsOfPost("vienna")
                 ),
-                new PostOfTimeline(clock.Moment(), "Soup")
+                new PostOfTimeline(
+                    new DateTime(2026, 1, 1, 12, 3, 0, DateTimeKind.Utc),
+                    "Soup"
+                )
             )
         )
             .Plant(memory);

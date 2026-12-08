@@ -21,8 +21,7 @@ public sealed class PostOfTimeline(
     public PostOfTimeline(Guid postId, string content, params IBelonging<Post>[] belongings)
         : this(
             postId,
-            new StepClock()
-                .Moment(),
+            new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             content,
             belongings
         ) { }

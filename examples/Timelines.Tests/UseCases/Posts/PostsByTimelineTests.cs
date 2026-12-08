@@ -15,13 +15,21 @@ public sealed class PostsByTimelineTests
     public async Task Run_ListsThePostsNewestFirst(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var clock = new StepClock();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(clock.Moment(), "first"),
-            new PostOfTimeline(clock.Moment(), "second"),
-            new PostOfTimeline(clock.Moment(), "third")
+            new PostOfTimeline(
+                new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
+                "first"
+            ),
+            new PostOfTimeline(
+                new DateTime(2026, 1, 1, 12, 2, 0, DateTimeKind.Utc),
+                "second"
+            ),
+            new PostOfTimeline(
+                new DateTime(2026, 1, 1, 12, 3, 0, DateTimeKind.Utc),
+                "third"
+            )
         )
             .Plant(memory);
 

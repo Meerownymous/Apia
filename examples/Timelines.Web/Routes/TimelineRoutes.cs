@@ -2,7 +2,6 @@ using Apia;
 using Apia.Blobs;
 using Apia.Identity;
 using Apia.Memory;
-using Timelines.Clock;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Posts.ByTimeline;
 using Timelines.UseCases.Timelines;
@@ -16,7 +15,7 @@ using Timelines.Web.Visitors;
 namespace Timelines.Web.Routes;
 
 /// <summary>A visitor's timelines: see them, start one, read one, post into it, post a photo into it and forget it.</summary>
-public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
+public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now) : IRoutes
 {
     private readonly IIdentity<Visitor> owner = new OwnerIdentityOfVisitor();
 
@@ -67,7 +66,7 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
             );
 
     private Task<IResult> Posted(string person, Guid timelineId, NewPost post) =>
-        new TimelinePosting(memory.Branches(), clock)
+        new TimelinePosting(memory.Branches(), now)
             .Run(
                 new(
                     Id(person),
@@ -87,7 +86,7 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
     private Task<IResult> PhotoPosted(string person, Guid timelineId, string caption, HttpRequest request) =>
         new TimelinePhotoPosting(
             memory.Branches(),
-            clock,
+            now,
             new GivenContent(request.Body)
         )
             .Run(

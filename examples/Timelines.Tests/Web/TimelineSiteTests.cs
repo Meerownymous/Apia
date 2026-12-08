@@ -15,7 +15,7 @@ public sealed class TimelineSiteTests
     [Fact]
     public async Task Open_ServesThePage()
     {
-        var site = new TimelineSite(new RamTimelineMemory(), new StepClock(), "http://127.0.0.1:0");
+        var site = new TimelineSite(new RamTimelineMemory(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var page = await client.GetStringAsync("/");
@@ -28,7 +28,7 @@ public sealed class TimelineSiteTests
     [ClassData(typeof(Backends))]
     public async Task Open_CreatesATimelineForTheVisitor(IFreshMemories memories)
     {
-        var site = new TimelineSite(memories.Memory(), new StepClock(), "http://127.0.0.1:0");
+        var site = new TimelineSite(memories.Memory(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         await client.PostAsJsonAsync("/people/ada/timelines", new { title = "Travel" });
@@ -49,7 +49,7 @@ public sealed class TimelineSiteTests
     [ClassData(typeof(Backends))]
     public async Task Open_KeepsTimelinesFromOtherVisitors(IFreshMemories memories)
     {
-        var site = new TimelineSite(memories.Memory(), new StepClock(), "http://127.0.0.1:0");
+        var site = new TimelineSite(memories.Memory(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         await client.PostAsJsonAsync("/people/ada/timelines", new { title = "Travel" });
@@ -67,7 +67,7 @@ public sealed class TimelineSiteTests
         var timelineId = Guid.NewGuid();
         await new AdasTimeline(timelineId)
             .Plant(memory);
-        var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         await client.PostAsJsonAsync(
@@ -97,13 +97,12 @@ public sealed class TimelineSiteTests
         await new AdasTimeline(
             timelineId,
             new PostOfTimeline(
-                new StepClock()
-                    .Moment(),
+                new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
                 "Café Central"
             )
         )
             .Plant(memory);
-        var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var posts = await client.GetFromJsonAsync<JsonElement>($"/people/ada/timelines/{timelineId}/posts");
@@ -129,7 +128,7 @@ public sealed class TimelineSiteTests
             new PostOfTimeline(postId, "Café Central")
         )
             .Plant(memory);
-        var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         await client.PostAsJsonAsync($"/people/ada/posts/{postId}/tags", new { label = "coffee" });
@@ -159,7 +158,7 @@ public sealed class TimelineSiteTests
             new PostOfTimeline(postId, "Gone")
         )
             .Plant(memory);
-        var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         await client.DeleteAsync($"/people/ada/posts/{postId}");
@@ -180,7 +179,7 @@ public sealed class TimelineSiteTests
             .ToArray();
         await new AdasTimeline(timelineId)
             .Plant(memory);
-        var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var posted = await client.PostAsync(
@@ -204,7 +203,7 @@ public sealed class TimelineSiteTests
         var timelineId = Guid.NewGuid();
         await new AdasTimeline(timelineId)
             .Plant(memory);
-        var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var posted = await client.PostAsync(
@@ -228,7 +227,7 @@ public sealed class TimelineSiteTests
         var timelineId = Guid.NewGuid();
         await new AdasTimeline(timelineId)
             .Plant(memory);
-        var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var response = await client.PostAsync(
@@ -256,7 +255,7 @@ public sealed class TimelineSiteTests
             )
         )
             .Plant(memory);
-        var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var response = await client.GetAsync($"/people/bob/posts/{postId}/photo");
@@ -273,7 +272,7 @@ public sealed class TimelineSiteTests
         var timelineId = Guid.NewGuid();
         await new AdasTimeline(timelineId)
             .Plant(memory);
-        var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         await client.DeleteAsync($"/people/ada/timelines/{timelineId}");
@@ -291,7 +290,7 @@ public sealed class TimelineSiteTests
         var timelineId = Guid.NewGuid();
         await new AdasTimeline(timelineId)
             .Plant(memory);
-        var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var response = await client.DeleteAsync($"/people/bob/timelines/{timelineId}");
@@ -303,7 +302,7 @@ public sealed class TimelineSiteTests
     [Fact]
     public async Task Open_SaysWhyARequestIsUnacceptable()
     {
-        var site = new TimelineSite(new RamTimelineMemory(), new StepClock(), "http://127.0.0.1:0");
+        var site = new TimelineSite(new RamTimelineMemory(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var response = await client.PostAsJsonAsync("/people/ada/timelines", new { title = " " });
@@ -323,7 +322,7 @@ public sealed class TimelineSiteTests
     [InlineData("null")]
     public async Task Open_RefusesATimelineWithoutATitle(string body)
     {
-        var site = new TimelineSite(new RamTimelineMemory(), new StepClock(), "http://127.0.0.1:0");
+        var site = new TimelineSite(new RamTimelineMemory(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var response = await client.PostAsync(
@@ -344,7 +343,7 @@ public sealed class TimelineSiteTests
         var timelineId = Guid.NewGuid();
         await new AdasTimeline(timelineId)
             .Plant(memory);
-        var site = new TimelineSite(memory, new StepClock(), "http://127.0.0.1:0");
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var response = await client.PostAsync(

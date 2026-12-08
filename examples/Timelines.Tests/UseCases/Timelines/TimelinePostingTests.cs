@@ -19,7 +19,7 @@ public sealed class TimelinePostingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        await new TimelinePosting(memory.Branches(), new StepClock())
+        await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
             .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Place, "Café Central, Vienna"));
 
         Assert.Equal(
@@ -42,7 +42,7 @@ public sealed class TimelinePostingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        await new TimelinePosting(memory.Branches(), new StepClock())
+        await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
             .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "https://example.org/article"));
 
         Assert.Equal(
@@ -65,7 +65,7 @@ public sealed class TimelinePostingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        await new TimelinePosting(memory.Branches(), new StepClock())
+        await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
             .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Two eggs, one pinch of salt"));
 
         Assert.Equal(
@@ -88,12 +88,11 @@ public sealed class TimelinePostingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        await new TimelinePosting(memory.Branches(), new StepClock())
+        await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
             .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"));
 
         Assert.Equal(
-            new StepClock()
-                .Moment(),
+            new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             (
                 await memory.Aggregate(
                     new PostsAndLabelsQuery(
@@ -115,7 +114,7 @@ public sealed class TimelinePostingTests
             .Plant(memory);
 
         Assert.True(
-            await new TimelinePosting(memory.Branches(), new StepClock())
+            await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
                 .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Photo, "Vienna at night"))
                 .Match(_ => false, _ => false, _ => true, _ => false)
         );
@@ -131,7 +130,7 @@ public sealed class TimelinePostingTests
             .Plant(memory);
 
         Assert.True(
-            await new TimelinePosting(memory.Branches(), new StepClock())
+            await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
                 .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not an address"))
                 .Match(_ => false, _ => false, _ => true, _ => false)
         );
@@ -147,7 +146,7 @@ public sealed class TimelinePostingTests
             .Plant(memory);
 
         Assert.True(
-            await new TimelinePosting(memory.Branches(), new StepClock())
+            await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
                 .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "ftp://example.org/file"))
                 .Match(_ => false, _ => false, _ => true, _ => false)
         );
@@ -163,7 +162,7 @@ public sealed class TimelinePostingTests
             .Plant(memory);
 
         Assert.True(
-            await new TimelinePosting(memory.Branches(), new StepClock())
+            await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
                 .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "   "))
                 .Match(_ => false, _ => false, _ => true, _ => false)
         );
@@ -179,7 +178,7 @@ public sealed class TimelinePostingTests
             .Plant(memory);
 
         Assert.True(
-            await new TimelinePosting(memory.Branches(), new StepClock())
+            await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
                 .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Place, ""))
                 .Match(_ => false, _ => false, _ => true, _ => false)
         );
@@ -195,7 +194,7 @@ public sealed class TimelinePostingTests
             .Plant(memory);
 
         Assert.True(
-            await new TimelinePosting(memory.Branches(), new StepClock())
+            await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
                 .Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "Not mine"))
                 .Match(_ => false, _ => true, _ => false, _ => false)
         );
@@ -208,7 +207,7 @@ public sealed class TimelinePostingTests
             await new TimelinePosting(
                 memories.Memory()
                     .Branches(),
-                new StepClock()
+                () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc)
             )
                 .Run(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Nowhere"))
                 .Match(_ => false, _ => true, _ => false, _ => false)
