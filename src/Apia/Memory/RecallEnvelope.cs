@@ -1,4 +1,4 @@
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 using Apia.Query;
 
 namespace Apia.Memory;
@@ -15,5 +15,5 @@ public abstract class RecallEnvelope : IRecall
 
     public Task<T> Projection<T>(IProjectionQuery<T> query) => inner.Projection<T>(query);
 
-    public IVault<T> Vault<T>() => inner.Vault<T>();
+    public IEntities<T> Entities<T>() => inner.Entities<T>();
 }

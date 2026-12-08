@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Apia.Tests;
 
-public sealed class VaultSmartsTests
+public sealed class EntitySmartsTests
 {
     [Fact]
     public async Task Entity_GivesWhatTheBranchHolds()

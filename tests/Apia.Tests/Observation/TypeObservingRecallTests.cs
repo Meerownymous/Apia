@@ -14,7 +14,7 @@ namespace Apia.Tests.Observation;
 public sealed class TypeObservingRecallTests
 {
     [Fact]
-    public void Vault_RecordsTheTypeItOpens()
+    public void Entities_RecordsTheTypeItOpens()
     {
         var opened = new ConcurrentBag<Type>();
         new TypeObservingRecall(
@@ -23,13 +23,13 @@ public sealed class TypeObservingRecallTests
             new EmptyWarps(),
             opened
         )
-            .Vault<Post>();
+            .Entities<Post>();
 
         Assert.Equal(new[] { typeof(Post) }, opened);
     }
 
     [Fact]
-    public async Task Vault_ReadsTheRecallItWraps()
+    public async Task Entities_ReadsTheRecallItWraps()
     {
         var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
         var branch = memory.Branches()

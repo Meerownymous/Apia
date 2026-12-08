@@ -1,13 +1,13 @@
 using System.Linq.Expressions;
 using Apia.Memory.Store;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 using OneOf;
 
 namespace Apia.Blobs;
 
-/// <summary>Read access to blobs over details of type TDetails, details through the given vault and raw data from the given contents.</summary>
-public sealed class BlobVault<TDetails>(IVault<BlobHead<TDetails>> details, IContents contents)
-    : IVault<AsBlob<TDetails>>
+/// <summary>Read access to blobs over details of type TDetails, details through the given entities and raw data from the given contents.</summary>
+public sealed class BlobEntities<TDetails>(IEntities<BlobHead<TDetails>> details, IContents contents)
+    : IEntities<AsBlob<TDetails>>
 {
     public async Task<OneOf<AsBlob<TDetails>, NotFound>> Entity(Guid id) =>
         await details.Entity(id) is { Value: BlobHead<TDetails> head }

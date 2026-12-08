@@ -1,5 +1,5 @@
 using Apia.Memory;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 using Apia.Query;
 using OneOf;
 

@@ -1,5 +1,5 @@
 using Apia.Memory;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 using Apia.Query;
 
 namespace Apia.Scope;
@@ -33,10 +33,10 @@ public sealed class ScopeRecall<TFilter>(
                 _ => query.Result(this)
             );
 
-    public IVault<T> Vault<T>() =>
+    public IEntities<T> Entities<T>() =>
         scopes.Scope<T>()
-            .Match<IVault<T>>(
-                scope => new ScopedVault<T, TFilter>(inner.Vault<T>(), scope, filter),
-                _ => inner.Vault<T>()
+            .Match<IEntities<T>>(
+                scope => new ScopedEntities<T, TFilter>(inner.Entities<T>(), scope, filter),
+                _ => inner.Entities<T>()
             );
 }

@@ -1,5 +1,5 @@
 using Apia.Composition;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Scope;

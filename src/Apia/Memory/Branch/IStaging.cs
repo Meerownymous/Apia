@@ -1,6 +1,6 @@
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 
 namespace Apia.Memory.Branch;
 
@@ -20,7 +20,7 @@ public interface IStaging<T>
     /// The entities of type T as the branch sees them, its staged changes over the given store; a read by id notes
     /// the version found or the absence, which the commit checks.
     /// </summary>
-    IVault<T> Vault(IStore<T> store);
+    IEntities<T> Entities(IStore<T> store);
 
     /// <summary>
     /// The staged changes of type T over the given store: the reads that have moved since, and the writing that

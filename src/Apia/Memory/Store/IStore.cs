@@ -4,8 +4,8 @@ using OneOf;
 namespace Apia.Memory.Store;
 
 /// <summary>
-/// The persistence of one entity type inside one backend, beneath the vault; a use case saves through a branch
-/// and reads through a vault, and a backend author implements this for a medium.
+/// The persistence of one entity type inside one backend, beneath its entities; a use case saves through a branch
+/// and reads through the entities of a recall, and a backend author implements this for a medium.
 /// A specialised store is a seam: a memory's composition gives it one entity type through
 /// <see cref="IStoresPerCommit{TCommit}"/>, and it writes only through what the memory's commit hands it, so a commit
 /// stays all or nothing.

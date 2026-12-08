@@ -1,5 +1,5 @@
 using System.Linq.Expressions;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 
 namespace Apia.Scope;
 

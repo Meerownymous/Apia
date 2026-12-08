@@ -21,10 +21,10 @@ public interface IRecall
 {
     IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query);
     Task<T>             Projection<T>(IProjectionQuery<T> query);
-    IVault<T>           Vault<T>();
+    IEntities<T>        Entities<T>();
 }
 
-public interface IVault<T>
+public interface IEntities<T>
 {
     Task<OneOf<T, NotFound>> Entity(Guid id);
     IAsyncEnumerable<T>      All();
@@ -35,7 +35,7 @@ public interface IVault<T>
 `Entity` answers `OneOf<T, NotFound>`, unpacked with `Match`. `Matching` streams the entities that meet
 every condition.
 
-`recall.Entity<User>(id)`, `recall.All<User>()` and `recall.Matching<User>(user => …)` read through the vault
+`recall.Entity<User>(id)`, `recall.All<User>()` and `recall.Matching<User>(user => …)` read through the entities of the type
 in one call, and a branch and a memory take the same three. This is the preferred way to read.
 
 ```csharp

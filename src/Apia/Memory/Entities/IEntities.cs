@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 using Apia.Memory.Store;
 using OneOf;
 
-namespace Apia.Memory.Vault;
+namespace Apia.Memory.Entities;
 
 /// <summary>
 /// Read access to the entities of a single type within a memory: one by id, all, or narrowed by conditions.
@@ -11,7 +11,7 @@ namespace Apia.Memory.Vault;
 /// Read by id through a branch, an entity is remembered at its version and the commit protects the decision
 /// made on it. Reads outside a branch note nothing.
 /// </remarks>
-public interface IVault<T>
+public interface IEntities<T>
 {
     /// <summary>
     /// The entity with the given id, or <see cref="NotFound"/> when the memory holds none; the cheapest read,

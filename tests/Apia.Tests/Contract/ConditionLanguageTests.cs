@@ -12,7 +12,7 @@ public sealed class ConditionLanguageTests
 {
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Matching_StreamsTheEntitiesOfOneAuthor_WhenTheConditionComparesAMemberToAValue(
+    public async Task Entities_Matching_StreamsTheEntitiesOfOneAuthor_WhenTheConditionComparesAMemberToAValue(
         ITheoryMemories memories
     )
     {
@@ -38,7 +38,7 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Matching_StreamsTheOtherEntities_WhenTheConditionComparesAMemberAgainstAValue(
+    public async Task Entities_Matching_StreamsTheOtherEntities_WhenTheConditionComparesAMemberAgainstAValue(
         ITheoryMemories memories
     )
     {
@@ -63,7 +63,7 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Matching_StreamsTheEntitiesUpToABound_WhenTheConditionOrdersAMember(
+    public async Task Entities_Matching_StreamsTheEntitiesUpToABound_WhenTheConditionOrdersAMember(
         ITheoryMemories memories
     )
     {
@@ -88,7 +88,7 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Matching_StreamsTheEntitiesSatisfyingBoth_WhenTheConditionJoinsTwoComparisons(
+    public async Task Entities_Matching_StreamsTheEntitiesSatisfyingBoth_WhenTheConditionJoinsTwoComparisons(
         ITheoryMemories memories
     )
     {
@@ -117,7 +117,7 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Matching_StreamsTheEntitiesSatisfyingEither_WhenTheConditionOffersTwoComparisons(
+    public async Task Entities_Matching_StreamsTheEntitiesSatisfyingEither_WhenTheConditionOffersTwoComparisons(
         ITheoryMemories memories
     )
     {
@@ -146,7 +146,7 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Matching_StreamsTheEntitiesFailingAComparison_WhenTheConditionNegatesIt(
+    public async Task Entities_Matching_StreamsTheEntitiesFailingAComparison_WhenTheConditionNegatesIt(
         ITheoryMemories memories
     )
     {
@@ -171,7 +171,7 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Matching_StreamsTheEntitiesHoldingASubstring_WhenTheConditionAsksContains(
+    public async Task Entities_Matching_StreamsTheEntitiesHoldingASubstring_WhenTheConditionAsksContains(
         ITheoryMemories memories
     )
     {
@@ -196,7 +196,7 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Matching_StreamsTheEntitiesOpeningWithAString_WhenTheConditionAsksStartsWith(
+    public async Task Entities_Matching_StreamsTheEntitiesOpeningWithAString_WhenTheConditionAsksStartsWith(
         ITheoryMemories memories
     )
     {
@@ -221,7 +221,7 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Matching_StreamsTheEntitiesClosingWithAString_WhenTheConditionAsksEndsWith(
+    public async Task Entities_Matching_StreamsTheEntitiesClosingWithAString_WhenTheConditionAsksEndsWith(
         ITheoryMemories memories
     )
     {
@@ -246,7 +246,7 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Matching_StreamsTheEntitiesACollectionNames_WhenTheConditionAsksContains(
+    public async Task Entities_Matching_StreamsTheEntitiesACollectionNames_WhenTheConditionAsksContains(
         ITheoryMemories memories
     )
     {
@@ -274,12 +274,12 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public void Vault_Matching_NamesTheConstruct_WhenTheConditionComparesAMemberOfAMember(
+    public void Entities_Matching_NamesTheConstruct_WhenTheConditionComparesAMemberOfAMember(
         ITheoryMemories memories
     ) =>
         Assert.Equal(
             "A condition on Post uses MemberAccess in post.Content.Length, which Apia's condition language " +
-            "does not hold. The language is written down on IVault<T>.Matching: it holds a member of " +
+            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, and a containment test over a collection of values. Narrow by what " +
             "the language holds and work the rest out over what the read returns, or give the query " +
@@ -293,10 +293,10 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public void Vault_Matching_NamesTheConstruct_WhenTheConditionCountsOnAMember(ITheoryMemories memories) =>
+    public void Entities_Matching_NamesTheConstruct_WhenTheConditionCountsOnAMember(ITheoryMemories memories) =>
         Assert.Equal(
             "A condition on Post uses Add in (post.LikeCount + 1), which Apia's condition language " +
-            "does not hold. The language is written down on IVault<T>.Matching: it holds a member of " +
+            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, and a containment test over a collection of values. Narrow by what " +
             "the language holds and work the rest out over what the read returns, or give the query " +
@@ -310,12 +310,12 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public void Vault_Matching_NamesTheConstruct_WhenTheConditionCallsAMethodOnAMember(
+    public void Entities_Matching_NamesTheConstruct_WhenTheConditionCallsAMethodOnAMember(
         ITheoryMemories memories
     ) =>
         Assert.Equal(
             "A condition on Post uses String.ToUpper in post.Content.ToUpper(), which Apia's condition language " +
-            "does not hold. The language is written down on IVault<T>.Matching: it holds a member of " +
+            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, and a containment test over a collection of values. Narrow by what " +
             "the language holds and work the rest out over what the read returns, or give the query " +
@@ -329,13 +329,13 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public void Vault_Matching_NamesTheConstruct_WhenTheConditionAsksALambdaOverTheEntity(
+    public void Entities_Matching_NamesTheConstruct_WhenTheConditionAsksALambdaOverTheEntity(
         ITheoryMemories memories
     ) =>
         Assert.Equal(
             "A condition on Post uses Enumerable.Any in value(System.String[]).Any(content => " +
             "(content == post.Content)), which Apia's condition language " +
-            "does not hold. The language is written down on IVault<T>.Matching: it holds a member of " +
+            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, and a containment test over a collection of values. Narrow by what " +
             "the language holds and work the rest out over what the read returns, or give the query " +
@@ -352,12 +352,12 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public void Scoped_Vault_All_NamesTheConstruct_WhenTheScopeStatesSuchACondition(
+    public void Scoped_Entities_All_NamesTheConstruct_WhenTheScopeStatesSuchACondition(
         ITheoryMemories memories
     ) =>
         Assert.Equal(
             "A condition on Post uses String.ToUpper in post.Content.ToUpper(), which Apia's condition language " +
-            "does not hold. The language is written down on IVault<T>.Matching: it holds a member of " +
+            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, and a containment test over a collection of values. Narrow by what " +
             "the language holds and work the rest out over what the read returns, or give the query " +
@@ -377,7 +377,7 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Matching_StreamsTheEntitiesAWiderValueNames_WhenTheConditionConvertsAMember(
+    public async Task Entities_Matching_StreamsTheEntitiesAWiderValueNames_WhenTheConditionConvertsAMember(
         ITheoryMemories memories
     )
     {
@@ -403,7 +403,7 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Matching_StreamsTheEntitiesHoldingOneValueTwice_WhenTheConditionComparesTwoMembers(
+    public async Task Entities_Matching_StreamsTheEntitiesHoldingOneValueTwice_WhenTheConditionComparesTwoMembers(
         ITheoryMemories memories
     )
     {
@@ -429,7 +429,7 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public void Vault_Matching_NamesTheConstruct_WhenTheConditionAsksALambdaOverValues(
+    public void Entities_Matching_NamesTheConstruct_WhenTheConditionAsksALambdaOverValues(
         ITheoryMemories memories
     )
     {
@@ -438,7 +438,7 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             "A condition on Post uses Enumerable.First in value(System.Guid[]).First(named => " +
             "(named != 00000000-0000-0000-0000-000000000000)), which Apia's condition language " +
-            "does not hold. The language is written down on IVault<T>.Matching: it holds a member of " +
+            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, and a containment test over a collection of values. Narrow by what " +
             "the language holds and work the rest out over what the read returns, or give the query " +
@@ -454,7 +454,7 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Matching_StreamsTheEntitiesAListNames_WhenTheConditionAsksContains(
+    public async Task Entities_Matching_StreamsTheEntitiesAListNames_WhenTheConditionAsksContains(
         ITheoryMemories memories
     )
     {
@@ -485,13 +485,13 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public void Vault_Matching_NamesTheConstruct_WhenAStringReadIsAskedWithAComparisonRule(
+    public void Entities_Matching_NamesTheConstruct_WhenAStringReadIsAskedWithAComparisonRule(
         ITheoryMemories memories
     ) =>
         Assert.Equal(
             "A condition on Post uses String.StartsWith in post.Content.StartsWith(\"li\", Ordinal), " +
             "which Apia's condition language " +
-            "does not hold. The language is written down on IVault<T>.Matching: it holds a member of " +
+            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, and a containment test over a collection of values. Narrow by what " +
             "the language holds and work the rest out over what the read returns, or give the query " +

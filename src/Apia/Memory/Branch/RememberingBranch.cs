@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Linq.Expressions;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 using Apia.Query;
 using OneOf;
 
@@ -33,25 +33,25 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
 
     public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
 
-    /// <summary>The given recall, each type's vault answering a repeated read by id with the entity it read before.</summary>
+    /// <summary>The given recall, each type's entities answering a repeated read by id with the entity it read before.</summary>
     private sealed class RememberingRecall(IRecall inner) : IRecall
     {
-        private readonly ConcurrentDictionary<Type, object> vaults = new();
+        private readonly ConcurrentDictionary<Type, object> entities = new();
 
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => inner.Aggregate(query);
 
         public Task<T> Projection<T>(IProjectionQuery<T> query) => inner.Projection(query);
 
-        public IVault<T> Vault<T>() =>
-            (IVault<T>)vaults.GetOrAdd(
+        public IEntities<T> Entities<T>() =>
+            (IEntities<T>)entities.GetOrAdd(
                 typeof(T),
-                static (_, recall) => new RememberingVault<T>(recall.Vault<T>()),
+                static (_, recall) => new RememberingEntities<T>(recall.Entities<T>()),
                 inner
             );
     }
 
-    /// <summary>The given vault, answering a repeated read by id with the entity it read before.</summary>
-    private sealed class RememberingVault<T>(IVault<T> inner) : IVault<T>
+    /// <summary>The given entities, answering a repeated read by id with the entity it read before.</summary>
+    private sealed class RememberingEntities<T>(IEntities<T> inner) : IEntities<T>
     {
         private readonly ConcurrentDictionary<Guid, Task<OneOf<T, NotFound>>> read = new();
 

@@ -10,23 +10,23 @@ namespace Apia;
 /// Reads the entities of one type from a recall, a branch or a memory in one call:
 /// <c>recall.Entity&lt;Post&gt;(id)</c>.
 /// </summary>
-public static class VaultSmarts
+public static class EntitySmarts
 {
     /// <summary>The entity of type T with the given id, or NotFound.</summary>
     public static Task<OneOf<T, NotFound>> Entity<T>(this IRecall recall, Guid id) =>
-        recall.Vault<T>()
+        recall.Entities<T>()
             .Entity(id);
 
     /// <summary>Every entity of type T.</summary>
     public static IAsyncEnumerable<T> All<T>(this IRecall recall) =>
-        recall.Vault<T>()
+        recall.Entities<T>()
             .All();
 
     /// <summary>Every entity of type T that meets all the conditions.</summary>
     public static IAsyncEnumerable<T> Matching<T>(
         this IRecall recall, params Expression<Func<T, bool>>[] conditions
     ) =>
-        recall.Vault<T>()
+        recall.Entities<T>()
             .Matching(conditions);
 
     /// <summary>The entity of type T with the given id as this branch holds it, which its commit protects.</summary>

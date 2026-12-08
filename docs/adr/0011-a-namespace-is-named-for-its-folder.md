@@ -6,7 +6,7 @@ status: accepted
 
 Each file declares the namespace its folder spells, so a type's namespace leads to its file: `Apia`
 (holding `None`), `Apia.Composition`, `Apia.Identity`, `Apia.Memory`, `Apia.Memory.Branch`,
-`Apia.Memory.Branch.Commit`, `Apia.Memory.Store`, `Apia.Memory.Vault`, `Apia.Query`, `Apia.Scope`,
+`Apia.Memory.Branch.Commit`, `Apia.Memory.Store`, `Apia.Memory.Entities`, `Apia.Query`, `Apia.Scope`,
 `Apia.Seeding`.
 
 A folder under a published root carries a name that no type reaches unqualified, in this repo or in a
@@ -25,6 +25,6 @@ which shadows `System.Reflection.Assembly` in every file under `Apia` (CS0118), 
 
 ## Consequences
 
-- A consumer names `Apia.Composition`, `Apia.Identity`, `Apia.Memory` and `Apia.Query`. A store or vault
-  implementer names `Apia.Memory.Store` or `Apia.Memory.Vault`.
+- A consumer names `Apia.Composition`, `Apia.Identity`, `Apia.Memory` and `Apia.Query`. A store or entities
+  implementer names `Apia.Memory.Store` or `Apia.Memory.Entities`.
 - Moving a type to another folder breaks a consumer's using block.

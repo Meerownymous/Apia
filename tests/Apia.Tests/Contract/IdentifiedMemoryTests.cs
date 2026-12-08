@@ -15,7 +15,7 @@ public sealed class IdentifiedMemoryTests
 {
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
-    public async Task Vault_Entity_ReturnsTheEntity_UnderTheIdItsMemberHolds(ITheoryMemory memories)
+    public async Task Entities_Entity_ReturnsTheEntity_UnderTheIdItsMemberHolds(ITheoryMemory memories)
     {
         var memory = memories.Memory(
             new EmptyIdentities()
@@ -36,7 +36,7 @@ public sealed class IdentifiedMemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
-    public async Task Vault_Entity_ReturnsTheEntity_WhenEveryTypesIdentityIsListed(ITheoryMemory memories)
+    public async Task Entities_Entity_ReturnsTheEntity_WhenEveryTypesIdentityIsListed(ITheoryMemory memories)
     {
         var memory = memories.Memory(
             new IdentityFor<User>(user => user.UserId),
@@ -63,7 +63,7 @@ public sealed class IdentifiedMemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
-    public async Task Vault_Entity_ReturnsTheEntity_UnderAMemberItsBaseDeclares(ITheoryMemory memories)
+    public async Task Entities_Entity_ReturnsTheEntity_UnderAMemberItsBaseDeclares(ITheoryMemory memories)
     {
         var memory = memories.Memory(
             new EmptyIdentities()

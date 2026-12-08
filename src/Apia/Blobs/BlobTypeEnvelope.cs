@@ -1,5 +1,5 @@
 using Apia.Memory.Store;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 
 namespace Apia.Blobs;
 
@@ -14,7 +14,7 @@ public abstract class BlobTypeEnvelope<T> : IBlobType<T>
     public IStore<T> Store(IStores stores, IContents contents, IStagedContents staged) =>
         inner.Store(stores, contents, staged);
 
-    public IVault<T> Vault(IVaults vaults, IContents contents) => inner.Vault(vaults, contents);
+    public IEntities<T> Entities(IEntitiesByType entities, IContents contents) => inner.Entities(entities, contents);
 
     public Task<T> Staged(T blob, IStagedContents staged) => inner.Staged(blob, staged);
 }

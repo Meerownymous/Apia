@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 
-namespace Apia.Memory.Vault;
+namespace Apia.Memory.Entities;
 
 /// <summary>
 /// A condition a read narrows by, as the backend answering that read is handed it; a use case passes

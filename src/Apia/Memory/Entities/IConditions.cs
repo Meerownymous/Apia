@@ -1,4 +1,4 @@
-namespace Apia.Memory.Vault;
+namespace Apia.Memory.Entities;
 
 /// <summary>The conditions entities are read under, one per entity type.</summary>
 public interface IConditions

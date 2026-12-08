@@ -42,7 +42,7 @@ public sealed class PostgresMemoryTests
     }
 
     [SkippableFact]
-    public async Task Vault_Entity_Fails_ForATypeNoIdentityNamesAndMartenFindsNoIdIn()
+    public async Task Entities_Entity_Fails_ForATypeNoIdentityNamesAndMartenFindsNoIdIn()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
@@ -58,7 +58,7 @@ public sealed class PostgresMemoryTests
     }
 
     [SkippableFact]
-    public async Task Vault_Entity_Fails_ForAHandWrittenIdentityWhereMartenFindsNoId()
+    public async Task Entities_Entity_Fails_ForAHandWrittenIdentityWhereMartenFindsNoId()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
@@ -133,7 +133,7 @@ public sealed class PostgresMemoryTests
     }
 
     [SkippableFact]
-    public async Task Vault_Entity_Finds_WhatAnotherMemorySaved_AsTheFirstThingAsked()
+    public async Task Entities_Entity_Finds_WhatAnotherMemorySaved_AsTheFirstThingAsked()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
@@ -161,7 +161,7 @@ public sealed class PostgresMemoryTests
     }
 
     [SkippableFact]
-    public async Task Vault_Matching_ReadsThePrimaryKey_ForAConditionOnTheIdMember()
+    public async Task Entities_Matching_ReadsThePrimaryKey_ForAConditionOnTheIdMember()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
@@ -224,7 +224,7 @@ public sealed class PostgresMemoryTests
     }
 
     [SkippableFact]
-    public async Task Vault_Entity_Answers_WhenManyReadsAreTheFirstThingAsked()
+    public async Task Entities_Entity_Answers_WhenManyReadsAreTheFirstThingAsked()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
@@ -357,7 +357,7 @@ public sealed class PostgresMemoryTests
     }
 
     [SkippableFact]
-    public async Task Vault_All_HoldsNoMoreConnectionsThanTheBoundedPool()
+    public async Task Entities_All_HoldsNoMoreConnectionsThanTheBoundedPool()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");

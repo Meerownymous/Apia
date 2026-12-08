@@ -2,12 +2,12 @@ using System.Linq.Expressions;
 using Apia.Memory.Store;
 using OneOf;
 
-namespace Apia.Memory.Vault;
+namespace Apia.Memory.Entities;
 
 /// <summary>
 /// Read access to the entities of type T that hands the backend every condition with its values evaluated.
 /// </summary>
-public sealed class ValuedVault<T>(IVault<T> inner) : IVault<T>
+public sealed class ValuedEntities<T>(IEntities<T> inner) : IEntities<T>
 {
     public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);
 

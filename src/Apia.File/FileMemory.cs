@@ -5,7 +5,7 @@ using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 using Apia.Query;
 
 namespace Apia.File;
@@ -154,10 +154,10 @@ public sealed class FileMemory : MemoryEnvelope
         );
         return new AsMemory(
             new AsRecall(
-                new BlobVaults(
+                new BlobEntitiesByType(
                     blobs,
                     contents,
-                    new StoreVaults(specialised)
+                    new StoredEntitiesByType(specialised)
                 ),
                 warps
             ),

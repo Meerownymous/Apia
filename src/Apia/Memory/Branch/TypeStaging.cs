@@ -2,14 +2,14 @@ using System.Linq.Expressions;
 using Apia.Identity;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 using OneOf;
 
 namespace Apia.Memory.Branch;
 
 /// <summary>
 /// What one branch staged and read of entities of type T, each saved entity kept under the id its identity gives;
-/// its vault reads the staged changes over a store, and its changes write them into one.
+/// its entities read the staged changes over a store, and its changes write them into one.
 /// </summary>
 public sealed class TypeStaging<T>(IIdentity<T> identity) : IStaging<T>
 {
@@ -26,7 +26,7 @@ public sealed class TypeStaging<T>(IIdentity<T> identity) : IStaging<T>
         removed.Add(id);
     }
 
-    public IVault<T> Vault(IStore<T> store) => new StagingVault(this, store);
+    public IEntities<T> Entities(IStore<T> store) => new StagedEntities(this, store);
 
     public IStagedChanges Changes(IStore<T> store) => new StagingChanges(this, store);
 
@@ -63,7 +63,7 @@ public sealed class TypeStaging<T>(IIdentity<T> identity) : IStaging<T>
 
     /// <summary>Read access to the entities of type T as the branch sees them: its staged changes over the store.</summary>
     /// <remarks>Reads through All and Matching note nothing.</remarks>
-    private sealed class StagingVault(TypeStaging<T> staging, IStore<T> store) : IVault<T>
+    private sealed class StagedEntities(TypeStaging<T> staging, IStore<T> store) : IEntities<T>
     {
         public Task<OneOf<T, NotFound>> Entity(Guid id) => Entity(id, staging.Saves());
 

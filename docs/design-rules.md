@@ -158,10 +158,10 @@ no type, a conditional takes its place and is typed by its target:
 
 ### Reading entities
 
-- `VaultSmarts` reads the entities of one type from a recall, a branch or a memory in one call, and is the preferred way
+- `EntitySmarts` reads the entities of one type from a recall, a branch or a memory in one call, and is the preferred way
   to read: `recall.Entity<Post>(id)`, `recall.All<Post>()`,
   `recall.Matching<Post>(post => post.TimelineId == timelineId)`.
-- `Vault<T>()` serves where the vault itself is handed on or wrapped.
+- `Entities<T>()` serves where the entities themselves are handed on or wrapped.
 
 ### Query
 

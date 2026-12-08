@@ -5,7 +5,7 @@ using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 using Apia.Query;
 
 namespace Apia.Ram;
@@ -102,10 +102,10 @@ public sealed class RamMemory : MemoryEnvelope
         var queued = new QueuedStores(guard, specialised);
         return new AsMemory(
             new AsRecall(
-                new BlobVaults(
+                new BlobEntitiesByType(
                     blobs,
                     contents,
-                    new StoreVaults(queued)
+                    new StoredEntitiesByType(queued)
                 ),
                 warps
             ),

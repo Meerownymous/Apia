@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 using Apia.Query;
 using OneOf;
 
@@ -39,8 +39,8 @@ public sealed class TypeObservingRecall(IRecall inner, IWarps warps, IProducerCo
                 _ => query.Result(this)
             );
 
-    public IVault<T> Vault<T>() =>
-        Recorded(inner.Vault<T>(), [typeof(T)], opened);
+    public IEntities<T> Entities<T>() =>
+        Recorded(inner.Entities<T>(), [typeof(T)], opened);
 
     /// <summary>The given answer, once the named types are recorded as opened.</summary>
     private static TAnswer Recorded<TAnswer>(

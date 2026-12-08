@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 using Apia.Memory.Store;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 using OneOf;
 
 namespace Apia.Scope;
@@ -9,8 +9,8 @@ namespace Apia.Scope;
 /// Read access to the entities of type T a scope lets through; an id outside the scope reads as <see
 /// cref="NotFound"/>.
 /// </summary>
-public sealed class ScopedVault<T, TFilter>(IVault<T> inner, IScope<T, TFilter> scope, TFilter filter)
-    : IVault<T>
+public sealed class ScopedEntities<T, TFilter>(IEntities<T> inner, IScope<T, TFilter> scope, TFilter filter)
+    : IEntities<T>
 {
     public async Task<OneOf<T, NotFound>> Entity(Guid id) => await
         inner.Entity(id)

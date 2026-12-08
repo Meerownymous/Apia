@@ -14,7 +14,7 @@ namespace Apia.Tests.File;
 public sealed class PublishedStoreTests
 {
     [Fact]
-    public async Task Vault_Entity_ReturnsTheEntity_WhenACommitRecordsItsPublicationDuringTheRead()
+    public async Task Entities_Entity_ReturnsTheEntity_WhenACommitRecordsItsPublicationDuringTheRead()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         // The gate opens once a commit has recorded the moves of its publication, which then waits for this

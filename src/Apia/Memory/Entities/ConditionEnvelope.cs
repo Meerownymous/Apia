@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 
-namespace Apia.Memory.Vault;
+namespace Apia.Memory.Entities;
 
 /// <summary>Answers as the given <see cref="ICondition{T}"/> does; a class that is a composition of one wears this envelope.</summary>
 public abstract class ConditionEnvelope<T> : ICondition<T>

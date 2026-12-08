@@ -28,7 +28,7 @@ public sealed class RefusedWriteTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsNotFound_WhenAnotherStoreRefusedTheCommit(ITheoryMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenAnotherStoreRefusedTheCommit(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps(), new RefusingStore<Comment>());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "written first", 0, DateTime.UnixEpoch);
@@ -48,7 +48,7 @@ public sealed class RefusedWriteTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_All_StreamsNothing_WhenAnotherStoreRefusedTheCommit(ITheoryMemories memories)
+    public async Task Entities_All_StreamsNothing_WhenAnotherStoreRefusedTheCommit(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps(), new RefusingStore<Comment>());
         var branch = memory.Branches()

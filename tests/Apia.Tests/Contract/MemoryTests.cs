@@ -15,7 +15,7 @@ public sealed class MemoryTests
 {
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsTheEntity_WhenSavedAndCommitted(ITheoryMemories memories)
+    public async Task Entities_Entity_ReturnsTheEntity_WhenSavedAndCommitted(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -33,7 +33,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsNotFound_WhenSavedAndNotCommitted(ITheoryMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenSavedAndNotCommitted(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -49,7 +49,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_NamesTheIdItHoldsNothingUnder(ITheoryMemories memories)
+    public async Task Entities_Entity_NamesTheIdItHoldsNothingUnder(ITheoryMemories memories)
     {
         var id = Guid.NewGuid();
 
@@ -89,7 +89,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsNotFound_WhenDeleted(ITheoryMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenDeleted(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -110,7 +110,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsTheLaterEntity_WhenSavedTwice(ITheoryMemories memories)
+    public async Task Entities_Entity_ReturnsTheLaterEntity_WhenSavedTwice(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -132,7 +132,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_All_StreamsEveryEntity(ITheoryMemories memories)
+    public async Task Entities_All_StreamsEveryEntity(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches()
@@ -156,7 +156,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Matching_StreamsOnlyEntitiesSatisfyingTheCondition(ITheoryMemories memories)
+    public async Task Entities_Matching_StreamsOnlyEntitiesSatisfyingTheCondition(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches()
@@ -580,7 +580,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsNotFound_WhenTheCommitFailed(ITheoryMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenTheCommitFailed(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var measurement = new Measurement(Guid.NewGuid(), 21.5);
@@ -862,7 +862,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsWhatTheOtherBranchWrote_WhenTheCommitWentStale(ITheoryMemories memories)
+    public async Task Entities_Entity_ReturnsWhatTheOtherBranchWrote_WhenTheCommitWentStale(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -889,7 +889,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsNotFound_WhenOutsideTheScope(ITheoryMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenOutsideTheScope(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
@@ -913,7 +913,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_All_StreamsOnlyEntitiesInsideTheScope(ITheoryMemories memories)
+    public async Task Entities_All_StreamsOnlyEntitiesInsideTheScope(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -1123,7 +1123,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_All_PushesTheScopeCondition_WhenTheScopeStatesOne(ITheoryMemories memories)
+    public async Task Entities_All_PushesTheScopeCondition_WhenTheScopeStatesOne(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -1156,7 +1156,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsNotFound_WhenTheBranchDeletedWhatItHadSaved(ITheoryMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenTheBranchDeletedWhatItHadSaved(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -1174,7 +1174,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsTheEntity_WhenTheBranchSavedWhatItHadDeleted(ITheoryMemories memories)
+    public async Task Entities_Entity_ReturnsTheEntity_WhenTheBranchSavedWhatItHadDeleted(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -1211,7 +1211,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Matching_StreamsOnlyEntitiesSatisfyingTheCondition_WhenItNamesAnInstantInUtc(
+    public async Task Entities_Matching_StreamsOnlyEntitiesSatisfyingTheCondition_WhenItNamesAnInstantInUtc(
         ITheoryMemories memories
     )
     {
@@ -1250,7 +1250,7 @@ public sealed class MemoryTests
     }
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_All_StreamsEveryEntity_WhenOneCommitSavedMoreThanAThousand(ITheoryMemories memories)
+    public async Task Entities_All_StreamsEveryEntity_WhenOneCommitSavedMoreThanAThousand(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(0, 1500)
@@ -1274,7 +1274,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsTheLaterEntity_WhenACommitOfManyRewroteIt(ITheoryMemories memories)
+    public async Task Entities_Entity_ReturnsTheLaterEntity_WhenACommitOfManyRewroteIt(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(0, 100)
@@ -1438,7 +1438,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_All_StreamsWhatStayed_WhenOneCommitRemovedMostOfAThousand(ITheoryMemories memories)
+    public async Task Entities_All_StreamsWhatStayed_WhenOneCommitRemovedMostOfAThousand(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(0, 1000)
@@ -1528,7 +1528,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_All_StreamsEveryEntity_WhenACommitOfManyRemovalsWentStale(ITheoryMemories memories)
+    public async Task Entities_All_StreamsEveryEntity_WhenACommitOfManyRemovalsWentStale(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(0, 100)

@@ -28,7 +28,7 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_Entity_ReturnsTheEarlierEntity_WhenALaterWriteFailed()
+    public async Task Entities_Entity_ReturnsTheEarlierEntity_WhenALaterWriteFailed()
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
@@ -55,7 +55,7 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_Entity_ReturnsNotFound_WhenTheCommitFailedOnALaterEntityType()
+    public async Task Entities_Entity_ReturnsNotFound_WhenTheCommitFailedOnALaterEntityType()
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
@@ -225,7 +225,7 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_Entity_ReturnsTheLatestEntity_WhenTheTypeIsCompacted()
+    public async Task Entities_Entity_ReturnsTheLatestEntity_WhenTheTypeIsCompacted()
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
@@ -252,7 +252,7 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_All_ReturnsEveryEntity_WhenACommitChangesTheIndexAtItsBlockBorders()
+    public async Task Entities_All_ReturnsEveryEntity_WhenACommitChangesTheIndexAtItsBlockBorders()
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
@@ -315,7 +315,7 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_All_ReturnsEveryEntity_WhenTheLogIsMergedIntoTheIndexAtItsBlockBorders()
+    public async Task Entities_All_ReturnsEveryEntity_WhenTheLogIsMergedIntoTheIndexAtItsBlockBorders()
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
@@ -393,7 +393,7 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_All_ReturnsEveryEntity_WhenACompactionChangesTheIndexAtItsBlockBorders()
+    public async Task Entities_All_ReturnsEveryEntity_WhenACompactionChangesTheIndexAtItsBlockBorders()
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
@@ -474,7 +474,7 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_All_HandsOutTheFirstEntitiesBeforeReadingTheLast()
+    public async Task Entities_All_HandsOutTheFirstEntitiesBeforeReadingTheLast()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
@@ -551,7 +551,7 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_All_ReturnsTheStateItStarted_WhenACommitChangesAndDeletesDuringTheRead()
+    public async Task Entities_All_ReturnsTheStateItStarted_WhenACommitChangesAndDeletesDuringTheRead()
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
@@ -681,7 +681,7 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_All_ReturnsTheEntitiesOfTheCommitsAroundAFailedOne()
+    public async Task Entities_All_ReturnsTheEntitiesOfTheCommitsAroundAFailedOne()
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
@@ -805,7 +805,7 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_Entity_ReturnsWhatAnotherMemoryCommitted_WhenItStoodIdleThroughTwoMerges()
+    public async Task Entities_Entity_ReturnsWhatAnotherMemoryCommitted_WhenItStoodIdleThroughTwoMerges()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var idle = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());

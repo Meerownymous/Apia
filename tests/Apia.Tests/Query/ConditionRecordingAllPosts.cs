@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 using Apia.Memory;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 using Apia.Query;
 using Apia.Tests.Entities;
 

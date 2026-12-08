@@ -10,7 +10,7 @@ public sealed class CommitVisibilityTests
 {
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_NeverShowsOneTypeOfACommit_WhileAnotherIsStillUnchanged(ITheoryMemories memories)
+    public async Task Entities_Entity_NeverShowsOneTypeOfACommit_WhileAnotherIsStillUnchanged(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var userId = Guid.NewGuid();

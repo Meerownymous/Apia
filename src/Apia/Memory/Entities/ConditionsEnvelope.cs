@@ -1,4 +1,4 @@
-namespace Apia.Memory.Vault;
+namespace Apia.Memory.Entities;
 
 /// <summary>Answers as the given <see cref="IConditions"/> does; a class that is a composition of one wears this envelope.</summary>
 public abstract class ConditionsEnvelope : IConditions

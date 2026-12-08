@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 
-namespace Apia.Memory.Vault;
+namespace Apia.Memory.Entities;
 
 /// <summary>A condition every entity of type T satisfies.</summary>
 public sealed class EveryEntity<T>()

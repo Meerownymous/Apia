@@ -13,7 +13,7 @@ namespace Apia.Tests.Cost;
 public sealed class PointReadTests
 {
     [Fact]
-    public async Task Vault_Entity_Answers_WhenAnotherEntitysStoredFormCannotBeParsed()
+    public async Task Entities_Entity_Answers_WhenAnotherEntitysStoredFormCannotBeParsed()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
@@ -48,7 +48,7 @@ public sealed class PointReadTests
     [Theory]
     [InlineData(1)]
     [InlineData(1000)]
-    public async Task Vault_Entity_ParsesOneEntity_HoweverManyAreStoredUnderTheType(int stored)
+    public async Task Entities_Entity_ParsesOneEntity_HoweverManyAreStoredUnderTheType(int stored)
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var parsed = new List<int>();

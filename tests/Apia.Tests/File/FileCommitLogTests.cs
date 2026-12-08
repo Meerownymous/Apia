@@ -39,7 +39,7 @@ public sealed class FileCommitLogTests
     }
 
     [Fact]
-    public async Task Vault_Entity_ReturnsTheEarlierEntity_WhenTheLastFrameIsCutShort()
+    public async Task Entities_Entity_ReturnsTheEarlierEntity_WhenTheLastFrameIsCutShort()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var user = new User(Guid.NewGuid(), "committed");
@@ -70,7 +70,7 @@ public sealed class FileCommitLogTests
     }
 
     [Fact]
-    public async Task Vault_Entity_ReturnsTheEarlierEntity_WhenTheChecksumOfTheLastFrameFails()
+    public async Task Entities_Entity_ReturnsTheEarlierEntity_WhenTheChecksumOfTheLastFrameFails()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var user = new User(Guid.NewGuid(), "committed");
@@ -110,7 +110,7 @@ public sealed class FileCommitLogTests
     }
 
     [Fact]
-    public async Task Vault_All_ReturnsTheCommitsAroundAFrameCutShort()
+    public async Task Entities_All_ReturnsTheCommitsAroundAFrameCutShort()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var before = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps())
@@ -154,7 +154,7 @@ public sealed class FileCommitLogTests
     }
 
     [Fact]
-    public async Task Vault_Entity_ReturnsTheLatestEntity_WhenAnotherMemoryOverTheDirectoryMergedTheLog()
+    public async Task Entities_Entity_ReturnsTheLatestEntity_WhenAnotherMemoryOverTheDirectoryMergedTheLog()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var reading = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());

@@ -16,7 +16,7 @@ public sealed class BlobTests
 {
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_StreamsTheSavedBytes_WhenCommitted(ITheoryMemories memories)
+    public async Task Entities_Entity_StreamsTheSavedBytes_WhenCommitted(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var raw = Enumerable.Range(0, 300_000)
@@ -46,7 +46,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_StreamsNoBytes_WhenEmptyRawDataWasCommitted(ITheoryMemories memories)
+    public async Task Entities_Entity_StreamsNoBytes_WhenEmptyRawDataWasCommitted(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -71,7 +71,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_GivesTheSavedDetails_WhenCommitted(ITheoryMemories memories)
+    public async Task Entities_Entity_GivesTheSavedDetails_WhenCommitted(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -97,7 +97,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_StreamsTheLaterBytes_WhenSavedTwice(ITheoryMemories memories)
+    public async Task Entities_Entity_StreamsTheLaterBytes_WhenSavedTwice(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -136,7 +136,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_StreamsItsOwnBytes_WhenTwoBlobTypesShareAnId(ITheoryMemories memories)
+    public async Task Entities_Entity_StreamsItsOwnBytes_WhenTwoBlobTypesShareAnId(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -198,7 +198,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_All_StreamsEveryCommittedBlob(ITheoryMemories memories)
+    public async Task Entities_All_StreamsEveryCommittedBlob(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches()
@@ -234,7 +234,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_All_StreamsEachBlobItsOwnBytes_WhenOneCommitSavedHundreds(ITheoryMemories memories)
+    public async Task Entities_All_StreamsEachBlobItsOwnBytes_WhenOneCommitSavedHundreds(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches()
@@ -268,7 +268,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsNotFound_WhenSavedAndNotCommitted(ITheoryMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenSavedAndNotCommitted(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -292,7 +292,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsNotFound_WhenTheCommitWentStale(ITheoryMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenTheCommitWentStale(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -327,7 +327,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsNotFound_WhenTheCommitFailed(ITheoryMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenTheCommitFailed(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -398,7 +398,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_FindsTheBlobAnEntityRefersTo_WhenBothWereCommittedTogether(ITheoryMemories memories)
+    public async Task Entities_Entity_FindsTheBlobAnEntityRefersTo_WhenBothWereCommittedTogether(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var concert = new Concert(Guid.NewGuid(), "Gig", Guid.NewGuid());
@@ -426,7 +426,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_FindsNeitherEntityNorBlob_WhenTheirCommitWentStale(ITheoryMemories memories)
+    public async Task Entities_Entity_FindsNeitherEntityNorBlob_WhenTheirCommitWentStale(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -484,7 +484,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public void Vault_Matching_IsRefused_OnABlobType(ITheoryMemories memories)
+    public void Entities_Matching_IsRefused_OnABlobType(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
 
@@ -508,7 +508,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_FindsTheBlob_WhenTheEntityReferringToItWasDeleted(ITheoryMemories memories)
+    public async Task Entities_Entity_FindsTheBlob_WhenTheEntityReferringToItWasDeleted(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var concert = new Concert(Guid.NewGuid(), "Gig", Guid.NewGuid());
@@ -538,7 +538,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReturnsNotFound_WhenTheBlobWasDeleted(ITheoryMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenTheBlobWasDeleted(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -725,7 +725,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Vault_Entity_ReadsTheRawDataNoFurtherThanItsCaller(ITheoryMemories memories)
+    public async Task Entities_Entity_ReadsTheRawDataNoFurtherThanItsCaller(ITheoryMemories memories)
     {
         var asked = new List<int>();
         var memory = memories.Memory(

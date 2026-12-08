@@ -1,6 +1,6 @@
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 
 namespace Apia.Memory.Branch;
 
@@ -16,7 +16,7 @@ public abstract class StagingEnvelope<T> : IStaging<T>
 
     public void Delete(Guid id) => inner.Delete(id);
 
-    public IVault<T> Vault(IStore<T> store) => inner.Vault(store);
+    public IEntities<T> Entities(IStore<T> store) => inner.Entities(store);
 
     public IStagedChanges Changes(IStore<T> store) => inner.Changes(store);
 }

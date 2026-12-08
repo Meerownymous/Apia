@@ -36,12 +36,12 @@ public interface IMemory
 {
     IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query);
     Task<T>             Projection<T>(IProjectionQuery<T> query);
-    IVault<T>           Vault<T>();
+    IEntities<T>        Entities<T>();
     IBranch             Branch();
 }
 ```
 
-`Vault<T>()` reads the entities of one type, and `Entity<T>(id)`, `All<T>()` and `Matching<T>(…)` do so in one call. `Aggregate` and `Projection` ask a query — many results,
+`Entities<T>()` reads the entities of one type, and `Entity<T>(id)`, `All<T>()` and `Matching<T>(…)` do so in one call. `Aggregate` and `Projection` ask a query — many results,
 or exactly one computed result. `Branch()` opens a unit of work. There is no session object, no
 connection, no backend type in the signature, and nothing here is registered anywhere.
 
@@ -59,10 +59,10 @@ Those three lines run unchanged in process, on disk and against Postgres. The ou
 
 ---
 
-## Reading: The Vault
+## Reading: The Entities
 
 ```csharp
-public interface IVault<T>
+public interface IEntities<T>
 {
     Task<OneOf<T, NotFound>> Entity(Guid id);
     IAsyncEnumerable<T>      All();
@@ -103,7 +103,7 @@ public interface IAggregateQuery<T>  { IAsyncEnumerable<T> Results(IRecall recal
 public interface IProjectionQuery<T> { Task<T> Result(IRecall recall); }
 ```
 
-The implementation is written in C#, against the recall it is handed, using the vault:
+The implementation is written in C#, against the recall it is handed, using the entities of a type:
 
 ```csharp
 public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
@@ -248,7 +248,7 @@ public interface IBranch
 }
 ```
 
-`Memory()` is what makes a branch usable from inside a use case. It hands back a memory whose vaults
+`Memory()` is what makes a branch usable from inside a use case. It hands back a memory whose entities
 answer from what the branch staged, layered over what is committed. Writing and then reading inside one
 unit of work returns what was written, and any query already written runs inside the branch with no
 change:
@@ -332,7 +332,7 @@ Every scope states all three rules. There are no default interface implementatio
 
 `ScopeMemory` is an `IMemory`, so a use case takes it without knowing. An id outside the scope reads as
 `NotFound`, indistinguishable from a genuine miss. A query's own implementation reads through the
-vault, so the scope holds inside it. A branch taken from a scoped memory throws
+entities, so the scope holds inside it. A branch taken from a scoped memory throws
 `UnauthorizedAccessException` when a save or a removal is staged that the scope does not permit, and it
 reads the entity a removal names without the scope, because an entity the scope hides is exactly the one
 a removal must not reach.
@@ -412,7 +412,7 @@ Write use cases against `IMemory`. Write queries as objects that answer themselv
 warp for the one query that profiling actually names. The use cases do not change at any point in
 that sequence, because none of them ever knew where an entity was kept.
 
-The vocabulary — memory, vault, store, branch, commit, stale, aggregate, projection, warp, scope,
+The vocabulary — memory, entities, store, branch, commit, stale, aggregate, projection, warp, scope,
 filter — is in [CONTEXT.md](CONTEXT.md). The `UserFeedQuery` query and the two author scopes above are the
 ones the test project runs, under `tests/Apia.Tests/`, where the contract suite in
 `Contract/MemoryTests.cs` asks each of these promises on Ram, on File and on Postgres. The Postgres

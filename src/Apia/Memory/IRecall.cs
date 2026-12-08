@@ -1,10 +1,10 @@
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 using Apia.Query;
 
 namespace Apia.Memory;
 
 /// <summary>
-/// What a memory gives back. Ask a query for what a use case computes over many entities and ask a vault for
+/// What a memory gives back. Ask a query for what a use case computes over many entities and ask its entities for
 /// one entity or a narrowed read.
 /// </summary>
 public interface IRecall
@@ -22,5 +22,5 @@ public interface IRecall
     Task<T> Projection<T>(IProjectionQuery<T> query);
 
     /// <summary>Read access to the entities of type T: one by id, all, or narrowed by conditions.</summary>
-    IVault<T> Vault<T>();
+    IEntities<T> Entities<T>();
 }

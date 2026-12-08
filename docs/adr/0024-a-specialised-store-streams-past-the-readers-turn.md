@@ -18,7 +18,7 @@ reads inside the readers' turn whole.
 ## Why
 
 A publication takes the turn alone, so it waited for every whole read of a specialised store. While readers
-streamed `Vault<Post>().All()` in a loop, commits that saved one post each fell to 8–9 a second, with up to
+streamed `Entities<Post>().All()` in a loop, commits that saved one post each fell to 8–9 a second, with up to
 1,6 s per commit; plain File kept about 240.
 
 Posts of 280 characters, kept in a `FileStore` of their own (`FileMemoriesWithPostStore`) and on plain File

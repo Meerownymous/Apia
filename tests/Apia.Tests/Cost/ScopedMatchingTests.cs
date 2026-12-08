@@ -10,18 +10,18 @@ using Xunit;
 
 namespace Apia.Tests.Cost;
 
-/// <summary>How much of a scoped read reaches the vault beneath the scope, counted in conditions handed down.</summary>
+/// <summary>How much of a scoped read reaches the entities beneath the scope, counted in conditions handed down.</summary>
 public sealed class ScopedMatchingTests
 {
     [Fact]
-    public void Vault_Matching_HandsDownTheScopesConditionBesideTheCallers()
+    public void Entities_Matching_HandsDownTheScopesConditionBesideTheCallers()
     {
         var asked = new List<IReadOnlyCollection<Expression<Func<Post, bool>>>>();
-        new ScopedVault<Post, Guid>(
-            new RecordedVault<Post>(
+        new ScopedEntities<Post, Guid>(
+            new RecordedEntities<Post>(
                 new RamMemory(new ExampleIdentities(), new EmptyWarps())
                     .Recall()
-                    .Vault<Post>(),
+                    .Entities<Post>(),
                 asked
             ),
             new ConditionedAuthorScope(),

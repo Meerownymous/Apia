@@ -41,7 +41,7 @@ One **Entity** of a **Scenario**.
 What belongs to a seeded **Entity** and takes from it what it needs, as a post does from its timeline.
 
 **Recall**:
-What a **Memory** gives back, asked as a **Query** or read through a **Vault**; given to reading use cases
+What a **Memory** gives back, asked as a **Query** or read through its **Entities**; given to reading use cases
 and handed out by a **Branch** to writing ones ([ADR-0007](docs/adr/0007-writing-has-its-own-entry.md)).
 _Avoid_: Reader, read model, read side, query side
 
@@ -55,11 +55,12 @@ A place beneath the **Memory** where a part is replaced by a specialised one: th
 **Store**, a **Query** through a **Warp**, the **Scope**.
 _Avoid_: Theme, hook, plug-in point
 
-**Vault**:
-Read access to the entities of one type.
+**Entities**:
+Read access to the entities of one type; the store keeps them, the entities ask it.
+_Avoid_: Vault, repository
 
 **Condition**:
-What a **Vault** read narrows by, written in Apia's **Condition language**, which holds on every backend
+What a read of **Entities** narrows by, written in Apia's **Condition language**, which holds on every backend
 alike.
 _Avoid_: Predicate, filter, expression, where clause
 

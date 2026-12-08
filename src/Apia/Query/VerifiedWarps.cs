@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using Apia.Memory;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 using OneOf;
 
 namespace Apia.Query;

@@ -2,10 +2,10 @@ using System.Linq.Expressions;
 using Apia.Memory.Store;
 using OneOf;
 
-namespace Apia.Memory.Vault;
+namespace Apia.Memory.Entities;
 
 /// <summary>Read access to the entities of type T that holds every condition to Apia's condition language.</summary>
-public sealed class TranslatableVault<T>(IVault<T> inner) : IVault<T>
+public sealed class TranslatableEntities<T>(IEntities<T> inner) : IEntities<T>
 {
     public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);
 
@@ -21,7 +21,7 @@ public sealed class TranslatableVault<T>(IVault<T> inner) : IVault<T>
         );
 
     /// <summary>
-    /// A condition held to Apia's condition language (see <see cref="IVault{T}.Matching"/>); a construct outside it
+    /// A condition held to Apia's condition language (see <see cref="IEntities{T}.Matching"/>); a construct outside it
     /// stops the read with a message naming the construct.
     /// </summary>
     private sealed class TranslatableCondition(Expression<Func<T, bool>> condition) : ICondition<T>
@@ -31,7 +31,7 @@ public sealed class TranslatableVault<T>(IVault<T> inner) : IVault<T>
                 .Match<Expression<Func<T, bool>>>(
                     construct => throw new InvalidOperationException(
                         $"A condition on {typeof(T).Name} uses {construct}, which Apia's condition language " +
-                        "does not hold. The language is written down on IVault<T>.Matching: it holds a member " +
+                        "does not hold. The language is written down on IEntities<T>.Matching: it holds a member " +
                         "of the entity read, a value, comparisons of those joined by &&, || and !, the " +
                         "narrowing reads of a string, and a containment test over a collection of values. " +
                         "Narrow by what the language holds and work the rest out over what the read returns, " +
