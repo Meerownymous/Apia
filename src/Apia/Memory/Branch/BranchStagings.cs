@@ -20,8 +20,8 @@ public sealed class BranchStagings(
     private readonly Dictionary<Type, object> entries = new();
     private readonly List<IChangesOverStores> types = new();
 
-    public Staged<T> Entries<T>() =>
-        entries.TryGetValue(typeof(T), out var touched) ? (Staged<T>)touched : FirstEntries<T>();
+    public IStagedEntries<T> Entries<T>() =>
+        entries.TryGetValue(typeof(T), out var touched) ? (IStagedEntries<T>)touched : FirstEntries<T>();
 
     public IReadOnlyCollection<IStagedChanges> Changes(IStores stores) =>
         ChangesOver(
@@ -34,15 +34,10 @@ public sealed class BranchStagings(
             .ToList();
 
     /// <summary>The empty entries of a type the branch touches for the first time, kept from now on.</summary>
-    private Staged<T> FirstEntries<T>()
+    private IStagedEntries<T> FirstEntries<T>()
     {
-        var created = new Staged<T>(
-            new LatestSaved<T>(
-                new GivenIdentity<T>(identities)
-            ),
-            new HashSet<Guid>(),
-            new Dictionary<Guid, Guid>(),
-            new HashSet<Guid>()
+        var created = new BranchEntries<T>(
+            new GivenIdentity<T>(identities)
         );
         entries[typeof(T)] = created;
         types.Add(

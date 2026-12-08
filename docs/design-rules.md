@@ -19,6 +19,7 @@ so a change to a rule changes both files.
 | APIA1008 | warns | A type carries data or behaviour. |
 | APIA1009 | warns | A record is pure data. |
 | APIA1010 | fails | No getters: a public member is one an interface defines, and an interface declares no property. |
+| APIA1011 | fails | A record holds values: no member of it is an interface of the code, directly or as an element. |
 | APIA2001 | fails | A `)` stands level with the line that opened its pair. |
 | APIA2002 | warns | A broken chain gives every call behind its first step a line of its own, one level deeper. |
 | APIA2003 | warns | A broken conditional begins a line with `?` and with `:`. |
@@ -208,6 +209,9 @@ await new Seed<Timeline>(
 - Every object carries data or behaviour. An outcome carries what it is about: `Deleted(Id)`, `NotFound(Id)`,
   `None(Sought)`, `Committed(Changes)`.
 - A record is pure data. Whatever has behaviour is a class.
+- A record holds values. An interface of the code stands for an object with behaviour, so a record holds none, directly
+  or as an element; the interfaces of the System namespaces, the read-only collections among them, pass as values.
+  `StagedWrites<T>` holds an `IReadOnlyDictionary<Guid, T>` where `IEntitiesById<T>` would bring an object along.
 - A class implements one interface, and its public methods are the ones of that interface.
 - An interface has five methods at most, each documented there.
 - A class declares four private fields at most; its constants and the parameters of its primary constructor stand

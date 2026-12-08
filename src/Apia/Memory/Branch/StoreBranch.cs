@@ -57,14 +57,15 @@ public sealed class StoreBranch(
         );
 
     public async Task Save<T>(T entity) =>
-        stagings.Entries<T>().Latest
-            .Hold(
+        stagings.Entries<T>()
+            .Save(
                 await Staged(entity)
             );
 
     public Task Delete<T>(Guid id)
     {
-        Remove(stagings.Entries<T>(), id);
+        stagings.Entries<T>()
+            .Remove(id);
         return Task.CompletedTask;
     }
 
@@ -97,10 +98,4 @@ public sealed class StoreBranch(
                 type => type.Staged(entity, staged),
                 _ => Task.FromResult(entity)
             );
-
-    private static void Remove<T>(Staged<T> staged, Guid id)
-    {
-        staged.Latest.Drop(id);
-        staged.Removed.Add(id);
-    }
 }

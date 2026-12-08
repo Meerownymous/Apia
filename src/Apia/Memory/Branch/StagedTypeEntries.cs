@@ -4,7 +4,7 @@ using Apia.Memory.Store;
 namespace Apia.Memory.Branch;
 
 /// <summary>The changes a branch staged for entities of type T, waiting for the stores of a commit.</summary>
-public sealed class StagedTypeEntries<T>(Staged<T> staged)
+public sealed class StagedTypeEntries<T>(IStagedEntries<T> staged)
     : ChangesOverStoresEnvelope(stores =>
         new StagedTypeChanges<T>(stores.Store<T>(), staged)
     );

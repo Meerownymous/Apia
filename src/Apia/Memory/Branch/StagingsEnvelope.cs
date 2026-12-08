@@ -11,7 +11,7 @@ public abstract class StagingsEnvelope : IStagings
     /// <summary>Answers as the one given.</summary>
     public StagingsEnvelope(IStagings inner) => this.inner = inner;
 
-    public Staged<T> Entries<T>() => inner.Entries<T>();
+    public IStagedEntries<T> Entries<T>() => inner.Entries<T>();
 
     public IReadOnlyCollection<IStagedChanges> Changes(IStores stores) => inner.Changes(stores);
 }

@@ -6,39 +6,39 @@ namespace Apia.Memory.Branch.Commit;
 /// The changes a branch staged for entities of type T; it asks the store once for every id the branch read, and
 /// its writing stands on those reads.
 /// </summary>
-public sealed class StagedTypeChanges<T>(IStore<T> store, Staged<T> staged) : IStagedChanges
+public sealed class StagedTypeChanges<T>(IStore<T> store, IStagedEntries<T> staged) : IStagedChanges
 {
     public async Task<IReadOnlyCollection<Changed>> StaleReads()
     {
         // One question for every id read; a branch that read nothing of this type asks nothing.
-        var asked = new ReadIds(Read());
+        var asked = new ReadIds(staged.Reads());
         return asked.Count == 0
             ? Array.Empty<Changed>()
             : new MovedReads(
-                Read(),
+                staged.Reads(),
                 await store.Versions(asked)
             )
                 .Select(id => new Changed(typeof(T), id))
                 .ToList();
     }
 
-    public IReadOnlyCollection<Changed> Writes() =>
-        staged.Latest.Entities().Keys
-            .Union(staged.Removed)
+    public IReadOnlyCollection<Changed> Writes() => Changes(staged.Writes());
+
+    public IWriting Resolution() => Resolution(staged.Writes());
+
+    /// <summary>Every id these staged writes touch, saved or removed, once.</summary>
+    private static IReadOnlyCollection<Changed> Changes(StagedWrites<T> writes) =>
+        writes.Saved.Keys
+            .Union(writes.Removed)
             .Select(id => new Changed(typeof(T), id))
             .ToList();
 
-    public IWriting Resolution() => Resolution(staged.Latest.Entities());
-
-    private IWriting Resolution(IReadOnlyDictionary<Guid, T> saved) =>
+    private IWriting Resolution(StagedWrites<T> writes) =>
         new ResolvedChanges<T>(
             store,
-            saved.Values.ToList(),
-            staged.Removed.Where(id => !saved.ContainsKey(id))
+            writes.Saved.Values.ToList(),
+            writes.Removed.Where(id => !writes.Saved.ContainsKey(id))
                 .ToList(),
-            Read()
+            staged.Reads()
         );
-
-    /// <summary>What the branch read of this type, at a version or as absent.</summary>
-    private Reads Read() => new(staged.Read, staged.Absent);
 }

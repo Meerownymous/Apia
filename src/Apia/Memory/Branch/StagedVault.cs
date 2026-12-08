@@ -11,17 +11,10 @@ namespace Apia.Memory.Branch;
 /// A read by id notes the version found or the absence, which the commit checks. Reads through All and Matching
 /// note nothing.
 /// </remarks>
-public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<T> identity)
+public sealed class StagedVault<T>(IStore<T> store, IStagedEntries<T> staged, IIdentity<T> identity)
     : IVault<T>
 {
-    public async Task<OneOf<T, NotFound>> Entity(Guid id) =>
-        staged.Latest.Entities()
-            .TryGetValue(id, out var entity)
-                ? entity
-                // Absence the branch staged itself goes unnoted, so reading back its own delete keeps the commit fresh.
-                : staged.Removed.Contains(id)
-                    ? new NotFound(id)
-                    : await store.Entity(id) is { Value: Versioned<T> stored } ? NotedEntity(stored) : NotedAbsence(id);
+    public Task<OneOf<T, NotFound>> Entity(Guid id) => Entity(id, staged.Writes());
 
     public IAsyncEnumerable<T> All() => Overlay(store.All(), _ => true);
 
@@ -31,15 +24,30 @@ public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<
             Satisfying(conditions)
         );
 
+    /// <summary>The entity under this id as the branch staged it, else as the store holds it, noting what the store answered.</summary>
+    private async Task<OneOf<T, NotFound>> Entity(Guid id, StagedWrites<T> writes) =>
+        writes.Saved.TryGetValue(id, out var entity)
+            ? entity
+            // Absence the branch staged itself goes unnoted, so reading back its own delete keeps the commit fresh.
+            : writes.Removed.Contains(id)
+                ? new NotFound(id)
+                : await store.Entity(id) is { Value: Versioned<T> stored } ? NotedEntity(stored) : NotedAbsence(id);
+
     private T NotedEntity(Versioned<T> stored)
     {
-        staged.Read[identity.Of(stored.Entity)] = stored.Version;
+        staged.Note(
+            identity.Of(stored.Entity),
+            stored.Version
+        );
         return stored.Entity;
     }
 
     private NotFound NotedAbsence(Guid id)
     {
-        staged.Absent.Add(id);
+        staged.Note(
+            id,
+            new None(typeof(T))
+        );
         return new NotFound(id);
     }
 
@@ -59,13 +67,14 @@ public sealed class StagedVault<T>(IStore<T> store, Staged<T> staged, IIdentity<
     private async IAsyncEnumerable<T> Overlay(IAsyncEnumerable<T> stored, Func<T, bool> satisfied)
     {
         // The staged entities as they stand when the stream opens.
-        var saved = staged.Latest.Entities()
+        var writes = staged.Writes();
+        var saved = writes.Saved
             .ToDictionary(entry => entry.Key, entry => entry.Value);
         var seen = new HashSet<Guid>();
         await foreach (var entity in stored)
         {
             var id = identity.Of(entity);
-            if (staged.Removed.Contains(id) && !saved.ContainsKey(id))
+            if (writes.Removed.Contains(id) && !saved.ContainsKey(id))
                 continue;
             seen.Add(id);
             if (!saved.TryGetValue(id, out var replacement))
