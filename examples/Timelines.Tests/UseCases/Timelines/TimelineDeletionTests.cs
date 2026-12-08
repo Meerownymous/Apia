@@ -153,8 +153,7 @@ public sealed class TimelineDeletionTests
             .Plant(memory);
 
         Assert.True(
-            await new OwnedUseCase<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(
-                memory,
+            await memory.OwnedUseCase(
                 wish => wish.OwnerId,
                 owned => new TimelineDeletion(owned.Branches())
             )
@@ -171,8 +170,7 @@ public sealed class TimelineDeletionTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        await new OwnedUseCase<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(
-            memory,
+        await memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelineDeletion(owned.Branches())
         )
@@ -196,8 +194,7 @@ public sealed class TimelineDeletionTests
             new PostOfTimeline(postId, "mine")
         )
             .Plant(memory);
-        await new OwnedUseCase<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(
-            memory,
+        await memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelineDeletion(owned.Branches())
         )

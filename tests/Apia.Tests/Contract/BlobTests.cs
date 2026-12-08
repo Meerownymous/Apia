@@ -1,6 +1,7 @@
 using System.Text;
 using Apia.Blobs;
 using Apia.Query;
+using Apia.Ram;
 using Apia.Scope;
 using Apia.Tests.Backend;
 using Apia.Tests.Counting;
@@ -626,5 +627,189 @@ public sealed class BlobTests
                 .Entity<Blob<Poster>>(id)
                 .Match(_ => true, _ => false)
         );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Branch_Commit_KeepsTheRawData_InTheContentsTheMemoryWasGiven(ITheoryMemories memories)
+    {
+        var written = new List<Guid>();
+        var given = new RamContents();
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            new RecordedContents(given, written, [])
+        );
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Blob<Poster>(
+                Guid.NewGuid(),
+                new Poster("Night"),
+                new GivenContent(
+                    new MemoryStream([4, 5, 6])
+                )
+            )
+        );
+        await branch.Commit();
+        await using var kept = await given.Content(written.Single());
+        using var copy = new MemoryStream();
+        await kept.CopyToAsync(copy);
+
+        Assert.Equal([4, 5, 6], copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Branch_Commit_RemovesTheStagedRawData_WhenTheCommitWentStale(ITheoryMemories memories)
+    {
+        var written = new List<Guid>();
+        var removed = new List<Guid>();
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            new RecordedContents(new RamContents(), written, removed)
+        );
+        var user = new User(Guid.NewGuid(), "Ada");
+        var seeding = memory.Branches()
+            .Branch();
+        await seeding.Save(user);
+        await seeding.Commit();
+        var stale = memory.Branches()
+            .Branch();
+        await stale.Entity<User>(user.UserId);
+        var overtaking = memory.Branches()
+            .Branch();
+        await overtaking.Save(user with { Username = "Ralph" });
+        await overtaking.Commit();
+        await stale.Save(
+            new Blob<Poster>(
+                Guid.NewGuid(),
+                new Poster("Night"),
+                new GivenContent(
+                    new MemoryStream([1, 2, 3])
+                )
+            )
+        );
+        await stale.Commit();
+
+        Assert.Equal(written, removed);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Branch_Commit_RemovesTheStagedRawData_WhenTheCommitFailed(ITheoryMemories memories)
+    {
+        var written = new List<Guid>();
+        var removed = new List<Guid>();
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            new RecordedContents(new RamContents(), written, removed)
+        );
+        var failing = memory.Branches()
+            .Branch();
+        await failing.Save(
+            new Blob<Poster>(
+                Guid.NewGuid(),
+                new Poster("Night"),
+                new GivenContent(
+                    new MemoryStream([1, 2, 3])
+                )
+            )
+        );
+        await failing.Save(
+            new Note(Guid.NewGuid(), "a type without an identity fails the commit")
+        );
+        await Record.ExceptionAsync(failing.Commit);
+
+        Assert.Equal(written, removed);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Vault_Entity_ReadsTheRawDataNoFurtherThanItsCaller(ITheoryMemories memories)
+    {
+        var asked = new List<int>();
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            new MeteredContents(new RamContents(), asked)
+        );
+        var id = Guid.NewGuid();
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Blob<Poster>(
+                id,
+                new Poster("Night"),
+                new GivenContent(
+                    new MemoryStream(new byte[1_000_000])
+                )
+            )
+        );
+        await branch.Commit();
+        var blob = await memory.Entity<Blob<Poster>>(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var read = await blob.Stream();
+        await read.ReadExactlyAsync(new byte[16]);
+
+        Assert.InRange(asked.Sum(), 16, 81920);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task ScopeBranch_Save_Throws_ForABlobTheScopeOfItsTypeForbidsWriting(ITheoryMemories memories)
+    {
+        var branch =
+            new ScopeMemory<Guid>(
+                memories.Memory(new EmptyWarps()),
+                new EmptyWarps(),
+                new EmptyScopes<Guid>()
+                    .With(new ScanOwnerScope()),
+                Guid.NewGuid()
+            )
+                .Branches()
+                .Branch();
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
+            await branch.Save(
+                new Blob<Scan>(
+                    Guid.NewGuid(),
+                    new Scan(Guid.NewGuid()),
+                    new GivenContent(
+                        new MemoryStream([1, 2])
+                    )
+                )
+            )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task ScopeBranch_Delete_Throws_ForABlobTheScopeOfItsTypeForbidsDeleting(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var seeding = memory.Branches()
+            .Branch();
+        await seeding.Save(
+            new Blob<Scan>(
+                id,
+                new Scan(Guid.NewGuid()),
+                new GivenContent(
+                    new MemoryStream([1, 2])
+                )
+            )
+        );
+        await seeding.Commit();
+        var branch =
+            new ScopeMemory<Guid>(
+                memory,
+                new EmptyWarps(),
+                new EmptyScopes<Guid>()
+                    .With(new ScanOwnerScope()),
+                Guid.NewGuid()
+            )
+                .Branches()
+                .Branch();
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<Blob<Scan>>(id));
     }
 }

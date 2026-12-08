@@ -1,3 +1,4 @@
+using Apia.Blobs;
 using Apia.Composition;
 using Apia.Memory;
 using Apia.Memory.Store;
@@ -31,44 +32,68 @@ public sealed class PostgresMemories(string connection, int pool, IStoresIn<IDoc
     {
     }
 
-    public IMemory Memory(IWarps warps) => Composed(warps, stores);
+    public IMemory Memory(IWarps warps) => Composed(warps, stores, documents => new PostgresContents(documents));
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
         Composed(
             warps,
-            stores.With(_ => store)
+            stores.With(_ => store),
+            documents => new PostgresContents(documents)
         );
 
-    private IMemory Composed(IWarps warps, IStoresIn<IDocumentSession> specialised) =>
+    public IMemory Memory(IWarps warps, IContents contents) => Composed(warps, stores, _ => contents);
+
+    private IMemory Composed(
+        IWarps warps,
+        IStoresIn<IDocumentSession> specialised,
+        Func<IDocumentStore, IContents> contents
+    ) =>
+        Composed(
+            Documents(),
+            warps,
+            specialised,
+            contents
+        );
+
+    private IMemory Composed(
+        IDocumentStore documents,
+        IWarps warps,
+        IStoresIn<IDocumentSession> specialised,
+        Func<IDocumentStore, IContents> contents
+    ) =>
         new PostgresMemory(
-            DocumentStore.For(options =>
-            {
-                options.Connection(
-                    Pooled(connection, pool)
-                );
-                options.AutoCreateSchemaObjects = AutoCreate.All;
-                options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<User>()
-                    .Identity(user => user.UserId);
-                options.Schema.For<Post>()
-                    .Identity(post => post.PostId);
-                options.Schema.For<Comment>()
-                    .Identity(comment => comment.CommentId);
-                options.Schema.For<Measurement>()
-                    .Identity(measurement => measurement.MeasurementId);
-                options.Schema.For<Note>()
-                    .Identity(note => note.NoteId);
-                options.Schema.For<Concert>()
-                    .Identity(concert => concert.ConcertId);
-            }),
+            documents,
             new ExampleIdentities(),
             warps,
             new ExampleBlobs(),
+            contents(documents),
             new ProcessGuard(
                 new SemaphoreSlim(pool, pool)
             ),
             specialised
         );
+
+    private IDocumentStore Documents() =>
+        DocumentStore.For(options =>
+        {
+            options.Connection(
+                Pooled(connection, pool)
+            );
+            options.AutoCreateSchemaObjects = AutoCreate.All;
+            options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
+            options.Schema.For<User>()
+                .Identity(user => user.UserId);
+            options.Schema.For<Post>()
+                .Identity(post => post.PostId);
+            options.Schema.For<Comment>()
+                .Identity(comment => comment.CommentId);
+            options.Schema.For<Measurement>()
+                .Identity(measurement => measurement.MeasurementId);
+            options.Schema.For<Note>()
+                .Identity(note => note.NoteId);
+            options.Schema.For<Concert>()
+                .Identity(concert => concert.ConcertId);
+        });
 
     private static string Pooled(string connection, int pool) =>
         new NpgsqlConnectionStringBuilder(connection)

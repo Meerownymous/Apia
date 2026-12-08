@@ -105,8 +105,32 @@ public sealed class PostgresMemory : IMemory
         IGuard commits,
         IStoresIn<IDocumentSession> stores
     )
+        : this(
+            store,
+            identities,
+            warps,
+            blobs,
+            new PostgresContents(store),
+            commits,
+            stores
+        )
     {
-        var contents = new PostgresContents(store);
+    }
+
+    /// <summary>
+    /// A memory keeping blobs of the given blob types with their raw data in the given contents, an object store as
+    /// well, in which the given types keep a specialised store made in every session the memory opens.
+    /// </summary>
+    public PostgresMemory(
+        IDocumentStore store,
+        IIdentities identities,
+        IWarps warps,
+        IBlobs blobs,
+        IContents contents,
+        IGuard commits,
+        IStoresIn<IDocumentSession> stores
+    )
+    {
         var identified = new BlobIdentities(blobs, identities);
         recall = new ComposedRecall(
             new BlobVaults(

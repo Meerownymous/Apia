@@ -57,8 +57,7 @@ public sealed class PhotoByPostTests
             .Plant(memory);
 
         Assert.True(
-            await new OwnedUseCase<PhotoByPost.Wish, OneOf<Blob<Photo>, NoSuchPhoto>>(
-                memory,
+            await memory.OwnedUseCase(
                 wish => wish.OwnerId,
                 owned => new PhotoByPost(owned.Recall())
             )

@@ -1,3 +1,4 @@
+using Apia.Blobs;
 using Apia.Memory;
 using Apia.Memory.Store;
 using Apia.Query;
@@ -12,4 +13,7 @@ public interface ITheoryMemories
 
     /// <summary>A fresh memory like the one <see cref="Memory(IWarps)"/> gives, whose entities of type T the given store keeps.</summary>
     IMemory Memory<T>(IWarps warps, IStore<T> store);
+
+    /// <summary>A fresh memory like the one <see cref="Memory(IWarps)"/> gives, keeping the raw data of its blobs in the given contents.</summary>
+    IMemory Memory(IWarps warps, IContents contents);
 }

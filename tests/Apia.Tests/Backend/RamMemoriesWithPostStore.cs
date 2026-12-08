@@ -1,3 +1,4 @@
+using Apia.Blobs;
 using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory;
@@ -23,6 +24,15 @@ public sealed class RamMemoriesWithPostStore : ITheoryMemories
             new ExampleBlobs(),
             PostStore()
                 .With(_ => store)
+        );
+
+    public IMemory Memory(IWarps warps, IContents contents) =>
+        new RamMemory(
+            new ExampleIdentities(),
+            warps,
+            new ExampleBlobs(),
+            contents,
+            PostStore()
         );
 
     private static IStoresIn<ICollection<IWriting>> PostStore() =>

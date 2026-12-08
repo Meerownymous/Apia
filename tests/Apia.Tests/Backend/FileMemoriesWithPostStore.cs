@@ -1,3 +1,4 @@
+using Apia.Blobs;
 using Apia.Composition;
 using Apia.File;
 using Apia.Identity;
@@ -18,6 +19,8 @@ public sealed class FileMemoriesWithPostStore : ITheoryMemories
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
         Composed(Fresh(), warps, posts => posts.With(_ => store));
 
+    public IMemory Memory(IWarps warps, IContents contents) => Composed(Fresh(), warps, contents);
+
     /// <summary>A memory under the directory, its post store extended as given.</summary>
     private static IMemory Composed(
         string directory,
@@ -32,6 +35,17 @@ public sealed class FileMemoriesWithPostStore : ITheoryMemories
             extended(
                 PostStore(directory)
             )
+        );
+
+    /// <summary>A memory under the directory with its post store, keeping raw data in the given contents.</summary>
+    private static IMemory Composed(string directory, IWarps warps, IContents contents) =>
+        new FileMemory(
+            directory,
+            new ExampleIdentities(),
+            warps,
+            new ExampleBlobs(),
+            contents,
+            PostStore(directory)
         );
 
     private static string Fresh() => Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");

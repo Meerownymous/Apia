@@ -1,3 +1,4 @@
+using Apia.Blobs;
 using Apia.Composition;
 using Apia.File;
 using Apia.Memory;
@@ -21,6 +22,16 @@ public sealed class FileMemories : ITheoryMemories
             new ExampleBlobs(),
             new EmptyStores<IPublication>()
                 .With(_ => store)
+        );
+
+    public IMemory Memory(IWarps warps, IContents contents) =>
+        new FileMemory(
+            Fresh(),
+            new ExampleIdentities(),
+            warps,
+            new ExampleBlobs(),
+            contents,
+            new EmptyStores<IPublication>()
         );
 
     private static string Fresh() => Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");

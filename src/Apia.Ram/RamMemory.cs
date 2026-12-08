@@ -55,9 +55,23 @@ public sealed class RamMemory : IMemory
 
     /// <summary>A memory keeping blobs of the given blob types, in which the given types keep a specialised store made once in the held-back writings.</summary>
     public RamMemory(IIdentities identities, IWarps warps, IBlobs blobs, IStoresIn<ICollection<IWriting>> stores)
+        : this(identities, warps, blobs, new RamContents(), stores)
+    {
+    }
+
+    /// <summary>
+    /// A memory keeping blobs of the given blob types with their raw data in the given contents, an object store as
+    /// well, in which the given types keep a specialised store made once in the held-back writings.
+    /// </summary>
+    public RamMemory(
+        IIdentities identities,
+        IWarps warps,
+        IBlobs blobs,
+        IContents contents,
+        IStoresIn<ICollection<IWriting>> stores
+    )
     {
         var identified = new BlobIdentities(blobs, identities);
-        var contents = new RamContents();
         var held = new List<IWriting>();
         var specialised = new SpecialisedStores<ICollection<IWriting>>(
             new RamStores(identified, held),

@@ -1,3 +1,4 @@
+using Apia.Blobs;
 using Apia.Memory;
 using Apia.Memory.Store;
 using Apia.Query;
@@ -17,4 +18,6 @@ public abstract class TheoryMemoriesEnvelope : ITheoryMemories
     public IMemory Memory(IWarps warps) => inner.Memory(warps);
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) => inner.Memory(warps, store);
+
+    public IMemory Memory(IWarps warps, IContents contents) => inner.Memory(warps, contents);
 }

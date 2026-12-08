@@ -72,11 +72,33 @@ public sealed class FileMemory : IMemory
         IBlobs blobs,
         IStoresIn<IPublication> stores
     )
+        : this(
+            directory,
+            identities,
+            warps,
+            blobs,
+            new FileContents(
+                Path.Combine(directory, Contents)
+            ),
+            stores
+        )
+    {
+    }
+
+    /// <summary>
+    /// A memory keeping blobs of the given blob types with their raw data in the given contents, an object store as
+    /// well, in which the given types keep a specialised store made once in the publication.
+    /// </summary>
+    public FileMemory(
+        string directory,
+        IIdentities identities,
+        IWarps warps,
+        IBlobs blobs,
+        IContents contents,
+        IStoresIn<IPublication> stores
+    )
     {
         var identified = new BlobIdentities(blobs, identities);
-        var contents = new FileContents(
-            Path.Combine(directory, Contents)
-        );
         var publication = new FilePublication(
             directory,
             new DirectoryGuard(

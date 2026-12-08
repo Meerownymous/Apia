@@ -197,8 +197,7 @@ public sealed class TimelinePostingTests
             .Plant(memory);
 
         Assert.True(
-            await new OwnedUseCase<TimelinePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-                memory,
+            await memory.OwnedUseCase(
                 wish => wish.OwnerId,
                 owned => new TimelinePosting(owned.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
             )
@@ -245,8 +244,7 @@ public sealed class TimelinePostingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        await new OwnedUseCase<TimelinePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-            memory,
+        await memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelinePosting(owned.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
         )

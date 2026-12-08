@@ -98,8 +98,7 @@ public sealed class PostsByTimelineTests
             .Plant(memory);
 
         Assert.True(
-            await new OwnedUseCase<PostsByTimeline.Wish, OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(
-                memory,
+            await memory.OwnedUseCase(
                 wish => wish.OwnerId,
                 owned => new PostsByTimeline(owned.Recall())
             )

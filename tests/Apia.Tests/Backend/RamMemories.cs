@@ -1,3 +1,4 @@
+using Apia.Blobs;
 using Apia.Composition;
 using Apia.Memory;
 using Apia.Memory.Branch.Commit;
@@ -21,5 +22,14 @@ public sealed class RamMemories : ITheoryMemories
             new ExampleBlobs(),
             new EmptyStores<ICollection<IWriting>>()
                 .With(_ => store)
+        );
+
+    public IMemory Memory(IWarps warps, IContents contents) =>
+        new RamMemory(
+            new ExampleIdentities(),
+            warps,
+            new ExampleBlobs(),
+            contents,
+            new EmptyStores<ICollection<IWriting>>()
         );
 }

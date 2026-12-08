@@ -41,8 +41,7 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
             );
 
     private Task<IResult> Labelled(string person, Guid postId, NewTag tag) =>
-        new OwnedUseCase<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(
-            memory,
+        memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new PostTagging(owned.Branches())
         )
@@ -62,8 +61,7 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
 
     /// <summary>The picture of the post's photo, streamed out of the memory in its own media type.</summary>
     private Task<IResult> Pictured(string person, Guid postId) =>
-        new OwnedUseCase<PhotoByPost.Wish, OneOf<Blob<Photo>, NoSuchPhoto>>(
-            memory,
+        memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new PhotoByPost(owned.Recall())
         )
@@ -82,8 +80,7 @@ public sealed class PostRoutes(IMemory memory) : IRoutes
             );
 
     private Task<IResult> Forgotten(string person, Guid postId) =>
-        new OwnedUseCase<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(
-            memory,
+        memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new PostDeletion(owned.Branches())
         )

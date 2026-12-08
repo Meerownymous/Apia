@@ -57,8 +57,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now) : IRoutes
             );
 
     private Task<IResult> Listed(string person, Guid timelineId) =>
-        new OwnedUseCase<PostsByTimeline.Wish, OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(
-            memory,
+        memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new PostsByTimeline(owned.Recall())
         )
@@ -74,8 +73,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now) : IRoutes
             );
 
     private Task<IResult> Posted(string person, Guid timelineId, NewPost post) =>
-        new OwnedUseCase<TimelinePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-            memory,
+        memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelinePosting(owned.Branches(), now)
         )
@@ -96,8 +94,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now) : IRoutes
 
     /// <summary>The photo whose picture is the request's body, streamed into the memory as it arrives.</summary>
     private Task<IResult> PhotoPosted(string person, Guid timelineId, string caption, HttpRequest request) =>
-        new OwnedUseCase<TimelinePhotoPosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-            memory,
+        memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned =>
                 new TimelinePhotoPosting(
@@ -122,8 +119,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now) : IRoutes
             );
 
     private Task<IResult> Forgotten(string person, Guid timelineId) =>
-        new OwnedUseCase<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(
-            memory,
+        memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelineDeletion(owned.Branches())
         )

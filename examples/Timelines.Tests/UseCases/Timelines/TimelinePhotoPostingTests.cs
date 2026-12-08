@@ -112,8 +112,7 @@ public sealed class TimelinePhotoPostingTests
             .Plant(memory);
 
         Assert.True(
-            await new OwnedUseCase<TimelinePhotoPosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-                memory,
+            await memory.OwnedUseCase(
                 wish => wish.OwnerId,
                 owned =>
                     new TimelinePhotoPosting(

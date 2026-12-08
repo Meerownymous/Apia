@@ -118,8 +118,7 @@ public sealed class PostTaggingTests
             .Plant(memory);
 
         Assert.True(
-            await new OwnedUseCase<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(
-                memory,
+            await memory.OwnedUseCase(
                 wish => wish.OwnerId,
                 owned => new PostTagging(owned.Branches())
             )
@@ -181,8 +180,7 @@ public sealed class PostTaggingTests
             new PostOfTimeline(postId, "mine")
         )
             .Plant(memory);
-        await new OwnedUseCase<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(
-            memory,
+        await memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new PostTagging(owned.Branches())
         )

@@ -64,8 +64,8 @@ public sealed class ScopedBranch<TFilter>(
 
     private async Task Refuse<T>(IScope<T, TFilter> scope, Guid id)
     {
-        OneOf<T, NotFound> stored = read.TryGetValue((typeof(T), id), out var seen)
-            ? (T)seen
+        var stored = read.TryGetValue((typeof(T), id), out var seen) && seen is Seen<T> remembered
+            ? remembered.Entity
             : await inner.Entity<T>(id);
         stored.Switch(
             entity =>
@@ -96,7 +96,7 @@ public sealed class ScopedBranch<TFilter>(
         {
             var stored = await inner.Entity(id);
             stored.Switch(
-                entity => read[(typeof(T), id)] = entity!,
+                entity => read[(typeof(T), id)] = new Seen<T>(entity),
                 _ => { }
             );
             return stored;
@@ -106,4 +106,7 @@ public sealed class ScopedBranch<TFilter>(
 
         public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) => inner.Matching(conditions);
     }
+
+    /// <summary>An entity the branch's recall handed out by id.</summary>
+    private sealed record Seen<T>(T Entity);
 }

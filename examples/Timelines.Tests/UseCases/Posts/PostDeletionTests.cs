@@ -140,8 +140,7 @@ public sealed class PostDeletionTests
             .Plant(memory);
 
         Assert.True(
-            await new OwnedUseCase<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(
-                memory,
+            await memory.OwnedUseCase(
                 wish => wish.OwnerId,
                 owned => new PostDeletion(owned.Branches())
             )
@@ -162,8 +161,7 @@ public sealed class PostDeletionTests
             new PostOfTimeline(postId, "mine")
         )
             .Plant(memory);
-        await new OwnedUseCase<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(
-            memory,
+        await memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new PostDeletion(owned.Branches())
         )
