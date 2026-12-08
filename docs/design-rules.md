@@ -212,6 +212,8 @@ await new Seed<Timeline>(
 - An interface has five methods at most, each documented there.
 - A class declares four private fields at most; its constants and the parameters of its primary constructor stand
   beside them. What it holds beyond that, it composes into an object of its own.
+- A constructor composes and runs no code: it stores what it is given and wraps it in new objects. A call, a
+  computation or a check happens on first use, as `ReadIds` defers its set.
 - The library keeps few interfaces. `src/Apia` holds only interfaces that every backend shares.
 - Objects have behaviour in place of getters and setters. Constructors, overrides, tests, extension methods and the
   values of a record are the public members beside those an interface defines.

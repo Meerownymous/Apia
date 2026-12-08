@@ -12,7 +12,7 @@ using Timelines.UseCases.Timelines;
 namespace Timelines.Backend;
 
 /// <summary>The timelines kept in a Postgres schema, committing as widely as the connection pool carries.</summary>
-public sealed class PostgresTimelineMemory(string connection, string schema) : MemoryEnvelope(
+public sealed class PostgresTimelineMemory(string connection, string schema) : MemoryEnvelope(() =>
     new PostgresMemory(
         DocumentStore.For(options =>
         {

@@ -15,19 +15,19 @@ namespace Apia.Memory.Branch;
 /// </remarks>
 public sealed class RememberingBranch(IBranch inner) : IBranch
 {
-    private IRecall recall = new RememberingRecall(inner.Recall());
+    private Lazy<IRecall> recall = new(() => new RememberingRecall(inner.Recall()));
 
-    public IRecall Recall() => recall;
+    public IRecall Recall() => recall.Value;
 
     public Task Save<T>(T entity)
     {
-        recall = new RememberingRecall(inner.Recall());
+        recall = new(() => new RememberingRecall(inner.Recall()));
         return inner.Save(entity);
     }
 
     public Task Delete<T>(Guid id)
     {
-        recall = new RememberingRecall(inner.Recall());
+        recall = new(() => new RememberingRecall(inner.Recall()));
         return inner.Delete<T>(id);
     }
 

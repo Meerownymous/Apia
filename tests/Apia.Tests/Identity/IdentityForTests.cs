@@ -48,14 +48,20 @@ public sealed class IdentityForTests
         );
 
     [Fact]
-    public void Constructor_RefusesAnExpressionThatIsNoMemberOfTheEntity() =>
-        Assert.Throws<ArgumentException>(() => new IdentityFor<User>(user => Guid.Parse(user.Username)));
+    public void Identity_RefusesAnExpressionThatIsNoMemberOfTheEntity() =>
+        Assert.Throws<ArgumentException>(() =>
+            new IdentityFor<User>(user => Guid.Parse(user.Username))
+                .Identity<User>()
+        );
 
     [Fact]
-    public void Constructor_RefusesAMemberOfAnotherObject()
+    public void Identity_RefusesAMemberOfAnotherObject()
     {
         var other = new User(Guid.NewGuid(), "Grace");
 
-        Assert.Throws<ArgumentException>(() => new IdentityFor<User>(_ => other.UserId));
+        Assert.Throws<ArgumentException>(() =>
+            new IdentityFor<User>(_ => other.UserId)
+                .Identity<User>()
+        );
     }
 }

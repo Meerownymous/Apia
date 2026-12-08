@@ -16,8 +16,8 @@ namespace Apia.Postgres;
 /// </summary>
 public sealed class PostgresBranch : IBranch
 {
-    private readonly IDocumentSession session;
-    private readonly IBranch inner;
+    private readonly Lazy<IDocumentSession> session;
+    private readonly Lazy<IBranch> inner;
 
     /// <summary>A branch over the document store, committing through the shared turn of the given guard.</summary>
     public PostgresBranch(
@@ -29,41 +29,66 @@ public sealed class PostgresBranch : IBranch
         IGuard commits,
         IStoresIn<IDocumentSession> stores
     )
-    {
-        session = store.LightweightSession();
-        inner = new StoreBranch(
-            new PostgresStores(session, identities, stores),
+        : this(
+            new Lazy<IDocumentSession>(() => store.LightweightSession()),
+            store,
             identities,
             warps,
             blobs,
             contents,
-            new PatientCommitStep(
-                store,
+            commits,
+            stores
+        )
+    {
+    }
+
+    private PostgresBranch(
+        Lazy<IDocumentSession> session,
+        IDocumentStore store,
+        IIdentities identities,
+        IWarps warps,
+        IBlobs blobs,
+        IContents contents,
+        IGuard commits,
+        IStoresIn<IDocumentSession> stores
+    )
+    {
+        this.session = session;
+        inner = new Lazy<IBranch>(() =>
+            new StoreBranch(
+                new PostgresStores(session.Value, identities, stores),
                 identities,
-                stores,
-                new QueuedCommitStep(
-                    commits,
-                    new PostgresCommitStep(store, identities, stores)
+                warps,
+                blobs,
+                contents,
+                new PatientCommitStep(
+                    store,
+                    identities,
+                    stores,
+                    new QueuedCommitStep(
+                        commits,
+                        new PostgresCommitStep(store, identities, stores)
+                    )
                 )
             )
         );
     }
 
-    public IRecall Recall() => inner.Recall();
+    public IRecall Recall() => inner.Value.Recall();
 
-    public Task Save<T>(T entity) => inner.Save(entity);
+    public Task Save<T>(T entity) => inner.Value.Save(entity);
 
-    public Task Delete<T>(Guid id) => inner.Delete<T>(id);
+    public Task Delete<T>(Guid id) => inner.Value.Delete<T>(id);
 
     public async Task<OneOf<Committed, Stale>> Commit()
     {
         try
         {
-            return await inner.Commit();
+            return await inner.Value.Commit();
         }
         finally
         {
-            await session.DisposeAsync();
+            await session.Value.DisposeAsync();
         }
     }
 }

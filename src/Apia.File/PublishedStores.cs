@@ -13,8 +13,11 @@ public sealed class PublishedStores(IStoresIn<IPublication> inner, IGuard guard)
         inner.Store<T>(
             new ResumedPublication(transaction)
         )
-            .Match<OneOf<IStore<T>, None>>(
-                store => new PublishedStore<T>(transaction, guard, store),
+            .Match(
+                store =>
+                    OneOf<IStore<T>, None>.FromT0(
+                        new PublishedStore<T>(transaction, guard, store)
+                    ),
                 none => none
             );
 }

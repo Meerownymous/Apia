@@ -9,27 +9,32 @@ public sealed class FileTheoryMemory : TheoryMemoryEnvelope
 {
     /// <summary>A theory memory whose memories answer every query by its own implementation.</summary>
     public FileTheoryMemory()
-        : this(Fresh())
+        : this(
+            new Lazy<string>(Fresh)
+        )
     {
     }
 
     /// <summary>A theory memory whose memories answer through the given warps.</summary>
     public FileTheoryMemory(IWarps warps)
-        : this(Fresh(), warps)
-    {
-    }
-
-    private FileTheoryMemory(string directory)
-        : base(identities =>
-            new FileMemory(directory, identities)
+        : this(
+            new Lazy<string>(Fresh),
+            warps
         )
     {
     }
 
-    private FileTheoryMemory(string directory, IWarps warps)
+    private FileTheoryMemory(Lazy<string> directory)
+        : base(identities =>
+            new FileMemory(directory.Value, identities)
+        )
+    {
+    }
+
+    private FileTheoryMemory(Lazy<string> directory, IWarps warps)
         : base(identities =>
             new FileMemory(
-                directory,
+                directory.Value,
                 new JoinedIdentities(identities),
                 warps
             )

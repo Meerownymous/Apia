@@ -46,7 +46,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     /// <summary>The memory of the connection string and the identities, keeping its tables in the given schema.</summary>
     public PostgresMemory(string connection, string schema, params IIdentities[] identities)
         : this(
-            Settings(connection),
+            connection,
             schema,
             new JoinedIdentities(identities),
             new EmptyWarps()
@@ -56,11 +56,14 @@ public sealed class PostgresMemory : MemoryEnvelope
 
     /// <summary>The memory of the connection string in the given schema, with the warps for its queries.</summary>
     public PostgresMemory(string connection, string schema, IIdentities identities, IWarps warps)
-        : this(
-            Settings(connection),
-            schema,
-            identities,
-            warps
+        : base(() =>
+            Composed(
+                Settings(connection),
+                schema,
+                identities,
+                warps,
+                new ConcurrentDictionary<Type, MemberInfo>()
+            )
         )
     {
     }
@@ -127,7 +130,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         IGuard commits,
         IStoresIn<IDocumentSession> stores
     )
-        : base(
+        : base(() =>
             Composed(
                 store,
                 identities,
@@ -140,43 +143,6 @@ public sealed class PostgresMemory : MemoryEnvelope
         )
     {
     }
-
-    private PostgresMemory(
-        NpgsqlConnectionStringBuilder settings, string schema, IIdentities identities, IWarps warps
-    )
-        : this(
-            settings,
-            schema,
-            identities,
-            warps,
-            new ConcurrentDictionary<Type, MemberInfo>()
-        )
-    {
-    }
-
-    private PostgresMemory(
-        NpgsqlConnectionStringBuilder settings,
-        string schema,
-        IIdentities identities,
-        IWarps warps,
-        IDictionary<Type, MemberInfo> members
-    )
-        : this(
-            Documents(settings.ConnectionString, schema, members),
-            new IdentitiesByMember(identities),
-            warps,
-            new ProcessGuard(
-                new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)
-            ),
-            new StoresNotingIdMembers(
-                identities,
-                members,
-                new EmptyStores<IDocumentSession>()
-            )
-        )
-    {
-    }
-
 
     /// <summary>The connection string with a bounded pool and prepared statements, wherever it names neither.</summary>
     private static NpgsqlConnectionStringBuilder Settings(string connection)
@@ -204,6 +170,51 @@ public sealed class PostgresMemory : MemoryEnvelope
                     mapping.IdMember = member;
             });
         });
+
+    /// <summary>
+    /// The memory over a Marten store of its own in the schema, keeping no blobs, its commits as wide as the pool of
+    /// the settings, each type's documents kept under the member noted for it.
+    /// </summary>
+    private static IMemory Composed(
+        NpgsqlConnectionStringBuilder settings,
+        string schema,
+        IIdentities identities,
+        IWarps warps,
+        IDictionary<Type, MemberInfo> members
+    ) =>
+        Composed(
+            Documents(settings.ConnectionString, schema, members),
+            new IdentitiesByMember(identities),
+            warps,
+            new EmptyBlobs(),
+            new ProcessGuard(
+                new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)
+            ),
+            new StoresNotingIdMembers(
+                identities,
+                members,
+                new EmptyStores<IDocumentSession>()
+            )
+        );
+
+    /// <summary>The memory over the Marten store, its raw data in the store's contents, its commits passing the given guard.</summary>
+    private static IMemory Composed(
+        IDocumentStore store,
+        IIdentities identities,
+        IWarps warps,
+        IBlobs blobs,
+        IGuard commits,
+        IStoresIn<IDocumentSession> stores
+    ) =>
+        Composed(
+            store,
+            identities,
+            warps,
+            blobs,
+            new PostgresContents(store),
+            commits,
+            stores
+        );
 
     /// <summary>The memory over the Marten store, its commits passing the given guard.</summary>
     private static IMemory Composed(

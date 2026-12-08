@@ -10,8 +10,8 @@ public sealed class PostgresTheoryMemory : TheoryMemoryEnvelope
     /// <summary>A theory memory over the connection, whose memories answer every query by its own implementation.</summary>
     public PostgresTheoryMemory(string connection)
         : this(
-            Pooled(connection),
-            Fresh()
+            connection,
+            new Lazy<string>(Fresh)
         )
     {
     }
@@ -19,25 +19,29 @@ public sealed class PostgresTheoryMemory : TheoryMemoryEnvelope
     /// <summary>A theory memory over the connection, whose memories answer through the given warps.</summary>
     public PostgresTheoryMemory(string connection, IWarps warps)
         : this(
-            Pooled(connection),
-            Fresh(),
+            connection,
+            new Lazy<string>(Fresh),
             warps
         )
     {
     }
 
-    private PostgresTheoryMemory(string connection, string schema)
+    private PostgresTheoryMemory(string connection, Lazy<string> schema)
         : base(identities =>
-            new PostgresMemory(connection, schema, identities)
+            new PostgresMemory(
+                Pooled(connection),
+                schema.Value,
+                identities
+            )
         )
     {
     }
 
-    private PostgresTheoryMemory(string connection, string schema, IWarps warps)
+    private PostgresTheoryMemory(string connection, Lazy<string> schema, IWarps warps)
         : base(identities =>
             new PostgresMemory(
-                connection,
-                schema,
+                Pooled(connection),
+                schema.Value,
                 new JoinedIdentities(identities),
                 warps
             )

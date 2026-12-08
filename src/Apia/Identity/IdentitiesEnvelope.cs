@@ -8,10 +8,13 @@ namespace Apia.Identity;
 /// </summary>
 public abstract class IdentitiesEnvelope : IIdentities
 {
-    private readonly IIdentities inner;
+    private readonly Lazy<IIdentities> inner;
 
     /// <summary>The identities that answer as the ones given.</summary>
-    public IdentitiesEnvelope(IIdentities inner) => this.inner = inner;
+    public IdentitiesEnvelope(IIdentities inner) : this(() => inner) { }
 
-    public OneOf<Expression<Func<T, Guid>>, None> Identity<T>() => inner.Identity<T>();
+    /// <summary>The identities that answer as the ones the given function composes, once, when they are first asked.</summary>
+    public IdentitiesEnvelope(Func<IIdentities> inner) => this.inner = new Lazy<IIdentities>(inner);
+
+    public OneOf<Expression<Func<T, Guid>>, None> Identity<T>() => inner.Value.Identity<T>();
 }

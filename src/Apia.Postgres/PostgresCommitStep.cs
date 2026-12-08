@@ -118,8 +118,8 @@ public sealed class PostgresCommitStep(
     {
         public OneOf<IStore<T>, None> Store<T>(IDocumentSession session) =>
             inner.Store<T>(session)
-                .Match<OneOf<IStore<T>, None>>(
-                    specialised => OneOf<IStore<T>, None>.FromT0(specialised),
+                .Match(
+                    OneOf<IStore<T>, None>.FromT0,
                     none =>
                     {
                         documents.Add(typeof(T));

@@ -14,6 +14,7 @@ The patterns with their examples, and which rule has an analyzer, stand in `docs
 - No public or internal members
 - Small, composable objects
 - A class declares four private fields at most; its constants and the parameters of its primary constructor stand beside them. What it holds beyond that, it composes into an object of its own.
+- A constructor composes and runs no code: it stores what it is given and wraps it in new objects, and whatever needs a call, a computation or a check happens on first use. `ReadIds` defers its set, and a memory builds its parts once, on its first call.
 - A helper that one class alone uses, and whose object never leaves that class, is a private type nested in it: PostTagging holds its TagIdentityFromPostAndLabel.
 - classes can only have public methods which are defined by the interface they implement
 - classes implement maximum of one interface

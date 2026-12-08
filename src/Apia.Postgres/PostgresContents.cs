@@ -15,7 +15,6 @@ namespace Apia.Postgres;
 public sealed class PostgresContents(IDocumentStore store) : IContents
 {
     private const int Part = 65536;
-    private readonly string table = $"{store.Options.DatabaseSchemaName}.apia_contents";
     private readonly SemaphoreSlim creation = new(1, 1);
     private bool created;
 
@@ -57,7 +56,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
         try
         {
             await using var connection = await Opened();
-            var removal = new NpgsqlCommand($"delete from {table} where id = any(@ids)", connection);
+            var removal = new NpgsqlCommand($"delete from {Table()} where id = any(@ids)", connection);
             removal.Parameters.AddWithValue("ids", locations.ToArray());
             await removal.ExecuteNonQueryAsync();
         }
@@ -70,7 +69,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
     /// <summary>The raw data under the location, its parts handed through a pipe that owns the connection from here.</summary>
     private async Task<Stream> Streamed(NpgsqlConnection connection, Guid location)
     {
-        var query = new NpgsqlCommand($"select data from {table} where id = @id order by part", connection);
+        var query = new NpgsqlCommand($"select data from {Table()} where id = @id order by part", connection);
         query.Parameters.AddWithValue("id", location);
         var rows = await query.ExecuteReaderAsync(CommandBehavior.SequentialAccess);
         if (!await rows.ReadAsync())
@@ -87,6 +86,9 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
         _ = Pump(connection, rows, pipe.Writer);
         return pipe.Reader.AsStream();
     }
+
+    /// <summary>The table of the raw data, in the schema of the store.</summary>
+    private string Table() => $"{store.Options.DatabaseSchemaName}.apia_contents";
 
     /// <summary>A connection of the memory's database, the table created first where it is missing.</summary>
     private async Task<NpgsqlConnection> Opened()
@@ -126,7 +128,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
         {
             await new NpgsqlCommand(
                 $"create schema if not exists {store.Options.DatabaseSchemaName}; "
-                + $"create table if not exists {table} "
+                + $"create table if not exists {Table()} "
                 + "(id uuid not null, part integer not null, data bytea not null, primary key (id, part))",
                 connection
             )
@@ -143,7 +145,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
 
     private async Task Insert(NpgsqlConnection connection, Guid location, ArraySegment<byte> data)
     {
-        var insertion = new NpgsqlCommand($"insert into {table} (id, part, data) values (@id, 0, @data)", connection);
+        var insertion = new NpgsqlCommand($"insert into {Table()} (id, part, data) values (@id, 0, @data)", connection);
         insertion.Parameters.AddWithValue("id", location);
         insertion.Parameters.Add(
             new NpgsqlParameter<ArraySegment<byte>>("data", NpgsqlDbType.Bytea) { TypedValue = data }
@@ -158,7 +160,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
     private async Task Copy(NpgsqlConnection connection, Guid location, Stream raw, byte[] buffer)
     {
         await using var import = await connection.BeginBinaryImportAsync(
-            $"copy {table} (id, part, data) from stdin (format binary)"
+            $"copy {Table()} (id, part, data) from stdin (format binary)"
         );
         var part = 0;
         var filled = buffer.Length;

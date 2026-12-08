@@ -68,7 +68,7 @@ public sealed class RamMemory : MemoryEnvelope
         IContents contents,
         IStoresIn<ICollection<IWriting>> stores
     )
-        : base(
+        : base(() =>
             Composed(
                 identities,
                 warps,

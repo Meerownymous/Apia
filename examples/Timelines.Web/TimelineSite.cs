@@ -12,18 +12,18 @@ namespace Timelines.Web;
 /// </summary>
 public sealed class TimelineSite(IMemory memory, Func<DateTime> now, string url) : ISite
 {
-    private readonly WebApplication application = Application(memory, now, url);
+    private readonly Lazy<WebApplication> application = new(() => Application(memory, now, url));
 
-    public Task Open() => application.StartAsync();
+    public Task Open() => application.Value.StartAsync();
 
-    public Uri Address() => new(application.Urls.First());
+    public Uri Address() => new(application.Value.Urls.First());
 
-    public Task Closure() => application.WaitForShutdownAsync();
+    public Task Closure() => application.Value.WaitForShutdownAsync();
 
     public async Task Close()
     {
-        await application.StopAsync();
-        await application.DisposeAsync();
+        await application.Value.StopAsync();
+        await application.Value.DisposeAsync();
     }
 
     private static async Task Main(string[] arguments)

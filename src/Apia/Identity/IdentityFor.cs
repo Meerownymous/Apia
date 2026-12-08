@@ -9,10 +9,10 @@ namespace Apia.Identity;
 /// </summary>
 public sealed class IdentityFor<TEntity>(Expression<Func<TEntity, Guid>> member) : IIdentities
 {
-    private readonly Expression<Func<TEntity, Guid>> id = OwnMember(member);
+    private readonly Lazy<Expression<Func<TEntity, Guid>>> id = new(() => OwnMember(member));
 
     public OneOf<Expression<Func<T, Guid>>, None> Identity<T>() =>
-        id is Expression<Func<T, Guid>> stated
+        id.Value is Expression<Func<T, Guid>> stated
             ? stated
             : new None(typeof(T));
 

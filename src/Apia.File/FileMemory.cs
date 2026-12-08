@@ -70,15 +70,14 @@ public sealed class FileMemory : MemoryEnvelope
         IBlobs blobs,
         IStoresIn<IPublication> stores
     )
-        : this(
-            directory,
-            identities,
-            warps,
-            blobs,
-            new FileContents(
-                Path.Combine(directory, Contents)
-            ),
-            stores
+        : base(() =>
+            Composed(
+                directory,
+                identities,
+                warps,
+                blobs,
+                stores
+            )
         )
     {
     }
@@ -95,7 +94,7 @@ public sealed class FileMemory : MemoryEnvelope
         IContents contents,
         IStoresIn<IPublication> stores
     )
-        : base(
+        : base(() =>
             Composed(
                 directory,
                 identities,
@@ -107,6 +106,25 @@ public sealed class FileMemory : MemoryEnvelope
         )
     {
     }
+
+    /// <summary>The memory under the directory, keeping the raw data of its blobs in the directory's contents.</summary>
+    private static IMemory Composed(
+        string directory,
+        IIdentities identities,
+        IWarps warps,
+        IBlobs blobs,
+        IStoresIn<IPublication> stores
+    ) =>
+        Composed(
+            directory,
+            identities,
+            warps,
+            blobs,
+            new FileContents(
+                Path.Combine(directory, Contents)
+            ),
+            stores
+        );
 
     /// <summary>The memory under the directory, whose files a commit publishes together.</summary>
     private static IMemory Composed(
