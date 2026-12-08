@@ -10,7 +10,7 @@ public interface IBlobs
     OneOf<IBlobType<T>, None> Type<T>();
 
     /// <summary>
-    /// The id of an entity of type T where T is one of these blob types or its stored form, stated as an expression
+    /// The id of an entity of type T where T is one of these blob types or its head, stated as an expression
     /// over the entity, or <see cref="None"/> for any other type.
     /// </summary>
     OneOf<Expression<Func<T, Guid>>, None> Identity<T>();

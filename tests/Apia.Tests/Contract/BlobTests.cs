@@ -34,9 +34,9 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var content = await memory.Entity<Blob<Poster>>(id)
-            .Match(found => found.Content, _ => throw new InvalidOperationException("NotFound"));
-        await using var read = await content.Stream();
+        var blob = await memory.Entity<Blob<Poster>>(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var read = await blob.Stream();
         using var copy = new MemoryStream();
         await read.CopyToAsync(copy);
 
@@ -59,9 +59,9 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var content = await memory.Entity<Blob<Poster>>(id)
-            .Match(found => found.Content, _ => throw new InvalidOperationException("NotFound"));
-        await using var read = await content.Stream();
+        var blob = await memory.Entity<Blob<Poster>>(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var read = await blob.Stream();
         using var copy = new MemoryStream();
         await read.CopyToAsync(copy);
 
@@ -90,7 +90,7 @@ public sealed class BlobTests
         Assert.Equal(
             new Poster("Night"),
             await memory.Entity<Blob<Poster>>(id)
-                .Match(found => found.Details, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found.Details(), _ => throw new InvalidOperationException("NotFound"))
         );
     }
 
@@ -124,9 +124,9 @@ public sealed class BlobTests
             )
         );
         await second.Commit();
-        var content = await memory.Entity<Blob<Poster>>(id)
-            .Match(found => found.Content, _ => throw new InvalidOperationException("NotFound"));
-        await using var read = await content.Stream();
+        var blob = await memory.Entity<Blob<Poster>>(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var read = await blob.Stream();
         using var copy = new MemoryStream();
         await read.CopyToAsync(copy);
 
@@ -160,9 +160,9 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var content = await memory.Entity<Blob<Poster>>(id)
-            .Match(found => found.Content, _ => throw new InvalidOperationException("NotFound"));
-        await using var read = await content.Stream();
+        var blob = await memory.Entity<Blob<Poster>>(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var read = await blob.Stream();
         using var copy = new MemoryStream();
         await read.CopyToAsync(copy);
 
@@ -186,9 +186,9 @@ public sealed class BlobTests
                 )
             )
         );
-        var content = await branch.Entity<Blob<Poster>>(id)
-            .Match(found => found.Content, _ => throw new InvalidOperationException("NotFound"));
-        await using var read = await content.Stream();
+        var blob = await branch.Entity<Blob<Poster>>(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var read = await blob.Stream();
         using var copy = new MemoryStream();
         await read.CopyToAsync(copy);
 
@@ -257,9 +257,9 @@ public sealed class BlobTests
         )
         {
             using var reader = new StreamReader(
-                await blob.Content.Stream()
+                await blob.Stream()
             );
-            matching += await reader.ReadToEndAsync() == blob.Details.Title ? 1 : 0;
+            matching += await reader.ReadToEndAsync() == blob.Details().Title ? 1 : 0;
         }
 
         Assert.Equal(200, matching);
@@ -488,7 +488,7 @@ public sealed class BlobTests
         var memory = memories.Memory(new EmptyWarps());
 
         Assert.Throws<InvalidOperationException>(() =>
-            memory.Matching<Blob<Poster>>(blob => blob.Details.Title == "Night")
+            memory.Matching<Blob<Poster>>(blob => blob.Details().Title == "Night")
         );
     }
 
@@ -501,7 +501,7 @@ public sealed class BlobTests
         Assert.Throws<InvalidOperationException>(() =>
             memory.Branches()
                 .Branch()
-                .Matching<Blob<Poster>>(blob => blob.Details.Title == "Night")
+                .Matching<Blob<Poster>>(blob => blob.Details().Title == "Night")
         );
     }
 

@@ -10,17 +10,17 @@ namespace Apia.Blobs;
 /// the reads of the blobs, which are the reads of their details.
 /// </summary>
 public sealed class BlobStore<TDetails>(
-    IStore<StoredBlob<TDetails>> details,
+    IStore<BlobHead<TDetails>> details,
     IContents contents,
     IStagedContents staged
 )
     : IStore<Blob<TDetails>>
 {
     public async Task<OneOf<Versioned<Blob<TDetails>>, NotFound>> Entity(Guid id) =>
-        await details.Entity(id) is { Value: Versioned<StoredBlob<TDetails>> stored }
+        await details.Entity(id) is { Value: Versioned<BlobHead<TDetails>> head }
             ? new Versioned<Blob<TDetails>>(
-                Blob(stored.Entity, contents),
-                stored.Version
+                Blob(head.Entity, contents),
+                head.Version
             )
             : new NotFound(id);
 
@@ -28,7 +28,7 @@ public sealed class BlobStore<TDetails>(
 
     public IAsyncEnumerable<Blob<TDetails>> All() =>
         details.All()
-            .Select(stored => Blob(stored, contents));
+            .Select(head => Blob(head, contents));
 
     public IAsyncEnumerable<Blob<TDetails>> Matching(params Expression<Func<Blob<TDetails>, bool>>[] conditions) =>
         throw Refusal();
@@ -37,9 +37,9 @@ public sealed class BlobStore<TDetails>(
     {
         var written = Written(saved);
         await Release(
-            written.Select(blob => blob.Content)
+            written.Select(head => head.Location)
                 .ToHashSet(),
-            written.Select(blob => blob.Id)
+            written.Select(head => head.Id)
                 .Concat(removed)
         );
         foreach (var id in removed)
@@ -49,16 +49,16 @@ public sealed class BlobStore<TDetails>(
     }
 
     /// <summary>The saved blobs as their details store keeps them, each naming the raw data staged for it.</summary>
-    private IReadOnlyCollection<StoredBlob<TDetails>> Written(IEnumerable<Blob<TDetails>> saved) =>
-        saved.Select(Stored)
+    private IReadOnlyCollection<BlobHead<TDetails>> Written(IEnumerable<Blob<TDetails>> saved) =>
+        saved.Select(Head)
             .ToList();
 
     /// <summary>The blob as its details store keeps it, naming the raw data staged for it.</summary>
-    private StoredBlob<TDetails> Stored(Blob<TDetails> blob) =>
+    private BlobHead<TDetails> Head(Blob<TDetails> blob) =>
         new(
-            blob.Id,
-            blob.Details,
-            Located(blob.Id)
+            blob.Id(),
+            blob.Details(),
+            Located(blob.Id())
         );
 
     /// <summary>
@@ -72,7 +72,7 @@ public sealed class BlobStore<TDetails>(
         )
             await details.Entity(id)
                 .Switch(
-                    stored => ReleaseUnlessKept(kept, stored.Entity.Content),
+                    head => ReleaseUnlessKept(kept, head.Entity.Location),
                     _ => { }
                 );
     }
@@ -95,11 +95,11 @@ public sealed class BlobStore<TDetails>(
                 )
             );
 
-    private static Blob<TDetails> Blob(StoredBlob<TDetails> stored, IContents contents) =>
+    private static Blob<TDetails> Blob(BlobHead<TDetails> head, IContents contents) =>
         new(
-            stored.Id,
-            stored.Details,
-            new StoredContent(contents, stored.Content)
+            head.Id,
+            head.Details,
+            new StoredContent(contents, head.Location)
         );
 
     /// <summary>The refusal of a condition read of a blob type.</summary>
