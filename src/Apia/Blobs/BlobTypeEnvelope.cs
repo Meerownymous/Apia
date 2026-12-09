@@ -14,7 +14,7 @@ public abstract class BlobTypeEnvelope<T> : IBlobType<T>
     public IStore<T> Store(IStores stores, IContents contents, IStagedContents staged) =>
         inner.Store(stores, contents, staged);
 
-    public IEntities<T> Entities(IEntitiesByType entities, IContents contents) => inner.Entities(entities, contents);
+    public IEntities<T> Entities(IAllEntities all, IContents contents) => inner.Entities(all, contents);
 
     public Task<T> Staged(T blob, IStagedContents staged) => inner.Staged(blob, staged);
 }

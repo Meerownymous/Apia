@@ -48,7 +48,7 @@ public sealed class StoreBranch(
 
     public IRecall Recall() =>
         new AsRecall(
-            new StagedEntitiesByType(
+            new StagedAllEntities(
                 new BlobStores(blobs, contents, staged, stores),
                 stagings
             ),

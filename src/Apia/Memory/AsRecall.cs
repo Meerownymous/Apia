@@ -7,7 +7,7 @@ namespace Apia.Memory;
 /// What a memory gives back over the given entities and warps: a query answers through its warp or itself, and
 /// every condition is held to Apia's condition language.
 /// </summary>
-public sealed class AsRecall(IEntitiesByType entities, IWarps warps) : IRecall
+public sealed class AsRecall(IAllEntities all, IWarps warps) : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
         warps.Results(query, this, new UnscopedConditions())
@@ -25,6 +25,6 @@ public sealed class AsRecall(IEntitiesByType entities, IWarps warps) : IRecall
 
     public IEntities<T> Entities<T>() =>
         new ValuedEntities<T>(
-            new TranslatableEntities<T>(entities.Entities<T>())
+            new TranslatableEntities<T>(all.Entities<T>())
         );
 }

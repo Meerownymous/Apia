@@ -102,10 +102,10 @@ public sealed class RamMemory : MemoryEnvelope
         var queued = new QueuedStores(guard, specialised);
         return new AsMemory(
             new AsRecall(
-                new BlobEntitiesByType(
+                new BlobAllEntities(
                     blobs,
                     contents,
-                    new StoredEntitiesByType(queued)
+                    new StoredAllEntities(queued)
                 ),
                 warps
             ),

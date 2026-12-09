@@ -9,8 +9,8 @@ public sealed class BlobOf<TDetails> : IBlobType<AsBlob<TDetails>>
     public IStore<AsBlob<TDetails>> Store(IStores stores, IContents contents, IStagedContents staged) =>
         new BlobStore<TDetails>(stores.Store<BlobHead<TDetails>>(), contents, staged);
 
-    public IEntities<AsBlob<TDetails>> Entities(IEntitiesByType entities, IContents contents) =>
-        new BlobEntities<TDetails>(entities.Entities<BlobHead<TDetails>>(), contents);
+    public IEntities<AsBlob<TDetails>> Entities(IAllEntities all, IContents contents) =>
+        new BlobEntities<TDetails>(all.Entities<BlobHead<TDetails>>(), contents);
 
     public async Task<AsBlob<TDetails>> Staged(AsBlob<TDetails> blob, IStagedContents staged)
     {
