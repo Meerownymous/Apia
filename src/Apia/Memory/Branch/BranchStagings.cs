@@ -36,12 +36,12 @@ public sealed class BranchStagings(
     /// <summary>The empty staging of a type the branch touches for the first time, kept from now on.</summary>
     private IStaging<T> FirstStaging<T>()
     {
-        var created = new TypeStaging<T>(
+        var created = new BranchStaging<T>(
             new GivenIdentity<T>(identities)
         );
         touched[typeof(T)] = created;
         types.Add(
-            new StagingOverStores<T>(created)
+            new StagedChangesOverStores<T>(created)
         );
         return created;
     }

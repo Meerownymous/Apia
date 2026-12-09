@@ -184,13 +184,13 @@ public sealed class PostgresMemory : MemoryEnvelope
     ) =>
         Composed(
             Documents(settings.ConnectionString, schema, members),
-            new IdentitiesByMember(identities),
+            new MemberVerifyingIdentities(identities),
             warps,
             new EmptyBlobs(),
             new ProcessGuard(
                 new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)
             ),
-            new StoresNotingIdMembers(
+            new IdMemberNotingStores(
                 identities,
                 members,
                 new EmptyStores<IDocumentSession>()

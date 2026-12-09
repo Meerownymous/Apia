@@ -13,7 +13,7 @@ namespace Apia.Postgres;
 /// <summary>
 /// One attempt at a commit in a serializable transaction, whose reads go out in the batch of its writes and
 /// answer Stale where one has moved; it throws when the database refuses it, so compose it inside a
-/// <see cref="PatientCommitStep"/>.
+/// <see cref="RetryingCommitStep"/>.
 /// </summary>
 public sealed class PostgresCommitStep(
     IDocumentStore store, IIdentities identities, IStoresPerCommit<IDocumentSession> stores
@@ -60,7 +60,7 @@ public sealed class PostgresCommitStep(
                 new PostgresStores(
                     session,
                     identities,
-                    new StoresNotingDocumentTypes(stores, documents)
+                    new DocumentNotingStores(stores, documents)
                 )
             )
         )
@@ -113,7 +113,7 @@ public sealed class PostgresCommitStep(
         };
 
     /// <summary>The given specialised stores, noting every type they leave to a Marten document table.</summary>
-    private sealed class StoresNotingDocumentTypes(IStoresPerCommit<IDocumentSession> inner, ICollection<Type> documents)
+    private sealed class DocumentNotingStores(IStoresPerCommit<IDocumentSession> inner, ICollection<Type> documents)
         : IStoresPerCommit<IDocumentSession>
     {
         public OneOf<IStore<T>, None> Store<T>(IDocumentSession session) =>

@@ -31,16 +31,16 @@ public sealed class ScopedBranchTests
             new SemaphoreSlim(1, 1)
         );
         var branches = new StoreBranches(
-            new QueuedStores(guard, stores),
+            new TurnTakingStores(guard, stores),
             identities,
             warps,
             new EmptyBlobs(),
             new RamContents(),
-            new QueuedCommitStep(
+            new TurnTakingCommitStep(
                 guard,
                 new RamCommitStep(
                     writings,
-                    new ComparedCommitStep(
+                    new ReadComparingCommitStep(
                         stores,
                         new StoreCommitStep(stores)
                     )
@@ -53,7 +53,7 @@ public sealed class ScopedBranchTests
         await seeding.Save(post);
         await seeding.Commit();
         var branch =
-            new ScopeBranches<Guid>(
+            new ScopedBranches<Guid>(
                 branches,
                 warps,
                 new EmptyScopes<Guid>()
@@ -78,7 +78,7 @@ public sealed class ScopedBranchTests
         await seeding.Save(post);
         await seeding.Commit();
         var branch =
-            new ScopeMemory<Guid>(
+            new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()

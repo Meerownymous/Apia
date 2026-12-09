@@ -15,7 +15,7 @@ public sealed class OwnedUseCase<TWish, TOutcome>(
 )
     : UseCaseEnvelope<TWish, TOutcome>(wish =>
         useCase(
-            new ScopeMemory<Guid>(
+            new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps(),
                 OwnerScopes(),

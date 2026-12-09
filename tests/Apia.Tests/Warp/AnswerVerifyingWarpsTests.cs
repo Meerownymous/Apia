@@ -13,7 +13,7 @@ using Xunit;
 namespace Apia.Tests.Warp;
 
 /// <summary>Warps checked against their queries' own implementations: a warped question fails when the answers differ or the query opens a type its warp leaves out.</summary>
-public sealed class VerifiedWarpsTests
+public sealed class AnswerVerifyingWarpsTests
 {
     [SkippableTheory]
     [ClassData(typeof(Backends))]
@@ -23,7 +23,7 @@ public sealed class VerifiedWarpsTests
         var author = new User(Guid.NewGuid(), "Ada");
         var post = new Post(Guid.NewGuid(), author.UserId, "verified", 3, written);
         var memory = memories.Memory(
-            new VerifiedWarps(
+            new AnswerVerifyingWarps(
                 new EmptyWarps()
                     .With(new ConditionedUserFeed())
             )
@@ -55,7 +55,7 @@ public sealed class VerifiedWarpsTests
     {
         var author = Guid.NewGuid();
         var memory = memories.Memory(
-            new VerifiedWarps(
+            new AnswerVerifyingWarps(
                 new EmptyWarps()
                     .With(new ConditionedPostCount())
             )
@@ -86,7 +86,7 @@ public sealed class VerifiedWarpsTests
     {
         var memory = new RamMemory(
             new ExampleIdentities(),
-            new VerifiedWarps(
+            new AnswerVerifyingWarps(
                 new EmptyWarps()
                     .With(new ReversedAllPosts())
             )
@@ -116,7 +116,7 @@ public sealed class VerifiedWarpsTests
             async () =>
                 await new RamMemory(
                     new ExampleIdentities(),
-                    new VerifiedWarps(
+                    new AnswerVerifyingWarps(
                         new EmptyWarps()
                             .With(new HandWrittenUserFeed())
                     )
@@ -133,7 +133,7 @@ public sealed class VerifiedWarpsTests
             async () =>
                 await new RamMemory(
                     new ExampleIdentities(),
-                    new VerifiedWarps(
+                    new AnswerVerifyingWarps(
                         new EmptyWarps()
                             .With(
                                 new HandWrittenPostCount(41)
@@ -154,7 +154,7 @@ public sealed class VerifiedWarpsTests
                     async () =>
                         await new RamMemory(
                             new ExampleIdentities(),
-                            new VerifiedWarps(
+                            new AnswerVerifyingWarps(
                                 new EmptyWarps()
                                     .With(
                                         new HandWrittenPostCount(41)
@@ -178,7 +178,7 @@ public sealed class VerifiedWarpsTests
                     async () =>
                         await new RamMemory(
                             new ExampleIdentities(),
-                            new VerifiedWarps(
+                            new AnswerVerifyingWarps(
                                 new EmptyWarps()
                                     .With(new UnlistedPostCount())
                             )
@@ -201,7 +201,7 @@ public sealed class VerifiedWarpsTests
                     async () =>
                         await new RamMemory(
                             new ExampleIdentities(),
-                            new VerifiedWarps(
+                            new AnswerVerifyingWarps(
                                 new EmptyWarps()
                                     .With(new PostListedMeasurementCount())
                             )
@@ -214,7 +214,7 @@ public sealed class VerifiedWarpsTests
     [Fact]
     public void Results_AreNone_WhenNoWarpWasGiven() =>
         Assert.True(
-            new VerifiedWarps(new EmptyWarps())
+            new AnswerVerifyingWarps(new EmptyWarps())
                 .Results(
                     new AllPostsQuery(),
                     new RamMemory(new ExampleIdentities(), new EmptyWarps())
@@ -227,7 +227,7 @@ public sealed class VerifiedWarpsTests
     [Fact]
     public void Result_IsNone_WhenNoWarpWasGiven() =>
         Assert.True(
-            new VerifiedWarps(new EmptyWarps())
+            new AnswerVerifyingWarps(new EmptyWarps())
                 .Result(
                     new PostCountQuery(Guid.NewGuid()),
                     new RamMemory(new ExampleIdentities(), new EmptyWarps())
@@ -240,7 +240,7 @@ public sealed class VerifiedWarpsTests
     public void ReadTypes_AreTheWarps() =>
         Assert.Equal(
             new[] { typeof(User), typeof(Post), typeof(Comment) },
-            new VerifiedWarps(
+            new AnswerVerifyingWarps(
                 new EmptyWarps()
                     .With(new HandWrittenUserFeed())
             )
@@ -280,9 +280,9 @@ public sealed class VerifiedWarpsTests
 
         Assert.Equal(
             new[] { "mine" },
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memory,
-                new VerifiedWarps(
+                new AnswerVerifyingWarps(
                     new EmptyWarps()
                         .With(
                             new LimitFirstLatestPosts(memory)
@@ -329,9 +329,9 @@ public sealed class VerifiedWarpsTests
         await branch.Commit();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () =>
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memory,
-                new VerifiedWarps(
+                new AnswerVerifyingWarps(
                     new EmptyWarps()
                         .With(
                             new LimitFirstLatestPosts(memory)

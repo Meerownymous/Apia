@@ -99,27 +99,27 @@ public sealed class RamMemory : MemoryEnvelope
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
         );
-        var queued = new QueuedStores(guard, specialised);
+        var inTurn = new TurnTakingStores(guard, specialised);
         return new AsMemory(
             new AsRecall(
                 new AllBlobEntities(
                     blobs,
                     contents,
-                    new AllStoredEntities(queued)
+                    new AllStoredEntities(inTurn)
                 ),
                 warps
             ),
             new StoreBranches(
-                queued,
+                inTurn,
                 identified,
                 warps,
                 blobs,
                 contents,
-                new QueuedCommitStep(
+                new TurnTakingCommitStep(
                     guard,
                     new RamCommitStep(
                         writings,
-                        new ComparedCommitStep(
+                        new ReadComparingCommitStep(
                             specialised,
                             new StoreCommitStep(specialised)
                         )

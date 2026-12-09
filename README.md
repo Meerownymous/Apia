@@ -169,7 +169,7 @@ inside that scope ([ADR-0006](docs/adr/0006-scopes-hold-for-warps.md)). An aggre
 conditions it is handed before any limit; behind a scope that states no condition for its result type,
 the query answers itself.
 
-An application's tests compose its warps into `VerifiedWarps`, which answers every warped question by
+An application's tests compose its warps into `AnswerVerifyingWarps`, which answers every warped question by
 the query's own implementation as well and fails when the two answers differ or the query read a type
 the warp leaves out.
 
@@ -218,7 +218,7 @@ public sealed class ConditionedAuthorScope : IScope<Post, Guid>
         (Expression<Func<Post, bool>>)(post => post.AuthorId == authorId);
 }
 
-var scoped = new ScopeMemory<Guid>(
+var scoped = new ScopedMemory<Guid>(
     memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new ConditionedAuthorScope()), signedInUserId);
 ```
 

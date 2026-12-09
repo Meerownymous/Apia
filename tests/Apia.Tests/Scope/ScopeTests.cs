@@ -17,7 +17,7 @@ public sealed class ScopeTests
     {
         var author = Guid.NewGuid();
         var branch =
-            new ScopeMemory<Guid>(
+            new ScopedMemory<Guid>(
                 new RamMemory(new ExampleIdentities(), new EmptyWarps()),
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
@@ -41,7 +41,7 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var branch =
-            new ScopeMemory<Guid>(
+            new ScopedMemory<Guid>(
                 new RamMemory(new ExampleIdentities(), new EmptyWarps()),
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
@@ -70,7 +70,7 @@ public sealed class ScopeTests
         await seeding.Save(post);
         await seeding.Commit();
         var branch =
-            new ScopeMemory<Guid>(
+            new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
@@ -93,7 +93,7 @@ public sealed class ScopeTests
         await seeding.Save(post);
         await seeding.Commit();
         var branch =
-            new ScopeMemory<Guid>(
+            new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
@@ -112,7 +112,7 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var branch =
-            new ScopeMemory<Guid>(
+            new ScopedMemory<Guid>(
                 new RamMemory(new ExampleIdentities(), new EmptyWarps()),
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
@@ -141,7 +141,7 @@ public sealed class ScopeTests
         await seeding.Save(post);
         await seeding.Commit();
         var branch =
-            new ScopeMemory<Guid>(
+            new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()

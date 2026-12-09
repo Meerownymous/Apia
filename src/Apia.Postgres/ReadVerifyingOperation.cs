@@ -15,7 +15,7 @@ namespace Apia.Postgres;
 /// that has moved refuses the batch once it has run, with a <see cref="DBConcurrencyException"/> whose data holds
 /// every moved read of the type under the key <c>typeof(Changed)</c>.
 /// </summary>
-public sealed class StandingReads(IDocumentType mapping, Reads read) : IStorageOperation
+public sealed class ReadVerifyingOperation(IDocumentType mapping, Reads read) : IStorageOperation
 {
     // Marten's interface asks for the property; it names the type whose table is asked.
     public Type DocumentType => mapping.DocumentType;

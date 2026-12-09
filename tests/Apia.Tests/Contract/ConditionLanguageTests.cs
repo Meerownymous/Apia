@@ -364,7 +364,7 @@ public sealed class ConditionLanguageTests
             "a warp.",
             Assert.Throws<InvalidOperationException>(
                 () =>
-                    new ScopeMemory<Guid>(
+                    new ScopedMemory<Guid>(
                         memories.Memory(new EmptyWarps()),
                         new EmptyWarps(),
                         new EmptyScopes<Guid>()

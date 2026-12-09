@@ -32,7 +32,7 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
@@ -42,7 +42,7 @@ public sealed class ScopeBoundaryTests
                 .Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
                 .ToListAsync(),
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps()
                     .With(
@@ -64,7 +64,7 @@ public sealed class ScopeBoundaryTests
         ITheoryMemories memories
     ) =>
         Assert.Empty(
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps()
                     .With(
@@ -98,7 +98,7 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
@@ -109,7 +109,7 @@ public sealed class ScopeBoundaryTests
                     new UserFeedQuery(stranger.UserId, 20)
                 )
                 .CountAsync(),
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps()
                     .With(new HandWrittenUserFeed()),
@@ -144,7 +144,7 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
@@ -154,7 +154,7 @@ public sealed class ScopeBoundaryTests
                 .Projection(
                     new PostCountQuery(stranger)
                 ),
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps()
                     .With(
@@ -175,7 +175,7 @@ public sealed class ScopeBoundaryTests
     public async Task Projection_Result_ComesFromTheWarp_WhenTheWarpNamesNoScopedType(ITheoryMemories memories) =>
         Assert.Equal(
             41,
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps()
                     .With(
@@ -193,7 +193,7 @@ public sealed class ScopeBoundaryTests
     public async Task Aggregate_Warp_IsOfferedTheScopesCondition_WhenTheScopeStatesOne(ITheoryMemories memories)
     {
         var offered = new List<Expression<Func<Post, bool>>>();
-        await new ScopeMemory<Guid>(
+        await new ScopedMemory<Guid>(
             memories.Memory(new EmptyWarps()),
             new EmptyWarps()
                 .With(
@@ -220,7 +220,7 @@ public sealed class ScopeBoundaryTests
         ITheoryMemories memories
     ) =>
         Assert.Empty(
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps()
                     .With(
@@ -296,7 +296,7 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
@@ -308,7 +308,7 @@ public sealed class ScopeBoundaryTests
                 )
                 .Select(post => post.Content)
                 .ToListAsync(),
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps()
                     .With(
@@ -384,7 +384,7 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
@@ -396,7 +396,7 @@ public sealed class ScopeBoundaryTests
                 )
                 .Select(post => post.Content)
                 .ToListAsync(),
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps()
                     .With(

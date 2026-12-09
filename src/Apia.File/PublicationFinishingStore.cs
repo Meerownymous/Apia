@@ -11,7 +11,7 @@ namespace Apia.File;
 /// goes out while the rest streams. The given store resumes nothing itself, since a resume inside the readers'
 /// turn would wait on that turn.
 /// </summary>
-public sealed class PublishedStore<T>(IStagedFiles staged, IGuard guard, IStore<T> inner) : IStore<T>
+public sealed class PublicationFinishingStore<T>(IStagedFiles staged, IGuard guard, IStore<T> inner) : IStore<T>
 {
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {

@@ -30,18 +30,18 @@ public sealed class CommitComparisonTests
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
         );
-        var queued = new QueuedStores(guard, stores);
+        var inTurn = new TurnTakingStores(guard, stores);
         var branches = new StoreBranches(
-            queued,
+            inTurn,
             identities,
             warps,
             new EmptyBlobs(),
             new RamContents(),
-            new QueuedCommitStep(
+            new TurnTakingCommitStep(
                 guard,
                 new RamCommitStep(
                     writings,
-                    new ComparedCommitStep(
+                    new ReadComparingCommitStep(
                         stores,
                         new StoreCommitStep(stores)
                     )

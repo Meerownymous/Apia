@@ -24,7 +24,7 @@ public sealed class ScopedBranch<TFilter>(
     : IBranch
 {
     public IRecall Recall() =>
-        new ScopeRecall<TFilter>(
+        new ScopedRecall<TFilter>(
             inner.Recall(),
             warps,
             scopes,

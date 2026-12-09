@@ -40,7 +40,7 @@ remains at 5 000 is the 5 ms a `DirectoryGuard` sleeps after finding the turn ta
 the last read named once that read ends, which is when the next read takes the turn. With a sleep of 1 ms
 the specialised store ran 214–216 commits a second beside plain File's 240–243.
 
-`PublishedStoreTests` holds that a merging commit goes out while a full read of a specialised store streams.
+`PublicationFinishingStoreTests` holds that a merging commit goes out while a full read of a specialised store streams.
 
 ## Considered Options
 

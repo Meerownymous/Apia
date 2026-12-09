@@ -567,7 +567,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task ScopeRecall_Entity_ReturnsNotFound_ForABlobTheScopeOfItsTypeExcludes(ITheoryMemories memories)
+    public async Task ScopedRecall_Entity_ReturnsNotFound_ForABlobTheScopeOfItsTypeExcludes(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -585,7 +585,7 @@ public sealed class BlobTests
         await seeding.Commit();
 
         Assert.True(
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
@@ -599,7 +599,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task ScopeRecall_Entity_FindsABlobOfATypeNoScopeCovers(ITheoryMemories memories)
+    public async Task ScopedRecall_Entity_FindsABlobOfATypeNoScopeCovers(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -617,7 +617,7 @@ public sealed class BlobTests
         await seeding.Commit();
 
         Assert.True(
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
@@ -758,7 +758,7 @@ public sealed class BlobTests
     public async Task ScopeBranch_Save_Throws_ForABlobTheScopeOfItsTypeForbidsWriting(ITheoryMemories memories)
     {
         var branch =
-            new ScopeMemory<Guid>(
+            new ScopedMemory<Guid>(
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
@@ -800,7 +800,7 @@ public sealed class BlobTests
         );
         await seeding.Commit();
         var branch =
-            new ScopeMemory<Guid>(
+            new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()

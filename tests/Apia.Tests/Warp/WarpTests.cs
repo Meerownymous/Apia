@@ -106,7 +106,7 @@ public sealed class WarpTests
     public async Task Projection_Result_ComesFromTheWarp_WhenTheScopedMemoryWasGivenOne() =>
         Assert.Equal(
             41,
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 new RamMemory(new ExampleIdentities(), new EmptyWarps()),
                 new EmptyWarps()
                     .With(
@@ -123,7 +123,7 @@ public sealed class WarpTests
     public async Task Projection_Result_ComesFromTheQuery_WhenTheScopedMemoryWasGivenNoWarp() =>
         Assert.Equal(
             0,
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 new RamMemory(
                     new ExampleIdentities(),
                     new EmptyWarps()

@@ -61,11 +61,11 @@ public sealed class PostgresBranch : IBranch
                 warps,
                 blobs,
                 contents,
-                new PatientCommitStep(
+                new RetryingCommitStep(
                     store,
                     identities,
                     stores,
-                    new QueuedCommitStep(
+                    new TurnTakingCommitStep(
                         commits,
                         new PostgresCommitStep(store, identities, stores)
                     )

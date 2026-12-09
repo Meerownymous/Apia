@@ -11,7 +11,7 @@ File compile it. Postgres compiles it too and reads the member out of it, which 
 - A hand-written `IIdentity<T>` is answered as a call to it. Postgres treats such a type as
   [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md) describes.
 
-`StoresNotingIdMembers` notes a type's member each time a store of the type is asked for, and a Marten document
+`IdMemberNotingStores` notes a type's member each time a store of the type is asked for, and a Marten document
 policy sets that member as Marten lays the type out.
 
 ## Why

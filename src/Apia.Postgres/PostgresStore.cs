@@ -68,7 +68,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         // Queued ahead of the writes, the question reads the versions they replace, and goes out in their batch.
         if (new ReadIds(read).Count > 0)
             session.QueueOperation(
-                new StandingReads(mapping, read)
+                new ReadVerifyingOperation(mapping, read)
             );
         if (saved.Count >= SetBased)
             await QueueMany(mapping, saved);

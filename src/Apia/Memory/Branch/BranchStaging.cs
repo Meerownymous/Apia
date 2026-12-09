@@ -11,7 +11,7 @@ namespace Apia.Memory.Branch;
 /// What one branch staged and read of entities of type T, each saved entity kept under the id its identity gives;
 /// its entities read the staged changes over a store, and its changes write them into one.
 /// </summary>
-public sealed class TypeStaging<T>(IIdentity<T> identity) : IStaging<T>
+public sealed class BranchStaging<T>(IIdentity<T> identity) : IStaging<T>
 {
     private readonly IEntitiesById<T> saved = new LatestSaved<T>(identity);
     private readonly HashSet<Guid> removed = new();
@@ -63,7 +63,7 @@ public sealed class TypeStaging<T>(IIdentity<T> identity) : IStaging<T>
 
     /// <summary>Read access to the entities of type T as the branch sees them: its staged changes over the store.</summary>
     /// <remarks>Reads through All and Matching note nothing.</remarks>
-    private sealed class StagedEntities(TypeStaging<T> staging, IStore<T> store) : IEntities<T>
+    private sealed class StagedEntities(BranchStaging<T> staging, IStore<T> store) : IEntities<T>
     {
         public Task<OneOf<T, NotFound>> Entity(Guid id) => Entity(id, staging.Saves());
 
@@ -124,7 +124,7 @@ public sealed class TypeStaging<T>(IIdentity<T> identity) : IStaging<T>
     /// The changes the branch staged for entities of type T over one store; it asks the store once for every id the
     /// branch read, and its writing stands on those reads.
     /// </summary>
-    private sealed class StagingChanges(TypeStaging<T> staging, IStore<T> store) : IStagedChanges
+    private sealed class StagingChanges(BranchStaging<T> staging, IStore<T> store) : IStagedChanges
     {
         public async Task<IReadOnlyCollection<Changed>> StaleReads()
         {

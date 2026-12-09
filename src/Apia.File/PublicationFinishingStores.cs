@@ -7,7 +7,7 @@ namespace Apia.File;
 /// The given specialised stores, each one read only while the memory's staged files stand whole; each is made
 /// with the staged files as already resumed, since its reads run inside the readers' turn.
 /// </summary>
-public sealed class PublishedStores(IStoresPerCommit<IStagedFiles> inner, IGuard guard) : IStoresPerCommit<IStagedFiles>
+public sealed class PublicationFinishingStores(IStoresPerCommit<IStagedFiles> inner, IGuard guard) : IStoresPerCommit<IStagedFiles>
 {
     public OneOf<IStore<T>, None> Store<T>(IStagedFiles staged) =>
         inner.Store<T>(
@@ -16,7 +16,7 @@ public sealed class PublishedStores(IStoresPerCommit<IStagedFiles> inner, IGuard
             .Match(
                 store =>
                     OneOf<IStore<T>, None>.FromT0(
-                        new PublishedStore<T>(staged, guard, store)
+                        new PublicationFinishingStore<T>(staged, guard, store)
                     ),
                 none => none
             );

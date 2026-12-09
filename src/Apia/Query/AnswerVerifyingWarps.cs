@@ -7,7 +7,7 @@ using OneOf;
 namespace Apia.Query;
 
 /// <summary>Warps for an application's tests that fail where a warp's answer, narrowed by the conditions it is handed, differs from its query's own, or where the query opens a type the warp neither names nor opens through its recall.</summary>
-public sealed class VerifiedWarps(IWarps inner) : IWarps
+public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions)
     {

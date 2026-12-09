@@ -11,7 +11,7 @@ using Xunit;
 namespace Apia.Tests.File;
 
 /// <summary>A specialised store of the file backend, read while the memory's publication goes out.</summary>
-public sealed class PublishedStoreTests
+public sealed class PublicationFinishingStoreTests
 {
     [Fact]
     public async Task Entities_Entity_ReturnsTheEntity_WhenACommitRecordsItsPublicationDuringTheRead()

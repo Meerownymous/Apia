@@ -8,7 +8,7 @@ namespace Apia.Postgres;
 /// Those of the given identities that name a member, which Marten can keep a document under; asking for one that
 /// computes its id throws InvalidOperationException naming the type.
 /// </summary>
-public sealed class IdentitiesByMember(IIdentities inner) : IIdentities
+public sealed class MemberVerifyingIdentities(IIdentities inner) : IIdentities
 {
     public OneOf<Expression<Func<T, Guid>>, None> Identity<T>() =>
         inner.Identity<T>()

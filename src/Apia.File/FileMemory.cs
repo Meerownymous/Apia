@@ -149,7 +149,7 @@ public sealed class FileMemory : MemoryEnvelope
         var readers = new SharedDirectoryGuard(directory, Visible);
         var specialised = new SpecialisedStores<IStagedFiles>(
             new FileStores(directory, identified, staged, readers),
-            new PublishedStores(stores, readers),
+            new PublicationFinishingStores(stores, readers),
             staged
         );
         return new AsMemory(
@@ -167,7 +167,7 @@ public sealed class FileMemory : MemoryEnvelope
                 warps,
                 blobs,
                 contents,
-                new QueuedCommitStep(
+                new TurnTakingCommitStep(
                     new DirectoryGuard(
                         directory,
                         Turn,

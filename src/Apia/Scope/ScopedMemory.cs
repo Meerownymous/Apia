@@ -13,8 +13,8 @@ namespace Apia.Scope;
 /// inclusion rule, and a query whose warp names a scoped type the scope cannot test in its answer answers through
 /// its own implementation.
 /// <para>
-/// Give a memory one ScopeMemory holding every rule. Where a type answers to two rules, such as tenant and author,
-/// state both in one scope over a filter that carries both values. A ScopeMemory over another holds warps to its
+/// Give a memory one ScopedMemory holding every rule. Where a type answers to two rules, such as tenant and author,
+/// state both in one scope over a filter that carries both values. A ScopedMemory over another holds warps to its
 /// own scopes alone, and a warp reading past its recall then reads past the inner ones.
 /// </para>
 /// </remarks>
@@ -22,13 +22,13 @@ namespace Apia.Scope;
 /// <param name="warps">The backend's answers to queries.</param>
 /// <param name="scopes">The rules for the entity types that need one.</param>
 /// <param name="filter">The value the scopes are evaluated against, such as the signed-in user's id, or a record carrying every value the rules need.</param>
-public sealed class ScopeMemory<TFilter>(
+public sealed class ScopedMemory<TFilter>(
     IMemory inner,
     IWarps warps,
     IScopes<TFilter> scopes,
     TFilter filter
 )
     : MemoryEnvelope(
-        () => new ScopeRecall<TFilter>(inner.Recall(), warps, scopes, filter),
-        () => new ScopeBranches<TFilter>(inner.Branches(), warps, scopes, filter)
+        () => new ScopedRecall<TFilter>(inner.Recall(), warps, scopes, filter),
+        () => new ScopedBranches<TFilter>(inner.Branches(), warps, scopes, filter)
     );

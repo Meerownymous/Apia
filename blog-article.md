@@ -323,14 +323,14 @@ public sealed class ConditionedAuthorScope : IScope<Post, Guid>
         (Expression<Func<Post, bool>>)(post => post.AuthorId == authorId);
 }
 
-var scoped = new ScopeMemory<Guid>(
+var scoped = new ScopedMemory<Guid>(
     memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new ConditionedAuthorScope()), signedInUserId);
 ```
 
 Every scope states all three rules. There are no default interface implementations in this library, so
 "anything you can see, you can change" is a sentence someone wrote out.
 
-`ScopeMemory` is an `IMemory`, so a use case takes it without knowing. An id outside the scope reads as
+`ScopedMemory` is an `IMemory`, so a use case takes it without knowing. An id outside the scope reads as
 `NotFound`, indistinguishable from a genuine miss. A query's own implementation reads through the
 entities, so the scope holds inside it. A branch taken from a scoped memory throws
 `UnauthorizedAccessException` when a save or a removal is staged that the scope does not permit, and it

@@ -13,7 +13,7 @@ namespace Apia.Query;
 /// with <c>With</c> on the backend that needs the faster answer.
 /// <para>
 /// A read through the recall stays inside every scope by itself. A statement past the recall narrows by the
-/// conditions before any limit, since the scope filters only what the warp returns; <see cref="VerifiedWarps"/>
+/// conditions before any limit, since the scope filters only what the warp returns; <see cref="AnswerVerifyingWarps"/>
 /// catches a warp whose limit comes first. Behind a scope that states no condition for T, the query answers
 /// itself.
 /// </para>
@@ -43,7 +43,7 @@ namespace Apia.Query;
 /// </example>
 public interface IAggregateWarp<in TQuery, T> where TQuery : IAggregateQuery<T>
 {
-    /// <summary>The entity types this warp's own statement reads past its recall; a scoped type among them other than T leaves the query to answer itself inside that scope, and <see cref="VerifiedWarps"/> holds them to every type the query's own implementation opens.</summary>
+    /// <summary>The entity types this warp's own statement reads past its recall; a scoped type among them other than T leaves the query to answer itself inside that scope, and <see cref="AnswerVerifyingWarps"/> holds them to every type the query's own implementation opens.</summary>
     IEnumerable<Type> ReadTypes();
 
     /// <summary>The results of the given query, produced by this backend in the query's place and narrowed by the given conditions before any limit.</summary>

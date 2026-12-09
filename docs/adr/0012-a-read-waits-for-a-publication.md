@@ -22,7 +22,7 @@ idle and 174 ms on Postgres.
 - A commit takes both turns in a fixed order: its own first, the publication's within it.
 - A specialised store reads inside the readers' turn, its streams up to their first entity
   ([ADR-0024](0024-a-specialised-store-streams-past-the-readers-turn.md)), so it is made in a publication its
-  caller has resumed already: a resume inside the turn waits on that turn. `PublishedStoreTests` holds it.
+  caller has resumed already: a resume inside the turn waits on that turn. `PublicationFinishingStoreTests` holds it.
 - Ram keeps reads on the commit turn, since its writes are the moves themselves.
 - `CommitVisibilityTests` holds all three backends to commit visibility.
 

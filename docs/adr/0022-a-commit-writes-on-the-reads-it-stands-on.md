@@ -12,7 +12,7 @@ store's methods each either answer or act, and the commit calls them in no order
 On Postgres a store queues a Marten operation that asks the versions of the reads ahead of its writes, so the
 commit sends every type's question and writes in one batch. Once the batch has run, the operation refuses it
 with a `DBConcurrencyException` whose data holds the type's moved reads, and the commit answers Stale naming
-every one of them. Ram compares every read before it writes (`ComparedCommitStep`) and so answers Stale
+every one of them. Ram compares every read before it writes (`ReadComparingCommitStep`) and so answers Stale
 without a refusal. File asks the type's index for the versions of the reads before it stages the writing,
 and a refused File commit names its moved reads with `Versions(ids)`. Amends
 [ADR-0010](0010-a-refusal-is-asked-about.md): a refusal that names no moved read is asked about too.

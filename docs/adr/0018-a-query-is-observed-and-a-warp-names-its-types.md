@@ -14,7 +14,7 @@ entities, so it names the types its own statement reads; what it reads through i
 ADR-0006's choice whether a projection warp answers inside a scope arises only where a warp exists, and
 that warp has named its types.
 
-`VerifiedWarps` is a decorator for an application's tests: it answers every warped question by the
+`AnswerVerifyingWarps` is a decorator for an application's tests: it answers every warped question by the
 query's own implementation as well, and fails when the answers differ or the query opened a type the
 warp leaves out.
 
@@ -28,7 +28,7 @@ finds no user reads no posts, so only a write of a user can change its answer.
 
 - `IAggregateQuery` and `IProjectionQuery` lose `ReadTypes`; the warp interfaces gain it.
 - `TypeObservingRecall` replaces `DeclaredRecall`.
-- `VerifiedWarps` checks a warp only on the data a test reaches.
+- `AnswerVerifyingWarps` checks a warp only on the data a test reaches.
 - How many queries an application warps is open while Apia has no users. Should it be many, a generator
   can write a warp's list from its query's syntax, and the interfaces stay as they are.
 

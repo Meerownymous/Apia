@@ -11,7 +11,7 @@ namespace Apia.Postgres;
 /// The given specialised stores, noting for every type asked for the member its identity names, ahead of the
 /// type's first use.
 /// </summary>
-public sealed class StoresNotingIdMembers(
+public sealed class IdMemberNotingStores(
     IIdentities identities, IDictionary<Type, MemberInfo> members, IStoresPerCommit<IDocumentSession> inner
 )
     : IStoresPerCommit<IDocumentSession>

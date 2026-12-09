@@ -5,7 +5,7 @@ using Apia.Query;
 namespace Apia.Scope;
 
 /// <summary>What a memory gives back within the scopes for one filter value, answering with the warps handed to it as far as the scopes let them.</summary>
-public sealed class ScopeRecall<TFilter>(
+public sealed class ScopedRecall<TFilter>(
     IRecall inner,
     IWarps warps,
     IScopes<TFilter> scopes,

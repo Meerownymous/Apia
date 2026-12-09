@@ -7,7 +7,7 @@ status: accepted
 A scope holds for warps, replacing ADR-0001:
 
 - An aggregate warp's results pass through the scope's inclusion rule. The warp is handed the scope's condition through `IConditions`, and a warp that limits its read narrows by that condition before the limit.
-- An aggregate warp answers behind a scope only where the scope of its result type states a condition; behind a scope that states none, the query answers itself. `VerifiedWarps` holds a warp's answer, as far as the condition lets it through, to the query's own.
+- An aggregate warp answers behind a scope only where the scope of its result type states a condition; behind a scope that states none, the query answers itself. `AnswerVerifyingWarps` holds a warp's answer, as far as the condition lets it through, to the query's own.
 - An aggregate whose warp names a scoped type other than the type of its results answers through its own implementation inside that scope, since the scope tests the entities of a type one by one.
 - A projection whose warp names a scoped type answers through its own implementation inside that scope, since the scope tests entities and a projection computes a value.
 
@@ -21,7 +21,7 @@ A leaking warp breaks behavioural equivalence (ADR-0005) and the seam promise, a
 
 - Warps bypass scopes (ADR-0001) — silent leaks, and answers differ with and without the warp.
 - Pass the scope as an expression the warp applies, and trust it — discipline wearing a type.
-- The scope filters a warp's results and tests the types it names — adopted: the boundary holds whatever the warp does with the condition, and `VerifiedWarps` catches a warp whose limit comes first.
+- The scope filters a warp's results and tests the types it names — adopted: the boundary holds whatever the warp does with the condition, and `AnswerVerifyingWarps` catches a warp whose limit comes first.
 
 ## Consequences
 

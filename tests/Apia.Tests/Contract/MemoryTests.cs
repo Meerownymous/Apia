@@ -899,7 +899,7 @@ public sealed class MemoryTests
         await branch.Commit();
 
         Assert.True(
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
@@ -933,7 +933,7 @@ public sealed class MemoryTests
         Assert.Equal(
             2,
             (
-                await new ScopeMemory<Guid>(
+                await new ScopedMemory<Guid>(
                     memory,
                     new EmptyWarps(),
                     new EmptyScopes<Guid>()
@@ -966,7 +966,7 @@ public sealed class MemoryTests
         Assert.Equal(
             "mine",
             (
-                await new ScopeMemory<Guid>(
+                await new ScopedMemory<Guid>(
                     memory,
                     new EmptyWarps(),
                     new EmptyScopes<Guid>()
@@ -999,7 +999,7 @@ public sealed class MemoryTests
         await branch.Commit();
 
         Assert.Empty(
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
@@ -1029,7 +1029,7 @@ public sealed class MemoryTests
         );
         await seeding.Commit();
         var branch =
-            new ScopeMemory<Guid>(
+            new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
@@ -1071,7 +1071,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             0,
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
@@ -1108,7 +1108,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             0,
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory<Guid>(
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
@@ -1140,7 +1140,7 @@ public sealed class MemoryTests
         Assert.Equal(
             "mine",
             (
-                await new ScopeMemory<Guid>(
+                await new ScopedMemory<Guid>(
                     memory,
                     new EmptyWarps(),
                     new EmptyScopes<Guid>()
