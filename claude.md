@@ -35,6 +35,7 @@ The patterns with their examples, and which rule has an analyzer, stand in `docs
 - internal modifiers are strictly forbidden
 - protected modifiers are strictly forbidden
 - Decorator pattern is favorited (composable objects)
+- Something new joins the picture the library already has: a decorator of a standing interface extends it, and a composition assembles it. Before a new interface, name the standing one whose access it gives: what reads and writes is an IMemory, so ScopedMemory and BlobMemory are memories around a memory. Every type saved is one a reader need not learn. An object that no name fits is a sign that the picture holds its work already.
 - Every interface has its envelope beside it, and a class that fits an envelope wears it: a class whose one member a lambda states hands that lambda to the envelope, its helpers private and static. `StoredContent` and `TimelineRoutes` show it.
 - No internal methods, classes, or members
 - Classes that do not implement interfaces are forbidden, except record and record struct types that carry values and have no behaviour

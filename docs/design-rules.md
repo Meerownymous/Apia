@@ -172,6 +172,28 @@ no type, a conditional takes its place and is typed by its target:
   `Projection` likewise.
 - A query that one use case asks stands in that use case's folder; one that several ask stands in the entity's `SharedQueries`.
 
+### Extending the picture
+
+Something new joins the picture the library already has: a decorator of a standing interface extends it, and a
+composition assembles it. Whoever knows `IMemory` then knows this whole composition:
+
+```csharp
+new ScopedMemory<Guid>(          // shows what its owner may see
+    new BlobMemory<Poster>(      // keeps blobs as well
+        contents,
+        warps,
+        new RamMemory(identities, warps)
+    ),
+    warps,
+    scopes,
+    ownerId
+)
+```
+
+- Before a new interface, name the standing one whose access it gives: what reads and writes is an `IMemory`.
+- Every type saved is one a reader need not learn.
+- An object that no name fits is a sign that the picture holds its work already.
+
 ### Decorator, Empty and Smarts
 
 - Behaviour is added by composing small objects.
