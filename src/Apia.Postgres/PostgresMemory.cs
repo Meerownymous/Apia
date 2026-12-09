@@ -230,10 +230,10 @@ public sealed class PostgresMemory : MemoryEnvelope
         var identified = new BlobIdentities(blobs, identities);
         return new AsMemory(
             new AsRecall(
-                new BlobAllEntities(
+                new AllBlobEntities(
                     blobs,
                     contents,
-                    new PostgresAllEntities(store, identified, stores)
+                    new AllPostgresEntities(store, identified, stores)
                 ),
                 warps
             ),

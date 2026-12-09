@@ -154,10 +154,10 @@ public sealed class FileMemory : MemoryEnvelope
         );
         return new AsMemory(
             new AsRecall(
-                new BlobAllEntities(
+                new AllBlobEntities(
                     blobs,
                     contents,
-                    new StoredAllEntities(specialised)
+                    new AllStoredEntities(specialised)
                 ),
                 warps
             ),
