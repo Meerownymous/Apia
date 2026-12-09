@@ -5,20 +5,27 @@ status: accepted
 # A blob streams its own raw data
 
 A blob type is `Blob<TDetails>`, an object behind `IBlob<TDetails>`: it answers its id and the details a use
-case keeps about the raw data, and it opens its raw data as a stream. A composition names its blob types by
-their details (`new EmptyBlobs().With<Poster>()`), and every backend takes them beside its identities.
+case keeps about the raw data, and it opens its raw data as a stream. A composition lays one
+`BlobMemory<TDetails>` around its backend's memory for each blob type:
+
+```csharp
+new BlobMemory<Poster>(
+    new FileContents("posters"),
+    warps,
+    new FileMemory("data", identities, warps)  // identities hold BlobHead<Poster> by head => head.Id
+)
+```
 
 A store keeps a blob as two parts. Its head, `BlobHead<TDetails>`, holds the id, the details and the
 location of the raw data, and travels through the backend's ordinary store, versioned and committed like
-every entity. Its raw data lies in the backend's `IContents` under that location, written in bounded chunks
-as the branch saves the blob. The location becomes reachable when the head naming it commits, which makes
-the commit atomic outside the memory's transaction, as [ADR-0008](0008-four-seams-one-transaction.md)
-allows. A commit that goes stale or fails removes what its branch staged; a commit that goes through
+every entity. Its raw data lies in the `IContents` the composition gives, under that location, written in
+bounded chunks as the branch saves the blob. The location becomes reachable when the head naming it commits,
+which makes the commit atomic outside the memory's transaction, as
+[ADR-0008](0008-four-seams-one-transaction.md) allows. A commit that goes stale or fails removes what its branch staged; a commit that goes through
 removes the raw data it left unnamed.
 
-`BlobMemory<TDetails>` keeps the blobs: a memory around the backend's memory, one for each blob type a
-composition names. It saves a blob's head as an entity of the memory it wraps and hands every other entity on,
-so stores, branches and stagings know entities alone.
+`BlobMemory<TDetails>` keeps the blobs. It saves a blob's head as an entity of the memory it wraps and hands
+every other entity on, so stores, branches and stagings know entities alone.
 
 ## Why
 
@@ -36,6 +43,9 @@ itself and the details stay plain values every serializer carries.
   object to write per type, and a member no store can serialize.
 - Blobs kept by the stores of every backend — the blob types and the contents travel through every branch and
   staging, each of which hands them on, and a Stale outcome on Postgres names the head in place of the blob.
+- The blob types of a composition listed in an object each backend takes — it hands out a memory and
+  identities, which `IMemory` and `IIdentities` hand out already, so it adds a type to learn and no name
+  fits it.
 - Raw data addressed by id with no details — a scope would have nothing to decide by but the id.
 
 ## Consequences
@@ -45,5 +55,7 @@ itself and the details stay plain values every serializer carries.
 - Postgres keeps raw data in `apia_contents` of the memory's schema, one row per 64 KiB part.
 - Raw data a commit replaced is removed after the commit, so a reader still streaming it may find it gone
   and is told to read the blob again.
-- The raw data a commit replaces is looked up in the committed state ahead of the commit. Two commits that
-  replace the same blob at once leave the raw data of the first in the contents, where no blob names it.
+- The raw data a commit replaces is looked up in the committed state ahead of the commit, by id and eight
+  blobs at once: a condition over the ids would read the whole type on Ram and File. Commits that replace the
+  same blob at once leave raw data in the contents, where no blob names it, up to one per commit but the last.
+- Contents that fail to remove raw data leave it behind, and the commit's outcome stands.

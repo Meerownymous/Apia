@@ -21,9 +21,9 @@ namespace Apia.Postgres;
 /// with the identities; the guard then sets how many commits run at once: as wide as the connection pool carries,
 /// narrower where commits of one entity type race. Reads see committed state and run outside the guard. One
 /// entity type takes a specialised store at composition, the seam that replaces it without touching a use case;
-/// the memory keeps one transaction per commit, the session's, and every store writes through it. A blob's raw
-/// data lies in <c>apia_contents</c> of the store's schema, written outside the commit's transaction and reached once
-/// the commit goes through.
+/// the memory keeps one transaction per commit, the session's, and every store writes through it. Lay a
+/// <see cref="BlobMemory{TDetails}"/> around it to keep blobs, their raw data in <see cref="PostgresContents"/> over
+/// the same document store.
 /// </remarks>
 public sealed class PostgresMemory : MemoryEnvelope
 {
@@ -36,7 +36,7 @@ public sealed class PostgresMemory : MemoryEnvelope
 
     /// <summary>
     /// A memory of the identified types in the database at the connection string, in Marten's default schema, which
-    /// it creates and updates as Marten does, keeping no blobs.
+    /// it creates and updates as Marten does.
     /// </summary>
     public PostgresMemory(string connection, params IIdentities[] identities)
         : this(connection, "public", identities)
@@ -68,11 +68,11 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>A memory in which every entity type keeps the Marten document table Postgres gives it, keeping no blobs.</summary>
+    /// <summary>A memory in which every entity type keeps the Marten document table Postgres gives it.</summary>
     public PostgresMemory(
         IDocumentStore store, IIdentities identities, IWarps warps, IGuard commits
     )
-        : this(store, identities, warps, new EmptyBlobs(), commits, new EmptyStores<IDocumentSession>())
+        : this(store, identities, warps, commits, new EmptyStores<IDocumentSession>())
     {
     }
 
@@ -84,59 +84,11 @@ public sealed class PostgresMemory : MemoryEnvelope
         IGuard commits,
         IStoresPerCommit<IDocumentSession> stores
     )
-        : this(store, identities, warps, new EmptyBlobs(), commits, stores)
-    {
-    }
-
-    /// <summary>A memory in which every entity type keeps the Marten document table Postgres gives it, keeping blobs of the given blob types.</summary>
-    public PostgresMemory(
-        IDocumentStore store, IIdentities identities, IWarps warps, IBlobs blobs, IGuard commits
-    )
-        : this(store, identities, warps, blobs, commits, new EmptyStores<IDocumentSession>())
-    {
-    }
-
-    /// <summary>A memory keeping blobs of the given blob types, in which the given types keep a specialised store made in every session the memory opens.</summary>
-    public PostgresMemory(
-        IDocumentStore store,
-        IIdentities identities,
-        IWarps warps,
-        IBlobs blobs,
-        IGuard commits,
-        IStoresPerCommit<IDocumentSession> stores
-    )
-        : this(
-            store,
-            identities,
-            warps,
-            blobs,
-            new PostgresContents(store),
-            commits,
-            stores
-        )
-    {
-    }
-
-    /// <summary>
-    /// A memory keeping blobs of the given blob types with their raw data in the given contents, an object store as
-    /// well, in which the given types keep a specialised store made in every session the memory opens.
-    /// </summary>
-    public PostgresMemory(
-        IDocumentStore store,
-        IIdentities identities,
-        IWarps warps,
-        IBlobs blobs,
-        IContents contents,
-        IGuard commits,
-        IStoresPerCommit<IDocumentSession> stores
-    )
         : base(() =>
             Composed(
                 store,
                 identities,
                 warps,
-                blobs,
-                contents,
                 commits,
                 stores
             )
@@ -172,7 +124,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         });
 
     /// <summary>
-    /// The memory over a Marten store of its own in the schema, keeping no blobs, its commits as wide as the pool of
+    /// The memory over a Marten store of its own in the schema, its commits as wide as the pool of
     /// the settings, each type's documents kept under the member noted for it.
     /// </summary>
     private static IMemory Composed(
@@ -186,7 +138,6 @@ public sealed class PostgresMemory : MemoryEnvelope
             Documents(settings.ConnectionString, schema, members),
             new MemberVerifyingIdentities(identities),
             warps,
-            new EmptyBlobs(),
             new ProcessGuard(
                 new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)
             ),
@@ -197,47 +148,19 @@ public sealed class PostgresMemory : MemoryEnvelope
             )
         );
 
-    /// <summary>The memory over the Marten store, its raw data in the store's contents, its commits passing the given guard.</summary>
-    private static IMemory Composed(
-        IDocumentStore store,
-        IIdentities identities,
-        IWarps warps,
-        IBlobs blobs,
-        IGuard commits,
-        IStoresPerCommit<IDocumentSession> stores
-    ) =>
-        Composed(
-            store,
-            identities,
-            warps,
-            blobs,
-            new PostgresContents(store),
-            commits,
-            stores
-        );
-
     /// <summary>The memory over the Marten store, its commits passing the given guard.</summary>
     private static IMemory Composed(
         IDocumentStore store,
         IIdentities identities,
         IWarps warps,
-        IBlobs blobs,
-        IContents contents,
         IGuard commits,
         IStoresPerCommit<IDocumentSession> stores
-    )
-    {
-        var identified = new BlobIdentities(blobs, identities);
-        return blobs.Memory(
-            new AsMemory(
-                new AsRecall(
-                    new AllPostgresEntities(store, identified, stores),
-                    warps
-                ),
-                new PostgresBranches(store, identified, warps, commits, stores)
+    ) =>
+        new AsMemory(
+            new AsRecall(
+                new AllPostgresEntities(store, identities, stores),
+                warps
             ),
-            contents,
-            warps
+            new PostgresBranches(store, identities, warps, commits, stores)
         );
-    }
 }

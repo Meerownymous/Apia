@@ -14,38 +14,36 @@ namespace Apia.Tests.Backend;
 /// <summary>The file backend, its posts kept by a store of their own in a folder beside the files File gives every other type.</summary>
 public sealed class FileMemoriesWithPostStore : ITheoryMemories
 {
-    public IMemory Memory(IWarps warps) => Composed(Fresh(), warps, posts => posts);
+    public IMemory Memory(IWarps warps) => Memory(warps, Contents());
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
-        Composed(Fresh(), warps, posts => posts.With(_ => store));
+        Composed(Fresh(), warps, Contents(), posts => posts.With(_ => store));
 
-    public IMemory Memory(IWarps warps, IContents contents) => Composed(Fresh(), warps, contents);
+    public IMemory Memory(IWarps warps, IContents contents) => Composed(Fresh(), warps, contents, posts => posts);
 
-    /// <summary>A memory under the directory, its post store extended as given.</summary>
+    /// <summary>A memory under the directory, its post store extended as given, keeping raw data in the given contents.</summary>
     private static IMemory Composed(
         string directory,
         IWarps warps,
+        IContents contents,
         Func<IStoresPerCommit<IStagedFiles>, IStoresPerCommit<IStagedFiles>> extended
     ) =>
-        new FileMemory(
-            directory,
-            new ExampleIdentities(),
+        new ExampleBlobMemory(
+            contents,
             warps,
-            new ExampleBlobs(),
-            extended(
-                PostStore(directory)
+            new FileMemory(
+                directory,
+                new ExampleIdentities(),
+                warps,
+                extended(
+                    PostStore(directory)
+                )
             )
         );
 
-    /// <summary>A memory under the directory with its post store, keeping raw data in the given contents.</summary>
-    private static IMemory Composed(string directory, IWarps warps, IContents contents) =>
-        new FileMemory(
-            directory,
-            new ExampleIdentities(),
-            warps,
-            new ExampleBlobs(),
-            contents,
-            PostStore(directory)
+    private static IContents Contents() =>
+        new FileContents(
+            Fresh()
         );
 
     private static string Fresh() => Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");

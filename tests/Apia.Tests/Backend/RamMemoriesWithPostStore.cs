@@ -15,24 +15,23 @@ namespace Apia.Tests.Backend;
 /// <summary>The in-memory backend, its posts kept by a store of their own beside the stores Ram gives every other type.</summary>
 public sealed class RamMemoriesWithPostStore : ITheoryMemories
 {
-    public IMemory Memory(IWarps warps) => new RamMemory(new ExampleIdentities(), warps, new ExampleBlobs(), PostStore());
+    public IMemory Memory(IWarps warps) => Memory(warps, new RamContents());
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
-        new RamMemory(
-            new ExampleIdentities(),
+        Composed(
             warps,
-            new ExampleBlobs(),
+            new RamContents(),
             PostStore()
                 .With(_ => store)
         );
 
-    public IMemory Memory(IWarps warps, IContents contents) =>
-        new RamMemory(
-            new ExampleIdentities(),
-            warps,
-            new ExampleBlobs(),
+    public IMemory Memory(IWarps warps, IContents contents) => Composed(warps, contents, PostStore());
+
+    private static IMemory Composed(IWarps warps, IContents contents, IStoresPerCommit<IStagedWritings> stores) =>
+        new ExampleBlobMemory(
             contents,
-            PostStore()
+            warps,
+            new RamMemory(new ExampleIdentities(), warps, stores)
         );
 
     private static IStoresPerCommit<IStagedWritings> PostStore() =>

@@ -61,16 +61,18 @@ public sealed class PostgresMemories(string connection, int pool, IStoresPerComm
         IStoresPerCommit<IDocumentSession> specialised,
         Func<IDocumentStore, IContents> contents
     ) =>
-        new PostgresMemory(
-            documents,
-            new ExampleIdentities(),
-            warps,
-            new ExampleBlobs(),
+        new ExampleBlobMemory(
             contents(documents),
-            new ProcessGuard(
-                new SemaphoreSlim(pool, pool)
-            ),
-            specialised
+            warps,
+            new PostgresMemory(
+                documents,
+                new ExampleIdentities(),
+                warps,
+                new ProcessGuard(
+                    new SemaphoreSlim(pool, pool)
+                ),
+                specialised
+            )
         );
 
     private IDocumentStore Documents() =>

@@ -1,5 +1,7 @@
+using Apia.Blobs;
 using Apia.Composition;
 using Apia.Identity;
+using Timelines.UseCases.Photos;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Tags;
 using Timelines.UseCases.Timelines;
@@ -12,4 +14,5 @@ public sealed class TimelineIdentities() : IdentitiesEnvelope(
         .With(new TimelineIdentity())
         .With(new PostIdentity())
         .With(new TagIdentity())
+        .With<BlobHead<Photo>>(head => head.Id)
 );

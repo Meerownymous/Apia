@@ -18,13 +18,12 @@ namespace Apia.Ram;
 /// Entities stay in memory as the instances saved, so give the use case immutable entities. Commits run one at
 /// a time and a read sees the state before or after a commit. One entity type takes a specialised store at
 /// composition, the seam that replaces it without touching a use case; every store writes into the
-/// staged writings of the memory. Name the blob types it keeps through a constructor
-/// that takes <see cref="IBlobs"/>.
+/// staged writings of the memory. Lay a <see cref="BlobMemory{TDetails}"/> around it to keep blobs.
 /// </remarks>
 public sealed class RamMemory : MemoryEnvelope
 {
 
-    /// <summary>A memory of the identified types, whose queries all answer by their own implementation, keeping no blobs.</summary>
+    /// <summary>A memory of the identified types, whose queries all answer by their own implementation.</summary>
     public RamMemory(params IIdentities[] identities)
         : this(
             new JoinedIdentities(identities),
@@ -33,50 +32,15 @@ public sealed class RamMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>A memory in which every entity type keeps the in-process store Ram gives it, keeping no blobs.</summary>
+    /// <summary>A memory in which every entity type keeps the in-process store Ram gives it.</summary>
     public RamMemory(IIdentities identities, IWarps warps)
-        : this(identities, warps, new EmptyBlobs(), new EmptyStores<IStagedWritings>())
+        : this(identities, warps, new EmptyStores<IStagedWritings>())
     {
     }
 
     /// <summary>A memory in which the given types keep a specialised store, made once in the writings a commit holds back until every store has taken its share.</summary>
     public RamMemory(IIdentities identities, IWarps warps, IStoresPerCommit<IStagedWritings> stores)
-        : this(identities, warps, new EmptyBlobs(), stores)
-    {
-    }
-
-    /// <summary>A memory in which every entity type keeps the in-process store Ram gives it, keeping blobs of the given blob types.</summary>
-    public RamMemory(IIdentities identities, IWarps warps, IBlobs blobs)
-        : this(identities, warps, blobs, new EmptyStores<IStagedWritings>())
-    {
-    }
-
-    /// <summary>A memory keeping blobs of the given blob types, in which the given types keep a specialised store made once, staging into the memory's staged writings.</summary>
-    public RamMemory(IIdentities identities, IWarps warps, IBlobs blobs, IStoresPerCommit<IStagedWritings> stores)
-        : this(identities, warps, blobs, new RamContents(), stores)
-    {
-    }
-
-    /// <summary>
-    /// A memory keeping blobs of the given blob types with their raw data in the given contents, an object store as
-    /// well, in which the given types keep a specialised store made once, staging into the memory's staged writings.
-    /// </summary>
-    public RamMemory(
-        IIdentities identities,
-        IWarps warps,
-        IBlobs blobs,
-        IContents contents,
-        IStoresPerCommit<IStagedWritings> stores
-    )
-        : base(() =>
-            Composed(
-                identities,
-                warps,
-                blobs,
-                contents,
-                stores
-            )
-        )
+        : base(() => Composed(identities, warps, stores))
     {
     }
 
@@ -84,15 +48,12 @@ public sealed class RamMemory : MemoryEnvelope
     private static IMemory Composed(
         IIdentities identities,
         IWarps warps,
-        IBlobs blobs,
-        IContents contents,
         IStoresPerCommit<IStagedWritings> stores
     )
     {
-        var identified = new BlobIdentities(blobs, identities);
         var writings = new RamStagedWritings();
         var specialised = new SpecialisedStores<IStagedWritings>(
-            new RamStores(identified, writings),
+            new RamStores(identities, writings),
             stores,
             writings
         );
@@ -100,30 +61,26 @@ public sealed class RamMemory : MemoryEnvelope
             new SemaphoreSlim(1, 1)
         );
         var inTurn = new TurnTakingStores(guard, specialised);
-        return blobs.Memory(
-            new AsMemory(
-                new AsRecall(
-                    new AllStoredEntities(inTurn),
-                    warps
-                ),
-                new StoreBranches(
-                    inTurn,
-                    identified,
-                    warps,
-                    new TurnTakingCommitStep(
-                        guard,
-                        new RamCommitStep(
-                            writings,
-                            new ReadComparingCommitStep(
-                                specialised,
-                                new StoreCommitStep(specialised)
-                            )
+        return new AsMemory(
+            new AsRecall(
+                new AllStoredEntities(inTurn),
+                warps
+            ),
+            new StoreBranches(
+                inTurn,
+                identities,
+                warps,
+                new TurnTakingCommitStep(
+                    guard,
+                    new RamCommitStep(
+                        writings,
+                        new ReadComparingCommitStep(
+                            specialised,
+                            new StoreCommitStep(specialised)
                         )
                     )
                 )
-            ),
-            contents,
-            warps
+            )
         );
     }
 }

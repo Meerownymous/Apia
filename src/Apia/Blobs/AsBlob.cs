@@ -2,7 +2,7 @@ namespace Apia.Blobs;
 
 /// <summary>A blob of the given id and details, whose raw data the given content streams.</summary>
 /// <remarks>
-/// Each details type makes a blob type of its own, named at composition with <c>new EmptyBlobs().With&lt;TDetails&gt;()</c>,
+/// Each details type makes a blob type of its own, kept by a <see cref="BlobMemory{TDetails}"/> of its own,
 /// so a scope holds per kind of blob. A blob stands on its own: other entities refer to it by id, and it goes only
 /// when a use case deletes it. Save and delete it through a branch, read it through its entities by id or as a whole,
 /// and keep what a use case searches by in an entity that refers to it. Hand raw data in as a

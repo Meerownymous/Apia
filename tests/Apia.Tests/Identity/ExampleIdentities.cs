@@ -1,5 +1,7 @@
+using Apia.Blobs;
 using Apia.Composition;
 using Apia.Identity;
+using Apia.Tests.Entities;
 
 namespace Apia.Tests.Identity;
 
@@ -11,4 +13,6 @@ public sealed class ExampleIdentities() : IdentitiesEnvelope(
         .With(new CommentIdentity())
         .With(new MeasurementIdentity())
         .With(new ConcertIdentity())
+        .With<BlobHead<Poster>>(head => head.Id)
+        .With<BlobHead<Scan>>(head => head.Id)
 );
