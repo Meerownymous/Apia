@@ -5,7 +5,7 @@ using OneOf;
 namespace Apia.Memory.Entities;
 
 /// <summary>Read access to the entities of type T that holds every condition to Apia's condition language.</summary>
-public sealed class TranslatableEntities<T>(IEntities<T> inner) : IEntities<T>
+public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntities<T>
 {
     public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);
 

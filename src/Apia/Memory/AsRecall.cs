@@ -25,6 +25,6 @@ public sealed class AsRecall(IAllEntities all, IWarps warps) : IRecall
 
     public IEntities<T> Entities<T>() =>
         new ValuedEntities<T>(
-            new TranslatableEntities<T>(all.Entities<T>())
+            new ConditionVerifyingEntities<T>(all.Entities<T>())
         );
 }
