@@ -661,6 +661,53 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
+    public async Task Branch_Commit_RemovesTheRawDataOfEveryBlobItReplaced_WhenItReplacedMany(ITheoryMemories memories)
+    {
+        var written = new List<Guid>();
+        var removed = new List<Guid>();
+        var ids = Enumerable.Range(0, 20)
+            .Select(_ => Guid.NewGuid())
+            .ToList();
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            new RecordedContents(new RamContents(), written, removed)
+        );
+        var saving = memory.Branches()
+            .Branch();
+        foreach (var id in ids)
+            await saving.Save(
+                new AsBlob<Poster>(
+                    id,
+                    new Poster("Night"),
+                    new GivenContent(
+                        new MemoryStream([1])
+                    )
+                )
+            );
+        await saving.Commit();
+        var replacing = memory.Branches()
+            .Branch();
+        foreach (var id in ids)
+            await replacing.Save(
+                new AsBlob<Poster>(
+                    id,
+                    new Poster("Night"),
+                    new GivenContent(
+                        new MemoryStream([2])
+                    )
+                )
+            );
+        await replacing.Commit();
+
+        Assert.Equal(
+            written.Take(20)
+                .Order(),
+            removed.Order()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
     public async Task Branch_Commit_RemovesTheStagedRawData_WhenTheCommitWentStale(ITheoryMemories memories)
     {
         var written = new List<Guid>();

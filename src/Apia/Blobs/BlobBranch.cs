@@ -17,6 +17,9 @@ namespace Apia.Blobs;
 /// </remarks>
 public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IRecall committed, IBranch inner) : IBranch
 {
+    /// <summary>How many blobs a commit looks up at once, so that many of them wait for few reads in a row.</summary>
+    private const int AtOnce = 8;
+
     private readonly List<Guid> written = new();
     private readonly Dictionary<Guid, Guid> kept = new();
     private readonly HashSet<Guid> touched = new();
@@ -110,11 +113,20 @@ public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IReca
     private async Task<IReadOnlyCollection<Guid>> Replaced()
     {
         var locations = new List<Guid>();
-        foreach (var id in touched)
-            await committed.Entity<BlobHead<TDetails>>(id)
-                .Switch(head => locations.Add(head.Location), _ => { });
+        foreach (var ids in touched.Chunk(AtOnce))
+            foreach (var found in
+                await Task.WhenAll(
+                    ids.Select(Stored)
+                )
+            )
+                locations.AddRange(found);
         return locations;
     }
+
+    /// <summary>Where the raw data of the committed blob with this id lies, empty where none is committed.</summary>
+    private Task<Guid[]> Stored(Guid id) =>
+        committed.Entity<BlobHead<TDetails>>(id)
+            .Match(head => new[] { head.Location }, _ => Array.Empty<Guid>());
 
     /// <summary>Where the raw data lies that no blob names once the commit has gone through.</summary>
     private IReadOnlyCollection<Guid> Unnamed(IReadOnlyCollection<Guid> replaced) =>
