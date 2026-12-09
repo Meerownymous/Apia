@@ -7,7 +7,7 @@ namespace Apia.Memory.Entities;
 /// <summary>
 /// Read access to the entities of type T that hands the backend every condition with its values evaluated.
 /// </summary>
-public sealed class ValuedEntities<T>(IEntities<T> inner) : IEntities<T>
+public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntities<T>
 {
     public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);
 
