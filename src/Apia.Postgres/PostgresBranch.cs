@@ -1,4 +1,3 @@
-using Apia.Blobs;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
@@ -24,8 +23,6 @@ public sealed class PostgresBranch : IBranch
         IDocumentStore store,
         IIdentities identities,
         IWarps warps,
-        IBlobs blobs,
-        IContents contents,
         IGuard commits,
         IStoresPerCommit<IDocumentSession> stores
     )
@@ -34,8 +31,6 @@ public sealed class PostgresBranch : IBranch
             store,
             identities,
             warps,
-            blobs,
-            contents,
             commits,
             stores
         )
@@ -47,8 +42,6 @@ public sealed class PostgresBranch : IBranch
         IDocumentStore store,
         IIdentities identities,
         IWarps warps,
-        IBlobs blobs,
-        IContents contents,
         IGuard commits,
         IStoresPerCommit<IDocumentSession> stores
     )
@@ -59,8 +52,6 @@ public sealed class PostgresBranch : IBranch
                 new PostgresStores(session.Value, identities, stores),
                 identities,
                 warps,
-                blobs,
-                contents,
                 new RetryingCommitStep(
                     store,
                     identities,

@@ -1,4 +1,3 @@
-using Apia.Blobs;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Branch;
 using Apia.Memory.Store;
@@ -35,8 +34,6 @@ public sealed class CommitComparisonTests
             inTurn,
             identities,
             warps,
-            new EmptyBlobs(),
-            new RamContents(),
             new TurnTakingCommitStep(
                 guard,
                 new RamCommitStep(

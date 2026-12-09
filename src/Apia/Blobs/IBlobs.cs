@@ -1,14 +1,15 @@
 using Apia.Identity;
-using OneOf;
+using Apia.Memory;
+using Apia.Query;
 
 namespace Apia.Blobs;
 
-/// <summary>The blob types a memory was composed with, one per details type.</summary>
+/// <summary>The blob types a memory is composed with, one per details type.</summary>
 public interface IBlobs
 {
-    /// <summary>How the memory keeps entities of type T where T is one of these blob types, or <see cref="None"/> for any other type.</summary>
-    OneOf<IBlobType<T>, None> Type<T>();
+    /// <summary>The given memory, keeping blobs of these types as well: their raw data in the given contents, its queries answered by the given warps.</summary>
+    IMemory Memory(IMemory memory, IContents contents, IWarps warps);
 
-    /// <summary>The ids of these blob types and of their heads.</summary>
+    /// <summary>The ids the given memory keeps the details of these blob types under.</summary>
     IIdentities Identities();
 }

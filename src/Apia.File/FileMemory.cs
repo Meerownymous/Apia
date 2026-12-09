@@ -152,33 +152,31 @@ public sealed class FileMemory : MemoryEnvelope
             new PublicationFinishingStores(stores, readers),
             staged
         );
-        return new AsMemory(
-            new AsRecall(
-                new AllBlobEntities(
-                    blobs,
-                    contents,
-                    new AllStoredEntities(specialised)
+        return blobs.Memory(
+            new AsMemory(
+                new AsRecall(
+                    new AllStoredEntities(specialised),
+                    warps
                 ),
-                warps
-            ),
-            new StoreBranches(
-                specialised,
-                identified,
-                warps,
-                blobs,
-                contents,
-                new TurnTakingCommitStep(
-                    new DirectoryGuard(
-                        directory,
-                        Turn,
-                        new SemaphoreSlim(1, 1)
-                    ),
-                    new FileCommitStep(
-                        staged,
-                        new StoreCommitStep(specialised)
+                new StoreBranches(
+                    specialised,
+                    identified,
+                    warps,
+                    new TurnTakingCommitStep(
+                        new DirectoryGuard(
+                            directory,
+                            Turn,
+                            new SemaphoreSlim(1, 1)
+                        ),
+                        new FileCommitStep(
+                            staged,
+                            new StoreCommitStep(specialised)
+                        )
                     )
                 )
-            )
+            ),
+            contents,
+            warps
         );
     }
 }

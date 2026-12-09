@@ -1,5 +1,6 @@
 using Apia.Identity;
-using OneOf;
+using Apia.Memory;
+using Apia.Query;
 
 namespace Apia.Blobs;
 
@@ -11,7 +12,7 @@ public abstract class BlobsEnvelope : IBlobs
     /// <summary>The blob types that answer as the ones given.</summary>
     public BlobsEnvelope(IBlobs inner) => this.inner = inner;
 
-    public OneOf<IBlobType<T>, None> Type<T>() => inner.Type<T>();
+    public IMemory Memory(IMemory memory, IContents contents, IWarps warps) => inner.Memory(memory, contents, warps);
 
     public IIdentities Identities() => inner.Identities();
 }

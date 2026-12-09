@@ -1,4 +1,3 @@
-using Apia.Blobs;
 using Apia.Identity;
 using Apia.Memory.Branch;
 using Apia.Memory.Store;
@@ -7,16 +6,14 @@ using Marten;
 
 namespace Apia.Postgres;
 
-/// <summary>The write entry of a Postgres memory, handing out branches that commit through one shared turn and stage raw data in one contents.</summary>
+/// <summary>The write entry of a Postgres memory, handing out branches that commit through one shared turn.</summary>
 public sealed class PostgresBranches(
     IDocumentStore store,
     IIdentities identities,
     IWarps warps,
-    IBlobs blobs,
-    IContents contents,
     IGuard commits,
     IStoresPerCommit<IDocumentSession> stores
 )
     : BranchesEnvelope(() =>
-        new PostgresBranch(store, identities, warps, blobs, contents, commits, stores)
+        new PostgresBranch(store, identities, warps, commits, stores)
     );

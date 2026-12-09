@@ -16,6 +16,10 @@ the commit atomic outside the memory's transaction, as [ADR-0008](0008-four-seam
 allows. A commit that goes stale or fails removes what its branch staged; a commit that goes through
 removes the raw data it left unnamed.
 
+`BlobMemory<TDetails>` keeps the blobs: a memory around the backend's memory, one for each blob type a
+composition names. It saves a blob's head as an entity of the memory it wraps and hands every other entity on,
+so stores, branches and stagings know entities alone.
+
 ## Why
 
 The raw data belongs to the blob, so the blob streams it: a use case asks `blob.Stream()` and holds one
@@ -30,6 +34,8 @@ itself and the details stay plain values every serializer carries.
   to classes.
 - A record of the use case's own carrying a stream member, mapped by a class per blob type — a second
   object to write per type, and a member no store can serialize.
+- Blobs kept by the stores of every backend — the blob types and the contents travel through every branch and
+  staging, each of which hands them on, and a Stale outcome on Postgres names the head in place of the blob.
 - Raw data addressed by id with no details — a scope would have nothing to decide by but the id.
 
 ## Consequences
@@ -39,3 +45,5 @@ itself and the details stay plain values every serializer carries.
 - Postgres keeps raw data in `apia_contents` of the memory's schema, one row per 64 KiB part.
 - Raw data a commit replaced is removed after the commit, so a reader still streaming it may find it gone
   and is told to read the blob again.
+- The raw data a commit replaces is looked up in the committed state ahead of the commit. Two commits that
+  replace the same blob at once leave the raw data of the first in the contents, where no blob names it.

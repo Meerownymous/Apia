@@ -1,5 +1,6 @@
 using System.Text;
 using Apia.Blobs;
+using Apia.Memory.Branch.Commit;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Scope;
@@ -721,6 +722,325 @@ public sealed class BlobTests
         await Record.ExceptionAsync(failing.Commit);
 
         Assert.Equal(written, removed);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Branch_Commit_RemovesTheReplacedRawData_WhenACommittedBlobIsSavedAgain(ITheoryMemories memories)
+    {
+        var written = new List<Guid>();
+        var removed = new List<Guid>();
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            new RecordedContents(new RamContents(), written, removed)
+        );
+        var id = Guid.NewGuid();
+        var seeding = memory.Branches()
+            .Branch();
+        await seeding.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Night"),
+                new GivenContent(
+                    new MemoryStream([1])
+                )
+            )
+        );
+        await seeding.Commit();
+        var replacing = memory.Branches()
+            .Branch();
+        await replacing.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Day"),
+                new GivenContent(
+                    new MemoryStream([2])
+                )
+            )
+        );
+        await replacing.Commit();
+
+        Assert.Equal([written[0]], removed);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Branch_Commit_RemovesTheRawData_WhenTheBlobIsDeleted(ITheoryMemories memories)
+    {
+        var written = new List<Guid>();
+        var removed = new List<Guid>();
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            new RecordedContents(new RamContents(), written, removed)
+        );
+        var id = Guid.NewGuid();
+        var seeding = memory.Branches()
+            .Branch();
+        await seeding.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Night"),
+                new GivenContent(
+                    new MemoryStream([1])
+                )
+            )
+        );
+        await seeding.Commit();
+        var deleting = memory.Branches()
+            .Branch();
+        await deleting.Delete<AsBlob<Poster>>(id);
+        await deleting.Commit();
+
+        Assert.Equal(written, removed);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Branch_Commit_RemovesTheEarlierRawData_WhenItsBranchSavedTheBlobTwice(ITheoryMemories memories)
+    {
+        var written = new List<Guid>();
+        var removed = new List<Guid>();
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            new RecordedContents(new RamContents(), written, removed)
+        );
+        var id = Guid.NewGuid();
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Night"),
+                new GivenContent(
+                    new MemoryStream([1])
+                )
+            )
+        );
+        await branch.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Day"),
+                new GivenContent(
+                    new MemoryStream([2])
+                )
+            )
+        );
+        await branch.Commit();
+
+        Assert.Equal([written[0]], removed);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Branch_Commit_RemovesTheRawData_WhenItsBranchSavedAndDeletedTheBlob(ITheoryMemories memories)
+    {
+        var written = new List<Guid>();
+        var removed = new List<Guid>();
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            new RecordedContents(new RamContents(), written, removed)
+        );
+        var id = Guid.NewGuid();
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Night"),
+                new GivenContent(
+                    new MemoryStream([1])
+                )
+            )
+        );
+        await branch.Delete<AsBlob<Poster>>(id);
+        await branch.Commit();
+
+        Assert.Equal(written, removed);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Branch_Commit_LeavesTheCommittedRawData_WhenTheCommitWentStale(ITheoryMemories memories)
+    {
+        var written = new List<Guid>();
+        var removed = new List<Guid>();
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            new RecordedContents(new RamContents(), written, removed)
+        );
+        var id = Guid.NewGuid();
+        var seeding = memory.Branches()
+            .Branch();
+        await seeding.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Night"),
+                new GivenContent(
+                    new MemoryStream([1])
+                )
+            )
+        );
+        await seeding.Commit();
+        var stale = memory.Branches()
+            .Branch();
+        await stale.Entity<AsBlob<Poster>>(id);
+        await stale.Delete<AsBlob<Poster>>(id);
+        var overtaking = memory.Branches()
+            .Branch();
+        await overtaking.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Day"),
+                new GivenContent(
+                    new MemoryStream([2])
+                )
+            )
+        );
+        await overtaking.Commit();
+        await stale.Commit();
+
+        Assert.Equal([written[0]], removed);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Branch_Commit_NamesTheBlob_AmongWhatItWrote(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Night"),
+                new GivenContent(
+                    new MemoryStream([1])
+                )
+            )
+        );
+
+        Assert.Equal(
+            [
+                new Changed(typeof(AsBlob<Poster>), id)
+            ],
+            await branch.Commit()
+                .Match(committed => committed.Changes, stale => stale.Changes)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Branch_Commit_NamesTheBlob_ItsReadHasMovedOf(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var seeding = memory.Branches()
+            .Branch();
+        await seeding.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Night"),
+                new GivenContent(
+                    new MemoryStream([1])
+                )
+            )
+        );
+        await seeding.Commit();
+        var stale = memory.Branches()
+            .Branch();
+        await stale.Entity<AsBlob<Poster>>(id);
+        await stale.Save(
+            new Concert(Guid.NewGuid(), "Gig", id)
+        );
+        var overtaking = memory.Branches()
+            .Branch();
+        await overtaking.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Day"),
+                new GivenContent(
+                    new MemoryStream([2])
+                )
+            )
+        );
+        await overtaking.Commit();
+
+        Assert.Equal(
+            [
+                new Changed(typeof(AsBlob<Poster>), id)
+            ],
+            await stale.Commit()
+                .Match(_ => [], outcome => outcome.Changes)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Projection_FindsBlobsOfEveryType_ThroughTheRecallItIsHanded(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Night"),
+                new GivenContent(
+                    new MemoryStream([1])
+                )
+            )
+        );
+        await branch.Save(
+            new AsBlob<Scan>(
+                id,
+                new Scan(Guid.NewGuid()),
+                new GivenContent(
+                    new MemoryStream([2])
+                )
+            )
+        );
+        await branch.Commit();
+
+        Assert.True(
+            await memory.Projection(
+                new AsProjectionQuery<bool>(async recall =>
+                    await recall.Entity<AsBlob<Poster>>(id)
+                        .Match(_ => true, _ => false)
+                    && await recall.Entity<AsBlob<Scan>>(id)
+                        .Match(_ => true, _ => false)
+                )
+            )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task BranchProjection_FindsABlob_BeforeTheCommit(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Night"),
+                new GivenContent(
+                    new MemoryStream([1])
+                )
+            )
+        );
+
+        Assert.True(
+            await branch.Projection(
+                new AsProjectionQuery<bool>(async recall =>
+                    await recall.Entity<AsBlob<Poster>>(id)
+                        .Match(_ => true, _ => false)
+                )
+            )
+        );
     }
 
     [SkippableTheory]

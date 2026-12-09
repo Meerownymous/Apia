@@ -1,4 +1,3 @@
-using Apia.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
@@ -34,8 +33,6 @@ public sealed class ScopedBranchTests
             new TurnTakingStores(guard, stores),
             identities,
             warps,
-            new EmptyBlobs(),
-            new RamContents(),
             new TurnTakingCommitStep(
                 guard,
                 new RamCommitStep(

@@ -100,32 +100,30 @@ public sealed class RamMemory : MemoryEnvelope
             new SemaphoreSlim(1, 1)
         );
         var inTurn = new TurnTakingStores(guard, specialised);
-        return new AsMemory(
-            new AsRecall(
-                new AllBlobEntities(
-                    blobs,
-                    contents,
-                    new AllStoredEntities(inTurn)
+        return blobs.Memory(
+            new AsMemory(
+                new AsRecall(
+                    new AllStoredEntities(inTurn),
+                    warps
                 ),
-                warps
-            ),
-            new StoreBranches(
-                inTurn,
-                identified,
-                warps,
-                blobs,
-                contents,
-                new TurnTakingCommitStep(
-                    guard,
-                    new RamCommitStep(
-                        writings,
-                        new ReadComparingCommitStep(
-                            specialised,
-                            new StoreCommitStep(specialised)
+                new StoreBranches(
+                    inTurn,
+                    identified,
+                    warps,
+                    new TurnTakingCommitStep(
+                        guard,
+                        new RamCommitStep(
+                            writings,
+                            new ReadComparingCommitStep(
+                                specialised,
+                                new StoreCommitStep(specialised)
+                            )
                         )
                     )
                 )
-            )
+            ),
+            contents,
+            warps
         );
     }
 }
