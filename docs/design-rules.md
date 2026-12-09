@@ -232,6 +232,7 @@ await new Seed<Timeline>(
 - An interface is named for how it behaves, a class for what is special about it: `StoreCommitStep` over
   `ICommitStep`.
 - A method that returns something is a noun, a `bool` method states a fact, an action is a verb.
+- A condition is named as the fact it states about an entity: `AlwaysTrue`, `IsInScope`, `HoldsByValue`.
 - A namespace is named for its folder.
 
 ## Code shape

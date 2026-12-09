@@ -14,7 +14,7 @@ public sealed class TranslatableEntities<T>(IEntities<T> inner) : IEntities<T>
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
         inner.Matching(
             conditions.Select(condition =>
-                new TranslatableCondition(condition)
+                new HoldsInLanguage(condition)
                     .Statement()
             )
                 .ToArray()
@@ -24,7 +24,7 @@ public sealed class TranslatableEntities<T>(IEntities<T> inner) : IEntities<T>
     /// A condition held to Apia's condition language (see <see cref="IEntities{T}.Matching"/>); a construct outside it
     /// stops the read with a message naming the construct.
     /// </summary>
-    private sealed class TranslatableCondition(Expression<Func<T, bool>> condition) : ICondition<T>
+    private sealed class HoldsInLanguage(Expression<Func<T, bool>> condition) : ICondition<T>
     {
         public Expression<Func<T, bool>> Statement() =>
             Refused(condition.Body)

@@ -16,7 +16,7 @@ public sealed class ValuedEntities<T>(IEntities<T> inner) : IEntities<T>
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
         inner.Matching(
             conditions.Select(condition =>
-                new ValuedCondition(condition)
+                new HoldsByValue(condition)
                     .Statement()
             )
                 .ToArray()
@@ -26,7 +26,7 @@ public sealed class ValuedEntities<T>(IEntities<T> inner) : IEntities<T>
     /// A condition whose every piece free of the entity stands as the value it evaluates to, times without a zone,
     /// so every backend reads values alike; <c>post.CreatedAt &gt; DateTime.UtcNow</c> names one instant per read.
     /// </summary>
-    private sealed class ValuedCondition(Expression<Func<T, bool>> condition) : ICondition<T>
+    private sealed class HoldsByValue(Expression<Func<T, bool>> condition) : ICondition<T>
     {
         public Expression<Func<T, bool>> Statement() =>
             Stated(

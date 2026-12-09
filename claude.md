@@ -26,6 +26,7 @@ The patterns with their examples, and which rule has an analyzer, stand in `docs
 - Naming is strict: an object's name says what it IS
 - An interface is named for how it behaves, never for what one caller puts it to: a shape whose members hold one entity under each id is IEntitiesById, whatever is kept there. The purpose belongs to the class, which is why LatestSaved implements it.
 - Names of methods that return something are nouns, except methods returning bool: those state a fact and read as assertions (Includes, CanWrite)
+- A condition is named as the fact it states about an entity, readable as an assertion: AlwaysTrue, IsInScope, HoldsByValue. A noun reads as the entities themselves.
 - Names of methods that perform actions are verbs
 - All classes are given a name that describes what they are/represent (result oriented)
 - Names liker handler, producer, factory are to be avoided

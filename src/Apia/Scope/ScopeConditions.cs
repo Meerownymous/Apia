@@ -8,7 +8,7 @@ public sealed class ScopeConditions<TFilter>(IScopes<TFilter> scopes, TFilter fi
     public ICondition<T> Condition<T>() =>
         scopes.Scope<T>()
             .Match<ICondition<T>>(
-                scope => new ScopeCondition<T, TFilter>(scope, filter),
-                _ => new EveryEntity<T>()
+                scope => new IsInScope<T, TFilter>(scope, filter),
+                _ => new AlwaysTrue<T>()
             );
 }
