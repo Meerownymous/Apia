@@ -38,7 +38,7 @@ public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IReca
         var replaced = await Outcome(Replaced);
         var outcome = await Outcome(inner.Commit);
         // Removed once the outcome is known, so tidying up after a commit that went through never undoes it.
-        await contents.Remove(
+        await Tidy(
             outcome.Match<IReadOnlyCollection<Guid>>(_ => Unnamed(replaced), _ => written)
         );
         return outcome.Match<OneOf<Committed, Stale>>(
@@ -85,8 +85,24 @@ public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IReca
         }
         catch
         {
-            await contents.Remove(written);
+            await Tidy(written);
             throw;
+        }
+    }
+
+    /// <summary>
+    /// Removes the raw data no blob names. Contents that fail leave it behind, and the commit's outcome stands: an
+    /// exception here would tell a branch around this one that the commit failed, which would then remove raw data
+    /// its blobs name.
+    /// </summary>
+    private async Task Tidy(IReadOnlyCollection<Guid> unnamed)
+    {
+        try
+        {
+            await contents.Remove(unnamed);
+        }
+        catch (Exception)
+        {
         }
     }
 
@@ -102,8 +118,8 @@ public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IReca
 
     /// <summary>Where the raw data lies that no blob names once the commit has gone through.</summary>
     private IReadOnlyCollection<Guid> Unnamed(IReadOnlyCollection<Guid> replaced) =>
-        written.Except(kept.Values)
-            .Concat(replaced)
+        written.Concat(replaced)
+            .Except(kept.Values)
             .ToList();
 
     /// <summary>The changes as a use case knows them: a changed head is a changed blob.</summary>

@@ -1045,6 +1045,105 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
+    public async Task Entities_Entity_StreamsTheCommittedBytes_WhenTidyingUpAfterTheCommitFailed(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            new FirstRemovalFailingContents(
+                new RamContents()
+            )
+        );
+        var id = Guid.NewGuid();
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new AsBlob<Scan>(
+                id,
+                new Scan(Guid.NewGuid()),
+                new GivenContent(
+                    new MemoryStream([1, 2, 3])
+                )
+            )
+        );
+        // A second save leaves the first one's raw data to remove once the commit has gone through.
+        await branch.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Night"),
+                new GivenContent(
+                    new MemoryStream([4])
+                )
+            )
+        );
+        await branch.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Day"),
+                new GivenContent(
+                    new MemoryStream([5])
+                )
+            )
+        );
+        await Record.ExceptionAsync(branch.Commit);
+        var blob = await memory.Entity<AsBlob<Scan>>(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var read = await blob.Stream();
+        using var copy = new MemoryStream();
+        await read.CopyToAsync(copy);
+
+        Assert.Equal([1, 2, 3], copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Branch_Commit_IsCommitted_WhenTidyingUpAfterItFailed(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            new FirstRemovalFailingContents(
+                new RamContents()
+            )
+        );
+        var id = Guid.NewGuid();
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new AsBlob<Scan>(
+                id,
+                new Scan(Guid.NewGuid()),
+                new GivenContent(
+                    new MemoryStream([1, 2, 3])
+                )
+            )
+        );
+        // A second save leaves the first one's raw data to remove once the commit has gone through.
+        await branch.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Night"),
+                new GivenContent(
+                    new MemoryStream([4])
+                )
+            )
+        );
+        await branch.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Day"),
+                new GivenContent(
+                    new MemoryStream([5])
+                )
+            )
+        );
+
+        Assert.True(
+            await branch.Commit()
+                .Match(_ => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
     public async Task Entities_Entity_ReadsTheRawDataNoFurtherThanItsCaller(ITheoryMemories memories)
     {
         var asked = new List<int>();
