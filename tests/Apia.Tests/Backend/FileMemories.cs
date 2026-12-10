@@ -4,7 +4,6 @@ using Apia.File;
 using Apia.Memory;
 using Apia.Memory.Store;
 using Apia.Query;
-using Apia.Tests.Blobs;
 using Apia.Tests.Identity;
 
 namespace Apia.Tests.Backend;
@@ -30,15 +29,11 @@ public sealed class FileMemories : ITheoryMemories
         );
 
     private static IMemory Composed(IWarps warps, IContents contents, IStoresPerCommit<IStagedFiles> stores) =>
-        new ExampleBlobMemory(
-            contents,
+        new FileMemory(
+            Fresh(),
             warps,
-            new FileMemory(
-                Fresh(),
-                new ExampleIdentities(),
-                warps,
-                stores
-            )
+            stores,
+            new ExampleBlueprints(contents)
         );
 
     private static IContents Contents() =>

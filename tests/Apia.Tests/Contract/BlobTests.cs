@@ -1,5 +1,6 @@
 using System.Text;
 using Apia.Blobs;
+using Apia.Identity;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Query;
@@ -29,8 +30,7 @@ public sealed class BlobTests
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream(raw)
                 )
@@ -56,8 +56,7 @@ public sealed class BlobTests
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Blank"),
+                new Poster(id, "Blank"),
                 new GivenContent(new MemoryStream())
             )
         );
@@ -81,8 +80,7 @@ public sealed class BlobTests
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1, 2, 3])
                 )
@@ -91,7 +89,7 @@ public sealed class BlobTests
         await branch.Commit();
 
         Assert.Equal(
-            new Poster("Night"),
+            new Poster(id, "Night"),
             await memory.Entity<AsBlob<Poster>>(id)
                 .Match(found => found.Details(), _ => throw new InvalidOperationException("NotFound"))
         );
@@ -107,8 +105,7 @@ public sealed class BlobTests
             .Branch();
         await first.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1, 2, 3])
                 )
@@ -119,8 +116,7 @@ public sealed class BlobTests
             .Branch();
         await second.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([4, 5])
                 )
@@ -146,8 +142,7 @@ public sealed class BlobTests
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1, 2])
                 )
@@ -155,8 +150,7 @@ public sealed class BlobTests
         );
         await branch.Save(
             new AsBlob<Scan>(
-                id,
-                new Scan(Guid.NewGuid()),
+                new Scan(id, Guid.NewGuid()),
                 new GivenContent(
                     new MemoryStream([3])
                 )
@@ -182,8 +176,7 @@ public sealed class BlobTests
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([9, 8, 7])
                 )
@@ -207,8 +200,7 @@ public sealed class BlobTests
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
-                Guid.NewGuid(),
-                new Poster("Night"),
+                new Poster(Guid.NewGuid(), "Night"),
                 new GivenContent(
                     new MemoryStream([1])
                 )
@@ -216,8 +208,7 @@ public sealed class BlobTests
         );
         await branch.Save(
             new AsBlob<Poster>(
-                Guid.NewGuid(),
-                new Poster("Day"),
+                new Poster(Guid.NewGuid(), "Day"),
                 new GivenContent(
                     new MemoryStream([2])
                 )
@@ -244,8 +235,7 @@ public sealed class BlobTests
         foreach (var index in Enumerable.Range(0, 200))
             await branch.Save(
                 new AsBlob<Poster>(
-                    Guid.NewGuid(),
-                    new Poster($"poster-{index}"),
+                    new Poster(Guid.NewGuid(), $"poster-{index}"),
                     new GivenContent(
                         new MemoryStream(
                             Encoding.UTF8.GetBytes($"poster-{index}")
@@ -278,8 +268,7 @@ public sealed class BlobTests
             .Branch()
             .Save(
                 new AsBlob<Poster>(
-                    id,
-                    new Poster("Night"),
+                    new Poster(id, "Night"),
                     new GivenContent(
                         new MemoryStream([1, 2, 3])
                     )
@@ -312,8 +301,7 @@ public sealed class BlobTests
         var id = Guid.NewGuid();
         await stale.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1, 2, 3])
                 )
@@ -337,8 +325,7 @@ public sealed class BlobTests
             .Branch();
         await failing.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1, 2, 3])
                 )
@@ -365,8 +352,7 @@ public sealed class BlobTests
             .Branch();
         await seeding.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1])
                 )
@@ -380,8 +366,7 @@ public sealed class BlobTests
             .Branch();
         await overtaking.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Day"),
+                new Poster(id, "Day"),
                 new GivenContent(
                     new MemoryStream([2])
                 )
@@ -409,8 +394,7 @@ public sealed class BlobTests
         await branch.Save(concert);
         await branch.Save(
             new AsBlob<Poster>(
-                concert.PosterId,
-                new Poster("Gig"),
+                new Poster(concert.PosterId, "Gig"),
                 new GivenContent(
                     new MemoryStream([1, 2])
                 )
@@ -447,8 +431,7 @@ public sealed class BlobTests
         await stale.Save(concert);
         await stale.Save(
             new AsBlob<Poster>(
-                concert.PosterId,
-                new Poster("Gig"),
+                new Poster(concert.PosterId, "Gig"),
                 new GivenContent(
                     new MemoryStream([1, 2])
                 )
@@ -473,8 +456,7 @@ public sealed class BlobTests
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
-                Guid.NewGuid(),
-                new Poster("Night"),
+                new Poster(Guid.NewGuid(), "Night"),
                 new GivenContent(
                     new RecordedStream(new byte[1_000_000], asked)
                 )
@@ -519,8 +501,7 @@ public sealed class BlobTests
         await seeding.Save(concert);
         await seeding.Save(
             new AsBlob<Poster>(
-                concert.PosterId,
-                new Poster("Gig"),
+                new Poster(concert.PosterId, "Gig"),
                 new GivenContent(
                     new MemoryStream([1, 2])
                 )
@@ -548,8 +529,7 @@ public sealed class BlobTests
             .Branch();
         await seeding.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1, 2])
                 )
@@ -577,8 +557,7 @@ public sealed class BlobTests
             .Branch();
         await seeding.Save(
             new AsBlob<Scan>(
-                id,
-                new Scan(Guid.NewGuid()),
+                new Scan(id, Guid.NewGuid()),
                 new GivenContent(
                     new MemoryStream([1, 2])
                 )
@@ -609,8 +588,7 @@ public sealed class BlobTests
             .Branch();
         await seeding.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1, 2])
                 )
@@ -645,8 +623,7 @@ public sealed class BlobTests
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
-                Guid.NewGuid(),
-                new Poster("Night"),
+                new Poster(Guid.NewGuid(), "Night"),
                 new GivenContent(
                     new MemoryStream([4, 5, 6])
                 )
@@ -678,8 +655,7 @@ public sealed class BlobTests
         foreach (var id in ids)
             await saving.Save(
                 new AsBlob<Poster>(
-                    id,
-                    new Poster("Night"),
+                    new Poster(id, "Night"),
                     new GivenContent(
                         new MemoryStream([1])
                     )
@@ -691,8 +667,7 @@ public sealed class BlobTests
         foreach (var id in ids)
             await replacing.Save(
                 new AsBlob<Poster>(
-                    id,
-                    new Poster("Night"),
+                    new Poster(id, "Night"),
                     new GivenContent(
                         new MemoryStream([2])
                     )
@@ -722,8 +697,7 @@ public sealed class BlobTests
             .Branch();
         await seeding.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1])
                 )
@@ -737,8 +711,7 @@ public sealed class BlobTests
                 .Branch();
             await branch.Save(
                 new AsBlob<Poster>(
-                    id,
-                    new Poster("Day"),
+                    new Poster(id, "Day"),
                     new GivenContent(
                         new MemoryStream([2])
                     )
@@ -767,8 +740,7 @@ public sealed class BlobTests
             .Branch();
         await late.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1])
                 )
@@ -778,8 +750,7 @@ public sealed class BlobTests
             .Branch();
         await overtaking.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([2])
                 )
@@ -805,8 +776,7 @@ public sealed class BlobTests
             .Branch();
         await seeding.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1])
                 )
@@ -820,8 +790,7 @@ public sealed class BlobTests
             .Branch();
         await overtaking.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([2])
                 )
@@ -847,8 +816,7 @@ public sealed class BlobTests
             .Branch();
         await seeding.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1, 2, 3])
                 )
@@ -860,8 +828,7 @@ public sealed class BlobTests
         await Record.ExceptionAsync(() =>
             branch.Save(
                 new AsBlob<Poster>(
-                    id,
-                    new Poster("Day"),
+                    new Poster(id, "Day"),
                     new StoredContent(new RamContents(), Guid.NewGuid())
                 )
             )
@@ -883,6 +850,7 @@ public sealed class BlobTests
         var warps = new EmptyWarps();
         var memory = new BlobMemory<Poster>(
             new RamContents(),
+            new AsIdentity<Poster>(poster => poster.PosterId),
             warps,
             new AnswerLosingMemory(
                 memories.Memory(warps)
@@ -893,8 +861,7 @@ public sealed class BlobTests
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1, 2, 3])
                 )
@@ -934,8 +901,7 @@ public sealed class BlobTests
         await overtaking.Commit();
         await stale.Save(
             new AsBlob<Poster>(
-                Guid.NewGuid(),
-                new Poster("Night"),
+                new Poster(Guid.NewGuid(), "Night"),
                 new GivenContent(
                     new MemoryStream([1, 2, 3])
                 )
@@ -960,8 +926,7 @@ public sealed class BlobTests
             .Branch();
         await failing.Save(
             new AsBlob<Poster>(
-                Guid.NewGuid(),
-                new Poster("Night"),
+                new Poster(Guid.NewGuid(), "Night"),
                 new GivenContent(
                     new MemoryStream([1, 2, 3])
                 )
@@ -990,8 +955,7 @@ public sealed class BlobTests
             .Branch();
         await seeding.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1])
                 )
@@ -1002,8 +966,7 @@ public sealed class BlobTests
             .Branch();
         await replacing.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Day"),
+                new Poster(id, "Day"),
                 new GivenContent(
                     new MemoryStream([2])
                 )
@@ -1029,8 +992,7 @@ public sealed class BlobTests
             .Branch();
         await seeding.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1])
                 )
@@ -1060,8 +1022,7 @@ public sealed class BlobTests
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1])
                 )
@@ -1069,8 +1030,7 @@ public sealed class BlobTests
         );
         await branch.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Day"),
+                new Poster(id, "Day"),
                 new GivenContent(
                     new MemoryStream([2])
                 )
@@ -1096,8 +1056,7 @@ public sealed class BlobTests
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1])
                 )
@@ -1124,8 +1083,7 @@ public sealed class BlobTests
             .Branch();
         await seeding.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1])
                 )
@@ -1140,8 +1098,7 @@ public sealed class BlobTests
             .Branch();
         await overtaking.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Day"),
+                new Poster(id, "Day"),
                 new GivenContent(
                     new MemoryStream([2])
                 )
@@ -1163,8 +1120,7 @@ public sealed class BlobTests
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1])
                 )
@@ -1190,8 +1146,7 @@ public sealed class BlobTests
             .Branch();
         await seeding.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1])
                 )
@@ -1208,8 +1163,7 @@ public sealed class BlobTests
             .Branch();
         await overtaking.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Day"),
+                new Poster(id, "Day"),
                 new GivenContent(
                     new MemoryStream([2])
                 )
@@ -1236,8 +1190,7 @@ public sealed class BlobTests
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1])
                 )
@@ -1245,8 +1198,7 @@ public sealed class BlobTests
         );
         await branch.Save(
             new AsBlob<Scan>(
-                id,
-                new Scan(Guid.NewGuid()),
+                new Scan(id, Guid.NewGuid()),
                 new GivenContent(
                     new MemoryStream([2])
                 )
@@ -1276,8 +1228,7 @@ public sealed class BlobTests
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([1])
                 )
@@ -1309,8 +1260,7 @@ public sealed class BlobTests
             .Branch();
         await branch.Save(
             new AsBlob<Scan>(
-                id,
-                new Scan(Guid.NewGuid()),
+                new Scan(id, Guid.NewGuid()),
                 new GivenContent(
                     new MemoryStream([1, 2, 3])
                 )
@@ -1319,8 +1269,7 @@ public sealed class BlobTests
         // A second save leaves the first one's raw data to remove once the commit has gone through.
         await branch.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([4])
                 )
@@ -1328,8 +1277,7 @@ public sealed class BlobTests
         );
         await branch.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Day"),
+                new Poster(id, "Day"),
                 new GivenContent(
                     new MemoryStream([5])
                 )
@@ -1360,8 +1308,7 @@ public sealed class BlobTests
             .Branch();
         await branch.Save(
             new AsBlob<Scan>(
-                id,
-                new Scan(Guid.NewGuid()),
+                new Scan(id, Guid.NewGuid()),
                 new GivenContent(
                     new MemoryStream([1, 2, 3])
                 )
@@ -1370,8 +1317,7 @@ public sealed class BlobTests
         // A second save leaves the first one's raw data to remove once the commit has gone through.
         await branch.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream([4])
                 )
@@ -1379,8 +1325,7 @@ public sealed class BlobTests
         );
         await branch.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Day"),
+                new Poster(id, "Day"),
                 new GivenContent(
                     new MemoryStream([5])
                 )
@@ -1407,8 +1352,7 @@ public sealed class BlobTests
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(
                     new MemoryStream(new byte[1_000_000])
                 )
@@ -1441,8 +1385,7 @@ public sealed class BlobTests
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
             await branch.Save(
                 new AsBlob<Scan>(
-                    Guid.NewGuid(),
-                    new Scan(Guid.NewGuid()),
+                    new Scan(Guid.NewGuid(), Guid.NewGuid()),
                     new GivenContent(
                         new MemoryStream([1, 2])
                     )
@@ -1461,8 +1404,7 @@ public sealed class BlobTests
             .Branch();
         await seeding.Save(
             new AsBlob<Scan>(
-                id,
-                new Scan(Guid.NewGuid()),
+                new Scan(id, Guid.NewGuid()),
                 new GivenContent(
                     new MemoryStream([1, 2])
                 )

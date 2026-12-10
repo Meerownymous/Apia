@@ -46,52 +46,58 @@ var greeting = await recall.Entity<User>(id).Match(
 
 ## Composing a memory
 
-A memory is ready once constructed. It takes the identities of the stored types, each id named once, and
-every backend shares them:
+A memory is ready once constructed. It takes one blueprint for each entity type, which names the type's id and
+the features it has:
 
 ```csharp
-var identities = new EmptyIdentities()
-    .With<User>(user => user.UserId)
-    .With<Post>(post => post.PostId)
-    .With<Comment>(comment => comment.CommentId);
+var blobs = new BlobFeature(new FileContents("/var/lib/myapp/pictures"));
 
-var prototype  = new RamMemory(identities);
-var onDisk     = new FileMemory("/var/lib/myapp", identities);
-var inPostgres = new PostgresMemory("Host=db;Database=app;Username=app;Password=…", identities);
+var memory = new FileMemory(
+    "/var/lib/myapp",
+    new Blueprint<User>(user => user.UserId),
+    new Blueprint<Post>(post => post.PostId),
+    new Blueprint<Poster>(poster => poster.PosterId, blobs));
 ```
 
-Identities can also be listed where the memory is made:
+Every backend takes the same blueprints, and a class wearing `BlueprintsEnvelope` lists them once:
 
 ```csharp
-var memory = new RamMemory(
-    new IdentityFor<User>(user => user.UserId),
-    new IdentityFor<Post>(post => post.PostId));
+public sealed class ShopBlueprints() : BlueprintsEnvelope(
+    new Blueprint<User>(user => user.UserId),
+    new Blueprint<Post>(post => post.PostId));
+
+var prototype  = new RamMemory(new ShopBlueprints());
+var onDisk     = new FileMemory("/var/lib/myapp", new ShopBlueprints());
+var inPostgres = new PostgresMemory("Host=db;Database=app;Username=app;Password=…", new ShopBlueprints());
 ```
 
-An id derived by hand implements `IIdentity<T>`, as in `With(new LikeIdentity())`. Ram and File take it as it is;
-Postgres takes it with a document store of your own, below.
+An id derived by hand implements `IIdentity<T>`, as in `new Blueprint<Like>(new LikeIdentity())`. Ram and File take
+it as it is; Postgres takes it with a document store of your own, below. Postgres reads the id member from the
+blueprint ([ADR-0031](docs/adr/0031-an-identity-reaches-a-backend-as-an-expression.md)).
 
-`IIdentities` answers the id of each type as an expression over the entity: Ram and File run it, and Postgres
-also reads the id member from it
-([ADR-0031](docs/adr/0031-an-identity-reaches-a-backend-as-an-expression.md)).
+### Blobs
 
-Each backend builds a memory from those identities:
+A type with a `BlobFeature` carries raw data of any size. It is saved and read as `AsBlob<T>`, under the id of its
+details:
 
 ```csharp
-var prototype  = new RamMemory(
-    new IdentityFor<User>(user => user.UserId),
-    new IdentityFor<Post>(post => post.PostId));
-var onDisk     = new FileMemory("/var/lib/myapp", new IdentityFor<User>(user => user.UserId));
-var inPostgres = new PostgresMemory("Host=db;Database=app;Username=app;Password=…", new IdentityFor<User>(user => user.UserId));
+await branch.Save(new AsBlob<Poster>(poster, new GivenContent(picture)));
+
+var found = await recall.Entity<AsBlob<Poster>>(poster.PosterId);
 ```
+
+The raw data lies in the contents the feature names, wherever the memory keeps its entities: `RamContents`,
+`FileContents`, `PostgresContents` or an `IContents` of your own, each type in its own place or several in one. The
+entities of one memory stay together, so a commit holds for all of them
+([ADR-0033](docs/adr/0033-a-memory-is-composed-of-blueprints.md)).
 
 Each memory over Postgres opens a pool of its own, so build one per process. An id derived by hand works on Ram
 and File.
 
 ## Postgres
 
-`new PostgresMemory(connection, identities)` configures Marten from the identities, creates and updates its
-tables in Marten's default schema, and takes another schema as a second argument ahead of the identities. Make
+`new PostgresMemory(connection, blueprints)` configures Marten from the blueprints, creates and updates its
+tables in Marten's default schema, and takes another schema as a second argument ahead of the blueprints. Make
 one per process.
 
 It runs on a pool of 20 connections with as many commits at once, and keeps 32 statements prepared. A
@@ -105,10 +111,13 @@ Specialised stores and Marten settings of your own take a document store and a g
 
 ```csharp
 var inPostgres = new PostgresMemory(
-    documentStore, identities, new EmptyWarps(), new ProcessGuard(new SemaphoreSlim(20, 20)));
+    documentStore,
+    new EmptyWarps(),
+    new ProcessGuard(new SemaphoreSlim(20, 20)),
+    new ShopBlueprints());
 ```
 
-Configure that store so that its id members agree with the identities. The guard admits as many commits at
+Configure that store so that its id members agree with the blueprints. The guard admits as many commits at
 once as its connection pool carries
 ([ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)). Give its connection
 string `Max Auto Prepare=32`, which made point reads 14 % faster and commits 6 % faster
@@ -239,7 +248,7 @@ denies.
 A use case under test takes a `RamMemory`:
 
 ```csharp
-var memory = new RamMemory(new EmptyIdentities().With<User>(user => user.UserId));
+var memory = new RamMemory(new Blueprint<User>(user => user.UserId));
 var branch = memory.Branches().Branch();
 await branch.Save(new User(userId, "alice"));
 await branch.Commit();

@@ -37,11 +37,11 @@ public sealed class PostgresCommitRoundTripTests
                         new RecordedCommands(executed)
                     );
                 }),
-                new ExampleIdentities(),
                 new EmptyWarps(),
                 new ProcessGuard(
                     new SemaphoreSlim(4, 4)
-                )
+                ),
+                new ExampleBlueprints()
             );
             var posts = Enumerable.Range(0, read)
                 .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
@@ -85,11 +85,11 @@ public sealed class PostgresCommitRoundTripTests
                     new RecordedCommands(executed)
                 );
             }),
-            new ExampleIdentities(),
             new EmptyWarps(),
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
-            )
+            ),
+            new ExampleBlueprints()
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var seeding = memory.Branches()
@@ -129,11 +129,11 @@ public sealed class PostgresCommitRoundTripTests
                     new RecordedCommands(executed)
                 );
             }),
-            new ExampleIdentities(),
             new EmptyWarps(),
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
-            )
+            ),
+            new ExampleBlueprints()
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var seeding = memory.Branches()
@@ -178,11 +178,11 @@ public sealed class PostgresCommitRoundTripTests
                     new RecordedCommands(executed)
                 );
             }),
-            new ExampleIdentities(),
             new EmptyWarps(),
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
-            )
+            ),
+            new ExampleBlueprints()
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var comment = new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "first", DateTime.UnixEpoch);
@@ -224,11 +224,11 @@ public sealed class PostgresCommitRoundTripTests
                     new RecordedCommands(executed)
                 );
             }),
-            new ExampleIdentities(),
             new EmptyWarps(),
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
-            )
+            ),
+            new ExampleBlueprints()
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var seeding = memory.Branches()

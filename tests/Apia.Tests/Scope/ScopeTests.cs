@@ -18,7 +18,7 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var branch =
             new ScopedMemory<Guid>(
-                new RamMemory(new ExampleIdentities(), new EmptyWarps()),
+                new RamMemory(new ExampleBlueprints()),
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
                     .With(new ReadOnlyAuthorScope()),
@@ -42,7 +42,7 @@ public sealed class ScopeTests
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var branch =
             new ScopedMemory<Guid>(
-                new RamMemory(new ExampleIdentities(), new EmptyWarps()),
+                new RamMemory(new ExampleBlueprints()),
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
                     .With(new AuthorScope()),
@@ -64,7 +64,7 @@ public sealed class ScopeTests
     {
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
-        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
+        var memory = new RamMemory(new ExampleBlueprints());
         var seeding = memory.Branches()
             .Branch();
         await seeding.Save(post);
@@ -87,7 +87,7 @@ public sealed class ScopeTests
     public async Task Branch_Delete_Throws_WhenTheEntityIsOutsideTheScope()
     {
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
-        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
+        var memory = new RamMemory(new ExampleBlueprints());
         var seeding = memory.Branches()
             .Branch();
         await seeding.Save(post);
@@ -113,7 +113,7 @@ public sealed class ScopeTests
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var branch =
             new ScopedMemory<Guid>(
-                new RamMemory(new ExampleIdentities(), new EmptyWarps()),
+                new RamMemory(new ExampleBlueprints()),
                 new EmptyWarps(),
                 new EmptyScopes<Guid>()
                     .With(new IndelibleAuthorScope()),
@@ -135,7 +135,7 @@ public sealed class ScopeTests
     {
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
-        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
+        var memory = new RamMemory(new ExampleBlueprints());
         var seeding = memory.Branches()
             .Branch();
         await seeding.Save(post);

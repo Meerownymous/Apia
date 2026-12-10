@@ -35,7 +35,7 @@ public sealed class PhotoByPostTests
             postId,
             await new PhotoByPost(memory.Recall())
                 .Run(new(travel.OwnerId, postId))
-                .Match(found => found.Id(), _ => Guid.Empty)
+                .Match(found => found.Details().PostId, _ => Guid.Empty)
         );
     }
 

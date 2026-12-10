@@ -9,19 +9,16 @@ public sealed class RamTheoryMemory : TheoryMemoryEnvelope
 {
     /// <summary>A theory memory whose memories answer every query by its own implementation.</summary>
     public RamTheoryMemory()
-        : base(identities =>
-            new RamMemory(identities)
+        : base(types =>
+            new RamMemory(types)
         )
     {
     }
 
     /// <summary>A theory memory whose memories answer through the given warps.</summary>
     public RamTheoryMemory(IWarps warps)
-        : base(identities =>
-            new RamMemory(
-                new JoinedIdentities(identities),
-                warps
-            )
+        : base(types =>
+            new RamMemory(warps, types)
         )
     {
     }

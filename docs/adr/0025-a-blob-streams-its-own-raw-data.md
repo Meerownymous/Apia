@@ -4,15 +4,17 @@ status: accepted
 
 # A blob streams its own raw data
 
-A blob type is `Blob<TDetails>`, an object behind `IBlob<TDetails>`: it answers its id and the details a use
-case keeps about the raw data, and it opens its raw data as a stream. A composition lays one
-`BlobMemory<TDetails>` around its backend's memory for each blob type:
+A blob type is `AsBlob<TDetails>`, an object behind `IBlob<TDetails>`: it answers the details a use case keeps about
+the raw data, stored under their id, and it opens its raw data as a stream. A composition gives the blueprint of
+the details a `BlobFeature` ([ADR-0033](0033-a-memory-is-composed-of-blueprints.md)):
 
 ```csharp
-new BlobMemory<Poster>(
-    new FileContents("posters"),
-    warps,
-    new FileMemory("data", identities, warps)  // identities hold BlobHead<Poster> by head => head.Id
+new FileMemory(
+    "data",
+    new Blueprint<Poster>(
+        poster => poster.PosterId,
+        new BlobFeature(new FileContents("posters"))
+    )
 )
 ```
 
@@ -43,9 +45,8 @@ itself and the details stay plain values every serializer carries.
   object to write per type, and a member no store can serialize.
 - Blobs kept by the stores of every backend — the blob types and the contents travel through every branch and
   staging, each of which hands them on, and a Stale outcome on Postgres names the head in place of the blob.
-- The blob types of a composition listed in an object each backend takes — it hands out a memory and
-  identities, which `IMemory` and `IIdentities` hand out already, so it adds a type to learn and no name
-  fits it.
+- A `BlobMemory` the caller lays around the memory — it takes the warps and the identity of the head a second
+  time, and one wrapping per blob type.
 - The replaced blob looked up in the committed state as the commit begins — commits that replace one blob at once
   all go through, and each leaves the raw data of the one before in the contents: 308 of 320 on Postgres.
 - Raw data addressed by id with no details — a scope would have nothing to decide by but the id.

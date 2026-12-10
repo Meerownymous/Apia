@@ -13,9 +13,7 @@ public sealed class RamTheoryMemoryTests
     [Fact]
     public async Task Memory_StartsEmpty_WhateverAnEarlierOneHolds()
     {
-        var blueprint = new Blueprint(
-            new IdentityFor<User>(user => user.UserId)
-        );
+        var blueprint = new Blueprint<User>(user => user.UserId);
         var backend = new RamTheoryMemory();
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = blueprint.In(backend)

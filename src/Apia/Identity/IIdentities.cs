@@ -4,9 +4,8 @@ using OneOf;
 namespace Apia.Identity;
 
 /// <summary>
-/// The identities of the stored entity types, given to a memory when it is composed and shared by every
-/// backend; start from <see cref="EmptyIdentities"/> and add one per type with <c>With</c>, or list one
-/// <see cref="IdentityFor{TEntity}"/> per type.
+/// The identities of the entity types a memory stores, which its backend reads the ids from; the blueprints it is
+/// composed of state them.
 /// </summary>
 public interface IIdentities
 {

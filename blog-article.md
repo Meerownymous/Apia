@@ -179,15 +179,18 @@ public sealed class PostIdentity : IIdentity<Post>
     public Guid Of(Post entity) => entity.PostId;
 }
 
-var identities = new EmptyIdentities().With(new UserIdentity()).With(new PostIdentity()).With(new CommentIdentity());
+public sealed class FeedBlueprints() : BlueprintsEnvelope(
+    new Blueprint<User>(new UserIdentity()),
+    new Blueprint<Post>(new PostIdentity()),
+    new Blueprint<Comment>(new CommentIdentity()));
 
-var prototype  = new RamMemory(identities, new EmptyWarps());
-var onDisk     = new FileMemory("/var/lib/myapp", identities, new EmptyWarps());
+var prototype  = new RamMemory(new FeedBlueprints());
+var onDisk     = new FileMemory("/var/lib/myapp", new FeedBlueprints());
 var inPostgres = new PostgresMemory(
-    documentStore, identities, new EmptyWarps(), new ProcessGuard(new SemaphoreSlim(20, 20)));
+    documentStore, new EmptyWarps(), new ProcessGuard(new SemaphoreSlim(20, 20)), new FeedBlueprints());
 ```
 
-The same identities compose all three. Starting a project on `RamMemory` costs nothing, and moving it
+The same blueprints compose all three. Starting a project on `RamMemory` costs nothing, and moving it
 to disk or to Postgres is an edit in the composition. No use case changes, no query changes, no test
 changes.
 
@@ -212,9 +215,9 @@ public sealed class PostgresUserFeed(IDocumentStore store) : UserFeedQuery.WarpE
 
 var memory = new PostgresMemory(
     documentStore,
-    identities,
     new EmptyWarps().With(new PostgresUserFeed(documentStore)),
-    new ProcessGuard(new SemaphoreSlim(20, 20)));
+    new ProcessGuard(new SemaphoreSlim(20, 20)),
+    new FeedBlueprints());
 ```
 
 The use case still calls `memory.Aggregate(new UserFeedQuery(userId, 20))`. It never names the warp and
@@ -355,9 +358,7 @@ Every use case can be exercised against `RamMemory`. No mocks, no containers, no
 [Fact]
 public async Task PostAppearsInFeed()
 {
-    var memory = new RamMemory(
-        new EmptyIdentities().With(new UserIdentity()).With(new PostIdentity()).With(new CommentIdentity()),
-        new EmptyWarps());
+    var memory = new RamMemory(new FeedBlueprints());
     var user = new User(Guid.NewGuid(), "alice");
     var branch = memory.Branch();
     await branch.Save(user);

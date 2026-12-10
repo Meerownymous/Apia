@@ -27,23 +27,23 @@ public sealed class PostgresTheoryMemory : TheoryMemoryEnvelope
     }
 
     private PostgresTheoryMemory(string connection, Lazy<string> schema)
-        : base(identities =>
+        : base(types =>
             new PostgresMemory(
                 Pooled(connection),
                 schema.Value,
-                identities
+                types
             )
         )
     {
     }
 
     private PostgresTheoryMemory(string connection, Lazy<string> schema, IWarps warps)
-        : base(identities =>
+        : base(types =>
             new PostgresMemory(
                 Pooled(connection),
                 schema.Value,
-                new JoinedIdentities(identities),
-                warps
+                warps,
+                types
             )
         )
     {

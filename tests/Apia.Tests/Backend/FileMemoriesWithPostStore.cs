@@ -5,7 +5,6 @@ using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Store;
 using Apia.Query;
-using Apia.Tests.Blobs;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 
@@ -28,17 +27,13 @@ public sealed class FileMemoriesWithPostStore : ITheoryMemories
         IContents contents,
         Func<IStoresPerCommit<IStagedFiles>, IStoresPerCommit<IStagedFiles>> extended
     ) =>
-        new ExampleBlobMemory(
-            contents,
+        new FileMemory(
+            directory,
             warps,
-            new FileMemory(
-                directory,
-                new ExampleIdentities(),
-                warps,
-                extended(
-                    PostStore(directory)
-                )
-            )
+            extended(
+                PostStore(directory)
+            ),
+            new ExampleBlueprints(contents)
         );
 
     private static IContents Contents() =>

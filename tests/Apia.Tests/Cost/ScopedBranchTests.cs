@@ -68,7 +68,7 @@ public sealed class ScopedBranchTests
     [Fact]
     public async Task Delete_Throws_WhenTheBranchReadAnEntityOutsideTheScope()
     {
-        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
+        var memory = new RamMemory(new ExampleBlueprints());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch);
         var seeding = memory.Branches()
             .Branch();

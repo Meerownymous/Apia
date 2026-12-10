@@ -18,34 +18,49 @@ namespace Apia.Ram;
 /// Entities stay in memory as the instances saved, so give the use case immutable entities. Commits run one at
 /// a time and a read sees the state before or after a commit. One entity type takes a specialised store at
 /// composition, the seam that replaces it without touching a use case; every store writes into the
-/// staged writings of the memory. Lay a <see cref="BlobMemory{TDetails}"/> around it to keep blobs.
+/// staged writings of the memory. A type whose blueprint names a
+/// <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
 public sealed class RamMemory : MemoryEnvelope
 {
-
-    /// <summary>A memory of the identified types, whose queries all answer by their own implementation.</summary>
-    public RamMemory(params IIdentities[] identities)
-        : this(
-            new JoinedIdentities(identities),
-            new EmptyWarps()
-        )
+    /// <summary>A memory of these types, whose queries all answer by their own implementation.</summary>
+    public RamMemory(params IBlueprints[] types)
+        : this(new EmptyWarps(), types)
     {
     }
 
-    /// <summary>A memory in which every entity type keeps the in-process store Ram gives it.</summary>
-    public RamMemory(IIdentities identities, IWarps warps)
-        : this(identities, warps, new EmptyStores<IStagedWritings>())
+    /// <summary>A memory of these types, which answers queries through the given warps.</summary>
+    public RamMemory(IWarps warps, params IBlueprints[] types)
+        : this(warps, new EmptyStores<IStagedWritings>(), types)
     {
     }
 
     /// <summary>A memory in which the given types keep a specialised store, made once in the writings a commit holds back until every store has taken its share.</summary>
-    public RamMemory(IIdentities identities, IWarps warps, IStoresPerCommit<IStagedWritings> stores)
-        : base(() => Composed(identities, warps, stores))
+    public RamMemory(IWarps warps, IStoresPerCommit<IStagedWritings> stores, params IBlueprints[] types)
+        : this(
+            warps,
+            stores,
+            new JoinedBlueprints(types)
+        )
     {
     }
 
-    /// <summary>The memory over Ram, its stores queued behind one guard of the process.</summary>
-    private static IMemory Composed(
+    private RamMemory(IWarps warps, IStoresPerCommit<IStagedWritings> stores, IBlueprints types)
+        : base(() =>
+            types.Memory(
+                warps,
+                Plain(
+                    types.Identities(),
+                    warps,
+                    stores
+                )
+            )
+        )
+    {
+    }
+
+    /// <summary>The memory over Ram ahead of any feature, its stores queued behind one guard of the process.</summary>
+    private static IMemory Plain(
         IIdentities identities,
         IWarps warps,
         IStoresPerCommit<IStagedWritings> stores

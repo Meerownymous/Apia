@@ -18,8 +18,7 @@ public sealed class IdentifiedMemoryTests
     public async Task Entities_Entity_ReturnsTheEntity_UnderTheIdItsMemberHolds(ITheoryMemory memories)
     {
         var memory = memories.Memory(
-            new EmptyIdentities()
-                .With<User>(user => user.UserId)
+            new Blueprint<User>(user => user.UserId)
         );
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = memory.Branches()
@@ -39,8 +38,8 @@ public sealed class IdentifiedMemoryTests
     public async Task Entities_Entity_ReturnsTheEntity_WhenEveryTypesIdentityIsListed(ITheoryMemory memories)
     {
         var memory = memories.Memory(
-            new IdentityFor<User>(user => user.UserId),
-            new IdentityFor<Post>(post => post.PostId)
+            new Blueprint<User>(user => user.UserId),
+            new Blueprint<Post>(post => post.PostId)
         );
         var post = new Post(
             Guid.NewGuid(),
@@ -66,8 +65,7 @@ public sealed class IdentifiedMemoryTests
     public async Task Entities_Entity_ReturnsTheEntity_UnderAMemberItsBaseDeclares(ITheoryMemory memories)
     {
         var memory = memories.Memory(
-            new EmptyIdentities()
-                .With<Photo>(photo => photo.MediumId)
+            new Blueprint<Photo>(photo => photo.MediumId)
         );
         var photo = new Photo(Guid.NewGuid());
         var branch = memory.Branches()
@@ -87,8 +85,7 @@ public sealed class IdentifiedMemoryTests
     public async Task Branch_Commit_IsStale_WhenAnotherBranchWroteWhatItRead(ITheoryMemory memories)
     {
         var memory = memories.Memory(
-            new EmptyIdentities()
-                .With<User>(user => user.UserId)
+            new Blueprint<User>(user => user.UserId)
         );
         var ada = new User(Guid.NewGuid(), "Ada");
         var seeding = memory.Branches()
@@ -115,8 +112,7 @@ public sealed class IdentifiedMemoryTests
     public async Task Branch_Commit_Fails_ForATypeNoIdentityWasGivenFor(ITheoryMemory memories)
     {
         var branch = memories.Memory(
-            new EmptyIdentities()
-                .With<User>(user => user.UserId)
+            new Blueprint<User>(user => user.UserId)
         )
             .Branches()
             .Branch();

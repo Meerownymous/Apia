@@ -11,7 +11,7 @@ public sealed class EntitySmartsTests
     [Fact]
     public async Task Entity_GivesWhatTheBranchHolds()
     {
-        var branch = new RamMemory(new ExampleIdentities(), new EmptyWarps())
+        var branch = new RamMemory(new ExampleBlueprints())
             .Branches()
             .Branch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "staged", 0, DateTime.UnixEpoch);
@@ -27,7 +27,7 @@ public sealed class EntitySmartsTests
     [Fact]
     public async Task All_GivesWhatTheBranchHolds()
     {
-        var branch = new RamMemory(new ExampleIdentities(), new EmptyWarps())
+        var branch = new RamMemory(new ExampleBlueprints())
             .Branches()
             .Branch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "staged", 0, DateTime.UnixEpoch);
@@ -43,7 +43,7 @@ public sealed class EntitySmartsTests
     [Fact]
     public async Task Matching_GivesWhatTheBranchHoldsAndTheConditionMeets()
     {
-        var branch = new RamMemory(new ExampleIdentities(), new EmptyWarps())
+        var branch = new RamMemory(new ExampleBlueprints())
             .Branches()
             .Branch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "met", 0, DateTime.UnixEpoch);
@@ -62,7 +62,7 @@ public sealed class EntitySmartsTests
     [Fact]
     public async Task Entity_FindsNothingInAnEmptyMemory() =>
         Assert.True(
-            await new RamMemory(new ExampleIdentities(), new EmptyWarps())
+            await new RamMemory(new ExampleBlueprints())
                 .Entity<Post>(Guid.NewGuid())
                 .Match(_ => false, _ => true)
         );
@@ -70,7 +70,7 @@ public sealed class EntitySmartsTests
     [Fact]
     public async Task All_GivesNothingOfAnEmptyMemory() =>
         Assert.Empty(
-            await new RamMemory(new ExampleIdentities(), new EmptyWarps())
+            await new RamMemory(new ExampleBlueprints())
                 .All<Post>()
                 .ToListAsync()
         );
@@ -78,7 +78,7 @@ public sealed class EntitySmartsTests
     [Fact]
     public async Task Matching_GivesNothingOfAnEmptyMemory() =>
         Assert.Empty(
-            await new RamMemory(new ExampleIdentities(), new EmptyWarps())
+            await new RamMemory(new ExampleBlueprints())
                 .Matching<Post>(post => post.LikeCount == 0)
                 .ToListAsync()
         );
@@ -86,7 +86,7 @@ public sealed class EntitySmartsTests
     [Fact]
     public async Task Entity_GivesWhatTheRecallHolds()
     {
-        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
+        var memory = new RamMemory(new ExampleBlueprints());
         var branch = memory.Branches()
             .Branch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "committed", 0, DateTime.UnixEpoch);
@@ -104,7 +104,7 @@ public sealed class EntitySmartsTests
     [Fact]
     public async Task All_GivesWhatTheRecallHolds()
     {
-        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
+        var memory = new RamMemory(new ExampleBlueprints());
         var branch = memory.Branches()
             .Branch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "committed", 0, DateTime.UnixEpoch);
@@ -122,7 +122,7 @@ public sealed class EntitySmartsTests
     [Fact]
     public async Task Matching_GivesWhatTheRecallHoldsAndEveryConditionMeets()
     {
-        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
+        var memory = new RamMemory(new ExampleBlueprints());
         var branch = memory.Branches()
             .Branch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 3, DateTime.UnixEpoch);

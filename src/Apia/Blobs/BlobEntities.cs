@@ -23,7 +23,6 @@ public sealed class BlobEntities<TDetails>(IEntities<BlobHead<TDetails>> details
 
     private static AsBlob<TDetails> AsBlob(BlobHead<TDetails> head, IContents contents) =>
         new(
-            head.Id,
             head.Details,
             new StoredContent(contents, head.Location)
         );

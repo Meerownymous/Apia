@@ -22,7 +22,7 @@ public sealed class GivenIdentity<T>(IIdentities identities) : IdentityEnvelope<
             .Match(
                 stated => stated.Compile(),
                 _ => throw new InvalidOperationException(
-                    $"No identity was given for {typeof(T).Name}. Add one to the identities the memory was composed from."
+                    $"No identity was given for {typeof(T).Name}. Compose the memory with a Blueprint<{typeof(T).Name}>."
                 )
             );
 

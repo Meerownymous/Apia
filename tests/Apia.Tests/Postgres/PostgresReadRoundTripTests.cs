@@ -34,11 +34,11 @@ public sealed class PostgresReadRoundTripTests
                     new RecordedCommands(executed)
                 );
             }),
-            new ExampleIdentities(),
             new EmptyWarps(),
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
-            )
+            ),
+            new ExampleBlueprints()
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         var seeding = memory.Branches()

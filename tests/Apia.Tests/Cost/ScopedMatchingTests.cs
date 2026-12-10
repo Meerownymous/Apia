@@ -19,7 +19,7 @@ public sealed class ScopedMatchingTests
         var asked = new List<IReadOnlyCollection<Expression<Func<Post, bool>>>>();
         new ScopedEntities<Post, Guid>(
             new RecordedEntities<Post>(
-                new RamMemory(new ExampleIdentities(), new EmptyWarps())
+                new RamMemory(new ExampleBlueprints())
                     .Recall()
                     .Entities<Post>(),
                 asked

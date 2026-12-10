@@ -18,12 +18,12 @@ namespace Apia.Postgres;
 /// <remarks>
 /// Composed from a connection string it brings its own settings; make one per process, since each has a
 /// connection pool of its own. Composed from a document store, configure that store so that its id members agree
-/// with the identities; the guard then sets how many commits run at once: as wide as the connection pool carries,
+/// with the blueprints; the guard then sets how many commits run at once: as wide as the connection pool carries,
 /// narrower where commits of one entity type race. Reads see committed state and run outside the guard. One
 /// entity type takes a specialised store at composition, the seam that replaces it without touching a use case;
-/// the memory keeps one transaction per commit, the session's, and every store writes through it. Lay a
-/// <see cref="BlobMemory{TDetails}"/> around it to keep blobs, their raw data in <see cref="PostgresContents"/> over
-/// the same document store.
+/// the memory keeps one transaction per commit, the session's, and every store writes through it. A
+/// type whose blueprint names a <see cref="BlobFeature"/> keeps blobs, their raw data in <see cref="PostgresContents"/>
+/// over the same document store or in any other contents.
 /// </remarks>
 public sealed class PostgresMemory : MemoryEnvelope
 {
@@ -33,64 +33,89 @@ public sealed class PostgresMemory : MemoryEnvelope
     /// <summary>The statements a connection keeps prepared, where the connection string names no number.</summary>
     private const int Prepared = 32;
 
-
     /// <summary>
-    /// A memory of the identified types in the database at the connection string, in Marten's default schema, which
-    /// it creates and updates as Marten does.
+    /// A memory of these types in the database at the connection string, in Marten's default schema, which it
+    /// creates and updates as Marten does.
     /// </summary>
-    public PostgresMemory(string connection, params IIdentities[] identities)
-        : this(connection, "public", identities)
+    public PostgresMemory(string connection, params IBlueprints[] types)
+        : this(connection, "public", types)
     {
     }
 
-    /// <summary>The memory of the connection string and the identities, keeping its tables in the given schema.</summary>
-    public PostgresMemory(string connection, string schema, params IIdentities[] identities)
-        : this(
-            connection,
-            schema,
-            new JoinedIdentities(identities),
-            new EmptyWarps()
-        )
+    /// <summary>The memory of the connection string and the types, keeping its tables in the given schema.</summary>
+    public PostgresMemory(string connection, string schema, params IBlueprints[] types)
+        : this(connection, schema, new EmptyWarps(), types)
     {
     }
 
     /// <summary>The memory of the connection string in the given schema, with the warps for its queries.</summary>
-    public PostgresMemory(string connection, string schema, IIdentities identities, IWarps warps)
-        : base(() =>
-            Composed(
-                Settings(connection),
-                schema,
-                identities,
-                warps,
-                new ConcurrentDictionary<Type, MemberInfo>()
-            )
+    public PostgresMemory(string connection, string schema, IWarps warps, params IBlueprints[] types)
+        : this(
+            connection,
+            schema,
+            warps,
+            new JoinedBlueprints(types)
         )
     {
     }
 
     /// <summary>A memory in which every entity type keeps the Marten document table Postgres gives it.</summary>
-    public PostgresMemory(
-        IDocumentStore store, IIdentities identities, IWarps warps, IGuard commits
-    )
-        : this(store, identities, warps, commits, new EmptyStores<IDocumentSession>())
+    public PostgresMemory(IDocumentStore store, IWarps warps, IGuard commits, params IBlueprints[] types)
+        : this(store, warps, commits, new EmptyStores<IDocumentSession>(), types)
     {
     }
 
     /// <summary>A memory in which the given types keep a specialised store, made in every session the memory opens and queueing its writes there, as Store, Delete and QueueSqlCommand do, so they go out with the commit.</summary>
     public PostgresMemory(
         IDocumentStore store,
-        IIdentities identities,
         IWarps warps,
         IGuard commits,
-        IStoresPerCommit<IDocumentSession> stores
+        IStoresPerCommit<IDocumentSession> stores,
+        params IBlueprints[] types
+    )
+        : this(
+            store,
+            warps,
+            commits,
+            stores,
+            new JoinedBlueprints(types)
+        )
+    {
+    }
+
+    private PostgresMemory(string connection, string schema, IWarps warps, IBlueprints types)
+        : base(() =>
+            types.Memory(
+                warps,
+                Plain(
+                    Settings(connection),
+                    schema,
+                    types.Identities(),
+                    warps,
+                    new ConcurrentDictionary<Type, MemberInfo>()
+                )
+            )
+        )
+    {
+    }
+
+    private PostgresMemory(
+        IDocumentStore store,
+        IWarps warps,
+        IGuard commits,
+        IStoresPerCommit<IDocumentSession> stores,
+        IBlueprints types
     )
         : base(() =>
-            Composed(
-                store,
-                identities,
+            types.Memory(
                 warps,
-                commits,
-                stores
+                Plain(
+                    store,
+                    types.Identities(),
+                    warps,
+                    commits,
+                    stores
+                )
             )
         )
     {
@@ -124,17 +149,17 @@ public sealed class PostgresMemory : MemoryEnvelope
         });
 
     /// <summary>
-    /// The memory over a Marten store of its own in the schema, its commits as wide as the pool of
+    /// The memory over a Marten store of its own in the schema, ahead of any feature, its commits as wide as the pool of
     /// the settings, each type's documents kept under the member noted for it.
     /// </summary>
-    private static IMemory Composed(
+    private static IMemory Plain(
         NpgsqlConnectionStringBuilder settings,
         string schema,
         IIdentities identities,
         IWarps warps,
         IDictionary<Type, MemberInfo> members
     ) =>
-        Composed(
+        Plain(
             Documents(settings.ConnectionString, schema, members),
             new MemberVerifyingIdentities(identities),
             warps,
@@ -148,8 +173,8 @@ public sealed class PostgresMemory : MemoryEnvelope
             )
         );
 
-    /// <summary>The memory over the Marten store, its commits passing the given guard.</summary>
-    private static IMemory Composed(
+    /// <summary>The memory over the Marten store ahead of any feature, its commits passing the given guard.</summary>
+    private static IMemory Plain(
         IDocumentStore store,
         IIdentities identities,
         IWarps warps,

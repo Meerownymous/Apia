@@ -179,10 +179,13 @@ composition assembles it. Whoever knows `IMemory` then knows this whole composit
 
 ```csharp
 new ScopedMemory<Guid>(          // shows what its owner may see
-    new BlobMemory<Poster>(      // keeps blobs as well
-        contents,
+    new RamMemory(               // keeps the types of the shop, and the pictures of its posters
         warps,
-        new RamMemory(identities, warps)
+        new Blueprint<Order>(order => order.OrderId),
+        new Blueprint<Poster>(
+            poster => poster.PosterId,
+            new BlobFeature(contents)
+        )
     ),
     warps,
     scopes,

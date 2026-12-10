@@ -1,4 +1,3 @@
-using Apia.Blobs;
 using Apia.Memory;
 using Apia.Memory.Store;
 using Apia.Postgres;
@@ -6,7 +5,6 @@ using Apia.Query;
 using JasperFx;
 using Marten;
 using Npgsql;
-using Timelines.UseCases.Photos;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Tags;
 using Timelines.UseCases.Timelines;
@@ -22,18 +20,16 @@ public sealed class PostgresTimelineMemory(string connection, string schema) : M
 {
     private const int Pool = 12;
 
-    /// <summary>The timelines over the document store, their photos beside them in its schema.</summary>
+    /// <summary>The timelines over the document store, their pictures beside them in its schema.</summary>
     private static IMemory Composed(IDocumentStore documents) =>
-        new BlobMemory<Photo>(
-            new PostgresContents(documents),
+        new PostgresMemory(
+            documents,
             new EmptyWarps(),
-            new PostgresMemory(
-                documents,
-                new TimelineIdentities(),
-                new EmptyWarps(),
-                new ProcessGuard(
-                    new SemaphoreSlim(Pool, Pool)
-                )
+            new ProcessGuard(
+                new SemaphoreSlim(Pool, Pool)
+            ),
+            new TimelineBlueprints(
+                new PostgresContents(documents)
             )
         );
 

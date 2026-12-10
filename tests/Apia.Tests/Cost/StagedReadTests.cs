@@ -1,3 +1,4 @@
+using Apia.Composition;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Tests.Counting;
@@ -17,8 +18,9 @@ public sealed class StagedReadTests
     {
         var resolved = new List<Guid>();
         var branch = new RamMemory(
-            new RecordedIdentities(new ExampleIdentities(), resolved),
-            new EmptyWarps()
+            new Blueprint<Post>(
+                new RecordedIdentity<Post>(new PostIdentity(), resolved)
+            )
         )
             .Branches()
             .Branch();

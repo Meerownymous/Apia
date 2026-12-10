@@ -85,11 +85,11 @@ public sealed class AnswerVerifyingWarpsTests
     public async Task Aggregate_Results_AreTheWarps_WhenTheWarpAnswersInAnotherOrder()
     {
         var memory = new RamMemory(
-            new ExampleIdentities(),
             new AnswerVerifyingWarps(
                 new EmptyWarps()
                     .With(new ReversedAllPosts())
-            )
+            ),
+            new ExampleBlueprints()
         );
         var branch = memory.Branches()
             .Branch();
@@ -115,11 +115,11 @@ public sealed class AnswerVerifyingWarpsTests
         Assert.ThrowsAsync<InvalidOperationException>(
             async () =>
                 await new RamMemory(
-                    new ExampleIdentities(),
                     new AnswerVerifyingWarps(
                         new EmptyWarps()
                             .With(new HandWrittenUserFeed())
-                    )
+                    ),
+                    new ExampleBlueprints()
                 )
                     .Aggregate(
                         new UserFeedQuery(Guid.NewGuid(), 3)
@@ -132,13 +132,13 @@ public sealed class AnswerVerifyingWarpsTests
         Assert.ThrowsAsync<InvalidOperationException>(
             async () =>
                 await new RamMemory(
-                    new ExampleIdentities(),
                     new AnswerVerifyingWarps(
                         new EmptyWarps()
                             .With(
                                 new HandWrittenPostCount(41)
                             )
-                    )
+                    ),
+                    new ExampleBlueprints()
                 )
                     .Projection(
                         new PostCountQuery(Guid.NewGuid())
@@ -153,13 +153,13 @@ public sealed class AnswerVerifyingWarpsTests
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
                         await new RamMemory(
-                            new ExampleIdentities(),
                             new AnswerVerifyingWarps(
                                 new EmptyWarps()
                                     .With(
                                         new HandWrittenPostCount(41)
                                     )
-                            )
+                            ),
+                            new ExampleBlueprints()
                         )
                             .Projection(
                                 new PostCountQuery(Guid.NewGuid())
@@ -177,11 +177,11 @@ public sealed class AnswerVerifyingWarpsTests
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
                         await new RamMemory(
-                            new ExampleIdentities(),
                             new AnswerVerifyingWarps(
                                 new EmptyWarps()
                                     .With(new UnlistedPostCount())
-                            )
+                            ),
+                            new ExampleBlueprints()
                         )
                             .Projection(
                                 new PostCountQuery(Guid.NewGuid())
@@ -200,11 +200,11 @@ public sealed class AnswerVerifyingWarpsTests
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
                         await new RamMemory(
-                            new ExampleIdentities(),
                             new AnswerVerifyingWarps(
                                 new EmptyWarps()
                                     .With(new PostListedMeasurementCount())
-                            )
+                            ),
+                            new ExampleBlueprints()
                         )
                             .Projection(new AskedMeasurementCountQuery())
                 )
@@ -217,7 +217,7 @@ public sealed class AnswerVerifyingWarpsTests
             new AnswerVerifyingWarps(new EmptyWarps())
                 .Results(
                     new AllPostsQuery(),
-                    new RamMemory(new ExampleIdentities(), new EmptyWarps())
+                    new RamMemory(new ExampleBlueprints())
                         .Recall(),
                     new UnscopedConditions()
                 )
@@ -230,7 +230,7 @@ public sealed class AnswerVerifyingWarpsTests
             new AnswerVerifyingWarps(new EmptyWarps())
                 .Result(
                     new PostCountQuery(Guid.NewGuid()),
-                    new RamMemory(new ExampleIdentities(), new EmptyWarps())
+                    new RamMemory(new ExampleBlueprints())
                         .Recall()
                 )
                 .Match(_ => false, _ => true)

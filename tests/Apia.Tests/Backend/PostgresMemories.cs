@@ -4,7 +4,6 @@ using Apia.Memory;
 using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
-using Apia.Tests.Blobs;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using JasperFx;
@@ -61,17 +60,15 @@ public sealed class PostgresMemories(string connection, int pool, IStoresPerComm
         IStoresPerCommit<IDocumentSession> specialised,
         Func<IDocumentStore, IContents> contents
     ) =>
-        new ExampleBlobMemory(
-            contents(documents),
+        new PostgresMemory(
+            documents,
             warps,
-            new PostgresMemory(
-                documents,
-                new ExampleIdentities(),
-                warps,
-                new ProcessGuard(
-                    new SemaphoreSlim(pool, pool)
-                ),
-                specialised
+            new ProcessGuard(
+                new SemaphoreSlim(pool, pool)
+            ),
+            specialised,
+            new ExampleBlueprints(
+                contents(documents)
             )
         );
 

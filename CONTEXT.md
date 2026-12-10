@@ -16,6 +16,14 @@ An **Entity** of opaque raw data of any size, read and written as a stream; an e
 referred to by id.
 _Avoid_: Attachment, streamable, asset, file, binary
 
+**Blueprint**:
+One **Entity** type of a **Memory**: its id and the **Features** it has (`Blueprint<T>`).
+_Avoid_: Mapping, schema, registration, model
+
+**Feature**:
+What a **Memory** offers for an **Entity** type beyond storing it (`IFeature`; `BlobFeature`).
+_Avoid_: Plugin, extension, capability
+
 **Memory**:
 The one object a bounded context's state goes through, handed out as a **Recall** or as **Branches**
 (`IMemory`; `RamMemory`, `FileMemory`, `PostgresMemory`).

@@ -24,38 +24,54 @@ namespace Apia.File;
 /// version of this backend wrote throws InvalidOperationException. Move to Postgres once those grow expensive; the use cases stay. One entity type
 /// takes a specialised store at composition, the seam that replaces it without touching a use case; the memory
 /// keeps one set of staged files, and every store stages its files there. A specialised store takes
-/// the state its All and Matching stream by their first entity, and commits go out while the rest streams. Lay a
-/// <see cref="BlobMemory{TDetails}"/> around it to keep blobs.
+/// the state its All and Matching stream by their first entity, and commits go out while the rest streams. A
+/// type whose blueprint names a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
 public sealed class FileMemory : MemoryEnvelope
 {
     private const string Turn = ".apia.turn";
     private const string Visible = ".apia.visible";
 
-    /// <summary>A memory of the identified types under the directory, whose queries all answer by their own implementation.</summary>
-    public FileMemory(string directory, params IIdentities[] identities)
-        : this(
-            directory,
-            new JoinedIdentities(identities),
-            new EmptyWarps()
-        )
+    /// <summary>A memory of these types under the directory, whose queries all answer by their own implementation.</summary>
+    public FileMemory(string directory, params IBlueprints[] types)
+        : this(directory, new EmptyWarps(), types)
     {
     }
 
-    /// <summary>A memory in which every entity type keeps the file File gives it.</summary>
-    public FileMemory(string directory, IIdentities identities, IWarps warps)
-        : this(directory, identities, warps, new EmptyStores<IStagedFiles>())
+    /// <summary>A memory of these types under the directory, which answers queries through the given warps.</summary>
+    public FileMemory(string directory, IWarps warps, params IBlueprints[] types)
+        : this(directory, warps, new EmptyStores<IStagedFiles>(), types)
     {
     }
 
     /// <summary>A memory in which the given types keep a specialised store, made once, staging into the files that become visible together.</summary>
-    public FileMemory(string directory, IIdentities identities, IWarps warps, IStoresPerCommit<IStagedFiles> stores)
-        : base(() => Composed(directory, identities, warps, stores))
+    public FileMemory(string directory, IWarps warps, IStoresPerCommit<IStagedFiles> stores, params IBlueprints[] types)
+        : this(
+            directory,
+            warps,
+            stores,
+            new JoinedBlueprints(types)
+        )
     {
     }
 
-    /// <summary>The memory under the directory, whose files a commit publishes together.</summary>
-    private static IMemory Composed(
+    private FileMemory(string directory, IWarps warps, IStoresPerCommit<IStagedFiles> stores, IBlueprints types)
+        : base(() =>
+            types.Memory(
+                warps,
+                Plain(
+                    directory,
+                    types.Identities(),
+                    warps,
+                    stores
+                )
+            )
+        )
+    {
+    }
+
+    /// <summary>The memory under the directory ahead of any feature, whose files a commit publishes together.</summary>
+    private static IMemory Plain(
         string directory,
         IIdentities identities,
         IWarps warps,

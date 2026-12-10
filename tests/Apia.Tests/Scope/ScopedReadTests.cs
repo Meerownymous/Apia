@@ -16,7 +16,7 @@ public sealed class ScopedReadTests
     public async Task Entities_Matching_StreamsTheScopesEntitiesSatisfyingTheCondition(IScope<Post, Guid> scope)
     {
         var author = Guid.NewGuid();
-        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
+        var memory = new RamMemory(new ExampleBlueprints());
         var seeding = memory.Branches()
             .Branch();
         await seeding.Save(

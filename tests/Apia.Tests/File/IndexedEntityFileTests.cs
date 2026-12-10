@@ -17,7 +17,7 @@ public sealed class IndexedEntityFileTests
             .Select(index => new User(Guid.NewGuid(), $"user-{index}"))
             .ToList();
         // More than the log holds changed, so the commit is merged and the bodies lie one behind another.
-        var seeding = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps())
+        var seeding = new FileMemory(directory, new ExampleBlueprints())
             .Branches()
             .Branch();
         foreach (var user in users)

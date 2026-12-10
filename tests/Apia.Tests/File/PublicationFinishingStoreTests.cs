@@ -28,7 +28,6 @@ public sealed class PublicationFinishingStoreTests
         });
         var memory = new FileMemory(
             directory,
-            new ExampleIdentities(),
             new EmptyWarps(),
             new EmptyStores<IStagedFiles>()
                 .With(staged =>
@@ -47,7 +46,8 @@ public sealed class PublicationFinishingStoreTests
                             )
                         )
                     )
-                )
+                ),
+            new ExampleBlueprints()
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "read beside a publication", 0, DateTime.UnixEpoch);
         var seeding = memory.Branches()
@@ -82,7 +82,6 @@ public sealed class PublicationFinishingStoreTests
         var committed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var memory = new FileMemory(
             directory,
-            new ExampleIdentities(),
             new EmptyWarps(),
             new EmptyStores<IStagedFiles>()
                 .With(staged =>
@@ -102,7 +101,8 @@ public sealed class PublicationFinishingStoreTests
                             )
                         )
                     )
-                )
+                ),
+            new ExampleBlueprints()
         );
         var seeding = memory.Branches()
             .Branch();

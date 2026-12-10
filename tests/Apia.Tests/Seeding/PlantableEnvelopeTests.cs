@@ -15,9 +15,7 @@ public sealed class PlantableEnvelopeTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Plant_SavesWhatTheEnvelopeWraps(ITheoryMemory backend)
     {
-        var memory = new Blueprint(
-            new IdentityFor<User>(user => user.UserId)
-        )
+        var memory = new Blueprint<User>(user => user.UserId)
             .In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
         await new NamedAda(ada.UserId)
@@ -34,9 +32,7 @@ public sealed class PlantableEnvelopeTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Stage_LeavesTheCommitToTheCaller(ITheoryMemory backend)
     {
-        var memory = new Blueprint(
-            new IdentityFor<User>(user => user.UserId)
-        )
+        var memory = new Blueprint<User>(user => user.UserId)
             .In(backend);
         var userId = Guid.NewGuid();
         await new NamedAda(userId)

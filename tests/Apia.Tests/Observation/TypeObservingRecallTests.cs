@@ -18,7 +18,7 @@ public sealed class TypeObservingRecallTests
     {
         var opened = new ConcurrentBag<Type>();
         new TypeObservingRecall(
-            new RamMemory(new ExampleIdentities(), new EmptyWarps())
+            new RamMemory(new ExampleBlueprints())
                 .Recall(),
             new EmptyWarps(),
             opened
@@ -31,7 +31,7 @@ public sealed class TypeObservingRecallTests
     [Fact]
     public async Task Entities_ReadsTheRecallItWraps()
     {
-        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
+        var memory = new RamMemory(new ExampleBlueprints());
         var branch = memory.Branches()
             .Branch();
         await branch.Save(
@@ -51,7 +51,7 @@ public sealed class TypeObservingRecallTests
     {
         var opened = new ConcurrentBag<Type>();
         await new TypeObservingRecall(
-            new RamMemory(new ExampleIdentities(), new EmptyWarps())
+            new RamMemory(new ExampleBlueprints())
                 .Recall(),
             new EmptyWarps(),
             opened
@@ -67,7 +67,7 @@ public sealed class TypeObservingRecallTests
     {
         var opened = new ConcurrentBag<Type>();
         await new TypeObservingRecall(
-            new RamMemory(new ExampleIdentities(), new EmptyWarps())
+            new RamMemory(new ExampleBlueprints())
                 .Recall(),
             new EmptyWarps(),
             opened
@@ -82,7 +82,7 @@ public sealed class TypeObservingRecallTests
     {
         var opened = new ConcurrentBag<Type>();
         await new TypeObservingRecall(
-            new RamMemory(new ExampleIdentities(), new EmptyWarps())
+            new RamMemory(new ExampleBlueprints())
                 .Recall(),
             new EmptyWarps()
                 .With(
@@ -102,7 +102,7 @@ public sealed class TypeObservingRecallTests
         Assert.Equal(
             41,
             await new TypeObservingRecall(
-                new RamMemory(new ExampleIdentities(), new EmptyWarps())
+                new RamMemory(new ExampleBlueprints())
                     .Recall(),
                 new EmptyWarps()
                     .With(
@@ -118,7 +118,7 @@ public sealed class TypeObservingRecallTests
     [Fact]
     public async Task Aggregate_RecordsWhatTheWarpOpensThroughItsRecall()
     {
-        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
+        var memory = new RamMemory(new ExampleBlueprints());
         var author = new User(Guid.NewGuid(), "Ada");
         var branch = memory.Branches()
             .Branch();

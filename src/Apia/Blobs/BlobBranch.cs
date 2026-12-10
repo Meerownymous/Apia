@@ -1,3 +1,4 @@
+using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
@@ -14,7 +15,8 @@ namespace Apia.Blobs;
 /// Saving or deleting a blob reads the one it replaces through the branch, so of two commits that replace one blob
 /// at once the later answers Stale and the raw data of the first stays named.
 /// </remarks>
-public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IBranch inner) : IBranch
+public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails> identity, IWarps warps, IBranch inner)
+    : IBranch
 {
     private bool hasRead;
 
@@ -24,7 +26,13 @@ public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IBran
         entity is AsBlob<TDetails> blob
             ? Keep(
                 blob,
-                Guid.NewGuid()
+                new BlobHead<TDetails>(
+                    identity.Of(
+                        blob.Details()
+                    ),
+                    blob.Details(),
+                    Guid.NewGuid()
+                )
             )
             : inner.Save(entity);
 
@@ -46,20 +54,18 @@ public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IBran
                     )
             );
 
-    /// <summary>Saves the blob with its raw data at the location; a save that fails takes that raw data out again.</summary>
-    private async Task Keep(AsBlob<TDetails> blob, Guid location)
+    /// <summary>Saves the blob under its head; a save that fails takes the raw data out again.</summary>
+    private async Task Keep(AsBlob<TDetails> blob, BlobHead<TDetails> head)
     {
         try
         {
-            var earlier = await Replaced(blob, location);
-            await inner.Save(
-                new BlobHead<TDetails>(blob.Id(), blob.Details(), location)
-            );
+            var earlier = await Replaced(blob, head);
+            await inner.Save(head);
             await contents.Remove(earlier);
         }
         catch
         {
-            await contents.Remove([location]);
+            await contents.Remove([head.Location]);
             throw;
         }
     }
@@ -76,16 +82,14 @@ public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IBran
     /// Writes the blob's raw data while reading where the raw data it replaces lies. A branch's first read goes
     /// ahead, since on a new database it lays out the schema the write needs.
     /// </summary>
-    private async Task<IReadOnlyCollection<Guid>> Replaced(AsBlob<TDetails> blob, Guid location)
+    private async Task<IReadOnlyCollection<Guid>> Replaced(AsBlob<TDetails> blob, BlobHead<TDetails> head)
     {
-        var reading = Located(
-            blob.Id()
-        );
+        var reading = Located(head.Id);
         if (!hasRead)
             await reading;
         hasRead = true;
         await Task.WhenAll(
-            Write(blob, location),
+            Write(blob, head.Location),
             reading
         );
         return await reading;

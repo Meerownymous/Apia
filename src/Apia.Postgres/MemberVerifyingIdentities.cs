@@ -17,7 +17,7 @@ public sealed class MemberVerifyingIdentities(IIdentities inner) : IIdentities
                     ? OneOf<Expression<Func<T, Guid>>, None>.FromT0(stated)
                     : throw new InvalidOperationException(
                         $"The identity of {typeof(T).Name} computes the id, so it names no member Marten could keep "
-                        + $"it in. Give it as With<{typeof(T).Name}>(entity => entity.Member), or compose "
+                        + $"it in. Give it as new Blueprint<{typeof(T).Name}>(entity => entity.Member), or compose "
                         + "PostgresMemory with a Marten document store of your own."
                     ),
                 none => none

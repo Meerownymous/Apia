@@ -6,7 +6,6 @@ using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
-using Apia.Tests.Blobs;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 
@@ -28,10 +27,10 @@ public sealed class RamMemoriesWithPostStore : ITheoryMemories
     public IMemory Memory(IWarps warps, IContents contents) => Composed(warps, contents, PostStore());
 
     private static IMemory Composed(IWarps warps, IContents contents, IStoresPerCommit<IStagedWritings> stores) =>
-        new ExampleBlobMemory(
-            contents,
+        new RamMemory(
             warps,
-            new RamMemory(new ExampleIdentities(), warps, stores)
+            stores,
+            new ExampleBlueprints(contents)
         );
 
     private static IStoresPerCommit<IStagedWritings> PostStore() =>
