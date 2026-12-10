@@ -1,9 +1,6 @@
 using Apia.Composition;
-using Apia.Identity;
-using Apia.Memory;
 using Apia.Test.Shared.Seeding;
 using Apia.Test.Shared.Theories;
-using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Xunit;
 
@@ -15,12 +12,13 @@ public sealed class PlantableEnvelopeTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Plant_SavesWhatTheEnvelopeWraps(ITheoryMemory backend)
     {
-        var memory = new Blueprint(
-            new IdentityFor<User>(user => user.UserId)
+        var memory = new JoinedBlueprints(
+            new Blueprint<User>(user => user.UserId),
+            new Blueprint<Post>(post => post.PostId)
         )
             .In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
-        await new NamedAda(ada.UserId)
+        await new GreetingUser(ada)
             .Plant(memory);
 
         Assert.Equal(
@@ -34,12 +32,15 @@ public sealed class PlantableEnvelopeTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Stage_LeavesTheCommitToTheCaller(ITheoryMemory backend)
     {
-        var memory = new Blueprint(
-            new IdentityFor<User>(user => user.UserId)
+        var memory = new JoinedBlueprints(
+            new Blueprint<User>(user => user.UserId),
+            new Blueprint<Post>(post => post.PostId)
         )
             .In(backend);
         var userId = Guid.NewGuid();
-        await new NamedAda(userId)
+        await new GreetingUser(
+            new User(userId, "Ada")
+        )
             .Stage(
                 memory.Branches()
                     .Branch()
@@ -50,11 +51,4 @@ public sealed class PlantableEnvelopeTests
                 .Match(_ => false, _ => true)
         );
     }
-
-    /// <summary>Ada under the given id, as a scenario of its own.</summary>
-    private sealed class NamedAda(Guid userId) : PlantableEnvelope(
-        new Seed<User>(
-            new User(userId, "Ada")
-        )
-    );
 }

@@ -12,7 +12,7 @@ public sealed record LogState(
     long Generation,
     long Sequence,
     long Length,
-    int Changes,
+    int ChangeCount,
     ImmutableDictionary<string, TypeLog> Types,
-    ImmutableList<string> Waiting
+    ImmutableList<string> WaitingSteps
 );

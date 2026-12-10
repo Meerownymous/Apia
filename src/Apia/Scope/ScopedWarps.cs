@@ -1,16 +1,23 @@
 using Apia.Memory;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 using Apia.Query;
 using OneOf;
 
 namespace Apia.Scope;
 
-/// <summary>The given warps answering within the scopes for one filter value, as far as the scope can test what they return.</summary>
-public sealed class ScopedWarps<TFilter>(IWarps inner, IScopes<TFilter> scopes, TFilter filter) : IWarps
+/// <summary>
+/// The given warps answering within the scopes, as far as the scope can test what they return, each handed the condition
+/// of the scopes.
+/// </summary>
+public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
 {
-    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions) =>
+    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, ICondition<T> condition) =>
         Answers(query)
-            ? inner.Results(query, recall, conditions)
+            ? inner.Results(
+                query,
+                recall,
+                new IsInScope<T>(scopes)
+            )
                 .Match(
                     results =>
                         OneOf<IAsyncEnumerable<T>, None>.FromT0(
@@ -42,7 +49,7 @@ public sealed class ScopedWarps<TFilter>(IWarps inner, IScopes<TFilter> scopes, 
                 && scopes.Scope<T>()
                     .Match(
                         scope =>
-                            scope.Condition(filter)
+                            scope.Condition()
                                 .Match(_ => true, _ => false),
                         _ => true
                     );
@@ -56,7 +63,7 @@ public sealed class ScopedWarps<TFilter>(IWarps inner, IScopes<TFilter> scopes, 
     private IAsyncEnumerable<T> Included<T>(IAsyncEnumerable<T> results) =>
         scopes.Scope<T>()
             .Match(
-                scope => results.Where(result => scope.Includes(result, filter)),
+                scope => results.Where(result => scope.Includes(result)),
                 _ => results
             );
 }

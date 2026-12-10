@@ -9,9 +9,9 @@ using Apia.Memory.Store;
 namespace Apia.File;
 
 /// <summary>
-/// An entity type's index, sorted by id and of a fixed width, which finds one id in the same short time
-/// however many entities it names, and the bodies it names, to which a merge appends; a directory holding the
-/// type in the format of an earlier version throws InvalidOperationException.
+/// An entity type's index, sorted by id and of a fixed width, which finds one id in the same short time however many
+/// entities it names, and the bodies it names, to which a merge appends; a directory holding the type in the format
+/// of an earlier version throws InvalidOperationException.
 /// </summary>
 /// <param name="directory">The directory the type's files lie in.</param>
 /// <param name="type">The name of the entity type, which its files start with.</param>
@@ -42,9 +42,9 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
             ? new IndexedPlaces(EmptyHead.Generation, new Dictionary<Guid, StoredPlace>())
             : await Located(ids);
 
-    public async Task<IndexedEntities> Entities() =>
+    public async Task<IndexedBodies> Entities() =>
         Absent()
-            ? new IndexedEntities(EmptyHead.Generation, AsyncEnumerable.Empty<StoredEntity>())
+            ? new IndexedBodies(EmptyHead.Generation, AsyncEnumerable.Empty<StoredEntity>())
             : await Streaming();
 
     /// <summary>Where the index says each of these ids lies.</summary>
@@ -59,19 +59,19 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     }
 
     /// <summary>The entities of an index that is there, streamed from its files.</summary>
-    private async Task<IndexedEntities> Streaming()
+    private async Task<IndexedBodies> Streaming()
     {
         var stream = Opened(IndexFile());
         try
         {
             var head = await Heading(stream);
-            return new IndexedEntities(
+            return new IndexedBodies(
                 head.Generation,
                 Streamed(
                     stream,
                     head,
                     Handle(
-                        Bodies(head.Bodies)
+                        Bodies(head.BodiesGeneration)
                     )
                 )
             );
@@ -83,8 +83,8 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
         }
     }
 
-    public async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> Merged(
-        IEnumerable<OneOf<SavedEntity, RemovedEntity>> changes,
+    public async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> MergeSteps(
+        IEnumerable<OneOf<EntitySave, EntityRemoval>> changes,
         long sequence,
         long waited
     )
@@ -110,10 +110,10 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
         return await (
             (
                 System.IO.File.Exists(
-                    Bodies(head.Bodies)
+                    Bodies(head.BodiesGeneration)
                 )
                     ? new FileInfo(
-                        Bodies(head.Bodies)
+                        Bodies(head.BodiesGeneration)
                     ).Length
                     : 0
             ) > 2 * head.Live
@@ -260,7 +260,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
                     places.Add(
                         place.Id,
                         new StoredPlace(
-                            Bodies(head.Bodies),
+                            Bodies(head.BodiesGeneration),
                             place.Version,
                             place.Offset,
                             place.Length
@@ -291,7 +291,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
                 .SequenceCompareTo(wanted);
             if (against == 0)
                 found = new StoredPlace(
-                    Bodies(head.Bodies),
+                    Bodies(head.BodiesGeneration),
                     Id(
                         line.AsSpan(33, 32)
                     ),
@@ -326,7 +326,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     }
 
     /// <summary>The place each line of this block names, in index order.</summary>
-    private IReadOnlyList<LinePlace> Indexed(ReadOnlyMemory<byte> block) =>
+    private IReadOnlyList<BodyPlace> Indexed(ReadOnlyMemory<byte> block) =>
         Enumerable.Range(0, block.Length / Entry)
             .Select(line =>
                 Place(
@@ -336,7 +336,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
             .ToList();
 
     /// <summary>The place an index line names.</summary>
-    private LinePlace Place(ReadOnlySpan<byte> line) =>
+    private BodyPlace Place(ReadOnlySpan<byte> line) =>
         new(
             Id(line[..32]),
             Id(
@@ -395,7 +395,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     /// The places in index order gathered into runs of adjoining bytes, each one read at a time and none
     /// longer than a chunk unless a single entity is.
     /// </summary>
-    private static IReadOnlyList<StoredRun> Runs(IReadOnlyList<LinePlace> places)
+    private static IReadOnlyList<StoredRun> Runs(IReadOnlyList<BodyPlace> places)
     {
         var runs = new List<StoredRun>();
         foreach (var (place, at) in places.Select((place, at) => (place, at)))
@@ -409,8 +409,8 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     }
 
     /// <summary>The bytes of each place of this run, cut from the bytes the run read.</summary>
-    private static IEnumerable<(LinePlace Place, byte[] Body)> Sliced(
-        IReadOnlyList<LinePlace> places,
+    private static IEnumerable<(BodyPlace Place, byte[] Body)> Sliced(
+        IReadOnlyList<BodyPlace> places,
         StoredRun run,
         Memory<byte> read
     ) =>
@@ -433,7 +433,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     /// Every changed id once, in index order, with the bytes of its saved entity or as removed; of the changes of
     /// one id the last one counts.
     /// </summary>
-    private static IReadOnlyList<IndexChange> Sorted(IEnumerable<OneOf<SavedEntity, RemovedEntity>> changes)
+    private static IReadOnlyList<IndexChange> Sorted(IEnumerable<OneOf<EntitySave, EntityRemoval>> changes)
     {
         var latest = new Dictionary<Guid, OneOf<FreshBody, None>>(
             changes.TryGetNonEnumeratedCount(out var count) ? count : 0
@@ -539,10 +539,9 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     )
     {
         long offset;
-        // The flush carries every byte written into these bodies since the last one, the erasures of the
-        // commits in the log among them.
+        // The flush carries every byte written into these bodies since the last one, erasures among them.
         await using (var appended = new FileStream(
-            Bodies(head.Bodies),
+            Bodies(head.BodiesGeneration),
             FileMode.OpenOrCreate,
             FileAccess.Write,
             FileShare.ReadWrite | FileShare.Delete
@@ -571,7 +570,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
                     offset += fresh.Body.Length + 1;
                 },
                 sequence,
-                head.Bodies
+                head.BodiesGeneration
             )
         ];
     }
@@ -594,9 +593,9 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
             PendingMove move;
             await using (var copy = new FileStream(pending, FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                // Only a type holding bodies is compacted: a first commit lies within twice its own bytes.
+                // Only a type holding bodies is compacted: the first ones lie within twice their own bytes.
                 using var held = Handle(
-                    Bodies(head.Bodies)
+                    Bodies(head.BodiesGeneration)
                 );
                 var run = new StoredRun(0, 0, 0, 0);
                 var offset = 0L;
@@ -658,7 +657,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
                 ),
                 move,
                 new Leftover(
-                    Bodies(head.Bodies),
+                    Bodies(head.BodiesGeneration),
                     waiting
                 )
             ];
@@ -791,7 +790,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     private sealed record IndexChange(byte[] Id, OneOf<FreshBody, None> Entry);
 
     /// <summary>Where one entity lies in the bodies an index line names: id, stored version, byte offset and length.</summary>
-    private sealed record LinePlace(Guid Id, Guid Version, long Offset, int Length);
+    private sealed record BodyPlace(Guid Id, Guid Version, long Offset, int Length);
 
     /// <summary>
     /// Adjoining bytes of the bodies: where they start, how many they are, and which places, by their first
@@ -803,5 +802,5 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     /// How many entities an index names, how many bytes their bodies take, newlines included, which generation
     /// the state is, and which generation's bodies it names.
     /// </summary>
-    private sealed record IndexHead(long Count, long Live, long Generation, long Bodies);
+    private sealed record IndexHead(long Count, long Live, long Generation, long BodiesGeneration);
 }

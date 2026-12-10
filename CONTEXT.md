@@ -16,6 +16,14 @@ An **Entity** of opaque raw data of any size, read and written as a stream; an e
 referred to by id.
 _Avoid_: Attachment, streamable, asset, file, binary
 
+**Blueprint**:
+One **Entity** type of a **Memory**: its id and the **Features** it has (`Blueprint<T>`).
+_Avoid_: Mapping, schema, registration, model
+
+**Feature**:
+What a **Memory** offers for an **Entity** type beyond storing it (`IFeature`; `BlobFeature`).
+_Avoid_: Plugin, extension, capability
+
 **Memory**:
 The one object a bounded context's state goes through, handed out as a **Recall** or as **Branches**
 (`IMemory`; `RamMemory`, `FileMemory`, `PostgresMemory`).
@@ -41,7 +49,7 @@ One **Entity** of a **Scenario**.
 What belongs to a seeded **Entity** and takes from it what it needs, as a post does from its timeline.
 
 **Recall**:
-What a **Memory** gives back, asked as a **Query** or read through a **Vault**; given to reading use cases
+What a **Memory** gives back, asked as a **Query** or read through its **Entities**; given to reading use cases
 and handed out by a **Branch** to writing ones ([ADR-0007](docs/adr/0007-writing-has-its-own-entry.md)).
 _Avoid_: Reader, read model, read side, query side
 
@@ -55,11 +63,12 @@ A place beneath the **Memory** where a part is replaced by a specialised one: th
 **Store**, a **Query** through a **Warp**, the **Scope**.
 _Avoid_: Theme, hook, plug-in point
 
-**Vault**:
-Read access to the entities of one type.
+**Entities**:
+Read access to the entities of one type; the store keeps them, the entities ask it.
+_Avoid_: Vault, repository
 
 **Condition**:
-What a **Vault** read narrows by, written in Apia's **Condition language**, which holds on every backend
+What a read of **Entities** narrows by, written in Apia's **Condition language**, which holds on every backend
 alike.
 _Avoid_: Predicate, filter, expression, where clause
 
@@ -76,11 +85,9 @@ The use of a memory's stores for one piece of work, shared by as many pieces as 
 ([ADR-0012](docs/adr/0012-a-read-waits-for-a-publication.md),
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)).
 
-**Commit step**:
-The backend's own way of making a commit's comparison and write one step.
-
 **Commit**:
-The flush of a branch, all or nothing; of two commits racing for one entity, one commits and one is
+The flush of a branch, all or nothing, its comparison and its write made one step in each **Backend**'s own way
+(`ICommit`); of two commits racing for one entity, one commits and one is
 **Stale**.
 
 **Stale**:
@@ -94,7 +101,7 @@ An id a branch read as empty, remembered so that an entity arriving under it mak
 _Avoid_: Missing, empty, not found (NotFound is a read's answer)
 
 **Query**:
-A question asked of a **Memory**, carrying its own implementation. The entity types it reads are recorded
+A question asked of a **Memory**, carrying its own implementation. The entity types it reads are noted
 each time it answers.
 
 **Aggregate**:
@@ -110,7 +117,4 @@ shorter way within every **Scope**. Names the entity types its own statement rea
 _Avoid_: Override, Boost, Speedup
 
 **Scope**:
-The rule deciding which entities are visible, writable and deletable for a **Filter**.
-
-**Filter**:
-The value a scope is evaluated against, such as the signed-in user's id.
+The rule deciding which entities are visible, writable and deletable, such as those of the signed-in user.

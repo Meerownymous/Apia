@@ -9,16 +9,14 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>What a blueprint built in a backend promises on every backend.</summary>
+/// <summary>What a theory memory of every backend promises.</summary>
 public sealed class TheoryMemoryTests
 {
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Memory_HoldsWhatABranchCommits(ITheoryMemory backend)
     {
-        var memory = new Blueprint(
-            new IdentityFor<User>(user => user.UserId)
-        )
+        var memory = new Blueprint<User>(user => user.UserId)
             .In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = memory.Branches()
@@ -37,9 +35,7 @@ public sealed class TheoryMemoryTests
     [ClassData(typeof(DurableTheoryMemoryBundle))]
     public async Task Memory_HoldsWhatAnEarlierMemoryAtItsLocationCommitted(ITheoryMemory backend)
     {
-        var blueprint = new Blueprint(
-            new IdentityFor<User>(user => user.UserId)
-        );
+        var blueprint = new Blueprint<User>(user => user.UserId);
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = blueprint.In(backend)
             .Branches()
@@ -60,9 +56,7 @@ public sealed class TheoryMemoryTests
     public async Task Memory_AnswersThroughTheWarpsOfItsTheoryMemory(ITheoryMemory backend) =>
         Assert.Equal(
             7,
-            await new Blueprint(
-                new IdentityFor<Post>(post => post.PostId)
-            )
+            await new Blueprint<Post>(post => post.PostId)
                 .In(backend)
                 .Projection(
                     new PostCountQuery(Guid.NewGuid())

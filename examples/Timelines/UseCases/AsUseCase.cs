@@ -1,9 +1,5 @@
 namespace Timelines.UseCases;
 
-/// <summary>
-/// Lambda as UseCase.
-/// </summary>
-public sealed class AsUseCase<TRequest, TOutcome>(Func<TRequest, Task<TOutcome>> inner) : IUseCase<TRequest, TOutcome>
-{
-    public Task<TOutcome> Run(TRequest request) => inner(request);
-}
+/// <summary>A use case that runs as the given function does.</summary>
+public sealed class AsUseCase<TRequest, TOutcome>(Func<TRequest, Task<TOutcome>> inner)
+    : UseCaseEnvelope<TRequest, TOutcome>(inner);

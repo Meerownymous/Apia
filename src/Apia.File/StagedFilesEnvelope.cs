@@ -2,15 +2,10 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>Answers as the given <see cref="IStagedFiles"/> does; a class that is a composition of one wears this envelope.</summary>
-public abstract class StagedFilesEnvelope : IStagedFiles
+/// <summary>Staged files that answer as the ones given.</summary>
+public abstract class StagedFilesEnvelope(IStagedFiles inner) : IStagedFiles
 {
-    private readonly IStagedFiles inner;
-
-    /// <summary>Answers as the one given.</summary>
-    public StagedFilesEnvelope(IStagedFiles inner) => this.inner = inner;
-
-    public void Stage(IEnumerable<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>> steps) => inner.Stage(steps);
+    public void Stage(IEnumerable<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>> steps) => inner.Stage(steps);
 
     public Task Publish() => inner.Publish();
 
@@ -18,5 +13,5 @@ public abstract class StagedFilesEnvelope : IStagedFiles
 
     public Task Resume() => inner.Resume();
 
-    public Task<LogState> Logged() => inner.Logged();
+    public Task<LogState> LogState() => inner.LogState();
 }

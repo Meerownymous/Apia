@@ -7,19 +7,15 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>
-/// What a memory composed from identities alone promises on every backend, each type's id declared once as a
-/// member.
-/// </summary>
+/// <summary>What a memory of every backend promises when its identities name each type's id as a member.</summary>
 public sealed class IdentifiedMemoryTests
 {
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
-    public async Task Vault_Entity_ReturnsTheEntity_UnderTheIdItsMemberHolds(ITheoryMemory memories)
+    public async Task Entities_Entity_ReturnsTheEntity_UnderTheIdItsMemberHolds(ITheoryMemory memories)
     {
         var memory = memories.Memory(
-            new EmptyIdentities()
-                .With<User>(user => user.UserId)
+            new Blueprint<User>(user => user.UserId)
         );
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = memory.Branches()
@@ -36,11 +32,11 @@ public sealed class IdentifiedMemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
-    public async Task Vault_Entity_ReturnsTheEntity_WhenEveryTypesIdentityIsListed(ITheoryMemory memories)
+    public async Task Entities_Entity_ReturnsTheEntity_WhenEveryTypesIdentityIsListed(ITheoryMemory memories)
     {
         var memory = memories.Memory(
-            new IdentityFor<User>(user => user.UserId),
-            new IdentityFor<Post>(post => post.PostId)
+            new Blueprint<User>(user => user.UserId),
+            new Blueprint<Post>(post => post.PostId)
         );
         var post = new Post(
             Guid.NewGuid(),
@@ -63,11 +59,10 @@ public sealed class IdentifiedMemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
-    public async Task Vault_Entity_ReturnsTheEntity_UnderAMemberItsBaseDeclares(ITheoryMemory memories)
+    public async Task Entities_Entity_ReturnsTheEntity_UnderAMemberItsBaseDeclares(ITheoryMemory memories)
     {
         var memory = memories.Memory(
-            new EmptyIdentities()
-                .With<Photo>(photo => photo.MediumId)
+            new Blueprint<Photo>(photo => photo.MediumId)
         );
         var photo = new Photo(Guid.NewGuid());
         var branch = memory.Branches()
@@ -87,8 +82,7 @@ public sealed class IdentifiedMemoryTests
     public async Task Branch_Commit_IsStale_WhenAnotherBranchWroteWhatItRead(ITheoryMemory memories)
     {
         var memory = memories.Memory(
-            new EmptyIdentities()
-                .With<User>(user => user.UserId)
+            new Blueprint<User>(user => user.UserId)
         );
         var ada = new User(Guid.NewGuid(), "Ada");
         var seeding = memory.Branches()
@@ -115,8 +109,7 @@ public sealed class IdentifiedMemoryTests
     public async Task Branch_Commit_Fails_ForATypeNoIdentityWasGivenFor(ITheoryMemory memories)
     {
         var branch = memories.Memory(
-            new EmptyIdentities()
-                .With<User>(user => user.UserId)
+            new Blueprint<User>(user => user.UserId)
         )
             .Branches()
             .Branch();

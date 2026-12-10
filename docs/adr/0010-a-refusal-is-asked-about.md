@@ -19,7 +19,7 @@ entities threw on Postgres where Ram and File committed all eight.
 
 ## Consequences
 
-- `PostgresCommitStep` makes one attempt and lets a refusal leave as an exception. `PatientCommitStep`
+- `PostgresCommit` makes one attempt and lets a refusal leave as an exception. `RetryingCommit`
   decorates it and decides what the refusal means.
 - Competing commits on Postgres are bounded by how often the database refuses. Each refusal costs one
   more read of the branch's reads.

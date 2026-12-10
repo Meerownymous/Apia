@@ -15,7 +15,7 @@ namespace Timelines.Tests.UseCases.Photos;
 public sealed class PhotoByPostTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_HandsOutThePhotoOfThePost(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -23,10 +23,10 @@ public sealed class PhotoByPostTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(
+            new BelongingPost(
                 postId,
                 "Vienna at night",
-                new PhotoOfPost(1, 2, 3)
+                new BelongingPhoto(1, 2, 3)
             )
         )
             .Plant(memory);
@@ -35,12 +35,12 @@ public sealed class PhotoByPostTests
             postId,
             await new PhotoByPost(memory.Recall())
                 .Run(new(travel.OwnerId, postId))
-                .Match(found => found.Id(), _ => Guid.Empty)
+                .Match(found => found.Details().PostId, _ => Guid.Empty)
         );
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersNoSuchPhoto_WhenThePostBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -48,10 +48,10 @@ public sealed class PhotoByPostTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(
+            new BelongingPost(
                 postId,
                 "Vienna at night",
-                new PhotoOfPost(1, 2, 3)
+                new BelongingPhoto(1, 2, 3)
             )
         )
             .Plant(memory);
@@ -67,7 +67,7 @@ public sealed class PhotoByPostTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersNoSuchPhoto_ForAPostWithoutAPicture(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -75,7 +75,7 @@ public sealed class PhotoByPostTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(postId, "just words")
+            new BelongingPost(postId, "just words")
         )
             .Plant(memory);
 

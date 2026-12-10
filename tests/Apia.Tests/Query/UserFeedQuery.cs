@@ -1,5 +1,5 @@
 using Apia.Memory;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 using Apia.Query;
 using Apia.Tests.Entities;
 
@@ -14,24 +14,13 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
     private readonly int limit = limit;
 
     /// <summary>A warp of <see cref="UserFeedQuery"/>, handed the user and the limit the query asks with.</summary>
-    public abstract class WarpEnvelope : IAggregateWarp<UserFeedQuery, UserPostSummary>
+    public abstract class WarpEnvelope(Func<Guid, int, IRecall, ICondition<UserPostSummary>, IAsyncEnumerable<UserPostSummary>> answer, params Type[] read)
+        : IAggregateWarp<UserFeedQuery, UserPostSummary>
     {
-        private readonly Func<Guid, int, IRecall, IConditions, IAsyncEnumerable<UserPostSummary>> answer;
-        private readonly Type[] read;
-
-        /// <summary>The warp answering as the lambda does, whose own statement reads the given types.</summary>
-        public WarpEnvelope(
-            Func<Guid, int, IRecall, IConditions, IAsyncEnumerable<UserPostSummary>> answer, params Type[] read
-        )
-        {
-            this.answer = answer;
-            this.read = read;
-        }
-
         public IEnumerable<Type> ReadTypes() => read;
 
-        public IAsyncEnumerable<UserPostSummary> Results(UserFeedQuery query, IRecall recall, IConditions conditions) =>
-            answer(query.userId, query.limit, recall, conditions);
+        public IAsyncEnumerable<UserPostSummary> Results(UserFeedQuery query, IRecall recall, ICondition<UserPostSummary> condition) =>
+            answer(query.userId, query.limit, recall, condition);
     }
 
     private static async IAsyncEnumerable<UserPostSummary> Feed(Guid userId, int limit, IRecall recall)

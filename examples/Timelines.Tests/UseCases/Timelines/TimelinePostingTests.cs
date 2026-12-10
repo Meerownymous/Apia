@@ -15,7 +15,7 @@ namespace Timelines.Tests.UseCases.Timelines;
 public sealed class TimelinePostingTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_RemembersAPlace(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -29,7 +29,7 @@ public sealed class TimelinePostingTests
             (PostKind.Place, "Café Central, Vienna"),
             await memory.Aggregate(
                 new PostsAndLabelsQuery(
-                    new TimelinePostsQuery(travel.TimelineId)
+                    new PostsByTimelineQuery(travel.TimelineId)
                 )
             )
                 .Select(listed => (listed.Post.Kind, listed.Post.Content))
@@ -38,7 +38,7 @@ public sealed class TimelinePostingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_RemembersALink(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -52,7 +52,7 @@ public sealed class TimelinePostingTests
             (PostKind.Link, "https://example.org/article"),
             await memory.Aggregate(
                 new PostsAndLabelsQuery(
-                    new TimelinePostsQuery(travel.TimelineId)
+                    new PostsByTimelineQuery(travel.TimelineId)
                 )
             )
                 .Select(listed => (listed.Post.Kind, listed.Post.Content))
@@ -61,7 +61,7 @@ public sealed class TimelinePostingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_RemembersAText(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -75,7 +75,7 @@ public sealed class TimelinePostingTests
             (PostKind.Text, "Two eggs, one pinch of salt"),
             await memory.Aggregate(
                 new PostsAndLabelsQuery(
-                    new TimelinePostsQuery(travel.TimelineId)
+                    new PostsByTimelineQuery(travel.TimelineId)
                 )
             )
                 .Select(listed => (listed.Post.Kind, listed.Post.Content))
@@ -84,7 +84,7 @@ public sealed class TimelinePostingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsTheMomentOfPosting_OnEveryBackend(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -99,7 +99,7 @@ public sealed class TimelinePostingTests
             (
                 await memory.Aggregate(
                     new PostsAndLabelsQuery(
-                        new TimelinePostsQuery(travel.TimelineId)
+                        new PostsByTimelineQuery(travel.TimelineId)
                     )
                 )
                     .SingleAsync()
@@ -108,7 +108,7 @@ public sealed class TimelinePostingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_IsUnacceptable_WhenAPhotoComesWithoutItsPicture(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -124,7 +124,7 @@ public sealed class TimelinePostingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_IsUnacceptable_WhenALinkIsNoWebAddress(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -140,7 +140,7 @@ public sealed class TimelinePostingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_IsUnacceptable_WhenALinkUsesAnotherScheme(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -156,7 +156,7 @@ public sealed class TimelinePostingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_IsUnacceptable_WhenATextIsBlank(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -172,7 +172,7 @@ public sealed class TimelinePostingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_IsUnacceptable_WhenAPlaceIsBlank(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -188,7 +188,7 @@ public sealed class TimelinePostingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersNoSuchTimeline_WhenItBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -207,7 +207,7 @@ public sealed class TimelinePostingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersNoSuchTimeline_WhenTheTimelineIsUnknown(IFreshMemories memories) =>
         Assert.True(
             await new TimelinePosting(
@@ -220,7 +220,7 @@ public sealed class TimelinePostingTests
         );
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesNoPost_WhenTheTextIsBlank(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -237,7 +237,7 @@ public sealed class TimelinePostingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesNoPost_WhenTheTimelineBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();

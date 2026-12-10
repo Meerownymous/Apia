@@ -141,14 +141,14 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
             );
 
     private static Guid Id(string person) =>
-        new OwnerIdentityOfVisitor()
+        new VisitorIdentity()
             .Of(
                 new Visitor(person)
             );
 
-    /// <summary>What a visitor sends to start a timeline.</summary>
+    /// <summary>The title of a timeline to start.</summary>
     private sealed record NewTimeline(string Title);
 
-    /// <summary>What a visitor sends to remember something in a timeline.</summary>
+    /// <summary>The kind and the content of a post to make.</summary>
     private sealed record NewPost(PostKind Kind, string Content);
 }

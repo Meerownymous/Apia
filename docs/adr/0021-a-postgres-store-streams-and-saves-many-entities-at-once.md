@@ -47,7 +47,7 @@ connection string sets it.
 
 ## Consequences
 
-- `ChunkUpsert` queues the statement of upserts as an operation of its own, so Marten steps past the rows it
+- `ChunkUpsertOperation` queues the statement of upserts as an operation of its own, so Marten steps past the rows it
   answers with. Queued as plain SQL, it left them to the next check of reads, and a commit that saved 64 or
   more entities of one type ahead of a writing on a read of another threw `IndexOutOfRangeException`.
   `MemoryTests` holds on every backend that such a commit writes both, and answers Stale for a moved read.
@@ -58,8 +58,7 @@ connection string sets it.
   the first. The first and the last two fail against 791b5eb.
 - `MemoryTests` holds on every backend that a commit of 1 500 posts stores every one, and that a commit
   of a hundred rewrites each and makes an earlier read of one of them stale.
-- `PostgresStore`, `PostgresStores`, `PostgresVault`, `PostgresVaults`, `PostgresCommitStep` and
-  `PatientCommitStep` take the memory's identities.
+- `PostgresStore`, `PostgresStores`, `SessionOpeningStores` and `PostgresCommit` take the memory's identities.
 - A write of 64 or more saves asks `pg_proc` for the upsert function's signature: one round trip more.
 - A Marten version that changes the plain upsert signature sends every write down the session's path,
   which is correct and slower.

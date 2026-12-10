@@ -11,9 +11,29 @@ using Timelines.UseCases.Timelines;
 
 namespace Timelines.Backend;
 
-/// <summary>The timelines kept in a Postgres schema, committing as widely as the connection pool carries.</summary>
+/// <summary>The timelines and their photos kept in a Postgres schema, committing as widely as the connection pool carries.</summary>
 public sealed class PostgresTimelineMemory(string connection, string schema) : MemoryEnvelope(() =>
-    new PostgresMemory(
+    Composed(
+        Documents(connection, schema)
+    )
+)
+{
+    private const int Pool = 12;
+
+    /// <summary>The timelines over the document store, their pictures beside them in its schema.</summary>
+    private static IMemory Composed(IDocumentStore documents) =>
+        new PostgresMemory(
+            documents,
+            new EmptyWarps(),
+            new ProcessGuard(
+                new SemaphoreSlim(Pool, Pool)
+            ),
+            new TimelineBlueprints(
+                new PostgresContents(documents)
+            )
+        );
+
+    private static IDocumentStore Documents(string connection, string schema) =>
         DocumentStore.For(options =>
         {
             options.Connection(
@@ -38,15 +58,5 @@ public sealed class PostgresTimelineMemory(string connection, string schema) : M
                 .Identity(tag => tag.TagId)
                 .Index(tag => tag.OwnerId)
                 .Index(tag => tag.PostId);
-        }),
-        new TimelineIdentities(),
-        new EmptyWarps(),
-        new TimelineBlobs(),
-        new ProcessGuard(
-            new SemaphoreSlim(Pool, Pool)
-        )
-    )
-)
-{
-    private const int Pool = 12;
+        });
 }

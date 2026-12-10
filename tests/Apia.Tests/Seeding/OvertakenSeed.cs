@@ -7,7 +7,7 @@ using OneOf;
 
 namespace Apia.Tests.Seeding;
 
-/// <summary>A seed that reads its user while staging and lets another branch of the memory write them meanwhile.</summary>
+/// <summary>A user that another branch of the memory saves while this one stages them, so that planting answers Stale.</summary>
 public sealed class OvertakenSeed(IMemory memory, User user) : IPlantable
 {
     public async Task Stage(IBranch branch)

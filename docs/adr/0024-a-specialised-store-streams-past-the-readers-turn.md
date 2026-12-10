@@ -18,11 +18,11 @@ reads inside the readers' turn whole.
 ## Why
 
 A publication takes the turn alone, so it waited for every whole read of a specialised store. While readers
-streamed `Vault<Post>().All()` in a loop, commits that saved one post each fell to 8–9 a second, with up to
+streamed `Entities<Post>().All()` in a loop, commits that saved one post each fell to 8–9 a second, with up to
 1,6 s per commit; plain File kept about 240.
 
-Posts of 280 characters, kept in a `FileStore` of their own (`FileMemoriesWithPostStore`) and on plain File
-(`FileMemories`); readers stream `All()` in a loop while one writer commits one new post at a time. Debug
+Posts of 280 characters, kept in a `FileStore` of their own (`FreshFileMemoriesWithPostStore`) and on plain File
+(`FreshFileMemories`); readers stream `All()` in a loop while one writer commits one new post at a time. Debug
 build, macOS, 10 s per run, three runs per figure, two sessions for the last row; commits a second, then the
 longest commit in milliseconds:
 
@@ -40,7 +40,7 @@ remains at 5 000 is the 5 ms a `DirectoryGuard` sleeps after finding the turn ta
 the last read named once that read ends, which is when the next read takes the turn. With a sleep of 1 ms
 the specialised store ran 214–216 commits a second beside plain File's 240–243.
 
-`PublishedStoreTests` holds that a merging commit goes out while a full read of a specialised store streams.
+`PublicationFinishingStoreTests` holds that a merging commit goes out while a full read of a specialised store streams.
 
 ## Considered Options
 

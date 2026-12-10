@@ -42,7 +42,7 @@ public sealed class PostTagging(IBranches branches)
             wish.Label
         );
 
-    /// <summary>The id of a tag derived from its post and label, so that labelling twice is one tag and a racing label meets the first.</summary>
+    /// <summary>The id of a tag derived from its post and label: the same label on the same post has one id.</summary>
     private sealed class TagIdentityFromPostAndLabel() : IdentityEnvelope<Wish>(wish =>
         new Guid(
             MD5.HashData(

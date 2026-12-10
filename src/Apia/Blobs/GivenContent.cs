@@ -1,4 +1,4 @@
 namespace Apia.Blobs;
 
-/// <summary>Raw data a use case hands to a branch as a stream, which the branch reads once and disposes when it saves the blob.</summary>
+/// <summary>The given stream as content: every call hands out this one stream.</summary>
 public sealed class GivenContent(Stream raw) : ContentEnvelope(() => Task.FromResult(raw));

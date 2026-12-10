@@ -4,9 +4,8 @@ status: accepted
 
 # An id of all zeroes identifies nothing
 
-An entity whose id is all zeroes is refused on every backend. `GivenIdentity` refuses it where a staged
-entity's id is read, while a commit resolves its changes, so the commit fails before any store
-is written. The `InvalidOperationException` names the entity type and the reason.
+An entity whose id is all zeroes is refused on every backend. `IdVerifyingIdentity` refuses it where a branch
+stages the entity, so the save fails. The `InvalidOperationException` names the entity type and the reason.
 
 ## Why
 
@@ -19,5 +18,5 @@ connection string configures Marten from the identities, and refuses the id ther
 ## Consequences
 
 - A use case saving under a default id, or one counted up from zero, fails on every backend.
-- `Branch_Commit_Fails_WhenAnEntitysIdIdentifiesNothing` pins it on every backend.
+- `Branch_Save_Fails_WhenAnEntitysIdIdentifiesNothing` pins it on every backend.
 - An id is still whatever the type's identity reads off the entity. Apia assigns none.

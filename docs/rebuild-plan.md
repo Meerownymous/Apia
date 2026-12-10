@@ -15,7 +15,7 @@ Postgres write path was a silent no-op.
 | 1 | Breaking changes | Free. No consumers, no published package |
 | 2 | Untyped `object query` | A query carries its result type and its own storage-agnostic implementation. Backend warps are optional and registered where the memory is composed. See ADR-0002 |
 | 3 | Scope versus warp | A scope holds for warps, and a scoped memory is a complete boundary. See ADR-0006 and issue #12 |
-| 4 | Reading inside a branch | `IBranch.Memory()` returns a memory whose vaults layer staged changes over committed state |
+| 4 | Reading inside a branch | `IBranch.Memory()` returns a memory whose entities layer staged changes over committed state |
 | 5 | Commit atomicity | Delivered per backend as far as the medium allows, with the limits written down |
 | 6 | Concurrent branches | Optimistic. Stores carry versions, `Commit` returns `OneOf<Committed, Stale>`, `Conflict<T>` is replaced |
 | 7 | Behaviourless value carriers | Allowed as `record` / `record struct`. Rule amended |
@@ -35,11 +35,11 @@ public interface IMemory
 {
     IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query);
     Task<T>             Projection<T>(IProjectionQuery<T> query);
-    IVault<T>           Vault<T>();
+    IEntities<T>        Entities<T>();
     IBranch             Branch();
 }
 
-public interface IVault<T>
+public interface IEntities<T>
 {
     Task<OneOf<T, NotFound>> Entity(Guid id);
     IAsyncEnumerable<T>      All();
@@ -81,7 +81,7 @@ switched on so they cannot come back, the readme corrected and the blog article 
 ### 2. Core and Ram — landed
 
 `IAggregateQuery<T>` / `IProjectionQuery<T>`, `IIdentities` and `IOverrides` as decorators with fluent
-extension methods, `StagedVault` so a branch reads its own writes, versions in every store, `Stale` on
+extension methods, `StagedEntities` so a branch reads its own writes, versions in every store, `Stale` on
 commit, `IScope` with `Condition` and no default implementations — with one deviation from the plan
 above: rollback on Ram is delivered by resolving every staged change to its id before the first store
 is written. Applying already-resolved changes in process cannot fail, so the snapshot the plan called

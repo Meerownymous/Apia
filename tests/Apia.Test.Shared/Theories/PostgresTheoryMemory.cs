@@ -27,29 +27,29 @@ public sealed class PostgresTheoryMemory : TheoryMemoryEnvelope
     }
 
     private PostgresTheoryMemory(string connection, Lazy<string> schema)
-        : base(identities =>
+        : base(types =>
             new PostgresMemory(
                 Pooled(connection),
                 schema.Value,
-                identities
+                types
             )
         )
     {
     }
 
     private PostgresTheoryMemory(string connection, Lazy<string> schema, IWarps warps)
-        : base(identities =>
+        : base(types =>
             new PostgresMemory(
                 Pooled(connection),
                 schema.Value,
-                new JoinedIdentities(identities),
-                warps
+                warps,
+                types
             )
         )
     {
     }
 
-    /// <summary>The connection with a small pool, whose idle connections close soon after a theory ends.</summary>
+    /// <summary>The connection with a small pool, whose idle connections close after a second.</summary>
     private static string Pooled(string connection) =>
         $"{connection};Maximum Pool Size=4;Connection Idle Lifetime=1;Connection Pruning Interval=1";
 

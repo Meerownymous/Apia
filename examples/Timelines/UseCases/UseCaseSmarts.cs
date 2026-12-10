@@ -2,7 +2,10 @@ using Apia.Memory;
 
 namespace Timelines.UseCases;
 
-/// <summary>Runs a use case in the memory of the person who wishes it, its wish and outcome taken from the use case: <c>memory.OwnedUseCase(wish => wish.OwnerId, owned => new PostTagging(owned.Branches()))</c>.</summary>
+/// <summary>
+/// Fluent composition of <see cref="IUseCase{TRequest, TOutcome}"/>, wish and outcome taken from the use case:
+/// <c>memory.OwnedUseCase(wish => wish.OwnerId, owned => new PostTagging(owned.Branches()))</c>.
+/// </summary>
 public static class UseCaseSmarts
 {
     /// <summary>The use case, run in this memory as the person the wish names sees it.</summary>

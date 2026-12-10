@@ -43,7 +43,7 @@ public sealed class DirectoryStagedFilesTests
             ]
         );
         try { await staged.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-        // A failed commit discards its staged files, as FileCommitStep does.
+        // Discarded, as after a commit that fails.
         await staged.Discard();
         Directory.Delete(blocked);
         await staged.Resume();
@@ -96,7 +96,7 @@ public sealed class DirectoryStagedFilesTests
         await staged.Discard();
         Directory.Delete(blocked);
         await staged.Resume();
-        // The next commit's publication settles what the interrupted one kept.
+        // The next publication settles what the interrupted one kept.
         await staged.Publish();
 
         Assert.Equal(

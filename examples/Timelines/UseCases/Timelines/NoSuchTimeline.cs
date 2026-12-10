@@ -1,4 +1,4 @@
 namespace Timelines.UseCases.Timelines;
 
-/// <summary>The outcome of a request naming a timeline the person does not have.</summary>
+/// <summary>The outcome that the person has no such timeline.</summary>
 public readonly record struct NoSuchTimeline(Guid TimelineId);

@@ -8,15 +8,17 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>A narrowed read behind a scope returns the caller's matches the scope includes, whichever shape the scope states its rule in.</summary>
+/// <summary>A narrowed read behind a scope returns the matches the scope includes, whichever shape the scope states its rule in.</summary>
 public sealed class ScopedReadTests
 {
     [Theory]
-    [ClassData(typeof(AuthorScopes))]
-    public async Task Vault_Matching_StreamsTheScopesEntitiesSatisfyingTheCondition(IScope<Post, Guid> scope)
+    [ClassData(typeof(AuthorScopeBundle))]
+    public async Task Entities_Matching_StreamsTheScopesEntitiesSatisfyingTheCondition(
+        Func<Guid, IScope<Post>> scope
+    )
     {
         var author = Guid.NewGuid();
-        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
+        var memory = new RamMemory(new ExampleBlueprints());
         var seeding = memory.Branches()
             .Branch();
         await seeding.Save(
@@ -32,11 +34,10 @@ public sealed class ScopedReadTests
 
         Assert.Equal(
             new[] { "mine, liked" },
-            await new ScopedVault<Post, Guid>(
+            await new ScopedEntities<Post>(
                 memory.Recall()
-                    .Vault<Post>(),
-                scope,
-                author
+                    .Entities<Post>(),
+                scope(author)
             )
                 .Matching(post => post.LikeCount > 3)
                 .Select(post => post.Content)

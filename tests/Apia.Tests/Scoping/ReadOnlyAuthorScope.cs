@@ -5,14 +5,14 @@ using OneOf;
 
 namespace Apia.Tests.Scoping;
 
-/// <summary>An author who may read their own posts and change none of them.</summary>
-public sealed class ReadOnlyAuthorScope : IScope<Post, Guid>
+/// <summary>The posts of one author, who alone sees them; nobody changes or removes them.</summary>
+public sealed class ReadOnlyAuthorScope(Guid authorId) : IScope<Post>
 {
-    public bool Includes(Post entity, Guid authorId) => entity.AuthorId == authorId;
+    public bool Includes(Post entity) => entity.AuthorId == authorId;
 
-    public bool CanWrite(Post entity, Guid authorId) => false;
+    public bool CanWrite(Post entity) => false;
 
-    public bool CanDelete(Post entity, Guid authorId) => false;
+    public bool CanDelete(Post entity) => false;
 
-    public OneOf<Expression<Func<Post, bool>>, None> Condition(Guid authorId) => new None(typeof(Post));
+    public OneOf<Expression<Func<Post, bool>>, None> Condition() => new None(typeof(Post));
 }

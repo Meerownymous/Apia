@@ -8,12 +8,12 @@ using Apia;
 namespace Apia.File;
 
 /// <summary>
-/// The commit log of one directory, <c>.apia.&lt;generation&gt;.log</c>: a head naming the sequence it starts
-/// at, then one frame per commit, its sequence and length, the changed entities with their bytes, the steps
-/// they leave waiting, and a checksum. Only the last frame can be cut short, so the checksum is asked of the
-/// last frame alone, and a memory reads on from where it last stopped.
+/// The commit log of one directory, <c>.apia.&lt;generation&gt;.log</c>: a head naming the sequence it starts at,
+/// then one frame per commit, its sequence and length, the changed entities with their bytes, the steps they leave
+/// waiting, and a checksum. Only the last frame can be cut short, so the checksum is asked of the last frame alone,
+/// and reading goes on from where it last stopped.
 /// </summary>
-/// <param name="directory">The directory whose commits the log holds.</param>
+/// <param name="directory">The directory the log lies in.</param>
 public sealed class FileCommitLog(string directory) : ICommitLog
 {
     // The head of a log: the sequence it starts at in 19 digits and a newline.
@@ -48,7 +48,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
 
     public async Task Append(
         LogState basis,
-        IReadOnlyCollection<OneOf<SavedEntity, RemovedEntity>> changes,
+        IReadOnlyCollection<OneOf<EntitySave, EntityRemoval>> changes,
         IReadOnlyCollection<string> waiting
     )
     {
@@ -71,7 +71,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         }
         catch
         {
-            // A frame that may not stand whole on the disk leaves the log as the state found it.
+            // A frame that may not stand whole on the disk leaves the log as the given state has it.
             log.SetLength(basis.Length);
             throw;
         }
@@ -202,7 +202,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                     frame =>
                     {
                         frames.Add(frame);
-                        at += FrameHead + frame.Length + FrameTail;
+                        at += FrameHead + frame.BodyLength + FrameTail;
                         return true;
                     },
                     _ => false
@@ -218,7 +218,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                 at
             )
                 .Match(
-                    frame => bytes.Length - at >= FrameHead + frame.Length + FrameTail
+                    frame => bytes.Length - at >= FrameHead + frame.BodyLength + FrameTail
                         ? OneOf<FrameSpan, None>.FromT0(frame)
                         : new None(typeof(FrameSpan)),
                     none => none
@@ -258,11 +258,11 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     /// <summary>Whether the checksum at the tail of this frame matches its head and changes.</summary>
     private static bool Holds(byte[] bytes, FrameSpan frame) =>
         Checksum(
-            bytes.AsSpan((int)frame.Start, FrameHead + frame.Length)
+            bytes.AsSpan((int)frame.Start, FrameHead + frame.BodyLength)
         )
             .AsSpan()
             .SequenceEqual(
-                bytes.AsSpan((int)frame.Start + FrameHead + frame.Length, FrameTail - 1)
+                bytes.AsSpan((int)frame.Start + FrameHead + frame.BodyLength, FrameTail - 1)
             );
 
     /// <summary>The first half of the SHA-256 of these bytes, in upper-case hexadecimal ASCII.</summary>
@@ -278,10 +278,10 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     private static LogState Added(LogState state, byte[] bytes, FrameSpan frame, long offset)
     {
         var types = state.Types.ToBuilder();
-        var waiting = state.Waiting.ToBuilder();
-        var changes = state.Changes;
+        var waiting = state.WaitingSteps.ToBuilder();
+        var changes = state.ChangeCount;
         var at = (int)frame.Start + FrameHead;
-        var end = at + frame.Length;
+        var end = at + frame.BodyLength;
         while (at < end)
         {
             var newline = Array.IndexOf(bytes, (byte)'\n', at, end - at);
@@ -326,10 +326,10 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         return state with
         {
             Sequence = frame.Sequence,
-            Length = offset + frame.Start + FrameHead + frame.Length + FrameTail,
-            Changes = changes,
+            Length = offset + frame.Start + FrameHead + frame.BodyLength + FrameTail,
+            ChangeCount = changes,
             Types = types.ToImmutable(),
-            Waiting = waiting.ToImmutable()
+            WaitingSteps = waiting.ToImmutable()
         };
     }
 
@@ -346,7 +346,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             Path.Combine(folder, type),
             out var known
         )
-            ? known with { Generation = sequence, Entries = known.Entries.SetItem(id, entry) }
+            ? known with { Sequence = sequence, Entries = known.Entries.SetItem(id, entry) }
             : new TypeLog(
                 folder,
                 type,
@@ -357,7 +357,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     /// <summary>The bytes of one frame: its head, its changes and waiting steps, and its checksum.</summary>
     private static byte[] Frame(
         long sequence,
-        IReadOnlyCollection<OneOf<SavedEntity, RemovedEntity>> changes,
+        IReadOnlyCollection<OneOf<EntitySave, EntityRemoval>> changes,
         IReadOnlyCollection<string> waiting
     )
     {
@@ -402,6 +402,6 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             ? number
             : new None(typeof(long));
 
-    /// <summary>A frame within bytes read from the log: where it starts, its sequence and the length of its changes.</summary>
-    private sealed record FrameSpan(long Start, long Sequence, int Length);
+    /// <summary>A frame within bytes read from the log: where it starts, its sequence and the length of its body.</summary>
+    private sealed record FrameSpan(long Start, long Sequence, int BodyLength);
 }

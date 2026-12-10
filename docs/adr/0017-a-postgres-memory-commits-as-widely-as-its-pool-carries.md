@@ -24,7 +24,7 @@ queue for a connection and throughput collapses. Pool of 40, 64 units of work:
 - A turn wider than the pool collapses; the README names the bound. The best width depends on the
   workload.
 - Reads stay outside the turn (ADR-0012).
-- `PostgresBranchTests` holds that a turn of two runs at most two transactions at once.
+- `PostgresMemoryTests` holds that a turn of two runs at most two transactions at once.
 
 ## Considered Options
 

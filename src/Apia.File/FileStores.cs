@@ -4,7 +4,7 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>The on-disk stores of one memory under one directory, all staging into the same staged files.</summary>
+/// <summary>Stores in files under one directory, all staging their writes among the given files.</summary>
 public sealed class FileStores(
     string directory,
     IIdentities identities,
@@ -20,10 +20,10 @@ public sealed class FileStores(
             typeof(T),
             _ =>
                 new FileStore<T>(
-                    new GivenIdentity<T>(identities),
+                    new IdVerifyingIdentity<T>(identities),
                     staged,
                     guard,
-                    new IndexedEntityFile<T>(directory, new EntityJson<T>())
+                    new IndexedEntityFiles<T>(directory, new SystemTextEntityJson<T>())
                 )
         );
 }
