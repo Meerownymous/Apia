@@ -38,16 +38,18 @@ pool of 12, 400 commits:
 Commits a second, two or three runs each, with the session owning its transaction as it did before
 [ADR-0020](0020-a-postgres-commit-owns-its-transaction.md).
 
-Racers that each count a type nobody writes and save one post, Postgres, 200 commits, milliseconds:
+Racers that each count a type nobody writes and save one post, Postgres, 200 commits, milliseconds, one run of each
+variant over both Postgres memories:
 
-| Racers | Without the question | Whole table read in the turn | Records by id, sequential scans off |
-| --- | --- | --- | --- |
-| 1 | 228–355 | 815–824 | 882–955 |
-| 8 | 145–162 | 621–696 | 238–254 |
-| 64 | 146–223 | 816–889 | 234–242 |
+| Racers | Without the question | Whole table read in the turn | Records by id | Records by id, sequential scans off |
+| --- | --- | --- | --- | --- |
+| 1 | 228–355 | 759–815 | 746–824 | 882–892 |
+| 8 | 142–162 | 675–696 | 621–691 | 220–254 |
+| 64 | 146–223 | 863–889 | 816–833 | 234–265 |
 
-The whole-table read rolled back about 2 000 transactions per 200 commits at 64 racers, each as a read/write
-dependency among serializable transactions; records by id with sequential scans off rolled back none.
+Eight racers and more gain from both steps together; a racer by itself pays for the statement that turns the scans off.
+Postgres counted about 6 600 rolled back transactions over the run that read the whole table, and about 1 000 over the
+run with sequential scans off.
 
 ## Consequences
 
@@ -62,9 +64,9 @@ dependency among serializable transactions; records by id with sequential scans 
   remembered `All` over a large type holds that type once. Asked again, it streams.
 - An aggregate's fingerprint is the sum of its elements' hashes modulo 2^256, built while the stream runs.
 - A commit reads the type commits once before the turn and once inside it, whatever the number of questions; inside
-  the turn it reads the records of its questions' types alone, spread times their number. Ram and File read them
-  through `Matching`, which compiles its condition: a commit carrying questions costs 0,1 ms more there, up to 1 ms
-  with 100 questions.
+  the turn it reads the records of its questions' types alone, spread times their number. On Ram a commit carrying
+  one question took 0,1 ms more for it, and one carrying 100 took 0,2–1,1 ms more; on File the difference stays within
+  the spread between runs.
 - A commit leaves the turn and asks again for as long as other commits keep writing its types; a branch whose
   questions span a type written without pause waits on it.
 - Amends guardrails 4, 7 and 8 of [ADR-0004](0004-commit-protects-query-decisions-by-answer-comparison.md):
