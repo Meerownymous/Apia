@@ -197,7 +197,7 @@ Each question has turned a name down before.
 ## Tests
 
 - A test class is named after the class it tests, with Tests appended. A suite that drives an interface across every backend, or holds a surface to its promises, is named for what it holds to.
-- A test class holds tests only, and a test asserts once.
+- A test class holds tests only, and a test asserts once. A private static helper, a private type nested in the class and a private constant stand beside the tests. A helper that asserts counts as an assertion, and so does `Assert.Multiple`. An assertion whose value another assertion compares leads up to it: `Assert.Equal(message, Assert.Throws<…>(…).Message)` asserts once.
 - A new test fails against the old code, and the whole suite runs against a real Postgres.
 - A type made for tests stands by what it is: an entity in `Entities`, a query's result beside the query.
 

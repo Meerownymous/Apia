@@ -446,7 +446,11 @@ UseCases/
 
 - A test class is named after the class it tests, `PostgresStoreTests` for `PostgresStore`. A suite that drives an
   interface across every backend, or holds a surface to its promises, is named for what it holds to.
-- A test class holds tests only, and a test asserts once.
+- A test class holds tests only, and a test asserts once. A private static helper, a private type nested in the class and
+  a private constant stand beside the tests.
+- A helper that asserts counts as an assertion at each call, and so does `Assert.Multiple` beside the assertions it holds.
+  An assertion whose value another assertion compares leads up to it: `Assert.Equal(message, Assert.Throws<…>(…).Message)`
+  asserts once. A `Verify` method of the Roslyn testing packages is an assertion.
 - A new test fails against the old code.
 - The whole suite runs against a real Postgres, with nothing skipped.
 - A type made for tests stands by what it is: an entity in `Entities`, a query's result beside the query.
@@ -588,3 +592,5 @@ await recall
 | APIA4005 | fails | A function that makes one thing of another is named for both, `identitiesAsMemory`. |
 | APIA4006 | fails | A method that gives back what it is handed is named for the change: `Imprinted(memory)`. |
 | APIA4007 | fails | A type is not named Handler, Producer or Factory. |
+| APIA5001 | fails | A test class holds tests; a private static helper, a private nested type and a private constant pass. |
+| APIA5002 | fails | A test asserts once; a helper that asserts and `Assert.Multiple` count, and an assertion that only hands its value to another one does not. |
