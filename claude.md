@@ -75,6 +75,8 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - is an outcome → what came of it: Committed, NoSuchPost
 - is an extension class → the one thing it composes, singular, Smarts: IdentitySmarts
 
+A noun in front leaves open how it belongs to the noun behind it, and a reader fills the gap with the names they know: a FileStore keeps its data in files, so a BlueprintMemory would keep blueprints. It keeps entities, and the blueprints only shaped it. A participle fills the gap: ImprintedMemory says what happened to the memory, and the verb names the doer, for blueprints alone imprint. So a noun stands in front where the object keeps its data in it or is made of it, and a participle where something was done to it.
+
 ### Methods and functions
 
 - hands out something of its own → noun: `memory.Recall()`

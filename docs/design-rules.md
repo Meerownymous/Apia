@@ -123,6 +123,19 @@ noting sets it apart: `LocationNotingContents`.
 | is an outcome | what came of it | `Committed`, `Stale`, `NoSuchPost` |
 | is an extension class | the one thing it composes, singular, `Smarts` | `IdentitySmarts`, `ScopeSmarts` |
 
+#### A noun or a participle in front
+
+A noun in front leaves open how it belongs to the noun behind it, so a reader fills the gap with the names they know. A
+`FileStore` keeps its data in files, and by that pattern a `BlueprintMemory` keeps blueprints. It keeps entities, and
+the blueprints only shaped it: the name sends the reader the wrong way.
+
+A participle fills the gap, for its verb says what happened. An `ImprintedMemory` is a memory, and something imprinted
+it. Who did follows from the verb, which belongs to one pillar alone: blueprints imprint, warps warp, scopes scope. So
+the participle names the doer along with the deed, and the name stands beside `WarpedMemory` and `ScopedMemory`.
+
+- A noun stands in front where the object keeps its data in it, or is made of it: `FileStore`, `StoreCommit`.
+- A participle stands in front where something was done to the object. Its verb is the one the doer brings along.
+
 Queries, use cases, identities and test classes have their shapes under [Query](#query), [Folders](#folders) and
 [Tests](#tests).
 
