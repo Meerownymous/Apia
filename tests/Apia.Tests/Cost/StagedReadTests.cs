@@ -29,7 +29,6 @@ public sealed class StagedReadTests
             .ToList();
         foreach (var post in staged)
             await branch.Save(post);
-        resolved.Clear();
         foreach (var look in Enumerable.Range(0, read))
             await branch.Entity<Post>(Guid.NewGuid());
 

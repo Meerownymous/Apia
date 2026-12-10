@@ -42,7 +42,7 @@ build checks; a review holds the rest.
 ## Names
 
 - An object's name says what it is. `Handler`, `Producer` and `Factory` are avoided.
-- An interface is named for how it behaves, whoever uses it: `IEntitiesById` holds one entity under each id.
+- An interface is named for how it behaves, whoever uses it: `IGuard` gives each piece of work its turn.
 - A class is named for what is special about it: `StoreCommitStep` is an `ICommitStep`. Its interface's name without
   the `I` says nothing special and is left free.
 - `AsX` turns what it is given into an `X` and adds nothing: `AsIdentity`, `AsMemory`.

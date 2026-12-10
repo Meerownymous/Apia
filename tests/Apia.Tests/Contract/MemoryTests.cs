@@ -649,26 +649,6 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Entities_Entity_ReturnsNotFound_WhenTheCommitFailed(ITheoryMemories memories)
-    {
-        var memory = memories.Memory(new EmptyWarps());
-        var measurement = new Measurement(Guid.NewGuid(), 21.5);
-        var branch = memory.Branches()
-            .Branch();
-        await branch.Save(measurement);
-        await branch.Save(
-            new Note(Guid.NewGuid(), "an entity no identity was given for")
-        );
-        try { await branch.Commit(); } catch (InvalidOperationException) { }
-
-        Assert.True(
-            await memory.Entity<Measurement>(measurement.MeasurementId)
-                .Match(_ => false, _ => true)
-        );
-    }
-
-    [SkippableTheory]
-    [ClassData(typeof(Backends))]
     public async Task Commit_ReportsCommitted_WhenNothingItReadChanged(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -1274,16 +1254,17 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Branch_Commit_Fails_WhenAnEntitysIdIdentifiesNothing(ITheoryMemories memories)
+    public async Task Branch_Save_Fails_WhenAnEntitysIdIdentifiesNothing(ITheoryMemories memories)
     {
         var branch = memories.Memory(new EmptyWarps())
             .Branches()
             .Branch();
-        await branch.Save(
-            new User(Guid.Empty, "Ada")
-        );
 
-        await Assert.ThrowsAnyAsync<InvalidOperationException>(() => branch.Commit());
+        await Assert.ThrowsAnyAsync<InvalidOperationException>(() =>
+            branch.Save(
+                new User(Guid.Empty, "Ada")
+            )
+        );
     }
 
     [SkippableTheory]

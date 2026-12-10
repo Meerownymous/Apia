@@ -32,7 +32,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 ## Names
 
 - An object's name says what it IS. Handler, Producer and Factory are avoided.
-- An interface is named for how it behaves, whoever uses it: IEntitiesById.
+- An interface is named for how it behaves, whoever uses it: IGuard.
 - A class is named for what is special about it: StoreCommitStep over ICommitStep. It never carries its interface's name with the I dropped.
 - `AsX` turns what it is given into an X and adds nothing: AsIdentity, AsMemory.
 - A method that returns something is a noun, and one that acts is a verb. A bool method states a fact: Includes, CanWrite.

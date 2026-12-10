@@ -91,7 +91,7 @@ These are harness mistakes and no findings:
 1. **An id of all zeroes** ([ADR-0014](../adr/0014-an-id-of-all-zeroes-identifies-nothing.md)): "A use
    case saving under a default id, or one counted up from zero, fails on every backend." Ids derived from
    the index start at 1: `Guid.ParseExact($"{index + 1:x32}", "N")`.
-2. **`Note`** has no identity in `ExampleIdentities`; its first commit throws.
+2. **`Note`** has no identity in `ExampleIdentities`; its first save throws.
 3. **The condition language** ([ADR-0016](../adr/0016-a-condition-reaches-a-backend-as-members-and-values.md)):
    only members, comparisons, `&&`/`||`/`!`, `Contains`/`StartsWith`/`EndsWith` and `Contains` over values
    reach a backend. Arithmetic on a member such as `post.Content.Length`, and a value with a lambda inside,

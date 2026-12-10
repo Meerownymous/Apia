@@ -14,22 +14,26 @@ namespace Apia.Memory.Branch;
 /// </summary>
 public sealed class BranchStaging<T>(IIdentity<T> identity) : IStaging<T>
 {
-    private readonly IEntitiesById<T> saved = new LatestSaved<T>(identity);
+    private readonly Dictionary<Guid, T> saved = new();
     private readonly HashSet<Guid> removed = new();
     private readonly Dictionary<Guid, Guid> found = new();
     private readonly HashSet<Guid> absent = new();
 
     public void Save(T entity)
     {
+        var id = Id(entity);
         lock (saved)
-            saved.Hold(entity);
+        {
+            saved[id] = entity;
+            removed.Remove(id);
+        }
     }
 
     public void Delete(Guid id)
     {
         lock (saved)
         {
-            saved.Drop(id);
+            saved.Remove(id);
             removed.Add(id);
         }
     }
@@ -38,23 +42,11 @@ public sealed class BranchStaging<T>(IIdentity<T> identity) : IStaging<T>
 
     public IStagedChanges Changes(IStore<T> store) => new StagingChanges(this, store);
 
-    /// <summary>The staged saves, one entity per id.</summary>
-    private IReadOnlyDictionary<Guid, T> Saves() => saved.Entities();
-
-    /// <summary>Every id the branch removes: it staged the removal and saved nothing under the id in these saves.</summary>
-    private IReadOnlySet<Guid> Removals(IReadOnlyDictionary<Guid, T> saves) =>
-        removed.Where(id => !saves.ContainsKey(id))
-            .ToHashSet();
-
     /// <summary>The staged saves and removals as they stand now, which later changes leave as they are.</summary>
     private (IReadOnlyDictionary<Guid, T> Saves, IReadOnlySet<Guid> Removals) Standing()
     {
         lock (saved)
-        {
-            var saves = Saves()
-                .ToDictionary(entry => entry.Key, entry => entry.Value);
-            return (saves, Removals(saves));
-        }
+            return (new Dictionary<Guid, T>(saved), new HashSet<Guid>(removed));
     }
 
     /// <summary>Whether the branch saves or removes this id, which then reads as the entity saved or as absent.</summary>
@@ -62,9 +54,8 @@ public sealed class BranchStaging<T>(IIdentity<T> identity) : IStaging<T>
     {
         lock (saved)
         {
-            var saves = Saves();
-            staged = saves.TryGetValue(id, out var entity) ? entity : new NotFound(id);
-            return saves.ContainsKey(id) || removed.Contains(id);
+            staged = saved.TryGetValue(id, out var entity) ? entity : new NotFound(id);
+            return saved.ContainsKey(id) || removed.Contains(id);
         }
     }
 
@@ -166,30 +157,20 @@ public sealed class BranchStaging<T>(IIdentity<T> identity) : IStaging<T>
                     .ToList();
         }
 
-        public IReadOnlyCollection<Changed> Writes() => Writes(staging.Saves());
-
-        public Task Apply() => Apply(staging.Saves(), staging.Reads());
-
-        /// <summary>Every id the branch saves or removes, once, judged against these saves.</summary>
-        private IReadOnlyCollection<Changed> Writes(IReadOnlyDictionary<Guid, T> saves) =>
-            saves.Keys
-                .Concat(
-                    staging.Removals(saves)
-                )
+        public IReadOnlyCollection<Changed> Writes() =>
+            staging.saved.Keys
+                .Concat(staging.removed)
                 .Select(id => new Changed(typeof(T), id))
                 .ToList();
 
-        /// <summary>Writes these saves and the removals beside them on these reads, where the branch staged or read anything.</summary>
-        private Task Apply(IReadOnlyDictionary<Guid, T> saves, Reads read)
-        {
-            var removals = staging.Removals(saves);
-            return saves.Count + removals.Count == 0 && new ReadIds(read).Count == 0
+        /// <summary>Writes the saves and the removals on the reads, where the branch staged or read anything.</summary>
+        public Task Apply() =>
+            staging.saved.Count + staging.removed.Count == 0 && new ReadIds(staging.Reads()).Count == 0
                 ? Task.CompletedTask
                 : store.Write(
-                    saves.Values.ToList(),
-                    removals,
-                    read
+                    staging.saved.Values.ToList(),
+                    staging.removed,
+                    staging.Reads()
                 );
-        }
     }
 }

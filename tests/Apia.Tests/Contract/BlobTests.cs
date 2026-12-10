@@ -10,6 +10,7 @@ using Apia.Tests.Backend;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Scoping;
+using Apia.Tests.Storing;
 using Xunit;
 
 namespace Apia.Tests.Contract;
@@ -319,7 +320,7 @@ public sealed class BlobTests
     [ClassData(typeof(Backends))]
     public async Task Entities_Entity_ReturnsNotFound_WhenTheCommitFailed(ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyWarps());
+        var memory = memories.Memory(new EmptyWarps(), new RefusingStore<Comment>());
         var id = Guid.NewGuid();
         var failing = memory.Branches()
             .Branch();
@@ -332,7 +333,7 @@ public sealed class BlobTests
             )
         );
         await failing.Save(
-            new Note(Guid.NewGuid(), "a type without an identity fails the commit")
+            new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "refused", DateTime.UnixEpoch)
         );
         await Record.ExceptionAsync(failing.Commit);
 
@@ -920,9 +921,10 @@ public sealed class BlobTests
     {
         var written = new List<Guid>();
         var removed = new List<Guid>();
-        var memory = memories.Memory(
-            new EmptyWarps(),
-            new RecordedContents(new RamContents(), written, removed)
+        var memory = new BlobMemory<Poster>(
+            new RecordedContents(new RamContents(), written, removed),
+            new AsIdentity<Poster>(poster => poster.PosterId),
+            memories.Memory(new EmptyWarps(), new RefusingStore<Comment>())
         );
         var failing = memory.Branches()
             .Branch();
@@ -935,7 +937,7 @@ public sealed class BlobTests
             )
         );
         await failing.Save(
-            new Note(Guid.NewGuid(), "a type without an identity fails the commit")
+            new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "refused", DateTime.UnixEpoch)
         );
         await Record.ExceptionAsync(failing.Commit);
 
