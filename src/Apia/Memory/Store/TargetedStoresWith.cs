@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.Memory.Store;
 
-/// <summary>The given stores, extended by the store of one more entity type, made for each target.</summary>
+/// <summary>The given stores, extended by the store of one more entity, made for each target.</summary>
 public sealed class TargetedStoresWith<TTarget, TEntity>(
     ITargetedStores<TTarget> inner,
     Func<TTarget, IStore<TEntity>> store

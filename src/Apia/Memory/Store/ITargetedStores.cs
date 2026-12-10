@@ -7,8 +7,8 @@ namespace Apia.Memory.Store;
 public interface ITargetedStores<in TTarget>
 {
     /// <summary>
-    /// The store of type T, writing into the given target and nowhere else, or <see cref="None"/> where there is none
-    /// for T.
+    /// The store of one entity, writing into the given target and nowhere else, or <see cref="None"/> where there is none
+    /// for it.
     /// </summary>
     OneOf<IStore<T>, None> Store<T>(TTarget target);
 }

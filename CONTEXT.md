@@ -12,17 +12,17 @@ Everything a **Memory** stores, identified by a Guid.
 _Avoid_: Record, document, item, content
 
 **Blob**:
-An **Entity** of opaque raw data of any size, read and written as a stream; an entity type of its own,
+An **Entity** of opaque raw data of any size, read and written as a stream; an entity of its own,
 referred to by id.
 _Avoid_: Attachment, streamable, asset, file, binary
 
 **Blueprint**:
-What a **Memory** is to hold: **Entity** types, each with its id and the **Features** it has (`IBlueprint`; one type is
+What a **Memory** is to hold: **Entities**, each with its id and the **Features** it has (`IBlueprint`; one entity is
 an `EntityBlueprint<T>`, several are a `JoinedBlueprint`). It is free of any **Backend**.
 _Avoid_: Mapping, schema, registration, model, setup, configuration
 
 **Feature**:
-What a **Memory** offers for an **Entity** type beyond storing it (`IFeature`; `BlobFeature`).
+What a **Memory** offers for an **Entity** beyond storing it (`IFeature`; `BlobFeature`).
 _Avoid_: Plugin, extension, capability
 
 **Memory**:
@@ -61,7 +61,7 @@ A place beneath the **Memory** where a part is replaced by a specialised one: th
 _Avoid_: Theme, hook, plug-in point
 
 **Entities**:
-Read access to the entities of one type; the store keeps them, the entities ask it.
+Read access to what a **Memory** keeps of one **Entity**; the store keeps them, the entities ask it.
 _Avoid_: Vault, repository
 
 **Condition**:
@@ -70,7 +70,7 @@ alike.
 _Avoid_: Predicate, filter, expression, where clause
 
 **Store**:
-The persistence of one entity type in one backend, committing in its memory's one transaction.
+The persistence of one **Entity** in one backend, committing in its memory's one transaction.
 
 **Branch**:
 A unit of work and the way to write: reads through it see its staged changes, and a commit makes them
@@ -92,19 +92,19 @@ The outcome of a commit whose reads went out of date, naming each **Changed** en
 the use case decides what follows, and Apia never repeats a branch.
 
 **Changed**:
-An entity a branch read that another branch has written since, named by type and id.
+An entity a branch read that another branch has written since, named by what it is and its id.
 
 **Question**:
 A **Query** that answers itself or a stream of **Entities**, asked through a **Branch** and remembered with its answer
-and the entity types it opened, so the commit asks it again
+and the entities it opened, so the commit asks it again
 ([ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md)).
 
 **Changed answer**:
 A **Question** whose answer differs at commit, named by its query as the query prints.
 
 **Revision**:
-An entity that stands for all entities of one type (`Revision<T>`), written anew by every commit that writes the type;
-a **Question** is asked again where a revision of its types moved
+Stands for everything stored of one **Entity** (`Revision<Post>` for all posts), written anew by every commit that
+writes one; a **Question** is asked again where a revision of its entities moved
 ([ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-types.md)).
 
 **Absent**:
@@ -112,7 +112,7 @@ An id a branch read as empty, remembered so that an entity arriving under it mak
 _Avoid_: Missing, empty, not found (NotFound is a read's answer)
 
 **Query**:
-A question asked of a **Memory**, carrying its own implementation. The entity types it reads are noted
+A question asked of a **Memory**, carrying its own implementation. The entities it reads are noted
 each time it answers.
 
 **Aggregate**:
@@ -124,7 +124,7 @@ _Avoid_: View
 
 **Warp**:
 A backend-specific implementation of a **Query**, chosen at composition, reaching the same answer by a
-shorter way within every **Scope**. Names the entity types its own statement reads.
+shorter way within every **Scope**. Names the entities its own statement reads.
 _Avoid_: Override, Boost, Speedup
 
 **Scope**:

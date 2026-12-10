@@ -4,7 +4,7 @@ using OneOf;
 namespace Apia.Identity;
 
 /// <summary>
-/// Identities of the one type TEntity, whose id the given member holds: <c>new EntityIdentities&lt;Post&gt;(post =>
+/// Identities of one entity, whose id the given member holds: <c>new EntityIdentities&lt;Post&gt;(post =>
 /// post.PostId)</c>.
 /// </summary>
 public sealed class EntityIdentities<TEntity>(Expression<Func<TEntity, Guid>> member) : IIdentities

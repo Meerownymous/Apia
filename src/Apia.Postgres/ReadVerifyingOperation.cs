@@ -11,12 +11,12 @@ using Weasel.Postgresql;
 namespace Apia.Postgres;
 
 /// <summary>
-/// The given reads of one entity type, verified by the database; where one has moved, a <see
+/// The given reads of one table, verified by the database; where one has moved, a <see
 /// cref="DBConcurrencyException"/> carries every moved one in its data under the key <c>typeof(Changed)</c>.
 /// </summary>
 public sealed class ReadVerifyingOperation(IDocumentType mapping, Reads read) : IStorageOperation
 {
-    // Marten's interface asks for the property; it names the type whose table is asked.
+    // Marten's interface asks for the property; it names the entities whose table is asked.
     public Type DocumentType => mapping.DocumentType;
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)

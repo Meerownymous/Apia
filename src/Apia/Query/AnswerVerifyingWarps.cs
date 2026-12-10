@@ -8,7 +8,7 @@ namespace Apia.Query;
 
 /// <summary>
 /// The given warps, failing where a warp's answer, narrowed by the condition it is handed, differs from its query's
-/// own, or where the query opens a type the warp neither names nor opens through its recall.
+/// own, or where the query opens an entity the warp neither names nor opens through its recall.
 /// </summary>
 public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
 {
@@ -122,7 +122,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         return answer;
     }
 
-    /// <summary>Stops the question when the two answers differ or the query opened a type the warp leaves out.</summary>
+    /// <summary>Stops the question when the two answers differ or the query opened an entity the warp leaves out.</summary>
     private static void Hold(Type asked, string warped, string own, IEnumerable<Type> opened, IEnumerable<Type> covered)
     {
         if (warped != own)
@@ -141,7 +141,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             );
     }
 
-    /// <summary>The types a warp names, none where there is no warp.</summary>
+    /// <summary>The entities a warp names, none where there is no warp.</summary>
     private static IEnumerable<Type> Named(OneOf<IEnumerable<Type>, None> readTypes) =>
         readTypes.Match(named => named, _ => Type.EmptyTypes);
 

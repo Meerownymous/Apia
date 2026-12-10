@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>Scopes extended by one rule cover the type of that rule and every type the scopes they extend cover.</summary>
+/// <summary>Scopes extended by one rule cover the entities of that rule and all that the scopes they extend cover.</summary>
 public sealed class ScopesWithTests
 {
     [Fact]

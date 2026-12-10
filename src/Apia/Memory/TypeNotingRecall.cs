@@ -6,8 +6,8 @@ using OneOf;
 namespace Apia.Memory;
 
 /// <summary>
-/// The given recall, noting every entity type a query opens while it answers; a query asked within counts for the
-/// outer one, and a warp's types are the ones it names.
+/// The given recall, noting every entity a query opens while it answers; a query asked within counts for the
+/// outer one, and a warp opens the ones it names.
 /// </summary>
 public sealed class TypeNotingRecall(IRecall inner, IWarps warps, IProducerConsumerCollection<Type> opened) : IRecall
 {
@@ -42,7 +42,7 @@ public sealed class TypeNotingRecall(IRecall inner, IWarps warps, IProducerConsu
     public IEntities<T> Entities<T>() =>
         Noted(inner.Entities<T>(), [typeof(T)], opened);
 
-    /// <summary>The given answer, once the named types are noted as opened.</summary>
+    /// <summary>The given answer, once the named entities are noted as opened.</summary>
     private static TAnswer Noted<TAnswer>(
         TAnswer answer,
         IEnumerable<Type> named,
@@ -54,7 +54,7 @@ public sealed class TypeNotingRecall(IRecall inner, IWarps warps, IProducerConsu
         return answer;
     }
 
-    /// <summary>The types a warp names, none where there is no warp.</summary>
+    /// <summary>The entities a warp names, none where there is no warp.</summary>
     private static IEnumerable<Type> Named(OneOf<IEnumerable<Type>, None> readTypes) =>
         readTypes.Match(named => named, _ => Type.EmptyTypes);
 }

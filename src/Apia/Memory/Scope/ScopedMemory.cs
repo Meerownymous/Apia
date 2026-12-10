@@ -9,12 +9,12 @@ namespace Apia.Memory.Scope;
 /// </summary>
 /// <remarks>
 /// A warp answers inside the scopes as well: an aggregate warp's results pass the rule of their scope, and a query
-/// whose warp names a scoped type the scope cannot test in its answer answers by itself. Over a memory that has
+/// whose warp names a scoped entity the scope cannot test in its answer answers by itself. Over a memory that has
 /// scopes already, a warp reading past its recall reads past those.
 /// </remarks>
 /// <param name="inner">The memory the scopes narrow.</param>
 /// <param name="warps">The answers to queries, held to the scopes.</param>
-/// <param name="scopes">The rules, one for each entity type that needs one.</param>
+/// <param name="scopes">The rules, one for each entity that needs one.</param>
 public sealed class ScopedMemory(
     IMemory inner,
     IWarps warps,

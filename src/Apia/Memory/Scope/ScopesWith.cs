@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>The given scopes combined with the rule for one more entity type.</summary>
+/// <summary>The given scopes combined with the rule for one more entity.</summary>
 public sealed class ScopesWith<TEntity>(IScopes inner, IScope<TEntity> scope)
     : IScopes
 {

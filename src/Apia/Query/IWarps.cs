@@ -17,13 +17,13 @@ public interface IWarps
     OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall);
 
     /// <summary>
-    /// The entity types the given aggregate query's warp reads past its recall, or <see cref="None"/> where it has no
+    /// The entities the given aggregate query's warp reads past its recall, or <see cref="None"/> where it has no
     /// warp.
     /// </summary>
     OneOf<IEnumerable<Type>, None> ReadTypes<T>(IAggregateQuery<T> query);
 
     /// <summary>
-    /// The entity types the given projection query's warp reads past its recall, or <see cref="None"/> where it has
+    /// The entities the given projection query's warp reads past its recall, or <see cref="None"/> where it has
     /// no warp.
     /// </summary>
     OneOf<IEnumerable<Type>, None> ReadTypes<T>(IProjectionQuery<T> query);

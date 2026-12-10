@@ -131,7 +131,7 @@ public sealed class FileMemoryTests
                     .Replace("\"untouched\"", "###########")
             );
         // Every rewrite leaves the earlier bytes behind, so these commits outgrow the live entities many
-        // times over and the type's file is compacted along the way. Each one changes more entities than the
+        // times over and their file is compacted along the way. Each one changes more entities than the
         // log holds, so each one is merged into the index.
         var beside = Enumerable.Range(0, 300)
             .Select(_ => Guid.NewGuid())
@@ -168,7 +168,7 @@ public sealed class FileMemoryTests
         var seeding = memory.Branches()
             .Branch();
         await seeding.Save(deleted);
-        // The entities that stay outweigh the deleted one, so the type's file is not copied afresh.
+        // The entities that stay outweigh the deleted one, so their file is not copied afresh.
         foreach (var kept in Enumerable.Range(0, 10))
             await seeding.Save(
                 new User(Guid.NewGuid(), $"a name that stays, number {kept}")
@@ -199,7 +199,7 @@ public sealed class FileMemoryTests
         var seeding = memory.Branches()
             .Branch();
         await seeding.Save(changed);
-        // The entities that stay outweigh the earlier state, so the type's file is not copied afresh.
+        // The entities that stay outweigh the earlier state, so their file is not copied afresh.
         foreach (var kept in Enumerable.Range(0, 10))
             await seeding.Save(
                 new User(Guid.NewGuid(), $"a name that stays, number {kept}")
@@ -396,7 +396,7 @@ public sealed class FileMemoryTests
         var users = Enumerable.Range(0, 10_000)
             .ToDictionary(index => Guid.ParseExact($"{2 * index + 2:x32}", "N"), index => $"short {index}");
         // Every entity is written long, then short, so the bodies hold more than twice the live bytes and the
-        // next merge compacts the type.
+        // next merge compacts their file.
         foreach (var round in new[] { "seeded with a name long enough to outweigh the short one", "" })
         {
             var writing = memory.Branches()

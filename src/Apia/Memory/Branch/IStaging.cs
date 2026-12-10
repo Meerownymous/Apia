@@ -4,7 +4,7 @@ using Apia.Memory.Entities;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>Saves and removals of entities of type T, staged, and the reads they rest on.</summary>
+/// <summary>Saves and removals of entities, staged, and the reads they rest on.</summary>
 public interface IStaging<T>
 {
     /// <summary>Stages this entity to be saved, in place of whatever is staged under its id.</summary>

@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>Warps behind a scope name a warp's types only where that warp answers inside the scope.</summary>
+/// <summary>Warps behind a scope name a warp's entities only where that warp answers inside the scope.</summary>
 public sealed class ScopedWarpsTests
 {
     [Fact]

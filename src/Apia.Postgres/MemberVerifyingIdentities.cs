@@ -6,7 +6,7 @@ namespace Apia.Postgres;
 
 /// <summary>
 /// The given identities, as far as they name a member; one that computes its id throws InvalidOperationException
-/// naming the type.
+/// naming the entity.
 /// </summary>
 public sealed class MemberVerifyingIdentities(IIdentities inner) : IIdentities
 {

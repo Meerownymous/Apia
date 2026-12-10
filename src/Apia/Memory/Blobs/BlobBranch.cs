@@ -7,7 +7,7 @@ using OneOf;
 namespace Apia.Memory.Blobs;
 
 /// <summary>
-/// The given branch, saving and deleting blobs over details of type TDetails as well: a blob's raw data goes into the
+/// The given branch, saving and deleting blobs as well: a blob's raw data goes into the
 /// contents, and its details go into the branch.
 /// </summary>
 /// <remarks>Saving or deleting a blob reads the one it replaces.</remarks>

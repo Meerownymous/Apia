@@ -36,9 +36,9 @@ public interface IEntities<T>
 every condition. A condition is made of entity members, values, comparisons, `&&`, `||`, `!`, string
 `Contains`/`StartsWith`/`EndsWith` and `Contains` over a collection
 ([ADR-0016](docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md)): compute the rest before the read,
-or give the query a warp. `All` reads the whole type, so ask a query for anything large.
+or give the query a warp. `All` reads every entity, so ask a query for anything large.
 
-`recall.Entity<User>(id)`, `recall.All<User>()` and `recall.Matching<User>(user => …)` read through the entities of the type
+`recall.Entity<User>(id)`, `recall.All<User>()` and `recall.Matching<User>(user => …)` read through the entities
 in one call, and a branch and a memory take the same three. This is the preferred way to read.
 
 ```csharp
@@ -49,7 +49,7 @@ var greeting = await recall.Entity<User>(id).Match(
 
 ## Composing a memory
 
-A memory is ready once constructed. It takes one blueprint for each entity type, which names the type's id and
+A memory is ready once constructed. It takes one blueprint for each entity, which names its id and
 the features it has:
 
 ```csharp
@@ -80,7 +80,7 @@ blueprint ([ADR-0031](docs/adr/0031-an-identity-reaches-a-backend-as-an-expressi
 
 ### Blobs
 
-A type with a `BlobFeature` carries raw data of any size. It is saved and read as `AsBlob<T>`, under the id of its
+An entity with a `BlobFeature` carries raw data of any size. It is saved and read as `AsBlob<T>`, under the id of its
 details:
 
 ```csharp
@@ -90,7 +90,7 @@ var found = await recall.Entity<AsBlob<Poster>>(poster.PosterId);
 ```
 
 The raw data lies in the contents the feature names, wherever the memory keeps its entities: `RamContents`,
-`FileContents`, `PostgresContents` or an `IContents` of your own, each type in its own place or several in one. Raw
+`FileContents`, `PostgresContents` or an `IContents` of your own, each entity in its own place or several in one. Raw
 data under a location that no committed blob names is reached by nobody, so an object store serves as well. The
 entities of one memory stay together, so a commit holds for all of them
 ([ADR-0033](docs/adr/0033-a-memory-is-composed-of-blueprints.md)).
@@ -122,15 +122,15 @@ var inPostgres = new PostgresMemory(
 ```
 
 Configure that store so that its id members agree with the blueprints. The guard admits as many commits at
-once as its connection pool carries, and fewer where commits of one entity type race
+once as its connection pool carries, and fewer where commits of one entity race
 ([ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)). Give its connection
 string `Max Auto Prepare=32`, which made point reads 14 % faster and commits 6 % faster
 ([ADR-0021](docs/adr/0021-a-postgres-store-streams-and-saves-many-entities-at-once.md)).
 
 ## Queries
 
-A query carries its own implementation. An aggregate yields many results, a projection one. The entity
-types a query reads are recorded while it answers
+A query carries its own implementation. An aggregate yields many results, a projection one. The
+entities a query reads are recorded while it answers
 ([ADR-0018](docs/adr/0018-a-query-is-observed-and-a-warp-names-its-types.md)).
 
 ```csharp
@@ -148,7 +148,7 @@ unchanged on every backend.
 ## Warps
 
 The composition may give a backend a shorter way to a query's answer: a warp. A query keeps its values
-private and nests an envelope for its warps, which hands them over. A warp names the entity types its own
+private and nests an envelope for its warps, which hands them over. A warp names the entities its own
 statement reads. A query without a warp runs its own implementation.
 
 ```csharp
@@ -178,13 +178,13 @@ var warps = new EmptyWarps().With(new PostgresUserFeedWarp(documentStore));
 ```
 
 A warp answers within every scope: an aggregate's results pass the scope's inclusion rule, and a query
-whose warp names a scoped type the scope cannot test in its answer answers through its own implementation
+whose warp names a scoped entity the scope cannot test in its answer answers through its own implementation
 inside that scope ([ADR-0006](docs/adr/0006-scopes-hold-for-warps.md)). An aggregate warp narrows by the
-condition it is handed before any limit; behind a scope that states no condition for its result type,
+condition it is handed before any limit; behind a scope that states no condition for its results,
 the query answers itself.
 
 An application's tests compose its warps into `AnswerVerifyingWarps`, which answers every warped question by
-the query's own implementation as well and fails when the two answers differ or the query read a type
+the query's own implementation as well and fails when the two answers differ or the query read an entity
 the warp leaves out.
 
 ## Branches
@@ -213,11 +213,11 @@ await branch.Commit().Switch(
 A commit is `Stale` when an entity the branch read by id has changed since, an id it read as empty
 now holds one, or a stream through `All` or `Matching` or a query answering itself would now answer differently;
 `stale.Answers` names each such question by its query. The commit asks a question again only where another commit
-wrote a type it opened, beside the branch's own changes as they stood when it asked, and a stale commit leaves the
+wrote an entity it opened, beside the branch's own changes as they stood when it asked, and a stale commit leaves the
 stores as they were ([ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md),
 [ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-types.md)). A query is deterministic: one that reads a
 clock or a random number answers Stale whenever it is asked again. Two answers are the same where they show the same
-values, so an answer that shows none, such as a query's blob, answers Stale once another commit wrote its type.
+values, so an answer that shows none, such as a query's blob, answers Stale once another commit wrote its entities.
 
 Every commit is all or nothing. Two branches racing over one entity, or deciding on one answer, end as one
 `Committed` and one `Stale` ([ADR-0009](docs/adr/0009-the-one-commit-step-is-the-mediums-own.md)).
@@ -235,7 +235,7 @@ Every commit is all or nothing. Two branches racing over one entity, or deciding
   changed. A branch commits once.
 - **A blob** stands on its own: entities refer to it by id, and it goes when it is deleted itself. What you search by
   stands in an entity that refers to it.
-- **A bounded context** has one memory, composed once. A type that belongs in another system belongs in another bounded
+- **A bounded context** has one memory, composed once. An entity that belongs in another system belongs in another bounded
   context with a memory of its own.
 
 ## Scopes
@@ -257,7 +257,7 @@ var scoped = new ScopedMemory(
     memory, new EmptyWarps(), new EmptyScopes().With(new ConditionedAuthorScope(signedInUserId)));
 ```
 
-Make one `ScopedMemory` per signed-in user over the shared memory, holding every rule. Where a type answers to two
+Make one `ScopedMemory` per signed-in user over the shared memory, holding every rule. Where an entity answers to two
 rules, such as tenant and author, one scope states both.
 
 `Condition` hands the rule to the backend as an expression, or answers `None`. An id outside the scope reads as

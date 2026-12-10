@@ -6,7 +6,7 @@ using OneOf;
 namespace Apia.Memory.Blobs;
 
 /// <summary>
-/// The blobs over details of type TDetails, their details from the given entities and their raw data from the given
+/// Blobs, their details from the given entities and their raw data from the given
 /// contents; a read by condition throws InvalidOperationException.
 /// </summary>
 public sealed class BlobEntities<TDetails>(IEntities<BlobHead<TDetails>> details, IContents contents)

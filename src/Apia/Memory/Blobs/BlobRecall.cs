@@ -4,7 +4,7 @@ using Apia.Query;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>The given recall, giving back blobs over details of type TDetails as well, their raw data from the given contents.</summary>
+/// <summary>The given recall, giving back blobs as well, their raw data from the given contents.</summary>
 public sealed class BlobRecall<TDetails>(IContents contents, IRecall inner) : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>

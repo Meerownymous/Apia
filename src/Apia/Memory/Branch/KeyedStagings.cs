@@ -32,7 +32,7 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
         return copy;
     }
 
-    /// <summary>An empty staging of the type, kept.</summary>
+    /// <summary>An empty staging, kept.</summary>
     private IStaging<T> FirstStaging<T>() =>
         KeptStaging(
             new KeyedStaging<T>(

@@ -4,7 +4,7 @@ using Apia.Query;
 namespace Apia.Memory.Blueprints;
 
 /// <summary>
-/// The memory the given function makes over the identities of the types, with the features of the types, answering
+/// The memory the given function makes over the identities of the blueprint, with its features, answering
 /// queries through the given warps, which stand around everything else.
 /// </summary>
 public sealed class BlueprintMemory(IWarps warps, Func<IIdentities, IMemory> plain, IBlueprint types)

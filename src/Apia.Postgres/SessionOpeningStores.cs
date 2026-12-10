@@ -16,7 +16,7 @@ public sealed class SessionOpeningStores(
 {
     public IStore<T> Store<T>() => new SessionOpeningStore<T>(store, identities, specialised);
 
-    /// <summary>The entities of type T, each read in a session of its own.</summary>
+    /// <summary>The entities, each read in a session of its own.</summary>
     private sealed class SessionOpeningStore<T>(
         IDocumentStore store, IIdentities identities, ITargetedStores<IDocumentSession> specialised
     )
@@ -62,7 +62,7 @@ public sealed class SessionOpeningStores(
                 + "its own transaction: save through a branch and commit it."
             );
 
-        /// <summary>The store of type T in the given session.</summary>
+        /// <summary>The store in the given session.</summary>
         private IStore<T> Opened(IDocumentSession session) =>
             new PostgresStores(session, identities, specialised)
                 .Store<T>();

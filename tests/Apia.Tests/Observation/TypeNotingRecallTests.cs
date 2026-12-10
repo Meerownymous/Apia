@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Apia.Tests.Observation;
 
-/// <summary>A recall that notes every entity type opened through it, a query asked within included.</summary>
+/// <summary>A recall that notes all entities opened through it, a query asked within included.</summary>
 public sealed class TypeNotingRecallTests
 {
     [Fact]

@@ -14,9 +14,9 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// Entities of type T in the given Marten session, read row by row; a write is queued in the session.
+/// Entities in the given Marten session, read row by row; a write is queued in the session.
 /// </summary>
-/// <remarks>The identity agrees with the id member Marten is configured with for T.</remarks>
+/// <remarks>The identity agrees with the id member Marten is configured with.</remarks>
 public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> identity) : IStore<T>
 {
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
@@ -88,7 +88,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     // Marten's session spends time quadratic in the documents it deletes one by one.
     private const int MIN_BULK_REMOVALS = 16;
 
-    /// <summary>The upsert signature Marten gives a type that keeps no column beyond its document.</summary>
+    /// <summary>The upsert signature Marten gives a table that keeps no column beyond its document.</summary>
     private const string PLAIN_UPSERT_SIGNATURE = "doc jsonb, docdotnettype character varying, docid uuid, docversion uuid";
 
     /// <summary>Queues the saves.</summary>
@@ -120,8 +120,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     }
 
     /// <summary>
-    /// Queues one deletion of all the ids, which keeps to the tenant, the soft delete and the hierarchy Marten knows of
-    /// T.
+    /// Queues one deletion of all the ids, which keeps to the tenant, the soft delete and the hierarchy Marten knows.
     /// </summary>
     private void QueueRemoval(Guid[] removed) =>
         session.DeleteWhere<T>(entity => entity!.MatchesSql("id = any(?)", removed));
@@ -146,17 +145,17 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             );
     }
 
-    /// <summary>The name Marten records for the entity's type, empty where .NET gives the type none.</summary>
+    /// <summary>The name Marten records for the entity, empty where .NET gives it none.</summary>
     private static string TypeName(T entity) => entity!.GetType().FullName ?? string.Empty;
 
     /// <summary>
-    /// Whether the type's upsert function takes the document alone, as it does for a type without tenants or further
+    /// Whether the upsert function takes the document alone, as it does for a table without tenants or further
     /// columns.
     /// </summary>
     private async Task<bool> Plain(IDocumentType mapping) =>
         mapping.TenancyStyle != TenancyStyle.Conjoined && await UpsertsTheDocumentAlone(mapping);
 
-    /// <summary>Whether the upsert function the database holds for the type takes the document alone.</summary>
+    /// <summary>Whether the upsert function the database holds takes the document alone.</summary>
     private async Task<bool> UpsertsTheDocumentAlone(IDocumentType mapping)
     {
         var query = new NpgsqlCommand(
@@ -194,13 +193,13 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         return versions;
     }
 
-    /// <summary>The clause confining the query to the session's tenant, empty for a type held once.</summary>
+    /// <summary>The clause confining the query to the session's tenant, empty for documents held once.</summary>
     private static string Tenanted(IDocumentType mapping) =>
         mapping.TenancyStyle == TenancyStyle.Conjoined
             ? $" and d.{mapping.Metadata.TenantId.Name} = @tenant"
             : string.Empty;
 
-    /// <summary>That statement with its id, plus the session's tenant for a type held per tenant.</summary>
+    /// <summary>That statement with its id, plus the session's tenant for documents held per tenant.</summary>
     private NpgsqlCommand Asked(string statement, IDocumentType mapping, Guid id)
     {
         var query = new NpgsqlCommand(statement);
@@ -210,7 +209,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         return query;
     }
 
-    /// <summary>How Marten lays out the documents of type T, their table created first where it is missing.</summary>
+    /// <summary>How Marten lays out the documents, their table created first where it is missing.</summary>
     private async Task<IDocumentType> Mapping()
     {
         await session.Database.EnsureStorageExistsAsync(typeof(T));

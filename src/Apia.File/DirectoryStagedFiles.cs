@@ -82,17 +82,17 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
         await Settle(await log.State());
     }
 
-    /// <summary>Merges the log and the staged changes into the indexes of their entity types.</summary>
+    /// <summary>Merges the log and the staged changes into the indexes of their entities.</summary>
     private async Task Merge(LogState state)
     {
         var sequence = state.Sequence + 1;
         var merged = new List<OneOf<PendingMove, Erasure, Leftover>>();
         try
         {
-            foreach (var (type, changes) in await Merged(state))
+            foreach (var (entity, changes) in await Merged(state))
                 merged.AddRange(
-                    await new SortedEntityIndex(type.Directory, type.Type)
-                        .MergeSteps(changes, sequence, type.Sequence)
+                    await new SortedEntityIndex(entity.Directory, entity.Name)
+                        .MergeSteps(changes, sequence, entity.Sequence)
                 );
             merged.Add(
                 await log.Successor(state, sequence)
@@ -129,64 +129,64 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
     }
 
     /// <summary>
-    /// Each entity type the log or the staged changes touch, with what changed in it: the bytes of what the log
-    /// holds, read from the log, and over them the staged changes.
+    /// The entities the log or the staged changes touch, by the directory and name they are kept under, each with what
+    /// changed: the bytes of what the log holds, read from the log, and over them the staged changes.
     /// </summary>
-    private async Task<IReadOnlyList<(TypeLog Type, IEnumerable<OneOf<EntitySave, EntityRemoval>> Changes)>> Merged(LogState state)
+    private async Task<IReadOnlyList<(EntityLog Log, IEnumerable<OneOf<EntitySave, EntityRemoval>> Changes)>> Merged(LogState state)
     {
-        var merged = new Dictionary<string, (TypeLog Type, List<OneOf<EntitySave, EntityRemoval>> Changes)>();
-        foreach (var (key, type) in state.Types)
+        var merged = new Dictionary<string, (EntityLog Log, List<OneOf<EntitySave, EntityRemoval>> Changes)>();
+        foreach (var (key, entity) in state.EntityLogs)
         {
             var changes = new List<OneOf<EntitySave, EntityRemoval>>();
-            foreach (var (id, entry) in type.Entries)
+            foreach (var (id, entry) in entity.Entries)
                 changes.Add(
                     await entry.Match<Task<OneOf<EntitySave, EntityRemoval>>>(
                         async place =>
                             new EntitySave(
-                                type.Directory,
-                                type.Type,
+                                entity.Directory,
+                                entity.Name,
                                 id,
                                 place.Version,
                                 await Body(place)
                             ),
                         _ =>
                             Task.FromResult<OneOf<EntitySave, EntityRemoval>>(
-                                new EntityRemoval(type.Directory, type.Type, id)
+                                new EntityRemoval(entity.Directory, entity.Name, id)
                             )
                     )
                 );
-            merged[key] = (type, changes);
+            merged[key] = (entity, changes);
         }
-        // The changes of a type come one after another, so the type is looked up once per run of them, and they follow
+        // The changes under one name come one after another, so the name is looked up once per run of them, and they follow
         // what the log holds, so that they win over it.
-        var run = (Directory: "", Type: "", Changes: new List<OneOf<EntitySave, EntityRemoval>>());
+        var run = (Directory: "", Name: "", Changes: new List<OneOf<EntitySave, EntityRemoval>>());
         foreach (var change in changed)
         {
-            var (folder, name) = change.Match(saved => (saved.Directory, saved.Type), removed => (removed.Directory, removed.Type));
-            if (run.Directory != folder || run.Type != name)
+            var (folder, name) = change.Match(saved => (saved.Directory, saved.Name), removed => (removed.Directory, removed.Name));
+            if (run.Directory != folder || run.Name != name)
                 run = (folder, name, Into(merged, folder, name));
             run.Changes.Add(change);
         }
-        return merged.Values.Select(type => (type.Type, (IEnumerable<OneOf<EntitySave, EntityRemoval>>)type.Changes))
+        return merged.Values.Select(entity => (entity.Log, (IEnumerable<OneOf<EntitySave, EntityRemoval>>)entity.Changes))
             .ToList();
     }
 
-    /// <summary>The changes of the type in this directory under this name, none yet where the log holds none.</summary>
+    /// <summary>The changes in this directory under this name, none yet where the log holds none.</summary>
     private static List<OneOf<EntitySave, EntityRemoval>> Into(
-        Dictionary<string, (TypeLog Type, List<OneOf<EntitySave, EntityRemoval>> Changes)> merged,
+        Dictionary<string, (EntityLog Log, List<OneOf<EntitySave, EntityRemoval>> Changes)> merged,
         string folder,
         string name
     )
     {
         if (!merged.TryGetValue(
             Path.Combine(folder, name),
-            out var type
+            out var entity
         ))
-            merged[Path.Combine(folder, name)] = type = (
-                new TypeLog(folder, name, 0, System.Collections.Immutable.ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty),
+            merged[Path.Combine(folder, name)] = entity = (
+                new EntityLog(folder, name, 0, System.Collections.Immutable.ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty),
                 new List<OneOf<EntitySave, EntityRemoval>>()
             );
-        return type.Changes;
+        return entity.Changes;
     }
 
     /// <summary>The bytes lying at a place.</summary>
@@ -355,18 +355,18 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
     {
         var held = waiting
             .Select(Waiting)
-            .GroupBy(readers => (readers.Directory, readers.Type))
+            .GroupBy(readers => (readers.Directory, readers.Name))
             .ToDictionary(
-                type => type.Key,
-                type =>
+                entity => entity.Key,
+                entity =>
                     Held(
-                        type.Key.Directory,
-                        type.Key.Type,
-                        type.Max(readers => readers.Generation)
+                        entity.Key.Directory,
+                        entity.Key.Name,
+                        entity.Max(readers => readers.Generation)
                     )
             );
         return waiting
-            .Where(step => held[(Waiting(step).Directory, Waiting(step).Type)].All(generation => generation > Waiting(step).Generation))
+            .Where(step => held[(Waiting(step).Directory, Waiting(step).Name)].All(generation => generation > Waiting(step).Generation))
             .ToList();
     }
 
@@ -381,12 +381,12 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
             Erase(erased.Key, erased.ToList(), flushed);
         foreach (var leftover in
             Leftovers(due)
-                .Where(leftover => leftover.Waiting.Type != LOG_READERS_PREFIX)
+                .Where(leftover => leftover.Waiting.Name != LOG_READERS_PREFIX)
         )
             Delete(leftover.File);
         Retire(
             Leftovers(due)
-                .Where(leftover => leftover.Waiting.Type == LOG_READERS_PREFIX)
+                .Where(leftover => leftover.Waiting.Name == LOG_READERS_PREFIX)
         );
     }
 
@@ -401,21 +401,21 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
         }
     }
 
-    /// <summary>The generations up to this one whose marks a reader of the type holds open.</summary>
-    private static IReadOnlyList<long> Held(string folder, string type, long last) =>
+    /// <summary>The generations up to this one whose marks a reader holds open.</summary>
+    private static IReadOnlyList<long> Held(string folder, string name, long last) =>
         Directory.Exists(folder)
-            ? Directory.EnumerateFiles(folder, $"{type}.*.reading")
+            ? Directory.EnumerateFiles(folder, $"{name}.*.reading")
                 .SelectMany(mark =>
-                    Generations(mark, type)
+                    Generations(mark, name)
                         .Where(generation => generation <= last && !Unheld(mark))
                 )
                 .ToList()
             : Array.Empty<long>();
 
     /// <summary>The generation a mark file names, none where its name holds none.</summary>
-    private static IEnumerable<long> Generations(string mark, string type) =>
+    private static IEnumerable<long> Generations(string mark, string name) =>
         long.TryParse(
-            Path.GetFileName(mark)[(type.Length + 1)..^".reading".Length],
+            Path.GetFileName(mark)[(name.Length + 1)..^".reading".Length],
             out var generation
         )
             ? new[] { generation }
@@ -505,8 +505,8 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
     private static string Line(OneOf<PendingMove, Erasure, Leftover> step) =>
         step.Match(
             move => $"M\t{move.Pending}\t{move.Target}",
-            erasure => $"E\t{erasure.File}\t{erasure.Offset}\t{erasure.Length}\t{erasure.Waiting.Directory}\t{erasure.Waiting.Type}\t{erasure.Waiting.Generation}",
-            leftover => $"L\t{leftover.File}\t{leftover.Waiting.Directory}\t{leftover.Waiting.Type}\t{leftover.Waiting.Generation}"
+            erasure => $"E\t{erasure.File}\t{erasure.Offset}\t{erasure.Length}\t{erasure.Waiting.Directory}\t{erasure.Waiting.Name}\t{erasure.Waiting.Generation}",
+            leftover => $"L\t{leftover.File}\t{leftover.Waiting.Directory}\t{leftover.Waiting.Name}\t{leftover.Waiting.Generation}"
         );
 
     /// <summary>Every step the lines name, each by its first field.</summary>

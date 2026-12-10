@@ -29,7 +29,7 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
 
     public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
 
-    /// <summary>The given recall, each type's entities answering a repeated read by id with the entity it read before.</summary>
+    /// <summary>The given recall, its entities answering a repeated read by id with the entity it read before.</summary>
     private sealed class RememberingRecall(IRecall inner) : IRecall
     {
         private readonly ConcurrentDictionary<Type, object> entities = new();

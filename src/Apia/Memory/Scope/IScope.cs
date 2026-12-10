@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>The rule which entities of type T are visible, writable and deletable.</summary>
+/// <summary>The rule which entities are visible, writable and deletable.</summary>
 public interface IScope<T>
 {
     /// <summary>Whether the given entity is visible.</summary>

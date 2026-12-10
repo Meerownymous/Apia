@@ -3,8 +3,8 @@ using System.Runtime.CompilerServices;
 namespace Apia.Identity;
 
 /// <summary>
-/// The identity of entities of type T that the given identities state; where they state none, and for an entity whose
-/// id is all zeroes, it throws InvalidOperationException naming the type.
+/// The identity the given identities state for an entity; where they state none, and for an entity whose
+/// id is all zeroes, it throws InvalidOperationException naming the entity.
 /// </summary>
 public sealed class IdVerifyingIdentity<T>(IIdentities identities) : IdentityEnvelope<T>(entity =>
     Identified(
@@ -12,10 +12,10 @@ public sealed class IdVerifyingIdentity<T>(IIdentities identities) : IdentityEnv
     )
 )
 {
-    /// <summary>The id of type T as the identities state it, compiled once and kept as long as they live.</summary>
+    /// <summary>The id as the identities state it, compiled once and kept as long as they live.</summary>
     private static readonly ConditionalWeakTable<IIdentities, Func<T, Guid>> COMPILED_IDS = new();
 
-    /// <summary>The id of type T as those identities state it, as a function of the entity.</summary>
+    /// <summary>The id as those identities state it, as a function of the entity.</summary>
     private static Func<T, Guid> Read(IIdentities identities) =>
         identities.Identity<T>()
             .Match(

@@ -340,7 +340,7 @@ public sealed class PostgresStoreTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
                 options.Serializer(
-                    new TypeNotingSerializer(options.Serializer(), read)
+                    new ReadNotingSerializer(options.Serializer(), read)
                 );
             }),
             new EmptyWarps(),
@@ -382,7 +382,7 @@ public sealed class PostgresStoreTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
                 options.Serializer(
-                    new TypeNotingSerializer(options.Serializer(), read)
+                    new ReadNotingSerializer(options.Serializer(), read)
                 );
             }),
             new EmptyWarps(),

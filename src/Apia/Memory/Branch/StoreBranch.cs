@@ -62,7 +62,7 @@ public sealed class StoreBranch(
     {
         staged.Staging<T>()
             .Delete(id);
-        // A type without an identity has no entities, and so no revision to renew.
+        // An entity without an identity is never stored, and so has no revision to renew.
         identities.Identity<Revision<T>>()
             .Switch(_ => Renew<T>(), _ => { });
         return Task.CompletedTask;
@@ -77,7 +77,7 @@ public sealed class StoreBranch(
         );
     }
 
-    /// <summary>Saves a revision of type T.</summary>
+    /// <summary>Saves a revision of the entity.</summary>
     private void Renew<T>() =>
         revisions.Staging<Revision<T>>()
             .Save(

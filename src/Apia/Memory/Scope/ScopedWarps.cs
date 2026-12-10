@@ -37,8 +37,8 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         Answers(query) ? inner.ReadTypes(query) : new None(query.GetType());
 
     /// <summary>
-    /// Whether every scoped type the aggregate's warp names is the type of its results, and the scope of that type
-    /// states its condition.
+    /// Whether the aggregate's results are the only scoped entity its warp names, and their scope states its
+    /// condition.
     /// </summary>
     private bool Answers<T>(IAggregateQuery<T> query) =>
         inner.ReadTypes(query)
@@ -54,12 +54,12 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                         _ => true
                     );
 
-    /// <summary>Whether every type the projection's warp names is unscoped.</summary>
+    /// <summary>Whether everything the projection's warp names is unscoped.</summary>
     private bool Answers<T>(IProjectionQuery<T> query) =>
         inner.ReadTypes(query)
             .Match(named => !named.Any(scopes.Covers), _ => true);
 
-    /// <summary>The results the scope of their type includes, all of them where no scope covers it.</summary>
+    /// <summary>The results their scope includes, all of them where no scope covers it.</summary>
     private IAsyncEnumerable<T> Included<T>(IAsyncEnumerable<T> results) =>
         scopes.Scope<T>()
             .Match(

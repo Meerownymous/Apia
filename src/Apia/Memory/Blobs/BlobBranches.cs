@@ -4,7 +4,7 @@ using Apia.Memory.Branch;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>The branches of the given memory, saving and deleting blobs over details of type TDetails as well.</summary>
+/// <summary>The branches of the given memory, saving and deleting blobs as well.</summary>
 public sealed class BlobBranches<TDetails>(IContents contents, IIdentity<TDetails> identity, IMemory inner)
     : BranchesEnvelope(() => Tidied(contents, identity, inner, [], []))
 {

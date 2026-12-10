@@ -6,7 +6,7 @@ namespace Apia.Memory.Scope;
 /// </summary>
 public static class ScopeSmarts
 {
-    /// <summary>These scopes, extended by the rule for one more entity type.</summary>
+    /// <summary>These scopes, extended by the rule for one more entity.</summary>
     public static IScopes With<T>(this IScopes scopes, IScope<T> scope) =>
         new ScopesWith<T>(scopes, scope);
 }

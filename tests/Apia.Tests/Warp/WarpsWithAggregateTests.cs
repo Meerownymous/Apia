@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Apia.Tests.Warp;
 
-/// <summary>Warps extended by an aggregate warp name that warp's types for its query and ask the warps they extend for every other.</summary>
+/// <summary>Warps extended by an aggregate warp name that warp's entities for its query and ask the warps they extend for every other.</summary>
 public sealed class WarpsWithAggregateTests
 {
     [Fact]

@@ -4,7 +4,7 @@ using Apia.Memory.Entities;
 namespace Apia.Memory.Scope;
 
 /// <summary>
-/// The condition the scopes state for entities of type T, one that every entity meets where no scope covers the type
+/// The condition the scopes state for an entity, one that every entity meets where no scope covers it
 /// or its scope answers <see cref="IScope{T}.Includes"/> alone.
 /// </summary>
 public sealed class IsInScope<T>(IScopes scopes)

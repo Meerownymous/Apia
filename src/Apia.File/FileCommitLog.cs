@@ -148,7 +148,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             0,
             0,
             0,
-            ImmutableDictionary<string, TypeLog>.Empty,
+            ImmutableDictionary<string, EntityLog>.Empty,
             ImmutableList<string>.Empty
         );
 
@@ -282,7 +282,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     /// <summary>The state with one frame's changes and waiting steps added.</summary>
     private static LogState Added(LogState state, byte[] bytes, FrameSpan frame, long offset)
     {
-        var types = state.Types.ToBuilder();
+        var logs = state.EntityLogs.ToBuilder();
         var waiting = state.WaitingSteps.ToBuilder();
         var changes = state.ChangeCount;
         var at = (int)frame.Start + FRAME_HEAD_BYTES;
@@ -295,11 +295,11 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             at = newline + 1;
             switch (fields)
             {
-                case ["S", var folder, var type, var id, var version, var length]:
-                    types[Path.Combine(folder, type)] = Changed(
-                        types,
+                case ["S", var folder, var name, var id, var version, var length]:
+                    logs[Path.Combine(folder, name)] = Changed(
+                        logs,
                         folder,
-                        type,
+                        name,
                         frame.Sequence,
                         Guid.ParseExact(id, "N"),
                             new StoredPlace(
@@ -312,11 +312,11 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                     at += int.Parse(length) + 1;
                     changes++;
                     break;
-                case ["R", var folder, var type, var id]:
-                    types[Path.Combine(folder, type)] = Changed(
-                        types,
+                case ["R", var folder, var name, var id]:
+                    logs[Path.Combine(folder, name)] = Changed(
+                        logs,
                         folder,
-                        type,
+                        name,
                         frame.Sequence,
                         Guid.ParseExact(id, "N"),
                         new None(typeof(StoredPlace))
@@ -333,28 +333,28 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             Sequence = frame.Sequence,
             Length = offset + frame.Start + FRAME_HEAD_BYTES + frame.BodyLength + FRAME_TAIL_BYTES,
             ChangeCount = changes,
-            Types = types.ToImmutable(),
+            EntityLogs = logs.ToImmutable(),
             WaitingSteps = waiting.ToImmutable()
         };
     }
 
-    /// <summary>What the log holds for a type once this commit changed one of its ids.</summary>
-    private static TypeLog Changed(
-        IDictionary<string, TypeLog> types,
+    /// <summary>What the log holds under one name once this commit changed one of its ids.</summary>
+    private static EntityLog Changed(
+        IDictionary<string, EntityLog> logs,
         string folder,
-        string type,
+        string name,
         long sequence,
         Guid id,
         OneOf<StoredPlace, None> entry
     ) =>
-        types.TryGetValue(
-            Path.Combine(folder, type),
+        logs.TryGetValue(
+            Path.Combine(folder, name),
             out var known
         )
             ? known with { Sequence = sequence, Entries = known.Entries.SetItem(id, entry) }
-            : new TypeLog(
+            : new EntityLog(
                 folder,
-                type,
+                name,
                 sequence,
                 ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty.Add(id, entry)
             );
@@ -372,14 +372,14 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                 saved =>
                 {
                     body.Write(
-                        Encoding.UTF8.GetBytes($"S\t{saved.Directory}\t{saved.Type}\t{saved.Id:N}\t{saved.Version:N}\t{saved.Body.Length}\n")
+                        Encoding.UTF8.GetBytes($"S\t{saved.Directory}\t{saved.Name}\t{saved.Id:N}\t{saved.Version:N}\t{saved.Body.Length}\n")
                     );
                     body.Write(saved.Body);
                     body.WriteByte((byte)'\n');
                 },
                 removed =>
                     body.Write(
-                        Encoding.UTF8.GetBytes($"R\t{removed.Directory}\t{removed.Type}\t{removed.Id:N}\n")
+                        Encoding.UTF8.GetBytes($"R\t{removed.Directory}\t{removed.Name}\t{removed.Id:N}\n")
                     )
             );
         foreach (var line in waiting)

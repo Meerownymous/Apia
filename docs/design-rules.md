@@ -56,8 +56,16 @@ build checks; a review holds the rest.
 - A constant is written in capitals and named for the quantity or the thing it is, its unit included: `MAX_LOG_BYTES`,
   `TURN_FILE_NAME`. A number that stands for something is a constant, and one built from others spells the sum:
   `HEAD_BYTES = LONG_DIGITS + 1`.
-- A name leaves the word `Type` out, which reads like reflection. A generic call carries the type, as in .NET:
-  `recall.Entity<Post>(id)`.
+- A name leaves the word `Type` out, and so does every sentence about the domain: a doc comment, the glossary, a
+  report. They speak of the entity. The signature already says `<T>`, and a comment that spells it out describes the
+  compiler's view:
+
+  | Spells out the signature | Speaks of the entity |
+  | --- | --- |
+  | A blueprint of one entity type. | A blueprint of one entity. |
+  | The store holding entities of type T. | The store of one entity. |
+  | Scopes, one for each entity type they cover. | Scopes, one for each entity they cover. |
+
 - What an object belongs to is shown by the folder it stands in, and by where that folder stands. Its name and its doc
   comment leave it out.
 - Namespaces follow the folders, and a folder's name is one that no type already has
@@ -87,7 +95,7 @@ noting sets it apart: `LocationNotingContents`.
 | is several as one | `Joined`, noun | `JoinedIdentities`, `JoinedBlueprint` |
 | is everything of a kind | `All` ahead of every other word | `AllStoredEntities`, `AllBlobEntities` |
 | is a collection extended by one | noun in its number, `With` | `IdentitiesWith`, `WarpsWithProjection`, `ScopesWith` |
-| is about one entity type | `Entity`, noun | `EntityBlueprint`, `EntityIdentities` |
+| is about one entity | `Entity`, noun | `EntityBlueprint`, `EntityIdentities` |
 | is a collection of nothing | `Empty`, noun | `EmptyIdentities`, `EmptyWarps` |
 | turns what it is given into an `X` and adds nothing | `AsX` | `AsIdentity`, `AsMemory` |
 | answers with what it is given | `Given`, noun | `GivenContent`, `GivenPostCountWarp` |
@@ -144,7 +152,7 @@ assembles it. Whoever knows `IMemory` then knows this whole composition:
 
 ```csharp
 new ScopedMemory(                // shows what its owner may see
-    new RamMemory(               // keeps the types of the shop, and the pictures of its posters
+    new RamMemory(               // keeps the entities of the shop, and the pictures of its posters
         warps,
         new EntityBlueprint<Order>(order => order.OrderId),
         new EntityBlueprint<Poster>(
@@ -191,8 +199,8 @@ finished composition, so everything inside is made without it:
 ```csharp
 new WarpedMemory(                // answers queries through the warps
     warps,
-    types.Memory(                // adds what the features of the types bring
-        plain(types.Identities())
+    blueprint.Memory(            // adds what the features of the entities bring
+        plain(blueprint.Identities())
     )
 )
 ```
@@ -257,7 +265,7 @@ new AsMemory(
 )
 ```
 
-- `BlueprintMemory` stands around it: it states the identities of the types, adds their features and answers queries
+- `BlueprintMemory` stands around it: it states the identities of the entities, adds their features and answers queries
   through the warps.
 
 ### Query
@@ -308,7 +316,7 @@ public sealed class PostTagging(IBranches branches)
   was. A test holds each refusal to that.
 - A read that a decision rests on goes by id through the recall of the branch, so the commit protects it.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it, so whatever another person owns reads
-  as missing. One `OwnerScope` per entity type names the owner:
+  as missing. One `OwnerScope` per entity names the owner:
   `new OwnerScope<Post>(post => post.OwnerId, ownerId)`.
 - An application declares two interfaces of its own, `IUseCase` and the `IAnswer` a use case is handed. A step that
   several use cases take is a private method in each.
@@ -450,7 +458,7 @@ await recall
 
   | Object | A comment that needs the flow | A comment that describes the object |
   | --- | --- | --- |
-  | `AllStoredAndStagedEntities` | The entities a branch's recall reads: each type's staging over what its store holds. | The entities of the given stores with the staged changes applied: a staged save replaces the stored entity, a staged removal leaves it out. |
+  | `AllStoredAndStagedEntities` | The entities a branch's recall reads: each one's staging over what its store holds. | The entities of the given stores with the staged changes applied: a staged save replaces the stored entity, a staged removal leaves it out. |
   | `EmptyWarps` | Warps holding nothing yet: the start of every composition. | Warps that answer no query. |
   | `IStagedFiles.Discard` | Deletes every staged file; a failed commit calls it. | Deletes every staged file and leaves every target as it stands. |
 
@@ -459,9 +467,9 @@ await recall
 
   | Object | Forbidden | Became |
   | --- | --- | --- |
-  | `Revision<T>` | The state of all entities T; every commit that writes one renews it. | The state of all entities of type T. |
+  | `Revision<T>` | The state of all entities T; every commit that writes one renews it. | The state of all entities. |
   | `Erasure` | Bytes of a file that no index names any longer, overwritten with spaces once the readers of the states that named them have finished. | Bytes of a file to be overwritten, and the readers they wait for. |
-  | `None` | …the entity type of an identity, a store or a scope, the query type of a warp. | The answer of a lookup that found nothing, naming the type it was about. |
+  | `None` | …the entity type of an identity, a store or a scope, the query type of a warp. | The answer of a lookup that found nothing, naming what it was about. |
 
 - What a caller has to heed stands there as behaviour, as the answer or the exception it meets: "An id of all zeroes
   throws InvalidOperationException". Advice on how to use the library stands in the [README](../README.md).
@@ -496,3 +504,4 @@ await recall
 | APIA3001 | warns | A method, accessor, local function or lambda holds one return statement. |
 | APIA4001 | fails | A class carries a word of its own and the noun of its interface, in the interface's number; conditions, use cases and what an interface in -able describes pass. |
 | APIA4002 | fails | A constant is written in capitals. |
+| APIA4003 | fails | A doc comment speaks of the entity and leaves out the word type; a media type passes. |

@@ -5,7 +5,7 @@ using Apia.Memory.Branch.Revisions;
 namespace Apia.Memory.Blueprints;
 
 /// <summary>
-/// A blueprint of one entity type: <c>new EntityBlueprint&lt;Poster&gt;(poster => poster.PosterId, new
+/// A blueprint of one entity: <c>new EntityBlueprint&lt;Poster&gt;(poster => poster.PosterId, new
 /// BlobFeature(contents))</c>.
 /// </summary>
 public sealed class EntityBlueprint<T> : IBlueprint
@@ -13,7 +13,7 @@ public sealed class EntityBlueprint<T> : IBlueprint
     private readonly IIdentities own;
     private readonly IReadOnlyCollection<IFeature> features;
 
-    /// <summary>The type whose id the given member holds.</summary>
+    /// <summary>An entity whose id the given member holds.</summary>
     public EntityBlueprint(Expression<Func<T, Guid>> id, params IFeature[] features)
         : this(
             new EntityIdentities<T>(id),
@@ -22,7 +22,7 @@ public sealed class EntityBlueprint<T> : IBlueprint
     {
     }
 
-    /// <summary>The type whose id the given identity derives.</summary>
+    /// <summary>An entity whose id the given identity derives.</summary>
     public EntityBlueprint(IIdentity<T> identity, params IFeature[] features)
         : this(
             new IdentitiesWith<T>(new EmptyIdentities(), identity),

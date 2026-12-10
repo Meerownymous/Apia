@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Apia.Tests.Warp;
 
-/// <summary>The warp interfaces and their <c>With</c>, which pair a warp with a query of its own result type at build time and name the types its statement reads.</summary>
+/// <summary>The warp interfaces and their <c>With</c>, which pair a warp with a query of its own result at build time and name the entities its statement reads.</summary>
 public sealed class WarpInterfaceTests
 {
     [Fact]

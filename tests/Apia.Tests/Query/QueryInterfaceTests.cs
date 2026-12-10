@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Apia.Tests.Query;
 
-/// <summary>The query interfaces: each answers from a recall, its result type checked at build time.</summary>
+/// <summary>The query interfaces: each answers from a recall, its result checked at build time.</summary>
 public sealed class QueryInterfaceTests
 {
     [Fact]

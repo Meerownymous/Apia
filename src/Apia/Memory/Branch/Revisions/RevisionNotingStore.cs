@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Memory.Branch.Revisions;
 
-/// <summary>The given store, whose first read notes every revision of type T as read in the given staging.</summary>
+/// <summary>The given store, whose first read notes every revision of its entity as read in the given staging.</summary>
 public sealed class RevisionNotingStore<T>(
     IStore<T> inner,
     IStore<Revision<T>> revisions,

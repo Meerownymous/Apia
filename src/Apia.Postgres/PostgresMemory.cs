@@ -18,8 +18,8 @@ namespace Apia.Postgres;
 /// <remarks>
 /// Composed from a connection string it brings its own settings and a connection pool of its own. Composed from a
 /// document store it keeps that store's settings, whose id members agree with the blueprints, and the guard sets how
-/// many commits run at once. Reads see committed state and run outside the guard. A commit is one transaction. A type
-/// the given stores hold is kept in theirs. A type whose blueprint names a <see cref="BlobFeature"/> keeps blobs.
+/// many commits run at once. Reads see committed state and run outside the guard. A commit is one transaction. Entities
+/// a given store holds are kept in it. A blueprint naming a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
 public sealed class PostgresMemory : MemoryEnvelope
 {
@@ -30,7 +30,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     private const int DEFAULT_PREPARED_STATEMENTS = 32;
 
     /// <summary>
-    /// A memory of these types in the database at the connection string, in Marten's default schema, which it
+    /// A memory of the blueprint in the database at the connection string, in Marten's default schema, which it
     /// creates and updates as Marten does.
     /// </summary>
     public PostgresMemory(string connection, params IBlueprint[] types)
@@ -38,7 +38,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>The memory of the connection string and the types, keeping its tables in the given schema.</summary>
+    /// <summary>The memory of the connection string and the blueprint, keeping its tables in the given schema.</summary>
     public PostgresMemory(string connection, string schema, params IBlueprint[] types)
         : this(connection, schema, new EmptyWarps(), types)
     {
@@ -62,14 +62,14 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>A memory over the Marten store, each type in a document table of its own.</summary>
+    /// <summary>A memory over the Marten store, each entity in a document table of its own.</summary>
     public PostgresMemory(IDocumentStore store, IWarps warps, IGuard commits, params IBlueprint[] types)
         : this(store, warps, commits, new EmptyTargetedStores<IDocumentSession>(), types)
     {
     }
 
     /// <summary>
-    /// A memory over the Marten store, in which the given stores keep their types, each made for a session and
+    /// A memory over the Marten store, in which the given stores keep their entities, each made for a session and
     /// queueing its writes there as Store, Delete and QueueSqlCommand do.
     /// </summary>
     public PostgresMemory(
@@ -101,7 +101,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     }
 
     /// <summary>
-    /// A Marten store over the schema, which keeps the documents of each type under the member noted for it.
+    /// A Marten store over the schema, which keeps its documents under the members noted for them.
     /// </summary>
     private static IDocumentStore Documents(string connection, string schema, IDictionary<Type, MemberInfo> members) =>
         DocumentStore.For(options =>
@@ -117,7 +117,7 @@ public sealed class PostgresMemory : MemoryEnvelope
 
     /// <summary>
     /// The memory over a Marten store of its own in the schema, without features and warps, its commits as wide as
-    /// the pool of the settings, each type's documents kept under the member noted for it.
+    /// the pool of the settings, its documents kept under the members noted for them.
     /// </summary>
     private static IMemory Plain(
         NpgsqlConnectionStringBuilder settings,

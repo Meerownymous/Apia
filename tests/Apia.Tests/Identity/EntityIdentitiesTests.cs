@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>The identity of one entity type, given by the member holding the id.</summary>
+/// <summary>The identity of entities, given by the member holding the id.</summary>
 public sealed class EntityIdentitiesTests
 {
     [Fact]

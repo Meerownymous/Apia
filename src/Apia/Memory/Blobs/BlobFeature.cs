@@ -5,8 +5,8 @@ using Apia.Memory.Branch.Revisions;
 namespace Apia.Memory.Blobs;
 
 /// <summary>
-/// The feature of raw data beside an entity, kept in the given contents: a type with it is saved and read as
-/// <see cref="AsBlob{TDetails}"/> under the id of its details, and any number of types share the contents.
+/// The feature of raw data beside an entity, kept in the given contents: an entity with it is saved and read as
+/// <see cref="AsBlob{TDetails}"/> under the id of its details, and any number of features share the contents.
 /// </summary>
 public sealed class BlobFeature(IContents contents) : IFeature
 {

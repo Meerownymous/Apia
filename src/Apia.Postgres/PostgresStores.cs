@@ -5,8 +5,8 @@ using Marten;
 namespace Apia.Postgres;
 
 /// <summary>
-/// The stores of one Marten session: the specialised store of a type that has one, Marten's document table for every
-/// other.
+/// The stores of one Marten session: the specialised store of the entities that have one, Marten's document table for
+/// every other.
 /// </summary>
 public sealed class PostgresStores(
     IDocumentSession session, IIdentities identities, ITargetedStores<IDocumentSession> specialised

@@ -4,7 +4,7 @@ using Apia.Memory.Store;
 namespace Apia.Memory.Branch.Revisions;
 
 /// <summary>
-/// The given stores, noting every revision of each entity type they read, as read in the given stagings.
+/// The given stores, noting every revision of the entities they read, as read in the given stagings.
 /// </summary>
 public sealed class RevisionNotingStores(IStores inner, IStagings noted) : IStores
 {

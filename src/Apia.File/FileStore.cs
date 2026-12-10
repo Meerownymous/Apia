@@ -8,7 +8,7 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// Entities of type T kept in files; a write is staged among the given files, reads run beside each other, and All
+/// Entities kept in files; a write is staged among the given files, reads run beside each other, and All
 /// streams one state to its end.
 /// </summary>
 public sealed class FileStore<T>(

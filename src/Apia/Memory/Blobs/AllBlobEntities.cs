@@ -3,7 +3,7 @@ using Apia.Memory.Entities;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>All entities of the given recall, and blobs over details of type TDetails with them, their raw data from the given contents.</summary>
+/// <summary>All entities of the given recall, and blobs with them, their raw data from the given contents.</summary>
 public sealed class AllBlobEntities<TDetails>(IContents contents, IRecall inner) : IAllEntities
 {
     public IEntities<T> Entities<T>() =>

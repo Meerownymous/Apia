@@ -9,13 +9,13 @@ using Apia.Memory.Store;
 namespace Apia.File;
 
 /// <summary>
-/// An entity type's index, sorted by id and of a fixed width, which finds one id in the same short time however many
-/// entities it names, and the bodies it names; a directory holding the type in the format of an earlier version throws
+/// An index of entities, sorted by id and of a fixed width, which finds one id in the same short time however many
+/// entities it names, and the bodies it names; a directory holding the entities in the format of an earlier version throws
 /// InvalidOperationException.
 /// </summary>
-/// <param name="directory">The directory the type's files lie in.</param>
-/// <param name="type">The name of the entity type, which its files start with.</param>
-public sealed class SortedEntityIndex(string directory, string type) : IEntityIndex
+/// <param name="directory">The directory the files lie in.</param>
+/// <param name="entity">The name of the entity, which its files start with.</param>
+public sealed class SortedEntityIndex(string directory, string entity) : IEntityIndex
 {
     // The digits of the widest long, of the widest int and of an id.
     private const int LONG_DIGITS = 19;
@@ -41,7 +41,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     // The most ids whose places are searched for one by one; more are found in one walk over the index.
     private const int MAX_SEARCHED_IDS = 256;
 
-    // The head of a type with no index yet: no entities, the first generation's bodies.
+    // The head where no index is written yet: no entities, the first generation's bodies.
     private static readonly IndexHead EMPTY_HEAD = new(0, 0, 0, 1);
 
     public async Task<IndexedPlaces> Places(IReadOnlyCollection<Guid> ids) =>
@@ -131,7 +131,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
                     sequence,
                     new Readers(
                         directory,
-                        type,
+                        entity,
                         Math.Max(waited, head.Generation)
                     )
                 )
@@ -139,35 +139,35 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
         );
     }
 
-    /// <summary>Whether the type has no index here; files in an earlier format throw.</summary>
+    /// <summary>Whether no index is written here; files in an earlier format throw.</summary>
     private bool Absent()
     {
         var absent = !System.IO.File.Exists(IndexFile());
         if (absent && System.IO.File.Exists(SingleFile()))
             throw new InvalidOperationException(
-                $"{SingleFile()} holds the whole of {type}, index and entities, in one file, which is how "
-                + "an earlier version of this backend stored an entity type. This one keeps the index in "
-                + $"{Path.GetFileName(IndexFile())} and appends entities to {type}.<generation>.bodies, so that a "
+                $"{SingleFile()} holds the whole of {entity}, index and entities, in one file, which is how "
+                + "an earlier version of this backend stored an entity. This one keeps the index in "
+                + $"{Path.GetFileName(IndexFile())} and appends entities to {entity}.<generation>.bodies, so that a "
                 + "commit writes only what it changed, and it leaves a file it cannot read where it stands."
             );
         if (absent && System.IO.File.Exists(SingleDocument()))
             throw new InvalidOperationException(
-                $"{SingleDocument()} holds the whole of {type} in one JSON document, which is how an "
-                + "earlier version of this backend stored an entity type. This one keeps an index in "
+                $"{SingleDocument()} holds the whole of {entity} in one JSON document, which is how an "
+                + "earlier version of this backend stored an entity. This one keeps an index in "
                 + $"{Path.GetFileName(IndexFile())}, so that a read of one entity reads that entity's own bytes, "
                 + "and it leaves a document it cannot read where it stands."
             );
         return absent;
     }
 
-    /// <summary>The path of the type's index.</summary>
-    private string IndexFile() => Path.Combine(directory, $"{type}.index");
+    /// <summary>The path of the index.</summary>
+    private string IndexFile() => Path.Combine(directory, $"{entity}.index");
 
-    /// <summary>The path of the one file in which an earlier version kept the type's index and entities.</summary>
-    private string SingleFile() => Path.Combine(directory, $"{type}.entities");
+    /// <summary>The path of the one file in which an earlier version kept the index and the entities.</summary>
+    private string SingleFile() => Path.Combine(directory, $"{entity}.entities");
 
-    /// <summary>The path of the one JSON document in which an earlier version kept the type.</summary>
-    private string SingleDocument() => Path.Combine(directory, $"{type}.json");
+    /// <summary>The path of the one JSON document in which an earlier version kept the entities.</summary>
+    private string SingleDocument() => Path.Combine(directory, $"{entity}.json");
 
     /// <summary>An index opened for reading.</summary>
     private static FileStream Opened(string path) =>
@@ -178,7 +178,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
         System.IO.File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
     /// <summary>The bodies of this generation.</summary>
-    private string Bodies(long generation) => Path.Combine(directory, $"{type}.{generation}.bodies");
+    private string Bodies(long generation) => Path.Combine(directory, $"{entity}.{generation}.bodies");
 
     /// <summary>
     /// Every entity of a state, read from these files front to back, which it lets go of at the end of the
@@ -369,13 +369,13 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     private Guid Id(ReadOnlySpan<byte> digits) =>
         Utf8Parser.TryParse(digits, out Guid id, out var read, 'N') && read == digits.Length
             ? id
-            : throw new InvalidOperationException($"The index of {type} holds a line whose id is no id.");
+            : throw new InvalidOperationException($"The index of {entity} holds a line whose id is no id.");
 
     /// <summary>The number these decimal digits spell; digits that spell none throw.</summary>
     private long Number(ReadOnlySpan<byte> digits) =>
         Utf8Parser.TryParse(digits, out long number, out var read) && read == digits.Length
             ? number
-            : throw new InvalidOperationException($"The index of {type} holds a number that is no number.");
+            : throw new InvalidOperationException($"The index of {entity} holds a number that is no number.");
 
     /// <summary>Fills these bytes with the ones lying from this offset on.</summary>
     private async Task Fill(SafeFileHandle file, long offset, Memory<byte> into)
@@ -395,7 +395,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
         var read = await RandomAccess.ReadAsync(file, into, offset);
         return read > 0
             ? read
-            : throw new EndOfStreamException($"The bodies of {type} end before the bytes their index names.");
+            : throw new EndOfStreamException($"The bodies of {entity} end before the bytes their index names.");
     }
 
     /// <summary>
@@ -597,7 +597,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
             PendingMove move;
             await using (var copy = new FileStream(pending, FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                // Only a type holding bodies is compacted: the first ones lie within twice their own bytes.
+                // Only an index naming bodies is compacted: the first ones lie within twice their own bytes.
                 using var held = Handle(
                     Bodies(head.BodiesGeneration)
                 );
@@ -753,15 +753,15 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
         }
     }
 
-    /// <summary>A path beside the type's files that no other file takes.</summary>
-    private string PendingPath() => Path.Combine(directory, $"{type}.{Guid.NewGuid():N}.pending");
+    /// <summary>A path beside these files that no other file takes.</summary>
+    private string PendingPath() => Path.Combine(directory, $"{entity}.{Guid.NewGuid():N}.pending");
 
     /// <summary>Spells this text into these bytes, which it fills to the last.</summary>
     private void Spell(Span<byte> into, [InterpolatedStringHandlerArgument(nameof(into))] ref Utf8.TryWriteInterpolatedStringHandler text)
     {
         if (!Utf8.TryWrite(into, ref text, out var written) || written != into.Length)
             throw new InvalidOperationException(
-                $"A line of the index of {type} came out at {written} bytes where it takes {into.Length}."
+                $"A line of the index of {entity} came out at {written} bytes where it takes {into.Length}."
             );
     }
 

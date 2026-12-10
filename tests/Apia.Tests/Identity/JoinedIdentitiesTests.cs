@@ -48,7 +48,7 @@ public sealed class JoinedIdentitiesTests
     {
         var asked = new List<Type>();
         new JoinedIdentities(
-            new TypeNotingIdentities(
+            new RequestNotingIdentities(
                 new EntityIdentities<User>(user => user.UserId),
                 asked
             ),

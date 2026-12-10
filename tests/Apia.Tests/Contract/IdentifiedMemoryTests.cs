@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>What a memory of every backend promises when its identities name each type's id as a member.</summary>
+/// <summary>What a memory of every backend promises when its identities name each id as a member.</summary>
 public sealed class IdentifiedMemoryTests
 {
     [SkippableTheory]

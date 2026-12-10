@@ -51,7 +51,7 @@ public sealed class CommitVisibilityTests
                 foreach (var look in Enumerable.Range(0, 100))
                     // The user is read first, so finding it written means the commit it belongs to has
                     // gone out. The post, read after that, can only still be unchanged where a commit
-                    // became visible one entity type at a time.
+                    // became visible one after another.
                     seen |=
                         await memory.Entity<User>(userId)
                             .Match(found => found.Username == written, _ => false)

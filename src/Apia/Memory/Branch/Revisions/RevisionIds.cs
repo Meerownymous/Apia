@@ -2,7 +2,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch.Revisions;
 
-/// <summary>The ids that the revisions of one entity type have, the same for every type.</summary>
+/// <summary>The ids that revisions have, the same for every entity.</summary>
 public sealed class RevisionIds() : ReadOnlyCollectionEnvelope<Guid>(() => ALL)
 {
     // Every memory over one database has to use the same number.

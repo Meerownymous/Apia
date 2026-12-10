@@ -9,7 +9,7 @@ using OneOf;
 namespace Apia.Memory.Branch.Questions;
 
 /// <summary>
-/// An identity of results by the values they show, each value shown as the type it is; a result that shows none, or
+/// An identity of results by the values they show, each value as what it is at run time; a result that shows none, or
 /// that JSON refuses, gets a fresh id each time.
 /// </summary>
 public sealed class ShownValuesIdentity<T>()
@@ -27,7 +27,7 @@ public sealed class ShownValuesIdentity<T>()
     private static JsonSerializerOptions JsonOptions()
     {
         var options = new JsonSerializerOptions(JsonSerializerOptions.Default) { IncludeFields = true };
-        // Read-only options keep what they find out about a type.
+        // Read-only options keep what they find out about a value.
         options.MakeReadOnly();
         return options;
     }
@@ -109,18 +109,18 @@ public sealed class ShownValuesIdentity<T>()
             Guid.NewGuid()
         );
 
-    /// <summary>Whether every value of the type shows all it holds as the types its members are declared with.</summary>
+    /// <summary>Whether every such value shows all it holds as its members are declared.</summary>
     private static bool IsPlain(JsonTypeInfo type) =>
         type.Kind == JsonTypeInfoKind.None
             || type.Kind == JsonTypeInfoKind.Object
                 && type.Properties.Any(member => member.Get is not null)
                 && type.Properties.All(member => IsSingleValue(member.PropertyType));
 
-    /// <summary>Whether a value of the type is written as one JSON value, whatever it holds.</summary>
+    /// <summary>Whether such a value is written as one JSON value, whatever it holds.</summary>
     private static bool IsSingleValue(Type type) =>
         type.IsSealed && JSON_OPTIONS.GetTypeInfo(type).Kind == JsonTypeInfoKind.None;
 
-    /// <summary>Whether the type keeps a key beside its elements, which enumerating them leaves out.</summary>
+    /// <summary>Whether such a value keeps a key beside its elements, which enumerating them leaves out.</summary>
     private static bool IsGrouping(Type type) =>
         type
             .GetInterfaces()

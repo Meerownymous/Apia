@@ -2,12 +2,12 @@ using Apia.Identity;
 
 namespace Apia.Memory.Blueprints;
 
-/// <summary>Entity types, each with its id and its features.</summary>
+/// <summary>Entities, each with its id and its features.</summary>
 public interface IBlueprint
 {
-    /// <summary>The identities of everything that is stored of these types.</summary>
+    /// <summary>The identities of these entities, and of what their features store.</summary>
     IIdentities Identities();
 
-    /// <summary>The given memory, offering the features of these types as well.</summary>
+    /// <summary>The given memory, offering the features of these entities as well.</summary>
     IMemory Memory(IMemory inner);
 }

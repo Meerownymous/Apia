@@ -49,13 +49,13 @@ public sealed class PostgresCommit(
     {
         var documents = new HashSet<Type>();
         await using var session = store.LightweightSession();
-        // Asking for the changes notes each document type. Naming them throws for an entity no id can be read
-        // from, ahead of anything Marten would say about its type.
+        // Asking for the changes notes each kind of document. Naming them throws for an entity no id can be read
+        // from, ahead of anything Marten would say about it.
         staged.Changes(
             new PostgresStores(
                 session,
                 identities,
-                new TypeNotingTargetedStores(stores, documents)
+                new AbsenceNotingTargetedStores(stores, documents)
             )
         )
             .Writes();
@@ -103,8 +103,8 @@ public sealed class PostgresCommit(
             _ => Array.Empty<Exception>()
         };
 
-    /// <summary>The given stores, noting every type they hold none for.</summary>
-    private sealed class TypeNotingTargetedStores(ITargetedStores<IDocumentSession> inner, ICollection<Type> documents)
+    /// <summary>The given stores, noting all they hold none for.</summary>
+    private sealed class AbsenceNotingTargetedStores(ITargetedStores<IDocumentSession> inner, ICollection<Type> documents)
         : ITargetedStores<IDocumentSession>
     {
         public OneOf<IStore<T>, None> Store<T>(IDocumentSession session) =>
