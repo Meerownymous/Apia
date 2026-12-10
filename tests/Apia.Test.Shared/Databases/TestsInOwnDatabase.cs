@@ -1,0 +1,39 @@
+using System.Reflection;
+using Xunit;
+using Xunit.Abstractions;
+using Xunit.Sdk;
+
+namespace Apia.Test.Shared.Databases;
+
+/// <summary>Tests that run in a database made for the run and dropped behind it.</summary>
+public sealed class TestsInOwnDatabase(ITestFramework tests, ITestDatabase database)
+    : LongLivedMarshalByRefObject, ITestFramework
+{
+    /// <summary>The tests of xUnit, in a database of their own where APIA_POSTGRES_CONNECTION names a server.</summary>
+    public TestsInOwnDatabase(IMessageSink messages)
+        : this(
+            new XunitTestFramework(messages),
+            new PostgresDatabaseOfRun("APIA_POSTGRES_CONNECTION")
+        )
+    {
+    }
+
+    public ISourceInformationProvider SourceInformationProvider
+    {
+        set => tests.SourceInformationProvider = value;
+    }
+
+    public ITestFrameworkDiscoverer GetDiscoverer(IAssemblyInfo assembly) => tests.GetDiscoverer(assembly);
+
+    public ITestFrameworkExecutor GetExecutor(AssemblyName assembly)
+    {
+        database.Create();
+        return tests.GetExecutor(assembly);
+    }
+
+    public void Dispose()
+    {
+        tests.Dispose();
+        database.Drop();
+    }
+}

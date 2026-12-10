@@ -35,6 +35,10 @@ Where it is unset, that third reports as skipped by name, which is the design th
 [readme's Testing section](../../README.md#testing) describes. Say which backends a local run actually
 covered.
 
+Every run works in a database of its own, `apia_run_<guid>`, made on that server before the first test and
+dropped behind the last one (`TestsInOwnDatabase`). The user in the connection string therefore needs the right
+to create databases. A run that is killed leaves its database behind.
+
 A sandboxed session cannot start one: the docker socket is denied, and `colima start` needs to bind
 ports and create a VM. The user can, from their own terminal, and the harness asks nothing more of the
 database than a reachable server — `PostgresBackend` sets `AutoCreateSchemaObjects` and gives every
