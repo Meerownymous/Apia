@@ -25,7 +25,7 @@ public sealed class PostTaggingTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(postId, "Café Central")
+            new BelongingPost(postId, "Café Central")
         )
             .Plant(memory);
         await new PostTagging(memory.Branches())
@@ -53,7 +53,7 @@ public sealed class PostTaggingTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(postId, "Café Central")
+            new BelongingPost(postId, "Café Central")
         )
             .Plant(memory);
         await new PostTagging(memory.Branches())
@@ -83,7 +83,7 @@ public sealed class PostTaggingTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(postId, "Café Central")
+            new BelongingPost(postId, "Café Central")
         )
             .Plant(memory);
         await new PostTagging(memory.Branches())
@@ -113,7 +113,7 @@ public sealed class PostTaggingTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(postId, "Mine")
+            new BelongingPost(postId, "Mine")
         )
             .Plant(memory);
 
@@ -136,7 +136,7 @@ public sealed class PostTaggingTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(postId, "Mine")
+            new BelongingPost(postId, "Mine")
         )
             .Plant(memory);
 
@@ -156,7 +156,7 @@ public sealed class PostTaggingTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(postId, "mine")
+            new BelongingPost(postId, "mine")
         )
             .Plant(memory);
         await new PostTagging(memory.Branches())
@@ -177,7 +177,7 @@ public sealed class PostTaggingTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(postId, "mine")
+            new BelongingPost(postId, "mine")
         )
             .Plant(memory);
         await memory.OwnedUseCase(

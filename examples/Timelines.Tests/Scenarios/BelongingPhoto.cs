@@ -6,7 +6,7 @@ using Timelines.UseCases.Posts;
 namespace Timelines.Tests.Scenarios;
 
 /// <summary>A JPEG picture of the given raw data, kept as the photo of the post it belongs to.</summary>
-public sealed class PhotoOfPost(params byte[] raw)
+public sealed class BelongingPhoto(params byte[] raw)
     : BelongingEnvelope<Post>(post =>
         new Seed<AsBlob<Photo>>(
             new AsBlob<Photo>(

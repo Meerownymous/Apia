@@ -27,7 +27,7 @@ public sealed class PostDeletionTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(postId, "gone")
+            new BelongingPost(postId, "gone")
         )
             .Plant(memory);
         await new PostDeletion(memory.Branches())
@@ -52,10 +52,10 @@ public sealed class PostDeletionTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(
+            new BelongingPost(
                 postId,
                 "gone",
-                new LabelsOfPost("city")
+                new BelongingTags("city")
             )
         )
             .Plant(memory);
@@ -77,10 +77,10 @@ public sealed class PostDeletionTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(
+            new BelongingPost(
                 postId,
                 "gone",
-                new PhotoOfPost(1, 2, 3)
+                new BelongingPhoto(1, 2, 3)
             )
         )
             .Plant(memory);
@@ -102,14 +102,14 @@ public sealed class PostDeletionTests
         var gone = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(
+            new BelongingPost(
                 gone,
                 "gone",
-                new LabelsOfPost("city")
+                new BelongingTags("city")
             ),
-            new PostOfTimeline(
+            new BelongingPost(
                 "kept",
-                new LabelsOfPost("city")
+                new BelongingTags("city")
             )
         )
             .Plant(memory);
@@ -135,7 +135,7 @@ public sealed class PostDeletionTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(postId, "mine")
+            new BelongingPost(postId, "mine")
         )
             .Plant(memory);
 
@@ -158,7 +158,7 @@ public sealed class PostDeletionTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(postId, "mine")
+            new BelongingPost(postId, "mine")
         )
             .Plant(memory);
         await memory.OwnedUseCase(

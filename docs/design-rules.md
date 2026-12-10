@@ -360,15 +360,16 @@ A test starts from entities planted into the memory, and runs only the use case 
 ```csharp
 await new Seed<Timeline>(
     travel,
-    new PostOfTimeline(
+    new BelongingPost(
         "Café Central",
-        new LabelsOfPost("vienna")
+        new BelongingTags("vienna")
     )
 )
     .Plant(memory);
 ```
 
-- What belongs to an entity is handed to its seed as `IBelonging<T>`, so the test shows the whole situation.
+- What belongs to an entity is handed to its seed as `IBelonging<T>`, so the test shows the whole situation. Its name
+  begins with `Belonging`: `BelongingTags`.
 - A `Scenario` plants several seeds as one. A situation that comes up often is a class wearing `PlantableEnvelope`:
   `examples/Timelines.Tests/Scenarios`.
 

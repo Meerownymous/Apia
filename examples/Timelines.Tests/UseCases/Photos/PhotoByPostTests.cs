@@ -23,10 +23,10 @@ public sealed class PhotoByPostTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(
+            new BelongingPost(
                 postId,
                 "Vienna at night",
-                new PhotoOfPost(1, 2, 3)
+                new BelongingPhoto(1, 2, 3)
             )
         )
             .Plant(memory);
@@ -48,10 +48,10 @@ public sealed class PhotoByPostTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(
+            new BelongingPost(
                 postId,
                 "Vienna at night",
-                new PhotoOfPost(1, 2, 3)
+                new BelongingPhoto(1, 2, 3)
             )
         )
             .Plant(memory);
@@ -75,7 +75,7 @@ public sealed class PhotoByPostTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(postId, "just words")
+            new BelongingPost(postId, "just words")
         )
             .Plant(memory);
 

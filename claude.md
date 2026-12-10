@@ -161,7 +161,7 @@ Each question has turned a name down before.
 ### Scenario
 
 - A test starts from entities planted into the memory, and runs only the use case it tests.
-- What belongs to an entity is handed to its `Seed` as `IBelonging<T>`. A `Scenario` plants several seeds as one, and a situation that comes up often is a class wearing `PlantableEnvelope`: `examples/Timelines.Tests/Scenarios`.
+- What belongs to an entity is handed to its `Seed` as `IBelonging<T>`, whose name begins with Belonging: BelongingTags. A `Scenario` plants several seeds as one, and a situation that comes up often is a class wearing `PlantableEnvelope`: `examples/Timelines.Tests/Scenarios`.
 
 ## Code shape
 

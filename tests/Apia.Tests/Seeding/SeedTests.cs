@@ -23,8 +23,8 @@ public sealed class SeedTests
         var ada = new User(Guid.NewGuid(), "Ada");
         await new Seed<User>(
             ada,
-            new PostOfUser("Hello"),
-            new PostOfUser("Bye")
+            new BelongingPost("Hello"),
+            new BelongingPost("Bye")
         )
             .Plant(memory);
 

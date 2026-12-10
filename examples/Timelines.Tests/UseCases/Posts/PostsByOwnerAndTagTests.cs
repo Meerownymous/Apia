@@ -18,20 +18,20 @@ public sealed class PostsByOwnerAndTagTests
         await new Scenario(
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
-                new PostOfTimeline(
+                new BelongingPost(
                     new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
                     "Café Central",
-                    new LabelsOfPost("vienna")
+                    new BelongingTags("vienna")
                 )
             ),
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Recipes"),
-                new PostOfTimeline(
+                new BelongingPost(
                     new DateTime(2026, 1, 1, 12, 2, 0, DateTimeKind.Utc),
                     "Sachertorte",
-                    new LabelsOfPost("vienna")
+                    new BelongingTags("vienna")
                 ),
-                new PostOfTimeline(
+                new BelongingPost(
                     new DateTime(2026, 1, 1, 12, 3, 0, DateTimeKind.Utc),
                     "Soup"
                 )
@@ -58,16 +58,16 @@ public sealed class PostsByOwnerAndTagTests
         await new Scenario(
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
-                new PostOfTimeline(
+                new BelongingPost(
                     "mine",
-                    new LabelsOfPost("x")
+                    new BelongingTags("x")
                 )
             ),
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"),
-                new PostOfTimeline(
+                new BelongingPost(
                     "theirs",
-                    new LabelsOfPost("x")
+                    new BelongingTags("x")
                 )
             )
         )
@@ -92,7 +92,7 @@ public sealed class PostsByOwnerAndTagTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(postId, "untagged")
+            new BelongingPost(postId, "untagged")
         )
             .Plant(memory);
 

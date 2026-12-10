@@ -4,8 +4,8 @@ using Timelines.UseCases.Tags;
 
 namespace Timelines.Tests.Scenarios;
 
-/// <summary>A tag for each label on the post it belongs to.</summary>
-public sealed class LabelsOfPost(params string[] labels)
+/// <summary>Tags of the given labels, belonging to a post.</summary>
+public sealed class BelongingTags(params string[] labels)
     : BelongingEnvelope<Post>(post =>
         new Scenario(
             labels

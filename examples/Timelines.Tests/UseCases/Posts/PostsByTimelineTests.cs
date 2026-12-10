@@ -21,15 +21,15 @@ public sealed class PostsByTimelineTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(
+            new BelongingPost(
                 new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
                 "first"
             ),
-            new PostOfTimeline(
+            new BelongingPost(
                 new DateTime(2026, 1, 1, 12, 2, 0, DateTimeKind.Utc),
                 "second"
             ),
-            new PostOfTimeline(
+            new BelongingPost(
                 new DateTime(2026, 1, 1, 12, 3, 0, DateTimeKind.Utc),
                 "third"
             )
@@ -71,11 +71,11 @@ public sealed class PostsByTimelineTests
         await new Scenario(
             new Seed<Timeline>(
                 travel,
-                new PostOfTimeline("Vienna")
+                new BelongingPost("Vienna")
             ),
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Reading"),
-                new PostOfTimeline("A book")
+                new BelongingPost("A book")
             )
         )
             .Plant(memory);

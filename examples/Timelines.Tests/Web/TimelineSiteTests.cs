@@ -96,7 +96,7 @@ public sealed class TimelineSiteTests
         var timelineId = Guid.NewGuid();
         await new AdasTimeline(
             timelineId,
-            new PostOfTimeline(
+            new BelongingPost(
                 new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
                 "Café Central"
             )
@@ -125,7 +125,7 @@ public sealed class TimelineSiteTests
         var postId = Guid.NewGuid();
         await new AdasTimeline(
             timelineId,
-            new PostOfTimeline(postId, "Café Central")
+            new BelongingPost(postId, "Café Central")
         )
             .Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
@@ -155,7 +155,7 @@ public sealed class TimelineSiteTests
         var postId = Guid.NewGuid();
         await new AdasTimeline(
             timelineId,
-            new PostOfTimeline(postId, "Gone")
+            new BelongingPost(postId, "Gone")
         )
             .Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
@@ -248,10 +248,10 @@ public sealed class TimelineSiteTests
         var postId = Guid.NewGuid();
         await new AdasTimeline(
             timelineId,
-            new PostOfTimeline(
+            new BelongingPost(
                 postId,
                 "Vienna",
-                new PhotoOfPost(1, 2, 3)
+                new BelongingPhoto(1, 2, 3)
             )
         )
             .Plant(memory);
@@ -308,7 +308,7 @@ public sealed class TimelineSiteTests
         var postId = Guid.NewGuid();
         await new AdasTimeline(
             timelineId,
-            new PostOfTimeline(postId, "Vienna")
+            new BelongingPost(postId, "Vienna")
         )
             .Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
@@ -329,7 +329,7 @@ public sealed class TimelineSiteTests
         var postId = Guid.NewGuid();
         await new AdasTimeline(
             timelineId,
-            new PostOfTimeline(postId, "Vienna")
+            new BelongingPost(postId, "Vienna")
         )
             .Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
@@ -353,7 +353,7 @@ public sealed class TimelineSiteTests
         var postId = Guid.NewGuid();
         await new AdasTimeline(
             timelineId,
-            new PostOfTimeline(postId, "Vienna")
+            new BelongingPost(postId, "Vienna")
         )
             .Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
@@ -377,7 +377,7 @@ public sealed class TimelineSiteTests
         var postId = Guid.NewGuid();
         await new AdasTimeline(
             timelineId,
-            new PostOfTimeline(postId, "Vienna")
+            new BelongingPost(postId, "Vienna")
         )
             .Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
@@ -398,7 +398,7 @@ public sealed class TimelineSiteTests
         var postId = Guid.NewGuid();
         await new AdasTimeline(
             timelineId,
-            new PostOfTimeline(postId, "Vienna")
+            new BelongingPost(postId, "Vienna")
         )
             .Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
