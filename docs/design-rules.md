@@ -56,6 +56,8 @@ build checks; a review holds the rest.
 - A constant is written in capitals and named for the quantity or the thing it is, its unit included: `MAX_LOG_BYTES`,
   `TURN_FILE_NAME`. A number that stands for something is a constant, and one built from others spells the sum:
   `HEAD_BYTES = LONG_DIGITS + 1`.
+- A name leaves the word `Type` out, which reads like reflection. A generic call carries the type, as in .NET:
+  `recall.Entity<Post>(id)`.
 - What an object belongs to is shown by the folder it stands in, and by where that folder stands. Its name and its doc
   comment leave it out.
 - Namespaces follow the folders, and a folder's name is one that no type already has
@@ -85,7 +87,7 @@ noting sets it apart: `LocationNotingContents`.
 | is several as one | `Joined`, noun | `JoinedIdentities`, `JoinedBlueprint` |
 | is everything of a kind | `All` ahead of every other word | `AllStoredEntities`, `AllBlobEntities` |
 | is a collection extended by one | noun in its number, `With` | `IdentitiesWith`, `WarpsWithProjection`, `ScopesWith` |
-| is a collection of one type | noun in its number, `OfType` | `IdentitiesOfType` |
+| is about one entity type | `Entity`, noun | `EntityBlueprint`, `EntityIdentities` |
 | is a collection of nothing | `Empty`, noun | `EmptyIdentities`, `EmptyWarps` |
 | turns what it is given into an `X` and adds nothing | `AsX` | `AsIdentity`, `AsMemory` |
 | answers with what it is given | `Given`, noun | `GivenContent`, `GivenPostCountWarp` |

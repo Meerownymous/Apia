@@ -17,6 +17,6 @@ public static class IdentitySmarts
     public static IIdentities With<T>(this IIdentities identities, Expression<Func<T, Guid>> member) =>
         new JoinedIdentities(
             identities,
-            new IdentitiesOfType<T>(member)
+            new EntityIdentities<T>(member)
         );
 }

@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 namespace Apia.Tests.Query;
 
 /// <summary>How many posts one author has written, noting the author in the given list each time it is asked.</summary>
-public sealed class TalliedPostCountQuery(Guid authorId, List<Guid> askings) : ProjectionQueryEnvelope<int>(
+public sealed class AuthorNotingPostCountQuery(Guid authorId, List<Guid> askings) : ProjectionQueryEnvelope<int>(
     async recall =>
     {
         askings.Add(authorId);

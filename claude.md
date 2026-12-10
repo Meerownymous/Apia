@@ -39,6 +39,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - A private static method is named like an object, for what it represents: WithoutRevisions. Its doc comment describes that, the mechanism left to the code.
 - The analyzers APIA4001 and APIA4002 hold the build to the noun of the interface and the capitals of a constant. The rest is held by the questions below, ahead of the first build: a name that fails one is never shown.
 - A constant is written in capitals and named for the quantity or the thing it is, its unit included: MAX_LOG_BYTES, TURN_FILE_NAME. A number that stands for something is a constant, and one built from others spells the sum: LONG_DIGITS + 1.
+- A name leaves the word Type out. A generic call carries the type, as in .NET: `recall.Entity<Post>(id)`.
 - What an object belongs to is shown by the folder it stands in, and by where that folder stands. Its name and its doc comment leave it out.
 - Namespaces follow the folders, and a folder's name is one that no type already has (docs/adr/0011).
 
@@ -61,7 +62,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - is several as one → Joined, noun: JoinedIdentities
 - is everything of a kind → All ahead of every other word: AllBlobEntities
 - is a collection extended by one → noun in its number, With: IdentitiesWith
-- is a collection of one type → noun in its number, OfType: IdentitiesOfType
+- is about one entity type → Entity, noun: EntityBlueprint, EntityIdentities
 - is a collection of nothing → Empty, noun: EmptyWarps
 - turns what it is given into an X and adds nothing → AsX: AsIdentity
 - answers with what it is given → Given, noun: GivenContent

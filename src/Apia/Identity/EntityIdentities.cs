@@ -4,10 +4,10 @@ using OneOf;
 namespace Apia.Identity;
 
 /// <summary>
-/// Identities of the one type TEntity, whose id the given member holds: <c>new IdentitiesOfType&lt;Post&gt;(post =>
+/// Identities of the one type TEntity, whose id the given member holds: <c>new EntityIdentities&lt;Post&gt;(post =>
 /// post.PostId)</c>.
 /// </summary>
-public sealed class IdentitiesOfType<TEntity>(Expression<Func<TEntity, Guid>> member) : IIdentities
+public sealed class EntityIdentities<TEntity>(Expression<Func<TEntity, Guid>> member) : IIdentities
 {
     private readonly Lazy<Expression<Func<TEntity, Guid>>> id = new(() => OwnMember(member));
 

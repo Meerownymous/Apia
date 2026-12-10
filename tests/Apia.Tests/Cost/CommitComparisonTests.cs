@@ -117,7 +117,7 @@ public sealed class CommitComparisonTests
         var asking = memory.Branches()
             .Branch();
         await asking.Projection(
-            new TalliedPostCountQuery(Guid.NewGuid(), askings)
+            new AuthorNotingPostCountQuery(Guid.NewGuid(), askings)
         );
         var elsewhere = memory.Branches()
             .Branch();
@@ -142,7 +142,7 @@ public sealed class CommitComparisonTests
         var asking = memory.Branches()
             .Branch();
         await asking.Projection(
-            new TalliedPostCountQuery(Guid.NewGuid(), askings)
+            new AuthorNotingPostCountQuery(Guid.NewGuid(), askings)
         );
         var elsewhere = memory.Branches()
             .Branch();

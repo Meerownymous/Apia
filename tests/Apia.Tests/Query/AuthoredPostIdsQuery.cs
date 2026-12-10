@@ -4,9 +4,9 @@ using Apia.Tests.Entities;
 namespace Apia.Tests.Query;
 
 /// <summary>The ids of one author's posts, sorted, held in a list inside the answer.</summary>
-public sealed class AuthoredPostIdsQuery(Guid authorId) : ProjectionQueryEnvelope<AuthoredPosts>(
+public sealed class AuthoredPostIdsQuery(Guid authorId) : ProjectionQueryEnvelope<AuthoredPostIds>(
     async recall =>
-        new AuthoredPosts(
+        new AuthoredPostIds(
             authorId,
             await recall.All<Post>()
                 .Where(post => post.AuthorId == authorId)

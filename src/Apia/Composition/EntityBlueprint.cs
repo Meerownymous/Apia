@@ -17,7 +17,7 @@ public sealed class EntityBlueprint<T> : IBlueprint
     /// <summary>The type whose id the given member holds.</summary>
     public EntityBlueprint(Expression<Func<T, Guid>> id, params IFeature[] features)
         : this(
-            new IdentitiesOfType<T>(id),
+            new EntityIdentities<T>(id),
             features
         )
     {

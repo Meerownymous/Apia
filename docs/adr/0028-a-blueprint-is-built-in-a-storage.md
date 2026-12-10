@@ -10,8 +10,8 @@ implement it.
 
 ```csharp
 IMemory memory = new Blueprint(
-        new IdentitiesOfType<Post>(post => post.PostId),
-        new IdentitiesOfType<User>(user => user.UserId))
+        new EntityIdentities<Post>(post => post.PostId),
+        new EntityIdentities<User>(user => user.UserId))
     .In(new PostgresStorage(connection));
 ```
 

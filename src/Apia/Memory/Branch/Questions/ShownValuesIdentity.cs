@@ -14,7 +14,7 @@ namespace Apia.Memory.Branch.Questions;
 /// </summary>
 public sealed class ShownValuesIdentity<T>()
     : IdentityEnvelope<T>(result =>
-        new HashIdentity()
+        new BytesIdentity()
             .Of(
                 ShownValues(result)
             )

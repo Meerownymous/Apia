@@ -5,7 +5,7 @@ using Xunit;
 namespace Apia.Tests.Identity;
 
 /// <summary>The identity of one entity type, given by the member holding the id.</summary>
-public sealed class IdentitiesOfTypeTests
+public sealed class EntityIdentitiesTests
 {
     [Fact]
     public void Identity_ReadsTheIdFromTheMember()
@@ -15,7 +15,7 @@ public sealed class IdentitiesOfTypeTests
         Assert.Equal(
             user.UserId,
             new IdVerifyingIdentity<User>(
-                new IdentitiesOfType<User>(each => each.UserId)
+                new EntityIdentities<User>(each => each.UserId)
             )
                 .Of(user)
         );
@@ -24,7 +24,7 @@ public sealed class IdentitiesOfTypeTests
     [Fact]
     public void Identity_AnswersNone_ForAnotherType() =>
         Assert.True(
-            new IdentitiesOfType<User>(user => user.UserId)
+            new EntityIdentities<User>(user => user.UserId)
                 .Identity<Post>()
                 .Match(_ => false, _ => true)
         );
@@ -33,7 +33,7 @@ public sealed class IdentitiesOfTypeTests
     public void Identity_NamesTheTypeItHasNoneFor() =>
         Assert.Equal(
             typeof(Post),
-            new IdentitiesOfType<User>(user => user.UserId)
+            new EntityIdentities<User>(user => user.UserId)
                 .Identity<Post>()
                 .Match(_ => typeof(User), none => none.Sought)
         );
@@ -42,7 +42,7 @@ public sealed class IdentitiesOfTypeTests
     public void Identity_StatesItsMember() =>
         Assert.Equal(
             "user => user.UserId",
-            new IdentitiesOfType<User>(user => user.UserId)
+            new EntityIdentities<User>(user => user.UserId)
                 .Identity<User>()
                 .Match(stated => stated.ToString(), _ => string.Empty)
         );
@@ -50,7 +50,7 @@ public sealed class IdentitiesOfTypeTests
     [Fact]
     public void Identity_RefusesAnExpressionThatIsNoMemberOfTheEntity() =>
         Assert.Throws<ArgumentException>(() =>
-            new IdentitiesOfType<User>(user => Guid.Parse(user.Username))
+            new EntityIdentities<User>(user => Guid.Parse(user.Username))
                 .Identity<User>()
         );
 
@@ -60,7 +60,7 @@ public sealed class IdentitiesOfTypeTests
         var other = new User(Guid.NewGuid(), "Grace");
 
         Assert.Throws<ArgumentException>(() =>
-            new IdentitiesOfType<User>(_ => other.UserId)
+            new EntityIdentities<User>(_ => other.UserId)
                 .Identity<User>()
         );
     }
