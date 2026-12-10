@@ -17,7 +17,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         var warpOpened = new ConcurrentBag<Type>();
         return inner.Results(
             query,
-            new TypeObservingRecall(recall, this, warpOpened),
+            new TypeNotingRecall(recall, this, warpOpened),
             condition
         )
             .Match(
@@ -46,7 +46,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         var warpOpened = new ConcurrentBag<Type>();
         return inner.Result(
             query,
-            new TypeObservingRecall(recall, this, warpOpened)
+            new TypeNotingRecall(recall, this, warpOpened)
         )
             .Match(
                 warped =>
@@ -86,7 +86,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             CanonicalUnordered(answer),
             CanonicalUnordered(
                 await query.Results(
-                    new TypeObservingRecall(recall, warps, opened)
+                    new TypeNotingRecall(recall, warps, opened)
                 )
                     .ToListAsync()
             ),
@@ -113,7 +113,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             Canonical(answer),
             Canonical(
                 await query.Result(
-                    new TypeObservingRecall(recall, warps, opened)
+                    new TypeNotingRecall(recall, warps, opened)
                 )
             ),
             opened,

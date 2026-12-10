@@ -4,22 +4,16 @@ using Npgsql;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The logger of one Marten session, recording each command and each statement of a batch.</summary>
-public sealed class RecordedSessionStatements(List<string> executed) : IMartenSessionLogger
+/// <summary>The logger of one Marten session, noting every round trip, a command and a batch each as one.</summary>
+public sealed class RoundTripNotingSessionLogger(List<string> executed) : IMartenSessionLogger
 {
     public void LogSuccess(NpgsqlCommand command) => executed.Add(command.CommandText);
 
     public void LogFailure(NpgsqlCommand command, Exception thrown) => executed.Add(command.CommandText);
 
-    public void LogSuccess(NpgsqlBatch batch) =>
-        executed.AddRange(
-            batch.BatchCommands.Select<NpgsqlBatchCommand, string>(sent => sent.CommandText)
-        );
+    public void LogSuccess(NpgsqlBatch batch) => executed.Add($"batch of {batch.BatchCommands.Count}");
 
-    public void LogFailure(NpgsqlBatch batch, Exception thrown) =>
-        executed.AddRange(
-            batch.BatchCommands.Select<NpgsqlBatchCommand, string>(sent => sent.CommandText)
-        );
+    public void LogFailure(NpgsqlBatch batch, Exception thrown) => executed.Add($"batch of {batch.BatchCommands.Count}");
 
     public void LogFailure(Exception thrown, string message) => executed.Add(message);
 

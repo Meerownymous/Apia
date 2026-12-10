@@ -4,8 +4,8 @@ using Weasel.Core;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The given serializer, recording the type of every document it reads.</summary>
-public sealed class RecordedSerializer(ISerializer inner, List<Type> read) : ISerializer
+/// <summary>The given serializer, noting the type of every document it reads.</summary>
+public sealed class TypeNotingSerializer(ISerializer inner, List<Type> read) : ISerializer
 {
     public EnumStorage EnumStorage => inner.EnumStorage;
 

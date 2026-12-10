@@ -31,7 +31,7 @@ public sealed class PostgresReadRoundTripTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
                 options.Logger(
-                    new RecordedCommands(executed)
+                    new RoundTripNotingLogger(executed)
                 );
             }),
             new EmptyWarps(),

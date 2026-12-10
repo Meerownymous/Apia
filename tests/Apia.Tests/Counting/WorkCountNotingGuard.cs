@@ -2,8 +2,8 @@ using Apia.Memory.Store;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The given guard, recording how many pieces of work are inside as each one starts.</summary>
-public sealed class RecordedGuard(IGuard inner, List<int> flight) : IGuard
+/// <summary>The given guard, noting how many pieces of work are inside as each one starts.</summary>
+public sealed class WorkCountNotingGuard(IGuard inner, List<int> flight) : IGuard
 {
     private int inside;
 

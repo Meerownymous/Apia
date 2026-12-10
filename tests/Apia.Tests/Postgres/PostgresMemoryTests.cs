@@ -396,7 +396,7 @@ public sealed class PostgresMemoryTests
                     .Identity(user => user.UserId);
             }),
             new EmptyWarps(),
-            new RecordedGuard(
+            new WorkCountNotingGuard(
                 new ProcessGuard(
                     new SemaphoreSlim(1, 1)
                 ),
@@ -433,7 +433,7 @@ public sealed class PostgresMemoryTests
                     .Identity(user => user.UserId);
             }),
             new EmptyWarps(),
-            new RecordedGuard(
+            new WorkCountNotingGuard(
                 new ProcessGuard(
                     new SemaphoreSlim(2, 2)
                 ),

@@ -459,7 +459,7 @@ public sealed class BlobTests
             new AsBlob<Poster>(
                 new Poster(Guid.NewGuid(), "Night"),
                 new GivenContent(
-                    new RecordedStream(new byte[1_000_000], asked)
+                    new ReadSizeNotingStream(new byte[1_000_000], asked)
                 )
             )
         );
@@ -620,7 +620,7 @@ public sealed class BlobTests
         var given = new RamContents();
         var memory = memories.Memory(
             new EmptyWarps(),
-            new RecordedContents(given, written, [])
+            new WriteAndRemovalNotingContents(given, written, [])
         );
         var branch = memory.Branches()
             .Branch();
@@ -651,7 +651,7 @@ public sealed class BlobTests
             .ToList();
         var memory = memories.Memory(
             new EmptyWarps(),
-            new RecordedContents(new RamContents(), written, removed)
+            new WriteAndRemovalNotingContents(new RamContents(), written, removed)
         );
         var saving = memory.Branches()
             .Branch();
@@ -693,7 +693,7 @@ public sealed class BlobTests
         var removed = new List<Guid>();
         var memory = memories.Memory(
             new EmptyWarps(),
-            new RecordedContents(new RamContents(), written, removed)
+            new WriteAndRemovalNotingContents(new RamContents(), written, removed)
         );
         var id = Guid.NewGuid();
         var seeding = memory.Branches()
@@ -888,7 +888,7 @@ public sealed class BlobTests
         var removed = new List<Guid>();
         var memory = memories.Memory(
             new EmptyWarps(),
-            new RecordedContents(new RamContents(), written, removed)
+            new WriteAndRemovalNotingContents(new RamContents(), written, removed)
         );
         var user = new User(Guid.NewGuid(), "Ada");
         var seeding = memory.Branches()
@@ -922,7 +922,7 @@ public sealed class BlobTests
         var written = new List<Guid>();
         var removed = new List<Guid>();
         var memory = new BlobMemory<Poster>(
-            new RecordedContents(new RamContents(), written, removed),
+            new WriteAndRemovalNotingContents(new RamContents(), written, removed),
             new AsIdentity<Poster>(poster => poster.PosterId),
             memories.Memory(new EmptyWarps(), new RefusingStore<Comment>())
         );
@@ -952,7 +952,7 @@ public sealed class BlobTests
         var removed = new List<Guid>();
         var memory = memories.Memory(
             new EmptyWarps(),
-            new RecordedContents(new RamContents(), written, removed)
+            new WriteAndRemovalNotingContents(new RamContents(), written, removed)
         );
         var id = Guid.NewGuid();
         var seeding = memory.Branches()
@@ -989,7 +989,7 @@ public sealed class BlobTests
         var removed = new List<Guid>();
         var memory = memories.Memory(
             new EmptyWarps(),
-            new RecordedContents(new RamContents(), written, removed)
+            new WriteAndRemovalNotingContents(new RamContents(), written, removed)
         );
         var id = Guid.NewGuid();
         var seeding = memory.Branches()
@@ -1019,7 +1019,7 @@ public sealed class BlobTests
         var removed = new List<Guid>();
         var memory = memories.Memory(
             new EmptyWarps(),
-            new RecordedContents(new RamContents(), written, removed)
+            new WriteAndRemovalNotingContents(new RamContents(), written, removed)
         );
         var id = Guid.NewGuid();
         var branch = memory.Branches()
@@ -1053,7 +1053,7 @@ public sealed class BlobTests
         var removed = new List<Guid>();
         var memory = memories.Memory(
             new EmptyWarps(),
-            new RecordedContents(new RamContents(), written, removed)
+            new WriteAndRemovalNotingContents(new RamContents(), written, removed)
         );
         var id = Guid.NewGuid();
         var branch = memory.Branches()
@@ -1080,7 +1080,7 @@ public sealed class BlobTests
         var removed = new List<Guid>();
         var memory = memories.Memory(
             new EmptyWarps(),
-            new RecordedContents(new RamContents(), written, removed)
+            new WriteAndRemovalNotingContents(new RamContents(), written, removed)
         );
         var id = Guid.NewGuid();
         var seeding = memory.Branches()
@@ -1349,7 +1349,7 @@ public sealed class BlobTests
         var asked = new List<int>();
         var memory = memories.Memory(
             new EmptyWarps(),
-            new MeteredContents(new RamContents(), asked)
+            new ReadSizeNotingContents(new RamContents(), asked)
         );
         var id = Guid.NewGuid();
         var branch = memory.Branches()

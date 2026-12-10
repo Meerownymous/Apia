@@ -7,7 +7,7 @@ namespace Apia.Ram;
 /// A writing that puts the saved entities among the given ones, each under a fresh version, and takes the removed ids
 /// out.
 /// </summary>
-public sealed class RamChanges<T>(
+public sealed class RamWriting<T>(
     ConcurrentDictionary<Guid, Versioned<T>> entities,
     IReadOnlyCollection<KeyValuePair<Guid, T>> saved,
     IReadOnlyCollection<Guid> removed

@@ -49,7 +49,7 @@ public sealed class JoinedIdentitiesTests
     {
         var asked = new List<Type>();
         new JoinedIdentities(
-            new AskedIdentities(
+            new TypeNotingIdentities(
                 new IdentityFor<User>(user => user.UserId),
                 asked
             ),

@@ -34,7 +34,7 @@ public sealed class PostgresStoreTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
                 options.Logger(
-                    new RecordedStatements(executed)
+                    new StatementNotingLogger(executed)
                 );
             }),
             new EmptyWarps(),
@@ -340,7 +340,7 @@ public sealed class PostgresStoreTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
                 options.Serializer(
-                    new RecordedSerializer(options.Serializer(), read)
+                    new TypeNotingSerializer(options.Serializer(), read)
                 );
             }),
             new EmptyWarps(),
@@ -382,7 +382,7 @@ public sealed class PostgresStoreTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
                 options.Serializer(
-                    new RecordedSerializer(options.Serializer(), read)
+                    new TypeNotingSerializer(options.Serializer(), read)
                 );
             }),
             new EmptyWarps(),
@@ -424,7 +424,7 @@ public sealed class PostgresStoreTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
                 options.Logger(
-                    new RecordedStatements(executed)
+                    new StatementNotingLogger(executed)
                 );
             }),
             new EmptyWarps(),

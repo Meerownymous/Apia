@@ -6,16 +6,16 @@ using OneOf;
 namespace Apia.Memory;
 
 /// <summary>
-/// The given recall, recording every entity type a query opens while it answers; a query asked within counts for the
+/// The given recall, noting every entity type a query opens while it answers; a query asked within counts for the
 /// outer one, and a warp's types are the ones it names.
 /// </summary>
-public sealed class TypeObservingRecall(IRecall inner, IWarps warps, IProducerConsumerCollection<Type> opened) : IRecall
+public sealed class TypeNotingRecall(IRecall inner, IWarps warps, IProducerConsumerCollection<Type> opened) : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
         warps.Results(query, this, new AlwaysTrue<T>())
             .Match(
                 results =>
-                    Recorded(
+                    Noted(
                         results,
                         Named(
                             warps.ReadTypes(query)
@@ -29,7 +29,7 @@ public sealed class TypeObservingRecall(IRecall inner, IWarps warps, IProducerCo
         warps.Result(query, this)
             .Match(
                 result =>
-                    Recorded(
+                    Noted(
                         result,
                         Named(
                             warps.ReadTypes(query)
@@ -40,10 +40,10 @@ public sealed class TypeObservingRecall(IRecall inner, IWarps warps, IProducerCo
             );
 
     public IEntities<T> Entities<T>() =>
-        Recorded(inner.Entities<T>(), [typeof(T)], opened);
+        Noted(inner.Entities<T>(), [typeof(T)], opened);
 
-    /// <summary>The given answer, once the named types are recorded as opened.</summary>
-    private static TAnswer Recorded<TAnswer>(
+    /// <summary>The given answer, once the named types are noted as opened.</summary>
+    private static TAnswer Noted<TAnswer>(
         TAnswer answer,
         IEnumerable<Type> named,
         IProducerConsumerCollection<Type> opened

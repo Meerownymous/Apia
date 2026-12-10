@@ -2,13 +2,13 @@ using Apia.Blobs;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The given contents, handing out raw data through a stream that records how many bytes each read asked for.</summary>
-public sealed class MeteredContents(IContents inner, List<int> asked) : IContents
+/// <summary>The given contents, noting how many bytes each read of their raw data asks for.</summary>
+public sealed class ReadSizeNotingContents(IContents inner, List<int> asked) : IContents
 {
     public Task Write(Guid location, Stream raw) => inner.Write(location, raw);
 
     public async Task<Stream> Content(Guid location) =>
-        new RecordedStream(
+        new ReadSizeNotingStream(
             await Bytes(location),
             asked
         );

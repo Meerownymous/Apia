@@ -5,8 +5,8 @@ using System.Linq.Expressions;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The given entities, recording the conditions of every narrowed read, one entry per read.</summary>
-public sealed class RecordedEntities<T>(
+/// <summary>The given entities, noting the conditions of every narrowed read, one entry per read.</summary>
+public sealed class ConditionNotingEntities<T>(
     IEntities<T> inner,
     List<IReadOnlyCollection<Expression<Func<T, bool>>>> asked
 )

@@ -10,14 +10,14 @@ using Xunit;
 
 namespace Apia.Tests.Observation;
 
-/// <summary>A recall that records every entity type opened through it, a query asked within included.</summary>
-public sealed class TypeObservingRecallTests
+/// <summary>A recall that notes every entity type opened through it, a query asked within included.</summary>
+public sealed class TypeNotingRecallTests
 {
     [Fact]
-    public void Entities_RecordsTheTypeItOpens()
+    public void Entities_NotesTheTypeItOpens()
     {
         var opened = new ConcurrentBag<Type>();
-        new TypeObservingRecall(
+        new TypeNotingRecall(
             new RamMemory(new ExampleBlueprints())
                 .Recall(),
             new EmptyWarps(),
@@ -40,17 +40,17 @@ public sealed class TypeObservingRecallTests
         await branch.Commit();
 
         Assert.Single(
-            await new TypeObservingRecall(memory.Recall(), new EmptyWarps(), new ConcurrentBag<Type>())
+            await new TypeNotingRecall(memory.Recall(), new EmptyWarps(), new ConcurrentBag<Type>())
                 .All<Post>()
                 .ToListAsync()
         );
     }
 
     [Fact]
-    public async Task Aggregate_RecordsTheTypesItsQueryOpens()
+    public async Task Aggregate_NotesTheTypesItsQueryOpens()
     {
         var opened = new ConcurrentBag<Type>();
-        await new TypeObservingRecall(
+        await new TypeNotingRecall(
             new RamMemory(new ExampleBlueprints())
                 .Recall(),
             new EmptyWarps(),
@@ -63,10 +63,10 @@ public sealed class TypeObservingRecallTests
     }
 
     [Fact]
-    public async Task Projection_RecordsTheTypesOfTheQueryItsQueryAsks()
+    public async Task Projection_NotesTheTypesOfTheQueryItsQueryAsks()
     {
         var opened = new ConcurrentBag<Type>();
-        await new TypeObservingRecall(
+        await new TypeNotingRecall(
             new RamMemory(new ExampleBlueprints())
                 .Recall(),
             new EmptyWarps(),
@@ -78,10 +78,10 @@ public sealed class TypeObservingRecallTests
     }
 
     [Fact]
-    public async Task Projection_RecordsTheTypesTheWarpNames()
+    public async Task Projection_NotesTheTypesTheWarpNames()
     {
         var opened = new ConcurrentBag<Type>();
-        await new TypeObservingRecall(
+        await new TypeNotingRecall(
             new RamMemory(new ExampleBlueprints())
                 .Recall(),
             new EmptyWarps()
@@ -101,7 +101,7 @@ public sealed class TypeObservingRecallTests
     public async Task Projection_ComesFromTheWarp_WhenOneWasGiven() =>
         Assert.Equal(
             41,
-            await new TypeObservingRecall(
+            await new TypeNotingRecall(
                 new RamMemory(new ExampleBlueprints())
                     .Recall(),
                 new EmptyWarps()
@@ -116,7 +116,7 @@ public sealed class TypeObservingRecallTests
         );
 
     [Fact]
-    public async Task Aggregate_RecordsWhatTheWarpOpensThroughItsRecall()
+    public async Task Aggregate_NotesWhatTheWarpOpensThroughItsRecall()
     {
         var memory = new RamMemory(new ExampleBlueprints());
         var author = new User(Guid.NewGuid(), "Ada");
@@ -125,7 +125,7 @@ public sealed class TypeObservingRecallTests
         await branch.Save(author);
         await branch.Commit();
         var opened = new ConcurrentBag<Type>();
-        await new TypeObservingRecall(
+        await new TypeNotingRecall(
             memory.Recall(),
             new EmptyWarps()
                 .With(new ConditionedUserFeed()),

@@ -36,7 +36,7 @@ public sealed class BlueprintTests
             new Blueprint<Poster>(
                 poster => poster.PosterId,
                 new BlobFeature(
-                    new RecordedContents(new RamContents(), posters, [])
+                    new WriteAndRemovalNotingContents(new RamContents(), posters, [])
                 )
             ),
             new Blueprint<Scan>(

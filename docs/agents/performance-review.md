@@ -72,7 +72,7 @@ Report these as confirmations, or as regressions against their bound.
 - Model types to use: `User`, `Post`, `Comment`, `Measurement` from `Apia.Tests.Entities`.
 - Model types to avoid, and why: `Note`. `ExampleIdentities` leaves it out on purpose, so its first commit
   throws `No identity was given for Note`.
-- Reusable: `Apia.Tests.Counting` (`RecordedStore`, `RecordedStatements` and others count calls and
+- Reusable: `Apia.Tests.Counting` (`IdNotingStore`, `StatementNotingLogger` and others count calls and
   statements); `Apia.Tests.Cost` holds the existing cost tests as a pattern.
 - Build in the Bash tool: `dotnet build Apia.sln --no-restore /nodeReuse:false /m:1`. A fresh worktree
   needs one `dotnet restore` with `api.nuget.org` allowed first.

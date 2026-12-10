@@ -4,8 +4,8 @@ using System.Linq.Expressions;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The given store, recording the ids of every question it is asked, one entry per question.</summary>
-public sealed class RecordedStore<T>(IStore<T> inner, List<IReadOnlyCollection<Guid>> asked)
+/// <summary>The given store, noting the ids of every question it is asked, one entry per question.</summary>
+public sealed class IdNotingStore<T>(IStore<T> inner, List<IReadOnlyCollection<Guid>> asked)
     : IStore<T>
 {
     public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)

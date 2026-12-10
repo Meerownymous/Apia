@@ -58,7 +58,7 @@ public sealed class RamStore<T>(IIdentity<T> identity, IStagedWritings writings)
     private Task Staged(IEnumerable<T> saved, IReadOnlyCollection<Guid> removed)
     {
         writings.Stage(
-            new RamChanges<T>(
+            new RamWriting<T>(
                 entities,
                 IdentifiedEntities(saved),
                 removed.ToList()

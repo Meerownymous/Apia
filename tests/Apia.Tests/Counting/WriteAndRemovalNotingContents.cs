@@ -2,8 +2,8 @@ using Apia.Blobs;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The given contents, noting each location raw data is written under and each location removed.</summary>
-public sealed class RecordedContents(IContents inner, ICollection<Guid> written, ICollection<Guid> removed) : IContents
+/// <summary>The given contents, noting each location written and each removed.</summary>
+public sealed class WriteAndRemovalNotingContents(IContents inner, ICollection<Guid> written, ICollection<Guid> removed) : IContents
 {
     public async Task Write(Guid location, Stream raw)
     {

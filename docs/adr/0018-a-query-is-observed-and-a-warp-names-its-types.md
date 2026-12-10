@@ -4,7 +4,7 @@ status: accepted
 
 # A query is observed, and a warp names its types
 
-A query names no entity types. `TypeObservingRecall` records every type a query opens while it answers
+A query names no entity types. `TypeNotingRecall` notes every type a query opens while it answers
 itself, and the branch keeps them with the answer for [ADR-0004](0004-commit-protects-query-decisions-by-answer-comparison.md)'s
 fast path and lock set. A query asked inside another is part of its answer, so its types count for the
 outer question.
@@ -27,7 +27,7 @@ finds no user reads no posts, so only a write of a user can change its answer.
 ## Consequences
 
 - `IAggregateQuery` and `IProjectionQuery` lose `ReadTypes`; the warp interfaces gain it.
-- `TypeObservingRecall` replaces `DeclaredRecall`.
+- `TypeNotingRecall` replaces `DeclaredRecall`.
 - `AnswerVerifyingWarps` checks a warp only on the data a test reaches.
 - How many queries an application warps is open while Apia has no users. Should it be many, a generator
   can write a warp's list from its query's syntax, and the interfaces stay as they are.

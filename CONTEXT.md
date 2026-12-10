@@ -101,7 +101,7 @@ An id a branch read as empty, remembered so that an entity arriving under it mak
 _Avoid_: Missing, empty, not found (NotFound is a read's answer)
 
 **Query**:
-A question asked of a **Memory**, carrying its own implementation. The entity types it reads are recorded
+A question asked of a **Memory**, carrying its own implementation. The entity types it reads are noted
 each time it answers.
 
 **Aggregate**:
