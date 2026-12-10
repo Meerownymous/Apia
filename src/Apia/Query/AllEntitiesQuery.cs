@@ -4,5 +4,5 @@ namespace Apia.Query;
 public sealed class AllEntitiesQuery<T>() : AggregateQueryEnvelope<T>(recall => recall.All<T>())
 {
     public override string ToString() =>
-        $"AllEntitiesQuery {{ EntityType = {typeof(T)} }}";
+        $"AllEntitiesQuery {{ Entity = {typeof(T)} }}";
 }

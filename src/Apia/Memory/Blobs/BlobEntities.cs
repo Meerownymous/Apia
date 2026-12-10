@@ -35,6 +35,6 @@ public sealed class BlobEntities<TDetails>(IEntities<BlobHead<TDetails>> details
         new(
             $"AsBlob<{typeof(TDetails).Name}> was read with a condition. A blob is read by id or as a whole: keep "
             + "what a use case searches by in an entity that refers to the blob by id, and let a scope over a "
-            + "blob type answer None for its condition, so that it decides by Includes."
+            + "blob answer None for its condition, so that it decides by Includes."
         );
 }

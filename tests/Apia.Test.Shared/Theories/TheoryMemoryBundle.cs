@@ -37,10 +37,10 @@ public sealed class TheoryMemoryBundle : TheoryData<ITheoryMemory>
     }
 
     /// <summary>The Postgres theory memory over the connection, an unreachable one where none is named.</summary>
-    private static ITheoryMemory Postgres(string connection, Func<string, ITheoryMemory> reached) =>
+    private static ITheoryMemory Postgres(string connection, Func<string, ITheoryMemory> connectionAsMemory) =>
         connection.Length == 0
             ? new UnreachableTheoryMemory(
                 "APIA_POSTGRES_CONNECTION is not set, so no database was available to run against"
             )
-            : reached(connection);
+            : connectionAsMemory(connection);
 }

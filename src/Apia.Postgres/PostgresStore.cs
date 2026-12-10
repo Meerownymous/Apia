@@ -98,7 +98,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         // scans it, so that n saves read n²/2 rows; it is dropped, and planned anew with scans ruled out.
         session.QueueSqlCommand("set local enable_seqscan = off");
         session.QueueSqlCommand("discard plans");
-        if (await Plain(mapping))
+        if (await TakesDocumentAlone(mapping))
             QueueUpserts(mapping, saved);
         else
             StoreEach(saved);
@@ -137,7 +137,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                             .ToJson(entity)
                     )
                         .ToArray(),
-                    chunk.Select(TypeName)
+                    chunk.Select(ClassName)
                         .ToArray(),
                     chunk.Select(identity.Of)
                         .ToArray()
@@ -146,13 +146,13 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     }
 
     /// <summary>The name Marten records for the entity, empty where .NET gives it none.</summary>
-    private static string TypeName(T entity) => entity!.GetType().FullName ?? string.Empty;
+    private static string ClassName(T entity) => entity!.GetType().FullName ?? string.Empty;
 
     /// <summary>
     /// Whether the upsert function takes the document alone, as it does for a table without tenants or further
     /// columns.
     /// </summary>
-    private async Task<bool> Plain(IDocumentType mapping) =>
+    private async Task<bool> TakesDocumentAlone(IDocumentType mapping) =>
         mapping.TenancyStyle != TenancyStyle.Conjoined && await UpsertsTheDocumentAlone(mapping);
 
     /// <summary>Whether the upsert function the database holds takes the document alone.</summary>

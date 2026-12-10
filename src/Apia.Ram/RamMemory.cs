@@ -15,29 +15,29 @@ namespace Apia.Ram;
 /// Commits run one at a time, and a read sees the state before or after a commit. Entities a given store holds are
 /// kept in it. A blueprint naming a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
-public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> stores, params IBlueprint[] types)
+public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> stores, params IBlueprint[] blueprints)
     : MemoryEnvelope(
         new BlueprintMemory(
             warps,
-            identities => Plain(identities, stores),
-            types
+            identities => PlainMemory(identities, stores),
+            blueprints
         )
     )
 {
     /// <summary>A memory of the blueprint, whose queries all answer by their own implementation.</summary>
-    public RamMemory(params IBlueprint[] types)
-        : this(new EmptyWarps(), types)
+    public RamMemory(params IBlueprint[] blueprints)
+        : this(new EmptyWarps(), blueprints)
     {
     }
 
     /// <summary>A memory of the blueprint, which answers queries through the given warps.</summary>
-    public RamMemory(IWarps warps, params IBlueprint[] types)
-        : this(warps, new EmptyTargetedStores<IStagedWritings>(), types)
+    public RamMemory(IWarps warps, params IBlueprint[] blueprints)
+        : this(warps, new EmptyTargetedStores<IStagedWritings>(), blueprints)
     {
     }
 
     /// <summary>The memory without features and warps, its reads and commits taking turns.</summary>
-    private static IMemory Plain(
+    private static IMemory PlainMemory(
         IIdentities identities,
         ITargetedStores<IStagedWritings> stores
     )

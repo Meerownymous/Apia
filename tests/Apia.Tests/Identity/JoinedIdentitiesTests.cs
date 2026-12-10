@@ -27,7 +27,7 @@ public sealed class JoinedIdentitiesTests
     }
 
     [Fact]
-    public void Identity_ReadsTheLaterMember_WhenATypeIsGivenTwice()
+    public void Identity_ReadsTheLaterMember_WhenAnEntityIsGivenTwice()
     {
         var comment = new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "hi", DateTime.UtcNow);
 
@@ -44,7 +44,7 @@ public sealed class JoinedIdentitiesTests
     }
 
     [Fact]
-    public void Identity_AsksNoFurtherThanTheLatestPartKnowingTheType()
+    public void Identity_AsksNoFurtherThanTheLatestPartKnowingTheEntity()
     {
         var asked = new List<Type>();
         new JoinedIdentities(

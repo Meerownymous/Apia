@@ -21,7 +21,7 @@ public sealed class ShownValuesIdentity<T>()
     )
 {
     private static readonly JsonSerializerOptions JSON_OPTIONS = JsonOptions();
-    private static readonly ConcurrentDictionary<JsonTypeInfo, bool> PLAIN_TYPES = new();
+    private static readonly ConcurrentDictionary<JsonTypeInfo, bool> PLAIN_SHAPES = new();
 
     /// <summary>The options of JSON, fields counting beside properties.</summary>
     private static JsonSerializerOptions JsonOptions()
@@ -68,22 +68,22 @@ public sealed class ShownValuesIdentity<T>()
             );
     }
 
-    private static void WriteValue(Utf8JsonWriter json, object value, JsonTypeInfo type)
+    private static void WriteValue(Utf8JsonWriter json, object value, JsonTypeInfo shape)
     {
-        if (PLAIN_TYPES.GetOrAdd(type, IsPlain))
-            JsonSerializer.Serialize(json, value, type);
-        else if (type.Kind == JsonTypeInfoKind.Object && type.Properties.Any(member => member.Get is not null))
-            WriteMembers(json, value, type);
-        else if (type.Kind != JsonTypeInfoKind.Object && value is IEnumerable elements && !IsGrouping(type.Type))
+        if (PLAIN_SHAPES.GetOrAdd(shape, IsPlain))
+            JsonSerializer.Serialize(json, value, shape);
+        else if (shape.Kind == JsonTypeInfoKind.Object && shape.Properties.Any(member => member.Get is not null))
+            WriteMembers(json, value, shape);
+        else if (shape.Kind != JsonTypeInfoKind.Object && value is IEnumerable elements && !IsGrouping(shape.Type))
             WriteElements(json, elements);
         else
             WriteFreshValue(json);
     }
 
-    private static void WriteMembers(Utf8JsonWriter json, object value, JsonTypeInfo type)
+    private static void WriteMembers(Utf8JsonWriter json, object value, JsonTypeInfo shape)
     {
         json.WriteStartObject();
-        foreach (var member in type.Properties)
+        foreach (var member in shape.Properties)
             if (member.Get is { } read)
             {
                 json.WritePropertyName(member.Name);
@@ -110,19 +110,19 @@ public sealed class ShownValuesIdentity<T>()
         );
 
     /// <summary>Whether every such value shows all it holds as its members are declared.</summary>
-    private static bool IsPlain(JsonTypeInfo type) =>
-        type.Kind == JsonTypeInfoKind.None
-            || type.Kind == JsonTypeInfoKind.Object
-                && type.Properties.Any(member => member.Get is not null)
-                && type.Properties.All(member => IsSingleValue(member.PropertyType));
+    private static bool IsPlain(JsonTypeInfo shape) =>
+        shape.Kind == JsonTypeInfoKind.None
+            || shape.Kind == JsonTypeInfoKind.Object
+                && shape.Properties.Any(member => member.Get is not null)
+                && shape.Properties.All(member => IsSingleValue(member.PropertyType));
 
     /// <summary>Whether such a value is written as one JSON value, whatever it holds.</summary>
-    private static bool IsSingleValue(Type type) =>
-        type.IsSealed && JSON_OPTIONS.GetTypeInfo(type).Kind == JsonTypeInfoKind.None;
+    private static bool IsSingleValue(Type given) =>
+        given.IsSealed && JSON_OPTIONS.GetTypeInfo(given).Kind == JsonTypeInfoKind.None;
 
     /// <summary>Whether such a value keeps a key beside its elements, which enumerating them leaves out.</summary>
-    private static bool IsGrouping(Type type) =>
-        type
+    private static bool IsGrouping(Type given) =>
+        given
             .GetInterfaces()
             .Any(shape => shape.IsGenericType && shape.GetGenericTypeDefinition() == typeof(IGrouping<,>));
 }

@@ -48,7 +48,7 @@ public sealed class PointReadTests
     [Theory]
     [InlineData(1)]
     [InlineData(1000)]
-    public async Task Entities_Entity_ParsesOneEntity_HoweverManyAreStoredUnderTheType(int stored)
+    public async Task Entities_Entity_ParsesOneEntity_HoweverManyAreStored(int stored)
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var parsed = new List<int>();

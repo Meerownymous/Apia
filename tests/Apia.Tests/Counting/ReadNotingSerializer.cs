@@ -39,28 +39,28 @@ public sealed class ReadNotingSerializer(ISerializer inner, List<Type> read) : I
         return inner.FromJsonAsync<T>(reader, index, token);
     }
 
-    public object FromJson(Type type, Stream stream)
+    public object FromJson(Type asked, Stream stream)
     {
-        read.Add(type);
-        return inner.FromJson(type, stream);
+        read.Add(asked);
+        return inner.FromJson(asked, stream);
     }
 
-    public object FromJson(Type type, DbDataReader reader, int index)
+    public object FromJson(Type asked, DbDataReader reader, int index)
     {
-        read.Add(type);
-        return inner.FromJson(type, reader, index);
+        read.Add(asked);
+        return inner.FromJson(asked, reader, index);
     }
 
-    public ValueTask<object> FromJsonAsync(Type type, Stream stream, CancellationToken token = default)
+    public ValueTask<object> FromJsonAsync(Type asked, Stream stream, CancellationToken token = default)
     {
-        read.Add(type);
-        return inner.FromJsonAsync(type, stream, token);
+        read.Add(asked);
+        return inner.FromJsonAsync(asked, stream, token);
     }
 
-    public ValueTask<object> FromJsonAsync(Type type, DbDataReader reader, int index, CancellationToken token = default)
+    public ValueTask<object> FromJsonAsync(Type asked, DbDataReader reader, int index, CancellationToken token = default)
     {
-        read.Add(type);
-        return inner.FromJsonAsync(type, reader, index, token);
+        read.Add(asked);
+        return inner.FromJsonAsync(asked, reader, index, token);
     }
 
     public string ToCleanJson(object? document) => inner.ToCleanJson(document);

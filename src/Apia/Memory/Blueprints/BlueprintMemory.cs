@@ -7,22 +7,22 @@ namespace Apia.Memory.Blueprints;
 /// The memory the given function makes over the identities of the blueprint, with its features, answering
 /// queries through the given warps, which stand around everything else.
 /// </summary>
-public sealed class BlueprintMemory(IWarps warps, Func<IIdentities, IMemory> plain, IBlueprint types)
+public sealed class BlueprintMemory(IWarps warps, Func<IIdentities, IMemory> identitiesAsMemory, IBlueprint blueprint)
     : MemoryEnvelope(() =>
         new WarpedMemory(
             warps,
-            types.Memory(
-                plain(types.Identities())
+            blueprint.Memory(
+                identitiesAsMemory(blueprint.Identities())
             )
         )
     )
 {
     /// <summary>The memory of the given blueprints as one.</summary>
-    public BlueprintMemory(IWarps warps, Func<IIdentities, IMemory> plain, params IBlueprint[] types)
+    public BlueprintMemory(IWarps warps, Func<IIdentities, IMemory> identitiesAsMemory, params IBlueprint[] blueprints)
         : this(
             warps,
-            plain,
-            new JoinedBlueprint(types)
+            identitiesAsMemory,
+            new JoinedBlueprint(blueprints)
         )
     {
     }

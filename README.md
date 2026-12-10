@@ -206,7 +206,7 @@ await branch.Save(post with { LikeCount = post.LikeCount + 1 });
 
 await branch.Commit().Switch(
     committed => Log("saved"),
-    stale     => Log(string.Join(", ", stale.Changes.Select(c => $"{c.EntityType.Name} {c.Id}"))));
+    stale     => Log(string.Join(", ", stale.Changes.Select(c => $"{c.Entity.Name} {c.Id}"))));
 ```
 
 A commit is `Stale` when an entity the branch read by id has changed since, an id it read as empty
@@ -214,7 +214,7 @@ now holds one, or a stream through `All` or `Matching` or a query answering itse
 `stale.Answers` names each such question by its query. The commit asks a question again only where another commit
 wrote an entity it opened, beside the branch's own changes as they stood when it asked, and a stale commit leaves the
 stores as they were ([ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md),
-[ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-types.md)). A query is deterministic: one that reads a
+[ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md)). A query is deterministic: one that reads a
 clock or a random number answers Stale whenever it is asked again. Two answers are the same where they show the same
 values, so an answer that shows none, such as a query's blob, answers Stale once another commit wrote its entities.
 

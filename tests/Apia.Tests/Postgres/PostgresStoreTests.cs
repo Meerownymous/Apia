@@ -277,7 +277,7 @@ public sealed class PostgresStoreTests
     }
 
     [SkippableFact]
-    public async Task Commit_OfManyPosts_NamesTheirTypeAsMartenDoes()
+    public async Task Commit_OfManyPosts_NamesTheirClassAsMartenDoes()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
@@ -536,7 +536,7 @@ public sealed class PostgresStoreTests
     }
 
     [SkippableFact]
-    public async Task Write_MarksTheRowsDeleted_WhenItRemovesManyOfASoftDeletedType()
+    public async Task Write_MarksTheRowsDeleted_WhenItRemovesManySoftDeletedEntities()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(

@@ -30,7 +30,7 @@ public sealed class IdentifiedMemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
-    public async Task Entities_Entity_ReturnsTheEntity_WhenEveryTypesIdentityIsListed(ITheoryMemory memories)
+    public async Task Entities_Entity_ReturnsTheEntity_WhenEveryEntitysIdentityIsListed(ITheoryMemory memories)
     {
         var memory = memories.Memory(
             new EntityBlueprint<User>(user => user.UserId),
@@ -104,7 +104,7 @@ public sealed class IdentifiedMemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
-    public async Task Branch_Commit_Fails_ForATypeNoIdentityWasGivenFor(ITheoryMemory memories)
+    public async Task Branch_Commit_Fails_ForAnEntityNoIdentityWasGivenFor(ITheoryMemory memories)
     {
         var branch = memories.Memory(
             new EntityBlueprint<User>(user => user.UserId)

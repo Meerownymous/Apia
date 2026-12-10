@@ -83,7 +83,7 @@ public sealed class ScopeBoundaryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_Results_AreTheSame_WithAndWithoutAWarp_WhenTheWarpNamesAScopedTypeItDoesNotReturn(
+    public async Task Aggregate_Results_AreTheSame_WithAndWithoutAWarp_WhenTheWarpReadsAScopedEntityItDoesNotReturn(
         IFreshMemories memories
     )
     {
@@ -129,7 +129,7 @@ public sealed class ScopeBoundaryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_Result_IsTheSame_WithAndWithoutAWarp_WhenTheWarpNamesAScopedType(
+    public async Task Projection_Result_IsTheSame_WithAndWithoutAWarp_WhenTheWarpReadsAScopedEntity(
         IFreshMemories memories
     )
     {
@@ -177,7 +177,7 @@ public sealed class ScopeBoundaryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_Result_ComesFromTheWarp_WhenTheWarpNamesNoScopedType(IFreshMemories memories) =>
+    public async Task Projection_Result_ComesFromTheWarp_WhenTheWarpReadsNoScopedEntity(IFreshMemories memories) =>
         Assert.Equal(
             41,
             await new ScopedMemory(

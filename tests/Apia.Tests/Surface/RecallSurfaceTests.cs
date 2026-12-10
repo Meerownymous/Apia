@@ -14,14 +14,14 @@ public sealed class RecallSurfaceTests
     public void Recall_HandsOutNoUnitOfWork(Assembly assembly) =>
         Assert.Empty(
             assembly.GetTypes()
-                .Where(type => typeof(IRecall).IsAssignableFrom(type))
-                .SelectMany(type =>
-                    type
+                .Where(declared => typeof(IRecall).IsAssignableFrom(declared))
+                .SelectMany(declared =>
+                    declared
                         .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                         .Where(member => typeof(IBranch).IsAssignableFrom(member.ReturnType) ||
                                          typeof(IBranches).IsAssignableFrom(member.ReturnType)
                         )
-                        .Select(member => $"{type.Name}.{member.Name}")
+                        .Select(member => $"{declared.Name}.{member.Name}")
                 )
         );
 
@@ -30,14 +30,14 @@ public sealed class RecallSurfaceTests
     public void Branch_HandsOutNoMemory(Assembly assembly) =>
         Assert.Empty(
             assembly.GetTypes()
-                .Where(type => typeof(IBranch).IsAssignableFrom(type))
-                .SelectMany(type =>
-                    type
+                .Where(declared => typeof(IBranch).IsAssignableFrom(declared))
+                .SelectMany(declared =>
+                    declared
                         .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                         .Where(member => typeof(IMemory).IsAssignableFrom(member.ReturnType) ||
                                          typeof(IBranches).IsAssignableFrom(member.ReturnType)
                         )
-                        .Select(member => $"{type.Name}.{member.Name}")
+                        .Select(member => $"{declared.Name}.{member.Name}")
                 )
         );
 }

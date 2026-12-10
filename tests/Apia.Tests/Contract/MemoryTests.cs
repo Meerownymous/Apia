@@ -596,7 +596,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Recall_ReadsEveryTypeItStaged_ThroughAQuery(IFreshMemories memories)
+    public async Task Branch_Recall_ReadsEveryEntityItStaged_ThroughAQuery(IFreshMemories memories)
     {
         var staged = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var author = new User(Guid.NewGuid(), "Ada");
@@ -624,7 +624,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_Result_CountsItsOwnTypeAndTheTypeOfTheQueryItAsks(IFreshMemories memories)
+    public async Task Projection_Result_CountsItsOwnEntityAndTheEntityOfTheQueryItAsks(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches()
@@ -730,7 +730,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStaleNamingEveryEntity_WhenEntitiesOfTwoTypesChangedSince(IFreshMemories memories)
+    public async Task Commit_ReportsStaleNamingEveryEntity_WhenTwoDifferentEntitiesChangedSince(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -1337,7 +1337,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_WritesBothTypes_WhenSavesOfManyPrecedeAWritingOnAReadOfAnotherType(
+    public async Task Commit_WritesBothEntities_WhenSavesOfManyPrecedeAWritingOnAReadOfAnotherEntity(
         IFreshMemories memories
     )
     {
@@ -1372,7 +1372,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStaleNamingTheEntity_WhenSavesOfManyPrecedeAMovedReadOfAnotherType(
+    public async Task Commit_ReportsStaleNamingTheEntity_WhenSavesOfManyPrecedeAMovedReadOfAnotherEntity(
         IFreshMemories memories
     )
     {

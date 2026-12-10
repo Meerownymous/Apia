@@ -39,7 +39,7 @@ public sealed class IsInScopeTests
         );
 
     [Fact]
-    public void Statement_AdmitsEveryEntity_OfATypeNoScopeCovers() =>
+    public void Statement_AdmitsEveryEntity_NoScopeCovers() =>
         Assert.True(
             new IsInScope<User>(
                 new EmptyScopes()

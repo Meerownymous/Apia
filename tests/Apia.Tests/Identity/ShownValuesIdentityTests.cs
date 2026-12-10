@@ -23,7 +23,7 @@ public sealed class ShownValuesIdentityTests
     }
 
     [Fact]
-    public void Of_Differs_WhereASubtypeInACollectionShowsAnotherValue()
+    public void Of_Differs_WhereAnHeirInACollectionShowsAnotherValue()
     {
         var identity = new ShownValuesIdentity<IReadOnlyList<Picture>>();
         IReadOnlyList<Picture> result =
@@ -42,7 +42,7 @@ public sealed class ShownValuesIdentityTests
     }
 
     [Fact]
-    public void Of_Differs_WhereASubtypeInAMemberShowsAnotherValue()
+    public void Of_Differs_WhereAnHeirInAMemberShowsAnotherValue()
     {
         var identity = new ShownValuesIdentity<Framed>();
         Framed result = new(
@@ -154,7 +154,7 @@ public sealed class ShownValuesIdentityTests
     }
 
     [Fact]
-    public void Of_Differs_EachTime_ForAResultThatNamesAType()
+    public void Of_Differs_EachTime_ForAResultThatNamesAClass()
     {
         var identity = new ShownValuesIdentity<None>();
         var none = new None(typeof(Post));
@@ -165,7 +165,7 @@ public sealed class ShownValuesIdentityTests
         );
     }
 
-    /// <summary>A picture, left to its subtypes.</summary>
+    /// <summary>A picture, left to its heirs.</summary>
     private abstract record Picture(int Number);
 
     /// <summary>A picture with a label.</summary>

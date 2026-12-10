@@ -11,5 +11,5 @@ public sealed class MatchingEntitiesQuery<T>(IReadOnlyList<Expression<Func<T, bo
     )
 {
     public override string ToString() =>
-        $"MatchingEntitiesQuery {{ EntityType = {typeof(T)}, Conditions = [{string.Join(", ", conditions)}] }}";
+        $"MatchingEntitiesQuery {{ Entity = {typeof(T)}, Conditions = [{string.Join(", ", conditions)}] }}";
 }

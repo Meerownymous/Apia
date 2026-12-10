@@ -13,11 +13,11 @@ public sealed class QuerySurfaceTests
     public void Member_TakesNoUntypedParameter(Assembly assembly) =>
         Assert.Empty(
             assembly.GetTypes()
-                .SelectMany(type =>
-                    type
+                .SelectMany(declared =>
+                    declared
                         .GetConstructors()
                         .Concat<MethodBase>(
-                            type.GetMethods(
+                            declared.GetMethods(
                                 BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static |
                                 BindingFlags.DeclaredOnly
                             )
@@ -29,7 +29,7 @@ public sealed class QuerySurfaceTests
                             member.GetParameters()
                                 .Any(parameter => parameter.ParameterType == typeof(object))
                         )
-                        .Select(member => $"{type.Name}.{member.Name}")
+                        .Select(member => $"{declared.Name}.{member.Name}")
                 )
         );
 
@@ -38,18 +38,18 @@ public sealed class QuerySurfaceTests
     public void Query_IsNamedOnlyByARecallAWarpOrAQuery(Assembly assembly) =>
         Assert.Empty(
             assembly.GetTypes()
-                .Where(type => !typeof(IRecall).IsAssignableFrom(type) && !typeof(IWarps).IsAssignableFrom(type))
-                .Where(type => type != typeof(IAggregateWarp<,>) && type != typeof(IProjectionWarp<,>))
-                .Where(type => type != typeof(AggregateWarpEnvelope<,>) && type != typeof(ProjectionWarpEnvelope<,>))
-                .Where(type => type != typeof(WarpSmarts) && type != typeof(QuerySmarts))
-                .Where(type =>
-                    !type.GetInterfaces()
+                .Where(declared => !typeof(IRecall).IsAssignableFrom(declared) && !typeof(IWarps).IsAssignableFrom(declared))
+                .Where(declared => declared != typeof(IAggregateWarp<,>) && declared != typeof(IProjectionWarp<,>))
+                .Where(declared => declared != typeof(AggregateWarpEnvelope<,>) && declared != typeof(ProjectionWarpEnvelope<,>))
+                .Where(declared => declared != typeof(WarpSmarts) && declared != typeof(QuerySmarts))
+                .Where(declared =>
+                    !declared.GetInterfaces()
                         .Where(answered => answered.IsGenericType)
                         .Select(answered => answered.GetGenericTypeDefinition())
                         .Any(answered => answered == typeof(IAggregateQuery<>) || answered == typeof(IProjectionQuery<>))
                 )
-                .Where(type =>
-                    type
+                .Where(declared =>
+                    declared
                         .GetMethods(
                             BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly
                         )
@@ -64,14 +64,14 @@ public sealed class QuerySurfaceTests
                                 )
                         )
                         .Concat(
-                            type.GetConstructors()
+                            declared.GetConstructors()
                                 .SelectMany(made =>
                                     made.GetParameters()
                                         .Select(parameter => parameter.ParameterType)
                                 )
                         )
                         .Concat(
-                            type.GetGenericArguments()
+                            declared.GetGenericArguments()
                                 .SelectMany(asked => asked.GetGenericParameterConstraints())
                         )
                         .Any(signature => signature.IsGenericType &&
@@ -81,6 +81,6 @@ public sealed class QuerySurfaceTests
                                           )
                         )
                 )
-                .Select(type => type.Name)
+                .Select(declared => declared.Name)
         );
 }

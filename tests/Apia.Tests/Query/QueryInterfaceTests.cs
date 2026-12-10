@@ -32,7 +32,7 @@ public sealed class QueryInterfaceTests
         );
 
     [Fact]
-    public void Aggregate_StreamsTheTypeItsQueryDeclares()
+    public void Aggregate_StreamsWhatItsQueryDeclares()
     {
         var aggregate = typeof(IRecall).GetMethods().Single(member => member.Name == nameof(IRecall.Aggregate));
         Assert.Equal(
@@ -46,7 +46,7 @@ public sealed class QueryInterfaceTests
     }
 
     [Fact]
-    public void Projection_ReturnsTheTypeItsQueryDeclares()
+    public void Projection_ReturnsWhatItsQueryDeclares()
     {
         var projection = typeof(IRecall).GetMethods().Single(member => member.Name == nameof(IRecall.Projection));
         Assert.Equal(

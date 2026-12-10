@@ -37,9 +37,11 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - A class is named for what is special about it: StoreCommit over ICommit. It carries the noun of its interface in the number the interface has, and a word of its own: never `Blueprint` for an IBlueprints.
 - A method that returns something is a noun, and one that acts is a verb. A bool method states a fact: Includes, CanWrite.
 - A private static method is named like an object, for what it represents: WithoutRevisions. Its doc comment describes that, the mechanism left to the code.
+- A function handed over is named for what it makes of what, XasY: `Func<IIdentities, IMemory> identitiesAsMemory`. One that takes nothing or several things is named for what it gives (`now`, `answer`), and one that answers a bool for the fact it states (`holds`). The analyzer APIA4005 holds the build to the first.
+- An adjective needs its noun, for a name read alone answers "what?": `plain` → `identitiesAsMemory`, `Plain()` → `PlainMemory()`.
 - The analyzers APIA4001 and APIA4002 hold the build to the noun of the interface and the capitals of a constant. The rest is held by the questions below, ahead of the first build: a name that fails one is never shown.
 - A constant is written in capitals and named for the quantity or the thing it is, its unit included: MAX_LOG_BYTES, TURN_FILE_NAME. A number that stands for something is a constant, and one built from others spells the sum: LONG_DIGITS + 1.
-- A name leaves the word Type out, and so does every sentence about the domain: a doc comment, the glossary, a report. They speak of the entity, where the signature already says `<T>`: "The store of one entity" stands for "The store of entities of type T". The analyzer APIA4003 holds doc comments to it.
+- A name leaves the word Type out, and so does every sentence about the domain: a doc comment, the glossary, a report. They speak of the entity, where the signature already says `<T>`: "The store of one entity" stands for "The store of entities of type T". What an `IBlueprint[]` hands over are `blueprints`. The analyzers APIA4003 and APIA4004 hold doc comments and names to it.
 - What an object belongs to is shown by the folder it stands in, and by where that folder stands. Its name and its doc comment leave it out.
 - Namespaces follow the folders, and a folder's name is one that no type already has (docs/adr/0011).
 
@@ -88,6 +90,7 @@ Each question has turned a name down before.
 - Does it tell the object from what it holds? EveryEntity → AlwaysTrue
 - Does it say what the object is, its making and mechanism left to the code? HandWrittenPostCount → GivenPostCountWarp
 - Does every word add something? FileEntityStore → FileStore
+- Does it answer "what?", read alone? plain → identitiesAsMemory
 - Does it hold for every case it could be handed? A single case becomes a parameter: NamedAda → GreetingUser, which is given the user
 
 ## Patterns of the library

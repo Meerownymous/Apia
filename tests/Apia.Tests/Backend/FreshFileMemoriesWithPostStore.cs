@@ -24,12 +24,12 @@ public sealed class FreshFileMemoriesWithPostStore : IFreshMemories
         string directory,
         IWarps warps,
         IContents contents,
-        Func<ITargetedStores<IStagedFiles>, ITargetedStores<IStagedFiles>> extended
+        Func<ITargetedStores<IStagedFiles>, ITargetedStores<IStagedFiles>> storesAsExtendedStores
     ) =>
         new FileMemory(
             directory,
             warps,
-            extended(
+            storesAsExtendedStores(
                 PostStore(directory)
             ),
             new ExampleBlueprint(contents)

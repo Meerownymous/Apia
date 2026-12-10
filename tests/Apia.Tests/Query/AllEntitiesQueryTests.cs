@@ -8,10 +8,10 @@ namespace Apia.Tests.Query;
 public sealed class AllEntitiesQueryTests
 {
     [Fact]
-    public void ToString_NamesTheEntityType()
+    public void ToString_NamesTheEntity()
     {
         Assert.Equal(
-            "AllEntitiesQuery { EntityType = Apia.Tests.Entities.Post }",
+            "AllEntitiesQuery { Entity = Apia.Tests.Entities.Post }",
             new AllEntitiesQuery<Post>()
                 .ToString()
         );

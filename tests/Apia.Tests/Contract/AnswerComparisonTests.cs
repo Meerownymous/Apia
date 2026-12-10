@@ -112,7 +112,7 @@ public sealed class AnswerComparisonTests
         );
 
         Assert.Equal(
-            new[] { new ChangedAnswer("AllEntitiesQuery { EntityType = Apia.Tests.Entities.User }") },
+            new[] { new ChangedAnswer("AllEntitiesQuery { Entity = Apia.Tests.Entities.User }") },
             await streaming.Commit()
                 .Match(
                     _ => throw new InvalidOperationException("Committed"),
@@ -123,7 +123,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStale_WhenAnotherBranchAddedAnEntityToATypeTheBranchReadAll(
+    public async Task Commit_ReportsStale_WhenAnotherBranchAddedAnEntityToThoseTheBranchRead(
         IFreshMemories memories
     )
     {
@@ -171,7 +171,7 @@ public sealed class AnswerComparisonTests
         );
 
         Assert.StartsWith(
-            "MatchingEntitiesQuery { EntityType = Apia.Tests.Entities.Post, Conditions = [post => (post.AuthorId == ",
+            "MatchingEntitiesQuery { Entity = Apia.Tests.Entities.Post, Conditions = [post => (post.AuthorId == ",
             await asking.Commit()
                 .Match(
                     _ => throw new InvalidOperationException("Committed"),
@@ -182,7 +182,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenTheBranchStagedAnEntityOfTheTypeItCounted(IFreshMemories memories)
+    public async Task Commit_ReportsCommitted_WhenTheBranchStagedOneOfTheEntitiesItCounted(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -203,7 +203,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenTheCountedTypeWasWrittenElsewhereBesideTheBranchsOwnEntity(
+    public async Task Commit_ReportsCommitted_WhenACountedEntityWasWrittenElsewhereBesideTheBranchsOwnEntity(
         IFreshMemories memories
     )
     {
@@ -325,7 +325,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenTheBranchStreamedATypeAndNothingWroteItSince(IFreshMemories memories)
+    public async Task Commit_ReportsCommitted_WhenTheBranchStreamedAllEntitiesAndNothingWroteOneSince(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var seeding = memory.Branches()

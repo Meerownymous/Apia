@@ -107,7 +107,7 @@ public sealed class PostgresCommitRoundTripTests
     }
 
     [SkippableFact]
-    public async Task Commit_SendsOneBatch_WritingTwoTypesItDidNotRead()
+    public async Task Commit_SendsOneBatch_WritingTwoDifferentEntitiesItDidNotRead()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
@@ -156,7 +156,7 @@ public sealed class PostgresCommitRoundTripTests
     }
 
     [SkippableFact]
-    public async Task Commit_SendsOneBatch_AfterReadingTwoTypes()
+    public async Task Commit_SendsOneBatch_AfterReadingTwoDifferentEntities()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(

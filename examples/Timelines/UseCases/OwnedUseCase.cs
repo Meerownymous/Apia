@@ -10,16 +10,16 @@ namespace Timelines.UseCases;
 /// <summary>A use case that runs in the memory of the person who wishes it, where whatever another person owns reads as missing.</summary>
 public sealed class OwnedUseCase<TWish, TOutcome>(
     IMemory memory,
-    Func<TWish, Guid> owner,
-    Func<IMemory, IUseCase<TWish, TOutcome>> useCase
+    Func<TWish, Guid> wishAsOwnerId,
+    Func<IMemory, IUseCase<TWish, TOutcome>> memoryAsUseCase
 )
     : UseCaseEnvelope<TWish, TOutcome>(wish =>
-        useCase(
+        memoryAsUseCase(
             new ScopedMemory(
                 memory,
                 new EmptyWarps(),
                 OwnerScopes(
-                    owner(wish)
+                    wishAsOwnerId(wish)
                 )
             )
         )

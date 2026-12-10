@@ -45,7 +45,7 @@ public sealed class PostgresMemoryTests
     }
 
     [SkippableFact]
-    public async Task Entities_Entity_Fails_ForATypeNoIdentityNamesAndMartenFindsNoIdIn()
+    public async Task Entities_Entity_Fails_ForAnEntityNoIdentityNamesAndMartenFindsNoIdIn()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
@@ -78,7 +78,7 @@ public sealed class PostgresMemoryTests
     }
 
     [SkippableFact]
-    public async Task Branch_Commit_Fails_ForARemovalOfATypeGivenNoIdentity()
+    public async Task Branch_Commit_Fails_ForARemovalOfAnEntityGivenNoIdentity()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");

@@ -8,7 +8,7 @@ namespace Apia.Memory.Branch;
 public sealed class KeyedStagings(IIdentities identities) : IStagings
 {
     private readonly Dictionary<Type, object> touched = new();
-    private readonly List<Func<IStores, IStagedChanges>> types = new();
+    private readonly List<Func<IStores, IStagedChanges>> storesAsChanges = new();
     private readonly List<Action<KeyedStagings>> copies = new();
 
     public IStaging<T> Staging<T>()
@@ -19,7 +19,7 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
 
     public IStagedChanges Changes(IStores stores) =>
         new JoinedStagedChanges(
-            types.Select(changes => changes(stores))
+            storesAsChanges.Select(asChanges => asChanges(stores))
                 .ToList()
         );
 
@@ -44,7 +44,7 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
     private IStaging<T> KeptStaging<T>(IStaging<T> staging)
     {
         touched[typeof(T)] = staging;
-        types.Add(stores => staging.Changes(stores.Store<T>()));
+        storesAsChanges.Add(stores => staging.Changes(stores.Store<T>()));
         copies.Add(copy => copy.KeptStaging(staging.Snapshot()));
         return staging;
     }

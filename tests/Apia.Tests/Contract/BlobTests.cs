@@ -135,7 +135,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_StreamsItsOwnBytes_WhenTwoBlobTypesShareAnId(IFreshMemories memories)
+    public async Task Entities_Entity_StreamsItsOwnBytes_WhenTwoDifferentBlobsShareAnId(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -469,7 +469,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public void Entities_Matching_IsRefused_OnABlobType(IFreshMemories memories)
+    public void Entities_Matching_IsRefused_OnBlobs(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
 
@@ -480,7 +480,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public void BranchRecall_Matching_IsRefused_OnABlobType(IFreshMemories memories)
+    public void BranchRecall_Matching_IsRefused_OnBlobs(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
 
@@ -550,7 +550,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task ScopedRecall_Entity_ReturnsNotFound_ForABlobTheScopeOfItsTypeExcludes(IFreshMemories memories)
+    public async Task ScopedRecall_Entity_ReturnsNotFound_ForABlobTheScopeOfItsDetailsExcludes(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -582,7 +582,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task ScopedRecall_Entity_FindsABlobOfATypeNoScopeCovers(IFreshMemories memories)
+    public async Task ScopedRecall_Entity_FindsABlobNoScopeCovers(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -1186,7 +1186,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_FindsBlobsOfEveryType_ThroughTheRecallItIsHanded(IFreshMemories memories)
+    public async Task Projection_FindsEveryBlob_ThroughTheRecallItIsHanded(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -1373,7 +1373,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task ScopeBranch_Save_Throws_ForABlobTheScopeOfItsTypeForbidsWriting(IFreshMemories memories)
+    public async Task ScopeBranch_Save_Throws_ForABlobTheScopeOfItsDetailsForbidsWriting(IFreshMemories memories)
     {
         var branch =
             new ScopedMemory(
@@ -1401,7 +1401,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task ScopeBranch_Delete_Throws_ForABlobTheScopeOfItsTypeForbidsDeleting(IFreshMemories memories)
+    public async Task ScopeBranch_Delete_Throws_ForABlobTheScopeOfItsDetailsForbidsDeleting(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();

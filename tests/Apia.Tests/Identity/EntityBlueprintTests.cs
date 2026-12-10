@@ -29,7 +29,7 @@ public sealed class EntityBlueprintTests
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
-    public async Task Memory_KeepsTheRawDataOfEachType_InTheContentsItsFeatureNames(ITheoryMemory backend)
+    public async Task Memory_KeepsTheRawDataOfEachBlob_InTheContentsItsFeatureNames(ITheoryMemory backend)
     {
         var posters = new List<Guid>();
         var memory = new JoinedBlueprint(

@@ -53,7 +53,7 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Entities_Entity_ReturnsNotFound_WhenTheCommitFailedOnALaterEntityType()
+    public async Task Entities_Entity_ReturnsNotFound_WhenTheCommitFailedOnALaterEntity()
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
@@ -112,7 +112,7 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Commit_LeavesTheStoredFormOfAnUntouchedEntityAsItWas_WhenTheTypeIsCompacted()
+    public async Task Commit_LeavesTheStoredFormOfAnUntouchedEntityAsItWas_WhenItsLogIsCompacted()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var memory = new FileMemory(directory, new ExampleBlueprint());
@@ -222,7 +222,7 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Entities_Entity_ReturnsTheLatestEntity_WhenTheTypeIsCompacted()
+    public async Task Entities_Entity_ReturnsTheLatestEntity_WhenItsLogIsCompacted()
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),

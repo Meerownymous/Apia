@@ -22,7 +22,7 @@ public sealed class EntityIdentitiesTests
     }
 
     [Fact]
-    public void Identity_AnswersNone_ForAnotherType() =>
+    public void Identity_AnswersNone_ForAnotherEntity() =>
         Assert.True(
             new EntityIdentities<User>(user => user.UserId)
                 .Identity<Post>()
@@ -30,7 +30,7 @@ public sealed class EntityIdentitiesTests
         );
 
     [Fact]
-    public void Identity_NamesTheTypeItHasNoneFor() =>
+    public void Identity_NamesTheEntityItHasNoneFor() =>
         Assert.Equal(
             typeof(Post),
             new EntityIdentities<User>(user => user.UserId)

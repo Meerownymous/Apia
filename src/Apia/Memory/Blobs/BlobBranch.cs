@@ -108,7 +108,7 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
             .ToList();
 
     private static Changed Named(Changed change) =>
-        change.EntityType == typeof(BlobHead<TDetails>)
+        change.Entity == typeof(BlobHead<TDetails>)
             ? new Changed(typeof(AsBlob<TDetails>), change.Id)
             : change;
 }

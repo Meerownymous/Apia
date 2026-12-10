@@ -66,6 +66,19 @@ build checks; a review holds the rest.
   | The store holding entities of type T. | The store of one entity. |
   | Scopes, one for each entity type they cover. | Scopes, one for each entity they cover. |
 
+  Names follow the same rule: what an `IBlueprint[]` hands over are `blueprints`, and a commit changed an `Entity`.
+- A function handed over is named for what it makes of what, `XasY`. One that takes nothing or several things is named
+  for what it gives, and one that answers a bool for the fact it states:
+
+  | Function | Its name |
+  | --- | --- |
+  | `Func<IIdentities, IMemory>` | `identitiesAsMemory` |
+  | `Func<TWish, Guid>` | `wishAsOwnerId` |
+  | `Func<DateTime>` | `now` |
+  | `Func<IScopes, bool>` | `holds` |
+
+- An adjective needs its noun, for a name read alone answers "what?": `plain` became `identitiesAsMemory`, and the
+  method `Plain()` became `PlainMemory()`.
 - What an object belongs to is shown by the folder it stands in, and by where that folder stands. Its name and its doc
   comment leave it out.
 - Namespaces follow the folders, and a folder's name is one that no type already has
@@ -141,6 +154,7 @@ Each question has turned a name down before.
 | Does it tell the object from what the object holds? | `EveryEntity`, a condition | `AlwaysTrue` |
 | Does it say what the object is, its making and mechanism left to the code? | `HandWrittenPostCount`, `EntitiesByType` | `GivenPostCountWarp`, `AllEntities` |
 | Does every word add something? | `FileEntityStore`, `RetryingCommitStep` | `FileStore`, `RetryingCommit` |
+| Does it answer "what?", read alone? | `plain`, `Plain()` | `identitiesAsMemory`, `PlainMemory()` |
 | Does it hold for every case it could be handed? A single case becomes a parameter. | `NamedAda` | `GreetingUser`, which is given the user |
 
 ## Patterns of the library
@@ -175,11 +189,11 @@ new ScopedMemory(                // shows what its owner may see
 Forwarding lives in an `XEnvelope` base class. The class that wears it says what it is.
 
 ```csharp
-public abstract class IdentityEnvelope<TEntity>(Func<TEntity, Guid> inner) : IIdentity<TEntity>
+public abstract class IdentityEnvelope<TEntity>(Func<TEntity, Guid> entityAsId) : IIdentity<TEntity>
 {
     public IdentityEnvelope(IIdentity<TEntity> inner) : this(inner.Of) { }
 
-    public Guid Of(TEntity entity) => inner(entity);
+    public Guid Of(TEntity entity) => entityAsId(entity);
 }
 
 public sealed class PostIdentity() : IdentityEnvelope<Post>(entity => entity.PostId);
@@ -505,3 +519,5 @@ await recall
 | APIA4001 | fails | A class carries a word of its own and the noun of its interface, in the interface's number; conditions, use cases and what an interface in -able describes pass. |
 | APIA4002 | fails | A constant is written in capitals. |
 | APIA4003 | fails | A doc comment speaks of the entity and leaves out the word type; a media type passes. |
+| APIA4004 | fails | A name leaves out the word type; a media type and the members of an interface pass. |
+| APIA4005 | fails | A function that makes one thing of another is named for both, `identitiesAsMemory`. |

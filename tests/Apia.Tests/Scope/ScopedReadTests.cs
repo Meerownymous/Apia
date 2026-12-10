@@ -14,7 +14,7 @@ public sealed class ScopedReadTests
     [Theory]
     [ClassData(typeof(AuthorScopeBundle))]
     public async Task Entities_Matching_StreamsTheScopesEntitiesSatisfyingTheCondition(
-        Func<Guid, IScope<Post>> scope
+        Func<Guid, IScope<Post>> authorIdAsScope
     )
     {
         var author = Guid.NewGuid();
@@ -37,7 +37,7 @@ public sealed class ScopedReadTests
             await new ScopedEntities<Post>(
                 memory.Recall()
                     .Entities<Post>(),
-                scope(author)
+                authorIdAsScope(author)
             )
                 .Matching(post => post.LikeCount > 3)
                 .Select(post => post.Content)

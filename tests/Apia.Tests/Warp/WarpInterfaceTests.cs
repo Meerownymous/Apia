@@ -8,21 +8,21 @@ namespace Apia.Tests.Warp;
 public sealed class WarpInterfaceTests
 {
     [Fact]
-    public void AggregateWarp_AnswersAQueryReturningItsOwnResultType() =>
+    public void AggregateWarp_AnswersAQueryReturningItsOwnResult() =>
         Assert.Equal(
             typeof(IAggregateQuery<>).MakeGenericType(typeof(IAggregateWarp<,>).GetGenericArguments()[1]),
             typeof(IAggregateWarp<,>).GetGenericArguments()[0].GetGenericParameterConstraints().Single()
         );
 
     [Fact]
-    public void ProjectionWarp_AnswersAQueryReturningItsOwnResultType() =>
+    public void ProjectionWarp_AnswersAQueryReturningItsOwnResult() =>
         Assert.Equal(
             typeof(IProjectionQuery<>).MakeGenericType(typeof(IProjectionWarp<,>).GetGenericArguments()[1]),
             typeof(IProjectionWarp<,>).GetGenericArguments()[0].GetGenericParameterConstraints().Single()
         );
 
     [Fact]
-    public void With_TakesOnlyAWarpOfAQueryReturningTheSameResultType() =>
+    public void With_TakesOnlyAWarpOfAQueryReturningTheSameResult() =>
         Assert.Empty(
             typeof(WarpSmarts)
                 .GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)

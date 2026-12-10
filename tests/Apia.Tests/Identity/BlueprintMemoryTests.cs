@@ -13,7 +13,7 @@ namespace Apia.Tests.Identity;
 public sealed class BlueprintMemoryTests
 {
     [Fact]
-    public async Task Recall_AnswersThroughTheWarps_AroundTheFeaturesOfTheTypes()
+    public async Task Recall_AnswersThroughTheWarps_AroundTheFeaturesOfTheBlueprints()
     {
         var answer = new Post(Guid.NewGuid(), Guid.NewGuid(), "from the backend", 0, DateTime.UtcNow);
 
@@ -36,7 +36,7 @@ public sealed class BlueprintMemoryTests
     }
 
     [Fact]
-    public void Recall_StatesTheIdentitiesOfEveryType()
+    public void Recall_StatesTheIdentitiesOfEveryBlueprint()
     {
         var stated = new List<IIdentities>();
         new BlueprintMemory(

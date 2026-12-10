@@ -44,20 +44,20 @@ public sealed class FreshPostgresMemories(string connection, int pool, ITargeted
     private IMemory Composed(
         IWarps warps,
         ITargetedStores<IDocumentSession> specialised,
-        Func<IDocumentStore, IContents> contents
+        Func<IDocumentStore, IContents> documentsAsContents
     ) =>
         Composed(
             Documents(),
             warps,
             specialised,
-            contents
+            documentsAsContents
         );
 
     private IMemory Composed(
         IDocumentStore documents,
         IWarps warps,
         ITargetedStores<IDocumentSession> specialised,
-        Func<IDocumentStore, IContents> contents
+        Func<IDocumentStore, IContents> documentsAsContents
     ) =>
         new PostgresMemory(
             documents,
@@ -67,7 +67,7 @@ public sealed class FreshPostgresMemories(string connection, int pool, ITargeted
             ),
             specialised,
             new ExampleBlueprint(
-                contents(documents)
+                documentsAsContents(documents)
             )
         );
 

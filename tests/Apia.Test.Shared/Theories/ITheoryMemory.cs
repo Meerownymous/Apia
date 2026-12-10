@@ -7,5 +7,5 @@ namespace Apia.Test.Shared.Theories;
 public interface ITheoryMemory
 {
     /// <summary>A memory of the blueprint at this location.</summary>
-    IMemory Memory(params IBlueprint[] types);
+    IMemory Memory(params IBlueprint[] blueprints);
 }

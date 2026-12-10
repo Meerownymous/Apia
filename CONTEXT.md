@@ -105,7 +105,7 @@ A **Question** whose answer differs at commit, named by its query as the query p
 **Revision**:
 Stands for everything stored of one **Entity** (`Revision<Post>` for all posts), written anew by every commit that
 writes one; a **Question** is asked again where a revision of its entities moved
-([ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-types.md)).
+([ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md)).
 
 **Absent**:
 An id a branch read as empty, remembered so that an entity arriving under it makes the commit **Stale**.

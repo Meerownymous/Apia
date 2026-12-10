@@ -20,13 +20,13 @@ namespace Apia.File;
 /// a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
 public sealed class FileMemory(
-    string directory, IWarps warps, ITargetedStores<IStagedFiles> stores, params IBlueprint[] logs
+    string directory, IWarps warps, ITargetedStores<IStagedFiles> stores, params IBlueprint[] blueprints
 )
     : MemoryEnvelope(
         new BlueprintMemory(
             warps,
-            identities => Plain(directory, identities, stores),
-            logs
+            identities => PlainMemory(directory, identities, stores),
+            blueprints
         )
     )
 {
@@ -34,19 +34,19 @@ public sealed class FileMemory(
     private const string VISIBLE_FILE_NAME = ".apia.visible";
 
     /// <summary>A memory of the blueprint under the directory, whose queries all answer by their own implementation.</summary>
-    public FileMemory(string directory, params IBlueprint[] logs)
-        : this(directory, new EmptyWarps(), logs)
+    public FileMemory(string directory, params IBlueprint[] blueprints)
+        : this(directory, new EmptyWarps(), blueprints)
     {
     }
 
     /// <summary>A memory of the blueprint under the directory, which answers queries through the given warps.</summary>
-    public FileMemory(string directory, IWarps warps, params IBlueprint[] logs)
-        : this(directory, warps, new EmptyTargetedStores<IStagedFiles>(), logs)
+    public FileMemory(string directory, IWarps warps, params IBlueprint[] blueprints)
+        : this(directory, warps, new EmptyTargetedStores<IStagedFiles>(), blueprints)
     {
     }
 
     /// <summary>The memory under the directory without features and warps.</summary>
-    private static IMemory Plain(
+    private static IMemory PlainMemory(
         string directory,
         IIdentities identities,
         ITargetedStores<IStagedFiles> stores
