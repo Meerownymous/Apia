@@ -84,7 +84,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     }
 
     public async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> Merged(
-        IEnumerable<OneOf<SavedEntity, RemovedEntity>> changes,
+        IEnumerable<OneOf<EntitySave, EntityRemoval>> changes,
         long sequence,
         long waited
     )
@@ -433,7 +433,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     /// Every changed id once, in index order, with the bytes of its saved entity or as removed; of the changes of
     /// one id the last one counts.
     /// </summary>
-    private static IReadOnlyList<IndexChange> Sorted(IEnumerable<OneOf<SavedEntity, RemovedEntity>> changes)
+    private static IReadOnlyList<IndexChange> Sorted(IEnumerable<OneOf<EntitySave, EntityRemoval>> changes)
     {
         var latest = new Dictionary<Guid, OneOf<FreshBody, None>>(
             changes.TryGetNonEnumeratedCount(out var count) ? count : 0

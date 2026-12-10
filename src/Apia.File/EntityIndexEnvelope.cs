@@ -9,5 +9,5 @@ public abstract class EntityIndexEnvelope(IEntityIndex inner) : IEntityIndex
 
     public Task<IndexedBodies> Entities() => inner.Entities();
 
-    public Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> Merged(IEnumerable<OneOf<SavedEntity, RemovedEntity>> changes, long sequence, long waited) => inner.Merged(changes, sequence, waited);
+    public Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> Merged(IEnumerable<OneOf<EntitySave, EntityRemoval>> changes, long sequence, long waited) => inner.Merged(changes, sequence, waited);
 }

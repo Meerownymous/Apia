@@ -24,7 +24,7 @@ public interface IEntityFile<T>
     /// erasures and leftovers of the state they replace, which wait for that state's readers. Nothing is written yet,
     /// and a removed id wins over a saved one.
     /// </summary>
-    Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>> Changes(
+    Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>> Changes(
         IReadOnlyDictionary<Guid, Versioned<T>> saved,
         IReadOnlyCollection<Guid> removed,
         LogState logged

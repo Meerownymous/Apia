@@ -99,7 +99,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         }
     }
 
-    public async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>> Changes(
+    public async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>> Changes(
         IReadOnlyDictionary<Guid, Versioned<T>> saved,
         IReadOnlyCollection<Guid> removed,
         LogState logged
@@ -110,7 +110,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         var bodies = saved
             .Where(entity => !removing.Contains(entity.Key))
             .Select(entity =>
-                new SavedEntity(
+                new EntitySave(
                     directory,
                     type.Value,
                     entity.Key,
@@ -134,12 +134,12 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
             type.Value,
             Math.Max(entries.Generation, based.Generation)
         );
-        var steps = new List<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(ids.Count + based.Places.Count + 1);
+        var steps = new List<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(ids.Count + based.Places.Count + 1);
         steps.AddRange(
-            bodies.Select<SavedEntity, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(body => body)
+            bodies.Select<EntitySave, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(body => body)
         );
         steps.AddRange(
-            removing.Select<Guid, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(id => new RemovedEntity(directory, type.Value, id))
+            removing.Select<Guid, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(id => new EntityRemoval(directory, type.Value, id))
         );
         // Only ids stored somewhere end bytes: the ones the index found, and the ones the log saved.
         steps.AddRange(
@@ -149,7 +149,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
                 ),
                 readers
             )
-                .Select<Erasure, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(erasure => erasure)
+                .Select<Erasure, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(erasure => erasure)
         );
         steps.Add(
             new Leftover(

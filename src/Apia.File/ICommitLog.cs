@@ -18,7 +18,7 @@ public interface ICommitLog
     /// </summary>
     Task Append(
         LogState basis,
-        IReadOnlyCollection<OneOf<SavedEntity, RemovedEntity>> changes,
+        IReadOnlyCollection<OneOf<EntitySave, EntityRemoval>> changes,
         IReadOnlyCollection<string> waiting
     );
 

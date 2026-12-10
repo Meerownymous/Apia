@@ -21,7 +21,7 @@ public interface IEntityIndex
     /// entity the changes leave alone keeps its stored bytes.
     /// </summary>
     Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> Merged(
-        IEnumerable<OneOf<SavedEntity, RemovedEntity>> changes,
+        IEnumerable<OneOf<EntitySave, EntityRemoval>> changes,
         long sequence,
         long waited
     );

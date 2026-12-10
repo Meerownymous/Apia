@@ -48,7 +48,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
 
     public async Task Append(
         LogState basis,
-        IReadOnlyCollection<OneOf<SavedEntity, RemovedEntity>> changes,
+        IReadOnlyCollection<OneOf<EntitySave, EntityRemoval>> changes,
         IReadOnlyCollection<string> waiting
     )
     {
@@ -357,7 +357,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     /// <summary>The bytes of one frame: its head, its changes and waiting steps, and its checksum.</summary>
     private static byte[] Frame(
         long sequence,
-        IReadOnlyCollection<OneOf<SavedEntity, RemovedEntity>> changes,
+        IReadOnlyCollection<OneOf<EntitySave, EntityRemoval>> changes,
         IReadOnlyCollection<string> waiting
     )
     {

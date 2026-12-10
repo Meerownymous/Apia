@@ -12,5 +12,5 @@ public abstract class EntityFileEnvelope<T>(IEntityFile<T> inner) : IEntityFile<
 
     public Task<IAsyncEnumerable<Versioned<T>>> Entities(LogState logged) => inner.Entities(logged);
 
-    public Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>> Changes(IReadOnlyDictionary<Guid, Versioned<T>> saved, IReadOnlyCollection<Guid> removed, LogState logged) => inner.Changes(saved, removed, logged);
+    public Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>> Changes(IReadOnlyDictionary<Guid, Versioned<T>> saved, IReadOnlyCollection<Guid> removed, LogState logged) => inner.Changes(saved, removed, logged);
 }

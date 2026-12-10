@@ -9,7 +9,7 @@ public interface IStagedFiles
     /// Stages these steps, in their order: entities to be saved or removed, files written for a target, to be moved
     /// over it, and bytes to be overwritten or files to be deleted once the readers they wait for have finished.
     /// </summary>
-    void Stage(IEnumerable<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>> steps);
+    void Stage(IEnumerable<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>> steps);
 
     /// <summary>
     /// Makes everything staged visible at once and durable on the disk, then overwrites and deletes what no reader

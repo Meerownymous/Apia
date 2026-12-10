@@ -23,21 +23,21 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
     private const string LogReaders = ".apia";
 
     // The changed entities, and apart from them the steps that are recorded.
-    private readonly List<OneOf<SavedEntity, RemovedEntity>> changed = new();
+    private readonly List<OneOf<EntitySave, EntityRemoval>> changed = new();
     private readonly List<OneOf<PendingMove, Erasure, Leftover>> kept = new();
     // The waiting steps of the current log that are carried out already, so that each is carried out once; carried out
     // again, they leave the same bytes.
     private readonly HashSet<string> settled = new();
     private long settledLog = -1;
 
-    public void Stage(IEnumerable<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>> steps)
+    public void Stage(IEnumerable<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>> steps)
     {
         // One delegate of each kind serves every step, however many there are.
         Action<PendingMove> move = staged => kept.Add(staged);
         Action<Erasure> erasure = staged => kept.Add(staged);
         Action<Leftover> leftover = staged => kept.Add(staged);
-        Action<SavedEntity> saved = staged => changed.Add(staged);
-        Action<RemovedEntity> removed = staged => changed.Add(staged);
+        Action<EntitySave> saved = staged => changed.Add(staged);
+        Action<EntityRemoval> removed = staged => changed.Add(staged);
         changed.EnsureCapacity(
             changed.Count + (steps.TryGetNonEnumeratedCount(out var count) ? count : 0)
         );
@@ -140,17 +140,17 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
     /// Each entity type the log or the staged changes touch, with what changed in it: the bytes of what the log
     /// holds, read from the log, and over them the staged changes.
     /// </summary>
-    private async Task<IReadOnlyList<(TypeLog Type, IEnumerable<OneOf<SavedEntity, RemovedEntity>> Changes)>> Merged(LogState state)
+    private async Task<IReadOnlyList<(TypeLog Type, IEnumerable<OneOf<EntitySave, EntityRemoval>> Changes)>> Merged(LogState state)
     {
-        var merged = new Dictionary<string, (TypeLog Type, List<OneOf<SavedEntity, RemovedEntity>> Changes)>();
+        var merged = new Dictionary<string, (TypeLog Type, List<OneOf<EntitySave, EntityRemoval>> Changes)>();
         foreach (var (key, type) in state.Types)
         {
-            var changes = new List<OneOf<SavedEntity, RemovedEntity>>();
+            var changes = new List<OneOf<EntitySave, EntityRemoval>>();
             foreach (var (id, entry) in type.Entries)
                 changes.Add(
-                    await entry.Match<Task<OneOf<SavedEntity, RemovedEntity>>>(
+                    await entry.Match<Task<OneOf<EntitySave, EntityRemoval>>>(
                         async place =>
-                            new SavedEntity(
+                            new EntitySave(
                                 type.Directory,
                                 type.Type,
                                 id,
@@ -158,8 +158,8 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
                                 await Body(place)
                             ),
                         _ =>
-                            Task.FromResult<OneOf<SavedEntity, RemovedEntity>>(
-                                new RemovedEntity(type.Directory, type.Type, id)
+                            Task.FromResult<OneOf<EntitySave, EntityRemoval>>(
+                                new EntityRemoval(type.Directory, type.Type, id)
                             )
                     )
                 );
@@ -167,7 +167,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
         }
         // The changes of a type come one after another, so the type is looked up once per run of them, and they follow
         // what the log holds, so that they win over it.
-        var run = (Directory: "", Type: "", Changes: new List<OneOf<SavedEntity, RemovedEntity>>());
+        var run = (Directory: "", Type: "", Changes: new List<OneOf<EntitySave, EntityRemoval>>());
         foreach (var change in changed)
         {
             var (folder, name) = change.Match(saved => (saved.Directory, saved.Type), removed => (removed.Directory, removed.Type));
@@ -175,13 +175,13 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
                 run = (folder, name, Into(merged, folder, name));
             run.Changes.Add(change);
         }
-        return merged.Values.Select(type => (type.Type, (IEnumerable<OneOf<SavedEntity, RemovedEntity>>)type.Changes))
+        return merged.Values.Select(type => (type.Type, (IEnumerable<OneOf<EntitySave, EntityRemoval>>)type.Changes))
             .ToList();
     }
 
     /// <summary>The changes of the type in this directory under this name, none yet where the log holds none.</summary>
-    private static List<OneOf<SavedEntity, RemovedEntity>> Into(
-        Dictionary<string, (TypeLog Type, List<OneOf<SavedEntity, RemovedEntity>> Changes)> merged,
+    private static List<OneOf<EntitySave, EntityRemoval>> Into(
+        Dictionary<string, (TypeLog Type, List<OneOf<EntitySave, EntityRemoval>> Changes)> merged,
         string folder,
         string name
     )
@@ -192,7 +192,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
         ))
             merged[Path.Combine(folder, name)] = type = (
                 new TypeLog(folder, name, 0, System.Collections.Immutable.ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty),
-                new List<OneOf<SavedEntity, RemovedEntity>>()
+                new List<OneOf<EntitySave, EntityRemoval>>()
             );
         return type.Changes;
     }
@@ -510,7 +510,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
     }
 
     /// <summary>About how many bytes the staged changes take in a frame of the log.</summary>
-    private static long Size(IEnumerable<OneOf<SavedEntity, RemovedEntity>> changes) =>
+    private static long Size(IEnumerable<OneOf<EntitySave, EntityRemoval>> changes) =>
         changes.Sum(change => change.Match(saved => saved.Body.Length + 128L, _ => 128L));
 
     /// <summary>The line a step that waits on readers is recorded as.</summary>
