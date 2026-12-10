@@ -14,7 +14,7 @@ namespace Apia.Rules.Types;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class AccessibilityRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor DESCRIPTOR = new(
+    private static readonly DiagnosticDescriptor descriptor = new(
         "APIA1007",
         "A type or member is public or private",
         "'{0}' is {1}. Types and members are public or private: make a type public, and give a member that reaches across classes an interface of its own.",
@@ -23,7 +23,7 @@ public sealed class AccessibilityRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(DESCRIPTOR);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -45,7 +45,7 @@ public sealed class AccessibilityRule : DiagnosticAnalyzer
         if (IsAuthored(symbol) && Hidden(symbol) is var hidden && hidden != Accessibility.NotApplicable)
             context.ReportDiagnostic(
                 Diagnostic.Create(
-                    DESCRIPTOR,
+                    descriptor,
                     symbol.Locations[0],
                     symbol.Name,
                     Keyword(hidden)

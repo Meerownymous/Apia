@@ -11,7 +11,7 @@ namespace Apia.Rules.Names;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class PlainCommentRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor DESCRIPTOR = new(
+    private static readonly DiagnosticDescriptor descriptor = new(
         "APIA4003",
         "A doc comment speaks of the thing itself",
         "The doc comment speaks of a type. Name the thing itself: \"The store of one entity\" says what \"The store of entities of type T\" spells out of the signature.",
@@ -20,9 +20,9 @@ public sealed class PlainCommentRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    private static readonly Regex TYPE_WORD = new(@"(?<!\bmedia )\btypes?\b", RegexOptions.IgnoreCase);
+    private static readonly Regex typeWord = new(@"(?<!\bmedia )\btypes?\b", RegexOptions.IgnoreCase);
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(DESCRIPTOR);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -38,9 +38,9 @@ public sealed class PlainCommentRule : DiagnosticAnalyzer
                 .DescendantTrivia()
                 .Where(IsDocComment)
         )
-            if (TYPE_WORD.IsMatch(comment.ToFullString()))
+            if (typeWord.IsMatch(comment.ToFullString()))
                 context.ReportDiagnostic(
-                    Diagnostic.Create(DESCRIPTOR, comment.GetLocation())
+                    Diagnostic.Create(descriptor, comment.GetLocation())
                 );
     }
 

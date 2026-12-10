@@ -8,12 +8,12 @@ namespace Apia.Identity;
 /// </summary>
 public sealed class IdVerifyingIdentity<T>(IIdentities identities) : IdentityEnvelope<T>(entity =>
     Identified(
-        COMPILED_IDS.GetValue(identities, static given => CompiledId(given))(entity)
+        compiledIds.GetValue(identities, static given => CompiledId(given))(entity)
     )
 )
 {
     /// <summary>The id as the identities state it, compiled once and kept as long as they live.</summary>
-    private static readonly ConditionalWeakTable<IIdentities, Func<T, Guid>> COMPILED_IDS = new();
+    private static readonly ConditionalWeakTable<IIdentities, Func<T, Guid>> compiledIds = new();
 
     /// <summary>The id as those identities state it, as a function of the entity.</summary>
     private static Func<T, Guid> CompiledId(IIdentities identities) =>

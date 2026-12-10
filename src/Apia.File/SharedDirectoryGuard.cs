@@ -10,8 +10,8 @@ namespace Apia.File;
 /// <param name="name">The lock file the turn is taken through.</param>
 public sealed class SharedDirectoryGuard(string directory, string name) : IGuard
 {
-    private static readonly TimeSpan LONGEST_WAIT = TimeSpan.FromSeconds(30);
-    private static readonly TimeSpan TIME_BETWEEN_TRIES = TimeSpan.FromMilliseconds(5);
+    private static readonly TimeSpan longestWait = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan timeBetweenTries = TimeSpan.FromMilliseconds(5);
 
     public async Task<TOutcome> Run<TOutcome>(Func<Task<TOutcome>> work)
     {
@@ -29,13 +29,13 @@ public sealed class SharedDirectoryGuard(string directory, string name) : IGuard
         {
             if (Opened(path) is { } held)
                 return held;
-            if (waitedTime >= LONGEST_WAIT)
+            if (waitedTime >= longestWait)
                 throw new TimeoutException(
-                    $"A sole holder of {directory} has kept {name} for longer than {LONGEST_WAIT}. A read of "
+                    $"A sole holder of {directory} has kept {name} for longer than {longestWait}. A read of "
                     + "this directory is waiting on it."
                 );
-            await Task.Delay(TIME_BETWEEN_TRIES);
-            waitedTime += TIME_BETWEEN_TRIES;
+            await Task.Delay(timeBetweenTries);
+            waitedTime += timeBetweenTries;
         }
     }
 

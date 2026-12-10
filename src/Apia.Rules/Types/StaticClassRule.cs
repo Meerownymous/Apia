@@ -9,7 +9,7 @@ namespace Apia.Rules.Types;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class StaticClassRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor DESCRIPTOR = new(
+    private static readonly DiagnosticDescriptor descriptor = new(
         "APIA1001",
         "A static class holds extension methods",
         "'{0}' is a static class without extension methods. A static class only holds extension methods: move its behaviour into a class that implements an interface.",
@@ -18,7 +18,7 @@ public sealed class StaticClassRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(DESCRIPTOR);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -32,7 +32,7 @@ public sealed class StaticClassRule : DiagnosticAnalyzer
         var type = (INamedTypeSymbol)context.Symbol;
         if (type.TypeKind == TypeKind.Class && type.IsStatic && !HoldsExtensions(type))
             context.ReportDiagnostic(
-                Diagnostic.Create(DESCRIPTOR, type.Locations[0], type.Name)
+                Diagnostic.Create(descriptor, type.Locations[0], type.Name)
             );
     }
 

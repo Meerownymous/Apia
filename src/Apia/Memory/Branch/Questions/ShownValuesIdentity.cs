@@ -20,8 +20,8 @@ public sealed class ShownValuesIdentity<T>()
             )
     )
 {
-    private static readonly JsonSerializerOptions JSON_OPTIONS = JsonOptions();
-    private static readonly ConcurrentDictionary<JsonTypeInfo, bool> PLAIN_SHAPES = new();
+    private static readonly JsonSerializerOptions jsonOptions = JsonOptions();
+    private static readonly ConcurrentDictionary<JsonTypeInfo, bool> plainShapes = new();
 
     /// <summary>The options of JSON, fields counting beside properties.</summary>
     private static JsonSerializerOptions JsonOptions()
@@ -62,7 +62,7 @@ public sealed class ShownValuesIdentity<T>()
             WriteValue(
                 json,
                 value,
-                JSON_OPTIONS.GetTypeInfo(
+                jsonOptions.GetTypeInfo(
                     value.GetType()
                 )
             );
@@ -70,7 +70,7 @@ public sealed class ShownValuesIdentity<T>()
 
     private static void WriteValue(Utf8JsonWriter json, object value, JsonTypeInfo shape)
     {
-        if (PLAIN_SHAPES.GetOrAdd(shape, IsPlain))
+        if (plainShapes.GetOrAdd(shape, IsPlain))
             JsonSerializer.Serialize(json, value, shape);
         else if (shape.Kind == JsonTypeInfoKind.Object && shape.Properties.Any(member => member.Get is not null))
             WriteMembers(json, value, shape);
@@ -118,7 +118,7 @@ public sealed class ShownValuesIdentity<T>()
 
     /// <summary>Whether such a value is written as one JSON value, whatever it holds.</summary>
     private static bool IsSingleValue(Type given) =>
-        given.IsSealed && JSON_OPTIONS.GetTypeInfo(given).Kind == JsonTypeInfoKind.None;
+        given.IsSealed && jsonOptions.GetTypeInfo(given).Kind == JsonTypeInfoKind.None;
 
     /// <summary>Whether such a value keeps a key beside its elements, which enumerating them leaves out.</summary>
     private static bool IsGrouping(Type given) =>

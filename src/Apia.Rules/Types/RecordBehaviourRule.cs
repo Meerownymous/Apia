@@ -9,7 +9,7 @@ namespace Apia.Rules.Types;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class RecordBehaviourRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor DESCRIPTOR = new(
+    private static readonly DiagnosticDescriptor descriptor = new(
         "APIA1009",
         "A record is pure data",
         "'{0}' is a record with behaviour. A record is pure data: make it a class that implements the interface its callers learn it by.",
@@ -18,7 +18,7 @@ public sealed class RecordBehaviourRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(DESCRIPTOR);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -34,7 +34,7 @@ public sealed class RecordBehaviourRule : DiagnosticAnalyzer
             .Any()
         )
             context.ReportDiagnostic(
-                Diagnostic.Create(DESCRIPTOR, type.Locations[0], type.Name)
+                Diagnostic.Create(descriptor, type.Locations[0], type.Name)
             );
     }
 }

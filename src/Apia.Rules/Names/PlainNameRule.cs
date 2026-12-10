@@ -14,7 +14,7 @@ namespace Apia.Rules.Names;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class PlainNameRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor DESCRIPTOR = new(
+    private static readonly DiagnosticDescriptor descriptor = new(
         "APIA4004",
         "A name leaves the word type out",
         "'{0}' speaks of a type. Name the thing itself: what the parameter 'IBlueprint[] types' takes are 'blueprints'.",
@@ -23,11 +23,11 @@ public sealed class PlainNameRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    private static readonly Regex TYPE_WORD = new(
+    private static readonly Regex typeWord = new(
         "(?<![Mm]edia|[Cc]ontent)(?:(?<![A-Za-z])types?|Types?|(?<![A-Z])TYPES?)(?![a-z])"
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(DESCRIPTOR);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -56,13 +56,13 @@ public sealed class PlainNameRule : DiagnosticAnalyzer
     private static void Analyze(SyntaxNodeAnalysisContext context)
     {
         var name = Name(context.Node);
-        if (TYPE_WORD.IsMatch(name.ValueText)
+        if (typeWord.IsMatch(name.ValueText)
             && !IsImposed(
                 context.SemanticModel.GetDeclaredSymbol(context.Node, context.CancellationToken)
             )
         )
             context.ReportDiagnostic(
-                Diagnostic.Create(DESCRIPTOR, name.GetLocation(), name.ValueText)
+                Diagnostic.Create(descriptor, name.GetLocation(), name.ValueText)
             );
     }
 

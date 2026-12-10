@@ -67,7 +67,8 @@ build checks; a review holds the rest.
 - A private static method is named like an object, for what it represents: `WithoutRevisions`. Its doc comment describes
   that, the mechanism left to the code.
 - A constant is written in capitals and named for the quantity or the thing it is, its unit included: `MAX_LOG_BYTES`,
-  `TURN_FILE_NAME`. A number that stands for something is a constant, and one built from others spells the sum:
+  `TURN_FILE_NAME`. A constant is a `const`; every other member is written in small letters, a static readonly field
+  included: `compiledIds`. A number that stands for something is a constant, and one built from others spells the sum:
   `HEAD_BYTES = LONG_DIGITS + 1`.
 - A name leaves the word `Type` out, and so does every sentence about the domain: a doc comment, the glossary, a
   report. They speak of the entity. The signature already says `<T>`, and a comment that spells it out describes the
@@ -568,7 +569,7 @@ await recall
 | APIA2005 | warns | A line holds one step. |
 | APIA3001 | warns | A method, accessor, local function or lambda holds one return statement. |
 | APIA4001 | fails | A class carries a word of its own and the noun of its interface, in the interface's number; conditions, use cases and what an interface in -able describes pass. |
-| APIA4002 | fails | A constant is written in capitals. |
+| APIA4002 | fails | A `const` is written in capitals, and every other member in small letters. |
 | APIA4003 | fails | A doc comment speaks of the entity and leaves out the word type; a media type passes. |
 | APIA4004 | fails | A name leaves out the word type; a media type and the members of an interface pass. |
 | APIA4005 | fails | A function that makes one thing of another is named for both, `identitiesAsMemory`. |

@@ -7,19 +7,22 @@ public sealed class ConstantNameRuleTests
 {
     [Theory]
     [InlineData("private const int MaxBytes = 4;")]
-    [InlineData("private static readonly int[] Sizes = { 4 };")]
-    public void Rule_ReportsAConstantInSmallLetters(string field) =>
+    [InlineData("private static readonly int[] SIZES = { 4 };")]
+    [InlineData("private readonly int BYTES = 4;")]
+    [InlineData("private static int BYTES() => 4;")]
+    public void Rule_ReportsAConstantInSmallLettersAndAnotherMemberInCapitals(string member) =>
         Assert.Contains(
             "APIA4002",
-            new ReportedIds(new ConstantNameRule(), $$"""public class Log { {{field}} }""")
+            new ReportedIds(new ConstantNameRule(), $$"""public class Log { {{member}} }""")
         );
 
     [Theory]
     [InlineData("private const int MAX_BYTES = 4;")]
-    [InlineData("private static readonly int[] SIZES = { 4 };")]
+    [InlineData("private static readonly int[] sizes = { 4 };")]
     [InlineData("private readonly int bytes = 4;")]
-    public void Rule_PassesAConstantInCapitalsAndAField(string field) =>
+    [InlineData("private static int Bytes() => 4;")]
+    public void Rule_PassesAConstantInCapitalsAndAnotherMemberInSmallLetters(string member) =>
         Assert.Empty(
-            new ReportedIds(new ConstantNameRule(), $$"""public class Log { {{field}} }""")
+            new ReportedIds(new ConstantNameRule(), $$"""public class Log { {{member}} }""")
         );
 }

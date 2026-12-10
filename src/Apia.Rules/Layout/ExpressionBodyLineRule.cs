@@ -14,7 +14,7 @@ namespace Apia.Rules.Layout;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ExpressionBodyLineRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor DESCRIPTOR = new(
+    private static readonly DiagnosticDescriptor descriptor = new(
         "APIA2004",
         "A broken expression body begins below its arrow",
         "{0}",
@@ -23,7 +23,7 @@ public sealed class ExpressionBodyLineRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(DESCRIPTOR);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -57,7 +57,7 @@ public sealed class ExpressionBodyLineRule : DiagnosticAnalyzer
 
     private static void Report(SyntaxTreeAnalysisContext context, SyntaxToken token, string advice) =>
         context.ReportDiagnostic(
-            Diagnostic.Create(DESCRIPTOR, token.GetLocation(), advice)
+            Diagnostic.Create(descriptor, token.GetLocation(), advice)
         );
 
     /// <summary>What the body awaits, or the body itself where it awaits nothing.</summary>

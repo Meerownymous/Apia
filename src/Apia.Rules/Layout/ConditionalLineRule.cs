@@ -14,7 +14,7 @@ namespace Apia.Rules.Layout;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ConditionalLineRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor DESCRIPTOR = new(
+    private static readonly DiagnosticDescriptor descriptor = new(
         "APIA2003",
         "A broken conditional begins a line with each of its signs",
         "This '{0}' belongs to the conditional starting on line {1}. Begin a line with it, {2} under line {1}.",
@@ -23,7 +23,7 @@ public sealed class ConditionalLineRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(DESCRIPTOR);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -46,7 +46,7 @@ public sealed class ConditionalLineRule : DiagnosticAnalyzer
                 if (!BeginsLine(text, sign) || Depth(text, sign) != Depth(text, start) + 4 * levels)
                     context.ReportDiagnostic(
                         Diagnostic.Create(
-                            DESCRIPTOR,
+                            descriptor,
                             sign.GetLocation(),
                             sign.Text,
                             Line(text, start).LineNumber + 1,

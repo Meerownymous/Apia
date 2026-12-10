@@ -11,7 +11,7 @@ namespace Apia.Rules.Flow;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SingleReturnRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor DESCRIPTOR = new(
+    private static readonly DiagnosticDescriptor descriptor = new(
         "APIA3001",
         "A method holds one return statement",
         "A method holds one return statement. Choose the value in one expression: a conditional, a switch expression or a Match.",
@@ -20,7 +20,7 @@ public sealed class SingleReturnRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(DESCRIPTOR);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -33,7 +33,7 @@ public sealed class SingleReturnRule : DiagnosticAnalyzer
     {
         if (!IsFirstOfItsFunction(context.Node))
             context.ReportDiagnostic(
-                Diagnostic.Create(DESCRIPTOR, context.Node.GetLocation())
+                Diagnostic.Create(descriptor, context.Node.GetLocation())
             );
     }
 

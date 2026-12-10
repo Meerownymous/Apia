@@ -14,7 +14,7 @@ namespace Apia.Rules.Names;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceNounRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor DESCRIPTOR = new(
+    private static readonly DiagnosticDescriptor descriptor = new(
         "APIA4001",
         "A class carries a word of its own and the noun of its interface",
         "'{0}' implements {1}. Its name says what is special about it and carries the word {2}, spelled like this: singular where the interface is singular, plural where it is plural.",
@@ -24,12 +24,12 @@ public sealed class InterfaceNounRule : DiagnosticAnalyzer
     );
 
     // A condition is named for the fact it states, a use case for what it does.
-    private static readonly ImmutableHashSet<string> NAMED_OTHERWISE = ImmutableHashSet.Create("ICondition", "IUseCase");
+    private static readonly ImmutableHashSet<string> namedOtherwise = ImmutableHashSet.Create("ICondition", "IUseCase");
 
     // Collections, resources and test data are whatever they hold.
-    private static readonly ImmutableHashSet<string> GENERAL_NAMESPACES = ImmutableHashSet.Create("System", "Xunit");
+    private static readonly ImmutableHashSet<string> generalNamespaces = ImmutableHashSet.Create("System", "Xunit");
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(DESCRIPTOR);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -48,7 +48,7 @@ public sealed class InterfaceNounRule : DiagnosticAnalyzer
                 .Where(contract => HasNoun(contract) && !IsNamedAfter(type, contract))
         )
             context.ReportDiagnostic(
-                Diagnostic.Create(DESCRIPTOR, type.Locations[0], type.Name, contract.Name, Noun(contract))
+                Diagnostic.Create(descriptor, type.Locations[0], type.Name, contract.Name, Noun(contract))
             );
     }
 
@@ -62,11 +62,11 @@ public sealed class InterfaceNounRule : DiagnosticAnalyzer
 
     /// <summary>Whether the classes of the interface carry its noun: one ending in -able names a trait.</summary>
     private static bool HasNoun(INamedTypeSymbol contract) =>
-        !GENERAL_NAMESPACES.Contains(
+        !generalNamespaces.Contains(
             contract.ContainingNamespace.ToDisplayString()
                 .Split('.')[0]
         )
-        && !NAMED_OTHERWISE.Contains(contract.Name)
+        && !namedOtherwise.Contains(contract.Name)
         && !contract.Name.EndsWith("able");
 
     /// <summary>Whether the type's name holds the noun of the interface, and a word beside the interface's name.</summary>

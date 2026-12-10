@@ -10,7 +10,7 @@ namespace Apia.Rules.Names;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EchoingMethodRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor DESCRIPTOR = new(
+    private static readonly DiagnosticDescriptor descriptor = new(
         "APIA4006",
         "A method that gives back what it is handed names the change",
         "'{0}' repeats what its signature says. Name what happens to the argument by a participle, as blueprint.Imprinted(memory) does.",
@@ -19,7 +19,7 @@ public sealed class EchoingMethodRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(DESCRIPTOR);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -38,7 +38,7 @@ public sealed class EchoingMethodRule : DiagnosticAnalyzer
             )
         )
             context.ReportDiagnostic(
-                Diagnostic.Create(DESCRIPTOR, method.Locations[0], method.Name)
+                Diagnostic.Create(descriptor, method.Locations[0], method.Name)
             );
     }
 
