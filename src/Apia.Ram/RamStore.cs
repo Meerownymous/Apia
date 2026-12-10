@@ -24,10 +24,8 @@ public sealed class RamStore<T>(IIdentity<T> identity, IStagedWritings writings)
         );
 
     public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids) =>
-        Task.FromResult<IReadOnlyDictionary<Guid, Guid>>(
-            ids.Distinct()
-                .Where(entities.ContainsKey)
-                .ToDictionary(id => id, id => entities[id].Version)
+        Task.FromResult(
+            StoredVersions(ids)
         );
 
     public IAsyncEnumerable<T> All() =>
@@ -42,17 +40,26 @@ public sealed class RamStore<T>(IIdentity<T> identity, IStagedWritings writings)
             )
             .ToAsyncEnumerable();
 
-    public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
-    {
-        if (new MovedReads(
+    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read) =>
+        new MovedReads(
             read,
-            await Versions(
+            StoredVersions(
                 new ReadIds(read)
             )
         )
             .Any()
-        )
-            throw new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.");
+                ? Task.FromException(
+                    new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.")
+                )
+                : Staged(saved, removed);
+
+    private IReadOnlyDictionary<Guid, Guid> StoredVersions(IReadOnlyCollection<Guid> ids) =>
+        ids.Distinct()
+            .Where(entities.ContainsKey)
+            .ToDictionary(id => id, id => entities[id].Version);
+
+    private Task Staged(IEnumerable<T> saved, IReadOnlyCollection<Guid> removed)
+    {
         writings.Stage(
             new RamChanges<T>(
                 entities,
@@ -60,6 +67,7 @@ public sealed class RamStore<T>(IIdentity<T> identity, IStagedWritings writings)
                 removed.ToList()
             )
         );
+        return Task.CompletedTask;
     }
 
     private IReadOnlyCollection<KeyValuePair<Guid, T>> IdentifiedEntities(IEnumerable<T> saved) =>

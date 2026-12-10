@@ -35,10 +35,7 @@ public sealed class ScopedBranchTests
                 guard,
                 new RamCommitStep(
                     writings,
-                    new ReadComparingCommitStep(
-                        stores,
-                        new StoreCommitStep(stores)
-                    )
+                    new StoreCommitStep(stores)
                 )
             )
         );

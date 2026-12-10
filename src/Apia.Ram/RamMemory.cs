@@ -87,10 +87,7 @@ public sealed class RamMemory : MemoryEnvelope
                     guard,
                     new RamCommitStep(
                         writings,
-                        new ReadComparingCommitStep(
-                            specialised,
-                            new StoreCommitStep(specialised)
-                        )
+                        new StoreCommitStep(specialised)
                     )
                 )
             )

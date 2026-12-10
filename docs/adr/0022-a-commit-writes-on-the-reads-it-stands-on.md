@@ -12,9 +12,8 @@ store's methods each either answer or act, and the commit calls them in no order
 On Postgres a store queues a Marten operation that asks the versions of the reads ahead of its writes, so the
 commit sends every type's question and writes in one batch. Once the batch has run, the operation refuses it
 with a `DBConcurrencyException` whose data holds the type's moved reads, and the commit answers Stale naming
-every one of them. Ram compares every read before it writes (`ReadComparingCommitStep`) and so answers Stale
-without a refusal. File asks the type's index for the versions of the reads before it stages the writing,
-and a refused File commit names its moved reads with `Versions(ids)`. Amends
+every one of them. A store of Ram compares the reads it is handed before it stages the writing, and one of
+File asks the type's index for their versions; a refused commit of either names its moved reads with `Versions(ids)`. Amends
 [ADR-0010](0010-a-refusal-is-asked-about.md): a refusal that names no moved read is asked about too.
 Amends the last consequence of [ADR-0021](0021-a-postgres-store-streams-and-saves-many-entities-at-once.md).
 
@@ -61,8 +60,8 @@ from 856 to 1 135 a second at 5ce0517.
 - A type the commit read without writing is written as a comparison: `Write` with nothing to save.
 - File looks up the version of each read in the type's index, a search per read, before it stages the writing.
   A Stale File commit stages nothing.
-- Ram compares each read twice in process: the commit step before the writing, and the store while it holds the
-  writing.
+- Ram compares each read once, in the store, so a commit on Ram and one on File are composed alike. A Stale commit
+  on Ram travels as an exception, as it does on Postgres, about 30 µs on this machine.
 - A Postgres commit holds the row locks of its writes for one batch, however many types it read.
 
 ## Considered Options
