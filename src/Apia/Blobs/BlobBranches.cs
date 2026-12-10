@@ -6,12 +6,26 @@ namespace Apia.Blobs;
 
 /// <summary>The write entry of the given memory, whose branches save and delete blobs over details of type TDetails as well.</summary>
 public sealed class BlobBranches<TDetails>(IContents contents, IWarps warps, IMemory inner)
-    : BranchesEnvelope(() =>
+    : BranchesEnvelope(() => Tidied(contents, warps, inner, [], []))
+{
+    /// <summary>A branch of the memory whose written and unnamed raw data is noted in these lists.</summary>
+    private static IBranch Tidied(
+        IContents contents,
+        IWarps warps,
+        IMemory inner,
+        List<Guid> written,
+        List<Guid> unnamed
+    ) =>
         new BlobBranch<TDetails>(
-            contents,
+            new BranchContents(contents, written, unnamed),
             warps,
-            inner.Recall(),
-            inner.Branches()
-                .Branch()
-        )
-    );
+            new TidyingBranch<TDetails>(
+                contents,
+                written,
+                unnamed,
+                inner.Recall(),
+                inner.Branches()
+                    .Branch()
+            )
+        );
+}
