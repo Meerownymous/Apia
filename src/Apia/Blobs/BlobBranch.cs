@@ -15,7 +15,7 @@ namespace Apia.Blobs;
 /// Saving or deleting a blob reads the one it replaces through the branch, so of two commits that replace one blob
 /// at once the later answers Stale and the raw data of the first stays named.
 /// </remarks>
-public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IBranch inner) : IBranch
+public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IRecall committed, IBranch inner) : IBranch
 {
     private readonly List<Guid> written = new();
     private readonly Dictionary<Guid, Guid> kept = new();
@@ -61,28 +61,30 @@ public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IBran
         var location = Guid.NewGuid();
         // Noted before the write, so a write that fails part-way is removed with the rest.
         written.Add(location);
+        var reading = Replaced(
+            blob.Id()
+        );
         if (replaced.Count == 0)
-            await Replace(
-                blob.Id()
-            );
+            await reading;
         await Task.WhenAll(
             Write(blob, location),
-            Replace(
-                blob.Id()
-            )
+            reading
         );
         await inner.Save(
             new BlobHead<TDetails>(blob.Id(), blob.Details(), location)
         );
+        // Noted once the branch holds the head, so a save that failed leaves the stored blob its raw data.
+        replaced[blob.Id()] = await reading;
         kept[blob.Id()] = location;
     }
 
     /// <summary>Deletes the details of the blob with this id.</summary>
     private async Task Drop(Guid id)
     {
-        await Replace(id);
-        kept.Remove(id);
+        var earlier = await Replaced(id);
         await inner.Delete<BlobHead<TDetails>>(id);
+        replaced[id] = earlier;
+        kept.Remove(id);
     }
 
     /// <summary>Writes the blob's raw data into the contents under the location.</summary>
@@ -92,15 +94,11 @@ public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IBran
         await contents.Write(location, raw);
     }
 
-    /// <summary>Notes where the raw data lies that the branch replaces under this id, read once, before the branch stages anything under it.</summary>
-    private async Task Replace(Guid id)
-    {
-        if (!replaced.ContainsKey(id))
-            replaced[id] = await inner.Entity<BlobHead<TDetails>>(id)
-                .Match(head => new[] { head.Location }, _ => Array.Empty<Guid>());
-    }
+    /// <summary>Where the raw data lies that the branch replaces under this id, read before the branch stages anything under it.</summary>
+    private async Task<IReadOnlyCollection<Guid>> Replaced(Guid id) =>
+        replaced.TryGetValue(id, out var earlier) ? earlier : await Located(inner.Recall(), id);
 
-    /// <summary>The outcome of the commit; a commit that throws removes the raw data this branch wrote.</summary>
+    /// <summary>The outcome of the commit; a commit that throws keeps the raw data that blobs name by then.</summary>
     private async Task<OneOf<Committed, Stale>> Outcome()
     {
         try
@@ -109,10 +107,39 @@ public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IBran
         }
         catch
         {
-            await Tidy(written);
+            await Sweep();
             throw;
         }
     }
+
+    /// <summary>
+    /// Removes the raw data no committed blob names, as a commit that throws may have gone through; where the blobs
+    /// cannot be read, all of it stays.
+    /// </summary>
+    private async Task Sweep()
+    {
+        try
+        {
+            var named = new HashSet<Guid>();
+            foreach (var id in replaced.Keys)
+                named.UnionWith(
+                    await Located(committed, id)
+                );
+            await Tidy(
+                Touched()
+                    .Except(named)
+                    .ToList()
+            );
+        }
+        catch (Exception)
+        {
+        }
+    }
+
+    /// <summary>Where the raw data of the blob with this id lies, nowhere where there is none.</summary>
+    private static async Task<IReadOnlyCollection<Guid>> Located(IRecall recall, Guid id) => await
+        recall.Entity<BlobHead<TDetails>>(id)
+            .Match(head => new[] { head.Location }, _ => Array.Empty<Guid>());
 
     /// <summary>
     /// Removes the raw data no blob names. Contents that fail leave it behind, and the commit's outcome stands: an
@@ -133,11 +160,15 @@ public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IBran
 
     /// <summary>Where the raw data lies that no blob names once the commit has gone through.</summary>
     private IReadOnlyCollection<Guid> Unnamed() =>
-        written.Concat(
-            replaced.Values.SelectMany(locations => locations)
-        )
+        Touched()
             .Except(kept.Values)
             .ToList();
+
+    /// <summary>Where the raw data lies that the branch wrote or replaced.</summary>
+    private IEnumerable<Guid> Touched() =>
+        written.Concat(
+            replaced.Values.SelectMany(locations => locations)
+        );
 
     /// <summary>The changes as a use case knows them: a changed head is a changed blob.</summary>
     private static IReadOnlyCollection<Changed> Named(IReadOnlyCollection<Changed> changes) =>

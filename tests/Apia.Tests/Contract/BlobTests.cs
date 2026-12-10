@@ -837,6 +837,81 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
+    public async Task Entities_Entity_StreamsTheCommittedBytes_WhenABranchCommittedAfterItsSaveFailed(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(
+            new EmptyWarps()
+        );
+        var id = Guid.NewGuid();
+        var seeding = memory.Branches()
+            .Branch();
+        await seeding.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Night"),
+                new GivenContent(
+                    new MemoryStream([1, 2, 3])
+                )
+            )
+        );
+        await seeding.Commit();
+        var branch = memory.Branches()
+            .Branch();
+        await Record.ExceptionAsync(() =>
+            branch.Save(
+                new AsBlob<Poster>(
+                    id,
+                    new Poster("Day"),
+                    new StoredContent(new RamContents(), Guid.NewGuid())
+                )
+            )
+        );
+        await branch.Commit();
+        var blob = await memory.Entity<AsBlob<Poster>>(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var read = await blob.Stream();
+        using var copy = new MemoryStream();
+        await read.CopyToAsync(copy);
+
+        Assert.Equal([1, 2, 3], copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Entities_Entity_StreamsTheCommittedBytes_WhenTheAnswerOfTheCommitWasLost(ITheoryMemories memories)
+    {
+        var warps = new EmptyWarps();
+        var memory = new BlobMemory<Poster>(
+            new RamContents(),
+            warps,
+            new AnswerLosingMemory(
+                memories.Memory(warps)
+            )
+        );
+        var id = Guid.NewGuid();
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Night"),
+                new GivenContent(
+                    new MemoryStream([1, 2, 3])
+                )
+            )
+        );
+        await Record.ExceptionAsync(branch.Commit);
+        var blob = await memory.Entity<AsBlob<Poster>>(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var read = await blob.Stream();
+        using var copy = new MemoryStream();
+        await read.CopyToAsync(copy);
+
+        Assert.Equal([1, 2, 3], copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
     public async Task Branch_Commit_RemovesTheStagedRawData_WhenTheCommitWentStale(ITheoryMemories memories)
     {
         var written = new List<Guid>();
