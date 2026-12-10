@@ -57,6 +57,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - is several as one → Joined, noun: JoinedIdentities
 - is everything of a kind → All ahead of every other word: AllBlobEntities
 - is a collection extended by one → noun in its number, With: IdentitiesWith
+- is a collection of one type → noun in its number, OfType: IdentitiesOfType
 - is a collection of nothing → Empty, noun: EmptyWarps
 - turns what it is given into an X and adds nothing → AsX: AsIdentity
 - answers with what it is given → Given, noun: GivenContent
@@ -66,7 +67,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 
 ### Words
 
-A word has one meaning throughout, and a meaning has one word. `CONTEXT.md` holds the words of the domain and those to avoid. given: handed over in the constructor or the call. inner: the parameter a decorator decorates. staged: waiting to be written. stored: written, and there for everyone. Noting: writing down what passes, into what it is given. Verifying: letting pass what holds, throwing at the rest. Resolving: putting the value in place of what stands for it. TurnTaking: running while it holds a turn of a guard.
+A word has one meaning throughout, and a meaning has one word. `CONTEXT.md` holds the words of the domain and those to avoid. given: handed over in the constructor or the call. inner: the parameter a decorator decorates. staged: waiting to be written. stored: written, and there for everyone. Noting: writing down what passes, into what it is given. Verifying: letting pass what holds, throwing at the rest. Resolving: putting the value in place of what stands for it. TurnTaking: running while it holds a turn of a guard. Remembering: answering again with what it answered before. Forbidding: answering that it is not allowed. Belonging: planted along with the entity it belongs to.
 
 ### Questions to a name
 
@@ -76,10 +77,13 @@ Each question has turned a name down before.
 - Would it be false for every other implementer? CommitStep → StoreCommit
 - Is every word meant literally? Vault → Entities, PatientCommitStep → RetryingCommit
 - Is the adjective true of its noun? TranslatableEntities → ConditionVerifyingEntities
+- Does it say which kind of object it is? GivenPostCount → GivenPostCountWarp, LabelsOfPost → BelongingTags
+- Does its noun belong to an interface it implements? AuthorScopes → AuthorScopeBundle
 - Does it name all the object gives? AllStagedEntities → AllStoredAndStagedEntities
 - Does it tell the object from what it holds? EveryEntity → AlwaysTrue
 - Does it say what the object is, its making and mechanism left to the code? HandWrittenPostCount → GivenPostCountWarp
 - Does every word add something? FileEntityStore → FileStore
+- Does it hold for every case it could be handed? A single case becomes a parameter: NamedAda → GreetingUser, which is given the user
 
 ## Patterns of the library
 

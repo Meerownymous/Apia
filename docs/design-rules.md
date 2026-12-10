@@ -76,10 +76,11 @@ noting sets it apart: `LocationNotingContents`.
 | is several as one | `Joined`, noun | `JoinedIdentities`, `JoinedBlueprints` |
 | is everything of a kind | `All` ahead of every other word | `AllStoredEntities`, `AllBlobEntities` |
 | is a collection extended by one | noun in its number, `With` | `IdentitiesWith`, `WarpsWithProjection`, `ScopesWith` |
+| is a collection of one type | noun in its number, `OfType` | `IdentitiesOfType` |
 | is a collection of nothing | `Empty`, noun | `EmptyIdentities`, `EmptyWarps` |
 | turns what it is given into an `X` and adds nothing | `AsX` | `AsIdentity`, `AsMemory` |
 | answers with what it is given | `Given`, noun | `GivenContent`, `GivenPostCountWarp` |
-| is a condition | the fact it states about an entity | `AlwaysTrue`, `IsInScope`, `HoldsByValue` |
+| is a condition | the fact it states about an entity | `AlwaysTrue`, `IsInScope` |
 | is an outcome | what came of it | `Committed`, `Stale`, `NoSuchPost` |
 | is an extension class | the one thing it composes, singular, `Smarts` | `IdentitySmarts`, `ScopeSmarts` |
 
@@ -101,6 +102,9 @@ domain and those to avoid; these are the words for what objects do:
 | `Verifying` | letting pass what holds, and throwing at the rest |
 | `Resolving` | putting the value in place of what stands for it |
 | `TurnTaking` | running while it holds a turn of a guard |
+| `Remembering` | answering again with what it answered before |
+| `Forbidding` | answering that it is not allowed |
+| `Belonging` | planted along with the entity it belongs to |
 
 ### Questions to a name
 
@@ -111,11 +115,14 @@ Each question has turned a name down before.
 | Is it true wherever the object is used? | `BranchContents`, `ITestDatabase` | `LocationNotingContents`, `ITemporaryDatabase` |
 | Would it be false for every other implementer? | `CommitStep`, `Blob` | `StoreCommit`, `AsBlob` |
 | Is every word meant literally? | `Vault`, `PatientCommitStep` | `Entities`, `RetryingCommit` |
-| Is the adjective true of its noun? Conditions are translatable, and entities are read. | `TranslatableEntities` | `ConditionVerifyingEntities` |
+| Is the adjective true of its noun? Conditions are translatable, and entities are read. | `TranslatableEntities`, `IndelibleAuthorScope` | `ConditionVerifyingEntities`, `DeletionForbiddingAuthorScope` |
+| Does it say which kind of object it is? | `GivenPostCount`, `LabelsOfPost` | `GivenPostCountWarp`, `BelongingTags` |
+| Does its noun belong to an interface it implements? | `AuthorScopes`, `IndexedEntities` | `AuthorScopeBundle`, `IndexedBodies` |
 | Does it name all the object gives? | `AllStagedEntities` | `AllStoredAndStagedEntities` |
 | Does it tell the object from what the object holds? | `EveryEntity`, a condition | `AlwaysTrue` |
 | Does it say what the object is, its making and mechanism left to the code? | `HandWrittenPostCount`, `EntitiesByType` | `GivenPostCountWarp`, `AllEntities` |
 | Does every word add something? | `FileEntityStore`, `RetryingCommitStep` | `FileStore`, `RetryingCommit` |
+| Does it hold for every case it could be handed? A single case becomes a parameter. | `NamedAda` | `GreetingUser`, which is given the user |
 
 ## Patterns of the library
 
