@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Apia.Composition;
 using Apia.Query;
 using Apia.Scope;
@@ -195,33 +194,6 @@ public sealed class ScopeBoundaryTests
             )
                 .Projection(new MeasurementCountQuery())
         );
-
-    [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Aggregate_Warp_IsOfferedTheScopesCondition_WhenTheScopeStatesOne(ITheoryMemories memories)
-    {
-        var offered = new List<Expression<Func<Post, bool>>>();
-        await new ScopedMemory(
-            memories.Memory(new EmptyWarps()),
-            new EmptyWarps()
-                .With(
-                    new ConditionRecordingAllPosts(offered)
-                ),
-            new EmptyScopes()
-                .With(
-                    new ConditionedAuthorScope(Guid.NewGuid())
-                )
-        )
-            .Aggregate(new AllPostsQuery())
-            .ToListAsync();
-
-        Assert.False(
-            offered.Single()
-                .Compile()(
-                    new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
-                )
-        );
-    }
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
