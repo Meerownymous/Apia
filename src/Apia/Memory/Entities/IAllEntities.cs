@@ -1,8 +1,8 @@
 namespace Apia.Memory.Entities;
 
-/// <summary>All that a recall can read.</summary>
+/// <summary>All entities.</summary>
 public interface IAllEntities
 {
-    /// <summary>The entities of one name.</summary>
+    /// <summary>The ones among them that are a T.</summary>
     IEntities<T> Entities<T>();
 }
