@@ -45,6 +45,9 @@ build checks; a review holds the rest.
 
 - An object's name says what it is. `Handler`, `Producer` and `Factory` are avoided.
 - An interface is named for how it behaves, whoever uses it: `IGuard` gives each piece of work its turn.
+- A name holds wherever its object stands: it says what the object does, and a flow alone shows where it is used.
+  `BranchContents` became `LocationNotingContents`, `BranchStaging` became `KeyedStaging`, and `ITestDatabase` became
+  `ITemporaryDatabase`.
 - A class is named for what is special about it: `StoreCommit` is an `ICommit`. Its interface's name without
   the `I` says nothing special and is left free.
 - `AsX` turns what it is given into an `X` and adds nothing: `AsIdentity`, `AsMemory`.
@@ -165,7 +168,7 @@ await changes.Apply();
 
 ### One composition for every backend
 
-The memory of every backend is composed of the same shared parts. A backend brings its stores and its commit step:
+The memory of every backend is composed of the same shared parts. A backend brings its stores and its commit:
 
 ```csharp
 new AsMemory(
@@ -175,7 +178,7 @@ new AsMemory(
     new StoreBranches(
         stores,
         identities,
-        step
+        commit
     )
 )
 ```
@@ -363,7 +366,19 @@ await recall
 - A sentence states a fact in the affirmative and carries only what holds. Where an excluded half carries information,
   it is a fact of its own: "A record, where the other outcomes are record structs". A quotation keeps its source's words.
 - This holds for doc comments, commit messages, ADR headings and reports alike.
-- A doc comment is one sentence where one will do, and describes an object by what it does for its caller.
+- A doc comment is one sentence where one will do.
+- A doc comment describes its object by itself: what it is and how it behaves, in terms of its own constructor
+  parameters and members. Whoever reads a flow meets its objects there, and looks at the comment of one to learn what it
+  does. Someone who has this one object before them, and knows none of its callers, understands every word:
+
+  | Object | A comment that needs the flow | A comment that describes the object |
+  | --- | --- | --- |
+  | `AllStoredAndStagedEntities` | The entities a branch's recall reads: each type's staging over what its store holds. | The entities of the given stores with the staged changes applied: a staged save replaces the stored entity, a staged removal leaves it out. |
+  | `EmptyWarps` | Warps holding nothing yet: the start of every composition. | Warps that answer no query. |
+  | `IStagedFiles.Discard` | Deletes every staged file; a failed commit calls it. | Deletes every staged file and leaves every target as it stands. |
+
+- What a caller has to heed stands there as behaviour, as the answer or the exception it meets: "An id of all zeroes
+  throws InvalidOperationException". Advice on how to use the library stands in the [README](../README.md).
 
 ## Working on a change
 

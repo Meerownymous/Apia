@@ -34,6 +34,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 
 - An object's name says what it IS. Handler, Producer and Factory are avoided.
 - An interface is named for how it behaves, whoever uses it: IGuard.
+- A name holds wherever its object stands: it says what the object does, and a flow alone shows where it is used. BranchContents became LocationNotingContents.
 - A class is named for what is special about it: StoreCommit over ICommit. It never carries its interface's name with the I dropped.
 - `AsX` turns what it is given into an X and adds nothing: AsIdentity, AsMemory.
 - A method that returns something is a noun, and one that acts is a verb. A bool method states a fact: Includes, CanWrite.
@@ -77,7 +78,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 
 ### One composition for every backend
 
-- The memory of every backend is composed of `AsMemory`, `AsRecall` and `StoreBranches`, with a `BlueprintMemory` around them; a backend brings its stores and its commit step.
+- The memory of every backend is composed of `AsMemory`, `AsRecall` and `StoreBranches`, with a `BlueprintMemory` around them; a backend brings its stores and its commit.
 
 ### Query
 
@@ -149,7 +150,9 @@ In every file, tests and examples included; the analyzers APIA2001 to APIA2005 c
 
 - A sentence states a fact in the affirmative and carries only what holds. The forms "X, not Y", "X rather than Y" and "X statt Y" are out. Where the excluded half carries information, say it as a fact of its own. A quotation keeps its source's words.
 - This holds for doc comments, commit messages, ADR headings and reports alike.
-- A doc comment is one sentence where one will do, and describes an object by what it does for its caller.
+- A doc comment is one sentence where one will do.
+- A doc comment describes its object by itself: what it is and how it behaves, in terms of its own constructor parameters and members. Someone who knows none of its callers understands it. "The entities a branch's recall reads" became "The entities of the given stores with the staged changes applied".
+- What a caller has to heed stands there as behaviour, as the answer or the exception it meets. Advice on how to use the library stands in `README.md`.
 
 ## Working on a change
 
