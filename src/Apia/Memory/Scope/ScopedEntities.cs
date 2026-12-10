@@ -1,0 +1,42 @@
+using System.Linq.Expressions;
+using Apia.Memory.Store;
+using Apia.Memory.Entities;
+using OneOf;
+
+namespace Apia.Memory.Scope;
+
+/// <summary>The given entities as far as the scope includes them; an id outside it reads as <see cref="NotFound"/>.</summary>
+public sealed class ScopedEntities<T>(IEntities<T> inner, IScope<T> scope)
+    : IEntities<T>
+{
+    public async Task<OneOf<T, NotFound>> Entity(Guid id) => await
+        inner.Entity(id)
+            .Match(
+                OneOf<T, NotFound> (entity) => scope.Includes(entity) ? entity : new NotFound(id),
+                missing => missing
+            );
+
+    public IAsyncEnumerable<T> All() =>
+        scope.Condition()
+            .Match(
+                condition => inner.Matching(condition),
+                _ => IncludedEntities(inner.All())
+            );
+
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
+        scope.Condition()
+            .Match(
+                stated =>
+                    inner.Matching(
+                        conditions.Append(stated)
+                            .ToArray()
+                    ),
+                _ =>
+                    IncludedEntities(
+                        inner.Matching(conditions)
+                    )
+            );
+
+    private IAsyncEnumerable<T> IncludedEntities(IAsyncEnumerable<T> entities) =>
+        entities.Where(entity => scope.Includes(entity));
+}

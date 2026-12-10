@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 using Apia;
-using Apia.Scope;
+using Apia.Memory.Scope;
 using OneOf;
 
 namespace Timelines.UseCases;

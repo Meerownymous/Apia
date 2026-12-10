@@ -1,5 +1,5 @@
 using System.Text;
-using Apia.Blobs;
+using Apia.Memory.Blobs;
 using Apia.Identity;
 using Apia.Memory.Branch.Commit;
 using Apia.Tests.Entities;
@@ -16,7 +16,7 @@ public sealed class TypeNameIdentityTests
         Assert.Equal(
             new HashIdentity()
                 .Of(
-                    Encoding.UTF8.GetBytes("Apia.Blobs.BlobHead`1[Apia.Tests.Entities.Poster]")
+                    Encoding.UTF8.GetBytes("Apia.Memory.Blobs.BlobHead`1[Apia.Tests.Entities.Poster]")
                 ),
             new TypeNameIdentity()
                 .Of(typeof(BlobHead<Poster>))

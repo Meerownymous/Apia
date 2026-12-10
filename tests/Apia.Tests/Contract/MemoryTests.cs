@@ -1,7 +1,7 @@
 using Apia.Composition;
 using Apia.Memory.Branch.Commit;
 using Apia.Query;
-using Apia.Scope;
+using Apia.Memory.Scope;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Query;

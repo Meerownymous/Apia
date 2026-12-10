@@ -1,6 +1,6 @@
 using Apia.Memory;
 using Apia.Query;
-using Apia.Scope;
+using Apia.Memory.Scope;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Tags;
 using Timelines.UseCases.Timelines;

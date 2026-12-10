@@ -1,6 +1,6 @@
 using System.Data;
 using System.IO.Pipelines;
-using Apia.Blobs;
+using Apia.Memory.Blobs;
 using Marten;
 using Npgsql;
 using NpgsqlTypes;

@@ -1,4 +1,4 @@
-using Apia.Blobs;
+using Apia.Memory.Blobs;
 
 namespace Apia.File;
 

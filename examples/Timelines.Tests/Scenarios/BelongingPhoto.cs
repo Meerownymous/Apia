@@ -1,4 +1,4 @@
-using Apia.Blobs;
+using Apia.Memory.Blobs;
 using Apia.Test.Shared.Seeding;
 using Timelines.UseCases.Photos;
 using Timelines.UseCases.Posts;

@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using Apia.Blobs;
+using Apia.Memory.Blobs;
 
 namespace Apia.Ram;
 

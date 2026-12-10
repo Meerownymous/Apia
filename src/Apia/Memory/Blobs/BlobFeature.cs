@@ -1,0 +1,21 @@
+using Apia.Composition;
+using Apia.Identity;
+using Apia.Memory;
+
+namespace Apia.Memory.Blobs;
+
+/// <summary>
+/// The feature of raw data beside an entity, kept in the given contents: a type with it is saved and read as
+/// <see cref="AsBlob{TDetails}"/> under the id of its details, and any number of types share the contents.
+/// </summary>
+public sealed class BlobFeature(IContents contents) : IFeature
+{
+    public IIdentities Identities<T>(IIdentities inner) => inner.With<BlobHead<T>>(head => head.Id);
+
+    public IMemory Memory<T>(IIdentities identities, IMemory inner) =>
+        new BlobMemory<T>(
+            contents,
+            new IdVerifyingIdentity<T>(identities),
+            inner
+        );
+}

@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using System.Reflection;
-using Apia.Blobs;
+using Apia.Memory.Blobs;
 using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory;

@@ -1,5 +1,5 @@
 using Apia;
-using Apia.Blobs;
+using Apia.Memory.Blobs;
 using Apia.Test.Shared.Seeding;
 using OneOf;
 using Timelines.Tests.Backend;

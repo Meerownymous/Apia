@@ -1,4 +1,4 @@
-using Apia.Blobs;
+using Apia.Memory.Blobs;
 using Apia.Composition;
 using Apia.Identity;
 using Apia.Query;

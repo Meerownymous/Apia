@@ -1,5 +1,5 @@
 using Apia;
-using Apia.Blobs;
+using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Commit;
 using Apia.Test.Shared.Seeding;
 using OneOf;

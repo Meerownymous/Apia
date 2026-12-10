@@ -1,11 +1,11 @@
 using System.Text;
-using Apia.Blobs;
+using Apia.Memory.Blobs;
 using Apia.Identity;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Query;
 using Apia.Ram;
-using Apia.Scope;
+using Apia.Memory.Scope;
 using Apia.Tests.Backend;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
