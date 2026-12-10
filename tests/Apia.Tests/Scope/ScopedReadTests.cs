@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>A narrowed read behind a scope returns the caller's matches the scope includes, whichever shape the scope states its rule in.</summary>
+/// <summary>A narrowed read behind a scope returns the matches the scope includes, whichever shape the scope states its rule in.</summary>
 public sealed class ScopedReadTests
 {
     [Theory]
