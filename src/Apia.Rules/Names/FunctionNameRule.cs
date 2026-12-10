@@ -12,7 +12,7 @@ namespace Apia.Rules.Names;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class FunctionNameRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA4005",
         "A function is named for what it makes of what",
         "'{0}' makes one thing of another. Name both, such as 'identitiesAsMemory' for a Func<IIdentities, IMemory>.",
@@ -21,7 +21,7 @@ public sealed class FunctionNameRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    private static readonly Regex namesBoth = new("[a-z0-9]As[A-Z]");
+    private readonly Regex namesBoth = new("[a-z0-9]As[A-Z]");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
@@ -32,7 +32,7 @@ public sealed class FunctionNameRule : DiagnosticAnalyzer
         context.RegisterSymbolAction(Analyze, SymbolKind.Parameter, SymbolKind.Field);
     }
 
-    private static void Analyze(SymbolAnalysisContext context)
+    private void Analyze(SymbolAnalysisContext context)
     {
         if (!context.Symbol.IsImplicitlyDeclared
             && !namesBoth.IsMatch(context.Symbol.Name)

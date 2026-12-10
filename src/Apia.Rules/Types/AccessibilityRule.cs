@@ -14,7 +14,7 @@ namespace Apia.Rules.Types;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class AccessibilityRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA1007",
         "A type or member is public or private",
         "'{0}' is {1}. Types and members are public or private: make a type public, and give a member that reaches across classes an interface of its own.",
@@ -39,7 +39,7 @@ public sealed class AccessibilityRule : DiagnosticAnalyzer
         );
     }
 
-    private static void Analyze(SymbolAnalysisContext context)
+    private void Analyze(SymbolAnalysisContext context)
     {
         var symbol = context.Symbol;
         if (IsAuthored(symbol) && Hidden(symbol) is var hidden && hidden != Accessibility.NotApplicable)

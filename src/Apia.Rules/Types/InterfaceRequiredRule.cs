@@ -9,7 +9,7 @@ namespace Apia.Rules.Types;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceRequiredRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA1003",
         "A class implements an interface",
         "'{0}' implements no interface. Every class implements an interface, and a record that implements none only carries values: give the class the interface its callers learn it by, or move the behaviour out of the record.",
@@ -32,7 +32,7 @@ public sealed class InterfaceRequiredRule : DiagnosticAnalyzer
         );
     }
 
-    private static void Analyze(SymbolAnalysisContext context, ImmutableArray<INamedTypeSymbol> facts)
+    private void Analyze(SymbolAnalysisContext context, ImmutableArray<INamedTypeSymbol> facts)
     {
         var type = (INamedTypeSymbol)context.Symbol;
         if (IsInstanceType(type) && !Implements(type) && !CarriesOnlyValues(type) && !HoldsTests(type, facts))

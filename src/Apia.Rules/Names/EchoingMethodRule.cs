@@ -10,7 +10,7 @@ namespace Apia.Rules.Names;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EchoingMethodRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA4006",
         "A method that gives back what it is handed names the change",
         "'{0}' repeats what its signature says. Name what happens to the argument by a participle, as blueprint.Imprinted(memory) does.",
@@ -28,7 +28,7 @@ public sealed class EchoingMethodRule : DiagnosticAnalyzer
         context.RegisterSymbolAction(Analyze, SymbolKind.Method);
     }
 
-    private static void Analyze(SymbolAnalysisContext context)
+    private void Analyze(SymbolAnalysisContext context)
     {
         var method = (IMethodSymbol)context.Symbol;
         var result = Awaited(method.ReturnType);

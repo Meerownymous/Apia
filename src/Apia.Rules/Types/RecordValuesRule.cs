@@ -12,7 +12,7 @@ namespace Apia.Rules.Types;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class RecordValuesRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA1011",
         "A record holds values",
         "'{0}' holds '{1}' as {2}, an interface and so an object with behaviour. A record holds values: hand it the values the object answers, or make '{0}' a class that implements the interface its callers learn it by.",
@@ -30,7 +30,7 @@ public sealed class RecordValuesRule : DiagnosticAnalyzer
         context.RegisterSymbolAction(Analyze, SymbolKind.NamedType);
     }
 
-    private static void Analyze(SymbolAnalysisContext context)
+    private void Analyze(SymbolAnalysisContext context)
     {
         var type = (INamedTypeSymbol)context.Symbol;
         if (!type.IsRecord)

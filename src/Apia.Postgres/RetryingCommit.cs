@@ -30,9 +30,9 @@ public sealed class RetryingCommit(IStores stores, ICommit inner)
                 var changes = await OvertakenReads(stores, staged);
                 outcome = new Stale(changes);
                 settled = changes.Count > 0;
-                if (!settled && waitedTime.Elapsed >= longestWait)
+                if (!settled && waitedTime.Elapsed.TotalSeconds >= LONGEST_WAIT_SECONDS)
                     throw new TimeoutException(
-                        $"Postgres refused this commit for longer than {longestWait}, and every time it did, "
+                        $"Postgres refused this commit for longer than {LONGEST_WAIT_SECONDS} seconds, and every time it did, "
                         + "asking the branch's reads again found all of them standing as they were read. "
                         + "The commit contradicts nothing and the database will not take it.",
                         exception
@@ -43,7 +43,7 @@ public sealed class RetryingCommit(IStores stores, ICommit inner)
 
     })
 {
-    private static readonly TimeSpan longestWait = TimeSpan.FromSeconds(30);
+    private const int LONGEST_WAIT_SECONDS = 30;
 
     /// <summary>The reads of the staged changes that the stores contradict.</summary>
     private static Task<IReadOnlyCollection<Changed>> OvertakenReads(IStores stores, IStagings staged) =>

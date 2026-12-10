@@ -13,7 +13,7 @@ namespace Apia.Rules.Types;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class PublicMemberRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA1010",
         "A public member is defined by an interface",
         "'{0}.{1}' is a getter or a public member no interface defines. Keep the value inside the object and give it the behaviour its caller needs, declared by the interface the class implements.",
@@ -31,7 +31,7 @@ public sealed class PublicMemberRule : DiagnosticAnalyzer
         context.RegisterSymbolAction(Analyze, SymbolKind.NamedType);
     }
 
-    private static void Analyze(SymbolAnalysisContext context)
+    private void Analyze(SymbolAnalysisContext context)
     {
         var type = (INamedTypeSymbol)context.Symbol;
         foreach (var member in Offending(type))

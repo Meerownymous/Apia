@@ -9,12 +9,19 @@ namespace Apia.Identity;
 /// </summary>
 public sealed class EntityIdentities<TEntity>(Expression<Func<TEntity, Guid>> member) : IIdentities
 {
-    private readonly Lazy<Expression<Func<TEntity, Guid>>> id = new(() => OwnMember(member));
+    private readonly Lazy<EntityId<TEntity>> id = new(() =>
+        CompiledId(
+            OwnMember(member)
+        )
+    );
 
-    public OneOf<Expression<Func<T, Guid>>, None> Identity<T>() =>
-        id.Value is Expression<Func<T, Guid>> statedId
-            ? statedId
+    public OneOf<EntityId<T>, None> Identity<T>() =>
+        id is Lazy<EntityId<T>> ownId
+            ? ownId.Value
             : new None(typeof(T));
+
+    /// <summary>The id that the member holds.</summary>
+    private static EntityId<TEntity> CompiledId(Expression<Func<TEntity, Guid>> member) => new(member, member.Compile());
 
     /// <summary>The expression, where it reads a member of the entity itself.</summary>
     private static Expression<Func<TEntity, Guid>> OwnMember(Expression<Func<TEntity, Guid>> member) =>

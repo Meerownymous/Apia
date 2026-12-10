@@ -44,8 +44,19 @@ public sealed class EntityIdentitiesTests
             "user => user.UserId",
             new EntityIdentities<User>(user => user.UserId)
                 .Identity<User>()
-                .Match(stated => stated.ToString(), _ => string.Empty)
+                .Match(stated => stated.Expression.ToString(), _ => string.Empty)
         );
+
+    [Fact]
+    public void Identity_CompilesItsMemberOnce()
+    {
+        var identities = new EntityIdentities<User>(user => user.UserId);
+
+        Assert.Equal(
+            identities.Identity<User>(),
+            identities.Identity<User>()
+        );
+    }
 
     [Fact]
     public void Identity_RefusesAnExpressionThatIsNoMemberOfTheEntity() =>

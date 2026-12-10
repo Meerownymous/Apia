@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using OneOf;
 
 namespace Apia.Identity;
@@ -9,10 +8,10 @@ namespace Apia.Identity;
 public sealed class IdentitiesWith<TEntity>(IIdentities inner, IIdentity<TEntity> identity)
     : IIdentities
 {
-    private readonly Expression<Func<TEntity, Guid>> id = entity => identity.Of(entity);
+    private readonly EntityId<TEntity> id = new(entity => identity.Of(entity), identity.Of);
 
-    public OneOf<Expression<Func<T, Guid>>, None> Identity<T>() =>
-        id is Expression<Func<T, Guid>> statedId
+    public OneOf<EntityId<T>, None> Identity<T>() =>
+        id is EntityId<T> statedId
             ? statedId
             : inner.Identity<T>();
 }

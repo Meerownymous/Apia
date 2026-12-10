@@ -9,10 +9,10 @@ namespace Apia.Rules.Names;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ConstantNameRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA4002",
         "Constants alone are written in capitals",
-        "'{0}': a const is written in capitals, such as MAX_LOG_BYTES, and every other member in small letters, a static readonly field included",
+        "'{0}': a const is written in capitals, such as MAX_LOG_BYTES, and no other member is",
         "Names",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true
@@ -27,7 +27,7 @@ public sealed class ConstantNameRule : DiagnosticAnalyzer
         context.RegisterSymbolAction(Analyze, SymbolKind.Field, SymbolKind.Property, SymbolKind.Method);
     }
 
-    private static void Analyze(SymbolAnalysisContext context)
+    private void Analyze(SymbolAnalysisContext context)
     {
         var member = context.Symbol;
         if (IsNamed(member) && IsConstant(member) != IsInCapitals(member.Name))

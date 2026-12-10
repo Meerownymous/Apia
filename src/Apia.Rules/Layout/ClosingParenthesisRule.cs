@@ -14,7 +14,7 @@ namespace Apia.Rules.Layout;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ClosingParenthesisRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA2001",
         "A closing parenthesis stands level with its opening line",
         "This ')' closes a pair opened on line {0}. Begin a line with it, at the indentation of line {0}.",
@@ -32,7 +32,7 @@ public sealed class ClosingParenthesisRule : DiagnosticAnalyzer
         context.RegisterSyntaxTreeAction(Analyze);
     }
 
-    private static void Analyze(SyntaxTreeAnalysisContext context)
+    private void Analyze(SyntaxTreeAnalysisContext context)
     {
         var text = context.Tree.GetText(context.CancellationToken);
         foreach (var closingSign in context.Tree.GetRoot(context.CancellationToken)

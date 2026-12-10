@@ -14,7 +14,7 @@ namespace Apia.Rules.Layout;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ConditionalLineRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA2003",
         "A broken conditional begins a line with each of its signs",
         "This '{0}' belongs to the conditional starting on line {1}. Begin a line with it, {2} under line {1}.",
@@ -32,7 +32,7 @@ public sealed class ConditionalLineRule : DiagnosticAnalyzer
         context.RegisterSyntaxTreeAction(Analyze);
     }
 
-    private static void Analyze(SyntaxTreeAnalysisContext context)
+    private void Analyze(SyntaxTreeAnalysisContext context)
     {
         var text = context.Tree.GetText(context.CancellationToken);
         foreach (var conditional in context.Tree.GetRoot(context.CancellationToken)

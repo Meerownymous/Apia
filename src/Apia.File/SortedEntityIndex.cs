@@ -41,18 +41,18 @@ public sealed class SortedEntityIndex(string directory, string entity) : IEntity
     // The most ids whose places are searched for one by one; more are found in one walk over the index.
     private const int MAX_SEARCHED_IDS = 256;
 
-    // The head where no index is written yet: no entities, the first generation's bodies.
-    private static readonly IndexHead emptyHead = new(0, 0, 0, 1);
-
     public async Task<IndexedPlaces> Places(IReadOnlyCollection<Guid> ids) =>
         Absent()
-            ? new IndexedPlaces(emptyHead.Generation, new Dictionary<Guid, StoredPlace>())
+            ? new IndexedPlaces(EmptyHead().Generation, new Dictionary<Guid, StoredPlace>())
             : await Located(ids);
 
     public async Task<IndexedBodies> Entities() =>
         Absent()
-            ? new IndexedBodies(emptyHead.Generation, AsyncEnumerable.Empty<StoredEntity>())
+            ? new IndexedBodies(EmptyHead().Generation, AsyncEnumerable.Empty<StoredEntity>())
             : await Streaming();
+
+    /// <summary>The head where no index is written yet: no entities, the first generation's bodies.</summary>
+    private static IndexHead EmptyHead() => new(0, 0, 0, 1);
 
     /// <summary>Where the index says each of these ids lies.</summary>
     private async Task<IndexedPlaces> Located(IReadOnlyCollection<Guid> ids)
@@ -99,7 +99,7 @@ public sealed class SortedEntityIndex(string directory, string entity) : IEntity
         var sortedChanges = Sorted(changes);
         Directory.CreateDirectory(directory);
         return await (
-            Absent() ? Appended(Stream.Null, emptyHead, sortedChanges, sequence) : MergedOver(sortedChanges, sequence, waitingSequence)
+            Absent() ? Appended(Stream.Null, EmptyHead(), sortedChanges, sequence) : MergedOver(sortedChanges, sequence, waitingSequence)
         );
     }
 

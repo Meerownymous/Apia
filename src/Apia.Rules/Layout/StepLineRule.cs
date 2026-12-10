@@ -8,7 +8,7 @@ namespace Apia.Rules.Layout;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class StepLineRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA2005",
         "A line holds one step",
         "A step shares this line with another one. Begin a new line with '{0}'.",
@@ -26,7 +26,7 @@ public sealed class StepLineRule : DiagnosticAnalyzer
         context.RegisterSyntaxTreeAction(Analyze);
     }
 
-    private static void Analyze(SyntaxTreeAnalysisContext context)
+    private void Analyze(SyntaxTreeAnalysisContext context)
     {
         foreach (var token in new CrowdedTokens(
             context.Tree.GetRoot(context.CancellationToken)

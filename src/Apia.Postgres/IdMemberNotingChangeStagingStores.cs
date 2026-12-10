@@ -21,10 +21,10 @@ public sealed class IdMemberNotingChangeStagingStores(
     }
 
     /// <summary>Notes the member that the identity names, where it names one.</summary>
-    private void Note<T>(Expression<Func<T, Guid>> id)
+    private void Note<T>(EntityId<T> id)
     {
         // Looking first spares every later read the lock a write takes; writing twice writes the same member.
-        if (id.Body is MemberExpression { Expression: ParameterExpression } named && !members.ContainsKey(typeof(T)))
+        if (id.Expression.Body is MemberExpression { Expression: ParameterExpression } named && !members.ContainsKey(typeof(T)))
             members[typeof(T)] = named.Member;
     }
 }

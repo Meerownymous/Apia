@@ -14,7 +14,7 @@ namespace Apia.Rules.Names;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceNounRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA4001",
         "A class carries a word of its own and the noun of its interface",
         "'{0}' implements {1}. Its name says what is special about it and carries the word {2}, spelled like this: singular where the interface is singular, plural where it is plural.",
@@ -24,10 +24,10 @@ public sealed class InterfaceNounRule : DiagnosticAnalyzer
     );
 
     // A condition is named for the fact it states, a use case for what it does.
-    private static readonly ImmutableHashSet<string> namedOtherwise = ImmutableHashSet.Create("ICondition", "IUseCase");
+    private readonly ImmutableHashSet<string> namedOtherwise = ImmutableHashSet.Create("ICondition", "IUseCase");
 
     // Collections, resources and test data are whatever they hold.
-    private static readonly ImmutableHashSet<string> generalNamespaces = ImmutableHashSet.Create("System", "Xunit");
+    private readonly ImmutableHashSet<string> generalNamespaces = ImmutableHashSet.Create("System", "Xunit");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
@@ -38,7 +38,7 @@ public sealed class InterfaceNounRule : DiagnosticAnalyzer
         context.RegisterSymbolAction(Analyze, SymbolKind.NamedType);
     }
 
-    private static void Analyze(SymbolAnalysisContext context)
+    private void Analyze(SymbolAnalysisContext context)
     {
         var type = (INamedTypeSymbol)context.Symbol;
         if (type.TypeKind != TypeKind.Class)
@@ -61,7 +61,7 @@ public sealed class InterfaceNounRule : DiagnosticAnalyzer
             .Cast<INamedTypeSymbol>();
 
     /// <summary>Whether the classes of the interface carry its noun: one ending in -able names a trait.</summary>
-    private static bool HasNoun(INamedTypeSymbol contract) =>
+    private bool HasNoun(INamedTypeSymbol contract) =>
         !generalNamespaces.Contains(
             contract.ContainingNamespace.ToDisplayString()
                 .Split('.')[0]

@@ -12,16 +12,16 @@ namespace Apia.Memory.Branch.Questions;
 /// An identity of results by the values they show, each value as what it is at run time; a result that shows none, or
 /// that JSON refuses, gets a fresh id each time.
 /// </summary>
-public sealed class ShownValuesIdentity<T>()
-    : IdentityEnvelope<T>(result =>
+public sealed class ShownValuesIdentity<T> : IIdentity<T>
+{
+    private readonly Lazy<JsonSerializerOptions> jsonOptions = new(JsonOptions);
+    private readonly ConcurrentDictionary<JsonTypeInfo, bool> plainShapes = new();
+
+    public Guid Of(T entity) =>
         new BytesIdentity()
             .Of(
-                ShownValues(result)
-            )
-    )
-{
-    private static readonly JsonSerializerOptions jsonOptions = JsonOptions();
-    private static readonly ConcurrentDictionary<JsonTypeInfo, bool> plainShapes = new();
+                ShownValues(entity)
+            );
 
     /// <summary>The options of JSON, fields counting beside properties.</summary>
     private static JsonSerializerOptions JsonOptions()
@@ -33,7 +33,7 @@ public sealed class ShownValuesIdentity<T>()
     }
 
     /// <summary>The values the result shows.</summary>
-    private static byte[] ShownValues(object? result)
+    private byte[] ShownValues(object? result)
     {
         var shownValues = new ArrayBufferWriter<byte>();
         byte[] values;
@@ -52,7 +52,7 @@ public sealed class ShownValuesIdentity<T>()
     }
 
     /// <summary>Writes the values this one shows: a union the outcome it holds, a collection its elements, an object its members.</summary>
-    private static void WriteValue(Utf8JsonWriter json, object? value)
+    private void WriteValue(Utf8JsonWriter json, object? value)
     {
         if (value is null)
             json.WriteNullValue();
@@ -62,15 +62,15 @@ public sealed class ShownValuesIdentity<T>()
             WriteValue(
                 json,
                 value,
-                jsonOptions.GetTypeInfo(
+                jsonOptions.Value.GetTypeInfo(
                     value.GetType()
                 )
             );
     }
 
-    private static void WriteValue(Utf8JsonWriter json, object value, JsonTypeInfo shape)
+    private void WriteValue(Utf8JsonWriter json, object value, JsonTypeInfo shape)
     {
-        if (plainShapes.GetOrAdd(shape, IsPlain))
+        if (plainShapes.GetOrAdd(shape, IsPlain, jsonOptions.Value))
             JsonSerializer.Serialize(json, value, shape);
         else if (shape.Kind == JsonTypeInfoKind.Object && shape.Properties.Any(member => member.Get is not null))
             WriteMembers(json, value, shape);
@@ -80,7 +80,7 @@ public sealed class ShownValuesIdentity<T>()
             WriteFreshValue(json);
     }
 
-    private static void WriteMembers(Utf8JsonWriter json, object value, JsonTypeInfo shape)
+    private void WriteMembers(Utf8JsonWriter json, object value, JsonTypeInfo shape)
     {
         json.WriteStartObject();
         foreach (var member in shape.Properties)
@@ -95,7 +95,7 @@ public sealed class ShownValuesIdentity<T>()
         json.WriteEndObject();
     }
 
-    private static void WriteElements(Utf8JsonWriter json, IEnumerable elements)
+    private void WriteElements(Utf8JsonWriter json, IEnumerable elements)
     {
         json.WriteStartArray();
         foreach (var element in elements)
@@ -110,15 +110,15 @@ public sealed class ShownValuesIdentity<T>()
         );
 
     /// <summary>Whether every such value shows all it holds as its members are declared.</summary>
-    private static bool IsPlain(JsonTypeInfo shape) =>
+    private static bool IsPlain(JsonTypeInfo shape, JsonSerializerOptions options) =>
         shape.Kind == JsonTypeInfoKind.None
             || shape.Kind == JsonTypeInfoKind.Object
                 && shape.Properties.Any(member => member.Get is not null)
-                && shape.Properties.All(member => IsSingleValue(member.PropertyType));
+                && shape.Properties.All(member => IsSingleValue(member.PropertyType, options));
 
     /// <summary>Whether such a value is written as one JSON value, whatever it holds.</summary>
-    private static bool IsSingleValue(Type given) =>
-        given.IsSealed && jsonOptions.GetTypeInfo(given).Kind == JsonTypeInfoKind.None;
+    private static bool IsSingleValue(Type given, JsonSerializerOptions options) =>
+        given.IsSealed && options.GetTypeInfo(given).Kind == JsonTypeInfoKind.None;
 
     /// <summary>Whether such a value keeps a key beside its elements, which enumerating them leaves out.</summary>
     private static bool IsGrouping(Type given) =>

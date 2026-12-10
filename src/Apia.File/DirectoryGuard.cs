@@ -12,8 +12,8 @@ namespace Apia.File;
 /// <param name="gate">The permits for callers inside this process.</param>
 public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim gate) : IGuard
 {
-    private static readonly TimeSpan longestWait = TimeSpan.FromSeconds(30);
-    private static readonly TimeSpan timeBetweenTries = TimeSpan.FromMilliseconds(5);
+    private const int LONGEST_WAIT_SECONDS = 30;
+    private const int MILLISECONDS_BETWEEN_TRIES = 5;
 
     public async Task<TOutcome> Run<TOutcome>(Func<Task<TOutcome>> work)
     {
@@ -39,13 +39,13 @@ public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim 
         {
             if (Opened(path) is { } held)
                 return held;
-            if (waitedTime >= longestWait)
+            if (waitedTime.TotalSeconds >= LONGEST_WAIT_SECONDS)
                 throw new TimeoutException(
-                    $"Another holder of {directory} has kept {name} for longer than {longestWait}. A commit "
+                    $"Another holder of {directory} has kept {name} for longer than {LONGEST_WAIT_SECONDS} seconds. A commit "
                     + "or a read of this directory is waiting on it."
                 );
-            await Task.Delay(timeBetweenTries);
-            waitedTime += timeBetweenTries;
+            await Task.Delay(MILLISECONDS_BETWEEN_TRIES);
+            waitedTime += TimeSpan.FromMilliseconds(MILLISECONDS_BETWEEN_TRIES);
         }
     }
 

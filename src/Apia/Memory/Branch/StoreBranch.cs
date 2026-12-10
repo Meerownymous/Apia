@@ -158,13 +158,13 @@ public sealed class StoreBranch(
     }
 
     /// <summary>The changes of everything but revisions.</summary>
-    private static IReadOnlyCollection<Changed> WithoutRevisions(IReadOnlyCollection<Changed> changes)
-    {
-        var revisionIds = new RevisionIds();
-        return changes
-            .Where(change => !revisionIds.Contains(change.Id))
+    private static IReadOnlyCollection<Changed> WithoutRevisions(IReadOnlyCollection<Changed> changes) =>
+        changes
+            .Where(change => !IsRevision(change.Entity))
             .ToList();
-    }
+
+    private static bool IsRevision(Type entity) =>
+        entity.IsGenericType && entity.GetGenericTypeDefinition() == typeof(Revision<>);
 
     private static Guid RandomRevisionId()
     {

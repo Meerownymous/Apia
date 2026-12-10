@@ -1,31 +1,30 @@
-using System.Runtime.CompilerServices;
-
 namespace Apia.Identity;
 
 /// <summary>
 /// The identity the given identities state for an entity; where they state none, and for an entity whose
 /// id is all zeroes, it throws InvalidOperationException naming the entity.
 /// </summary>
-public sealed class IdVerifyingIdentity<T>(IIdentities identities) : IdentityEnvelope<T>(entity =>
-    Identified(
-        compiledIds.GetValue(identities, static given => CompiledId(given))(entity)
+public sealed class IdVerifyingIdentity<T>(IIdentities identities)
+    : IdentityEnvelope<T>(() =>
+        VerifyingIdentity(identities)
     )
-)
 {
-    /// <summary>The id as the identities state it, compiled once and kept as long as they live.</summary>
-    private static readonly ConditionalWeakTable<IIdentities, Func<T, Guid>> compiledIds = new();
-
-    /// <summary>The id as those identities state it, as a function of the entity.</summary>
-    private static Func<T, Guid> CompiledId(IIdentities identities) =>
+    /// <summary>The identity those identities state, checking each id.</summary>
+    private static IIdentity<T> VerifyingIdentity(IIdentities identities) =>
         identities.Identity<T>()
             .Match(
-                stated => stated.Compile(),
+                id =>
+                    new AsIdentity<T>(entity =>
+                        Identified(
+                            id.EntityAsId(entity)
+                        )
+                    ),
                 _ => throw new InvalidOperationException(
                     $"No identity was given for {typeof(T).Name}. Compose the memory with an EntityBlueprint<{typeof(T).Name}>."
                 )
             );
 
-    /// <summary>That id, where it identifies the entity it came from.</summary>
+    /// <summary>The id, where it identifies the entity it came from.</summary>
     private static Guid Identified(Guid id) =>
         id == Guid.Empty
             ? throw new InvalidOperationException(

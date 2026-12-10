@@ -12,7 +12,11 @@ public sealed class ImprintedMemory(IWarps warps, Func<IIdentities, IMemory> ide
         new WarpedMemory(
             warps,
             blueprint.Imprinted(
-                identitiesAsMemory(blueprint.Identities())
+                identitiesAsMemory(
+                    new RememberingIdentities(
+                        blueprint.Identities()
+                    )
+                )
             )
         )
     )

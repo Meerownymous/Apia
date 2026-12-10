@@ -14,7 +14,7 @@ namespace Apia.Rules.Layout;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ExpressionBodyLineRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA2004",
         "A broken expression body begins below its arrow",
         "{0}",
@@ -32,7 +32,7 @@ public sealed class ExpressionBodyLineRule : DiagnosticAnalyzer
         context.RegisterSyntaxTreeAction(Analyze);
     }
 
-    private static void Analyze(SyntaxTreeAnalysisContext context)
+    private void Analyze(SyntaxTreeAnalysisContext context)
     {
         var text = context.Tree.GetText(context.CancellationToken);
         foreach (var body in context.Tree.GetRoot(context.CancellationToken)
@@ -55,7 +55,7 @@ public sealed class ExpressionBodyLineRule : DiagnosticAnalyzer
                 );
     }
 
-    private static void Report(SyntaxTreeAnalysisContext context, SyntaxToken token, string advice) =>
+    private void Report(SyntaxTreeAnalysisContext context, SyntaxToken token, string advice) =>
         context.ReportDiagnostic(
             Diagnostic.Create(descriptor, token.GetLocation(), advice)
         );

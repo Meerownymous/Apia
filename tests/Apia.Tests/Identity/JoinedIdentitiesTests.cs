@@ -19,9 +19,9 @@ public sealed class JoinedIdentitiesTests
             ("user => user.UserId", "post => post.PostId"),
             (
                 chainedIdentities.Identity<User>()
-                    .Match(stated => stated.ToString(), _ => string.Empty),
+                    .Match(stated => stated.Expression.ToString(), _ => string.Empty),
                 chainedIdentities.Identity<Post>()
-                    .Match(stated => stated.ToString(), _ => string.Empty)
+                    .Match(stated => stated.Expression.ToString(), _ => string.Empty)
             )
         );
     }
