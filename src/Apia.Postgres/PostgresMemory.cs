@@ -47,7 +47,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     /// <summary>The memory of the connection string in the given schema, with the warps for its queries.</summary>
     public PostgresMemory(string connection, string schema, IWarps warps, params IBlueprint[] blueprints)
         : base(
-            new BlueprintMemory(
+            new ImprintedMemory(
                 warps,
                 identities =>
                     StoreMemory(
@@ -80,7 +80,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         params IBlueprint[] blueprints
     )
         : base(
-            new BlueprintMemory(
+            new ImprintedMemory(
                 warps,
                 identities => StoreMemory(store, identities, commits, changeStagingStores),
                 blueprints

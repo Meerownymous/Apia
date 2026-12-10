@@ -61,9 +61,9 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 ### Shapes
 
 - keeps its data in a medium → medium, noun: RamMemory, FileStore
-- is made of another object → its noun, noun: StoreCommit, BlueprintMemory
+- is made of another object → its noun, noun: StoreCommit
 - does something of its own in a call it passes on → what it acts on, verb in -ing, noun: ConditionVerifyingEntities, TurnTakingStore, RetryingCommit
-- gives back what another one holds, selected or changed → participle, noun: ScopedRecall, WarpedMemory
+- gives back what another one holds, selected or changed → participle, noun: ScopedRecall, WarpedMemory, ImprintedMemory
 - is several as one → Joined, noun: JoinedIdentities
 - is everything of a kind → All ahead of every other word: AllBlobEntities
 - is a collection extended by one → noun in its number, With: IdentitiesWith
@@ -107,6 +107,7 @@ Each question has turned a name down before.
 - Is it true wherever the object is used? BranchContents → LocationNotingContents
 - Would it be false for every other implementer? CommitStep → StoreCommit
 - Does it say what sets the object apart? SpecialisedStores → ChangeStagingStores, PlainMemory → StoreMemory
+- Is a noun in front what the object is made of, or keeps its data in? BlueprintMemory, which keeps no blueprints → ImprintedMemory
 - Is every word meant literally, the pillars aside? Vault → Entities, PatientCommitStep → RetryingCommit
 - Is the adjective true of its noun? TranslatableEntities → ConditionVerifyingEntities
 - Does it say which kind of object it is? GivenPostCount → GivenPostCountWarp, LabelsOfPost → BelongingTags
@@ -153,7 +154,7 @@ Each question has turned a name down before.
 
 ### One composition for every backend
 
-- The memory of every backend is composed of `AsMemory`, `AsRecall` and `StoreBranches`, with a `BlueprintMemory` around them; a backend brings its stores and its commit.
+- The memory of every backend is composed of `AsMemory`, `AsRecall` and `StoreBranches`, with an `ImprintedMemory` around them; a backend brings its stores and its commit.
 
 ### Query
 

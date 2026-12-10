@@ -109,9 +109,9 @@ noting sets it apart: `LocationNotingContents`.
 | The object | Its name | Examples |
 | --- | --- | --- |
 | keeps its data in a medium | medium, noun | `RamMemory`, `FileStore`, `PostgresContents` |
-| is made of another object | noun of that object, noun | `StoreCommit`, `StoreBranch`, `BlueprintMemory` |
+| is made of another object | noun of that object, noun | `StoreCommit`, `StoreBranch`, `StoreMemory()` |
 | does something of its own in a call it passes on | what it acts on, verb in -ing, noun | `ConditionVerifyingEntities`, `TurnTakingStore`, `RetryingCommit` |
-| gives back what another one holds, selected or changed | participle, noun | `ScopedRecall`, `WarpedMemory`, `StoredEntities` |
+| gives back what another one holds, selected or changed | participle, noun | `ScopedRecall`, `WarpedMemory`, `ImprintedMemory`, `StoredEntities` |
 | is several as one | `Joined`, noun | `JoinedIdentities`, `JoinedBlueprint` |
 | is everything of a kind | `All` ahead of every other word | `AllStoredEntities`, `AllBlobEntities` |
 | is a collection extended by one | noun in its number, `With` | `IdentitiesWith`, `WarpsWithProjection`, `ScopesWith` |
@@ -182,6 +182,7 @@ Each question has turned a name down before.
 | Is it true wherever the object is used? | `BranchContents`, `ITestDatabase` | `LocationNotingContents`, `ITemporaryDatabase` |
 | Would it be false for every other implementer? | `CommitStep`, `Blob` | `StoreCommit`, `AsBlob` |
 | Does it say what sets the object apart? `Specialised` says only that something does. | `SpecialisedStores`, `PlainMemory()` | `ChangeStagingStores`, `StoreMemory()` |
+| Is a noun in front what the object is made of, or keeps its data in? A `BlueprintMemory` reads as one that keeps blueprints. | `BlueprintMemory` | `ImprintedMemory` |
 | Is every word meant literally, the [pillars](#names) aside? | `Vault`, `PatientCommitStep` | `Entities`, `RetryingCommit` |
 | Is the adjective true of its noun? Conditions are translatable, and entities are read. | `TranslatableEntities`, `IndelibleAuthorScope` | `ConditionVerifyingEntities`, `DeletionForbiddingAuthorScope` |
 | Does it say which kind of object it is? | `GivenPostCount`, `LabelsOfPost` | `GivenPostCountWarp`, `BelongingTags` |
@@ -316,7 +317,7 @@ new AsMemory(
 )
 ```
 
-- `BlueprintMemory` stands around it: it states the identities of the entities, adds their features and answers queries
+- `ImprintedMemory` stands around it: it states the identities of the entities, adds their features and answers queries
   through the warps.
 
 ### Query

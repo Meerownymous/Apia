@@ -10,7 +10,7 @@ using Xunit;
 namespace Apia.Tests.Identity;
 
 /// <summary>What the memory made of a blueprint keeps, and through what it answers.</summary>
-public sealed class BlueprintMemoryTests
+public sealed class ImprintedMemoryTests
 {
     [Fact]
     public async Task Recall_AnswersThroughTheWarps_AroundTheFeaturesOfTheBlueprints()
@@ -19,7 +19,7 @@ public sealed class BlueprintMemoryTests
 
         Assert.Equal(
             [answer],
-            await new BlueprintMemory(
+            await new ImprintedMemory(
                 new EmptyWarps()
                     .With(
                         new GivenAllPostsWarp(answer)
@@ -39,7 +39,7 @@ public sealed class BlueprintMemoryTests
     public void Recall_StatesTheIdentitiesOfEveryBlueprint()
     {
         var statedIdentities = new List<IIdentities>();
-        new BlueprintMemory(
+        new ImprintedMemory(
             new EmptyWarps(),
             identities =>
             {
@@ -65,7 +65,7 @@ public sealed class BlueprintMemoryTests
     public void MakesAMemoryOfItsIdentitiesOnce()
     {
         var statedIdentities = new List<IIdentities>();
-        var memory = new BlueprintMemory(
+        var memory = new ImprintedMemory(
             new EmptyWarps(),
             identities =>
             {
@@ -84,7 +84,7 @@ public sealed class BlueprintMemoryTests
     public void MakesNoMemoryOfItsIdentities_BeforeItIsAsked()
     {
         var statedIdentities = new List<IIdentities>();
-        var _ = new BlueprintMemory(
+        var _ = new ImprintedMemory(
             new EmptyWarps(),
             identities =>
             {

@@ -23,7 +23,7 @@ public sealed class FileMemory(
     string directory, IWarps warps, IChangeStagingStores<IFileChangeSet> changeStagingStores, params IBlueprint[] blueprints
 )
     : MemoryEnvelope(
-        new BlueprintMemory(
+        new ImprintedMemory(
             warps,
             identities => StoreMemory(directory, identities, changeStagingStores),
             blueprints

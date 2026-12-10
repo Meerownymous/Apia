@@ -17,7 +17,7 @@ namespace Apia.Ram;
 /// </remarks>
 public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeSet> changeStagingStores, params IBlueprint[] blueprints)
     : MemoryEnvelope(
-        new BlueprintMemory(
+        new ImprintedMemory(
             warps,
             identities => StoreMemory(identities, changeStagingStores),
             blueprints

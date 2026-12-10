@@ -5,7 +5,7 @@ status: accepted
 # Warps stand around a memory
 
 `WarpedMemory` is a memory whose recall and branches answer a query through the warps. Every backend lays it around
-what it composed, features included, through the `BlueprintMemory` all of them share. A composition hands its warps to the backend's memory, as before:
+what it composed, features included, through the `ImprintedMemory` all of them share. A composition hands its warps to the backend's memory, as before:
 `new RamMemory(warps, …)`.
 
 ## Why
