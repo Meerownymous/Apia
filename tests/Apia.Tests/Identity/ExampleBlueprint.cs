@@ -1,5 +1,5 @@
 using Apia.Memory.Blobs;
-using Apia.Memory.Blueprints;
+using Apia.Memory.Blueprint;
 using Apia.Ram;
 using Apia.Tests.Entities;
 

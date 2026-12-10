@@ -1,7 +1,7 @@
 using Apia.Identity;
 using Apia.Query;
 
-namespace Apia.Memory.Blueprints;
+namespace Apia.Memory.Blueprint;
 
 /// <summary>
 /// The memory the given function makes over the identities of the blueprint, with its features, answering

@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Reflection;
 using Apia.Identity;
 using Apia.Memory.Blobs;
-using Apia.Memory.Blueprints;
+using Apia.Memory.Blueprint;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Branch;
 using Apia.Memory.Entities;

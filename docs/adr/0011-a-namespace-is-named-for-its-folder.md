@@ -5,7 +5,7 @@ status: accepted
 # A namespace is named for its folder
 
 Each file declares the namespace its folder spells, so a type's namespace leads to its file: `Apia`
-(holding `None`), `Apia.Identity`, `Apia.Query`, `Apia.Memory`, `Apia.Memory.Blobs`, `Apia.Memory.Blueprints`,
+(holding `None`), `Apia.Identity`, `Apia.Query`, `Apia.Memory`, `Apia.Memory.Blobs`, `Apia.Memory.Blueprint`,
 `Apia.Memory.Branch` with its `Commit`, `Questions` and `Revisions`, `Apia.Memory.Entities`, `Apia.Memory.Scope`,
 `Apia.Memory.Store`.
 
@@ -27,6 +27,6 @@ which shadows `System.Reflection.Assembly` in every file under `Apia` (CS0118), 
 
 ## Consequences
 
-- A consumer names `Apia.Memory.Blueprints`, `Apia.Identity`, `Apia.Memory` and `Apia.Query`. A store or entities
+- A consumer names `Apia.Memory.Blueprint`, `Apia.Identity`, `Apia.Memory` and `Apia.Query`. A store or entities
   implementer names `Apia.Memory.Store` or `Apia.Memory.Entities`.
 - Moving a type to another folder breaks a consumer's using block.

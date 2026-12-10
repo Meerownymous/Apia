@@ -1,5 +1,5 @@
 using Apia.Identity;
-using Apia.Memory.Blueprints;
+using Apia.Memory.Blueprint;
 using Apia.Memory.Branch.Revisions;
 
 namespace Apia.Memory.Blobs;

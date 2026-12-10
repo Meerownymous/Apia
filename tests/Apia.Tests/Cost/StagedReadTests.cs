@@ -1,4 +1,4 @@
-using Apia.Memory.Blueprints;
+using Apia.Memory.Blueprint;
 using Apia.Ram;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;

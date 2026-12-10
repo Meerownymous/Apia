@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 using Apia.Identity;
 using Apia.Memory.Branch.Revisions;
 
-namespace Apia.Memory.Blueprints;
+namespace Apia.Memory.Blueprint;
 
 /// <summary>
 /// A blueprint of one entity: <c>new EntityBlueprint&lt;Poster&gt;(poster => poster.PosterId, new

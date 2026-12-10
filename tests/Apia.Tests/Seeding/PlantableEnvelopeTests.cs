@@ -1,4 +1,4 @@
-using Apia.Memory.Blueprints;
+using Apia.Memory.Blueprint;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
 using Xunit;

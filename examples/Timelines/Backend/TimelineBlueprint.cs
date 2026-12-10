@@ -1,5 +1,5 @@
 using Apia.Memory.Blobs;
-using Apia.Memory.Blueprints;
+using Apia.Memory.Blueprint;
 using Timelines.UseCases.Photos;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Tags;

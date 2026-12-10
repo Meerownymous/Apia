@@ -1,6 +1,6 @@
 using Apia.Identity;
 using Apia.Memory.Blobs;
-using Apia.Memory.Blueprints;
+using Apia.Memory.Blueprint;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Branch;
 using Apia.Memory.Entities;

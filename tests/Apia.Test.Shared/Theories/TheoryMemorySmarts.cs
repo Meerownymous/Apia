@@ -1,4 +1,4 @@
-using Apia.Memory.Blueprints;
+using Apia.Memory.Blueprint;
 using Apia.Memory;
 
 namespace Apia.Test.Shared.Theories;
