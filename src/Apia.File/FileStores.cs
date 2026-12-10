@@ -23,7 +23,7 @@ public sealed class FileStores(
                     new GivenIdentity<T>(identities),
                     staged,
                     guard,
-                    new IndexedEntityFile<T>(directory, new EntityJson<T>())
+                    new IndexedEntityFile<T>(directory, new SystemTextEntityJson<T>())
                 )
         );
 }

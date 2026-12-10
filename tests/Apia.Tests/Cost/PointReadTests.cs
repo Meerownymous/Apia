@@ -80,7 +80,7 @@ public sealed class PointReadTests
             new SharedDirectoryGuard(directory, ".apia.visible"),
             new IndexedEntityFile<User>(
                 directory,
-                new RecordedEntityJson<User>(new EntityJson<User>(), parsed)
+                new RecordedEntityJson<User>(new SystemTextEntityJson<User>(), parsed)
             )
         );
         await store.Entity(

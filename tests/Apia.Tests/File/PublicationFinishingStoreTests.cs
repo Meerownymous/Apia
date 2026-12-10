@@ -42,7 +42,7 @@ public sealed class PublicationFinishingStoreTests
                             ),
                             new IndexedEntityFile<Post>(
                                 Path.Combine(directory, "posts"),
-                                new EntityJson<Post>()
+                                new SystemTextEntityJson<Post>()
                             )
                         )
                     )
@@ -97,7 +97,7 @@ public sealed class PublicationFinishingStoreTests
                             ),
                             new IndexedEntityFile<Post>(
                                 Path.Combine(directory, "posts"),
-                                new EntityJson<Post>()
+                                new SystemTextEntityJson<Post>()
                             )
                         )
                     )

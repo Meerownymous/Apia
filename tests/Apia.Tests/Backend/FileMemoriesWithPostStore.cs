@@ -56,7 +56,7 @@ public sealed class FileMemoriesWithPostStore : ITheoryMemories
                 new GivenIdentity<Post>(new ExampleIdentities()),
                 staged,
                 new SharedDirectoryGuard(folder, ".posts.readers"),
-                new IndexedEntityFile<Post>(folder, new EntityJson<Post>())
+                new IndexedEntityFile<Post>(folder, new SystemTextEntityJson<Post>())
             )
         );
 }

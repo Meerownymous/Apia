@@ -6,7 +6,7 @@ namespace Apia.File;
 /// An entity as System.Text.Json writes it on a single line; a stored entity needs a shape System.Text.Json
 /// round-trips.
 /// </summary>
-public sealed class EntityJson<T> : IEntityJson<T>
+public sealed class SystemTextEntityJson<T> : IEntityJson<T>
 {
     private readonly JsonSerializerOptions options = new() { PropertyNameCaseInsensitive = true };
 

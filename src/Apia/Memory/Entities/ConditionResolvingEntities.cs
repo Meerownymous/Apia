@@ -26,15 +26,16 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
     /// A condition whose every piece free of the entity stands as the value it evaluates to, times without a zone,
     /// so every backend reads values alike; <c>post.CreatedAt &gt; DateTime.UtcNow</c> names one instant per read.
     /// </summary>
-    private sealed class HoldsByValue(Expression<Func<T, bool>> condition) : ICondition<T>
-    {
-        public Expression<Func<T, bool>> Statement() =>
+    private sealed class HoldsByValue(Expression<Func<T, bool>> condition) : ConditionEnvelope<T>(
+        () =>
             Stated(
+                condition,
                 Restated(condition.Body).Expression
-            );
-
+            )
+    )
+    {
         /// <summary>The condition carrying that body, or the original condition where the body is unchanged.</summary>
-        private Expression<Func<T, bool>> Stated(Expression body) =>
+        private static Expression<Func<T, bool>> Stated(Expression<Func<T, bool>> condition, Expression body) =>
             body == condition.Body
                 ? condition
                 : Expression.Lambda<Func<T, bool>>(body, condition.Parameters);

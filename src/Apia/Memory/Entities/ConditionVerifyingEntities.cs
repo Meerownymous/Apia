@@ -24,9 +24,8 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
     /// A condition held to Apia's condition language (see <see cref="IEntities{T}.Matching"/>); a construct outside it
     /// stops the read with a message naming the construct.
     /// </summary>
-    private sealed class HoldsInLanguage(Expression<Func<T, bool>> condition) : ICondition<T>
-    {
-        public Expression<Func<T, bool>> Statement() =>
+    private sealed class HoldsInLanguage(Expression<Func<T, bool>> condition) : ConditionEnvelope<T>(
+        () =>
             Refused(condition.Body)
                 .Match<Expression<Func<T, bool>>>(
                     construct => throw new InvalidOperationException(
@@ -38,8 +37,9 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
                         "or give the query a warp."
                     ),
                     _ => condition
-                );
-
+                )
+    )
+    {
         /// <summary>The first construct this piece holds outside the language, or <see cref="None"/> where the language holds them all.</summary>
         private static OneOf<string, None> Refused(Expression piece) =>
             piece switch
