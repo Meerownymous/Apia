@@ -1,7 +1,7 @@
 namespace Apia.Test.Shared.Databases;
 
 /// <summary>A database that exists for as long as tests need it.</summary>
-public interface ITestDatabase
+public interface ITemporaryDatabase
 {
     /// <summary>Creates the database and has the tests run against it.</summary>
     void Create();

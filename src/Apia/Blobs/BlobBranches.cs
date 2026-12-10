@@ -17,7 +17,7 @@ public sealed class BlobBranches<TDetails>(IContents contents, IIdentity<TDetail
         List<Guid> unnamed
     ) =>
         new BlobBranch<TDetails>(
-            new BranchContents(contents, written, unnamed),
+            new LocationNotingContents(contents, written, unnamed),
             identity,
             new TidyingBranch<TDetails>(
                 contents,

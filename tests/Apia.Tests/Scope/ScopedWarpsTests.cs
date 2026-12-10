@@ -17,7 +17,7 @@ public sealed class ScopedWarpsTests
             new ScopedWarps(
                 new EmptyWarps()
                     .With(
-                        new HandWrittenPostCount(41)
+                        new GivenPostCount(41)
                     ),
                 new EmptyScopes()
                     .With(
@@ -37,7 +37,7 @@ public sealed class ScopedWarpsTests
             new ScopedWarps(
                 new EmptyWarps()
                     .With(
-                        new HandWrittenAllPosts(
+                        new GivenAllPosts(
                             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
                         )
                     ),
@@ -56,7 +56,7 @@ public sealed class ScopedWarpsTests
             new ScopedWarps(
                 new EmptyWarps()
                     .With(
-                        new HandWrittenAllPosts(
+                        new GivenAllPosts(
                             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
                         )
                     ),
@@ -74,7 +74,7 @@ public sealed class ScopedWarpsTests
         Assert.True(
             new ScopedWarps(
                 new EmptyWarps()
-                    .With(new HandWrittenUserFeed()),
+                    .With(new BlankUserFeed()),
                 new EmptyScopes()
                     .With(
                         new AuthorScope(Guid.NewGuid())

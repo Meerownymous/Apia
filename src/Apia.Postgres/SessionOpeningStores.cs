@@ -11,7 +11,7 @@ namespace Apia.Postgres;
 /// may read at once.
 /// </summary>
 public sealed class SessionOpeningStores(
-    IDocumentStore store, IIdentities identities, IStoresPerCommit<IDocumentSession> specialised
+    IDocumentStore store, IIdentities identities, ITargetedStores<IDocumentSession> specialised
 )
     : IStores
 {
@@ -19,7 +19,7 @@ public sealed class SessionOpeningStores(
 
     /// <summary>The entities of type T, each read in a session of its own, which a specialised store is made in as well.</summary>
     private sealed class SessionOpeningStore<T>(
-        IDocumentStore store, IIdentities identities, IStoresPerCommit<IDocumentSession> specialised
+        IDocumentStore store, IIdentities identities, ITargetedStores<IDocumentSession> specialised
     )
         : IStore<T>
     {
@@ -57,7 +57,7 @@ public sealed class SessionOpeningStores(
                 yield return entity;
         }
 
-        // A writing belongs into the one transaction of its commit, which PostgresCommitStep opens.
+        // A writing belongs into the one transaction of its commit, which PostgresCommit opens.
         public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read) =>
             throw new InvalidOperationException(
                 $"The entities of {typeof(T).Name} were written past a commit. A commit to Postgres writes them in "

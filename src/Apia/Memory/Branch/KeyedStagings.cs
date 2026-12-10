@@ -8,7 +8,7 @@ namespace Apia.Memory.Branch;
 /// The staged changes of one branch, one entry per entity type the branch touches; a use case stages through
 /// <see cref="IBranch"/>.
 /// </summary>
-public sealed class BranchStagings(IIdentities identities) : IStagings
+public sealed class KeyedStagings(IIdentities identities) : IStagings
 {
     private readonly Dictionary<Type, object> touched = new();
     private readonly List<Func<IStores, IStagedChanges>> types = new();
@@ -20,7 +20,7 @@ public sealed class BranchStagings(IIdentities identities) : IStagings
     }
 
     public IStagedChanges Changes(IStores stores) =>
-        new StagedBranchChanges(
+        new JoinedStagedChanges(
             types.Select(changes => changes(stores))
                 .ToList()
         );
@@ -28,7 +28,7 @@ public sealed class BranchStagings(IIdentities identities) : IStagings
     /// <summary>The empty staging of a type the branch touches for the first time, kept from now on.</summary>
     private IStaging<T> FirstStaging<T>()
     {
-        var created = new BranchStaging<T>(
+        var created = new KeyedStaging<T>(
             new GivenIdentity<T>(identities)
         );
         touched[typeof(T)] = created;

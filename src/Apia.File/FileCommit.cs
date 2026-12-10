@@ -8,8 +8,8 @@ namespace Apia.File;
 /// A commit on disk whose entity types all become visible at once; an interrupted commit is finished or
 /// discarded by the next one.
 /// </summary>
-public sealed class FileCommitStep(IStagedFiles staged, ICommitStep inner)
-    : CommitStepEnvelope(async stagings =>
+public sealed class FileCommit(IStagedFiles staged, ICommit inner)
+    : CommitEnvelope(async stagings =>
     {
         await staged.Resume();
         try

@@ -13,12 +13,12 @@ namespace Apia.Postgres;
 /// <summary>
 /// One attempt at a commit in a serializable transaction, whose reads go out in the batch of its writes and
 /// answer Stale where one has moved; it throws when the database refuses it, so compose it inside a
-/// <see cref="RetryingCommitStep"/>.
+/// <see cref="RetryingCommit"/>.
 /// </summary>
-public sealed class PostgresCommitStep(
-    IDocumentStore store, IIdentities identities, IStoresPerCommit<IDocumentSession> stores
+public sealed class PostgresCommit(
+    IDocumentStore store, IIdentities identities, ITargetedStores<IDocumentSession> stores
 )
-    : CommitStepEnvelope(async staged =>
+    : CommitEnvelope(async staged =>
     {
         await Furnish(store, identities, stores, staged);
         await using var connection = store.Storage.Database.CreateConnection();
@@ -28,7 +28,7 @@ public sealed class PostgresCommitStep(
         await using var session = store.LightweightSession(
             SessionOptions.ForTransaction(transaction)
         );
-        var outcome = await new StoreCommitStep(
+        var outcome = await new StoreCommit(
             new PostgresStores(session, identities, stores)
         )
             .Outcome(staged);
@@ -47,7 +47,7 @@ public sealed class PostgresCommitStep(
     private static async Task Furnish(
         IDocumentStore store,
         IIdentities identities,
-        IStoresPerCommit<IDocumentSession> stores,
+        ITargetedStores<IDocumentSession> stores,
         IStagings staged
     )
     {
@@ -111,8 +111,8 @@ public sealed class PostgresCommitStep(
         };
 
     /// <summary>The given specialised stores, noting every type they leave to a Marten document table.</summary>
-    private sealed class DocumentNotingStores(IStoresPerCommit<IDocumentSession> inner, ICollection<Type> documents)
-        : IStoresPerCommit<IDocumentSession>
+    private sealed class DocumentNotingStores(ITargetedStores<IDocumentSession> inner, ICollection<Type> documents)
+        : ITargetedStores<IDocumentSession>
     {
         public OneOf<IStore<T>, None> Store<T>(IDocumentSession session) =>
             inner.Store<T>(session)

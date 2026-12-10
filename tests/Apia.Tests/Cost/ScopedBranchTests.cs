@@ -31,11 +31,11 @@ public sealed class ScopedBranchTests
         var branches = new StoreBranches(
             new TurnTakingStores(guard, stores),
             identities,
-            new TurnTakingCommitStep(
+            new TurnTakingCommit(
                 guard,
-                new RamCommitStep(
+                new RamCommit(
                     writings,
-                    new StoreCommitStep(stores)
+                    new StoreCommit(stores)
                 )
             )
         );

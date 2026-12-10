@@ -6,7 +6,7 @@ status: accepted
 
 `PostgresMemory` is an `AsMemory` over `AllStoredEntities` and `StoreBranches`, as `RamMemory` and `FileMemory`
 are. Its stores are `SessionOpeningStores`, which run each read in a Marten session of its own. A commit writes
-through `PostgresStores` in the one transaction `PostgresCommitStep` opens.
+through `PostgresStores` in the one transaction `PostgresCommit` opens.
 
 ## Why
 
@@ -31,7 +31,7 @@ A session costs 1 µs beside the 390 µs of a read, and a read allocates 1,2 KB 
 ## Consequences
 
 - `PostgresBranch`, `PostgresBranches`, `PostgresEntities` and `AllPostgresEntities` are gone.
-- `RetryingCommitStep` takes the stores it asks the reads of again.
+- `RetryingCommit` takes the stores it asks the reads of again.
 - A specialised store is made for each read in that read's session, inside a branch as outside one.
 - The stores a branch reads refuse `Write`, since a writing belongs into the transaction of its commit.
   `SessionOpeningStoresTests` holds that.

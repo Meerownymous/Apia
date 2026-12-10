@@ -28,7 +28,7 @@ public sealed class FileMemories : ITheoryMemories
             new EmptyStores<IStagedFiles>()
         );
 
-    private static IMemory Composed(IWarps warps, IContents contents, IStoresPerCommit<IStagedFiles> stores) =>
+    private static IMemory Composed(IWarps warps, IContents contents, ITargetedStores<IStagedFiles> stores) =>
         new FileMemory(
             Fresh(),
             warps,

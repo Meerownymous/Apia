@@ -80,7 +80,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         IDocumentStore store,
         IWarps warps,
         IGuard commits,
-        IStoresPerCommit<IDocumentSession> stores,
+        ITargetedStores<IDocumentSession> stores,
         params IBlueprints[] types
     )
         : base(
@@ -148,7 +148,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         IDocumentStore store,
         IIdentities identities,
         IGuard commits,
-        IStoresPerCommit<IDocumentSession> specialised
+        ITargetedStores<IDocumentSession> specialised
     )
     {
         var stores = new SessionOpeningStores(store, identities, specialised);
@@ -159,11 +159,11 @@ public sealed class PostgresMemory : MemoryEnvelope
             new StoreBranches(
                 stores,
                 identities,
-                new RetryingCommitStep(
+                new RetryingCommit(
                     stores,
-                    new TurnTakingCommitStep(
+                    new TurnTakingCommit(
                         commits,
-                        new PostgresCommitStep(store, identities, specialised)
+                        new PostgresCommit(store, identities, specialised)
                     )
                 )
             )

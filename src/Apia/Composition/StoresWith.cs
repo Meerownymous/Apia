@@ -4,16 +4,16 @@ using OneOf;
 namespace Apia.Composition;
 
 /// <summary>The given specialised stores, extended by the store of one further entity type, made for each commit it is asked for.</summary>
-public sealed class StoresWith<TCommit, TEntity>(
-    IStoresPerCommit<TCommit> inner,
-    Func<TCommit, IStore<TEntity>> store
+public sealed class StoresWith<TTarget, TEntity>(
+    ITargetedStores<TTarget> inner,
+    Func<TTarget, IStore<TEntity>> store
 )
-    : IStoresPerCommit<TCommit>
+    : ITargetedStores<TTarget>
 {
-    public OneOf<IStore<T>, None> Store<T>(TCommit commit) =>
+    public OneOf<IStore<T>, None> Store<T>(TTarget target) =>
         typeof(T) == typeof(TEntity)
             ? OneOf<IStore<T>, None>.FromT0(
-                (IStore<T>)store(commit)
+                (IStore<T>)store(target)
             )
-            : inner.Store<T>(commit);
+            : inner.Store<T>(target);
 }

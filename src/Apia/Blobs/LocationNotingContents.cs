@@ -4,7 +4,7 @@ namespace Apia.Blobs;
 /// The given contents as one branch uses them: raw data is written at once, its location noted as written; raw data
 /// removed stays until the commit, its location noted as unnamed.
 /// </summary>
-public sealed class BranchContents(IContents inner, ICollection<Guid> written, ICollection<Guid> unnamed) : IContents
+public sealed class LocationNotingContents(IContents inner, ICollection<Guid> written, ICollection<Guid> unnamed) : IContents
 {
     public Task Write(Guid location, Stream raw)
     {

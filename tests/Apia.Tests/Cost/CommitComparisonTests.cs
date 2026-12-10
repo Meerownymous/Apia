@@ -32,11 +32,11 @@ public sealed class CommitComparisonTests
         var branches = new StoreBranches(
             inTurn,
             identities,
-            new TurnTakingCommitStep(
+            new TurnTakingCommit(
                 guard,
-                new RamCommitStep(
+                new RamCommit(
                     writings,
-                    new StoreCommitStep(stores)
+                    new StoreCommit(stores)
                 )
             )
         );
@@ -76,11 +76,11 @@ public sealed class CommitComparisonTests
         var branches = new StoreBranches(
             inTurn,
             identities,
-            new TurnTakingCommitStep(
+            new TurnTakingCommit(
                 guard,
-                new RamCommitStep(
+                new RamCommit(
                     writings,
-                    new StoreCommitStep(stores)
+                    new StoreCommit(stores)
                 )
             )
         );

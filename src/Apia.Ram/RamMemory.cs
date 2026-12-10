@@ -36,7 +36,7 @@ public sealed class RamMemory : MemoryEnvelope
     }
 
     /// <summary>A memory in which the given types keep a specialised store, made once in the writings a commit holds back until every store has taken its share.</summary>
-    public RamMemory(IWarps warps, IStoresPerCommit<IStagedWritings> stores, params IBlueprints[] types)
+    public RamMemory(IWarps warps, ITargetedStores<IStagedWritings> stores, params IBlueprints[] types)
         : base(
             new BlueprintMemory(
                 warps,
@@ -50,7 +50,7 @@ public sealed class RamMemory : MemoryEnvelope
     /// <summary>The memory over Ram ahead of any feature, its stores queued behind one guard of the process.</summary>
     private static IMemory Plain(
         IIdentities identities,
-        IStoresPerCommit<IStagedWritings> stores
+        ITargetedStores<IStagedWritings> stores
     )
     {
         var writings = new RamStagedWritings();
@@ -70,11 +70,11 @@ public sealed class RamMemory : MemoryEnvelope
             new StoreBranches(
                 inTurn,
                 identities,
-                new TurnTakingCommitStep(
+                new TurnTakingCommit(
                     guard,
-                    new RamCommitStep(
+                    new RamCommit(
                         writings,
-                        new StoreCommitStep(specialised)
+                        new StoreCommit(specialised)
                     )
                 )
             )

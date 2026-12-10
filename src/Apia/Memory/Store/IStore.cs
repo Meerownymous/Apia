@@ -7,7 +7,7 @@ namespace Apia.Memory.Store;
 /// The persistence of one entity type inside one backend, beneath its entities; a use case saves through a branch
 /// and reads through the entities of a recall, and a backend author implements this for a medium.
 /// A specialised store is a seam: a memory's composition gives it one entity type through
-/// <see cref="IStoresPerCommit{TCommit}"/>, and it writes only through what the memory's commit hands it, so a commit
+/// <see cref="ITargetedStores{TTarget}"/>, and it writes only through what the memory's commit hands it, so a commit
 /// stays all or nothing.
 /// </summary>
 public interface IStore<T>

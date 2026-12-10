@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Apia.Tests.Databases;
 
-public sealed class PostgresDatabaseOfRunTests
+public sealed class TemporaryPostgresDatabaseTests
 {
     [SkippableFact]
     public void IsReachableOnceCreated()
@@ -13,7 +13,7 @@ public sealed class PostgresDatabaseOfRunTests
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var variable = $"APIA_{Guid.NewGuid():N}";
         Environment.SetEnvironmentVariable(variable, connection);
-        var database = new PostgresDatabaseOfRun(variable);
+        var database = new TemporaryPostgresDatabase(variable);
         database.Create();
         using var source = NpgsqlDataSource.Create(
             $"{Environment.GetEnvironmentVariable(variable)};Pooling=false"
@@ -32,7 +32,7 @@ public sealed class PostgresDatabaseOfRunTests
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var variable = $"APIA_{Guid.NewGuid():N}";
         Environment.SetEnvironmentVariable(variable, connection);
-        var database = new PostgresDatabaseOfRun(variable);
+        var database = new TemporaryPostgresDatabase(variable);
         database.Create();
         var created = new NpgsqlConnectionStringBuilder(
             Environment.GetEnvironmentVariable(variable)
@@ -48,7 +48,7 @@ public sealed class PostgresDatabaseOfRunTests
     public void NamesServerAgainOnceDropped()
     {
         var variable = $"APIA_{Guid.NewGuid():N}";
-        var database = new PostgresDatabaseOfRun(variable);
+        var database = new TemporaryPostgresDatabase(variable);
         database.Create();
         database.Drop();
 

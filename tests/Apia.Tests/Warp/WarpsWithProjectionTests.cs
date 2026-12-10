@@ -15,7 +15,7 @@ public sealed class WarpsWithProjectionTests
             new[] { typeof(Post) },
             new EmptyWarps()
                 .With(
-                    new HandWrittenPostCount(41)
+                    new GivenPostCount(41)
                 )
                 .ReadTypes(
                     new PostCountQuery(Guid.NewGuid())
@@ -28,7 +28,7 @@ public sealed class WarpsWithProjectionTests
         Assert.True(
             new EmptyWarps()
                 .With(
-                    new HandWrittenPostCount(41)
+                    new GivenPostCount(41)
                 )
                 .ReadTypes(new MeasurementCountQuery())
                 .Match(_ => false, _ => true)
@@ -39,9 +39,9 @@ public sealed class WarpsWithProjectionTests
         Assert.Equal(
             new[] { typeof(User), typeof(Post), typeof(Comment) },
             new EmptyWarps()
-                .With(new HandWrittenUserFeed())
+                .With(new BlankUserFeed())
                 .With(
-                    new HandWrittenPostCount(41)
+                    new GivenPostCount(41)
                 )
                 .ReadTypes(
                     new UserFeedQuery(Guid.NewGuid(), 3)

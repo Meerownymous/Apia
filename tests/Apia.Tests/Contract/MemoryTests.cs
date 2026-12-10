@@ -312,7 +312,7 @@ public sealed class MemoryTests
         var author = new User(Guid.NewGuid(), "Ada");
         var memory = memories.Memory(
             new EmptyWarps()
-                .With(new HandWrittenUserFeed())
+                .With(new BlankUserFeed())
         );
         var branch = memory.Branches()
             .Branch();
@@ -342,7 +342,7 @@ public sealed class MemoryTests
                 await memories.Memory(
                     new EmptyWarps()
                         .With(
-                            new HandWrittenAllPosts(
+                            new GivenAllPosts(
                                 new Post(Guid.NewGuid(), Guid.NewGuid(), "from the warp", 0, DateTime.UnixEpoch)
                             )
                         )
@@ -364,7 +364,7 @@ public sealed class MemoryTests
             await memories.Memory(
                 new EmptyWarps()
                     .With(
-                        new HandWrittenPostCount(41)
+                        new GivenPostCount(41)
                     )
             )
                 .Branches()
@@ -382,7 +382,7 @@ public sealed class MemoryTests
         var memory = memories.Memory(
             new EmptyWarps()
                 .With(
-                    new HandWrittenPostCount(41)
+                    new GivenPostCount(41)
                 )
         );
         var branch = memory.Branches()
@@ -643,7 +643,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             3,
-            await memory.Projection(new AskedMeasurementCountQuery())
+            await memory.Projection(new PostAndMeasurementCountQuery())
         );
     }
 

@@ -26,14 +26,14 @@ public sealed class RamMemoriesWithPostStore : ITheoryMemories
 
     public IMemory Memory(IWarps warps, IContents contents) => Composed(warps, contents, PostStore());
 
-    private static IMemory Composed(IWarps warps, IContents contents, IStoresPerCommit<IStagedWritings> stores) =>
+    private static IMemory Composed(IWarps warps, IContents contents, ITargetedStores<IStagedWritings> stores) =>
         new RamMemory(
             warps,
             stores,
             new ExampleBlueprints(contents)
         );
 
-    private static IStoresPerCommit<IStagedWritings> PostStore() =>
+    private static ITargetedStores<IStagedWritings> PostStore() =>
         new EmptyStores<IStagedWritings>()
             .With(writings =>
                 new RamStore<Post>(

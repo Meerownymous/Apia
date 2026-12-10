@@ -9,8 +9,8 @@ namespace Apia.Ram;
 /// has taken its share and the outcome is Committed; a store that throws while taking it leaves every store as
 /// it stood, and a held-back writing writes without failing.
 /// </summary>
-public sealed class RamCommitStep(IStagedWritings writings, ICommitStep inner)
-    : CommitStepEnvelope(async stagings =>
+public sealed class RamCommit(IStagedWritings writings, ICommit inner)
+    : CommitEnvelope(async stagings =>
     {
         try
         {

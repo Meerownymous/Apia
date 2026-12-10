@@ -6,21 +6,21 @@ using OneOf;
 namespace Apia.Memory.Branch;
 
 /// <summary>
-/// A unit of work over the stores of one backend, committing through that backend's <see cref="ICommitStep"/>;
+/// A unit of work over the stores of one backend, committing through that backend's <see cref="ICommit"/>;
 /// a memory hands it out through <c>Branches()</c>.
 /// </summary>
 public sealed class StoreBranch(
     IStores stores,
     IIdentities identities,
-    ICommitStep step
+    ICommit commit
 )
     : IBranch
 {
-    private readonly IStagings stagings = new BranchStagings(identities);
+    private readonly IStagings stagings = new KeyedStagings(identities);
 
     public IRecall Recall() =>
         new AsRecall(
-            new AllStagedEntities(stores, stagings)
+            new AllStoredAndStagedEntities(stores, stagings)
         );
 
     public Task Save<T>(T entity)
@@ -37,5 +37,5 @@ public sealed class StoreBranch(
         return Task.CompletedTask;
     }
 
-    public Task<OneOf<Committed, Stale>> Commit() => step.Outcome(stagings);
+    public Task<OneOf<Committed, Stale>> Commit() => commit.Outcome(stagings);
 }

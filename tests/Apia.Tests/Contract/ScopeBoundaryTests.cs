@@ -70,7 +70,7 @@ public sealed class ScopeBoundaryTests
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps()
                     .With(
-                        new HandWrittenAllPosts(
+                        new GivenAllPosts(
                             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
                         )
                     ),
@@ -116,7 +116,7 @@ public sealed class ScopeBoundaryTests
             await new ScopedMemory(
                 memory,
                 new EmptyWarps()
-                    .With(new HandWrittenUserFeed()),
+                    .With(new BlankUserFeed()),
                 new EmptyScopes()
                     .With(
                         new AuthorScope(reader)
@@ -164,7 +164,7 @@ public sealed class ScopeBoundaryTests
                 memory,
                 new EmptyWarps()
                     .With(
-                        new HandWrittenPostCount(41)
+                        new GivenPostCount(41)
                     ),
                 new EmptyScopes()
                     .With(
@@ -186,7 +186,7 @@ public sealed class ScopeBoundaryTests
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps()
                     .With(
-                        new HandWrittenMeasurementCount(41)
+                        new GivenMeasurementCount(41)
                     ),
                 new EmptyScopes()
                     .With(
@@ -233,7 +233,7 @@ public sealed class ScopeBoundaryTests
                 memories.Memory(
                     new EmptyWarps()
                         .With(
-                            new HandWrittenAllPosts(
+                            new GivenAllPosts(
                                 new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch)
                             )
                         )
@@ -258,7 +258,7 @@ public sealed class ScopeBoundaryTests
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps()
                     .With(
-                        new HandWrittenAllPosts(
+                        new GivenAllPosts(
                             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
                         )
                     ),

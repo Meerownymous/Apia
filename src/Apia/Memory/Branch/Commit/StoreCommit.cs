@@ -9,8 +9,8 @@ namespace Apia.Memory.Branch.Commit;
 /// makes the outcome Stale, naming every read that moved. Backends decorate it with their turn and publish the
 /// writing of a Committed outcome only.
 /// </summary>
-public sealed class StoreCommitStep(IStores stores)
-    : CommitStepEnvelope(async staged =>
+public sealed class StoreCommit(IStores stores)
+    : CommitEnvelope(async staged =>
     {
         var changes = staged.Changes(stores);
         // Named first, so an unidentifiable entity throws before the first write.

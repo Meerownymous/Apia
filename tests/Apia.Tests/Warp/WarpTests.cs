@@ -20,7 +20,7 @@ public sealed class WarpTests
         var memory = new RamMemory(
             new EmptyWarps()
                 .With(
-                    new HandWrittenAllPosts(answer)
+                    new GivenAllPosts(answer)
                 ),
             new ExampleBlueprints()
         );
@@ -67,7 +67,7 @@ public sealed class WarpTests
         var user = Guid.NewGuid();
         var memory = new RamMemory(
             new EmptyWarps()
-                .With(new HandWrittenUserFeed()),
+                .With(new BlankUserFeed()),
             new ExampleBlueprints()
         );
 
@@ -89,7 +89,7 @@ public sealed class WarpTests
         var memory = new RamMemory(
             new EmptyWarps()
                 .With(
-                    new HandWrittenPostCount(41)
+                    new GivenPostCount(41)
                 ),
             new ExampleBlueprints()
         );
@@ -110,7 +110,7 @@ public sealed class WarpTests
                 new RamMemory(new ExampleBlueprints()),
                 new EmptyWarps()
                     .With(
-                        new HandWrittenMeasurementCount(41)
+                        new GivenMeasurementCount(41)
                     ),
                 new EmptyScopes()
                     .With(
@@ -128,7 +128,7 @@ public sealed class WarpTests
                 new RamMemory(
                     new EmptyWarps()
                         .With(
-                            new HandWrittenPostCount(41)
+                            new GivenPostCount(41)
                         ),
                     new ExampleBlueprints()
                 ),

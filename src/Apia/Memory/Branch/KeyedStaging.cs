@@ -12,7 +12,7 @@ namespace Apia.Memory.Branch;
 /// its entities read the staged changes over a store, and its changes write them into one. Several tasks may stage and
 /// read at once.
 /// </summary>
-public sealed class BranchStaging<T>(IIdentity<T> identity) : IStaging<T>
+public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
 {
     private readonly Dictionary<Guid, T> saved = new();
     private readonly HashSet<Guid> removed = new();
@@ -38,7 +38,7 @@ public sealed class BranchStaging<T>(IIdentity<T> identity) : IStaging<T>
         }
     }
 
-    public IEntities<T> Entities(IStore<T> store) => new StagedEntities(this, store);
+    public IEntities<T> Entities(IStore<T> store) => new StoredAndStagedEntities(this, store);
 
     public IStagedChanges Changes(IStore<T> store) => new StagingChanges(this, store);
 
@@ -87,7 +87,7 @@ public sealed class BranchStaging<T>(IIdentity<T> identity) : IStaging<T>
 
     /// <summary>Read access to the entities of type T as the branch sees them: its staged changes over the store.</summary>
     /// <remarks>Reads through All and Matching note nothing.</remarks>
-    private sealed class StagedEntities(BranchStaging<T> staging, IStore<T> store) : IEntities<T>
+    private sealed class StoredAndStagedEntities(KeyedStaging<T> staging, IStore<T> store) : IEntities<T>
     {
         public async Task<OneOf<T, NotFound>> Entity(Guid id) =>
             // Absence the branch staged itself goes unnoted, so reading back its own delete keeps the commit fresh.
@@ -141,7 +141,7 @@ public sealed class BranchStaging<T>(IIdentity<T> identity) : IStaging<T>
     /// The changes the branch staged for entities of type T over one store; it asks the store once for every id the
     /// branch read, and writes them on those reads.
     /// </summary>
-    private sealed class StagingChanges(BranchStaging<T> staging, IStore<T> store) : IStagedChanges
+    private sealed class StagingChanges(KeyedStaging<T> staging, IStore<T> store) : IStagedChanges
     {
         public async Task<IReadOnlyCollection<Changed>> StaleReads()
         {

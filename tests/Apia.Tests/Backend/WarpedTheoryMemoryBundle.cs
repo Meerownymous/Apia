@@ -15,7 +15,7 @@ public sealed class WarpedTheoryMemoryBundle : TheoryData<ITheoryMemory>
             (IEnumerable<ITheoryMemory>)new TheoryMemoryBundle(
                 new EmptyWarps()
                     .With(
-                        new HandWrittenPostCount(7)
+                        new GivenPostCount(7)
                     )
             )
         )

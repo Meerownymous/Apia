@@ -7,7 +7,7 @@ namespace Apia.Memory.Branch.Commit;
 /// takes the step of its medium, and decorators add turns and patience; a use case commits through <see
 /// cref="Apia.Memory.Branch.IBranch"/>.
 /// </summary>
-public interface ICommitStep
+public interface ICommit
 {
     /// <summary>
     /// <see cref="Committed"/> when every read still holds and the write went through, or <see cref="Stale"/>

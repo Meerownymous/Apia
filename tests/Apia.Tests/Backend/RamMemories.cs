@@ -29,7 +29,7 @@ public sealed class RamMemories : ITheoryMemories
             new EmptyStores<IStagedWritings>()
         );
 
-    private static IMemory Composed(IWarps warps, IContents contents, IStoresPerCommit<IStagedWritings> stores) =>
+    private static IMemory Composed(IWarps warps, IContents contents, ITargetedStores<IStagedWritings> stores) =>
         new RamMemory(
             warps,
             stores,

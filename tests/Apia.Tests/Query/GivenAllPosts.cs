@@ -6,7 +6,7 @@ using Apia.Tests.Entities;
 namespace Apia.Tests.Query;
 
 /// <summary>A backend's own answer to <see cref="AllPostsQuery"/>, standing in for a hand-written statement.</summary>
-public sealed class HandWrittenAllPosts(Post post) : IAggregateWarp<AllPostsQuery, Post>
+public sealed class GivenAllPosts(Post post) : IAggregateWarp<AllPostsQuery, Post>
 {
     public IEnumerable<Type> ReadTypes() => [typeof(Post)];
 

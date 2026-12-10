@@ -58,7 +58,7 @@ connection string sets it.
   the first. The first and the last two fail against 791b5eb.
 - `MemoryTests` holds on every backend that a commit of 1 500 posts stores every one, and that a commit
   of a hundred rewrites each and makes an earlier read of one of them stale.
-- `PostgresStore`, `PostgresStores`, `SessionOpeningStores` and `PostgresCommitStep` take the memory's identities.
+- `PostgresStore`, `PostgresStores`, `SessionOpeningStores` and `PostgresCommit` take the memory's identities.
 - A write of 64 or more saves asks `pg_proc` for the upsert function's signature: one round trip more.
 - A Marten version that changes the plain upsert signature sends every write down the session's path,
   which is correct and slower.

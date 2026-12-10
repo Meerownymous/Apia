@@ -72,7 +72,7 @@ public sealed class TypeObservingRecallTests
             new EmptyWarps(),
             opened
         )
-            .Projection(new AskedMeasurementCountQuery());
+            .Projection(new PostAndMeasurementCountQuery());
 
         Assert.Contains(typeof(Measurement), opened);
     }
@@ -86,7 +86,7 @@ public sealed class TypeObservingRecallTests
                 .Recall(),
             new EmptyWarps()
                 .With(
-                    new HandWrittenPostCount(41)
+                    new GivenPostCount(41)
                 ),
             opened
         )
@@ -106,7 +106,7 @@ public sealed class TypeObservingRecallTests
                     .Recall(),
                 new EmptyWarps()
                     .With(
-                        new HandWrittenPostCount(41)
+                        new GivenPostCount(41)
                     ),
                 new ConcurrentBag<Type>()
             )

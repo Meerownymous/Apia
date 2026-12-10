@@ -1,7 +1,7 @@
 namespace Apia.Memory.Branch.Commit;
 
 /// <summary>All the changes a branch staged, over every entity type it touched.</summary>
-public sealed class StagedBranchChanges(IReadOnlyCollection<IStagedChanges> changes) : IStagedChanges
+public sealed class JoinedStagedChanges(IReadOnlyCollection<IStagedChanges> changes) : IStagedChanges
 {
     public async Task<IReadOnlyCollection<Changed>> StaleReads()
     {

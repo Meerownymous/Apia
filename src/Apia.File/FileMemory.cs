@@ -45,7 +45,7 @@ public sealed class FileMemory : MemoryEnvelope
     }
 
     /// <summary>A memory in which the given types keep a specialised store, made once, staging into the files that become visible together.</summary>
-    public FileMemory(string directory, IWarps warps, IStoresPerCommit<IStagedFiles> stores, params IBlueprints[] types)
+    public FileMemory(string directory, IWarps warps, ITargetedStores<IStagedFiles> stores, params IBlueprints[] types)
         : base(
             new BlueprintMemory(
                 warps,
@@ -60,7 +60,7 @@ public sealed class FileMemory : MemoryEnvelope
     private static IMemory Plain(
         string directory,
         IIdentities identities,
-        IStoresPerCommit<IStagedFiles> stores
+        ITargetedStores<IStagedFiles> stores
     )
     {
         var staged = new DirectoryStagedFiles(
@@ -85,15 +85,15 @@ public sealed class FileMemory : MemoryEnvelope
             new StoreBranches(
                 specialised,
                 identities,
-                new TurnTakingCommitStep(
+                new TurnTakingCommit(
                     new DirectoryGuard(
                         directory,
                         Turn,
                         new SemaphoreSlim(1, 1)
                     ),
-                    new FileCommitStep(
+                    new FileCommit(
                         staged,
-                        new StoreCommitStep(specialised)
+                        new StoreCommit(specialised)
                     )
                 )
             )

@@ -6,7 +6,7 @@ namespace Apia.Test.Shared.Databases;
 /// A Postgres database of one test run, made on the server the environment variable names and named by that variable
 /// until it is dropped. Where the variable is unset, the run goes without one.
 /// </summary>
-public sealed class PostgresDatabaseOfRun(string variable) : ITestDatabase
+public sealed class TemporaryPostgresDatabase(string variable) : ITemporaryDatabase
 {
     private readonly Lazy<string> server = new(() => Environment.GetEnvironmentVariable(variable) ?? string.Empty);
     private readonly Lazy<string> name = new(() => $"apia_run_{Guid.NewGuid():N}");

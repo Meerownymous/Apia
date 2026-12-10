@@ -75,7 +75,7 @@ A pool of 80 beside the pools of earlier runs ran the server out of connections.
 
 Marten creates a table on a connection of its own. With the turn as wide as the pool, every connection was
 held by a commit waiting for that table: of 64 first commits at once, 5 failed at pool 2 and 40 at pool 20
-and 40, with connection timeouts. `PostgresCommitStep` creates the tables before it takes its connection,
+and 40, with connection timeouts. `PostgresCommit` creates the tables before it takes its connection,
 and all 64 commit at every width from 2 to 40.
 
 This covers the types a memory keeps in its own document tables. A specialised store that writes a Marten

@@ -8,8 +8,8 @@ namespace Apia.Memory.Branch;
 public sealed class StoreBranches(
     IStores stores,
     IIdentities identities,
-    ICommitStep step
+    ICommit commit
 )
     : BranchesEnvelope(() =>
-        new StoreBranch(stores, identities, step)
+        new StoreBranch(stores, identities, commit)
     );

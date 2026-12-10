@@ -15,8 +15,8 @@ namespace Apia.Postgres;
 /// <remarks>
 /// A commit the database keeps refusing while every read stands ends in TimeoutException after thirty seconds.
 /// </remarks>
-public sealed class RetryingCommitStep(IStores stores, ICommitStep inner)
-    : CommitStepEnvelope(async staged =>
+public sealed class RetryingCommit(IStores stores, ICommit inner)
+    : CommitEnvelope(async staged =>
     {
         var waited = Stopwatch.StartNew();
         OneOf<Committed, Stale> outcome = new Stale([]);

@@ -117,7 +117,7 @@ public sealed class AnswerVerifyingWarpsTests
                 await new RamMemory(
                     new AnswerVerifyingWarps(
                         new EmptyWarps()
-                            .With(new HandWrittenUserFeed())
+                            .With(new BlankUserFeed())
                     ),
                     new ExampleBlueprints()
                 )
@@ -135,7 +135,7 @@ public sealed class AnswerVerifyingWarpsTests
                     new AnswerVerifyingWarps(
                         new EmptyWarps()
                             .With(
-                                new HandWrittenPostCount(41)
+                                new GivenPostCount(41)
                             )
                     ),
                     new ExampleBlueprints()
@@ -156,7 +156,7 @@ public sealed class AnswerVerifyingWarpsTests
                             new AnswerVerifyingWarps(
                                 new EmptyWarps()
                                     .With(
-                                        new HandWrittenPostCount(41)
+                                        new GivenPostCount(41)
                                     )
                             ),
                             new ExampleBlueprints()
@@ -193,8 +193,8 @@ public sealed class AnswerVerifyingWarpsTests
     [Fact]
     public async Task Projection_Result_FailsNamingTheTypeOfTheQueryItsQueryAsks_WhenTheWarpLeavesItOut() =>
         Assert.Equal(
-            "AskedMeasurementCountQuery reads Measurement, which its warp leaves out. Name typeof(Measurement) in " +
-            "the ReadTypes() of the warp of AskedMeasurementCountQuery, which lists every entity type the warp's " +
+            "PostAndMeasurementCountQuery reads Measurement, which its warp leaves out. Name typeof(Measurement) in " +
+            "the ReadTypes() of the warp of PostAndMeasurementCountQuery, which lists every entity type the warp's " +
             "own statement reads.",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
@@ -206,7 +206,7 @@ public sealed class AnswerVerifyingWarpsTests
                             ),
                             new ExampleBlueprints()
                         )
-                            .Projection(new AskedMeasurementCountQuery())
+                            .Projection(new PostAndMeasurementCountQuery())
                 )
             ).Message
         );
@@ -242,7 +242,7 @@ public sealed class AnswerVerifyingWarpsTests
             new[] { typeof(User), typeof(Post), typeof(Comment) },
             new AnswerVerifyingWarps(
                 new EmptyWarps()
-                    .With(new HandWrittenUserFeed())
+                    .With(new BlankUserFeed())
             )
                 .ReadTypes(
                     new UserFeedQuery(Guid.NewGuid(), 3)
