@@ -1,10 +1,6 @@
 namespace Apia.Blobs;
 
-/// <summary>
-/// The raw data of a memory's blobs, each kept under a location of its own and moved in bounded chunks.
-/// Raw data under a location no committed blob names is reached by nobody, which is what lets contents live
-/// outside the memory's commit, in an object store as well.
-/// </summary>
+/// <summary>Raw data, each kept under a location of its own and moved in bounded chunks.</summary>
 public interface IContents
 {
     /// <summary>Writes the given raw data under the given location, reading it in bounded chunks.</summary>

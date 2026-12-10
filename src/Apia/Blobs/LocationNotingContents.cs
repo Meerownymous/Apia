@@ -1,14 +1,11 @@
 namespace Apia.Blobs;
 
-/// <summary>
-/// The given contents as one branch uses them: raw data is written at once, its location noted as written; raw data
-/// removed stays until the commit, its location noted as unnamed.
-/// </summary>
+/// <summary>The given contents, noting the location of each write and each removal; a removal leaves the raw data in place.</summary>
 public sealed class LocationNotingContents(IContents inner, ICollection<Guid> written, ICollection<Guid> unnamed) : IContents
 {
     public Task Write(Guid location, Stream raw)
     {
-        // Noted before the write, so a write that fails part-way is removed with the rest.
+        // Noted before the write, so a write that fails part-way is noted as well.
         lock (written)
             written.Add(location);
         return inner.Write(location, raw);

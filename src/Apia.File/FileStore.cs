@@ -8,9 +8,8 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// Entities of type T kept in their type's files and the memory's commit log; a write changes what it changed
-/// and becomes visible when the memory's staged files are published, reads run beside each other, and All streams
-/// while commits go ahead.
+/// Entities of type T kept in files; a write is staged among the given files and shows once they are published, reads
+/// run beside each other, and All streams one state to its end.
 /// </summary>
 public sealed class FileStore<T>(
     IIdentity<T> identity,
@@ -35,7 +34,7 @@ public sealed class FileStore<T>(
     public async IAsyncEnumerable<T> All()
     {
         await Resumed();
-        // The state is taken under the guard; the stream reads it on after the guard is let go.
+        // The state is taken under the guard, and the stream reads it on after the guard is let go.
         await foreach (var stored in await guard.Outcome(async () => await file.Entities(await staged.Logged())))
             yield return stored.Entity;
     }
@@ -77,7 +76,7 @@ public sealed class FileStore<T>(
             throw new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.");
     }
 
-    /// <summary>Finishes a publication an earlier run left half done, before the read takes its turn.</summary>
+    /// <summary>Finishes a publication that was interrupted.</summary>
     private Task Resumed() => staged.Resume();
 
     /// <summary>Each saved entity under its id at a fresh version; a later entity under one id wins.</summary>

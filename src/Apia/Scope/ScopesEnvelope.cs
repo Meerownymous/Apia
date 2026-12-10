@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.Scope;
 
-/// <summary>Answers as the given <see cref="IScopes"/> does; a class that is a composition of one wears this envelope.</summary>
+/// <summary>Scopes that answer as the ones given.</summary>
 public abstract class ScopesEnvelope(IScopes inner) : IScopes
 {
     public OneOf<IScope<T>, None> Scope<T>() => inner.Scope<T>();

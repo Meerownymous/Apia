@@ -9,12 +9,9 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// A commit that outlasts Postgres's refusals: it tries again while every read of the branch stands and answers
-/// Stale once one has moved.
+/// The given commit, tried again where Postgres refuses it, until it goes through or a read has moved and the outcome
+/// is Stale; refused for thirty seconds while every read stands, it throws TimeoutException.
 /// </summary>
-/// <remarks>
-/// A commit the database keeps refusing while every read stands ends in TimeoutException after thirty seconds.
-/// </remarks>
 public sealed class RetryingCommit(IStores stores, ICommit inner)
     : CommitEnvelope(async staged =>
     {
@@ -50,7 +47,7 @@ public sealed class RetryingCommit(IStores stores, ICommit inner)
 
 
 
-    /// <summary>The branch's reads another commit has written since.</summary>
+    /// <summary>The reads that have been overwritten since.</summary>
     private static Task<IReadOnlyCollection<Changed>> Overtaken(IStores stores, IStagings staged) =>
         staged.Changes(stores)
             .StaleReads();
@@ -61,7 +58,7 @@ public sealed class RetryingCommit(IStores stores, ICommit inner)
             || Reports(thrown, PostgresErrorCodes.DeadlockDetected)
             || Reports(thrown, PostgresErrorCodes.UniqueViolation);
 
-    /// <summary>Whether a read the commit stands on refused it, as the exception or one it wraps reports.</summary>
+    /// <summary>Whether a moved read refused the commit, as the exception or one it wraps reports.</summary>
     private static bool Moved(Exception thrown) =>
         thrown is DBConcurrencyException || (thrown.InnerException is { } wrapped && Moved(wrapped));
 

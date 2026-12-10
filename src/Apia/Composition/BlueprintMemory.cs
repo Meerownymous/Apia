@@ -5,7 +5,7 @@ using Apia.Query;
 namespace Apia.Composition;
 
 /// <summary>
-/// The memory a backend makes over identities, keeping the types of the blueprints with their features and answering
+/// The memory the given function makes over the identities of the types, with the features of the types, answering
 /// queries through the given warps, which stand around everything else.
 /// </summary>
 public sealed class BlueprintMemory(IWarps warps, Func<IIdentities, IMemory> plain, IBlueprints types)

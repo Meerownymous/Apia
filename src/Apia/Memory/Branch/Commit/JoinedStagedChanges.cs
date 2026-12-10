@@ -1,11 +1,11 @@
 namespace Apia.Memory.Branch.Commit;
 
-/// <summary>All the changes a branch staged, over every entity type it touched.</summary>
+/// <summary>The given changes as one.</summary>
 public sealed class JoinedStagedChanges(IReadOnlyCollection<IStagedChanges> changes) : IStagedChanges
 {
     public async Task<IReadOnlyCollection<Changed>> StaleReads()
     {
-        // Every type is asked, so that the outcome names all of what changed.
+        // All of them are asked, so that the answer names all of what changed.
         var stale = new List<Changed>();
         foreach (var staged in changes)
             stale.AddRange(await staged.StaleReads());

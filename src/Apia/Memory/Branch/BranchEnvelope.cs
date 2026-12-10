@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>Answers as the given <see cref="IBranch"/> does; a class that is a composition of one wears this envelope.</summary>
+/// <summary>A branch that answers as the one given.</summary>
 public abstract class BranchEnvelope(IBranch inner) : IBranch
 {
     public IRecall Recall() => inner.Recall();

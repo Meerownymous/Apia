@@ -4,7 +4,10 @@ using OneOf;
 
 namespace Apia.Memory.Entities;
 
-/// <summary>Read access to the entities of type T that holds every condition to Apia's condition language.</summary>
+/// <summary>
+/// The given entities, read only by conditions in Apia's condition language; a condition outside it throws, naming
+/// the construct.
+/// </summary>
 public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntities<T>
 {
     public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);

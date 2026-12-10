@@ -9,9 +9,9 @@ using Apia.Memory.Store;
 namespace Apia.File;
 
 /// <summary>
-/// An entity type's index, sorted by id and of a fixed width, which finds one id in the same short time
-/// however many entities it names, and the bodies it names, to which a merge appends; a directory holding the
-/// type in the format of an earlier version throws InvalidOperationException.
+/// An entity type's index, sorted by id and of a fixed width, which finds one id in the same short time however many
+/// entities it names, and the bodies it names, to which a merge appends; a directory holding the type in the format
+/// of an earlier version throws InvalidOperationException.
 /// </summary>
 /// <param name="directory">The directory the type's files lie in.</param>
 /// <param name="type">The name of the entity type, which its files start with.</param>
@@ -539,8 +539,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     )
     {
         long offset;
-        // The flush carries every byte written into these bodies since the last one, the erasures of the
-        // commits in the log among them.
+        // The flush carries every byte written into these bodies since the last one, erasures among them.
         await using (var appended = new FileStream(
             Bodies(head.Bodies),
             FileMode.OpenOrCreate,
@@ -594,7 +593,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
             PendingMove move;
             await using (var copy = new FileStream(pending, FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                // Only a type holding bodies is compacted: a first commit lies within twice its own bytes.
+                // Only a type holding bodies is compacted: the first ones lie within twice their own bytes.
                 using var held = Handle(
                     Bodies(head.Bodies)
                 );

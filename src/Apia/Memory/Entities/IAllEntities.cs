@@ -1,8 +1,8 @@
 namespace Apia.Memory.Entities;
 
-/// <summary>All entities a memory reads through, the ones of each entity type asked by name.</summary>
+/// <summary>The entities of every type.</summary>
 public interface IAllEntities
 {
-    /// <summary>Read access to the entities of type T.</summary>
+    /// <summary>The entities of type T.</summary>
     IEntities<T> Entities<T>();
 }

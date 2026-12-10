@@ -5,7 +5,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Ram;
 
-/// <summary>The in-process stores of one memory, one per entity type, all holding their writes back in one place.</summary>
+/// <summary>Stores in the process, all staging their writes among the given writings.</summary>
 public sealed class RamStores(IIdentities identities, IStagedWritings writings) : IStores
 {
     private readonly ConcurrentDictionary<Type, object> stores = new();

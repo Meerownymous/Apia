@@ -4,8 +4,8 @@ using OneOf;
 namespace Apia.Memory.Store;
 
 /// <summary>
-/// A store reached while holding the memory's turn, so a reader sees a commit whole and a stream from one
-/// moment.
+/// The given store, every read and write taking a turn of the guard; All and Matching are read to their end within
+/// theirs.
 /// </summary>
 public sealed class TurnTakingStore<T>(IGuard guard, IStore<T> inner) : IStore<T>
 {

@@ -5,15 +5,15 @@ using Apia.Memory;
 namespace Apia.Composition;
 
 /// <summary>
-/// One entity type of a memory, its id and the features it has:
-/// <c>new Blueprint&lt;Poster&gt;(poster => poster.PosterId, new BlobFeature(contents))</c>.
+/// One entity type, its id and the features it has: <c>new Blueprint&lt;Poster&gt;(poster => poster.PosterId, new
+/// BlobFeature(contents))</c>.
 /// </summary>
 public sealed class Blueprint<T> : IBlueprints
 {
     private readonly IIdentities own;
     private readonly IReadOnlyCollection<IFeature> features;
 
-    /// <summary>The type whose id the given member holds, which every backend, Postgres included, takes from here.</summary>
+    /// <summary>The type whose id the given member holds.</summary>
     public Blueprint(Expression<Func<T, Guid>> id, params IFeature[] features)
         : this(
             new IdentityFor<T>(id),

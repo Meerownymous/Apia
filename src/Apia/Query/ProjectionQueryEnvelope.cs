@@ -2,9 +2,7 @@ using Apia.Memory;
 
 namespace Apia.Query;
 
-/// <summary>
-/// Envelope for ProjectionQuery
-/// </summary>
+/// <summary>A projection query that answers as the given function does.</summary>
 public abstract class ProjectionQueryEnvelope<T>(Func<IRecall, Task<T>> inner) : IProjectionQuery<T>
 {
     /// <summary>The query that answers as the one given.</summary>

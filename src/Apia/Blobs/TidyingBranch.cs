@@ -6,9 +6,13 @@ using OneOf;
 namespace Apia.Blobs;
 
 /// <summary>
-/// The given branch, whose commit removes from the contents what it leaves without a blob: the unnamed raw data
-/// where it goes through, the written raw data where it goes stale.
+/// The given branch, whose commit removes from the contents what it leaves without a blob: the unnamed raw data where
+/// it goes through, the written raw data where it goes stale or throws.
 /// </summary>
+/// <remarks>
+/// A commit that throws may have gone through all the same, which the committed blobs tell; where they cannot be
+/// read, all raw data stays.
+/// </remarks>
 public sealed class TidyingBranch<TDetails>(
     IContents contents,
     IReadOnlyCollection<Guid> written,
@@ -35,7 +39,7 @@ public sealed class TidyingBranch<TDetails>(
     public async Task<OneOf<Committed, Stale>> Commit()
     {
         var outcome = await Outcome();
-        // Removed once the outcome is known, so tidying up after a commit that went through never undoes it.
+        // Removed once the outcome is known, so a failing removal leaves the commit as it went.
         await Tidy(
             outcome.Match(_ => unnamed, _ => written)
         );
@@ -68,11 +72,7 @@ public sealed class TidyingBranch<TDetails>(
         }
     }
 
-    /// <summary>
-    /// Removes the raw data left without a blob. Contents that fail leave it behind, and the commit's outcome
-    /// stands: an exception here would tell a branch around this one that the commit failed, which would then remove
-    /// raw data its blobs name.
-    /// </summary>
+    /// <summary>Removes the raw data left without a blob; contents that fail leave it behind, and the commit's outcome stands.</summary>
     private async Task Tidy(IReadOnlyCollection<Guid> leftover)
     {
         try
@@ -85,7 +85,7 @@ public sealed class TidyingBranch<TDetails>(
         }
     }
 
-    /// <summary>Whether a blob this branch saved stands committed.</summary>
+    /// <summary>Whether a blob saved here stands committed.</summary>
     private async Task<bool> Stands()
     {
         var stands = false;

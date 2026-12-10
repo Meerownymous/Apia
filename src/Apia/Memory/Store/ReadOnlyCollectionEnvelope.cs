@@ -2,9 +2,7 @@ using System.Collections;
 
 namespace Apia.Memory.Store;
 
-/// <summary>
-/// Envelope for ReadOnlyCollection
-/// </summary>
+/// <summary>A collection that answers as the one the given function makes, once, when first asked.</summary>
 public abstract class ReadOnlyCollectionEnvelope<T>(Func<IReadOnlyCollection<T>> inner) : IReadOnlyCollection<T>
 {
     private readonly Lazy<IReadOnlyCollection<T>> inner = new(inner);

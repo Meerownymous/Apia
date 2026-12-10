@@ -5,8 +5,8 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// Those of the given identities that name a member, which Marten can keep a document under; asking for one that
-/// computes its id throws InvalidOperationException naming the type.
+/// The given identities, as far as they name a member; one that computes its id throws InvalidOperationException
+/// naming the type.
 /// </summary>
 public sealed class MemberVerifyingIdentities(IIdentities inner) : IIdentities
 {

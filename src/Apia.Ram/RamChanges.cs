@@ -3,7 +3,10 @@ using Apia.Memory.Store;
 
 namespace Apia.Ram;
 
-/// <summary>The changes of one entity type kept in process, held back until the memory's commit writes them.</summary>
+/// <summary>
+/// A writing that puts the saved entities among the given ones, each under a fresh version, and takes the removed ids
+/// out.
+/// </summary>
 public sealed class RamChanges<T>(
     ConcurrentDictionary<Guid, Versioned<T>> entities,
     IReadOnlyCollection<KeyValuePair<Guid, T>> saved,

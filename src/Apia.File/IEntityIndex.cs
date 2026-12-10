@@ -2,10 +2,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>
-/// The index of one entity type and the bodies it names, laid out on disk; a commit log in front of it holds
-/// the changes made since it was last written.
-/// </summary>
+/// <summary>The index of one entity type and the bodies it names, laid out on disk.</summary>
 public interface IEntityIndex
 {
     /// <summary>Where each of these ids lies, for the ids the index names, and the generation of its state.</summary>

@@ -7,10 +7,7 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>
-/// The given specialised stores, noting for every type asked for the member its identity names, ahead of the
-/// type's first use.
-/// </summary>
+/// <summary>The given stores, noting the member that a type's identity names before they answer for the type.</summary>
 public sealed class IdMemberNotingStores(
     IIdentities identities, IDictionary<Type, MemberInfo> members, ITargetedStores<IDocumentSession> inner
 )

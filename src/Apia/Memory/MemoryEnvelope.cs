@@ -2,7 +2,7 @@ using Apia.Memory.Branch;
 
 namespace Apia.Memory;
 
-/// <summary>A memory that answers as the given one, or as the given recall and branches.</summary>
+/// <summary>A memory of the given recall and branches.</summary>
 public abstract class MemoryEnvelope(Func<IRecall> recall, Func<IBranches> branches) : IMemory
 {
     /// <summary>The memory that answers as the one given.</summary>

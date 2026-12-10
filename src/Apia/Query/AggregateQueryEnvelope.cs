@@ -2,9 +2,7 @@ using Apia.Memory;
 
 namespace Apia.Query;
 
-/// <summary>
-/// Envelope for AggregateQuery
-/// </summary>
+/// <summary>An aggregate query that answers as the given function does.</summary>
 public abstract class AggregateQueryEnvelope<T>(Func<IRecall, IAsyncEnumerable<T>> inner) : IAggregateQuery<T>
 {
     /// <summary>The query that answers as the one given.</summary>

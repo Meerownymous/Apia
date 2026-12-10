@@ -7,8 +7,8 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// The stores of a Postgres memory as its reads use them: each read runs in a session of its own, so several tasks
-/// may read at once.
+/// Stores that open a session of their own for each read, so several tasks may read at once, and refuse every write
+/// with InvalidOperationException.
 /// </summary>
 public sealed class SessionOpeningStores(
     IDocumentStore store, IIdentities identities, ITargetedStores<IDocumentSession> specialised
@@ -17,7 +17,7 @@ public sealed class SessionOpeningStores(
 {
     public IStore<T> Store<T>() => new SessionOpeningStore<T>(store, identities, specialised);
 
-    /// <summary>The entities of type T, each read in a session of its own, which a specialised store is made in as well.</summary>
+    /// <summary>The entities of type T, each read in a session of its own.</summary>
     private sealed class SessionOpeningStore<T>(
         IDocumentStore store, IIdentities identities, ITargetedStores<IDocumentSession> specialised
     )
@@ -57,7 +57,6 @@ public sealed class SessionOpeningStores(
                 yield return entity;
         }
 
-        // A writing belongs into the one transaction of its commit, which PostgresCommit opens.
         public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read) =>
             throw new InvalidOperationException(
                 $"The entities of {typeof(T).Name} were written past a commit. A commit to Postgres writes them in "

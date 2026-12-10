@@ -7,11 +7,7 @@ using OneOf;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>
-/// What one branch staged and read of entities of type T, each saved entity kept under the id its identity gives;
-/// its entities read the staged changes over a store, and its changes write them into one. Several tasks may stage and
-/// read at once.
-/// </summary>
+/// <summary>A staging that keeps each saved entity under the id its identity gives; several tasks may stage and read at once.</summary>
 public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
 {
     private readonly Dictionary<Guid, T> saved = new();
@@ -49,7 +45,7 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
             return (new Dictionary<Guid, T>(saved), new HashSet<Guid>(removed));
     }
 
-    /// <summary>Whether the branch saves or removes this id, which then reads as the entity saved or as absent.</summary>
+    /// <summary>Whether this id is staged, and the entity saved or the absence it then reads as.</summary>
     private bool Stages(Guid id, out OneOf<T, NotFound> staged)
     {
         lock (saved)
@@ -59,15 +55,15 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
         }
     }
 
-    /// <summary>What the branch read of this type by id: each id found at its version, and each id found absent.</summary>
+    /// <summary>The reads noted: each id found, at its version, and each id found absent.</summary>
     private Reads Reads() => new(found, absent);
 
-    /// <summary>The id this entity is staged and stored under.</summary>
+    /// <summary>The id of this entity.</summary>
     private Guid Id(T entity) => identity.Of(entity);
 
     /// <summary>
-    /// The stored entity, the version it was first read at noted for the commit to check, so a read that has moved
-    /// by the next reading still counts.
+    /// The stored entity, noted at the version it was first read at, so a read that has moved by the next reading
+    /// still counts.
     /// </summary>
     private T Noted(Versioned<T> stored)
     {
@@ -77,7 +73,7 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
         return stored.Entity;
     }
 
-    /// <summary>The absence of this id, noted for the commit to check.</summary>
+    /// <summary>The absence of this id, noted.</summary>
     private NotFound NotedAbsence(Guid id)
     {
         lock (absent)
@@ -85,12 +81,11 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
         return new NotFound(id);
     }
 
-    /// <summary>Read access to the entities of type T as the branch sees them: its staged changes over the store.</summary>
-    /// <remarks>Reads through All and Matching note nothing.</remarks>
+    /// <summary>The entities of the store with what is staged over them; a read by id is noted.</summary>
     private sealed class StoredAndStagedEntities(KeyedStaging<T> staging, IStore<T> store) : IEntities<T>
     {
         public async Task<OneOf<T, NotFound>> Entity(Guid id) =>
-            // Absence the branch staged itself goes unnoted, so reading back its own delete keeps the commit fresh.
+            // An absence staged here goes unnoted, so reading a staged removal back leaves the reads as they are.
             staging.Stages(id, out var staged)
                 ? staged
                 : await store.Entity(id) is { Value: Versioned<T> stored } ? staging.Noted(stored) : staging.NotedAbsence(id);
@@ -103,10 +98,7 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
                 Satisfying(conditions)
             );
 
-        /// <summary>
-        /// The conditions as one test, applied to what the branch staged and compiled at its first use, so a read
-        /// over a type the branch staged nothing of compiles nothing.
-        /// </summary>
+        /// <summary>The conditions as one test, compiled at its first use.</summary>
         private static Func<T, bool> Satisfying(IReadOnlyCollection<Expression<Func<T, bool>>> conditions)
         {
             var compiled = new Lazy<List<Func<T, bool>>>(() =>
@@ -137,15 +129,12 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
         }
     }
 
-    /// <summary>
-    /// The changes the branch staged for entities of type T over one store; it asks the store once for every id the
-    /// branch read, and writes them on those reads.
-    /// </summary>
+    /// <summary>What is staged, over one store, which is asked once for every id read.</summary>
     private sealed class StagingChanges(KeyedStaging<T> staging, IStore<T> store) : IStagedChanges
     {
         public async Task<IReadOnlyCollection<Changed>> StaleReads()
         {
-            // One question for every id read; a branch that read nothing of this type asks nothing.
+            // One question for every id read, and none where nothing was read.
             var asked = new ReadIds(staging.Reads());
             return asked.Count == 0
                 ? Array.Empty<Changed>()
@@ -163,7 +152,7 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
                 .Select(id => new Changed(typeof(T), id))
                 .ToList();
 
-        /// <summary>Writes the saves and the removals on the reads, where the branch staged or read anything.</summary>
+        /// <summary>Writes the saves and the removals on the reads, where anything is staged or read.</summary>
         public Task Apply() =>
             staging.saved.Count + staging.removed.Count == 0 && new ReadIds(staging.Reads()).Count == 0
                 ? Task.CompletedTask

@@ -1,9 +1,6 @@
 namespace Apia.Identity;
 
-/// <summary>
-/// Envelope for Identity
-/// </summary>
-/// <typeparam name="TEntity"></typeparam>
+/// <summary>An identity that answers as the given function does.</summary>
 public abstract class IdentityEnvelope<TEntity>(Func<TEntity, Guid> inner) : IIdentity<TEntity>
 {
     /// <summary>The identity that answers as the one given.</summary>

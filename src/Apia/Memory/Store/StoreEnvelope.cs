@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Apia.Memory.Store;
 
-/// <summary>Answers as the given <see cref="IStore{T}"/> does; a class that is a composition of one wears this envelope.</summary>
+/// <summary>A store that answers as the one given.</summary>
 public abstract class StoreEnvelope<T>(IStore<T> inner) : IStore<T>
 {
     public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => inner.Entity(id);

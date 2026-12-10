@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Apia.Scope;
 
-/// <summary>Answers as the given <see cref="IScope{T}"/> does; a class that is a composition of one wears this envelope.</summary>
+/// <summary>A scope that answers as the one given.</summary>
 public abstract class ScopeEnvelope<T>(IScope<T> inner) : IScope<T>
 {
     public bool Includes(T entity) => inner.Includes(entity);

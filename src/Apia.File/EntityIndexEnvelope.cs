@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>Answers as the given <see cref="IEntityIndex"/> does; a class that is a composition of one wears this envelope.</summary>
+/// <summary>An entity index that answers as the one given.</summary>
 public abstract class EntityIndexEnvelope(IEntityIndex inner) : IEntityIndex
 {
     public Task<IndexedPlaces> Places(IReadOnlyCollection<Guid> ids) => inner.Places(ids);

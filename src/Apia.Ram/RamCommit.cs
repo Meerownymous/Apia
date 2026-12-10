@@ -5,9 +5,8 @@ using OneOf;
 namespace Apia.Ram;
 
 /// <summary>
-/// A commit in process whose stores hold their writes back, and which writes all of them once every store
-/// has taken its share and the outcome is Committed; a store that throws while taking it leaves every store as
-/// it stood, and a held-back writing writes without failing.
+/// The given commit, publishing the staged writings where it is Committed and discarding them where it is Stale or
+/// throws.
 /// </summary>
 public sealed class RamCommit(IStagedWritings writings, ICommit inner)
     : CommitEnvelope(async stagings =>
@@ -15,7 +14,6 @@ public sealed class RamCommit(IStagedWritings writings, ICommit inner)
         try
         {
             var outcome = await inner.Outcome(stagings);
-            // Only a committed outcome's writings are written; a stale outcome's are dropped.
             await outcome.Match(_ => writings.Publish(), _ => writings.Discard());
             return outcome;
         }

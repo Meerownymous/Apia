@@ -4,10 +4,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>
-/// The staged changes of one branch, one entry per entity type the branch touches; a use case stages through
-/// <see cref="IBranch"/>.
-/// </summary>
+/// <summary>Stagings by the given identities, each kept from the first time it is asked for.</summary>
 public sealed class KeyedStagings(IIdentities identities) : IStagings
 {
     private readonly Dictionary<Type, object> touched = new();
@@ -25,7 +22,7 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
                 .ToList()
         );
 
-    /// <summary>The empty staging of a type the branch touches for the first time, kept from now on.</summary>
+    /// <summary>An empty staging of the type, kept from now on.</summary>
     private IStaging<T> FirstStaging<T>()
     {
         var created = new KeyedStaging<T>(

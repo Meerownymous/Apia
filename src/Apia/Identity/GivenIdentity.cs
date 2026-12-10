@@ -3,9 +3,8 @@ using System.Runtime.CompilerServices;
 namespace Apia.Identity;
 
 /// <summary>
-/// The identity a memory uses for entities of type T. A type without a given identity and an entity whose id is
-/// all zeroes throw InvalidOperationException naming the type; give every stored type an identity and every
-/// entity an id of its own.
+/// The identity of entities of type T that the given identities state; where they state none, and for an entity whose
+/// id is all zeroes, it throws InvalidOperationException naming the type.
 /// </summary>
 public sealed class GivenIdentity<T>(IIdentities identities) : IdentityEnvelope<T>(entity =>
     Identified(

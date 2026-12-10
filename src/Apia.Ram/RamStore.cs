@@ -8,10 +8,7 @@ using OneOf;
 
 namespace Apia.Ram;
 
-/// <summary>
-/// Entities of type T kept in process, given a new version on every write. A write joins the memory's
-/// staged writings and becomes visible when the commit publishes them.
-/// </summary>
+/// <summary>Entities of type T kept in the process; a write is staged among the given writings and shows once they are published.</summary>
 public sealed class RamStore<T>(IIdentity<T> identity, IStagedWritings writings) : IStore<T>
 {
     private readonly ConcurrentDictionary<Guid, Versioned<T>> entities = new();

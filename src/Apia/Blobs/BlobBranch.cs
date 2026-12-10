@@ -7,12 +7,12 @@ using OneOf;
 namespace Apia.Blobs;
 
 /// <summary>
-/// The given branch, saving and deleting blobs over details of type TDetails as well. A blob's raw data goes into
-/// the contents, and its details go into the branch.
+/// The given branch, saving and deleting blobs over details of type TDetails as well: a blob's raw data goes into the
+/// contents, and its details go into the branch.
 /// </summary>
 /// <remarks>
-/// Saving or deleting a blob reads the one it replaces through the branch, so of two commits that replace one blob
-/// at once the later answers Stale and the raw data of the first stays named.
+/// Saving or deleting a blob first reads the one it replaces, so of two commits that replace one blob at once the
+/// later answers Stale and the raw data of the first stays.
 /// </remarks>
 public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails> identity, IBranch inner)
     : IBranch
@@ -78,8 +78,8 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
     }
 
     /// <summary>
-    /// Writes the blob's raw data while reading where the raw data it replaces lies. A branch's first read goes
-    /// ahead, since on a new database it lays out the schema the write needs.
+    /// Writes the blob's raw data while reading where the raw data it replaces lies; the very first reading ends
+    /// before the writing begins, since on a new database it lays out the schema.
     /// </summary>
     private async Task<IReadOnlyCollection<Guid>> Replaced(AsBlob<TDetails> blob, BlobHead<TDetails> head)
     {
@@ -106,7 +106,7 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
         inner.Entity<BlobHead<TDetails>>(id)
             .Match(head => new[] { head.Location }, _ => Array.Empty<Guid>());
 
-    /// <summary>The changes as a use case knows them: a changed head is a changed blob.</summary>
+    /// <summary>These changes, each changed head named as a changed blob.</summary>
     private static IReadOnlyCollection<Changed> Named(IReadOnlyCollection<Changed> changes) =>
         changes.Select(Named)
             .ToList();

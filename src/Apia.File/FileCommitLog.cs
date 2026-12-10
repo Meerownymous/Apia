@@ -8,12 +8,12 @@ using Apia;
 namespace Apia.File;
 
 /// <summary>
-/// The commit log of one directory, <c>.apia.&lt;generation&gt;.log</c>: a head naming the sequence it starts
-/// at, then one frame per commit, its sequence and length, the changed entities with their bytes, the steps
-/// they leave waiting, and a checksum. Only the last frame can be cut short, so the checksum is asked of the
-/// last frame alone, and a memory reads on from where it last stopped.
+/// The commit log of one directory, <c>.apia.&lt;generation&gt;.log</c>: a head naming the sequence it starts at,
+/// then one frame per commit, its sequence and length, the changed entities with their bytes, the steps they leave
+/// waiting, and a checksum. Only the last frame can be cut short, so the checksum is asked of the last frame alone,
+/// and reading goes on from where it last stopped.
 /// </summary>
-/// <param name="directory">The directory whose commits the log holds.</param>
+/// <param name="directory">The directory the log lies in.</param>
 public sealed class FileCommitLog(string directory) : ICommitLog
 {
     // The head of a log: the sequence it starts at in 19 digits and a newline.
@@ -71,7 +71,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         }
         catch
         {
-            // A frame that may not stand whole on the disk leaves the log as the state found it.
+            // A frame that may not stand whole on the disk leaves the log as the given state has it.
             log.SetLength(basis.Length);
             throw;
         }

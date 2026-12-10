@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>Answers as the given <see cref="IStagedFiles"/> does; a class that is a composition of one wears this envelope.</summary>
+/// <summary>Staged files that answer as the ones given.</summary>
 public abstract class StagedFilesEnvelope(IStagedFiles inner) : IStagedFiles
 {
     public void Stage(IEnumerable<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>> steps) => inner.Stage(steps);

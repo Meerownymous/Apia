@@ -4,11 +4,7 @@ using OneOf;
 
 namespace Apia.Memory.Branch.Commit;
 
-/// <summary>
-/// A commit step over the given stores, whose writing stands on the branch's reads: a store that refuses it
-/// makes the outcome Stale, naming every read that moved. Backends decorate it with their turn and publish the
-/// writing of a Committed outcome only.
-/// </summary>
+/// <summary>A commit into the given stores: one that refuses its write makes the outcome Stale, naming every read that moved.</summary>
 public sealed class StoreCommit(IStores stores)
     : CommitEnvelope(async staged =>
     {

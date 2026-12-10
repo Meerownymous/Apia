@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>Answers as the given <see cref="IEntityFile{T}"/> does; a class that is a composition of one wears this envelope.</summary>
+/// <summary>An entity file that answers as the one given.</summary>
 public abstract class EntityFileEnvelope<T>(IEntityFile<T> inner) : IEntityFile<T>
 {
     public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id, LogState logged) => inner.Entity(id, logged);

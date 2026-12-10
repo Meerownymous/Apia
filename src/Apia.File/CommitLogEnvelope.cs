@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>Answers as the given <see cref="ICommitLog"/> does; a class that is a composition of one wears this envelope.</summary>
+/// <summary>A commit log that answers as the one given.</summary>
 public abstract class CommitLogEnvelope(ICommitLog inner) : ICommitLog
 {
     public Task<LogState> State() => inner.State();

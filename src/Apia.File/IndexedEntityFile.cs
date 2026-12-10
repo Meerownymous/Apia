@@ -6,10 +6,9 @@ using Apia.Memory.Store;
 namespace Apia.File;
 
 /// <summary>
-/// An entity type's files: its index and bodies, and what the directory's commit log holds for it in front of
-/// them. A read of one id costs the same short time however many entities the type holds, a commit appends
-/// what it changed to the log, and a directory in the format of an earlier version throws
-/// InvalidOperationException.
+/// An entity type's files: its index and bodies, read together with what a log holds for the type. A read of one id
+/// costs the same short time however many entities the type holds, and a directory in the format of an earlier
+/// version throws InvalidOperationException.
 /// </summary>
 public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     : IEntityFile<T>
@@ -79,9 +78,8 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         var entries = Logged(logged);
         var based = await index.Value.Entities();
         Directory.CreateDirectory(directory);
-        // The marks tell a publication that this state is still read, the type's own and the log's; its bytes
-        // stay as they are until the marks are let go. Opened for reading, they are locked on every file system
-        // .NET locks at all.
+        // The marks show that this state is still read, the type's own and the log's, and its bytes stay as they are
+        // until the marks are let go. Opened for reading, they are locked on every file system .NET locks at all.
         var marks = new List<IDisposable> { Mark(
             Path.Combine(directory, $"{type.Value}.{Math.Max(entries.Generation, based.Generation)}.reading")
         ) };
@@ -107,8 +105,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         LogState logged
     )
     {
-        // Every saved entity is serialised before anything is staged, so one that cannot be leaves the commit
-        // with nothing to publish.
+        // Every saved entity is serialised first, so one that cannot be throws before any step is made.
         var removing = removed.ToHashSet();
         var bodies = saved
             .Where(entity => !removing.Contains(entity.Key))
@@ -171,7 +168,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
 
     /// <summary>
     /// An erasure over each run of these places lying one behind another, so that entities ended together are
-    /// recorded and overwritten as one.
+    /// overwritten as one.
     /// </summary>
     private static IReadOnlyList<Erasure> Erasures(IEnumerable<StoredPlace> places, Readers waiting)
     {
@@ -229,7 +226,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     private static FileStream Mark(string path) =>
         new(path, FileMode.OpenOrCreate, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
-    /// <summary>A file opened for reading beside the commits that append to it.</summary>
+    /// <summary>A file opened for reading beside writers that append to it.</summary>
     private static SafeFileHandle Handle(string path) =>
         System.IO.File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 

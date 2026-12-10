@@ -1,6 +1,6 @@
 namespace Apia.Memory.Branch.Commit;
 
-/// <summary>Answers as the given <see cref="IStagedChanges"/> does; a class that is a composition of one wears this envelope.</summary>
+/// <summary>Staged changes that answer as the ones given.</summary>
 public abstract class StagedChangesEnvelope(IStagedChanges inner) : IStagedChanges
 {
     public Task<IReadOnlyCollection<Changed>> StaleReads() => inner.StaleReads();

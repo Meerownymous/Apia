@@ -9,17 +9,11 @@ namespace Apia.Composition;
 /// </summary>
 public static class IdentitySmarts
 {
-    /// <summary>
-    /// These identities, extended by the identity of one more entity type; add one for every type the memory
-    /// stores.
-    /// </summary>
+    /// <summary>These identities, extended by the identity of one more entity type.</summary>
     public static IIdentities With<T>(this IIdentities identities, IIdentity<T> identity) =>
         new IdentitiesWith<T>(identities, identity);
 
-    /// <summary>
-    /// These identities, extended by one more entity type whose id the given member holds, which every backend,
-    /// Postgres included, takes from here.
-    /// </summary>
+    /// <summary>These identities, extended by one more entity type, whose id the given member holds.</summary>
     public static IIdentities With<T>(this IIdentities identities, Expression<Func<T, Guid>> member) =>
         new JoinedIdentities(
             identities,

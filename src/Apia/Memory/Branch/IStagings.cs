@@ -3,15 +3,12 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>The staged changes of a branch, one entry per entity type it has touched; commit steps read them.</summary>
+/// <summary>Stagings, one for each entity type.</summary>
 public interface IStagings
 {
-    /// <summary>The staging of entities of type T, empty until the branch touches the type.</summary>
+    /// <summary>The staging of entities of type T.</summary>
     IStaging<T> Staging<T>();
 
-    /// <summary>
-    /// The staged changes of every entity type the branch touched, over the given stores; a commit step
-    /// compares and writes them.
-    /// </summary>
+    /// <summary>What every staging holds, as one write into the given stores.</summary>
     IStagedChanges Changes(IStores stores);
 }

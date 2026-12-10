@@ -2,7 +2,7 @@ using Apia.Memory;
 
 namespace Apia.Blobs;
 
-/// <summary>What the given recall gives back, and blobs over details of type TDetails with it, their raw data from the given contents.</summary>
+/// <summary>The given recall, giving back blobs over details of type TDetails as well, their raw data from the given contents.</summary>
 public sealed class BlobRecall<TDetails>(IContents contents, IRecall inner)
     : RecallEnvelope(
         new AsRecall(

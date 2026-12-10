@@ -1,6 +1,4 @@
 namespace Apia.Identity;
 
-/// <summary>
-/// Lambda as Identity.
-/// </summary>
+/// <summary>An identity that answers as the given function does.</summary>
 public sealed class AsIdentity<TEntity>(Func<TEntity, Guid> inner) : IdentityEnvelope<TEntity>(inner);

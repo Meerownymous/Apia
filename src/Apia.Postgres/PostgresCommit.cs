@@ -11,9 +11,8 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// One attempt at a commit in a serializable transaction, whose reads go out in the batch of its writes and
-/// answer Stale where one has moved; it throws when the database refuses it, so compose it inside a
-/// <see cref="RetryingCommit"/>.
+/// A commit in one serializable transaction: the reads are asked in the batch of the writes, and one that has moved
+/// makes the outcome Stale; a transaction the database refuses throws.
 /// </summary>
 public sealed class PostgresCommit(
     IDocumentStore store, IIdentities identities, ITargetedStores<IDocumentSession> stores
@@ -23,7 +22,7 @@ public sealed class PostgresCommit(
         await Furnish(store, identities, stores, staged);
         await using var connection = store.Storage.Database.CreateConnection();
         await connection.OpenAsync();
-        // The transaction belongs to this step, so whatever Marten writes lands only when this step commits it.
+        // The transaction is opened here, so whatever Marten writes lands only when it is committed here.
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.Serializable);
         await using var session = store.LightweightSession(
             SessionOptions.ForTransaction(transaction)
@@ -41,8 +40,8 @@ public sealed class PostgresCommit(
     })
 {
     /// <summary>
-    /// Creates the document tables the commit touches before it takes its connection: Marten creates a table on a
-    /// connection of its own, and a pool as narrow as the turn has none left once every commit holds one.
+    /// Creates the document tables of these changes ahead of opening the transaction: Marten creates a table on a
+    /// connection of its own, and transactions may hold every connection of a narrow pool.
     /// </summary>
     private static async Task Furnish(
         IDocumentStore store,
@@ -110,7 +109,7 @@ public sealed class PostgresCommit(
             _ => Array.Empty<Exception>()
         };
 
-    /// <summary>The given specialised stores, noting every type they leave to a Marten document table.</summary>
+    /// <summary>The given stores, noting every type they hold none for.</summary>
     private sealed class DocumentNotingStores(ITargetedStores<IDocumentSession> inner, ICollection<Type> documents)
         : ITargetedStores<IDocumentSession>
     {

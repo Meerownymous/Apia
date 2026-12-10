@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Apia.Composition;
 
-/// <summary>The given specialised stores, extended by the store of one further entity type, made for each commit it is asked for.</summary>
+/// <summary>The given stores, extended by the store of one more entity type, made for each target.</summary>
 public sealed class StoresWith<TTarget, TEntity>(
     ITargetedStores<TTarget> inner,
     Func<TTarget, IStore<TEntity>> store

@@ -5,8 +5,8 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// A commit on disk whose entity types all become visible at once; an interrupted commit is finished or
-/// discarded by the next one.
+/// The given commit, publishing the staged files where it is Committed and discarding them where it is Stale or
+/// throws; a publication that was interrupted is finished first.
 /// </summary>
 public sealed class FileCommit(IStagedFiles staged, ICommit inner)
     : CommitEnvelope(async stagings =>
@@ -15,7 +15,6 @@ public sealed class FileCommit(IStagedFiles staged, ICommit inner)
         try
         {
             var outcome = await inner.Outcome(stagings);
-            // Only a committed outcome's files go out; a stale outcome's staged files are discarded.
             await outcome.Match(_ => staged.Publish(), _ => staged.Discard());
             return outcome;
         }

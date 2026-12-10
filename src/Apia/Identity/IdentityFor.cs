@@ -4,7 +4,7 @@ using OneOf;
 namespace Apia.Identity;
 
 /// <summary>
-/// The identity of entities of type T, whose id the given member holds: <c>new IdentityFor&lt;Post&gt;(post =>
+/// The identity of the one type TEntity, whose id the given member holds: <c>new IdentityFor&lt;Post&gt;(post =>
 /// post.PostId)</c>.
 /// </summary>
 public sealed class IdentityFor<TEntity>(Expression<Func<TEntity, Guid>> member) : IIdentities
@@ -16,7 +16,7 @@ public sealed class IdentityFor<TEntity>(Expression<Func<TEntity, Guid>> member)
             ? stated
             : new None(typeof(T));
 
-    /// <summary>The expression, where it reads a member of the entity itself, which every backend can follow.</summary>
+    /// <summary>The expression, where it reads a member of the entity itself.</summary>
     private static Expression<Func<TEntity, Guid>> OwnMember(Expression<Func<TEntity, Guid>> member) =>
         member.Body is MemberExpression { Expression: ParameterExpression }
             ? member

@@ -8,9 +8,9 @@ using NpgsqlTypes;
 namespace Apia.Postgres;
 
 /// <summary>
-/// The raw data of a memory's blobs in a table of the memory's schema, one row per bounded part. Raw data is
-/// copied in with one statement and streamed back part by part, so no more than a few parts are held in
-/// process at once; an open stream holds a connection until it is read to its end or disposed.
+/// Contents in a table of the store's schema, one row per bounded part. Raw data is copied in with one statement and
+/// streamed back part by part, so no more than a few parts are held in process at once; an open stream holds a
+/// connection until it is read to its end or disposed.
 /// </summary>
 public sealed class PostgresContents(IDocumentStore store) : IContents
 {
@@ -63,7 +63,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
         }
         catch (NpgsqlException)
         {
-            // Raw data left behind is named by no blob and reached by nobody, as on the other backends.
+            // Raw data that stays behind lies under a location that is given up, and takes up space alone.
         }
     }
 
@@ -91,7 +91,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
     /// <summary>The table of the raw data, in the schema of the store.</summary>
     private string Table() => $"{store.Options.DatabaseSchemaName}.apia_contents";
 
-    /// <summary>A connection of the memory's database, the table created first where it is missing.</summary>
+    /// <summary>A connection of the store's database, the table created first where it is missing.</summary>
     private async Task<NpgsqlConnection> Opened()
     {
         var connection = store.Storage.Database.CreateConnection();
@@ -106,7 +106,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
             await Settle(connection);
     }
 
-    /// <summary>Creates the table once, while no other caller of this memory creates it.</summary>
+    /// <summary>Creates the table once, while no other caller creates it.</summary>
     private async Task Settle(NpgsqlConnection connection)
     {
         await creation.WaitAsync();
@@ -122,7 +122,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
         }
     }
 
-    /// <summary>Creates the schema and the table, letting another memory's creation of the same stand.</summary>
+    /// <summary>Creates the schema and the table, letting the same creation from elsewhere stand.</summary>
     private async Task Create(NpgsqlConnection connection)
     {
         try
@@ -155,8 +155,8 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
     }
 
     /// <summary>
-    /// Copies the raw data in part by part with one statement, the buffer holding its full first part; no
-    /// transaction is held, since nothing names the location yet.
+    /// Copies the raw data in part by part with one statement and without a transaction, the buffer holding its full
+    /// first part.
     /// </summary>
     private async Task Copy(NpgsqlConnection connection, Guid location, Stream raw, byte[] buffer)
     {

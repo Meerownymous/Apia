@@ -5,7 +5,10 @@ using OneOf;
 
 namespace Apia.Blobs;
 
-/// <summary>Read access to blobs over details of type TDetails, details through the given entities and raw data from the given contents.</summary>
+/// <summary>
+/// The blobs over details of type TDetails, their details from the given entities and their raw data from the given
+/// contents; a read by condition throws InvalidOperationException.
+/// </summary>
 public sealed class BlobEntities<TDetails>(IEntities<BlobHead<TDetails>> details, IContents contents)
     : IEntities<AsBlob<TDetails>>
 {
@@ -27,7 +30,7 @@ public sealed class BlobEntities<TDetails>(IEntities<BlobHead<TDetails>> details
             new StoredContent(contents, head.Location)
         );
 
-    /// <summary>The refusal of a condition read of a blob type.</summary>
+    /// <summary>The refusal of a read by condition.</summary>
     private static InvalidOperationException Refusal() =>
         new(
             $"AsBlob<{typeof(TDetails).Name}> was read with a condition. A blob is read by id or as a whole: keep "

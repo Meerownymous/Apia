@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Memory.Entities;
 
-/// <summary>Read access to the entities of type T held by one store.</summary>
+/// <summary>The entities of type T in the given store.</summary>
 public sealed class StoredEntities<T>(IStore<T> store) : IEntities<T>
 {
     public async Task<OneOf<T, NotFound>> Entity(Guid id) =>

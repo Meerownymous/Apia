@@ -2,21 +2,13 @@ using OneOf;
 
 namespace Apia.Memory.Store;
 
-/// <summary>
-/// Stores made anew for each commit, one for each entity type this holds one for. A memory composed with them keeps
-/// those types in them and every other type in its backend's own stores; each store writes through what its commit
-/// writes through, so a commit across them stays all or nothing. A type that belongs in another system belongs in
-/// another bounded context with a memory of its own.
-/// </summary>
-/// <typeparam name="TTarget">
-/// What a backend's commit writes through: the held-back writings on Ram, the staged files on File, the session on
-/// Postgres.
-/// </typeparam>
+/// <summary>Stores, each made for the target it writes into.</summary>
+/// <typeparam name="TTarget">What a store writes into, such as a session or a set of staged files.</typeparam>
 public interface ITargetedStores<in TTarget>
 {
     /// <summary>
-    /// The store of type T, made for the given commit and writing nowhere else, or <see cref="None"/> where
-    /// this holds no store for T.
+    /// The store of type T, writing into the given target and nowhere else, or <see cref="None"/> where there is none
+    /// for T.
     /// </summary>
     OneOf<IStore<T>, None> Store<T>(TTarget target);
 }

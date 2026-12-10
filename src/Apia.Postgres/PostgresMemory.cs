@@ -14,23 +14,16 @@ using Npgsql;
 
 namespace Apia.Postgres;
 
-/// <summary>
-/// A memory keeping its entities in Postgres through a Marten store, for production and several instances over
-/// one database.
-/// </summary>
+/// <summary>A memory in Postgres, kept through a Marten store.</summary>
 /// <remarks>
-/// Composed from a connection string it brings its own settings; make one per process, since each has a
-/// connection pool of its own. Composed from a document store, configure that store so that its id members agree
-/// with the blueprints; the guard then sets how many commits run at once: as wide as the connection pool carries,
-/// narrower where commits of one entity type race. Reads see committed state and run outside the guard. One
-/// entity type takes a specialised store at composition, the seam that replaces it without touching a use case;
-/// the memory keeps one transaction per commit, the session's, and every store writes through it. A
-/// type whose blueprint names a <see cref="BlobFeature"/> keeps blobs, their raw data in <see cref="PostgresContents"/>
-/// over the same document store or in any other contents.
+/// Composed from a connection string it brings its own settings and a connection pool of its own. Composed from a
+/// document store it keeps that store's settings, whose id members agree with the blueprints, and the guard sets how
+/// many commits run at once. Reads see committed state and run outside the guard. A commit is one transaction. A type
+/// the given stores hold is kept in theirs. A type whose blueprint names a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
 public sealed class PostgresMemory : MemoryEnvelope
 {
-    /// <summary>The connections a memory's pool holds at most, where the connection string names no number.</summary>
+    /// <summary>The connections of the pool at most, where the connection string names no number.</summary>
     private const int Pool = 20;
 
     /// <summary>The statements a connection keeps prepared, where the connection string names no number.</summary>
@@ -69,13 +62,16 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>A memory in which every entity type keeps the Marten document table Postgres gives it.</summary>
+    /// <summary>A memory over the Marten store, each type in a document table of its own.</summary>
     public PostgresMemory(IDocumentStore store, IWarps warps, IGuard commits, params IBlueprints[] types)
         : this(store, warps, commits, new EmptyStores<IDocumentSession>(), types)
     {
     }
 
-    /// <summary>A memory in which the given types keep a specialised store, made in every session the memory opens and queueing its writes there, as Store, Delete and QueueSqlCommand do, so they go out with the commit.</summary>
+    /// <summary>
+    /// A memory over the Marten store, in which the given stores keep their types, each made for a session and
+    /// queueing its writes there as Store, Delete and QueueSqlCommand do.
+    /// </summary>
     public PostgresMemory(
         IDocumentStore store,
         IWarps warps,
@@ -121,8 +117,8 @@ public sealed class PostgresMemory : MemoryEnvelope
         });
 
     /// <summary>
-    /// The memory over a Marten store of its own in the schema, ahead of any feature, its commits as wide as the pool of
-    /// the settings, each type's documents kept under the member noted for it.
+    /// The memory over a Marten store of its own in the schema, without features and warps, its commits as wide as
+    /// the pool of the settings, each type's documents kept under the member noted for it.
     /// </summary>
     private static IMemory Plain(
         NpgsqlConnectionStringBuilder settings,
@@ -143,7 +139,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             )
         );
 
-    /// <summary>The memory over the Marten store ahead of any feature, its commits passing the given guard.</summary>
+    /// <summary>The memory over the Marten store without features and warps, its commits passing the given guard.</summary>
     private static IMemory Plain(
         IDocumentStore store,
         IIdentities identities,

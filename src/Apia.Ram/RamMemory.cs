@@ -10,16 +10,10 @@ using Apia.Query;
 
 namespace Apia.Ram;
 
-/// <summary>
-/// A memory in process for tests, prototypes and single-process state: a use case sees the behaviour it later
-/// gets on disk or in a database.
-/// </summary>
+/// <summary>A memory in the process, keeping entities as the very instances saved.</summary>
 /// <remarks>
-/// Entities stay in memory as the instances saved, so give the use case immutable entities. Commits run one at
-/// a time and a read sees the state before or after a commit. One entity type takes a specialised store at
-/// composition, the seam that replaces it without touching a use case; every store writes into the
-/// staged writings of the memory. A type whose blueprint names a
-/// <see cref="BlobFeature"/> keeps blobs.
+/// Commits run one at a time, and a read sees the state before or after a commit. A type the given stores hold is
+/// kept in theirs. A type whose blueprint names a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
 public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> stores, params IBlueprints[] types)
     : MemoryEnvelope(
@@ -42,7 +36,7 @@ public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> sto
     {
     }
 
-    /// <summary>The memory over Ram ahead of any feature, its stores queued behind one guard of the process.</summary>
+    /// <summary>The memory without features and warps, its reads and commits taking turns.</summary>
     private static IMemory Plain(
         IIdentities identities,
         ITargetedStores<IStagedWritings> stores

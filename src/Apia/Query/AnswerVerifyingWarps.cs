@@ -6,7 +6,10 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>Warps for an application's tests that fail where a warp's answer, narrowed by the condition it is handed, differs from its query's own, or where the query opens a type the warp neither names nor opens through its recall.</summary>
+/// <summary>
+/// The given warps, failing where a warp's answer, narrowed by the condition it is handed, differs from its query's
+/// own, or where the query opens a type the warp neither names nor opens through its recall.
+/// </summary>
 public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, ICondition<T> condition)
@@ -138,7 +141,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             );
     }
 
-    /// <summary>The types a warp names, none where no warp was given.</summary>
+    /// <summary>The types a warp names, none where there is no warp.</summary>
     private static IEnumerable<Type> Named(OneOf<IEnumerable<Type>, None> readTypes) =>
         readTypes.Match(named => named, _ => Type.EmptyTypes);
 

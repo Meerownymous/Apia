@@ -2,10 +2,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>
-/// The log a directory's commits are appended to, one frame each, in front of the indexes of its entity types;
-/// a frame counts once it stands whole, and a merge of the log into the indexes starts the next log.
-/// </summary>
+/// <summary>A log of changes to entities, one frame for each commit; a frame counts once it stands whole.</summary>
 public interface ICommitLog
 {
     /// <summary>
@@ -26,8 +23,8 @@ public interface ICommitLog
     );
 
     /// <summary>
-    /// The empty log of the next generation, starting at this sequence, written and flushed beside its target
-    /// and left pending for a publication to move into place.
+    /// The empty log of the next generation, starting at this sequence, written and flushed beside its target and
+    /// left pending.
     /// </summary>
     Task<PendingMove> Successor(LogState basis, long sequence);
 }
