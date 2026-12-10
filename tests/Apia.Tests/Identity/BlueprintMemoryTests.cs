@@ -22,7 +22,7 @@ public sealed class BlueprintMemoryTests
             await new BlueprintMemory(
                 new EmptyWarps()
                     .With(
-                        new GivenAllPosts(answer)
+                        new GivenAllPostsWarp(answer)
                     ),
                 _ => new RamMemory(new ExampleBlueprints()),
                 new Blueprint<Poster>(

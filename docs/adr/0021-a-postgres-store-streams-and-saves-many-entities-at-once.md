@@ -47,7 +47,7 @@ connection string sets it.
 
 ## Consequences
 
-- `ChunkUpsert` queues the statement of upserts as an operation of its own, so Marten steps past the rows it
+- `ChunkUpsertOperation` queues the statement of upserts as an operation of its own, so Marten steps past the rows it
   answers with. Queued as plain SQL, it left them to the next check of reads, and a commit that saved 64 or
   more entities of one type ahead of a writing on a read of another threw `IndexOutOfRangeException`.
   `MemoryTests` holds on every backend that such a commit writes both, and answers Stale for a moved read.

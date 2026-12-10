@@ -43,7 +43,7 @@ public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> sto
     )
     {
         var writings = new RamStagedWritings();
-        var specialised = new SpecialisedStores<IStagedWritings>(
+        var specialised = new OwnAndSpecialisedStores<IStagedWritings>(
             new RamStores(identities, writings),
             stores,
             writings

@@ -140,7 +140,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     {
         foreach (var chunk in saved.Chunk(Chunk))
             session.QueueOperation(
-                new ChunkUpsert(
+                new ChunkUpsertOperation(
                     mapping,
                     chunk.Select(entity =>
                         session.DocumentStore.Options.Serializer()

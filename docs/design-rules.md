@@ -78,7 +78,7 @@ noting sets it apart: `LocationNotingContents`.
 | is a collection extended by one | noun in its number, `With` | `IdentitiesWith`, `WarpsWithProjection`, `ScopesWith` |
 | is a collection of nothing | `Empty`, noun | `EmptyIdentities`, `EmptyWarps` |
 | turns what it is given into an `X` and adds nothing | `AsX` | `AsIdentity`, `AsMemory` |
-| answers with what it is given | `Given`, noun | `GivenContent`, `GivenPostCount` |
+| answers with what it is given | `Given`, noun | `GivenContent`, `GivenPostCountWarp` |
 | is a condition | the fact it states about an entity | `AlwaysTrue`, `IsInScope`, `HoldsByValue` |
 | is an outcome | what came of it | `Committed`, `Stale`, `NoSuchPost` |
 | is an extension class | the one thing it composes, singular, `Smarts` | `IdentitySmarts`, `ScopeSmarts` |
@@ -114,7 +114,7 @@ Each question has turned a name down before.
 | Is the adjective true of its noun? Conditions are translatable, and entities are read. | `TranslatableEntities` | `ConditionVerifyingEntities` |
 | Does it name all the object gives? | `AllStagedEntities` | `AllStoredAndStagedEntities` |
 | Does it tell the object from what the object holds? | `EveryEntity`, a condition | `AlwaysTrue` |
-| Does it say what the object is, its making and mechanism left to the code? | `HandWrittenPostCount`, `EntitiesByType` | `GivenPostCount`, `AllEntities` |
+| Does it say what the object is, its making and mechanism left to the code? | `HandWrittenPostCount`, `EntitiesByType` | `GivenPostCountWarp`, `AllEntities` |
 | Does every word add something? | `FileEntityStore`, `RetryingCommitStep` | `FileStore`, `RetryingCommit` |
 
 ## Patterns of the library
@@ -245,6 +245,7 @@ new AsMemory(
 ### Query
 
 - A query is a class that wears `AggregateQueryEnvelope` or `ProjectionQueryEnvelope`, and its name ends in `Query`.
+- A warp's name ends in `Warp`: `GivenPostCountWarp`.
 - A query keeps the values it asks with private. For its warps it nests a `WarpEnvelope` that hands them over:
   `tests/Apia.Tests/Query/LatestPostsQuery.cs`.
 
@@ -308,7 +309,8 @@ The folders are the entities of the problem domain, and each name says what the 
 ```text
 UseCases/
 ├── IUseCase, UseCaseEnvelope, AsUseCase                the shape of a use case
-├── IAnswer, AnswerEnvelope, OpenAnswer, RefusedAnswer  what a use case requires before it acts
+├── IAnswer, AnswerEnvelope, UnrefusedAnswer, RefusedAnswer
+│                                                       what a use case requires before it acts
 ├── OwnedUseCase, UseCaseSmarts, OwnerScope             a use case in the memory of the person who wishes it
 ├── Deleted, Unacceptable                               outcomes that every entity shares
 ├── Photos/

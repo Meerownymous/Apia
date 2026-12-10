@@ -16,7 +16,7 @@ public sealed class RefusedWriteTests
     [ClassData(typeof(Backends))]
     public async Task Commit_Throws_WhenAStoreRefusesItsWrite(ITheoryMemories memories)
     {
-        var branch = memories.Memory(new EmptyWarps(), new RefusingStore<Comment>())
+        var branch = memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>())
             .Branches()
             .Branch();
         await branch.Save(
@@ -30,7 +30,7 @@ public sealed class RefusedWriteTests
     [ClassData(typeof(Backends))]
     public async Task Entities_Entity_ReturnsNotFound_WhenAnotherStoreRefusedTheCommit(ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyWarps(), new RefusingStore<Comment>());
+        var memory = memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "written first", 0, DateTime.UnixEpoch);
         var branch = memory.Branches()
             .Branch();
@@ -50,7 +50,7 @@ public sealed class RefusedWriteTests
     [ClassData(typeof(Backends))]
     public async Task Entities_All_StreamsNothing_WhenAnotherStoreRefusedTheCommit(ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyWarps(), new RefusingStore<Comment>());
+        var memory = memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>());
         var branch = memory.Branches()
             .Branch();
         await branch.Save(

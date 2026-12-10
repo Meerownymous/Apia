@@ -11,7 +11,7 @@ public abstract class UseCaseEnvelope<TRequest, TOutcome>(Func<TRequest, Task<TO
         : this(request =>
             inner(
                 request,
-                new OpenAnswer<TOutcome>()
+                new UnrefusedAnswer<TOutcome>()
             )
         ) { }
 

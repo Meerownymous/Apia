@@ -64,7 +64,7 @@ public sealed class FileMemory(
             new FileCommitLog(directory)
         );
         var readers = new SharedDirectoryGuard(directory, Visible);
-        var specialised = new SpecialisedStores<IStagedFiles>(
+        var specialised = new OwnAndSpecialisedStores<IStagedFiles>(
             new FileStores(directory, identities, staged, readers),
             new PublicationFinishingStores(stores, readers),
             staged

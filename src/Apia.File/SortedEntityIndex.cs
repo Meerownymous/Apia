@@ -42,9 +42,9 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
             ? new IndexedPlaces(EmptyHead.Generation, new Dictionary<Guid, StoredPlace>())
             : await Located(ids);
 
-    public async Task<IndexedEntities> Entities() =>
+    public async Task<IndexedBodies> Entities() =>
         Absent()
-            ? new IndexedEntities(EmptyHead.Generation, AsyncEnumerable.Empty<StoredEntity>())
+            ? new IndexedBodies(EmptyHead.Generation, AsyncEnumerable.Empty<StoredEntity>())
             : await Streaming();
 
     /// <summary>Where the index says each of these ids lies.</summary>
@@ -59,13 +59,13 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     }
 
     /// <summary>The entities of an index that is there, streamed from its files.</summary>
-    private async Task<IndexedEntities> Streaming()
+    private async Task<IndexedBodies> Streaming()
     {
         var stream = Opened(IndexFile());
         try
         {
             var head = await Heading(stream);
-            return new IndexedEntities(
+            return new IndexedBodies(
                 head.Generation,
                 Streamed(
                     stream,

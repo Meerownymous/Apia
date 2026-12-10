@@ -36,7 +36,7 @@ Where it is unset, that third reports as skipped by name, which is the design th
 covered.
 
 Every run works in a database of its own, `apia_run_<guid>`, made on that server before the first test and
-dropped behind the last one (`TestsInOwnDatabase`). The user in the connection string therefore needs the right
+dropped behind the last one (`OwnDatabaseTestFramework`). The user in the connection string therefore needs the right
 to create databases. A run that is killed leaves its database behind.
 
 A sandboxed session cannot start one: the docker socket is denied, and `colima start` needs to bind

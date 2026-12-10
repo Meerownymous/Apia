@@ -7,7 +7,7 @@ status: accepted
 `IIdentities.Identity<T>()` answers the id of an entity of type T as an expression over the entity. Ram and
 File compile it. Postgres compiles it too and reads the member out of it, which becomes Marten's document id.
 
-- A member identity, from `IdentityFor<T>` or `With<T>(member)`, answers the member expression itself.
+- A member identity, from `IdentitiesOfType<T>` or `With<T>(member)`, answers the member expression itself.
 - A hand-written `IIdentity<T>` is answered as a call to it. Postgres treats such a type as
   [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md) describes.
 

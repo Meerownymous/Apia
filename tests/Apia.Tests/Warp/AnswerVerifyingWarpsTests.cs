@@ -25,7 +25,7 @@ public sealed class AnswerVerifyingWarpsTests
         var memory = memories.Memory(
             new AnswerVerifyingWarps(
                 new EmptyWarps()
-                    .With(new ConditionedUserFeed())
+                    .With(new ConditionedUserFeedWarp())
             )
         );
         var branch = memory.Branches()
@@ -57,7 +57,7 @@ public sealed class AnswerVerifyingWarpsTests
         var memory = memories.Memory(
             new AnswerVerifyingWarps(
                 new EmptyWarps()
-                    .With(new ConditionedPostCount())
+                    .With(new ConditionedPostCountWarp())
             )
         );
         var branch = memory.Branches()
@@ -87,7 +87,7 @@ public sealed class AnswerVerifyingWarpsTests
         var memory = new RamMemory(
             new AnswerVerifyingWarps(
                 new EmptyWarps()
-                    .With(new ReversedAllPosts())
+                    .With(new ReversedAllPostsWarp())
             ),
             new ExampleBlueprints()
         );
@@ -117,7 +117,7 @@ public sealed class AnswerVerifyingWarpsTests
                 await new RamMemory(
                     new AnswerVerifyingWarps(
                         new EmptyWarps()
-                            .With(new BlankUserFeed())
+                            .With(new BlankUserFeedWarp())
                     ),
                     new ExampleBlueprints()
                 )
@@ -135,7 +135,7 @@ public sealed class AnswerVerifyingWarpsTests
                     new AnswerVerifyingWarps(
                         new EmptyWarps()
                             .With(
-                                new GivenPostCount(41)
+                                new GivenPostCountWarp(41)
                             )
                     ),
                     new ExampleBlueprints()
@@ -156,7 +156,7 @@ public sealed class AnswerVerifyingWarpsTests
                             new AnswerVerifyingWarps(
                                 new EmptyWarps()
                                     .With(
-                                        new GivenPostCount(41)
+                                        new GivenPostCountWarp(41)
                                     )
                             ),
                             new ExampleBlueprints()
@@ -179,7 +179,7 @@ public sealed class AnswerVerifyingWarpsTests
                         await new RamMemory(
                             new AnswerVerifyingWarps(
                                 new EmptyWarps()
-                                    .With(new UnlistedPostCount())
+                                    .With(new UnlistedPostCountWarp())
                             ),
                             new ExampleBlueprints()
                         )
@@ -202,7 +202,7 @@ public sealed class AnswerVerifyingWarpsTests
                         await new RamMemory(
                             new AnswerVerifyingWarps(
                                 new EmptyWarps()
-                                    .With(new PostListedMeasurementCount())
+                                    .With(new PostListedMeasurementCountWarp())
                             ),
                             new ExampleBlueprints()
                         )
@@ -242,7 +242,7 @@ public sealed class AnswerVerifyingWarpsTests
             new[] { typeof(User), typeof(Post), typeof(Comment) },
             new AnswerVerifyingWarps(
                 new EmptyWarps()
-                    .With(new BlankUserFeed())
+                    .With(new BlankUserFeedWarp())
             )
                 .ReadTypes(
                     new UserFeedQuery(Guid.NewGuid(), 3)
@@ -285,7 +285,7 @@ public sealed class AnswerVerifyingWarpsTests
                 new AnswerVerifyingWarps(
                     new EmptyWarps()
                         .With(
-                            new LimitFirstLatestPosts(memory)
+                            new LimitFirstLatestPostsWarp(memory)
                         )
                 ),
                 new EmptyScopes()
@@ -335,7 +335,7 @@ public sealed class AnswerVerifyingWarpsTests
                 new AnswerVerifyingWarps(
                     new EmptyWarps()
                         .With(
-                            new LimitFirstLatestPosts(memory)
+                            new LimitFirstLatestPostsWarp(memory)
                         )
                 ),
                 new EmptyScopes()

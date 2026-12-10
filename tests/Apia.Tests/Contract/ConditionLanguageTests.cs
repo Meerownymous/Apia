@@ -369,7 +369,7 @@ public sealed class ConditionLanguageTests
                         new EmptyWarps(),
                         new EmptyScopes()
                             .With(
-                                new UntranslatableAuthorScope(Guid.NewGuid())
+                                new MethodCallingAuthorScope(Guid.NewGuid())
                             )
                     )
                         .All<Post>()

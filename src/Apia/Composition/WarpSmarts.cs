@@ -3,7 +3,7 @@ using Apia.Query;
 namespace Apia.Composition;
 
 /// <summary>
-/// Fluent composition of <see cref="IWarps"/>: <c>new EmptyWarps().With(new PostgresUserFeed(store))</c>.
+/// Fluent composition of <see cref="IWarps"/>: <c>new EmptyWarps().With(new PostgresUserFeedWarp(store))</c>.
 /// </summary>
 public static class WarpSmarts
 {

@@ -70,7 +70,7 @@ public sealed class FileStore<T>(
     /// <summary>Throws where the stored versions contradict a read, before anything is staged.</summary>
     private static void Refuse(Reads read, IReadOnlyDictionary<Guid, Guid> stored)
     {
-        if (new MovedReads(read, stored)
+        if (new MovedIds(read, stored)
             .Any()
         )
             throw new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.");

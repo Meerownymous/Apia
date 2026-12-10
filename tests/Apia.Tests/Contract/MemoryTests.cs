@@ -312,7 +312,7 @@ public sealed class MemoryTests
         var author = new User(Guid.NewGuid(), "Ada");
         var memory = memories.Memory(
             new EmptyWarps()
-                .With(new BlankUserFeed())
+                .With(new BlankUserFeedWarp())
         );
         var branch = memory.Branches()
             .Branch();
@@ -342,7 +342,7 @@ public sealed class MemoryTests
                 await memories.Memory(
                     new EmptyWarps()
                         .With(
-                            new GivenAllPosts(
+                            new GivenAllPostsWarp(
                                 new Post(Guid.NewGuid(), Guid.NewGuid(), "from the warp", 0, DateTime.UnixEpoch)
                             )
                         )
@@ -364,7 +364,7 @@ public sealed class MemoryTests
             await memories.Memory(
                 new EmptyWarps()
                     .With(
-                        new GivenPostCount(41)
+                        new GivenPostCountWarp(41)
                     )
             )
                 .Branches()
@@ -382,7 +382,7 @@ public sealed class MemoryTests
         var memory = memories.Memory(
             new EmptyWarps()
                 .With(
-                    new GivenPostCount(41)
+                    new GivenPostCountWarp(41)
                 )
         );
         var branch = memory.Branches()
@@ -416,7 +416,7 @@ public sealed class MemoryTests
         var plain = memories.Memory(new EmptyWarps());
         var warped = memories.Memory(
             new EmptyWarps()
-                .With(new ConditionedUserFeed())
+                .With(new ConditionedUserFeedWarp())
         );
         foreach (var memory in new[] { plain, warped })
         {
@@ -460,7 +460,7 @@ public sealed class MemoryTests
         var plain = memories.Memory(new EmptyWarps());
         var warped = memories.Memory(
             new EmptyWarps()
-                .With(new ConditionedPostCount())
+                .With(new ConditionedPostCountWarp())
         );
         foreach (var memory in new[] { plain, warped })
         {
@@ -495,7 +495,7 @@ public sealed class MemoryTests
         var author = Guid.NewGuid();
         var memory = memories.Memory(
             new EmptyWarps()
-                .With(new ConditionedUserFeed())
+                .With(new ConditionedUserFeedWarp())
         );
         var branch = memory.Branches()
             .Branch();

@@ -86,7 +86,7 @@ public sealed class TypeNotingRecallTests
                 .Recall(),
             new EmptyWarps()
                 .With(
-                    new GivenPostCount(41)
+                    new GivenPostCountWarp(41)
                 ),
             opened
         )
@@ -106,7 +106,7 @@ public sealed class TypeNotingRecallTests
                     .Recall(),
                 new EmptyWarps()
                     .With(
-                        new GivenPostCount(41)
+                        new GivenPostCountWarp(41)
                     ),
                 new ConcurrentBag<Type>()
             )
@@ -128,7 +128,7 @@ public sealed class TypeNotingRecallTests
         await new TypeNotingRecall(
             memory.Recall(),
             new EmptyWarps()
-                .With(new ConditionedUserFeed()),
+                .With(new ConditionedUserFeedWarp()),
             opened
         )
             .Aggregate(

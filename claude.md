@@ -78,7 +78,7 @@ Each question has turned a name down before.
 - Is the adjective true of its noun? TranslatableEntities → ConditionVerifyingEntities
 - Does it name all the object gives? AllStagedEntities → AllStoredAndStagedEntities
 - Does it tell the object from what it holds? EveryEntity → AlwaysTrue
-- Does it say what the object is, its making and mechanism left to the code? HandWrittenPostCount → GivenPostCount
+- Does it say what the object is, its making and mechanism left to the code? HandWrittenPostCount → GivenPostCountWarp
 - Does every word add something? FileEntityStore → FileStore
 
 ## Patterns of the library
@@ -120,6 +120,7 @@ Each question has turned a name down before.
 ### Query
 
 - A query is a class that wears AggregateQueryEnvelope or ProjectionQueryEnvelope, and its name ends in `Query`.
+- A warp's name ends in `Warp`: GivenPostCountWarp.
 - A query keeps the values it asks with private. For its warps it nests a WarpEnvelope that hands them over: `tests/Apia.Tests/Query/LatestPostsQuery.cs`.
 
 ## Patterns of an application

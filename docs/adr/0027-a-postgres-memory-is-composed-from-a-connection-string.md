@@ -13,17 +13,17 @@ Two forms declare it, over the same code:
 
 ```csharp
 new PostgresMemory(connection,
-    new IdentityFor<Post>(post => post.PostId),
-    new IdentityFor<User>(user => user.UserId));
+    new IdentitiesOfType<Post>(post => post.PostId),
+    new IdentitiesOfType<User>(user => user.UserId));
 
 var identities = new EmptyIdentities().With<Post>(post => post.PostId).With<User>(user => user.UserId);
 new PostgresMemory(connection, identities);
 ```
 
-`IdentityFor<T>` is an `IIdentities` holding one type, so identities of different types fit one list. The
+`IdentitiesOfType<T>` is an `IIdentities` holding one type, so identities of different types fit one list. The
 short constructors take `params IIdentities[]` and join them, and `With<T>` joins the chain so far with one
-more `IdentityFor<T>`. Of two identities for a type, the later one holds. `IdentityFor<T>` is singular where
-a composition is otherwise plural: it is the one entry a caller lists.
+more `IdentitiesOfType<T>`. Of two identities for a type, the later one holds. Each `IdentitiesOfType<T>` is one entry a
+caller lists.
 
 The connection string gets, wherever it names no value of its own:
 

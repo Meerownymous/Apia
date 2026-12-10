@@ -207,7 +207,7 @@ most workloads, that is the right amount of machinery. When production says othe
 supplies a warp for that one query: the backend's own, shorter way to the same answer.
 
 ```csharp
-public sealed class PostgresUserFeed(IDocumentStore store) : UserFeedQuery.WarpEnvelope(
+public sealed class PostgresUserFeedWarp(IDocumentStore store) : UserFeedQuery.WarpEnvelope(
     // one statement, joined and grouped in the database, for the user and the limit the query hands over
     (userId, limit, recall, conditions) => ...,
     typeof(User), typeof(Post), typeof(Comment)
@@ -215,7 +215,7 @@ public sealed class PostgresUserFeed(IDocumentStore store) : UserFeedQuery.WarpE
 
 var memory = new PostgresMemory(
     documentStore,
-    new EmptyWarps().With(new PostgresUserFeed(documentStore)),
+    new EmptyWarps().With(new PostgresUserFeedWarp(documentStore)),
     new ProcessGuard(new SemaphoreSlim(20, 20)),
     new FeedBlueprints());
 ```

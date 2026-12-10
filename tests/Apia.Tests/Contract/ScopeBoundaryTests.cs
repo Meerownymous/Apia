@@ -46,7 +46,7 @@ public sealed class ScopeBoundaryTests
                 memory,
                 new EmptyWarps()
                     .With(
-                        new StoreWideAllPosts(memory)
+                        new StoreWideAllPostsWarp(memory)
                     ),
                 new EmptyScopes()
                     .With(
@@ -69,7 +69,7 @@ public sealed class ScopeBoundaryTests
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps()
                     .With(
-                        new GivenAllPosts(
+                        new GivenAllPostsWarp(
                             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
                         )
                     ),
@@ -115,7 +115,7 @@ public sealed class ScopeBoundaryTests
             await new ScopedMemory(
                 memory,
                 new EmptyWarps()
-                    .With(new BlankUserFeed()),
+                    .With(new BlankUserFeedWarp()),
                 new EmptyScopes()
                     .With(
                         new AuthorScope(reader)
@@ -163,7 +163,7 @@ public sealed class ScopeBoundaryTests
                 memory,
                 new EmptyWarps()
                     .With(
-                        new GivenPostCount(41)
+                        new GivenPostCountWarp(41)
                     ),
                 new EmptyScopes()
                     .With(
@@ -185,7 +185,7 @@ public sealed class ScopeBoundaryTests
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps()
                     .With(
-                        new GivenMeasurementCount(41)
+                        new GivenMeasurementCountWarp(41)
                     ),
                 new EmptyScopes()
                     .With(
@@ -205,7 +205,7 @@ public sealed class ScopeBoundaryTests
                 memories.Memory(
                     new EmptyWarps()
                         .With(
-                            new GivenAllPosts(
+                            new GivenAllPostsWarp(
                                 new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch)
                             )
                         )
@@ -230,7 +230,7 @@ public sealed class ScopeBoundaryTests
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps()
                     .With(
-                        new GivenAllPosts(
+                        new GivenAllPostsWarp(
                             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
                         )
                     ),
@@ -320,7 +320,7 @@ public sealed class ScopeBoundaryTests
                 memory,
                 new EmptyWarps()
                     .With(
-                        new LimitFirstLatestPosts(memory)
+                        new LimitFirstLatestPostsWarp(memory)
                     ),
                 new EmptyScopes()
                     .With(
@@ -410,7 +410,7 @@ public sealed class ScopeBoundaryTests
                 memory,
                 new EmptyWarps()
                     .With(
-                        new NarrowedLatestPosts(memory)
+                        new NarrowedLatestPostsWarp(memory)
                     ),
                 new EmptyScopes()
                     .With(

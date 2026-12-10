@@ -19,7 +19,7 @@ public sealed class BlobBranches<TDetails>(IContents contents, IIdentity<TDetail
         new BlobBranch<TDetails>(
             new LocationNotingContents(contents, written, unnamed),
             identity,
-            new TidyingBranch<TDetails>(
+            new RawDataRemovingBranch<TDetails>(
                 contents,
                 written,
                 unnamed,

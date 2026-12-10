@@ -10,15 +10,15 @@ public sealed class Backends : TheoryData<ITheoryMemories>
 {
     public Backends()
     {
-        Add(new RamMemories());
-        Add(new RamMemoriesWithPostStore());
-        Add(new FileMemories());
-        Add(new FileMemoriesWithPostStore());
+        Add(new RamTheoryMemories());
+        Add(new RamTheoryMemoriesWithPostStore());
+        Add(new FileTheoryMemories());
+        Add(new FileTheoryMemoriesWithPostStore());
         Add(
-            Postgres(Connection(), connection => new PostgresMemories(connection))
+            Postgres(Connection(), connection => new PostgresTheoryMemories(connection))
         );
         Add(
-            Postgres(Connection(), connection => new PostgresMemoriesWithPostStore(connection))
+            Postgres(Connection(), connection => new PostgresTheoryMemoriesWithPostStore(connection))
         );
     }
 
@@ -26,7 +26,7 @@ public sealed class Backends : TheoryData<ITheoryMemories>
 
     private static ITheoryMemories Postgres(string connection, Func<string, ITheoryMemories> reached) =>
         connection.Length == 0
-            ? new UnreachablePostgres(
+            ? new UnreachableTheoryMemories(
                 "APIA_POSTGRES_CONNECTION is not set, so no database was available to run against"
             )
             : reached(connection);

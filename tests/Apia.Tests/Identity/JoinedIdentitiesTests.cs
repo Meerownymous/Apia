@@ -36,8 +36,8 @@ public sealed class JoinedIdentitiesTests
             comment.CommentId,
             new GivenIdentity<Comment>(
                 new JoinedIdentities(
-                    new IdentityFor<Comment>(each => each.PostId),
-                    new IdentityFor<Comment>(each => each.CommentId)
+                    new IdentitiesOfType<Comment>(each => each.PostId),
+                    new IdentitiesOfType<Comment>(each => each.CommentId)
                 )
             )
                 .Of(comment)
@@ -50,10 +50,10 @@ public sealed class JoinedIdentitiesTests
         var asked = new List<Type>();
         new JoinedIdentities(
             new TypeNotingIdentities(
-                new IdentityFor<User>(user => user.UserId),
+                new IdentitiesOfType<User>(user => user.UserId),
                 asked
             ),
-            new IdentityFor<Post>(post => post.PostId)
+            new IdentitiesOfType<Post>(post => post.PostId)
         )
             .Identity<Post>();
 

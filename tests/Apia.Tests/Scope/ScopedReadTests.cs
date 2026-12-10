@@ -12,7 +12,7 @@ namespace Apia.Tests.Scope;
 public sealed class ScopedReadTests
 {
     [Theory]
-    [ClassData(typeof(AuthorScopes))]
+    [ClassData(typeof(AuthorScopeBundle))]
     public async Task Entities_Matching_StreamsTheScopesEntitiesSatisfyingTheCondition(
         Func<Guid, IScope<Post>> scope
     )

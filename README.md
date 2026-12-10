@@ -169,12 +169,12 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
     }
 }
 
-public sealed class PostgresUserFeed(IDocumentStore store) : UserFeedQuery.WarpEnvelope(
+public sealed class PostgresUserFeedWarp(IDocumentStore store) : UserFeedQuery.WarpEnvelope(
     (userId, limit, recall, condition) => ...,
     typeof(User), typeof(Post), typeof(Comment)
 );
 
-var warps = new EmptyWarps().With(new PostgresUserFeed(documentStore));
+var warps = new EmptyWarps().With(new PostgresUserFeedWarp(documentStore));
 ```
 
 A warp answers within every scope: an aggregate's results pass the scope's inclusion rule, and a query

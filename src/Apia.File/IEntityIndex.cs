@@ -12,7 +12,7 @@ public interface IEntityIndex
     /// Every entity the index names, in index order, as it stands when the task completes; the stream reads that
     /// state on while later ones are written, and lets go of its files when it ends.
     /// </summary>
-    Task<IndexedEntities> Entities();
+    Task<IndexedBodies> Entities();
 
     /// <summary>
     /// The steps that make the index hold these changes at this sequence, a later change of an id winning over

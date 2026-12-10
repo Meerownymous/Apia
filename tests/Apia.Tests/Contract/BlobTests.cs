@@ -320,7 +320,7 @@ public sealed class BlobTests
     [ClassData(typeof(Backends))]
     public async Task Entities_Entity_ReturnsNotFound_WhenTheCommitFailed(ITheoryMemories memories)
     {
-        var memory = memories.Memory(new EmptyWarps(), new RefusingStore<Comment>());
+        var memory = memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>());
         var id = Guid.NewGuid();
         var failing = memory.Branches()
             .Branch();
@@ -924,7 +924,7 @@ public sealed class BlobTests
         var memory = new BlobMemory<Poster>(
             new WriteAndRemovalNotingContents(new RamContents(), written, removed),
             new AsIdentity<Poster>(poster => poster.PosterId),
-            memories.Memory(new EmptyWarps(), new RefusingStore<Comment>())
+            memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>())
         );
         var failing = memory.Branches()
             .Branch();
@@ -1251,7 +1251,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Entities_Entity_StreamsTheCommittedBytes_WhenTidyingUpAfterTheCommitFailed(ITheoryMemories memories)
+    public async Task Entities_Entity_StreamsTheCommittedBytes_WhenRemovingRawDataAfterTheCommitFailed(ITheoryMemories memories)
     {
         var memory = memories.Memory(
             new EmptyWarps(),
@@ -1299,7 +1299,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
-    public async Task Branch_Commit_IsCommitted_WhenTidyingUpAfterItFailed(ITheoryMemories memories)
+    public async Task Branch_Commit_IsCommitted_WhenRemovingRawDataAfterItFailed(ITheoryMemories memories)
     {
         var memory = memories.Memory(
             new EmptyWarps(),

@@ -36,7 +36,7 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
 
     public IEntities<T> Entities(IStore<T> store) => new StoredAndStagedEntities(this, store);
 
-    public IStagedChanges Changes(IStore<T> store) => new StagingChanges(this, store);
+    public IStagedChanges Changes(IStore<T> store) => new KeyedStagedChanges(this, store);
 
     /// <summary>The staged saves and removals as they stand now, which later changes leave as they are.</summary>
     private (IReadOnlyDictionary<Guid, T> Saves, IReadOnlySet<Guid> Removals) Standing()
@@ -130,7 +130,7 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
     }
 
     /// <summary>What is staged, over one store, which is asked once for every id read.</summary>
-    private sealed class StagingChanges(KeyedStaging<T> staging, IStore<T> store) : IStagedChanges
+    private sealed class KeyedStagedChanges(KeyedStaging<T> staging, IStore<T> store) : IStagedChanges
     {
         public async Task<IReadOnlyCollection<Changed>> StaleReads()
         {
@@ -138,7 +138,7 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
             var asked = new ReadIds(staging.Reads());
             return asked.Count == 0
                 ? Array.Empty<Changed>()
-                : new MovedReads(
+                : new MovedIds(
                     staging.Reads(),
                     await store.Versions(asked)
                 )
