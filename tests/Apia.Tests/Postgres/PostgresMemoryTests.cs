@@ -1,11 +1,14 @@
 using Apia.Memory.Blueprint;
+using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
+using Apia.Memory;
 using Apia.Postgres;
 using Apia.Query;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
+using Apia.Tests.Query;
 using JasperFx;
 using Marten.Exceptions;
 using Marten;
@@ -498,6 +501,51 @@ public sealed class PostgresMemoryTests
                 )
             )
                 .Count(outcome => outcome.Match(_ => true, _ => false))
+        );
+    }
+
+    [SkippableFact]
+    public async Task Branch_Commit_IsStale_WhenAPostWasStoredThatAWarpCountsByAStatement()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var author = Guid.NewGuid();
+        var branches = new PostgresMemory(
+            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            schema,
+            new EmptyWarps()
+                .With(
+                    new StatementPostCountWarp(connection, schema)
+                ),
+            new EntityBlueprint<Post>(post => post.PostId)
+        )
+            .Branches();
+        var firstBranch = branches.Branch();
+        await firstBranch.Save(
+            new Post(Guid.NewGuid(), author, "the first", 0, DateTime.UtcNow)
+        );
+        await firstBranch.Commit();
+        var countingBranch = branches.Branch();
+        await countingBranch.Projection(
+            new PostCountQuery(author)
+        );
+        var postingBranch = branches.Branch();
+        await postingBranch.Save(
+            new Post(Guid.NewGuid(), author, "the second", 0, DateTime.UtcNow)
+        );
+        await postingBranch.Commit();
+        await countingBranch.Save(
+            new Post(Guid.NewGuid(), author, "the third", 0, DateTime.UtcNow)
+        );
+
+        Assert.Equal(
+            new[] { new ChangedAnswer($"{new PostCountQuery(author)}") },
+            await countingBranch.Commit()
+                .Match(
+                    _ => Array.Empty<ChangedAnswer>(),
+                    stale => stale.Answers
+                )
         );
     }
 }

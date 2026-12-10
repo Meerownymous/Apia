@@ -23,8 +23,9 @@ public sealed class StoreBranch(
 )
     : IBranch
 {
-    private readonly IStores revisionNotingStores = new RevisionNotingStores(stores, revisions);
+    private readonly IStores revisionNotingStores = new RevisionNotingStores(stores, identities, revisions);
     private readonly ConcurrentQueue<(IProjectionQuery<bool> Question, IStagings Snapshot)> questions = new();
+    private readonly ConcurrentDictionary<Type, Action<IStagings>> renewals = new();
     private readonly Lazy<Guid> revisionId = new(RandomRevisionId);
 
     /// <summary>The branch that stages its entities under the ids of these identities.</summary>
@@ -77,16 +78,23 @@ public sealed class StoreBranch(
         );
     }
 
-    /// <summary>Saves a revision of the entity.</summary>
+    /// <summary>Saves a revision of the entity along with the commit.</summary>
+    // Staged ahead of a question, the revision would be read as saved, and its stored version go unnoted.
     private void Renew<T>() =>
-        revisions.Staging<Revision<T>>()
-            .Save(
-                new Revision<T>(revisionId.Value)
-            );
+        renewals.TryAdd(
+            typeof(T),
+            stagings =>
+                stagings.Staging<Revision<T>>()
+                    .Save(
+                        new Revision<T>(revisionId.Value)
+                    )
+        );
 
     /// <summary>The outcome of what is staged, resting on these revisions, which it leaves unnamed.</summary>
     private async Task<OneOf<Committed, Stale>> Outcome(IStagings revisionReads)
     {
+        foreach (var renewal in renewals.Values)
+            renewal(revisionReads);
         var outcome = await commit.Write(
             new JoinedStagings(staged, revisionReads)
         );
@@ -120,7 +128,7 @@ public sealed class StoreBranch(
     {
         var movedReads = await revisionReads.Changes(stores)
             .StaleReads();
-        var renewedReads = movedReads.Count == 0 ? revisionReads : revisionReads.Snapshot();
+        var renewedReads = movedReads.Count == 0 ? revisionReads : new KeyedStagings(identities);
         var changedAnswers = movedReads.Count == 0 ? [] : await ChangedAnswers(renewedReads);
         return await (
             stale.Changes.Count + changedAnswers.Count > 0
@@ -143,7 +151,7 @@ public sealed class StoreBranch(
     private async Task<IReadOnlyCollection<ChangedAnswer>> ChangedAnswers(IStagings revisionReads)
     {
         var changedAnswers = new List<ChangedAnswer>();
-        var currentStores = new RevisionNotingStores(stores, revisionReads);
+        var currentStores = new RevisionNotingStores(stores, identities, revisionReads);
         foreach (var (question, snapshot) in questions)
         {
             var recall = new AsRecall(

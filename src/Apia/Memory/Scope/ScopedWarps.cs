@@ -10,11 +10,9 @@ namespace Apia.Memory.Scope;
 /// </summary>
 public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
 {
-    private readonly Lazy<IWarps> warpsWithin = new(() => inner.Within(scopes));
-
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, ICondition<T> condition) =>
-        TestsResults<T>()
-            ? warpsWithin.Value.Results(
+        TestsResults<T>() && !inner.Bypasses(query, scopes)
+            ? inner.Results(
                 query,
                 recall,
                 new IsInScope<T>(scopes)
@@ -29,13 +27,15 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             : new None(query.GetType());
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall) =>
-        warpsWithin.Value.Result(query, recall);
+        inner.Bypasses(query, scopes)
+            ? new None(query.GetType())
+            : inner.Result(query, recall);
 
-    public IWarps Within(IScopes furtherScopes) =>
-        new ScopedWarps(
-            inner.Within(furtherScopes),
-            scopes
-        );
+    public bool Bypasses<T>(IAggregateQuery<T> query, IScopes furtherScopes) =>
+        inner.Bypasses(query, furtherScopes);
+
+    public bool Bypasses<T>(IProjectionQuery<T> query, IScopes furtherScopes) =>
+        inner.Bypasses(query, furtherScopes);
 
     /// <summary>Whether the scope of the results states its condition, as it does where there is none.</summary>
     private bool TestsResults<T>() =>

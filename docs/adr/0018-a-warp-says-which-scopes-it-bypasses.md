@@ -15,7 +15,9 @@ What it reads through its recall passes the scopes already, and an aggregate's r
 public bool Bypasses(IScopes scopes) => scopes.Covers<Post>() || scopes.Covers<Comment>();
 ```
 
-`IWarps.Within(scopes)` gives those that bypass none of the scopes, and a query without one among them answers by itself.
+`IWarps.Bypasses(query, scopes)` asks the query's warp, and where it bypasses one of the scopes, the query answers by
+itself. Amended by [ADR-0039](0039-a-query-its-warp-answers-is-a-question-too.md): the entities `Bypasses` asks for are those a
+branch's commit rests on.
 
 `AnswerVerifyingWarps` is a decorator for an application's tests. It answers every warped question by the query's own
 implementation as well and fails when the answers differ. For every entity the query reads past the warp's recall, it
