@@ -8,8 +8,8 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// Entities of type T kept in files; a write is staged among the given files and shows once they are published, reads
-/// run beside each other, and All streams one state to its end.
+/// Entities of type T kept in files; a write is staged among the given files, reads run beside each other, and All
+/// streams one state to its end.
 /// </summary>
 public sealed class FileStore<T>(
     IIdentity<T> identity,
@@ -67,7 +67,7 @@ public sealed class FileStore<T>(
         );
     }
 
-    /// <summary>Throws where the stored versions contradict a read, before anything is staged.</summary>
+    /// <summary>Throws where the stored versions contradict a read.</summary>
     private static void Refuse(Reads read, IReadOnlyDictionary<Guid, Guid> stored)
     {
         if (new StaleIds(read, stored)

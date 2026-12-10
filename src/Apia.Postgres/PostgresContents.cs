@@ -67,7 +67,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
         }
     }
 
-    /// <summary>The raw data under the location, its parts handed through a pipe that owns the connection from here.</summary>
+    /// <summary>The raw data under the location, as a stream that owns the connection.</summary>
     private async Task<Stream> Streamed(NpgsqlConnection connection, Guid location)
     {
         var query = new NpgsqlCommand($"select data from {Table()} where id = @id order by part", connection);

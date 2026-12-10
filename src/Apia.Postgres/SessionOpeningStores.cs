@@ -7,8 +7,7 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// Stores that open a session of their own for each read, so several tasks may read at once, and refuse every write
-/// with InvalidOperationException.
+/// Stores that open a session of their own for each read and refuse every write with InvalidOperationException.
 /// </summary>
 public sealed class SessionOpeningStores(
     IDocumentStore store, IIdentities identities, ITargetedStores<IDocumentSession> specialised

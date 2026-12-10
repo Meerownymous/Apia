@@ -24,9 +24,9 @@ public interface IStore<T>
     IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 
     /// <summary>
-    /// Stores the given entities under fresh versions and removes the given ids, all or nothing, resting on the given
-    /// reads: where one has moved, nothing is written and <see cref="System.Data.DBConcurrencyException"/> is thrown.
-    /// A store that holds its writing back throws when that writing is published.
+    /// Stores the given entities under fresh versions and removes the given ids, all or nothing; where one of the given
+    /// reads has moved, nothing is written and <see cref="System.Data.DBConcurrencyException"/> is thrown, once the
+    /// store writes.
     /// </summary>
     Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read);
 }

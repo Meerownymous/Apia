@@ -12,18 +12,19 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// A commit in one serializable transaction: the reads are asked in the batch of the writes, and one that has moved
-/// makes the outcome Stale, as a question does whose types were written since; a transaction the database refuses throws.
+/// A commit in one serializable transaction of the given document store; a transaction the database refuses throws.
 /// </summary>
 public sealed class PostgresCommit(
     IDocumentStore store, IIdentities identities, ITargetedStores<IDocumentSession> stores
 )
     : CommitEnvelope(async staged =>
     {
+        // Marten creates a table on a connection of its own, and transactions may hold every connection of a narrow pool.
         await CreateTables(store, identities, stores, staged);
         await using var connection = store.Storage.Database.CreateConnection();
         await connection.OpenAsync();
         // The transaction is opened here, so whatever Marten writes lands only when it is committed here.
+        // One that reads a whole table is refused as soon as another transaction writes a row of it.
         await using var transaction = await (
             staged.Questions().Count == 0
                 ? SerializableTransaction(connection)
@@ -45,20 +46,15 @@ public sealed class PostgresCommit(
 
     })
 {
-    /// <summary>
-    /// The type versions each type has. Every commit writes one of them, so two commits that run at once meet in one
-    /// of 64 cases. Every memory over one database counts on the same number.
-    /// </summary>
+    /// <summary>The number of versions kept of each type.</summary>
+    // Every memory over one database has to use the same number.
     private const int VERSIONS_PER_TYPE = 64;
 
     /// <summary>A serializable transaction of the connection.</summary>
     private static async Task<NpgsqlTransaction> SerializableTransaction(NpgsqlConnection connection) => await
         connection.BeginTransactionAsync(IsolationLevel.Serializable);
 
-    /// <summary>
-    /// A serializable transaction of the connection that reads single rows by their index. Postgres refuses a
-    /// transaction that read a table as a whole once another one wrote any row of it.
-    /// </summary>
+    /// <summary>A serializable transaction of the connection that reads rows by their index.</summary>
     private static async Task<NpgsqlTransaction> RowReadingTransaction(NpgsqlConnection connection)
     {
         var transaction = await SerializableTransaction(connection);
@@ -69,11 +65,7 @@ public sealed class PostgresCommit(
         return transaction;
     }
 
-    /// <summary>
-    /// Creates the document tables of these changes, and the one of the type versions, ahead of opening the
-    /// transaction: Marten creates a table on a connection of its own, and transactions may hold every connection of
-    /// a narrow pool.
-    /// </summary>
+    /// <summary>Creates the document tables of these changes, and the one of the type versions.</summary>
     private static async Task CreateTables(
         IDocumentStore store,
         IIdentities identities,
@@ -97,10 +89,7 @@ public sealed class PostgresCommit(
             await store.Storage.Database.EnsureStorageExistsAsync(document);
     }
 
-    /// <summary>
-    /// Committed once what the stores queued has gone out as one batch and the transaction has committed, or
-    /// Stale naming every read the batch found moved.
-    /// </summary>
+    /// <summary>Committed where the transaction goes through, Stale naming each moved read that refuses it.</summary>
     private static async Task<OneOf<Committed, Stale>> PublishedOutcome(
         IDocumentSession session, DbTransaction transaction, Committed committed
     )

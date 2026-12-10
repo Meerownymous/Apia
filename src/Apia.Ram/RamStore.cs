@@ -8,7 +8,7 @@ using OneOf;
 
 namespace Apia.Ram;
 
-/// <summary>Entities of type T kept in the process; a write is staged among the given writings and shows once they are published.</summary>
+/// <summary>Entities of type T kept in the process; a write is staged among the given writings.</summary>
 public sealed class RamStore<T>(IIdentity<T> identity, IStagedWritings writings) : IStore<T>
 {
     private readonly ConcurrentDictionary<Guid, Versioned<T>> entities = new();

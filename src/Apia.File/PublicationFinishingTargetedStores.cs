@@ -4,8 +4,8 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// The given stores, each read under the guard once an interrupted publication of the staged files is finished; each
-/// is made with the staged files as already resumed.
+/// The given stores, each read under the guard once an interrupted publication of the staged files is finished; each is
+/// made with staged files whose Resume completes at once.
 /// </summary>
 public sealed class PublicationFinishingTargetedStores(ITargetedStores<IStagedFiles> inner, IGuard guard) : ITargetedStores<IStagedFiles>
 {

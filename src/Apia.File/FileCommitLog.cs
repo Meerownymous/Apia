@@ -8,14 +8,13 @@ using Apia;
 namespace Apia.File;
 
 /// <summary>
-/// The commit log of one directory, <c>.apia.&lt;generation&gt;.log</c>: a head naming the sequence it starts at,
-/// then one frame per commit, its sequence and length, the changed entities with their bytes, the steps they leave
-/// waiting, and a checksum. Only the last frame can be cut short, so the checksum is asked of the last frame alone,
-/// and reading goes on from where it last stopped.
+/// The commit log of one directory, kept in <c>.apia.&lt;generation&gt;.log</c>: a head, and a frame for each commit.
 /// </summary>
 /// <param name="directory">The directory the log lies in.</param>
 public sealed class FileCommitLog(string directory) : ICommitLog
 {
+    // A head names the sequence the log starts at. A frame names its sequence and length, the changed entities with their
+    // bytes and the steps they leave waiting, and ends in a checksum. The last frame alone can be cut short.
     // The digits of the widest long.
     private const int LONG_DIGITS = 19;
     // The head of a log: the sequence it starts at and a newline.
@@ -124,14 +123,11 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                 .Max()
             : 0;
 
-    /// <summary>
-    /// The known state while its log is the newest, else the empty state of the newest log. A merge starts the next
-    /// log and older logs go oldest first, so a standing log without a successor is the newest, and a log that is
-    /// gone leaves the newest to be looked up among the files.
-    /// </summary>
+    /// <summary>The known state while its log is the newest, else the empty state of the newest log.</summary>
     private LogState Current(LogState known)
     {
         var generation = known.Generation;
+        // Older logs go oldest first, so a log that is gone leaves the newest to be looked up among the files.
         // The successor is asked for first: a log still standing after its successor was found missing had none.
         while (System.IO.File.Exists(
             Log(generation + 1)
@@ -144,7 +140,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         return generation == known.Generation ? known : Empty(generation);
     }
 
-    /// <summary>The state of a log of this generation before its head is read.</summary>
+    /// <summary>The state of a log of this generation that holds nothing.</summary>
     private LogState Empty(long generation) =>
         new(
             Log(generation),

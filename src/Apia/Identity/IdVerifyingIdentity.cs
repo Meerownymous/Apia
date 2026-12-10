@@ -15,7 +15,7 @@ public sealed class IdVerifyingIdentity<T>(IIdentities identities) : IdentityEnv
     /// <summary>The id of type T as the identities state it, compiled once and kept as long as they live.</summary>
     private static readonly ConditionalWeakTable<IIdentities, Func<T, Guid>> Compiled = new();
 
-    /// <summary>The id of type T as those identities state it, ready to be read from an entity.</summary>
+    /// <summary>The id of type T as those identities state it, as a function of the entity.</summary>
     private static Func<T, Guid> Read(IIdentities identities) =>
         identities.Identity<T>()
             .Match(

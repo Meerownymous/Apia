@@ -45,7 +45,7 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
         return copy;
     }
 
-    /// <summary>An empty staging of the type, kept from now on.</summary>
+    /// <summary>An empty staging of the type, kept.</summary>
     private IStaging<T> FirstStaging<T>() =>
         KeptStaging(
             new KeyedStaging<T>(
@@ -53,7 +53,7 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
             )
         );
 
-    /// <summary>The staging, kept from now on.</summary>
+    /// <summary>The given staging, kept.</summary>
     private IStaging<T> KeptStaging<T>(IStaging<T> staging)
     {
         touched[typeof(T)] = staging;

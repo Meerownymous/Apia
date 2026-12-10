@@ -36,6 +36,7 @@ Each smell reads *what it is* → *how to fix*.
 - **Content for Container**: reads as what it holds, yields or tests (`EveryUser`, a filter). → name the thing itself.
 - **Mechanism**: tells how it is made, stored or once came to be (`HashMapPrices`, `NewParser`). → what it is.
 - **Idle Word**: can go without loss (`Data`, `Info`, `Manager`, `Impl`). → drop it, or find the word it stands in for.
+- **Flow Doc**: the doc sentence tells the thing's part in a flow: who uses it, what another thing does with it, what comes before or after, why it is needed there ("The state of all orders; every commit that writes one renews it"). → what the thing is, alone; the reason moves to a comment at the step that needs it. Always a hard finding: whoever has to know the flow to understand the sentence is told nothing by it.
 - **Frozen Case**: a type or function named for one case of what it could be handed (`AdminAnna` as a class). → take the case as a parameter.
 
 **Language**, the names together:
@@ -46,24 +47,30 @@ Each smell reads *what it is* → *how to fix*.
 - **Sibling-Blind**: as true of its siblings as of itself (`DefaultStore`, `Store` implementing `IStore`). → what the others lack.
 - **Borrowed Noun**: ends in the noun of an interface or concept it is none of (`PriceRepository`, a list of prices). → its own noun.
 - **Wrong Number**: singular for many, plural for one. → the number of what it is.
+- **Misplaced**: the folder says the thing belongs to something it does not, or the name or doc sentence says what it belongs to because the folder does not. → the folder it belongs in; folders, subfolders and where they stand signal belonging.
 - **Off Glossary**: a word the glossary says to avoid, or one it has a better word for. → the glossary's word.
 
 ### 2. Take the inventory
 
 Pin the scope: with a fixed point from the user (commit, branch, tag), the names that `git diff <fixed-point>...HEAD` adds or changes; otherwise the whole repo. Confirm the fixed point resolves and the diff is non-empty. The names are the types, the members they offer, their private static methods and their constants, or the exported functions; local names join when the user asks. A private static method is named as an object is, for what it represents, and a constant for the quantity it is. Vendored and generated code stays out.
 
-Write two files to the temp directory, both sorted so that siblings, the names that implement or extend the same thing, stand together:
+Write three files to the temp directory, all sorted so that siblings, the names that implement or extend the same thing, stand together:
 
 - **inventory**: kind, name (a member with its owner), what it implements or extends, its doc sentence, path and line.
 - **names**: the first three columns.
+- **docs**: each declaration line with its constructor parameters, and its doc sentence; private members and constants included.
 
 Done when the inventory's count matches a second count made another way, such as the declaration keywords in the source. An inventory cut by an output limit passes every name it dropped as sound.
 
-### 3. Spawn both sub-agents in parallel
+### 3. Spawn the three sub-agents in parallel
 
 **Cold reader prompt** carries the path of the names file and the brief, and leaves the repo unmentioned:
 
 > "Read this one file. For each name, write what you expect behind it: what it is, what it does, what it hands back or changes. Mark each *sure* or *guess*, and say what you could not tell. One line per name, every name in the file, written to a file beside it. These names are all you read."
+
+**Doc reader prompt** carries the path of the docs file and the brief, and leaves the repo unmentioned:
+
+> "Read this one file. Take each sentence as all there is: you know its declaration line and nothing of who uses it. Report every sentence that tells a part in a flow: who uses the thing, what another thing does with it, what happens before or after, why it is needed there, 'still', 'already', 'from now on', 'then', 'so that' pointing at someone else's work. Behaviour of the thing itself passes, and so does the exception its caller meets. For each: the sentence, the word that gives it away, and a sentence that says what the thing is, alone. Every sentence accounted for."
 
 Above 150 names, give each reader a share of them, siblings together.
 
@@ -75,11 +82,13 @@ Above 150 names, give each reader a share of them, siblings together.
 
 Spawn a **judge** with the predictions, the inventory, the guide's rules and the Truth smells pasted in full:
 
-> "Hold each prediction against its declaration and doc sentence, and open the source where they leave a doubt. Report every name whose prediction was wrong or a guess: the prediction, the fact, the smell or documented rule behind the gap. A wrong prediction is a finding even where the name looks fine once the code is known. Where the doc sentence itself describes the callers or the flow, say so. Every name accounted for; under 400 words beside the list."
+> "Hold each prediction against its declaration and doc sentence, and open the source where they leave a doubt. Report every name whose prediction was wrong or a guess: the prediction, the fact, the smell or documented rule behind the gap. A wrong prediction is a finding even where the name looks fine once the code is known. Every name accounted for; under 400 words beside the list."
 
 ### 5. Propose
 
-Present `## Truth` and `## Language`, and keep them separate. Then the renames, a table grouped by family: today's name, the proposal, the reason in a few words.
+Present `## Truth` and `## Language`, and keep them separate; the doc reader's findings stand under Truth. Then the renames, a table grouped by family: today's name, the proposal, the reason in a few words. Each Flow Doc follows with its new sentence.
+
+Before any of it goes out, hold your own new names and sentences against Flow Doc as well: whoever has just read the code writes the flow into them.
 
 Write each proposal the way a name is found: one sentence that describes the thing by itself, shortened to what its siblings lack. Hold it against both lists of smells, check that it is free, and carry it through the whole family. A name that resists is a **design finding**: the thing does two jobs, does another's job, or should be a parameter. Say which.
 

@@ -1,8 +1,8 @@
 namespace Apia.Ram;
 
-/// <summary>A write that waits to be written, its ids resolved.</summary>
+/// <summary>Saves and removals of entities.</summary>
 public interface IWriting
 {
-    /// <summary>Writes it, once.</summary>
+    /// <summary>Writes the saves and removals, once.</summary>
     Task Write();
 }

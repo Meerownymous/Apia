@@ -37,8 +37,8 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         Answers(query) ? inner.ReadTypes(query) : new None(query.GetType());
 
     /// <summary>
-    /// Whether every scoped type the aggregate's warp names is the type of its results, which the scope tests one by
-    /// one, and the scope of that type states its condition, so a warp that limits its read narrows first.
+    /// Whether every scoped type the aggregate's warp names is the type of its results, and the scope of that type
+    /// states its condition.
     /// </summary>
     private bool Answers<T>(IAggregateQuery<T> query) =>
         inner.ReadTypes(query)
@@ -54,7 +54,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                         _ => true
                     );
 
-    /// <summary>Whether the projection's warp names only unscoped types, since the scope tests entities and a projection computes a value.</summary>
+    /// <summary>Whether every type the projection's warp names is unscoped.</summary>
     private bool Answers<T>(IProjectionQuery<T> query) =>
         inner.ReadTypes(query)
             .Match(named => !named.Any(scopes.Covers), _ => true);

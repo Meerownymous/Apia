@@ -160,16 +160,13 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
         return steps;
     }
 
-    /// <summary>The type's name as its files carry it, a generic type's arguments spelled out so that two of its kinds keep files apart.</summary>
+    /// <summary>The type's name in its file names, a generic type's arguments spelled out.</summary>
     private static string Named(Type type) =>
         type.IsGenericType
             ? $"{type.Name[..type.Name.IndexOf('`')]}-{string.Join("-", type.GetGenericArguments().Select(Named))}"
             : type.Name;
 
-    /// <summary>
-    /// An erasure over each run of these places lying one behind another, so that entities ended together are
-    /// overwritten as one.
-    /// </summary>
+    /// <summary>One erasure for each run of these places lying one behind another.</summary>
     private static IReadOnlyList<Erasure> Erasures(IEnumerable<StoredPlace> places, Readers waiting)
     {
         var erasures = new List<Erasure>();

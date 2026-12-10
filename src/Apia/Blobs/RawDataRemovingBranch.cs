@@ -6,13 +6,9 @@ using OneOf;
 namespace Apia.Blobs;
 
 /// <summary>
-/// The given branch, whose commit removes from the contents what it leaves without a blob: the unnamed raw data where
-/// it goes through, the written raw data where it goes stale or throws.
-/// </summary>
-/// <remarks>
-/// A commit that throws may have gone through all the same, which the committed blobs tell; where they cannot be
+/// The given branch, whose commit removes the raw data it leaves without a blob; where the committed blobs cannot be
 /// read, all raw data stays.
-/// </remarks>
+/// </summary>
 public sealed class RawDataRemovingBranch<TDetails>(
     IContents contents,
     IReadOnlyCollection<Guid> written,
@@ -46,7 +42,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
         return outcome;
     }
 
-    /// <summary>The outcome of the commit; one that throws may have gone through, which the committed blobs tell.</summary>
+    /// <summary>The outcome of the commit.</summary>
     private async Task<OneOf<Committed, Stale>> Outcome()
     {
         try
@@ -55,12 +51,15 @@ public sealed class RawDataRemovingBranch<TDetails>(
         }
         catch
         {
+            // A commit that throws may have gone through all the same, which the committed blobs tell.
             await RemoveAfterThrow();
             throw;
         }
     }
 
-    /// <summary>Removes what a commit that threw leaves over; where the committed blobs cannot be read, all raw data stays.</summary>
+    /// <summary>
+    /// Removes the raw data left without a blob; where the committed blobs cannot be read, all raw data stays.
+    /// </summary>
     private async Task RemoveAfterThrow()
     {
         try
@@ -72,7 +71,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
         }
     }
 
-    /// <summary>Removes the raw data left without a blob; contents that fail leave it behind, and the commit's outcome stands.</summary>
+    /// <summary>Removes the given raw data, as far as the contents let go of it.</summary>
     private async Task Remove(IReadOnlyCollection<Guid> leftover)
     {
         try

@@ -45,7 +45,7 @@ public sealed class RetryingCommit(IStores stores, ICommit inner)
 {
     private static readonly TimeSpan LONGEST_WAIT = TimeSpan.FromSeconds(30);
 
-    /// <summary>The reads that have been overwritten since.</summary>
+    /// <summary>The reads of the staged changes that the stores contradict.</summary>
     private static Task<IReadOnlyCollection<Changed>> Overtaken(IStores stores, IStagings staged) =>
         staged.Changes(stores)
             .StaleReads();

@@ -1,6 +1,6 @@
 namespace Apia.Ram;
 
-/// <summary>Staged writings kept in the process, staged and published by one task at a time.</summary>
+/// <summary>Staged writings kept in the process, for one task at a time.</summary>
 public sealed class RamStagedWritings : IStagedWritings
 {
     private readonly List<IWriting> staged = new();

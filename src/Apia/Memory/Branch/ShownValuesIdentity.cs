@@ -23,7 +23,7 @@ public sealed class ShownValuesIdentity<T>()
     private static readonly JsonSerializerOptions JSON_OPTIONS = JsonOptions();
     private static readonly ConcurrentDictionary<JsonTypeInfo, bool> PLAIN_TYPES = new();
 
-    /// <summary>The options of JSON, fields counting beside properties, so that a tuple shows what it holds.</summary>
+    /// <summary>The options of JSON, fields counting beside properties.</summary>
     private static JsonSerializerOptions JsonOptions()
     {
         var options = new JsonSerializerOptions(JsonSerializerOptions.Default) { IncludeFields = true };

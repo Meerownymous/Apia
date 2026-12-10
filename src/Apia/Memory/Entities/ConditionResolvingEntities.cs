@@ -81,7 +81,8 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
                 ? piece
                 : Value(piece);
 
-        /// <summary>That piece as the value it evaluates to, typed as the piece it replaces; interpreted, measured at 1,4 µs against 28 µs compiled.</summary>
+        /// <summary>That piece as the value it evaluates to, typed as the piece it replaces.</summary>
+        // Interpreting takes 1,4 µs, where compiling takes 28 µs.
         private static Piece Value(Piece piece) =>
             new(
                 Expression.Constant(

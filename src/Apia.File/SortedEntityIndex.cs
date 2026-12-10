@@ -10,8 +10,8 @@ namespace Apia.File;
 
 /// <summary>
 /// An entity type's index, sorted by id and of a fixed width, which finds one id in the same short time however many
-/// entities it names, and the bodies it names, to which a merge appends; a directory holding the type in the format
-/// of an earlier version throws InvalidOperationException.
+/// entities it names, and the bodies it names; a directory holding the type in the format of an earlier version throws
+/// InvalidOperationException.
 /// </summary>
 /// <param name="directory">The directory the type's files lie in.</param>
 /// <param name="type">The name of the entity type, which its files start with.</param>
@@ -139,7 +139,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
         );
     }
 
-    /// <summary>Whether the type has no index here yet; files in an earlier backend's format throw.</summary>
+    /// <summary>Whether the type has no index here; files in an earlier format throw.</summary>
     private bool Absent()
     {
         var absent = !System.IO.File.Exists(IndexFile());
@@ -169,11 +169,11 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     /// <summary>The path of the one JSON document in which an earlier version kept the type.</summary>
     private string SingleDocument() => Path.Combine(directory, $"{type}.json");
 
-    /// <summary>An index opened for reading; a merge replaces it whole and never writes into it.</summary>
+    /// <summary>An index opened for reading.</summary>
     private static FileStream Opened(string path) =>
         new(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
 
-    /// <summary>Bodies opened for reading beside the merge that appends to them.</summary>
+    /// <summary>Bodies opened for reading beside a writer that appends to them.</summary>
     private static SafeFileHandle Handle(string path) =>
         System.IO.File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
@@ -534,10 +534,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     private static Task Emit(IndexChange change, Func<FreshBody, Task> fresh) =>
         change.Entry.Match(fresh, _ => Task.CompletedTask);
 
-    /// <summary>
-    /// The saved entities appended to the bodies where they stand, behind every byte a read of the old index
-    /// reaches, and the index naming them, left pending.
-    /// </summary>
+    /// <summary>The saved entities appended to the bodies, and the index naming them, left pending.</summary>
     private async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> Appended(
         Stream old,
         IndexHead head,
@@ -583,8 +580,8 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     }
 
     /// <summary>
-    /// Bodies holding the live entities alone, the kept ones copied byte for byte in runs, and the index naming
-    /// them, both left pending; the bodies they replace wait for their readers.
+    /// Bodies holding the live entities alone, the kept ones copied byte for byte in runs, and the index naming them,
+    /// both left pending, with the leftovers of the replaced bodies.
     /// </summary>
     private async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> Compacted(
         Stream old,

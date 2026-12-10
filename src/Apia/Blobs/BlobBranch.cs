@@ -10,10 +10,7 @@ namespace Apia.Blobs;
 /// The given branch, saving and deleting blobs over details of type TDetails as well: a blob's raw data goes into the
 /// contents, and its details go into the branch.
 /// </summary>
-/// <remarks>
-/// Saving or deleting a blob first reads the one it replaces, so of two commits that replace one blob at once the
-/// later answers Stale and the raw data of the first stays.
-/// </remarks>
+/// <remarks>Saving or deleting a blob reads the one it replaces.</remarks>
 public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails> identity, IBranch inner)
     : IBranch
 {
@@ -78,13 +75,11 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
         await contents.Remove(earlier);
     }
 
-    /// <summary>
-    /// Writes the blob's raw data while reading where the raw data it replaces lies; the very first reading ends
-    /// before the writing begins, since on a new database it lays out the schema.
-    /// </summary>
+    /// <summary>Writes the blob's raw data, and tells where the raw data it replaces lies.</summary>
     private async Task<IReadOnlyCollection<Guid>> Replaced(AsBlob<TDetails> blob, BlobHead<TDetails> head)
     {
         var reading = Located(head.Id);
+        // The very first reading lays out the schema of a new database, so it ends before the writing begins.
         if (!hasRead)
             await reading;
         hasRead = true;

@@ -11,9 +11,8 @@ using Weasel.Postgresql;
 namespace Apia.Postgres;
 
 /// <summary>
-/// The reads a writing of one entity type stands on, asked in the batch of that writing and ahead of it; a read
-/// that has moved refuses the batch once it has run, with a <see cref="DBConcurrencyException"/> whose data holds
-/// every moved read of the type under the key <c>typeof(Changed)</c>.
+/// The given reads of one entity type, verified by the database; where one has moved, a <see
+/// cref="DBConcurrencyException"/> carries every moved one in its data under the key <c>typeof(Changed)</c>.
 /// </summary>
 public sealed class ReadVerifyingOperation(IDocumentType mapping, Reads read) : IStorageOperation
 {

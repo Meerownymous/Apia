@@ -38,7 +38,8 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - A method that returns something is a noun, and one that acts is a verb. A bool method states a fact: Includes, CanWrite.
 - A private static method is named like an object, for what it represents: RowReadingTransaction. Its doc comment describes that, the mechanism left to the code.
 - A constant is written in capitals and named for the quantity or the thing it is, its unit included: MAX_LOG_BYTES, TURN_FILE_NAME. A number that stands for something is a constant, and one built from others spells the sum: LONG_DIGITS + 1.
-- A namespace is named for its folder, and a folder's name is one that no type already has (docs/adr/0011).
+- What an object belongs to is shown by the folder it stands in, and by where that folder stands. Its name and its doc comment leave it out.
+- Namespaces follow the folders, and a folder's name is one that no type already has (docs/adr/0011).
 
 ### Finding a name
 
@@ -196,6 +197,7 @@ In every file, tests and examples included; the analyzers APIA2001 to APIA2005 c
 - This holds for doc comments, commit messages, ADR headings and reports alike.
 - A doc comment is one sentence where one will do.
 - A doc comment describes its object by itself: what it is and how it behaves, in terms of its own constructor parameters and members. Someone who knows none of its callers understands it. "The entities a branch's recall reads" became "The entities of the given stores with the staged changes applied".
+- A doc comment that places its object in a flow is forbidden: who uses it, what another object does with it, what comes before or after, and why it is needed there. "The state of all entities T; every commit that writes one renews it" became "The state of all entities of type T". The reason a step needs stands in the body, as a `//` at that step. `/naming-review` reads every doc comment for this.
 - What a caller has to heed stands there as behaviour, as the answer or the exception it meets. Advice on how to use the library stands in `README.md`.
 
 ## Working on a change

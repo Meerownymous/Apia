@@ -4,10 +4,10 @@ using OneOf;
 namespace Apia.Memory.Branch.Commit;
 
 /// <summary>
-/// A commit into the given stores that keeps versions of the entity types, the given number for each: it renews one
-/// of every type it writes, and answers Stale, writing nothing, where a question rests on versions that have moved.
+/// A commit into the given stores that renews a version of each type it writes; where a question rests on other
+/// versions than the stored ones, it is Stale.
 /// </summary>
-/// <remarks>An outcome that is Stale for moved versions alone names nothing: the answers may hold all the same.</remarks>
+/// <remarks>Stale for versions alone, it names nothing.</remarks>
 public sealed class TypeVersioningCommit(IStores stores, int versionsPerType)
     : CommitEnvelope(async staged =>
     {
@@ -40,14 +40,14 @@ public sealed class TypeVersioningCommit(IStores stores, int versionsPerType)
     {
     }
 
-    /// <summary>The outcome that names the reads which moved beside the versions.</summary>
+    /// <summary>The outcome that names the moved reads.</summary>
     private static async Task<OneOf<Committed, Stale>> StaleOutcome(IStagings staged, IStores stores) =>
         new Stale(
             await staged.Changes(stores)
                 .StaleReads()
         );
 
-    /// <summary>The versions under these ids, read by id so that other types' versions stay unread.</summary>
+    /// <summary>The stored versions under these ids.</summary>
     private static async Task<IReadOnlyCollection<TypeVersion>> StoredVersions(Guid[] ids, IStores stores) =>
         ids.Length == 0
             ? Array.Empty<TypeVersion>()
@@ -96,7 +96,7 @@ public sealed class TypeVersioningCommit(IStores stores, int versionsPerType)
             .Select(type => FreshVersion(type, versionsPerType))
             .ToList();
 
-    /// <summary>A fresh version of the type with this id, in place of one picked at random.</summary>
+    /// <summary>A version of the type with this id, under one of its ids picked at random.</summary>
     private static TypeVersion FreshVersion(Guid type, int versionsPerType) =>
         new(
             VersionId(

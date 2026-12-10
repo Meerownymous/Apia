@@ -8,8 +8,7 @@ using OneOf;
 namespace Apia.Memory.Branch;
 
 /// <summary>
-/// A question whose answer has the given fingerprint and rests on the given versions of the given types; asked again,
-/// it is asked beside the given stagings, and throwing counts as another answer.
+/// A question whose answer has the given fingerprint and rests on the given versions of the given types.
 /// </summary>
 public sealed class AskedQuestion(
     ChangedAnswer changed,
@@ -44,7 +43,7 @@ public sealed class AskedQuestion(
             .Select(new TypeNameIdentity().Of)
             .ToHashSet();
 
-    /// <summary>The question asked again over these stores, resting on these versions where it is answered the same.</summary>
+    /// <summary>Held where these stores answer the question the same, the changed answer otherwise.</summary>
     private async Task<OneOf<Held, ChangedAnswer>> RepeatedAnswer(IStores stores, IReadOnlyCollection<TypeVersion> current)
     {
         var opened = new ConcurrentBag<Type>();
@@ -73,7 +72,7 @@ public sealed class AskedQuestion(
         return holds;
     }
 
-    /// <summary>Rests the answer on these versions, and on these types as well.</summary>
+    /// <summary>Rests the answer on these versions, those of these types among them.</summary>
     private void Rest(IEnumerable<Type> opened, IReadOnlyCollection<TypeVersion> current)
     {
         reopened.UnionWith(opened);

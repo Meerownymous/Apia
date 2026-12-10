@@ -12,14 +12,12 @@ namespace Apia.File;
 
 /// <summary>A memory in files under one directory, for a single process.</summary>
 /// <remarks>
-/// Memories over one directory take turns. A commit is all or nothing across entity types: it appends the entities it
-/// changed to the directory's log as one frame and flushes it to the disk once, and the log is merged into the types'
-/// files every few hundred changes. The bytes of what a commit replaced or deleted are overwritten once no stream
-/// reads a state that named them. A read sees the state before or after a commit. A point read and a commit stay
-/// cheap as a type grows, and All and Matching stream the whole type from one state while commits go ahead. A
-/// directory an earlier version wrote throws InvalidOperationException. A type the given stores hold is kept in
-/// theirs, whose All and Matching take the state they stream by their first entity. A type whose blueprint names a
-/// <see cref="BlobFeature"/> keeps blobs.
+/// Memories over one directory take turns. A commit is all or nothing across entity types, and on the disk once it is
+/// committed. What a commit replaced or deleted is overwritten. A read sees the state before or after a commit. A point
+/// read and a commit stay cheap as a type grows, and All and Matching stream the whole type from one state while
+/// commits go ahead. A directory an earlier version wrote throws InvalidOperationException. A type the given stores
+/// hold is kept in theirs, whose All and Matching take the state they stream by their first entity. A type whose
+/// blueprint names a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
 public sealed class FileMemory(
     string directory, IWarps warps, ITargetedStores<IStagedFiles> stores, params IBlueprints[] types

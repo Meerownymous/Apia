@@ -54,7 +54,9 @@ build checks; a review holds the rest.
 - A constant is written in capitals and named for the quantity or the thing it is, its unit included: `MAX_LOG_BYTES`,
   `TURN_FILE_NAME`. A number that stands for something is a constant, and one built from others spells the sum:
   `HEAD_BYTES = LONG_DIGITS + 1`.
-- A namespace is named for its folder, and a folder's name is one that no type already has
+- What an object belongs to is shown by the folder it stands in, and by where that folder stands. Its name and its doc
+  comment leave it out.
+- Namespaces follow the folders, and a folder's name is one that no type already has
   ([ADR-0011](adr/0011-a-namespace-is-named-for-its-folder.md)).
 
 ### Finding a name
@@ -447,6 +449,15 @@ await recall
   | `AllStoredAndStagedEntities` | The entities a branch's recall reads: each type's staging over what its store holds. | The entities of the given stores with the staged changes applied: a staged save replaces the stored entity, a staged removal leaves it out. |
   | `EmptyWarps` | Warps holding nothing yet: the start of every composition. | Warps that answer no query. |
   | `IStagedFiles.Discard` | Deletes every staged file; a failed commit calls it. | Deletes every staged file and leaves every target as it stands. |
+
+- A doc comment that places its object in a flow is forbidden: who uses it, what another object does with it, what comes
+  before or after, and why it is needed there. The reason a step needs stands in the body, as a `//` at that step:
+
+  | Object | Forbidden | Became |
+  | --- | --- | --- |
+  | `Revision<T>` | The state of all entities T; every commit that writes one renews it. | The state of all entities of type T. |
+  | `Erasure` | Bytes of a file that no index names any longer, overwritten with spaces once the readers of the states that named them have finished. | Bytes of a file to be overwritten, and the readers they wait for. |
+  | `None` | …the entity type of an identity, a store or a scope, the query type of a warp. | The answer of a lookup that found nothing, naming the type it was about. |
 
 - What a caller has to heed stands there as behaviour, as the answer or the exception it meets: "An id of all zeroes
   throws InvalidOperationException". Advice on how to use the library stands in the [README](../README.md).

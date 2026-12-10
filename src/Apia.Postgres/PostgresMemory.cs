@@ -101,8 +101,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     }
 
     /// <summary>
-    /// A Marten store over the schema, which keeps the documents of a type under the member noted for it by the time
-    /// Marten first lays the type out.
+    /// A Marten store over the schema, which keeps the documents of each type under the member noted for it.
     /// </summary>
     private static IDocumentStore Documents(string connection, string schema, IDictionary<Type, MemberInfo> members) =>
         DocumentStore.For(options =>

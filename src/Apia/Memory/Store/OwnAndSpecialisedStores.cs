@@ -2,7 +2,9 @@ using System.Collections.Concurrent;
 
 namespace Apia.Memory.Store;
 
-/// <summary>The stores of its own, with the specialised ones in their place, each made once and for the given target.</summary>
+/// <summary>
+/// The specialised store of each type that has one, made for the given target, and the own store of every other.
+/// </summary>
 public sealed class OwnAndSpecialisedStores<TTarget>(
     IStores own,
     ITargetedStores<TTarget> specialised,

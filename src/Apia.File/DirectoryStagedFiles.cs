@@ -3,12 +3,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>
-/// The staged files of one directory. Publishing appends the changed entities to the log as one frame, flushed to the
-/// disk once, and merges a log that has grown into the indexes of its entity types, by files that move over their
-/// targets together. Bytes and files that come to an end stay recorded until their readers have finished, and are
-/// overwritten and deleted by a publication after that.
-/// </summary>
+/// <summary>The staged files of one directory.</summary>
 /// <param name="directory">The directory the files lie in.</param>
 /// <param name="visible">The guard that the moves run under.</param>
 /// <param name="log">The log the changed entities are appended to.</param>
@@ -73,7 +68,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
 
     public Task<LogState> LogState() => log.State();
 
-    /// <summary>Appends the staged changes to the log as one frame, which moves no file, then settles what waits.</summary>
+    /// <summary>Appends the staged changes to the log.</summary>
     private async Task Append(LogState state)
     {
         await log.Append(
@@ -87,10 +82,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
         await Settle(await log.State());
     }
 
-    /// <summary>
-    /// Merges the log and the staged changes into the indexes of their entity types and starts the next log, recorded
-    /// beside every step that waits, then moves the files under the guard.
-    /// </summary>
+    /// <summary>Merges the log and the staged changes into the indexes of their entity types.</summary>
     private async Task Merge(LogState state)
     {
         var sequence = state.Sequence + 1;
@@ -232,10 +224,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
         await visible.Outcome(Finish);
     }
 
-    /// <summary>
-    /// Moves the files a complete record names, gives back those moves and keeps the record's steps as the ones that
-    /// wait on readers; an incomplete record, which only an earlier version leaves, is discarded with its files.
-    /// </summary>
+    /// <summary>The moves the record names, carried out; an incomplete record is discarded with its files.</summary>
     private async Task<IReadOnlyCollection<PendingMove>> Finish() =>
         System.IO.File.Exists(RecordPath())
             ? Finished(
@@ -290,9 +279,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
     }
 
     /// <summary>
-    /// Overwrites and deletes what the frames of the log leave waiting, once their readers have finished. The bytes
-    /// are left unflushed: the log names them until a merge flushes the bodies they lie in, and carrying them out
-    /// again leaves the same bytes.
+    /// Overwrites and deletes what the frames of the log leave waiting, as far as its readers have finished.
     /// </summary>
     private async Task SettleLogged(LogState state)
     {
@@ -323,7 +310,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
         );
     }
 
-    /// <summary>The waiting steps of this state's log carried out already, none where the log is a new one.</summary>
+    /// <summary>The steps of this state's log that are carried out, none where the log is a new one.</summary>
     private IReadOnlySet<string> Settled(LogState state)
     {
         if (settledLog != state.Generation)
@@ -335,8 +322,8 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
     }
 
     /// <summary>
-    /// Overwrites and deletes what the directory's list of waiting steps names, once their readers have
-    /// finished, flushed to the disk, and records the steps still waiting.
+    /// Overwrites and deletes what the directory's list of waiting steps names, as far as its readers have finished,
+    /// flushed to the disk, and records the others.
     /// </summary>
     private async Task SettleDeferred()
     {
@@ -403,10 +390,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
         );
     }
 
-    /// <summary>
-    /// Deletes these logs, oldest first, up to the first one the system keeps, so every newer log stands as long
-    /// as an older one does.
-    /// </summary>
+    /// <summary>Deletes these logs, oldest first, up to the first one the system keeps.</summary>
     private static void Retire(IEnumerable<Leftover> logs)
     {
         foreach (var log in logs.OrderBy(log => log.Waiting.Generation))
@@ -463,7 +447,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
             ? await System.IO.File.ReadAllLinesAsync(path)
             : Array.Empty<string>();
 
-    /// <summary>Records the steps still waiting, or deletes the list where none do.</summary>
+    /// <summary>Records these steps, or deletes the list where there are none.</summary>
     private async Task Keep(IReadOnlyCollection<OneOf<Erasure, Leftover>> waiting)
     {
         if (waiting.Count > 0)
@@ -603,15 +587,15 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
         }
     }
 
-    /// <summary>The record of a publication under way.</summary>
+    /// <summary>The path of the record of a publication.</summary>
     private string RecordPath() => Path.Combine(directory, ".apia.publication");
 
-    /// <summary>The record while it is being written.</summary>
+    /// <summary>The path the record of a publication is written to.</summary>
     private string RecordingPath() => Path.Combine(directory, ".apia.publication.written");
 
     /// <summary>The steps that wait on readers.</summary>
     private string DeferredPath() => Path.Combine(directory, ".apia.deferred");
 
-    /// <summary>The waiting steps while they are being written.</summary>
+    /// <summary>The path the list of waiting steps is written to.</summary>
     private string DeferringPath() => Path.Combine(directory, ".apia.deferred.written");
 }

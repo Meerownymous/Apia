@@ -17,9 +17,8 @@ public interface IBranch
 
     /// <summary>Stages the given entity under the id its identity gives, in place of any entity of that id.</summary>
     /// <remarks>
-    /// An id of all zeroes and a type without an identity throw InvalidOperationException. The raw data of an
-    /// <see cref="Blobs.AsBlob{T}"/> is read here, in bounded chunks, and a commit that goes stale or fails removes
-    /// it again.
+    /// An id of all zeroes and a type without an identity throw InvalidOperationException. The raw data of an <see
+    /// cref="Blobs.AsBlob{T}"/> is read in bounded chunks.
     /// </remarks>
     Task Save<T>(T entity);
 

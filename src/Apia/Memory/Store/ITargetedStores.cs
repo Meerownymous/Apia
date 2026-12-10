@@ -3,7 +3,7 @@ using OneOf;
 namespace Apia.Memory.Store;
 
 /// <summary>Stores, each made for the target it writes into.</summary>
-/// <typeparam name="TTarget">What a store writes into, such as a session or a set of staged files.</typeparam>
+/// <typeparam name="TTarget">What a store writes into.</typeparam>
 public interface ITargetedStores<in TTarget>
 {
     /// <summary>

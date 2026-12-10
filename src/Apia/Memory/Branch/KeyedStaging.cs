@@ -72,10 +72,7 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
     /// <summary>The id of this entity.</summary>
     private Guid Id(T entity) => identity.Of(entity);
 
-    /// <summary>
-    /// The stored entity, noted at the version it was first read at, so a read that has moved by the next reading
-    /// still counts.
-    /// </summary>
+    /// <summary>The stored entity, its version noted unless an earlier one is.</summary>
     private T Noted(Versioned<T> stored)
     {
         var id = Id(stored.Entity);

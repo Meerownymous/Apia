@@ -7,7 +7,7 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>The given stores, noting the member that a type's identity names before they answer for the type.</summary>
+/// <summary>The given stores, noting the member that the identity of each type names.</summary>
 public sealed class IdMemberNotingTargetedStores(
     IIdentities identities, IDictionary<Type, MemberInfo> members, ITargetedStores<IDocumentSession> inner
 )
@@ -20,9 +20,7 @@ public sealed class IdMemberNotingTargetedStores(
         return inner.Store<T>(session);
     }
 
-    /// <summary>
-    /// Notes the member of type T where its id names one; a computed id leaves the type to Marten's own convention.
-    /// </summary>
+    /// <summary>Notes the member of type T that its id names, where it names one.</summary>
     private void Note<T>(Expression<Func<T, Guid>> id)
     {
         // Looking first spares every later read the lock a write takes; writing twice writes the same member.

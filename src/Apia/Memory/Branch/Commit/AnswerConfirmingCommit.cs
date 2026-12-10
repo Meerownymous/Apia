@@ -4,9 +4,7 @@ using OneOf;
 namespace Apia.Memory.Branch.Commit;
 
 /// <summary>
-/// The given commit over confirmed answers: every question that rests on a type written since is asked again over the
-/// given stores beforehand, and where one is answered differently the outcome is Stale. Where the commit finds a type
-/// written in between, the questions are asked again and the commit follows once more, within a turn of the guard.
+/// The given commit, Stale where the given stores answer a question of the staged changes differently.
 /// </summary>
 public sealed class AnswerConfirmingCommit(IStores stores, IGuard guard, ICommit inner)
     : CommitEnvelope(async staged =>
@@ -19,7 +17,7 @@ public sealed class AnswerConfirmingCommit(IStores stores, IGuard guard, ICommit
         );
     })
 {
-    /// <summary>The commit that asks overtaken questions again one commit at a time.</summary>
+    /// <summary>The commit with a guard of its own, one turn wide.</summary>
     public AnswerConfirmingCommit(IStores stores, ICommit inner)
         : this(
             stores,
@@ -31,7 +29,7 @@ public sealed class AnswerConfirmingCommit(IStores stores, IGuard guard, ICommit
     {
     }
 
-    /// <summary>The outcome over confirmed answers, tried as often as it is overtaken.</summary>
+    /// <summary>The outcome of the last attempt, the first that is final.</summary>
     private static async Task<OneOf<Committed, Stale>> RepeatedOutcome(IStagings staged, IStores stores, ICommit commit)
     {
         var outcome = await ConfirmedOutcome(staged, stores, commit);
@@ -54,7 +52,7 @@ public sealed class AnswerConfirmingCommit(IStores stores, IGuard guard, ICommit
         );
     }
 
-    /// <summary>The outcome of the commit, one that names moved reads naming the changed answers as well.</summary>
+    /// <summary>The outcome of the commit; where it names moved reads, it names the changed answers too.</summary>
     private static async Task<OneOf<Committed, Stale>> AttemptedOutcome(IStagings staged, IStores stores, ICommit commit)
     {
         var outcome = await commit.Outcome(staged);
@@ -107,7 +105,7 @@ public sealed class AnswerConfirmingCommit(IStores stores, IGuard guard, ICommit
         return changed;
     }
 
-    /// <summary>Whether the outcome is Stale naming nothing: types were written, and no answer is known to have changed.</summary>
+    /// <summary>Whether the outcome is Stale and names nothing.</summary>
     private static bool WasOvertaken(OneOf<Committed, Stale> outcome) =>
         outcome.Match(
             _ => false,
