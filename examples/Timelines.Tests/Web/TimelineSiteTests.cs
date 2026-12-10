@@ -2,7 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using Apia.Test.Shared.Seeding;
 using Xunit;
+using Timelines.UseCases.Tags;
 using Timelines.Backend;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
@@ -414,6 +416,40 @@ public sealed class TimelineSiteTests
         await site.Close();
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Open_FindsNoPostOfAnotherVisitor_ByTheLabelTheVisitorGave(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var postId = Guid.NewGuid();
+        await new Scenario(
+            new TravelTimeline(
+                new Visitor("ada"),
+                Guid.NewGuid(),
+                new BelongingPost(postId, "Vienna")
+            ),
+            new Seed<Tag>(
+                new Tag(
+                    Guid.NewGuid(),
+                    postId,
+                    new VisitorIdentity()
+                        .Of(
+                            new Visitor("bob")
+                        ),
+                    "mine"
+                )
+            )
+        )
+            .Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var posts = await client.GetFromJsonAsync<JsonElement>("/people/bob/posts?label=mine");
+        await site.Close();
+
+        Assert.Empty(posts.EnumerateArray());
     }
 
     [SkippableTheory]

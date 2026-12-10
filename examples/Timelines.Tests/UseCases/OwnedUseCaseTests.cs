@@ -1,7 +1,10 @@
 using Apia;
+using Apia.Memory.Blobs;
 using Apia.Test.Shared.Seeding;
 using Timelines.Tests.Backend;
+using Timelines.Tests.Scenarios;
 using Timelines.UseCases;
+using Timelines.UseCases.Photos;
 using Timelines.UseCases.Timelines;
 using Xunit;
 
@@ -80,6 +83,105 @@ public sealed class OwnedUseCaseTests
                     .Run(
                         new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel")
                     )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_ShowsThePhotoOfThePerson(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(
+            travel,
+            new BelongingPost(
+                postId,
+                "Vienna at night",
+                new BelongingPhoto(1, 2, 3)
+            )
+        )
+            .Plant(memory);
+
+        Assert.True(
+            await new OwnedUseCase<Guid, bool>(
+                memory,
+                _ => travel.OwnerId,
+                owned =>
+                    new AsUseCase<Guid, bool>(photoId =>
+                        owned.Recall()
+                            .Entity<AsBlob<Photo>>(photoId)
+                            .Match(_ => true, _ => false)
+                    )
+            )
+                .Run(postId)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_HidesThePhotoOfAnotherPerson(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(
+            travel,
+            new BelongingPost(
+                postId,
+                "Vienna at night",
+                new BelongingPhoto(1, 2, 3)
+            )
+        )
+            .Plant(memory);
+
+        Assert.False(
+            await new OwnedUseCase<Guid, bool>(
+                memory,
+                _ => Guid.NewGuid(),
+                owned =>
+                    new AsUseCase<Guid, bool>(photoId =>
+                        owned.Recall()
+                            .Entity<AsBlob<Photo>>(photoId)
+                            .Match(_ => true, _ => false)
+                    )
+            )
+                .Run(postId)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_RefusesToDeleteThePhotoOfAnotherPerson(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(
+            travel,
+            new BelongingPost(
+                postId,
+                "Vienna at night",
+                new BelongingPhoto(1, 2, 3)
+            )
+        )
+            .Plant(memory);
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
+            async () =>
+                await new OwnedUseCase<Guid, bool>(
+                    memory,
+                    _ => Guid.NewGuid(),
+                    owned =>
+                        new AsUseCase<Guid, bool>(async photoId =>
+                        {
+                            await owned.Branches()
+                                .Branch()
+                                .Delete<AsBlob<Photo>>(photoId);
+                            return true;
+                        })
+                )
+                    .Run(postId)
         );
     }
 }

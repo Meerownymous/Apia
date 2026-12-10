@@ -10,7 +10,7 @@ public sealed class BelongingPhoto(params byte[] raw)
     : BelongingEnvelope<Post>(post =>
         new Seed<AsBlob<Photo>>(
             new AsBlob<Photo>(
-                new Photo(post.PostId, "image/jpeg"),
+                new Photo(post.PostId, post.OwnerId, "image/jpeg"),
                 new GivenContent(
                     new MemoryStream(raw)
                 )

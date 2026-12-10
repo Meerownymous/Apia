@@ -40,7 +40,10 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
     }
 
     private static Task<IReadOnlyList<Timeline>> Owned(IMemory memory, string person) =>
-        new TimelinesByOwner(memory.Recall())
+        memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new TimelinesByOwner(owned.Recall())
+        )
             .Run(
                 new(
                     Id(person)
@@ -48,7 +51,10 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
             );
 
     private static Task<IResult> Started(IMemory memory, string person, NewTimeline timeline) =>
-        new TimelineCreation(memory.Branches())
+        memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new TimelineCreation(owned.Branches())
+        )
             .Run(
                 new(
                     Id(person),

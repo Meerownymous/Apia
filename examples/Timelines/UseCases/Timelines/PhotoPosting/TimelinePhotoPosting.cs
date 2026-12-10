@@ -45,7 +45,7 @@ public sealed class TimelinePhotoPosting(IBranches branches, Func<DateTime> now,
     /// <summary>The photo of the post.</summary>
     private static AsBlob<Photo> Photo(Post post, Wish wish, IContent picture) =>
         new(
-            new Photo(post.PostId, wish.MediaType),
+            new Photo(post.PostId, post.OwnerId, wish.MediaType),
             picture
         );
 

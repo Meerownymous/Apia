@@ -36,7 +36,10 @@ public sealed class PostRoutes(IMemory memory)
     }
 
     private static Task<IReadOnlyList<PostAndLabels>> Tagged(IMemory memory, string person, string label) =>
-        new PostsByOwnerAndTag(memory.Recall())
+        memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new PostsByOwnerAndTag(owned.Recall())
+        )
             .Run(
                 new(
                     Id(person),
