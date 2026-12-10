@@ -4,8 +4,9 @@ using Apia.Test.Shared.Seeding;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
 using Timelines.UseCases;
-using Timelines.UseCases.Photos;
+using Timelines.UseCases.Images;
 using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Videos;
 using Xunit;
 
 namespace Timelines.Tests.UseCases;
@@ -88,17 +89,17 @@ public sealed class OwnedUseCaseTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ShowsThePhotoOfThePerson(IFreshMemories memories)
+    public async Task Run_ShowsTheImageOfThePerson(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
-            travel,
-            new BelongingPost(
-                postId,
-                "Vienna at night",
-                new BelongingPhoto(1, 2, 3)
+        var imageId = Guid.NewGuid();
+        await new Scenario(
+            new JpegImage(imageId, travel.OwnerId, 1, 2, 3),
+            new Seed<Timeline>(
+                travel,
+                new BelongingImagePost(postId, imageId, "Vienna at night")
             )
         )
             .Plant(memory);
@@ -108,29 +109,29 @@ public sealed class OwnedUseCaseTests
                 memory,
                 _ => travel.OwnerId,
                 owned =>
-                    new AsUseCase<Guid, bool>(photoId =>
+                    new AsUseCase<Guid, bool>(imageId =>
                         owned.Recall()
-                            .Entity<AsBlob<Photo>>(photoId)
+                            .Entity<AsBlob<Image>>(imageId)
                             .Match(_ => true, _ => false)
                     )
             )
-                .Run(postId)
+                .Run(imageId)
         );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_HidesThePhotoOfAnotherPerson(IFreshMemories memories)
+    public async Task Run_HidesTheImageOfAnotherPerson(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
-            travel,
-            new BelongingPost(
-                postId,
-                "Vienna at night",
-                new BelongingPhoto(1, 2, 3)
+        var imageId = Guid.NewGuid();
+        await new Scenario(
+            new JpegImage(imageId, travel.OwnerId, 1, 2, 3),
+            new Seed<Timeline>(
+                travel,
+                new BelongingImagePost(postId, imageId, "Vienna at night")
             )
         )
             .Plant(memory);
@@ -140,29 +141,29 @@ public sealed class OwnedUseCaseTests
                 memory,
                 _ => Guid.NewGuid(),
                 owned =>
-                    new AsUseCase<Guid, bool>(photoId =>
+                    new AsUseCase<Guid, bool>(imageId =>
                         owned.Recall()
-                            .Entity<AsBlob<Photo>>(photoId)
+                            .Entity<AsBlob<Image>>(imageId)
                             .Match(_ => true, _ => false)
                     )
             )
-                .Run(postId)
+                .Run(imageId)
         );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RefusesToDeleteThePhotoOfAnotherPerson(IFreshMemories memories)
+    public async Task Run_RefusesToDeleteTheImageOfAnotherPerson(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
-            travel,
-            new BelongingPost(
-                postId,
-                "Vienna at night",
-                new BelongingPhoto(1, 2, 3)
+        var imageId = Guid.NewGuid();
+        await new Scenario(
+            new JpegImage(imageId, travel.OwnerId, 1, 2, 3),
+            new Seed<Timeline>(
+                travel,
+                new BelongingImagePost(postId, imageId, "Vienna at night")
             )
         )
             .Plant(memory);
@@ -173,15 +174,47 @@ public sealed class OwnedUseCaseTests
                     memory,
                     _ => Guid.NewGuid(),
                     owned =>
-                        new AsUseCase<Guid, bool>(async photoId =>
+                        new AsUseCase<Guid, bool>(async imageId =>
                         {
                             await owned.Branches()
                                 .Branch()
-                                .Delete<AsBlob<Photo>>(photoId);
+                                .Delete<AsBlob<Image>>(imageId);
                             return true;
                         })
                 )
-                    .Run(postId)
+                    .Run(imageId)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_HidesTheVideoOfAnotherPerson(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        var videoId = Guid.NewGuid();
+        await new Scenario(
+            new Mp4Video(videoId, travel.OwnerId, 1, 2, 3),
+            new Seed<Timeline>(
+                travel,
+                new BelongingVideoPost(postId, videoId, "Vienna at night")
+            )
+        )
+            .Plant(memory);
+
+        Assert.False(
+            await new OwnedUseCase<Guid, bool>(
+                memory,
+                _ => Guid.NewGuid(),
+                owned =>
+                    new AsUseCase<Guid, bool>(id =>
+                        owned.Recall()
+                            .Entity<AsBlob<Video>>(id)
+                            .Match(_ => true, _ => false)
+                    )
+            )
+                .Run(videoId)
         );
     }
 }

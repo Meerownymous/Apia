@@ -1,10 +1,11 @@
 using Apia.Memory;
-using Apia.Query;
 using Apia.Memory.Scope;
-using Timelines.UseCases.Photos;
+using Apia.Query;
+using Timelines.UseCases.Images;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Tags;
 using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Videos;
 
 namespace Timelines.UseCases;
 
@@ -27,7 +28,7 @@ public sealed class OwnedUseCase<TWish, TOutcome>(
             .Run(wish)
     )
 {
-    /// <summary>Timelines, posts, tags and photos, each visible and writable for this owner alone.</summary>
+    /// <summary>Timelines, posts, tags, images and videos, each visible and writable for this owner alone.</summary>
     private static IScopes OwnerScopes(Guid ownerId) =>
         new EmptyScopes()
             .With(
@@ -40,6 +41,9 @@ public sealed class OwnedUseCase<TWish, TOutcome>(
                 new OwnerScope<Tag>(tag => tag.OwnerId, ownerId)
             )
             .With(
-                new BlobOwnerScope<Photo>(photo => photo.OwnerId, ownerId)
+                new BlobOwnerScope<Image>(image => image.OwnerId, ownerId)
+            )
+            .With(
+                new BlobOwnerScope<Video>(video => video.OwnerId, ownerId)
             );
 }

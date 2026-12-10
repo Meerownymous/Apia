@@ -33,20 +33,20 @@ public sealed class TimelinePosting(IBranches branches, Func<DateTime> now)
     private static Unacceptable Refusal(Wish wish) =>
         new($"A {wish.Kind} cannot be remembered from \"{wish.Content}\".");
 
-    /// <summary>The post the wish asks for, posted at this moment.</summary>
+    /// <summary>The post the wish asks for, showing no blob and posted at this moment.</summary>
     private static Post NewPost(Wish wish, Func<DateTime> now) =>
-        new(Guid.NewGuid(), wish.TimelineId, wish.OwnerId, wish.Kind, wish.Content, now());
+        new(Guid.NewGuid(), wish.TimelineId, wish.OwnerId, wish.Kind, wish.Content, Guid.Empty, now());
 
     /// <summary>
-    /// Whether the content is what the kind remembers: a web address for a link, some words for a place or a text. A
-    /// photo, which comes with a picture, is refused.
+    /// Whether the content is what the kind remembers: a web address for a link, some words for a place or a text. An
+    /// image or a video, which comes with raw data, is refused.
     /// </summary>
     private static bool Acceptable(Wish wish) =>
         wish.Kind switch
         {
             PostKind.Link => Uri.TryCreate(wish.Content, UriKind.Absolute, out var address)
                 && address.Scheme is "http" or "https",
-            PostKind.Photo => false,
+            PostKind.Image or PostKind.Video => false,
             _ => !string.IsNullOrWhiteSpace(wish.Content)
         };
 }

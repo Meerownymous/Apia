@@ -1,0 +1,22 @@
+using Apia;
+using Apia.Memory;
+using Apia.Memory.Blobs;
+using OneOf;
+using Timelines.UseCases.Posts;
+
+namespace Timelines.UseCases.Images.ByPost;
+
+/// <summary>The image that a post shows, as a blob.</summary>
+public sealed class ImageByPost(IRecall recall)
+    : UseCaseEnvelope<ImageByPost.Wish, OneOf<AsBlob<Image>, NoSuchImage>>(async wish =>
+    {
+        var imageId = await recall.Entity<Post>(wish.PostId)
+            .Match(post => post.BlobId, _ => Guid.Empty);
+        return await recall.Entity<AsBlob<Image>>(imageId) is { Value: AsBlob<Image> image }
+            ? image
+            : new NoSuchImage(wish.PostId);
+    })
+{
+    /// <summary>A person's wish to see the picture of one of their image posts.</summary>
+    public sealed record Wish(Guid OwnerId, Guid PostId);
+}

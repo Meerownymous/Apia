@@ -12,6 +12,9 @@ public enum PostKind
     /// <summary>A text, whose content is the text itself.</summary>
     Text,
 
-    /// <summary>A photo, whose content is its caption and whose picture is the photo kept under the post's id.</summary>
-    Photo
+    /// <summary>An image, whose content is its caption and whose picture is the image that the blob id of the post names.</summary>
+    Image,
+
+    /// <summary>A video, whose content is its caption and whose footage is the video that the blob id of the post names.</summary>
+    Video
 }

@@ -1,29 +1,32 @@
 using Apia;
-using Apia.Memory.Blobs;
 using Apia.Memory;
+using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
-using Timelines.UseCases.Photos;
+using Timelines.UseCases.Images;
+using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Tags;
 using Timelines.UseCases.Tags.SharedQueries;
+using Timelines.UseCases.Videos;
 
 namespace Timelines.UseCases.Posts.Deletion;
 
-/// <summary>Deletes a post of the person together with its tags and its photo.</summary>
+/// <summary>Deletes a post of the person together with its tags, and the image or video it shows when no other post shows it.</summary>
 public sealed class PostDeletion(IBranches branches)
     : UseCaseEnvelope<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(async (wish, answer) =>
     {
         var branch = branches.Branch();
-        var known = await branch.Recall()
-            .Entity<Post>(wish.PostId)
-            .Match(_ => true, _ => false);
+        var foundPost = await branch.Recall()
+            .Entity<Post>(wish.PostId);
+        var known = foundPost.Match(_ => true, _ => false);
+        var forgottenPosts = foundPost.Match(post => new[] { post }, _ => []);
         return await answer.Require(known, () => new NoSuchPost(wish.PostId))
             .Then(async () =>
             {
                 await branch.Delete<Post>(wish.PostId);
                 await DeleteTags(branch, wish.PostId);
-                await branch.Delete<AsBlob<Photo>>(wish.PostId);
+                await DeleteUnshownBlobs(branch, forgottenPosts);
                 return await branch.Commit() is { Value: Stale stale } ? stale : new Deleted(wish.PostId);
             });
     })
@@ -40,5 +43,21 @@ public sealed class PostDeletion(IBranches branches)
             )
         )
             await branch.Delete<Tag>(tag.TagId);
+    }
+
+    /// <summary>Deletes the image or video of each given post that no post of the branch shows.</summary>
+    private static async Task DeleteUnshownBlobs(IBranch branch, IReadOnlyCollection<Post> forgottenPosts)
+    {
+        // The posts are deleted already, so the query finds the posts that stay.
+        await foreach (var blob in
+            branch.Aggregate(
+                new UnshownBlobsQuery(forgottenPosts)
+            )
+        )
+            await (
+                blob.Kind == PostKind.Image
+                    ? branch.Delete<AsBlob<Image>>(blob.BlobId)
+                    : branch.Delete<AsBlob<Video>>(blob.BlobId)
+            );
     }
 }

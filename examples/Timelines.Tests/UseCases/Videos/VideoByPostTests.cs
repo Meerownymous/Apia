@@ -5,53 +5,53 @@ using OneOf;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
 using Timelines.UseCases;
-using Timelines.UseCases.Photos;
-using Timelines.UseCases.Photos.ByPost;
 using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Videos;
+using Timelines.UseCases.Videos.ByPost;
 using Xunit;
 
-namespace Timelines.Tests.UseCases.Photos;
+namespace Timelines.Tests.UseCases.Videos;
 
-public sealed class PhotoByPostTests
+public sealed class VideoByPostTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_HandsOutThePhotoOfThePost(IFreshMemories memories)
+    public async Task Run_HandsOutTheVideoOfThePost(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
-            travel,
-            new BelongingPost(
-                postId,
-                "Vienna at night",
-                new BelongingPhoto(1, 2, 3)
+        var videoId = Guid.NewGuid();
+        await new Scenario(
+            new Mp4Video(videoId, travel.OwnerId, 1, 2, 3),
+            new Seed<Timeline>(
+                travel,
+                new BelongingVideoPost(postId, videoId, "Vienna at night")
             )
         )
             .Plant(memory);
 
         Assert.Equal(
-            postId,
-            await new PhotoByPost(memory.Recall())
+            videoId,
+            await new VideoByPost(memory.Recall())
                 .Run(new(travel.OwnerId, postId))
-                .Match(found => found.Details().PostId, _ => Guid.Empty)
+                .Match(found => found.Details().VideoId, _ => Guid.Empty)
         );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchPhoto_WhenThePostBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchVideo_WhenThePostBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
-            travel,
-            new BelongingPost(
-                postId,
-                "Vienna at night",
-                new BelongingPhoto(1, 2, 3)
+        var videoId = Guid.NewGuid();
+        await new Scenario(
+            new Mp4Video(videoId, travel.OwnerId, 1, 2, 3),
+            new Seed<Timeline>(
+                travel,
+                new BelongingVideoPost(postId, videoId, "Vienna at night")
             )
         )
             .Plant(memory);
@@ -59,7 +59,7 @@ public sealed class PhotoByPostTests
         Assert.True(
             await memory.OwnedUseCase(
                 wish => wish.OwnerId,
-                owned => new PhotoByPost(owned.Recall())
+                owned => new VideoByPost(owned.Recall())
             )
                 .Run(new(Guid.NewGuid(), postId))
                 .Match(_ => false, _ => true)
@@ -68,7 +68,7 @@ public sealed class PhotoByPostTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchPhoto_ForAPostWithoutAPicture(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchVideo_ForAPostWithoutFootage(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -80,7 +80,7 @@ public sealed class PhotoByPostTests
             .Plant(memory);
 
         Assert.True(
-            await new PhotoByPost(memory.Recall())
+            await new VideoByPost(memory.Recall())
                 .Run(new(travel.OwnerId, postId))
                 .Match(_ => false, _ => true)
         );

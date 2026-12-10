@@ -22,7 +22,7 @@
   small { opacity: .7; }
   #posts { margin-top: .75rem; }
   figure { margin: .25rem 0 .5rem; }
-  figure img { display: block; max-width: 100%; max-height: 24rem; border-radius: .4rem; }
+  figure img, figure video { display: block; max-width: 100%; max-height: 24rem; border-radius: .4rem; }
   figcaption { margin-top: .25rem; overflow-wrap: anywhere; }
   .tag { border: 1px solid var(--line); border-radius: 1rem; background: none; color: inherit; font-size: .85rem; }
   #problem { color: light-dark(#a40000, #ff9a9a); min-height: 1.45em; margin: .5rem 0 0; }
@@ -60,10 +60,10 @@
       <input id="content" placeholder="What do you want to remember?" aria-label="Content">
       <button>Post</button>
     </form>
-    <form id="photo" hidden>
-      <input id="picture" type="file" accept="image/*" aria-label="Picture" required>
+    <form id="media" hidden>
+      <input id="file" type="file" accept="image/*,video/*" aria-label="Image or video" required>
       <input id="caption" placeholder="Caption" aria-label="Caption">
-      <button>Post photo</button>
+      <button>Post image or video</button>
     </form>
     <div id="posts"></div>
   </section>
@@ -117,7 +117,7 @@
     const chosen = timelines.find(t => t.timelineId === state.timeline);
     byId("heading").textContent =
       state.label ? `Tagged “${state.label}”` : chosen ? chosen.title : "Create your first timeline";
-    byId("post").hidden = byId("photo").hidden = byId("forget").hidden = Boolean(state.label) || !chosen;
+    byId("post").hidden = byId("media").hidden = byId("forget").hidden = Boolean(state.label) || !chosen;
     byId("forget").textContent = "Delete timeline";
     byId("posts").replaceChildren(
       ...posts.map(listed => card(listed, timelines)),
@@ -135,13 +135,27 @@
 
   const card = ({ post, labels }, timelines) => {
     const where = state.label ? timelines.find(t => t.timelineId === post.timelineId)?.title : "";
+    const shown = post.kind === "Image" || post.kind === "Video";
     const content = post.kind === "Link"
       ? element("a", { href: post.content, target: "_blank", rel: "noopener noreferrer" }, post.content)
-      : post.kind === "Photo"
+      : post.kind === "Image"
         ? element("figure", {},
-            element("img", { src: `${base()}/posts/${post.postId}/photo`, alt: post.content }),
+            element("img", { src: `${base()}/posts/${post.postId}/image`, alt: post.content }),
             element("figcaption", {}, post.content))
-        : post.content;
+        : post.kind === "Video"
+          ? element("figure", {},
+              element("video", { src: `${base()}/posts/${post.postId}/video`, controls: true, preload: "metadata" }),
+              element("figcaption", {}, post.content))
+          : post.content;
+    const elsewhere = timelines.filter(t => t.timelineId !== post.timelineId);
+    const target = element("select", {}, ...elsewhere.map(t => element("option", { value: t.timelineId }, t.title)));
+    target.setAttribute("aria-label", "Timeline to show it in");
+    const reposting = element("form", {
+      onsubmit: event => {
+        event.preventDefault();
+        attempt(() => call("POST", `/posts/${post.postId}/reposts`, { timelineId: target.value, caption: post.content }));
+      }
+    }, target, element("button", {}, "Show there"));
     const label = element("input", { placeholder: "Add tag" });
     label.setAttribute("aria-label", "Add tag");
     const tagging = element("form", {
@@ -152,7 +166,7 @@
     }, label, element("button", {}, "Tag"));
     return element("article", {},
       element("small", {}, [post.kind, new Date(post.postedAt).toLocaleString(), where].filter(Boolean).join(" · ")),
-      post.kind === "Photo" ? content : element("p", {}, content),
+      shown ? content : element("p", {}, content),
       element("div", { className: "row" },
         ...labels.map(name => element("button", {
           type: "button",
@@ -160,6 +174,7 @@
           onclick: () => attempt(async () => { state.label = name; })
         }, name)),
         tagging,
+        ...(shown && elsewhere.length > 0 ? [reposting] : []),
         element("button", {
           type: "button",
           onclick: () => attempt(() => call("DELETE", `/posts/${post.postId}`))
@@ -186,10 +201,13 @@
     await call("POST", `/timelines/${state.timeline}/posts`, { kind: byId("kind").value, content: byId("content").value });
     byId("content").value = "";
   });
-  submit("photo", async () => {
+  submit("media", async () => {
     const caption = encodeURIComponent(byId("caption").value);
-    await call("POST", `/timelines/${state.timeline}/photos?caption=${caption}`, byId("picture").files[0]);
-    byId("photo").reset();
+    const file = byId("file").files[0];
+    const kind = file.type.startsWith("video/") ? "videos" : file.type.startsWith("image/") ? "images" : "";
+    if (kind === "") throw new Error("Choose an image or a video.");
+    await call("POST", `/timelines/${state.timeline}/${kind}?caption=${caption}`, file);
+    byId("media").reset();
   });
   byId("forget").addEventListener("click", () => {
     if (byId("forget").textContent !== "Really delete?") {

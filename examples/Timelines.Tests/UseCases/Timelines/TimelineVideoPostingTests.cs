@@ -1,25 +1,28 @@
 using Apia;
+using Apia.Memory;
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Commit;
 using Apia.Test.Shared.Seeding;
 using OneOf;
 using Timelines.Tests.Backend;
+using Timelines.Tests.Races;
 using Timelines.UseCases;
-using Timelines.UseCases.Photos;
-using Timelines.UseCases.Photos.ByPost;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Timelines;
-using Timelines.UseCases.Timelines.PhotoPosting;
+using Timelines.UseCases.Timelines.Deletion;
+using Timelines.UseCases.Timelines.VideoPosting;
+using Timelines.UseCases.Videos;
+using Timelines.UseCases.Videos.ByPost;
 using Xunit;
 
 namespace Timelines.Tests.UseCases.Timelines;
 
-public sealed class TimelinePhotoPostingTests
+public sealed class TimelineVideoPostingTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsThePicture(IFreshMemories memories)
+    public async Task Run_KeepsTheFootage(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -28,48 +31,48 @@ public sealed class TimelinePhotoPostingTests
             .ToArray();
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        var postId = await new TimelinePhotoPosting(
+        var postId = await new TimelineVideoPosting(
             memory.Branches(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             new GivenContent(
                 new MemoryStream(raw)
             )
         )
-            .Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night", "image/jpeg"))
+            .Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/mp4"))
             .Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
-        var photo = await new PhotoByPost(memory.Recall())
+        var video = await new VideoByPost(memory.Recall())
             .Run(new(travel.OwnerId, postId))
-            .Match(found => found, _ => throw new InvalidOperationException("NoSuchPhoto"));
-        await using var picture = await photo.Stream();
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuchVideo"));
+        await using var footage = await video.Stream();
         using var copy = new MemoryStream();
-        await picture.CopyToAsync(copy);
+        await footage.CopyToAsync(copy);
 
         Assert.Equal(raw, copy.ToArray());
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsTheMediaTypeOfThePicture(IFreshMemories memories)
+    public async Task Run_KeepsTheMediaTypeOfTheFootage(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        var postId = await new TimelinePhotoPosting(
+        var postId = await new TimelineVideoPosting(
             memory.Branches(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             new GivenContent(
                 new MemoryStream([1, 2, 3])
             )
         )
-            .Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night", "image/png"))
+            .Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/webm"))
             .Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
 
         Assert.Equal(
-            "image/png",
-            await new PhotoByPost(memory.Recall())
+            "video/webm",
+            await new VideoByPost(memory.Recall())
                 .Run(new(travel.OwnerId, postId))
-                .Match(found => found.Details().MediaType, _ => "NoSuchPhoto")
+                .Match(found => found.Details().MediaType, _ => "NoSuchVideo")
         );
     }
 
@@ -81,17 +84,17 @@ public sealed class TimelinePhotoPostingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        await new TimelinePhotoPosting(
+        await new TimelineVideoPosting(
             memory.Branches(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             new GivenContent(
                 new MemoryStream([1, 2, 3])
             )
         )
-            .Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night", "image/jpeg"));
+            .Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/mp4"));
 
         Assert.Equal(
-            (PostKind.Photo, "Vienna at night"),
+            (PostKind.Video, "Vienna at night, filmed"),
             await memory.Aggregate(
                 new PostsAndLabelsQuery(
                     new PostsByTimelineQuery(travel.TimelineId)
@@ -115,7 +118,7 @@ public sealed class TimelinePhotoPostingTests
             await memory.OwnedUseCase(
                 wish => wish.OwnerId,
                 owned =>
-                    new TimelinePhotoPosting(
+                    new TimelineVideoPosting(
                         owned.Branches(),
                         () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
                         new GivenContent(
@@ -123,14 +126,14 @@ public sealed class TimelinePhotoPostingTests
                         )
                     )
             )
-                .Run(new(Guid.NewGuid(), travel.TimelineId, "Vienna at night", "image/jpeg"))
+                .Run(new(Guid.NewGuid(), travel.TimelineId, "Vienna at night, filmed", "video/mp4"))
                 .Match(_ => false, _ => true, _ => false, _ => false)
         );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenTheRawDataIsNoImage(IFreshMemories memories)
+    public async Task Run_IsUnacceptable_WhenTheRawDataIsNoVideo(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -138,7 +141,7 @@ public sealed class TimelinePhotoPostingTests
             .Plant(memory);
 
         Assert.True(
-            await new TimelinePhotoPosting(
+            await new TimelineVideoPosting(
                 memory.Branches(),
                 () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
                 new GivenContent(
@@ -147,6 +150,34 @@ public sealed class TimelinePhotoPostingTests
             )
                 .Run(new(travel.OwnerId, travel.TimelineId, "Ticket", "application/pdf"))
                 .Match(_ => false, _ => false, _ => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_LeavesNoVideo_WhenTheCommitGoesStale(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(travel)
+            .Plant(memory);
+        await new TimelineVideoPosting(
+            memory.Branches(),
+            () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
+            new WorkRunningContent(
+                () =>
+                    new TimelineDeletion(memory.Branches())
+                        .Run(new(travel.OwnerId, travel.TimelineId)),
+                new GivenContent(
+                    new MemoryStream([1, 2, 3])
+                )
+            )
+        )
+            .Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/mp4"));
+
+        Assert.Empty(
+            await memory.All<AsBlob<Video>>()
+                .ToListAsync()
         );
     }
 }

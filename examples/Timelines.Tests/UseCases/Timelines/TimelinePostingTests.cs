@@ -109,7 +109,7 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenAPhotoComesWithoutItsPicture(IFreshMemories memories)
+    public async Task Run_IsUnacceptable_WhenAnImageComesWithoutItsPicture(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -118,7 +118,7 @@ public sealed class TimelinePostingTests
 
         Assert.True(
             await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
-                .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Photo, "Vienna at night"))
+                .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Image, "Vienna at night"))
                 .Match(_ => false, _ => false, _ => true, _ => false)
         );
     }
