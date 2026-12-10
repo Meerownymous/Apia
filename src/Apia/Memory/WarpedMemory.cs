@@ -8,9 +8,9 @@ namespace Apia.Memory;
 
 /// <summary>The given memory, its recall and every branch of it answering a query through the given warps, or by the query itself.</summary>
 /// <remarks>
-/// Every backend's memory lays it around its own, so a composition hands its warps to that memory. A <see
-/// cref="Apia.Scope.ScopedMemory"/> goes around it: the warps of a WarpedMemory answer with everything its entities
-/// hold, so around a scoped memory they read past the scopes.
+/// Every backend's memory and <see cref="Apia.Scope.ScopedMemory"/> lay it around their own, so a composition hands its
+/// warps to those. The warps it is given answer with everything there is: laid around a scoped memory by hand, it reads
+/// past the scopes.
 /// </remarks>
 public sealed class WarpedMemory(IWarps warps, IMemory inner)
     : MemoryEnvelope(

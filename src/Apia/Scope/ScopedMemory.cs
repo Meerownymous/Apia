@@ -27,6 +27,16 @@ public sealed class ScopedMemory(
     IScopes scopes
 )
     : MemoryEnvelope(
-        () => new ScopedRecall(inner.Recall(), warps, scopes),
-        () => new ScopedBranches(inner.Branches(), warps, scopes)
-    );
+        new WarpedMemory(
+            new ScopedWarps(warps, scopes),
+            new UnwarpedMemory(inner, scopes)
+        )
+    )
+{
+    /// <summary>The given memory within the scopes, every query answering by itself.</summary>
+    private sealed class UnwarpedMemory(IMemory inner, IScopes scopes)
+        : MemoryEnvelope(
+            () => new ScopedRecall(inner.Recall(), scopes),
+            () => new ScopedBranches(inner.Branches(), scopes)
+        );
+}

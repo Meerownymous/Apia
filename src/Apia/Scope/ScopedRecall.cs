@@ -4,33 +4,12 @@ using Apia.Query;
 
 namespace Apia.Scope;
 
-/// <summary>What a memory gives back within the scopes, answering with the warps handed to it as far as the scopes let them.</summary>
-public sealed class ScopedRecall(
-    IRecall inner,
-    IWarps warps,
-    IScopes scopes
-)
-    : IRecall
+/// <summary>What a memory gives back within the scopes, every query answering by itself.</summary>
+public sealed class ScopedRecall(IRecall inner, IScopes scopes) : IRecall
 {
-    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
-        new ScopedWarps(warps, scopes)
-            .Results(
-                query,
-                this,
-                new IsInScope<T>(scopes)
-            )
-            .Match(
-                results => results,
-                _ => query.Results(this)
-            );
+    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => query.Results(this);
 
-    public Task<T> Projection<T>(IProjectionQuery<T> query) =>
-        new ScopedWarps(warps, scopes)
-            .Result(query, this)
-            .Match(
-                result => result,
-                _ => query.Result(this)
-            );
+    public Task<T> Projection<T>(IProjectionQuery<T> query) => query.Result(this);
 
     public IEntities<T> Entities<T>() =>
         scopes.Scope<T>()

@@ -214,8 +214,8 @@ new WarpedMemory(                // answers queries through the warps
 ```
 
 - Where the order of two decorators decides what a caller may see, the library composes it, and the doc comment of the
-  decorator names the order: `WarpedMemory` stands inside `ScopedMemory`
-  ([ADR-0037](adr/0037-warps-stand-around-a-memory.md)).
+  decorator names the order: `ScopedMemory` lays `WarpedMemory` around what its scopes let through, with warps held to
+  those scopes ([ADR-0037](adr/0037-warps-stand-around-a-memory.md)).
 
 ### A value in its object
 

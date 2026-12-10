@@ -50,7 +50,6 @@ public sealed class ScopedBranchTests
         var branch =
             new ScopedBranches(
                 branches,
-                new EmptyWarps(),
                 new EmptyScopes()
                     .With(
                         new AuthorScope(author)

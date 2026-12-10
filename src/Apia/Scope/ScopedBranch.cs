@@ -1,8 +1,6 @@
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
-using Apia.Memory.Store;
-using Apia.Query;
 using OneOf;
 
 namespace Apia.Scope;
@@ -15,17 +13,11 @@ namespace Apia.Scope;
 /// A removal reads the entity it tests through the given branch; given a <see cref="RememberingBranch"/>, a use
 /// case that reads what it then removes pays one read for both.
 /// </remarks>
-public sealed class ScopedBranch(
-    IBranch inner,
-    IWarps warps,
-    IScopes scopes
-)
-    : IBranch
+public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
 {
     public IRecall Recall() =>
         new ScopedRecall(
             inner.Recall(),
-            warps,
             scopes
         );
 
