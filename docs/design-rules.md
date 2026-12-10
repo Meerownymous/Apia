@@ -196,6 +196,84 @@ new ScopedMemory(                // shows what its owner may see
 - Every type saved is one a reader need not learn.
 - An object that no name fits is a sign that the picture holds its work already.
 
+### Adding once around
+
+A parameter that several types only hand on marks a missing decorator. The decorator takes it and stands around the
+finished composition, so everything inside is made without it:
+
+```csharp
+new WarpedMemory(                // answers queries through the warps
+    warps,
+    types.Memory(                // adds what the features of the types bring
+        Plain(
+            types.Identities(),
+            stores
+        )
+    )
+)
+```
+
+- Where the order of two decorators decides what a caller may see, the library composes it, and the doc comment of the
+  decorator names the order: `WarpedMemory` stands inside `ScopedMemory`
+  ([ADR-0037](adr/0037-warps-stand-around-a-memory.md)).
+
+### A value in its object
+
+An object takes what it works with in its constructor. A member takes what differs from call to call:
+
+```csharp
+public sealed class ConditionedAuthorScope(Guid authorId) : IScope<Post>
+{
+    public bool Includes(Post entity) => entity.AuthorId == authorId;
+}
+```
+
+- A type parameter that only carries a value through other types goes with it: `IScope<T>`, `IScopes`, `ScopedMemory`.
+- Objects that work with values of different types then stand in one composition: a scope by owner id beside a scope by
+  username ([ADR-0036](adr/0036-a-scope-carries-what-it-decides-by.md)).
+
+### Handed what it uses
+
+A member is handed the one thing it uses, ready to use. A warp takes the condition of its results:
+
+```csharp
+public IAsyncEnumerable<Post> Results(AllPostsQuery query, IRecall recall, ICondition<Post> condition) =>
+    store.Matching<Post>(
+        condition.Statement()
+    );
+```
+
+- A collection handed over for one of its entries is replaced by that entry.
+
+### Acting by itself
+
+The object that holds the data does the work on it. The staged changes of a branch write themselves:
+
+```csharp
+var changes = staged.Changes(stores);
+var writes = changes.Writes();
+await changes.Apply();
+```
+
+- An object that is only made from another to act in its place goes, and the first one gains the method.
+
+### One composition for every backend
+
+The memory of every backend is composed of the same shared parts. A backend brings its stores and its commit step:
+
+```csharp
+new AsMemory(
+    new AsRecall(
+        new AllStoredEntities(stores)
+    ),
+    new StoreBranches(
+        stores,
+        identities,
+        step
+    )
+)
+```
+
 ### Decorator, Empty and Smarts
 
 - Behaviour is added by composing small objects.

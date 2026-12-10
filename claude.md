@@ -36,6 +36,11 @@ The patterns with their examples, and which rule has an analyzer, stand in `docs
 - protected modifiers are strictly forbidden
 - Decorator pattern is favorited (composable objects)
 - Something new joins the picture the library already has: a decorator of a standing interface extends it, and a composition assembles it. Before a new interface, name the standing one whose access it gives: what reads and writes is an IMemory, so ScopedMemory and BlobMemory are memories around a memory. Every type saved is one a reader need not learn. An object that no name fits is a sign that the picture holds its work already.
+- A parameter that several types only hand on marks a missing decorator, which takes it and stands around the finished composition: `WarpedMemory` adds the warps once around a memory. Where the order of two decorators decides what a caller may see, the library composes it, and the doc comment names the order.
+- An object takes what it works with in its constructor, and a member takes what differs from call to call: `new AuthorScope(authorId)` answers `Includes(post)`. A type parameter that only carries such a value through other types goes with it.
+- A member is handed the one thing it uses, ready to use: a warp takes the `ICondition<Post>` of its results. A collection handed over for one of its entries is replaced by that entry.
+- The object that holds the data does the work on it: the staged changes of a branch write themselves through `Apply`. An object that is only made from another to act in its place goes.
+- The memory of every backend is composed of the same shared parts, `AsMemory`, `AsRecall` and `StoreBranches`; a backend brings its stores and its commit step.
 - Every interface has its envelope beside it, and a class that fits an envelope wears it: a class whose one member a lambda states hands that lambda to the envelope, its helpers private and static. `StoredContent` and `TimelineRoutes` show it.
 - No internal methods, classes, or members
 - Classes that do not implement interfaces are forbidden, except record and record struct types that carry values and have no behaviour
