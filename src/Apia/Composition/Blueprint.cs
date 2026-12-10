@@ -1,7 +1,6 @@
 using System.Linq.Expressions;
 using Apia.Identity;
 using Apia.Memory;
-using Apia.Query;
 
 namespace Apia.Composition;
 
@@ -41,6 +40,6 @@ public sealed class Blueprint<T> : IBlueprints
     public IIdentities Identities() =>
         features.Aggregate(own, (known, feature) => feature.Identities<T>(known));
 
-    public IMemory Memory(IWarps warps, IMemory inner) =>
-        features.Aggregate(inner, (memory, feature) => feature.Memory<T>(own, warps, memory));
+    public IMemory Memory(IMemory inner) =>
+        features.Aggregate(inner, (memory, feature) => feature.Memory<T>(own, memory));
 }

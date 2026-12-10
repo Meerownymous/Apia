@@ -4,24 +4,14 @@ using Apia.Query;
 namespace Apia.Memory;
 
 /// <summary>
-/// What a memory gives back over the given entities and warps: a query answers through its warp or itself, and
-/// every condition is held to Apia's condition language.
+/// What a memory gives back over the given entities: a query answers by itself, and every condition is held to Apia's
+/// condition language.
 /// </summary>
-public sealed class AsRecall(IAllEntities all, IWarps warps) : IRecall
+public sealed class AsRecall(IAllEntities all) : IRecall
 {
-    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
-        warps.Results(query, this, new AlwaysTrue<T>())
-            .Match(
-                results => results,
-                _ => query.Results(this)
-            );
+    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => query.Results(this);
 
-    public Task<T> Projection<T>(IProjectionQuery<T> query) =>
-        warps.Result(query, this)
-            .Match(
-                result => result,
-                _ => query.Result(this)
-            );
+    public Task<T> Projection<T>(IProjectionQuery<T> query) => query.Result(this);
 
     public IEntities<T> Entities<T>() =>
         new ConditionResolvingEntities<T>(

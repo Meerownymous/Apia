@@ -849,13 +849,13 @@ public sealed class BlobTests
     [ClassData(typeof(Backends))]
     public async Task Entities_Entity_StreamsTheCommittedBytes_WhenTheAnswerOfTheCommitWasLost(ITheoryMemories memories)
     {
-        var warps = new EmptyWarps();
         var memory = new BlobMemory<Poster>(
             new RamContents(),
             new AsIdentity<Poster>(poster => poster.PosterId),
-            warps,
             new AnswerLosingMemory(
-                memories.Memory(warps)
+                memories.Memory(
+                    new EmptyWarps()
+                )
             )
         );
         var id = Guid.NewGuid();

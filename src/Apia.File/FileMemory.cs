@@ -57,13 +57,14 @@ public sealed class FileMemory : MemoryEnvelope
 
     private FileMemory(string directory, IWarps warps, IStoresPerCommit<IStagedFiles> stores, IBlueprints types)
         : base(() =>
-            types.Memory(
+            new WarpedMemory(
                 warps,
-                Plain(
-                    directory,
-                    types.Identities(),
-                    warps,
-                    stores
+                types.Memory(
+                    Plain(
+                        directory,
+                        types.Identities(),
+                        stores
+                    )
                 )
             )
         )
@@ -74,7 +75,6 @@ public sealed class FileMemory : MemoryEnvelope
     private static IMemory Plain(
         string directory,
         IIdentities identities,
-        IWarps warps,
         IStoresPerCommit<IStagedFiles> stores
     )
     {
@@ -95,13 +95,11 @@ public sealed class FileMemory : MemoryEnvelope
         );
         return new AsMemory(
             new AsRecall(
-                new AllStoredEntities(specialised),
-                warps
+                new AllStoredEntities(specialised)
             ),
             new StoreBranches(
                 specialised,
                 identities,
-                warps,
                 new TurnTakingCommitStep(
                     new DirectoryGuard(
                         directory,

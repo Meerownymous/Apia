@@ -2,7 +2,6 @@ using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
-using Apia.Query;
 using OneOf;
 
 namespace Apia.Blobs;
@@ -15,12 +14,12 @@ namespace Apia.Blobs;
 /// Saving or deleting a blob reads the one it replaces through the branch, so of two commits that replace one blob
 /// at once the later answers Stale and the raw data of the first stays named.
 /// </remarks>
-public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails> identity, IWarps warps, IBranch inner)
+public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails> identity, IBranch inner)
     : IBranch
 {
     private bool hasRead;
 
-    public IRecall Recall() => new BlobRecall<TDetails>(contents, warps, inner.Recall());
+    public IRecall Recall() => new BlobRecall<TDetails>(contents, inner.Recall());
 
     public Task Save<T>(T entity) =>
         entity is AsBlob<TDetails> blob

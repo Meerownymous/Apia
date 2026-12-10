@@ -1,6 +1,5 @@
 using Apia.Identity;
 using Apia.Memory;
-using Apia.Query;
 
 namespace Apia.Composition;
 
@@ -13,6 +12,6 @@ public sealed class JoinedBlueprints(params IBlueprints[] given) : IBlueprints
                 .ToArray()
         );
 
-    public IMemory Memory(IWarps warps, IMemory inner) =>
-        given.Aggregate(inner, (memory, each) => each.Memory(warps, memory));
+    public IMemory Memory(IMemory inner) =>
+        given.Aggregate(inner, (memory, each) => each.Memory(memory));
 }

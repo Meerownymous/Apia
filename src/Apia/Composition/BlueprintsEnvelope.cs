@@ -1,6 +1,5 @@
 using Apia.Identity;
 using Apia.Memory;
-using Apia.Query;
 
 namespace Apia.Composition;
 
@@ -22,5 +21,5 @@ public abstract class BlueprintsEnvelope : IBlueprints
 
     public IIdentities Identities() => inner.Identities();
 
-    public IMemory Memory(IWarps warps, IMemory plain) => inner.Memory(warps, plain);
+    public IMemory Memory(IMemory plain) => inner.Memory(plain);
 }

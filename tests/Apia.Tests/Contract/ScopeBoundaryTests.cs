@@ -225,6 +225,31 @@ public sealed class ScopeBoundaryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
+    public async Task Aggregate_Results_LeaveOutEveryEntityTheScopeExcludes_WhenTheWarpOfTheMemoryInsideAnswersWithOne(
+        ITheoryMemories memories
+    ) =>
+        Assert.Empty(
+            await new ScopedMemory(
+                memories.Memory(
+                    new EmptyWarps()
+                        .With(
+                            new HandWrittenAllPosts(
+                                new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch)
+                            )
+                        )
+                ),
+                new EmptyWarps(),
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(Guid.NewGuid())
+                    )
+            )
+                .Aggregate(new AllPostsQuery())
+                .ToListAsync()
+        );
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
     public async Task Branch_Recall_LeavesOutEveryEntityTheScopeExcludes_WhenTheWarpAnswersWithOne(
         ITheoryMemories memories
     ) =>

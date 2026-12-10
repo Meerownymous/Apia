@@ -335,6 +335,47 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
+    public async Task Branch_Aggregate_Results_ComeFromTheWarp_WhenOneWasGiven(ITheoryMemories memories) =>
+        Assert.Equal(
+            "from the warp",
+            (
+                await memories.Memory(
+                    new EmptyWarps()
+                        .With(
+                            new HandWrittenAllPosts(
+                                new Post(Guid.NewGuid(), Guid.NewGuid(), "from the warp", 0, DateTime.UnixEpoch)
+                            )
+                        )
+                )
+                    .Branches()
+                    .Branch()
+                    .Aggregate(new AllPostsQuery())
+                    .ToListAsync()
+            )
+                .Single()
+                .Content
+        );
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Branch_Projection_Result_ComesFromTheWarp_WhenOneWasGiven(ITheoryMemories memories) =>
+        Assert.Equal(
+            41,
+            await memories.Memory(
+                new EmptyWarps()
+                    .With(
+                        new HandWrittenPostCount(41)
+                    )
+            )
+                .Branches()
+                .Branch()
+                .Projection(
+                    new PostCountQuery(Guid.NewGuid())
+                )
+        );
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
     public async Task Projection_Result_ComesFromTheWarp_WhenOneWasGiven(ITheoryMemories memories)
     {
         var author = Guid.NewGuid();

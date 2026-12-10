@@ -1,6 +1,5 @@
 using Apia.Identity;
 using Apia.Memory;
-using Apia.Query;
 
 namespace Apia.Composition;
 
@@ -11,5 +10,5 @@ public interface IFeature
     IIdentities Identities<T>(IIdentities inner);
 
     /// <summary>The given memory, offering this feature for type T, whose ids the given identities state.</summary>
-    IMemory Memory<T>(IIdentities identities, IWarps warps, IMemory inner);
+    IMemory Memory<T>(IIdentities identities, IMemory inner);
 }

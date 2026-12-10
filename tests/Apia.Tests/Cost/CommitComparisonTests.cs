@@ -20,7 +20,6 @@ public sealed class CommitComparisonTests
     {
         var asked = new List<IReadOnlyCollection<Guid>>();
         var identities = new ExampleIdentities();
-        var warps = new EmptyWarps();
         var writings = new RamStagedWritings();
         var stores = new RecordedStores(
             new RamStores(identities, writings),
@@ -33,7 +32,6 @@ public sealed class CommitComparisonTests
         var branches = new StoreBranches(
             inTurn,
             identities,
-            warps,
             new TurnTakingCommitStep(
                 guard,
                 new RamCommitStep(

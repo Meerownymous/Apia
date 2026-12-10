@@ -88,14 +88,15 @@ public sealed class PostgresMemory : MemoryEnvelope
 
     private PostgresMemory(string connection, string schema, IWarps warps, IBlueprints types)
         : base(() =>
-            types.Memory(
+            new WarpedMemory(
                 warps,
-                Plain(
-                    Settings(connection),
-                    schema,
-                    types.Identities(),
-                    warps,
-                    new ConcurrentDictionary<Type, MemberInfo>()
+                types.Memory(
+                    Plain(
+                        Settings(connection),
+                        schema,
+                        types.Identities(),
+                        new ConcurrentDictionary<Type, MemberInfo>()
+                    )
                 )
             )
         )
@@ -110,14 +111,15 @@ public sealed class PostgresMemory : MemoryEnvelope
         IBlueprints types
     )
         : base(() =>
-            types.Memory(
+            new WarpedMemory(
                 warps,
-                Plain(
-                    store,
-                    types.Identities(),
-                    warps,
-                    commits,
-                    stores
+                types.Memory(
+                    Plain(
+                        store,
+                        types.Identities(),
+                        commits,
+                        stores
+                    )
                 )
             )
         )
@@ -159,13 +161,11 @@ public sealed class PostgresMemory : MemoryEnvelope
         NpgsqlConnectionStringBuilder settings,
         string schema,
         IIdentities identities,
-        IWarps warps,
         IDictionary<Type, MemberInfo> members
     ) =>
         Plain(
             Documents(settings.ConnectionString, schema, members),
             new MemberVerifyingIdentities(identities),
-            warps,
             new ProcessGuard(
                 new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)
             ),
@@ -180,7 +180,6 @@ public sealed class PostgresMemory : MemoryEnvelope
     private static IMemory Plain(
         IDocumentStore store,
         IIdentities identities,
-        IWarps warps,
         IGuard commits,
         IStoresPerCommit<IDocumentSession> specialised
     )
@@ -188,13 +187,11 @@ public sealed class PostgresMemory : MemoryEnvelope
         var stores = new SessionOpeningStores(store, identities, specialised);
         return new AsMemory(
             new AsRecall(
-                new AllStoredEntities(stores),
-                warps
+                new AllStoredEntities(stores)
             ),
             new StoreBranches(
                 stores,
                 identities,
-                warps,
                 new RetryingCommitStep(
                     stores,
                     new TurnTakingCommitStep(

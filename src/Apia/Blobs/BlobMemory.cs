@@ -1,6 +1,5 @@
 using Apia.Identity;
 using Apia.Memory;
-using Apia.Query;
 
 namespace Apia.Blobs;
 
@@ -9,11 +8,11 @@ namespace Apia.Blobs;
 /// their raw data in the given contents.
 /// </summary>
 /// <remarks>
-/// A <see cref="BlobFeature"/> lays it around the memory whose blueprints name that feature, with the warps and the
-/// identities of that memory.
+/// A <see cref="BlobFeature"/> lays it around the memory whose blueprints name that feature, with the identities of that
+/// memory.
 /// </remarks>
-public sealed class BlobMemory<TDetails>(IContents contents, IIdentity<TDetails> identity, IWarps warps, IMemory inner)
+public sealed class BlobMemory<TDetails>(IContents contents, IIdentity<TDetails> identity, IMemory inner)
     : MemoryEnvelope(
-        () => new BlobRecall<TDetails>(contents, warps, inner.Recall()),
-        () => new BlobBranches<TDetails>(contents, identity, warps, inner)
+        () => new BlobRecall<TDetails>(contents, inner.Recall()),
+        () => new BlobBranches<TDetails>(contents, identity, inner)
     );

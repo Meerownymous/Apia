@@ -1,7 +1,6 @@
 using Apia.Identity;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
-using Apia.Query;
 
 namespace Apia.Memory.Branch;
 
@@ -9,9 +8,8 @@ namespace Apia.Memory.Branch;
 public sealed class StoreBranches(
     IStores stores,
     IIdentities identities,
-    IWarps warps,
     ICommitStep step
 )
     : BranchesEnvelope(() =>
-        new StoreBranch(stores, identities, warps, step)
+        new StoreBranch(stores, identities, step)
     );

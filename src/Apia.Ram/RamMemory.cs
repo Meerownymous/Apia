@@ -47,12 +47,13 @@ public sealed class RamMemory : MemoryEnvelope
 
     private RamMemory(IWarps warps, IStoresPerCommit<IStagedWritings> stores, IBlueprints types)
         : base(() =>
-            types.Memory(
+            new WarpedMemory(
                 warps,
-                Plain(
-                    types.Identities(),
-                    warps,
-                    stores
+                types.Memory(
+                    Plain(
+                        types.Identities(),
+                        stores
+                    )
                 )
             )
         )
@@ -62,7 +63,6 @@ public sealed class RamMemory : MemoryEnvelope
     /// <summary>The memory over Ram ahead of any feature, its stores queued behind one guard of the process.</summary>
     private static IMemory Plain(
         IIdentities identities,
-        IWarps warps,
         IStoresPerCommit<IStagedWritings> stores
     )
     {
@@ -78,13 +78,11 @@ public sealed class RamMemory : MemoryEnvelope
         var inTurn = new TurnTakingStores(guard, specialised);
         return new AsMemory(
             new AsRecall(
-                new AllStoredEntities(inTurn),
-                warps
+                new AllStoredEntities(inTurn)
             ),
             new StoreBranches(
                 inTurn,
                 identities,
-                warps,
                 new TurnTakingCommitStep(
                     guard,
                     new RamCommitStep(

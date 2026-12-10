@@ -1,0 +1,27 @@
+---
+status: accepted
+---
+
+# Warps stand around a memory
+
+`WarpedMemory` is a memory whose recall and branches answer a query through the warps. Every backend lays it around
+what it composed, features included. A composition hands its warps to the backend's memory, as before:
+`new RamMemory(warps, …)`.
+
+## Why
+
+The warps travelled through branches, blobs, blueprints and features, fourteen types that hand them on. Below the
+outermost memory they answered nothing, since a blob memory and a scoped memory read only the entities of the memory
+inside.
+
+## Consequences
+
+- `AsRecall` answers every query by the query itself. `IFeature`, `IBlueprints`, the blob types and the branches over
+  stores take no warps.
+- A `ScopedMemory` goes around a `WarpedMemory` and keeps warps of its own, which answer within its scopes
+  ([ADR-0006](0006-scopes-hold-for-warps.md)). A `WarpedMemory` around a scoped memory reads past the scopes.
+
+## Considered Options
+
+- The warps leave the constructors of the backends, and a composition lays `WarpedMemory` around its memory —
+  everyone then chooses the order of the two, and one of the two orders leaks.

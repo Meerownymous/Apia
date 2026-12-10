@@ -20,7 +20,6 @@ public sealed class ScopedBranchTests
     {
         var asked = new List<IReadOnlyCollection<Guid>>();
         var identities = new ExampleIdentities();
-        var warps = new EmptyWarps();
         var writings = new RamStagedWritings();
         var stores = new RecordedStores(
             new RamStores(identities, writings),
@@ -32,7 +31,6 @@ public sealed class ScopedBranchTests
         var branches = new StoreBranches(
             new TurnTakingStores(guard, stores),
             identities,
-            warps,
             new TurnTakingCommitStep(
                 guard,
                 new RamCommitStep(
@@ -52,7 +50,7 @@ public sealed class ScopedBranchTests
         var branch =
             new ScopedBranches(
                 branches,
-                warps,
+                new EmptyWarps(),
                 new EmptyScopes()
                     .With(
                         new AuthorScope(author)

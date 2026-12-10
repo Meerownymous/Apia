@@ -1,7 +1,6 @@
 using Apia.Identity;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
-using Apia.Query;
 using OneOf;
 
 namespace Apia.Memory.Branch;
@@ -13,7 +12,6 @@ namespace Apia.Memory.Branch;
 public sealed class StoreBranch(
     IStores stores,
     IIdentities identities,
-    IWarps warps,
     ICommitStep step
 )
     : IBranch
@@ -22,8 +20,7 @@ public sealed class StoreBranch(
 
     public IRecall Recall() =>
         new AsRecall(
-            new AllStagedEntities(stores, stagings),
-            warps
+            new AllStagedEntities(stores, stagings)
         );
 
     public Task Save<T>(T entity)
