@@ -29,6 +29,13 @@ stored by commits that answered Stale.
 - `PostgresCommit` takes its connection from the store's database and enlists the session with
   `SessionOptions.ForTransaction`.
 - `RetryingCommit` counts `40001`, `40P01` and `23505` as refusals.
+- Marten repeats a batch that failed with a deadlock inside the aborted transaction, and throws the `25P02`
+  that comes of it. `DeadlockTransformOperation` goes out in every commit's batch and hands the deadlock
+  on as a `DBConcurrencyException`, which Marten lets pass. Two commits writing the same entities in opposite
+  orders threw without it, in every run of `RacingCommitTests`. A commit takes 1,05 ms with it and 1,03 without.
+- A commit whose batch fails lets its connection forget every statement it has prepared. Npgsql counts a
+  statement as prepared whose batch failed between two rows, and the next commit on that connection then
+  threw `26000`, which the racing managers of `examples/ResourcePlanning.Tests` found.
 - `RacingCommitTests` holds that disjoint commits all commit after reading what they write, that a stale
   commit writes nothing, and that two commits each writing what the other read end with one committed. The
   last fails with the commit at read committed, and holds the isolation the removed substitute test held.

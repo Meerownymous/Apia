@@ -500,4 +500,79 @@ public sealed class PostgresMemoryTests
                 .Count(outcome => outcome.Match(_ => true, _ => false))
         );
     }
+
+    [SkippableFact]
+    public async Task Branch_Commit_IsCommitted_AfterARefusalBetweenTwoRows()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(
+            connection.Length == 0,
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var store = DocumentStore.For(options =>
+        {
+            options.Connection($"{connection};Maximum Pool Size=1;Max Auto Prepare=32;Auto Prepare Min Usages=2");
+            options.DatabaseSchemaName = schema;
+            options.Schema.For<User>()
+                .Identity(user => user.UserId);
+        });
+        var branches = new PostgresMemory(
+            store,
+            new EmptyWarps(),
+            new ProcessGuard(
+                new SemaphoreSlim(1, 1)
+            ),
+            new ExampleBlueprint()
+        )
+            .Branches();
+        var formerUser = new User(Guid.NewGuid(), "former");
+        var leavingUser = new User(Guid.NewGuid(), "leaving");
+        var refusedUser = new User(Guid.NewGuid(), "refused");
+        var seedingBranch = branches.Branch();
+        foreach (var user in new[] { formerUser, leavingUser, refusedUser })
+            await seedingBranch.Save(user);
+        await seedingBranch.Commit();
+        // The second deletion is the one Npgsql prepares.
+        var warmingBranch = branches.Branch();
+        await warmingBranch.Delete<User>(formerUser.UserId);
+        await warmingBranch.Commit();
+        var branch = branches.Branch();
+        await branch.Entity<User>(leavingUser.UserId);
+        await branch.Entity<User>(refusedUser.UserId);
+        await branch.Delete<User>(leavingUser.UserId);
+        // A view in place of the table hands over the row of one user and refuses that of the other, the first time.
+        await using (var session = store.LightweightSession())
+            await session.ExecuteAsync(
+                new NpgsqlCommand(
+                    $"""
+                     alter table {schema}.mt_doc_user rename to hidden_users;
+                     create sequence {schema}.readings;
+                     create function {schema}.refused_once(version uuid) returns uuid language plpgsql as $$
+                     begin
+                         if nextval('{schema}.readings') = 1 then
+                             raise exception using errcode = '40001';
+                         end if;
+                         return version;
+                     end $$;
+                     create view {schema}.mt_doc_user as
+                         select id, mt_version from {schema}.hidden_users where data ->> 'Username' = 'leaving'
+                         union all
+                         select id, {schema}.refused_once(mt_version) from {schema}.hidden_users where data ->> 'Username' = 'refused';
+                     create function {schema}.removed() returns trigger language plpgsql as $$
+                     begin
+                         delete from {schema}.hidden_users where id = old.id;
+                         return old;
+                     end $$;
+                     create trigger removal instead of delete on {schema}.mt_doc_user
+                         for each row execute function {schema}.removed();
+                     """
+                )
+            );
+
+        Assert.True(
+            await branch.Commit()
+                .Match(_ => true, _ => false)
+        );
+    }
 }

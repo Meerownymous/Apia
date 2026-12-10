@@ -372,4 +372,52 @@ public sealed class RacingCommitTests
 
         Assert.Equal(new[] { 1 }, commitCounts.Distinct());
     }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsEveryOneCommitted_WhenBranchesRaceToWriteTheSameEntitiesInOppositeOrders(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var commitCounts = new List<int>();
+        foreach (var round in Enumerable.Range(0, 5))
+        {
+            var users = Enumerable.Range(0, 40)
+                .Select(number => new User(Guid.NewGuid(), $"user-{number} of round-{round}"))
+                .ToList();
+            var seedingBranch = memory.Branches()
+                .Branch();
+            foreach (var user in users)
+                await seedingBranch.Save(user);
+            await seedingBranch.Commit();
+            var racingBranches = Enumerable.Range(0, 2)
+                .Select(_ =>
+                    memory.Branches()
+                        .Branch()
+                )
+                .ToList();
+            foreach (var user in users)
+                await racingBranches[0].Save(user);
+            foreach (var user in Enumerable.Reverse(users))
+                await racingBranches[1].Save(user);
+            var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            // Held in a variable: the commits have to be scheduled and waiting
+            // before the gate opens, or they start one after another and never race at all.
+            var commits = racingBranches
+                .Select(branch => Task.Run(async () =>
+                {
+                    await release.Task;
+                    return await branch.Commit();
+                }))
+                .ToList();
+            release.SetResult();
+            commitCounts.Add(
+                (await Task.WhenAll(commits))
+                    .Count(outcome => outcome.Match(_ => true, _ => false))
+            );
+        }
+
+        Assert.Equal(new[] { 2 }, commitCounts.Distinct());
+    }
 }
