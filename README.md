@@ -153,10 +153,11 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
     private readonly Guid userId = userId;
     private readonly int limit = limit;
 
-    public abstract class WarpEnvelope : IAggregateWarp<UserFeedQuery, UserPostSummary>
+    public abstract class WarpEnvelope(
+        Func<Guid, int, IRecall, ICondition<UserPostSummary>, IAsyncEnumerable<UserPostSummary>> answer, params Type[] read
+    )
+        : IAggregateWarp<UserFeedQuery, UserPostSummary>
     {
-        // a public constructor takes the answer and the types its statement reads
-
         public IEnumerable<Type> ReadTypes() => read;
 
         public IAsyncEnumerable<UserPostSummary> Results(UserFeedQuery query, IRecall recall, ICondition<UserPostSummary> condition) =>

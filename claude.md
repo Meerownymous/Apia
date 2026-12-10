@@ -11,8 +11,9 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - A constructor composes and runs no code: it stores and wraps. A call, a computation or a check happens on first use.
 - A record is pure data, and its values are its public members. Whatever has behaviour is a class.
 - A record holds values: no member of it is an interface of the code, directly or as an element. The interfaces of the System namespaces pass.
+- A class takes what it is made of through its primary constructor, wherever one will do; its further constructors chain to it.
 - No getters, no setters.
-- Everything is public or private. `internal` and `protected` are forbidden, and so is every way around them.
+- Everything is public or private. `internal` and `protected` are forbidden, and so is every way around them. The primary constructor of an abstract class passes.
 - Static code is private helpers and extension methods.
 - A helper that one class alone uses, and whose object stays inside it, is a private type nested in that class.
 - Reflection is limited to type inspection.
@@ -55,7 +56,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 
 - Every interface has its envelope beside it, and a class that fits an envelope wears it, in `src`, `tests` and `examples` alike.
 - The wearer hands a composed object or a lambda to the constructor, forwards nothing itself, and keeps its helpers private and static.
-- An envelope takes its interface, and lambdas beside it where lambdas can state the members. Its constructor is public over a private field.
+- An envelope takes its interface, and lambdas beside it where lambdas can state the members.
 
 ### A shared parameter becomes a decorator
 

@@ -27,7 +27,16 @@ namespace Apia.File;
 /// the state its All and Matching stream by their first entity, and commits go out while the rest streams. A
 /// type whose blueprint names a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
-public sealed class FileMemory : MemoryEnvelope
+public sealed class FileMemory(
+    string directory, IWarps warps, ITargetedStores<IStagedFiles> stores, params IBlueprints[] types
+)
+    : MemoryEnvelope(
+        new BlueprintMemory(
+            warps,
+            identities => Plain(directory, identities, stores),
+            types
+        )
+    )
 {
     private const string Turn = ".apia.turn";
     private const string Visible = ".apia.visible";
@@ -41,18 +50,6 @@ public sealed class FileMemory : MemoryEnvelope
     /// <summary>A memory of these types under the directory, which answers queries through the given warps.</summary>
     public FileMemory(string directory, IWarps warps, params IBlueprints[] types)
         : this(directory, warps, new EmptyStores<IStagedFiles>(), types)
-    {
-    }
-
-    /// <summary>A memory in which the given types keep a specialised store, made once, staging into the files that become visible together.</summary>
-    public FileMemory(string directory, IWarps warps, ITargetedStores<IStagedFiles> stores, params IBlueprints[] types)
-        : base(
-            new BlueprintMemory(
-                warps,
-                identities => Plain(directory, identities, stores),
-                types
-            )
-        )
     {
     }
 

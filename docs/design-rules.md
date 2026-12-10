@@ -18,8 +18,10 @@ build checks; a review holds the rest.
 - A record holds values. An interface of the code stands for an object with behaviour, so a record holds none, directly
   or as an element. The interfaces of the System namespaces pass as values: `Reads` holds an
   `IReadOnlyDictionary<Guid, Guid>`.
+- A class takes what it is made of through its primary constructor, wherever one will do, and its further constructors
+  chain to it.
 - Objects have behaviour in place of getters and setters.
-- Everything is public or private.
+- Everything is public or private. The primary constructor of an abstract class is protected by the language, and passes.
 - Static code is private helpers and extension methods.
 - A helper that one class alone uses, and whose object stays inside it, is a private type nested in that class:
   `PostTagging` holds its `TagIdentityFromPostAndLabel`.
@@ -88,12 +90,8 @@ new ScopedMemory(                // shows what its owner may see
 Forwarding lives in an `XEnvelope` base class. The class that wears it says what it is.
 
 ```csharp
-public abstract class IdentityEnvelope<TEntity> : IIdentity<TEntity>
+public abstract class IdentityEnvelope<TEntity>(Func<TEntity, Guid> inner) : IIdentity<TEntity>
 {
-    private readonly Func<TEntity, Guid> inner;
-
-    public IdentityEnvelope(Func<TEntity, Guid> inner) => this.inner = inner;
-
     public IdentityEnvelope(IIdentity<TEntity> inner) : this(inner.Of) { }
 
     public Guid Of(TEntity entity) => inner(entity);
@@ -107,7 +105,6 @@ public sealed class PostIdentity() : IdentityEnvelope<Post>(entity => entity.Pos
   lambda to the constructor, forwards nothing itself, and keeps its helpers private and static: `StoredContent`,
   `TimelineRoutes`.
 - An envelope takes its interface, and lambdas beside it where lambdas can state the members.
-- Its constructor is public over a private field, since a primary constructor of an abstract class is protected.
 
 ### A shared parameter becomes a decorator
 
@@ -385,7 +382,7 @@ await recall
 | APIA1004 | fails | An interface stands alone, with no base interface. |
 | APIA1005 | fails | An interface member is declared without a body. |
 | APIA1006 | fails | An interface declares members. |
-| APIA1007 | fails | Types and members are public or private. |
+| APIA1007 | fails | Types and members are public or private; a primary constructor passes. |
 | APIA1008 | warns | A type carries data or behaviour. |
 | APIA1009 | warns | A record is pure data. |
 | APIA1010 | fails | A public member is one an interface defines, and an interface declares no property. |

@@ -4,13 +4,8 @@ using Apia.Memory.Store;
 namespace Apia.Memory.Branch;
 
 /// <summary>Answers as the given <see cref="IStagings"/> does; a class that is a composition of one wears this envelope.</summary>
-public abstract class StagingsEnvelope : IStagings
+public abstract class StagingsEnvelope(IStagings inner) : IStagings
 {
-    private readonly IStagings inner;
-
-    /// <summary>Answers as the one given.</summary>
-    public StagingsEnvelope(IStagings inner) => this.inner = inner;
-
     public IStaging<T> Staging<T>() => inner.Staging<T>();
 
     public IStagedChanges Changes(IStores stores) => inner.Changes(stores);

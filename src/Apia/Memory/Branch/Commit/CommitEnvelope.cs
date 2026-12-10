@@ -3,13 +3,8 @@ using OneOf;
 namespace Apia.Memory.Branch.Commit;
 
 /// <summary>Answers as the given <see cref="ICommit"/> does; a class that is a composition of one wears this envelope.</summary>
-public abstract class CommitEnvelope : ICommit
+public abstract class CommitEnvelope(Func<IStagings, Task<OneOf<Committed, Stale>>> inner) : ICommit
 {
-    private readonly Func<IStagings, Task<OneOf<Committed, Stale>>> inner;
-
-    /// <summary>Answers as the given lambda does.</summary>
-    public CommitEnvelope(Func<IStagings, Task<OneOf<Committed, Stale>>> inner) => this.inner = inner;
-
     /// <summary>Answers as the one given.</summary>
     public CommitEnvelope(ICommit inner) : this(inner.Outcome) { }
 

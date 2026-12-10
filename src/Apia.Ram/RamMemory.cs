@@ -21,7 +21,14 @@ namespace Apia.Ram;
 /// staged writings of the memory. A type whose blueprint names a
 /// <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
-public sealed class RamMemory : MemoryEnvelope
+public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> stores, params IBlueprints[] types)
+    : MemoryEnvelope(
+        new BlueprintMemory(
+            warps,
+            identities => Plain(identities, stores),
+            types
+        )
+    )
 {
     /// <summary>A memory of these types, whose queries all answer by their own implementation.</summary>
     public RamMemory(params IBlueprints[] types)
@@ -32,18 +39,6 @@ public sealed class RamMemory : MemoryEnvelope
     /// <summary>A memory of these types, which answers queries through the given warps.</summary>
     public RamMemory(IWarps warps, params IBlueprints[] types)
         : this(warps, new EmptyStores<IStagedWritings>(), types)
-    {
-    }
-
-    /// <summary>A memory in which the given types keep a specialised store, made once in the writings a commit holds back until every store has taken its share.</summary>
-    public RamMemory(IWarps warps, ITargetedStores<IStagedWritings> stores, params IBlueprints[] types)
-        : base(
-            new BlueprintMemory(
-                warps,
-                identities => Plain(identities, stores),
-                types
-            )
-        )
     {
     }
 
