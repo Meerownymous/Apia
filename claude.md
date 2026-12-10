@@ -81,7 +81,7 @@ The patterns with their examples, and which rule has an analyzer, stand in `docs
 - Prefer OneOf with different outcomes to null
 - Avoid the OneOf.IsTo0...9 methods and prefer the Match method
 - Do not cast values to OneOf when not necessary (use implicit conversions)
-- A test class is named after the class it tests, with Tests appended: PostgresBranchTests for PostgresBranch. A suite that drives an interface across every backend, or holds a surface to its promises, is named for what it holds to instead.
+- A test class is named after the class it tests, with Tests appended: PostgresStoreTests for PostgresStore. A suite that drives an interface across every backend, or holds a surface to its promises, is named for what it holds to instead.
 - Test classes have only methods that are tests
 - Test classes have no private methods that are no tests
 - If records are needed for tests, place them by what the types are: entity types in `Entities`, a query's result type beside the query that produces it. Never in a folder named for the language construct

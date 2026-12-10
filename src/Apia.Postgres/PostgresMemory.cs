@@ -4,6 +4,9 @@ using Apia.Blobs;
 using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory;
+using Apia.Memory.Branch;
+using Apia.Memory.Branch.Commit;
+using Apia.Memory.Entities;
 using Apia.Memory.Store;
 using Apia.Query;
 using Marten;
@@ -179,13 +182,27 @@ public sealed class PostgresMemory : MemoryEnvelope
         IIdentities identities,
         IWarps warps,
         IGuard commits,
-        IStoresPerCommit<IDocumentSession> stores
-    ) =>
-        new AsMemory(
+        IStoresPerCommit<IDocumentSession> specialised
+    )
+    {
+        var stores = new SessionOpeningStores(store, identities, specialised);
+        return new AsMemory(
             new AsRecall(
-                new AllPostgresEntities(store, identities, stores),
+                new AllStoredEntities(stores),
                 warps
             ),
-            new PostgresBranches(store, identities, warps, commits, stores)
+            new StoreBranches(
+                stores,
+                identities,
+                warps,
+                new RetryingCommitStep(
+                    stores,
+                    new TurnTakingCommitStep(
+                        commits,
+                        new PostgresCommitStep(store, identities, specialised)
+                    )
+                )
+            )
         );
+    }
 }

@@ -32,7 +32,7 @@ stored by commits that answered Stale.
 - `RacingCommitTests` holds that disjoint commits all commit after reading what they write, that a stale
   commit writes nothing, and that two commits each writing what the other read end with one committed. The
   last fails with the commit at read committed, and holds the isolation the removed substitute test held.
-- A commit opens a connection, so `PostgresBranchTests` holds the turn on a real database.
+- A commit opens a connection, so `PostgresMemoryTests` holds the turn on a real database.
 
 ## Considered Options
 

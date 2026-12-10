@@ -1,10 +1,8 @@
 using System.Data;
 using System.Diagnostics;
-using Apia.Identity;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
-using Marten;
 using Npgsql;
 using OneOf;
 
@@ -17,9 +15,7 @@ namespace Apia.Postgres;
 /// <remarks>
 /// A commit the database keeps refusing while every read stands ends in TimeoutException after thirty seconds.
 /// </remarks>
-public sealed class RetryingCommitStep(
-    IDocumentStore store, IIdentities identities, IStoresPerCommit<IDocumentSession> stores, ICommitStep inner
-)
+public sealed class RetryingCommitStep(IStores stores, ICommitStep inner)
     : CommitStepEnvelope(async staged =>
     {
         var waited = Stopwatch.StartNew();
@@ -34,7 +30,7 @@ public sealed class RetryingCommitStep(
             }
             catch (Exception refused) when (Refusal(refused))
             {
-                var changed = await Overtaken(store, identities, stores, staged);
+                var changed = await Overtaken(stores, staged);
                 outcome = new Stale(changed);
                 settled = changed.Count > 0;
                 if (!settled && waited.Elapsed >= Patience)
@@ -54,22 +50,12 @@ public sealed class RetryingCommitStep(
 
 
 
-    /// <summary>The branch's reads another commit has written since, asked in a session of its own.</summary>
-    private static async Task<IReadOnlyCollection<Changed>> Overtaken(
-        IDocumentStore store,
-        IIdentities identities,
-        IStoresPerCommit<IDocumentSession> stores,
-        IStagings staged
-    )
-    {
-        await using var naming = store.LightweightSession();
-        return await new StagedBranchChanges(
-            staged.Changes(
-                new PostgresStores(naming, identities, stores)
-            )
+    /// <summary>The branch's reads another commit has written since.</summary>
+    private static Task<IReadOnlyCollection<Changed>> Overtaken(IStores stores, IStagings staged) =>
+        new StagedBranchChanges(
+            staged.Changes(stores)
         )
             .StaleReads();
-    }
 
     private static bool Refusal(Exception thrown) =>
         Moved(thrown)
