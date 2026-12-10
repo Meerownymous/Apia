@@ -13,5 +13,5 @@ public abstract class StagingsEnvelope : IStagings
 
     public IStaging<T> Staging<T>() => inner.Staging<T>();
 
-    public IReadOnlyCollection<IStagedChanges> Changes(IStores stores) => inner.Changes(stores);
+    public IStagedChanges Changes(IStores stores) => inner.Changes(stores);
 }

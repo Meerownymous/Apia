@@ -148,7 +148,7 @@ public sealed class BranchStaging<T>(IIdentity<T> identity) : IStaging<T>
 
     /// <summary>
     /// The changes the branch staged for entities of type T over one store; it asks the store once for every id the
-    /// branch read, and its writing stands on those reads.
+    /// branch read, and writes them on those reads.
     /// </summary>
     private sealed class StagingChanges(BranchStaging<T> staging, IStore<T> store) : IStagedChanges
     {
@@ -168,24 +168,28 @@ public sealed class BranchStaging<T>(IIdentity<T> identity) : IStaging<T>
 
         public IReadOnlyCollection<Changed> Writes() => Writes(staging.Saves());
 
-        public IWriting Resolution() => Resolution(staging.Saves());
+        public Task Apply() => Apply(staging.Saves(), staging.Reads());
 
         /// <summary>Every id the branch saves or removes, once, judged against these saves.</summary>
         private IReadOnlyCollection<Changed> Writes(IReadOnlyDictionary<Guid, T> saves) =>
             saves.Keys
-                .Union(
+                .Concat(
                     staging.Removals(saves)
                 )
                 .Select(id => new Changed(typeof(T), id))
                 .ToList();
 
-        /// <summary>These saves and the removals beside them, as a writing that stands on the branch's reads.</summary>
-        private IWriting Resolution(IReadOnlyDictionary<Guid, T> saves) =>
-            new ResolvedChanges<T>(
-                store,
-                saves.Values.ToList(),
-                staging.Removals(saves),
-                staging.Reads()
-            );
+        /// <summary>Writes these saves and the removals beside them on these reads, where the branch staged or read anything.</summary>
+        private Task Apply(IReadOnlyDictionary<Guid, T> saves, Reads read)
+        {
+            var removals = staging.Removals(saves);
+            return saves.Count + removals.Count == 0 && new ReadIds(read).Count == 0
+                ? Task.CompletedTask
+                : store.Write(
+                    saves.Values.ToList(),
+                    removals,
+                    read
+                );
+        }
     }
 }

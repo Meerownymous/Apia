@@ -16,9 +16,9 @@ public sealed class StagedBranchChanges(IReadOnlyCollection<IStagedChanges> chan
         changes.SelectMany(staged => staged.Writes())
             .ToList();
 
-    public IWriting Resolution() =>
-        new ResolvedBranchChanges(
-            changes.Select(staged => staged.Resolution())
-                .ToList()
-        );
+    public async Task Apply()
+    {
+        foreach (var staged in changes)
+            await staged.Apply();
+    }
 }

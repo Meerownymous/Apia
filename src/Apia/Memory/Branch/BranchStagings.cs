@@ -11,7 +11,7 @@ namespace Apia.Memory.Branch;
 public sealed class BranchStagings(IIdentities identities) : IStagings
 {
     private readonly Dictionary<Type, object> touched = new();
-    private readonly List<IChangesOverStores> types = new();
+    private readonly List<Func<IStores, IStagedChanges>> types = new();
 
     public IStaging<T> Staging<T>()
     {
@@ -19,9 +19,11 @@ public sealed class BranchStagings(IIdentities identities) : IStagings
             return touched.TryGetValue(typeof(T), out var staging) ? (IStaging<T>)staging : FirstStaging<T>();
     }
 
-    public IReadOnlyCollection<IStagedChanges> Changes(IStores stores) =>
-        types.Select(entry => entry.Changes(stores))
-            .ToList();
+    public IStagedChanges Changes(IStores stores) =>
+        new StagedBranchChanges(
+            types.Select(changes => changes(stores))
+                .ToList()
+        );
 
     /// <summary>The empty staging of a type the branch touches for the first time, kept from now on.</summary>
     private IStaging<T> FirstStaging<T>()
@@ -30,9 +32,7 @@ public sealed class BranchStagings(IIdentities identities) : IStagings
             new GivenIdentity<T>(identities)
         );
         touched[typeof(T)] = created;
-        types.Add(
-            new StagedChangesOverStores<T>(created)
-        );
+        types.Add(stores => created.Changes(stores.Store<T>()));
         return created;
     }
 }

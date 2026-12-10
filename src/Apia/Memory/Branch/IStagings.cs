@@ -13,5 +13,5 @@ public interface IStagings
     /// The staged changes of every entity type the branch touched, over the given stores; a commit step
     /// compares and writes them.
     /// </summary>
-    IReadOnlyCollection<IStagedChanges> Changes(IStores stores);
+    IStagedChanges Changes(IStores stores);
 }

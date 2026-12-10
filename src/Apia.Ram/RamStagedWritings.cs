@@ -1,5 +1,3 @@
-using Apia.Memory.Branch.Commit;
-
 namespace Apia.Ram;
 
 /// <summary>
@@ -15,8 +13,8 @@ public sealed class RamStagedWritings : IStagedWritings
     {
         try
         {
-            await new ResolvedBranchChanges(staged.ToList())
-                .Write();
+            foreach (var writing in staged)
+                await writing.Write();
         }
         finally
         {

@@ -12,16 +12,14 @@ namespace Apia.Memory.Branch.Commit;
 public sealed class StoreCommitStep(IStores stores)
     : CommitStepEnvelope(async staged =>
     {
-        var changes = new StagedBranchChanges(
-            staged.Changes(stores)
-        );
-        // Resolving every change first makes an unidentifiable entity throw before the first write.
-        var resolved = changes.Resolution();
+        var changes = staged.Changes(stores);
+        // Named first, so an unidentifiable entity throws before the first write.
+        var writes = changes.Writes();
         OneOf<Committed, Stale> outcome;
         try
         {
-            await resolved.Write();
-            outcome = new Committed(changes.Writes());
+            await changes.Apply();
+            outcome = new Committed(writes);
         }
         catch (DBConcurrencyException)
         {

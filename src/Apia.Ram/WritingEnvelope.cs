@@ -1,4 +1,4 @@
-namespace Apia.Memory.Branch.Commit;
+namespace Apia.Ram;
 
 /// <summary>Answers as the given <see cref="IWriting"/> does; a class that is a composition of one wears this envelope.</summary>
 public abstract class WritingEnvelope : IWriting

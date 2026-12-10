@@ -1,7 +1,7 @@
 namespace Apia.Memory.Branch.Commit;
 
 /// <summary>
-/// The changes a branch staged: the reads that have moved since, and the writing that stands on every read.
+/// The changes a branch staged: the reads that have moved since, and what it saves and removes.
 /// </summary>
 public interface IStagedChanges
 {
@@ -11,12 +11,15 @@ public interface IStagedChanges
     /// </summary>
     Task<IReadOnlyCollection<Changed>> StaleReads();
 
-    /// <summary>Every entity these changes save or remove, each named once.</summary>
+    /// <summary>
+    /// Every entity these changes save or remove, each named once; an entity without an identifiable id throws here,
+    /// so a commit step asks before it writes.
+    /// </summary>
     IReadOnlyCollection<Changed> Writes();
 
     /// <summary>
-    /// These changes resolved to the ids they will be written under, as a writing the stores refuse where a read
-    /// has moved; an entity without an identifiable id throws here, before anything is written.
+    /// Writes these changes into their stores, once; a store refuses them with
+    /// <see cref="System.Data.DBConcurrencyException"/> where a read has moved.
     /// </summary>
-    IWriting Resolution();
+    Task Apply();
 }

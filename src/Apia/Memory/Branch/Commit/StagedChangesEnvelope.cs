@@ -12,5 +12,5 @@ public abstract class StagedChangesEnvelope : IStagedChanges
 
     public IReadOnlyCollection<Changed> Writes() => inner.Writes();
 
-    public IWriting Resolution() => inner.Resolution();
+    public Task Apply() => inner.Apply();
 }

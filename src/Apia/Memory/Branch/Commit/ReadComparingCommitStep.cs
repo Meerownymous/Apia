@@ -10,12 +10,10 @@ namespace Apia.Memory.Branch.Commit;
 public sealed class ReadComparingCommitStep(IStores stores, ICommitStep inner)
     : CommitStepEnvelope(async staged =>
     {
-        var changes = new StagedBranchChanges(
-            staged.Changes(stores)
-        );
-        // Resolving every change first makes an unidentifiable entity throw before the comparison, as it does on
-        // a medium that compares while it writes.
-        changes.Resolution();
+        var changes = staged.Changes(stores);
+        // Named first, so an unidentifiable entity throws before the comparison, as it does on a medium that
+        // compares while it writes.
+        changes.Writes();
         var stale = await changes.StaleReads();
         return stale.Count > 0 ? new Stale(stale) : await inner.Outcome(staged);
     });

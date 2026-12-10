@@ -52,9 +52,7 @@ public sealed class RetryingCommitStep(IStores stores, ICommitStep inner)
 
     /// <summary>The branch's reads another commit has written since.</summary>
     private static Task<IReadOnlyCollection<Changed>> Overtaken(IStores stores, IStagings staged) =>
-        new StagedBranchChanges(
-            staged.Changes(stores)
-        )
+        staged.Changes(stores)
             .StaleReads();
 
     private static bool Refusal(Exception thrown) =>

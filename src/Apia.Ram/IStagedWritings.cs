@@ -1,5 +1,3 @@
-using Apia.Memory.Branch.Commit;
-
 namespace Apia.Ram;
 
 /// <summary>The writings the stores of a memory in process stage, written together once a commit publishes them.</summary>

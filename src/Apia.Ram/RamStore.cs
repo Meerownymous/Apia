@@ -3,7 +3,6 @@ using System.Data;
 using System.Linq.Expressions;
 using Apia;
 using Apia.Identity;
-using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using OneOf;
 
