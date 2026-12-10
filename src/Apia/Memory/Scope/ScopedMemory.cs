@@ -9,7 +9,7 @@ namespace Apia.Memory.Scope;
 /// </summary>
 /// <remarks>
 /// A warp answers inside the scopes as well: an aggregate warp's results pass the rule of their scope, and a query
-/// whose warp names a scoped entity the scope cannot test in its answer answers by itself. Over a memory that has
+/// whose warp reads a scoped entity past its recall answers by itself. Over a memory that has
 /// scopes already, a warp reading past its recall reads past those.
 /// </remarks>
 /// <param name="inner">The memory the scopes narrow.</param>

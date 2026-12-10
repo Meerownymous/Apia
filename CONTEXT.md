@@ -124,7 +124,7 @@ _Avoid_: View
 
 **Warp**:
 A backend-specific implementation of a **Query**, chosen at composition, reaching the same answer by a
-shorter way within every **Scope**. Names the entities its own statement reads.
+shorter way. Says within which **Scopes** it holds; within the others the **Query** answers itself.
 _Avoid_: Override, Boost, Speedup
 
 **Scope**:

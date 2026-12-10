@@ -1,4 +1,3 @@
-using Apia.Memory;
 using Apia.Memory.Entities;
 using Apia.Query;
 using OneOf;
@@ -6,14 +5,16 @@ using OneOf;
 namespace Apia.Memory.Scope;
 
 /// <summary>
-/// The given warps answering within the scopes, as far as the scope can test what they return, each handed the condition
-/// of the scopes.
+/// Those of the given warps that hold within the scopes, as far as the scopes can test what they return, each handed
+/// the condition of the scopes.
 /// </summary>
 public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
 {
+    private readonly Lazy<IWarps> holding = new(() => inner.WarpsWithin(scopes));
+
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, ICondition<T> condition) =>
-        Answers(query)
-            ? inner.Results(
+        TestsResults<T>()
+            ? holding.Value.Results(
                 query,
                 recall,
                 new IsInScope<T>(scopes)
@@ -28,36 +29,23 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             : new None(query.GetType());
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall) =>
-        Answers(query) ? inner.Result(query, recall) : new None(query.GetType());
+        holding.Value.Result(query, recall);
 
-    public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IAggregateQuery<T> query) =>
-        Answers(query) ? inner.ReadTypes(query) : new None(query.GetType());
+    public IWarps WarpsWithin(IScopes further) =>
+        new ScopedWarps(
+            inner.WarpsWithin(further),
+            scopes
+        );
 
-    public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IProjectionQuery<T> query) =>
-        Answers(query) ? inner.ReadTypes(query) : new None(query.GetType());
-
-    /// <summary>
-    /// Whether the aggregate's results are the only scoped entity its warp names, and their scope states its
-    /// condition.
-    /// </summary>
-    private bool Answers<T>(IAggregateQuery<T> query) =>
-        inner.ReadTypes(query)
+    /// <summary>Whether the scope of the results states its condition, as it does where there is none.</summary>
+    private bool TestsResults<T>() =>
+        scopes.Scope<T>()
             .Match(
-                named => !named.Any(type => type != typeof(T) && scopes.Covers(type)),
+                scope =>
+                    scope.Condition()
+                        .Match(_ => true, _ => false),
                 _ => true
-            )
-                && scopes.Scope<T>()
-                    .Match(
-                        scope =>
-                            scope.Condition()
-                                .Match(_ => true, _ => false),
-                        _ => true
-                    );
-
-    /// <summary>Whether everything the projection's warp names is unscoped.</summary>
-    private bool Answers<T>(IProjectionQuery<T> query) =>
-        inner.ReadTypes(query)
-            .Match(named => !named.Any(scopes.Covers), _ => true);
+            );
 
     /// <summary>The results their scope includes, all of them where no scope covers it.</summary>
     private IAsyncEnumerable<T> Included<T>(IAsyncEnumerable<T> results) =>

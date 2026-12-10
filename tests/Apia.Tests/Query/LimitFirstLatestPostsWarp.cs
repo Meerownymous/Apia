@@ -8,6 +8,5 @@ public sealed class LimitFirstLatestPostsWarp(IMemory store) : LatestPostsQuery.
     (limit, _, _) =>
         store.All<Post>()
             .OrderByDescending(post => post.CreatedAt)
-            .Take(limit),
-    typeof(Post)
+            .Take(limit)
 );

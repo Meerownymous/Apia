@@ -7,11 +7,11 @@ status: accepted
 A scope holds for warps, replacing ADR-0001:
 
 - An aggregate warp's results pass through the scope's inclusion rule. The warp is handed the scope's condition on the type of its results, the one type it answers for behind a scope, and a warp that limits its read narrows by that condition before the limit.
-- An aggregate warp answers behind a scope only where the scope of its result type states a condition; behind a scope that states none, the query answers itself. `AnswerVerifyingWarps` holds a warp's answer, as far as the condition lets it through, to the query's own.
-- An aggregate whose warp names a scoped type other than the type of its results answers through its own implementation inside that scope, since the scope tests the entities of a type one by one.
-- A projection whose warp names a scoped type answers through its own implementation inside that scope, since the scope tests entities and a projection computes a value.
+- An aggregate warp answers behind a scope only where the scope of its results states a condition; behind a scope that states none, the query answers itself. `AnswerVerifyingWarps` holds a warp's answer, as far as the condition lets it through, to the query's own.
+- An aggregate whose warp reads a scoped entity other than its results answers through its own implementation inside that scope, since the scope tests entities one by one.
+- A projection whose warp reads a scoped entity answers through its own implementation inside that scope, since the scope tests entities and a projection computes a value.
 
-A warp names the types its own statement reads, and a memory notes the types a query opens while it answers ([ADR-0018](0018-a-query-is-observed-and-a-warp-names-its-types.md)). The decisions above read the warp's names.
+A warp says itself whether it holds within the scopes ([ADR-0018](0018-a-warp-says-within-which-scopes-it-holds.md)).
 
 ## Why
 
@@ -21,7 +21,7 @@ A leaking warp breaks behavioural equivalence (ADR-0005) and the seam promise, a
 
 - Warps bypass scopes (ADR-0001) — silent leaks, and answers differ with and without the warp.
 - Pass the scope as an expression the warp applies, and trust it — discipline wearing a type.
-- The scope filters a warp's results and tests the types it names — adopted: the boundary holds whatever the warp does with the condition, and `AnswerVerifyingWarps` catches a warp whose limit comes first.
+- The scope filters a warp's results and asks the warp whether it holds — adopted: the boundary holds whatever the warp does with the condition, and `AnswerVerifyingWarps` catches a warp whose limit comes first.
 
 ## Consequences
 

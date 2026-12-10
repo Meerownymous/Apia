@@ -129,9 +129,7 @@ string `Max Auto Prepare=32`, which made point reads 14 % faster and commits 6 %
 
 ## Queries
 
-A query carries its own implementation. An aggregate yields many results, a projection one. The
-entities a query reads are recorded while it answers
-([ADR-0018](docs/adr/0018-a-query-is-observed-and-a-warp-names-its-types.md)).
+A query carries its own implementation. An aggregate yields many results, a projection one.
 
 ```csharp
 public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
@@ -148,8 +146,9 @@ unchanged on every backend.
 ## Warps
 
 The composition may give a backend a shorter way to a query's answer: a warp. A query keeps its values
-private and nests an envelope for its warps, which hands them over. A warp names the entities its own
-statement reads. A query without a warp runs its own implementation.
+private and nests an envelope for its warps, which hands them over. A warp says within which scopes it holds
+([ADR-0018](docs/adr/0018-a-warp-says-within-which-scopes-it-holds.md)). A query without a warp runs its own
+implementation.
 
 ```csharp
 public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(...)
@@ -158,11 +157,12 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
     private readonly int limit = limit;
 
     public abstract class WarpEnvelope(
-        Func<Guid, int, IRecall, ICondition<UserPostSummary>, IAsyncEnumerable<UserPostSummary>> answer, params Type[] read
+        Func<Guid, int, IRecall, ICondition<UserPostSummary>, IAsyncEnumerable<UserPostSummary>> answer,
+        Func<IScopes, bool> holds
     )
         : IAggregateWarp<UserFeedQuery, UserPostSummary>
     {
-        public IEnumerable<Type> ReadTypes() => read;
+        public bool HoldsWithin(IScopes scopes) => holds(scopes);
 
         public IAsyncEnumerable<UserPostSummary> Results(UserFeedQuery query, IRecall recall, ICondition<UserPostSummary> condition) =>
             answer(query.userId, query.limit, recall, condition);
@@ -171,21 +171,20 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
 
 public sealed class PostgresUserFeedWarp(IDocumentStore store) : UserFeedQuery.WarpEnvelope(
     (userId, limit, recall, condition) => ...,
-    typeof(User), typeof(Post), typeof(Comment)
+    scopes => !scopes.Covers<User>() && !scopes.Covers<Post>() && !scopes.Covers<Comment>()
 );
 
 var warps = new EmptyWarps().With(new PostgresUserFeedWarp(documentStore));
 ```
 
-A warp answers within every scope: an aggregate's results pass the scope's inclusion rule, and a query
-whose warp names a scoped entity the scope cannot test in its answer answers through its own implementation
-inside that scope ([ADR-0006](docs/adr/0006-scopes-hold-for-warps.md)). An aggregate warp narrows by the
+A warp answers inside a scoped memory as well: an aggregate's results pass the scope's inclusion rule, and a
+query whose warp reads a scoped entity past its recall answers through its own implementation there ([ADR-0006](docs/adr/0006-scopes-hold-for-warps.md)). An aggregate warp narrows by the
 condition it is handed before any limit; behind a scope that states no condition for its results,
 the query answers itself.
 
 An application's tests compose its warps into `AnswerVerifyingWarps`, which answers every warped question by
-the query's own implementation as well and fails when the two answers differ or the query read an entity
-the warp leaves out.
+the query's own implementation as well and fails when the two answers differ or the warp
+holds within a scope that covers what it reads past its recall.
 
 ## Branches
 

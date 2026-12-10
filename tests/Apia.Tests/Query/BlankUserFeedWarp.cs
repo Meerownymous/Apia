@@ -1,3 +1,4 @@
+using Apia.Memory.Scope;
 using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
@@ -16,5 +17,8 @@ public sealed class BlankUserFeedWarp() : UserFeedQuery.WarpEnvelope(
                 CreatedAt: DateTime.UnixEpoch
             ))
             .ToAsyncEnumerable(),
-    typeof(User), typeof(Post), typeof(Comment)
+    scopes =>
+        !scopes.Covers<User>()
+            && !scopes.Covers<Post>()
+            && !scopes.Covers<Comment>()
 );

@@ -168,17 +168,17 @@ public sealed class AnswerVerifyingWarpsTests
         );
 
     [Fact]
-    public async Task Projection_Result_FailsNamingTheTypeTheWarpLeavesOut() =>
+    public async Task Projection_Result_FailsNamingTheEntityTheWarpLeavesOut() =>
         Assert.Equal(
-            "PostCountQuery reads Post, which its warp leaves out. Name typeof(Post) in the ReadTypes() of " +
-            "the warp of PostCountQuery, which lists every entity type the warp's own statement reads.",
+            "The warp of PostCountQuery holds within a scope of Apia.Tests.Entities.Post, which PostCountQuery reads. Have " +
+            "its HoldsWithin() deny every scope of what its own statement reads.",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
                         await new RamMemory(
                             new AnswerVerifyingWarps(
                                 new EmptyWarps()
-                                    .With(new UnlistedPostCountWarp())
+                                    .With(new LeakingPostCountWarp())
                             ),
                             new ExampleBlueprint()
                         )
@@ -190,18 +190,17 @@ public sealed class AnswerVerifyingWarpsTests
         );
 
     [Fact]
-    public async Task Projection_Result_FailsNamingTheTypeOfTheQueryItsQueryAsks_WhenTheWarpLeavesItOut() =>
+    public async Task Projection_Result_FailsNamingTheEntityOfTheQueryItsQueryAsks_WhenTheWarpLeavesItOut() =>
         Assert.Equal(
-            "PostAndMeasurementCountQuery reads Measurement, which its warp leaves out. Name typeof(Measurement) in " +
-            "the ReadTypes() of the warp of PostAndMeasurementCountQuery, which lists every entity type the warp's " +
-            "own statement reads.",
+            "The warp of PostAndMeasurementCountQuery holds within a scope of Apia.Tests.Entities.Measurement, which " +
+            "PostAndMeasurementCountQuery reads. Have its HoldsWithin() deny every scope of what its own statement reads.",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
                         await new RamMemory(
                             new AnswerVerifyingWarps(
                                 new EmptyWarps()
-                                    .With(new HalfListedPostAndMeasurementCountWarp())
+                                    .With(new LeakingPostAndMeasurementCountWarp())
                             ),
                             new ExampleBlueprint()
                         )
@@ -236,17 +235,62 @@ public sealed class AnswerVerifyingWarpsTests
         );
 
     [Fact]
-    public void ReadTypes_AreTheWarps() =>
-        Assert.Equal(
-            new[] { typeof(User), typeof(Post), typeof(Comment) },
+    public async Task Aggregate_Results_Fail_WhenTheWarpAnswersOtherwiseWithinScopes() => await
+        Assert.ThrowsAsync<InvalidOperationException>(
+            async () =>
+                await new RamMemory(
+                    new AnswerVerifyingWarps(
+                        new EmptyWarps()
+                            .With(new BlankUserFeedWarp())
+                    )
+                        .WarpsWithin(new EmptyScopes()),
+                    new ExampleBlueprint()
+                )
+                    .Aggregate(
+                        new UserFeedQuery(Guid.NewGuid(), 3)
+                    )
+                    .ToListAsync()
+        );
+
+    [Fact]
+    public void WarpsWithin_LeaveOutAWarpThatReadsWhatTheScopesCover() =>
+        Assert.True(
             new AnswerVerifyingWarps(
                 new EmptyWarps()
-                    .With(new BlankUserFeedWarp())
+                    .With(
+                        new GivenPostCountWarp(0)
+                    )
             )
-                .ReadTypes(
-                    new UserFeedQuery(Guid.NewGuid(), 3)
+                .WarpsWithin(
+                    new EmptyScopes()
+                        .With(
+                            new AuthorScope(Guid.NewGuid())
+                        )
                 )
-                .Match(named => named, _ => Type.EmptyTypes)
+                .Result(
+                    new PostCountQuery(Guid.NewGuid()),
+                    new RamMemory(new ExampleBlueprint())
+                        .Recall()
+                )
+                .Match(_ => false, _ => true)
+        );
+
+    [Fact]
+    public async Task Projection_Result_IsTheWarps_WhenTheWarpDeniesEveryScopeOfWhatItsQueryReads() =>
+        Assert.Equal(
+            0,
+            await new RamMemory(
+                new AnswerVerifyingWarps(
+                    new EmptyWarps()
+                        .With(
+                            new GivenPostCountWarp(0)
+                        )
+                ),
+                new ExampleBlueprint()
+            )
+                .Projection(
+                    new PostCountQuery(Guid.NewGuid())
+                )
         );
 
     [SkippableTheory]

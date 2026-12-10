@@ -10,6 +10,4 @@ public sealed class ScopesWith<TEntity>(IScopes inner, IScope<TEntity> scope)
         scope is IScope<T> given
             ? OneOf<IScope<T>, None>.FromT0(given)
             : inner.Scope<T>();
-
-    public bool Covers(Type entityType) => entityType == typeof(TEntity) || inner.Covers(entityType);
 }

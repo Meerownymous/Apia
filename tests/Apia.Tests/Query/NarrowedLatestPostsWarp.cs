@@ -10,6 +10,5 @@ public sealed class NarrowedLatestPostsWarp(IMemory store) : LatestPostsQuery.Wa
             condition.Statement()
         )
             .OrderByDescending(post => post.CreatedAt)
-            .Take(limit),
-    typeof(Post)
+            .Take(limit)
 );

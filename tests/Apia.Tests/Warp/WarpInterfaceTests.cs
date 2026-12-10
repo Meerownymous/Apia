@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Apia.Tests.Warp;
 
-/// <summary>The warp interfaces and their <c>With</c>, which pair a warp with a query of its own result at build time and name the entities its statement reads.</summary>
+/// <summary>The warp interfaces and their <c>With</c>, which pair a warp with a query of its own result at build time.</summary>
 public sealed class WarpInterfaceTests
 {
     [Fact]
@@ -19,26 +19,6 @@ public sealed class WarpInterfaceTests
         Assert.Equal(
             typeof(IProjectionQuery<>).MakeGenericType(typeof(IProjectionWarp<,>).GetGenericArguments()[1]),
             typeof(IProjectionWarp<,>).GetGenericArguments()[0].GetGenericParameterConstraints().Single()
-        );
-
-    [Fact]
-    public void AggregateWarp_NamesTheEntityTypesItsStatementReads() =>
-        Assert.Equal(
-            typeof(IEnumerable<Type>),
-            typeof(IAggregateWarp<,>)
-                .GetMethods()
-                .Single(member => member.Name == nameof(IAggregateWarp<IAggregateQuery<object>, object>.ReadTypes))
-                .ReturnType
-        );
-
-    [Fact]
-    public void ProjectionWarp_NamesTheEntityTypesItsStatementReads() =>
-        Assert.Equal(
-            typeof(IEnumerable<Type>),
-            typeof(IProjectionWarp<,>)
-                .GetMethods()
-                .Single(member => member.Name == nameof(IProjectionWarp<IProjectionQuery<object>, object>.ReadTypes))
-                .ReturnType
         );
 
     [Fact]
