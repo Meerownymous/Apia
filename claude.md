@@ -214,7 +214,7 @@ Each question has turned a name down before.
 - An expression carries one await. OutcomeSmarts chains what is still on its way: `await recall.Entity<Post>(id).Match(…)`.
 - A union is spelled once, where it is declared. Where Match cannot infer its result, a conditional takes its place: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
 - Long blocks break into well-named private static methods, and control flow stays flat.
-- A variable is declared where it is used twice, or where it names a step of a flow.
+- A variable is declared where it is used twice, or where it names a step of a flow. APIA3002 warns of every local used in one place, and a local that names a step keeps its warning.
 - A lambda parameter that nothing reads is `_`, and a file states the usings it needs.
 
 ### Layout

@@ -487,7 +487,8 @@ await new Seed<Timeline>(
 - A union is spelled once, where it is declared. Where `Match` cannot infer its result from its cases, a conditional
   takes its place and is typed by its target: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
 - Long blocks break into well-named private static methods, and control flow stays flat.
-- A variable is declared where it is used twice, or where it names a step of a flow.
+- A variable is declared where it is used twice, or where it names a step of a flow. APIA3002 warns of every local used
+  in one place, and a local that names a step keeps its warning.
 - A lambda parameter that nothing reads is `_`, and a file states the usings it needs.
 
 ### Layout
@@ -585,6 +586,7 @@ await recall
 | APIA2004 | warns | A broken expression body begins below its `=>`, and `await` stands beside the arrow. |
 | APIA2005 | warns | A line holds one step. |
 | APIA3001 | warns | A method, accessor, local function or lambda holds one return statement. |
+| APIA3002 | warns | A local that a declaration gives a value is used in more than one place; where it names a step of a flow, the warning stays as a prompt to say so in the name. |
 | APIA4001 | fails | A class carries a word of its own and the noun of its interface, in the interface's number; conditions, use cases and what an interface in -able describes pass. |
 | APIA4002 | fails | A `const` is written in capitals, and it alone. |
 | APIA4003 | fails | A doc comment speaks of the entity and leaves out the word type; a media type passes. |
