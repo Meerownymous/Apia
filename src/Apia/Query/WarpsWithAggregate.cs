@@ -1,9 +1,8 @@
 using Apia.Memory;
 using Apia.Memory.Entities;
-using Apia.Query;
 using OneOf;
 
-namespace Apia.Composition;
+namespace Apia.Query;
 
 /// <summary>
 /// The given warps combined with one more aggregate warp; the one added last answers a query given twice.

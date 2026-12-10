@@ -1,7 +1,6 @@
 using Apia.Identity;
-using Apia.Memory;
 
-namespace Apia.Composition;
+namespace Apia.Memory.Blueprints;
 
 /// <summary>A blueprint that answers as the one given.</summary>
 public abstract class BlueprintEnvelope(IBlueprint inner) : IBlueprint

@@ -1,10 +1,8 @@
 using Apia.Memory.Blobs;
-using Apia.Composition;
-using Apia.Memory;
 using Apia.Memory.Branch.Commit;
+using Apia.Memory.Scope;
 using Apia.Memory.Store;
 using Apia.Query;
-using Apia.Memory.Scope;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Query;

@@ -1,4 +1,3 @@
-using Apia.Composition;
 using Apia.Query;
 using Apia.Tests.Entities;
 using Apia.Tests.Query;

@@ -1,7 +1,6 @@
-using Apia.Memory.Store;
 using OneOf;
 
-namespace Apia.Composition;
+namespace Apia.Memory.Store;
 
 /// <summary>The given stores, extended by the store of one more entity type, made for each target.</summary>
 public sealed class TargetedStoresWith<TTarget, TEntity>(

@@ -1,7 +1,6 @@
 using Apia.Identity;
-using Apia.Memory;
 
-namespace Apia.Composition;
+namespace Apia.Memory.Blueprints;
 
 /// <summary>The given blueprints as one, the later one holding for a type two of them identify.</summary>
 public sealed class JoinedBlueprint(params IBlueprint[] given) : IBlueprint

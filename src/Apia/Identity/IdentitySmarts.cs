@@ -1,7 +1,6 @@
 using System.Linq.Expressions;
-using Apia.Identity;
 
-namespace Apia.Composition;
+namespace Apia.Identity;
 
 /// <summary>
 /// Fluent composition of <see cref="IIdentities"/>:

@@ -1,5 +1,4 @@
-using Apia.Composition;
-using Apia.Query;
+using Apia.Memory.Blueprints;
 using Apia.Ram;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;

@@ -1,7 +1,6 @@
 using Apia.Identity;
-using Apia.Memory;
 
-namespace Apia.Composition;
+namespace Apia.Memory.Blueprints;
 
 /// <summary>An ability an entity type has beyond being stored.</summary>
 public interface IFeature

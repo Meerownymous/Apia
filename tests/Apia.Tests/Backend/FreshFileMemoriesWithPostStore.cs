@@ -1,9 +1,8 @@
-using Apia.Memory.Blobs;
-using Apia.Composition;
 using Apia.File;
 using Apia.Identity;
-using Apia.Memory;
+using Apia.Memory.Blobs;
 using Apia.Memory.Store;
+using Apia.Memory;
 using Apia.Query;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;

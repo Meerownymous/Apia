@@ -1,7 +1,6 @@
 using Apia.Identity;
-using Apia.Memory;
 
-namespace Apia.Composition;
+namespace Apia.Memory.Blueprints;
 
 /// <summary>Entity types, each with its id and its features.</summary>
 public interface IBlueprint

@@ -1,6 +1,5 @@
-using Apia.Memory.Store;
 
-namespace Apia.Composition;
+namespace Apia.Memory.Store;
 
 /// <summary>Fluent composition of <see cref="ITargetedStores{TTarget}"/> out of <see cref="TargetedStoresWith{TTarget, TEntity}"/>.</summary>
 public static class StoreSmarts

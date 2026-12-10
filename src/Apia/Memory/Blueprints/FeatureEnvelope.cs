@@ -1,7 +1,6 @@
 using Apia.Identity;
-using Apia.Memory;
 
-namespace Apia.Composition;
+namespace Apia.Memory.Blueprints;
 
 /// <summary>A feature that answers as the one given.</summary>
 public abstract class FeatureEnvelope(IFeature feature) : IFeature

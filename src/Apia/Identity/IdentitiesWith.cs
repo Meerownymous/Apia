@@ -1,8 +1,7 @@
 using System.Linq.Expressions;
-using Apia.Identity;
 using OneOf;
 
-namespace Apia.Composition;
+namespace Apia.Identity;
 
 /// <summary>
 /// The given identities combined with the identity of one more entity type, stated as a call to that identity.

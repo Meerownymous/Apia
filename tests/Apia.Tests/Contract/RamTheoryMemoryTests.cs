@@ -1,6 +1,4 @@
-using Apia.Composition;
-using Apia.Identity;
-using Apia.Ram;
+using Apia.Memory.Blueprints;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
 using Xunit;

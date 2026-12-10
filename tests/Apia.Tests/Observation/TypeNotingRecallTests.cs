@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using Apia.Composition;
 using Apia.Memory;
 using Apia.Query;
 using Apia.Ram;

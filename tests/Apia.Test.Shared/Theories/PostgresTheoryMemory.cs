@@ -1,4 +1,3 @@
-using Apia.Composition;
 using Apia.Postgres;
 using Apia.Query;
 

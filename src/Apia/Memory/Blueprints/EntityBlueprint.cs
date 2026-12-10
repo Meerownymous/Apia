@@ -1,9 +1,8 @@
 using System.Linq.Expressions;
 using Apia.Identity;
-using Apia.Memory;
 using Apia.Memory.Branch.Revisions;
 
-namespace Apia.Composition;
+namespace Apia.Memory.Blueprints;
 
 /// <summary>
 /// A blueprint of one entity type: <c>new EntityBlueprint&lt;Poster&gt;(poster => poster.PosterId, new

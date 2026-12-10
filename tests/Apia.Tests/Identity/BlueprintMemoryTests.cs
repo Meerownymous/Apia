@@ -1,6 +1,6 @@
-using Apia.Memory.Blobs;
-using Apia.Composition;
 using Apia.Identity;
+using Apia.Memory.Blobs;
+using Apia.Memory.Blueprints;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Tests.Entities;

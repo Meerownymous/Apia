@@ -1,6 +1,5 @@
-using Apia.Composition;
-using Apia.Query;
 using Apia.Memory.Scope;
+using Apia.Query;
 using Apia.Tests.Entities;
 using Apia.Tests.Query;
 using Apia.Tests.Scoping;

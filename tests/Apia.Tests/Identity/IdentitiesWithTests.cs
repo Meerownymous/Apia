@@ -1,5 +1,4 @@
 using System.Linq.Expressions;
-using Apia.Composition;
 using Apia.Identity;
 using Apia.Tests.Entities;
 using Xunit;

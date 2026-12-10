@@ -1,8 +1,7 @@
 using Apia.Identity;
-using Apia.Memory;
 using Apia.Query;
 
-namespace Apia.Composition;
+namespace Apia.Memory.Blueprints;
 
 /// <summary>
 /// The memory the given function makes over the identities of the types, with the features of the types, answering

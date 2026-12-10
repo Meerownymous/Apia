@@ -1,4 +1,3 @@
-using Apia.Composition;
 using Apia.Identity;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;

@@ -1,4 +1,3 @@
-using Apia.Composition;
 using Apia.File;
 using Apia.Identity;
 using Apia.Memory.Store;

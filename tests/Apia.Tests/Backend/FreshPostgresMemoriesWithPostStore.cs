@@ -1,4 +1,3 @@
-using Apia.Composition;
 using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Tests.Entities;

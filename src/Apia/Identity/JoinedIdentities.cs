@@ -1,8 +1,7 @@
 using System.Linq.Expressions;
-using Apia.Identity;
 using OneOf;
 
-namespace Apia.Composition;
+namespace Apia.Identity;
 
 /// <summary>The given identities as one, the later one holding for a type two of them identify.</summary>
 public sealed class JoinedIdentities(params IIdentities[] given) : IIdentities

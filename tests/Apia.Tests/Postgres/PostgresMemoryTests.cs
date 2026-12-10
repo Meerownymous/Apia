@@ -1,5 +1,4 @@
-using Apia.Composition;
-using Apia.Identity;
+using Apia.Memory.Blueprints;
 using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
@@ -8,8 +7,8 @@ using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using JasperFx;
-using Marten;
 using Marten.Exceptions;
+using Marten;
 using Npgsql;
 using Xunit;
 

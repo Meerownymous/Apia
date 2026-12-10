@@ -1,7 +1,6 @@
 using Apia.Memory.Blobs;
-using Apia.Composition;
-using Apia.Memory;
 using Apia.Memory.Store;
+using Apia.Memory;
 using Apia.Postgres;
 using Apia.Query;
 using Apia.Tests.Entities;
