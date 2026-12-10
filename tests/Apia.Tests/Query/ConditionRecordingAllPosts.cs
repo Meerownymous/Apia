@@ -12,11 +12,10 @@ public sealed class ConditionRecordingAllPosts(ICollection<Expression<Func<Post,
 {
     public IEnumerable<Type> ReadTypes() => [typeof(Post)];
 
-    public IAsyncEnumerable<Post> Results(AllPostsQuery query, IRecall recall, IConditions conditions)
+    public IAsyncEnumerable<Post> Results(AllPostsQuery query, IRecall recall, ICondition<Post> condition)
     {
         offered.Add(
-            conditions.Condition<Post>()
-                .Statement()
+            condition.Statement()
         );
         return recall.All<Post>();
     }

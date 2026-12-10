@@ -12,7 +12,7 @@ public abstract class WarpsEnvelope : IWarps
     /// <summary>Answers as the one given.</summary>
     public WarpsEnvelope(IWarps inner) => this.inner = inner;
 
-    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions) => inner.Results<T>(query, recall, conditions);
+    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, ICondition<T> condition) => inner.Results<T>(query, recall, condition);
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall) => inner.Result<T>(query, recall);
 

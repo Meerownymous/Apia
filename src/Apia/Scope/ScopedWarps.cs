@@ -8,9 +8,9 @@ namespace Apia.Scope;
 /// <summary>The given warps answering within the scopes, as far as the scope can test what they return.</summary>
 public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
 {
-    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions) =>
+    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, ICondition<T> condition) =>
         Answers(query)
-            ? inner.Results(query, recall, conditions)
+            ? inner.Results(query, recall, condition)
                 .Match(
                     results =>
                         OneOf<IAsyncEnumerable<T>, None>.FromT0(

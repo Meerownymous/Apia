@@ -3,14 +3,19 @@ using Apia.Memory.Entities;
 
 namespace Apia.Scope;
 
-/// <summary>The condition a scope states, admitting every entity where the scope leaves its rule to <see cref="IScope{T}.Includes"/>.</summary>
-public sealed class IsInScope<T>(IScope<T> scope)
+/// <summary>The condition the scopes state for entities of type T, admitting every entity where none covers the type or its scope leaves the rule to <see cref="IScope{T}.Includes"/>.</summary>
+public sealed class IsInScope<T>(IScopes scopes)
     : ConditionEnvelope<T>(() =>
-        scope.Condition()
+        scopes.Scope<T>()
             .Match(
-                stated => stated,
-                _ =>
-                    new AlwaysTrue<T>()
-                        .Statement()
+                scope =>
+                    scope.Condition()
+                        .Match(stated => stated, _ => Unnarrowed()),
+                _ => Unnarrowed()
             )
-    );
+    )
+{
+    private static Expression<Func<T, bool>> Unnarrowed() =>
+        new AlwaysTrue<T>()
+            .Statement();
+}

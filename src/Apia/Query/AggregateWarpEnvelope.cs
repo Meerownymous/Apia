@@ -13,5 +13,5 @@ public abstract class AggregateWarpEnvelope<TQuery, T> : IAggregateWarp<TQuery, 
 
     public IEnumerable<Type> ReadTypes() => inner.ReadTypes();
 
-    public IAsyncEnumerable<T> Results(TQuery query, IRecall recall, IConditions conditions) => inner.Results(query, recall, conditions);
+    public IAsyncEnumerable<T> Results(TQuery query, IRecall recall, ICondition<T> condition) => inner.Results(query, recall, condition);
 }

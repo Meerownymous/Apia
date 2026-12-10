@@ -11,10 +11,10 @@ namespace Apia.Query;
 public interface IWarps
 {
     /// <summary>
-    /// The results a warp produces for the given aggregate query under the given conditions, or <see cref="None"/>
+    /// The results a warp produces for the given aggregate query under the given condition, or <see cref="None"/>
     /// where none was given.
     /// </summary>
-    OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions);
+    OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, ICondition<T> condition);
 
     /// <summary>
     /// The result a warp produces for the given projection query, or <see cref="None"/> where none was given.

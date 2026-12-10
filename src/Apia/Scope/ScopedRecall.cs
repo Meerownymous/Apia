@@ -17,7 +17,7 @@ public sealed class ScopedRecall(
             .Results(
                 query,
                 this,
-                new ScopeConditions(scopes)
+                new IsInScope<T>(scopes)
             )
             .Match(
                 results => results,

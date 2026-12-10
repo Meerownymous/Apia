@@ -12,7 +12,7 @@ namespace Apia.Memory;
 public sealed class TypeObservingRecall(IRecall inner, IWarps warps, IProducerConsumerCollection<Type> opened) : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
-        warps.Results(query, this, new UnscopedConditions())
+        warps.Results(query, this, new AlwaysTrue<T>())
             .Match(
                 results =>
                     Recorded(

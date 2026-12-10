@@ -219,7 +219,7 @@ public sealed class AnswerVerifyingWarpsTests
                     new AllPostsQuery(),
                     new RamMemory(new ExampleBlueprints())
                         .Recall(),
-                    new UnscopedConditions()
+                    new AlwaysTrue<Post>()
                 )
                 .Match(_ => false, _ => true)
         );

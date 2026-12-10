@@ -6,7 +6,7 @@ status: accepted
 
 A scope holds for warps, replacing ADR-0001:
 
-- An aggregate warp's results pass through the scope's inclusion rule. The warp is handed the scope's condition through `IConditions`, and a warp that limits its read narrows by that condition before the limit.
+- An aggregate warp's results pass through the scope's inclusion rule. The warp is handed the scope's condition on the type of its results, the one type it answers for behind a scope, and a warp that limits its read narrows by that condition before the limit.
 - An aggregate warp answers behind a scope only where the scope of its result type states a condition; behind a scope that states none, the query answers itself. `AnswerVerifyingWarps` holds a warp's answer, as far as the condition lets it through, to the query's own.
 - An aggregate whose warp names a scoped type other than the type of its results answers through its own implementation inside that scope, since the scope tests the entities of a type one by one.
 - A projection whose warp names a scoped type answers through its own implementation inside that scope, since the scope tests entities and a projection computes a value.

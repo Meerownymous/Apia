@@ -14,10 +14,12 @@ public sealed class WarpsWithAggregate<TQuery, TResult>(
 )
     : IWarps where TQuery : IAggregateQuery<TResult>
 {
-    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions) =>
-        query is TQuery asked && given.Results(asked, recall, conditions) is IAsyncEnumerable<T> results
+    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, ICondition<T> condition) =>
+        query is TQuery asked
+            && condition is ICondition<TResult> stated
+            && given.Results(asked, recall, stated) is IAsyncEnumerable<T> results
             ? OneOf<IAsyncEnumerable<T>, None>.FromT0(results)
-            : inner.Results(query, recall, conditions);
+            : inner.Results(query, recall, condition);
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall) =>
         inner.Result(query, recall);

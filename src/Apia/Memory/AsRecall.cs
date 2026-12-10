@@ -10,7 +10,7 @@ namespace Apia.Memory;
 public sealed class AsRecall(IAllEntities all, IWarps warps) : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
-        warps.Results(query, this, new UnscopedConditions())
+        warps.Results(query, this, new AlwaysTrue<T>())
             .Match(
                 results => results,
                 _ => query.Results(this)

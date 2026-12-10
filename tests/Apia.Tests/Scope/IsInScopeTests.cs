@@ -5,19 +5,18 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>The conditions the scopes state: the scope's own where it states one, every entity otherwise.</summary>
-public sealed class ScopeConditionsTests
+/// <summary>The condition the scopes state for a type: the scope's own where it states one, every entity otherwise.</summary>
+public sealed class IsInScopeTests
 {
     [Fact]
-    public void Condition_RefusesWhatTheScopeExcludes_WhenTheScopeStatesOne() =>
+    public void Statement_RefusesWhatTheScopeExcludes_WhenTheScopeStatesOne() =>
         Assert.False(
-            new ScopeConditions(
+            new IsInScope<Post>(
                 new EmptyScopes()
                     .With(
                         new ConditionedAuthorScope(Guid.NewGuid())
                     )
             )
-                .Condition<Post>()
                 .Statement()
                 .Compile()(
                     new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
@@ -25,15 +24,14 @@ public sealed class ScopeConditionsTests
         );
 
     [Fact]
-    public void Condition_AdmitsWhatTheScopeExcludes_WhenTheScopeStatesNone() =>
+    public void Statement_AdmitsWhatTheScopeExcludes_WhenTheScopeStatesNone() =>
         Assert.True(
-            new ScopeConditions(
+            new IsInScope<Post>(
                 new EmptyScopes()
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
             )
-                .Condition<Post>()
                 .Statement()
                 .Compile()(
                     new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
@@ -41,15 +39,14 @@ public sealed class ScopeConditionsTests
         );
 
     [Fact]
-    public void Condition_AdmitsEveryEntity_OfATypeNoScopeCovers() =>
+    public void Statement_AdmitsEveryEntity_OfATypeNoScopeCovers() =>
         Assert.True(
-            new ScopeConditions(
+            new IsInScope<User>(
                 new EmptyScopes()
                     .With(
                         new ConditionedAuthorScope(Guid.NewGuid())
                     )
             )
-                .Condition<User>()
                 .Statement()
                 .Compile()(
                     new User(Guid.NewGuid(), "Ralph")

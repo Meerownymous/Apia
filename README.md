@@ -159,13 +159,13 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
 
         public IEnumerable<Type> ReadTypes() => read;
 
-        public IAsyncEnumerable<UserPostSummary> Results(UserFeedQuery query, IRecall recall, IConditions conditions) =>
-            answer(query.userId, query.limit, recall, conditions);
+        public IAsyncEnumerable<UserPostSummary> Results(UserFeedQuery query, IRecall recall, ICondition<UserPostSummary> condition) =>
+            answer(query.userId, query.limit, recall, condition);
     }
 }
 
 public sealed class PostgresUserFeed(IDocumentStore store) : UserFeedQuery.WarpEnvelope(
-    (userId, limit, recall, conditions) => ...,
+    (userId, limit, recall, condition) => ...,
     typeof(User), typeof(Post), typeof(Comment)
 );
 
@@ -175,7 +175,7 @@ var warps = new EmptyWarps().With(new PostgresUserFeed(documentStore));
 A warp answers within every scope: an aggregate's results pass the scope's inclusion rule, and a query
 whose warp names a scoped type the scope cannot test in its answer answers through its own implementation
 inside that scope ([ADR-0006](docs/adr/0006-scopes-hold-for-warps.md)). An aggregate warp narrows by the
-conditions it is handed before any limit; behind a scope that states no condition for its result type,
+condition it is handed before any limit; behind a scope that states no condition for its result type,
 the query answers itself.
 
 An application's tests compose its warps into `AnswerVerifyingWarps`, which answers every warped question by
