@@ -340,6 +340,12 @@ dotnet run --project examples/Timelines.Web
 That keeps the timelines in RAM. Add `-- --files <directory>` or `-- --postgres "<connection string>"` to
 keep them.
 
+[`examples/ResourcePlanning`](examples/ResourcePlanning) plans the employees of a department: a manager allocates
+the members of their teams to projects for a period, an employee is planned up to their full capacity on every
+day, and two managers planning one employee at the same moment end with one plan. A manager sees the whole
+department and changes the allocations of their own teams; an employee sees their own allocations.
+[`examples/ResourcePlanning.Tests`](examples/ResourcePlanning.Tests) runs every use case on RAM, File and Postgres.
+
 ## More
 
 The glossary is [CONTEXT.md](CONTEXT.md), the decisions are in [docs/adr](docs/adr). The projects are

@@ -1,0 +1,266 @@
+using Apia.Test.Shared.Seeding;
+using ResourcePlanning.Tests.Backend;
+using ResourcePlanning.Tests.Scenarios;
+using ResourcePlanning.UseCases;
+using ResourcePlanning.UseCases.Employees;
+using ResourcePlanning.UseCases.Employees.ByPeakLoad;
+using Xunit;
+
+namespace ResourcePlanning.Tests.UseCases.Employees;
+
+public sealed class EmployeesByPeakLoadTests
+{
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_ListsTheEmployeeWithTheHighestLoadFirst(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var ada = new Employee(Guid.NewGuid(), "Ada");
+        var grace = new Employee(Guid.NewGuid(), "Grace");
+        var managerId = Guid.NewGuid();
+        var monday = new DateOnly(2026, 3, 2);
+        var friday = monday.AddDays(4);
+        await new Scenario(
+            new Seed<Employee>(
+                ada,
+                new BelongingAllocation(monday, friday, 20)
+            ),
+            new Seed<Employee>(
+                grace,
+                new BelongingTeam(managerId),
+                new BelongingAllocation(monday, friday, 30)
+            )
+        )
+            .Plant(memory);
+
+        Assert.Equal(
+            [("Grace", 30), ("Ada", 20)],
+            (
+                await memory.ScopedUseCase(
+                    wish => wish.ViewerId,
+                    scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
+                )
+                    .Run(new(managerId, monday, friday))
+            )
+                .Select(listed => (listed.Employee.Name, listed.PeakLoad.CapacityPercent))
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_ListsAnEmployeeWithoutAllocations(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var ada = new Employee(Guid.NewGuid(), "Ada");
+        var grace = new Employee(Guid.NewGuid(), "Grace");
+        var managerId = Guid.NewGuid();
+        var monday = new DateOnly(2026, 3, 2);
+        var friday = monday.AddDays(4);
+        await new Scenario(
+            new Seed<Employee>(ada),
+            new Seed<Employee>(
+                grace,
+                new BelongingTeam(managerId),
+                new BelongingAllocation(monday, friday, 30)
+            )
+        )
+            .Plant(memory);
+
+        Assert.Equal(
+            [("Grace", 30), ("Ada", 0)],
+            (
+                await memory.ScopedUseCase(
+                    wish => wish.ViewerId,
+                    scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
+                )
+                    .Run(new(managerId, monday, friday))
+            )
+                .Select(listed => (listed.Employee.Name, listed.PeakLoad.CapacityPercent))
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_ListsEmployeesOfTheSameLoadByName(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var ada = new Employee(Guid.NewGuid(), "Ada");
+        var grace = new Employee(Guid.NewGuid(), "Grace");
+        var managerId = Guid.NewGuid();
+        var monday = new DateOnly(2026, 3, 2);
+        var friday = monday.AddDays(4);
+        await new Scenario(
+            new Seed<Employee>(
+                ada,
+                new BelongingAllocation(monday, friday, 30)
+            ),
+            new Seed<Employee>(
+                grace,
+                new BelongingTeam(managerId),
+                new BelongingAllocation(monday, friday, 30)
+            )
+        )
+            .Plant(memory);
+
+        Assert.Equal(
+            [("Ada", 30), ("Grace", 30)],
+            (
+                await memory.ScopedUseCase(
+                    wish => wish.ViewerId,
+                    scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
+                )
+                    .Run(new(managerId, monday, friday))
+            )
+                .Select(listed => (listed.Employee.Name, listed.PeakLoad.CapacityPercent))
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_ListsTheEmployeeAlone_WhenTheyPlanNobody(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var ada = new Employee(Guid.NewGuid(), "Ada");
+        var grace = new Employee(Guid.NewGuid(), "Grace");
+        var managerId = Guid.NewGuid();
+        var monday = new DateOnly(2026, 3, 2);
+        var friday = monday.AddDays(4);
+        await new Scenario(
+            new Seed<Employee>(
+                ada,
+                new BelongingAllocation(monday, friday, 60)
+            ),
+            new Seed<Employee>(
+                grace,
+                new BelongingTeam(managerId),
+                new BelongingAllocation(monday, friday, 30)
+            )
+        )
+            .Plant(memory);
+
+        Assert.Equal(
+            [("Ada", 60)],
+            (
+                await memory.ScopedUseCase(
+                    wish => wish.ViewerId,
+                    scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
+                )
+                    .Run(new(ada.EmployeeId, monday, friday))
+            )
+                .Select(listed => (listed.Employee.Name, listed.PeakLoad.CapacityPercent))
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AddsUpTheAllocationsOfTheFullestDay(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var ada = new Employee(Guid.NewGuid(), "Ada");
+        var monday = new DateOnly(2026, 3, 2);
+        var wednesday = monday.AddDays(2);
+        var friday = monday.AddDays(4);
+        await new Seed<Employee>(
+            ada,
+            new BelongingAllocation(monday, wednesday, 30),
+            new BelongingAllocation(wednesday, friday, 40)
+        )
+            .Plant(memory);
+
+        Assert.Equal(
+            70,
+            (
+                await new EmployeesByPeakLoad(memory.Recall())
+                    .Run(new(ada.EmployeeId, monday, friday))
+            )
+                .Single()
+                .PeakLoad
+                .CapacityPercent
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_CountsTheFirstDayOfThePeriod(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var ada = new Employee(Guid.NewGuid(), "Ada");
+        var monday = new DateOnly(2026, 3, 2);
+        var wednesday = monday.AddDays(2);
+        var friday = monday.AddDays(4);
+        await new Seed<Employee>(
+            ada,
+            new BelongingAllocation(monday, wednesday, 30)
+        )
+            .Plant(memory);
+
+        Assert.Equal(
+            30,
+            (
+                await new EmployeesByPeakLoad(memory.Recall())
+                    .Run(new(ada.EmployeeId, wednesday, friday))
+            )
+                .Single()
+                .PeakLoad
+                .CapacityPercent
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_CountsTheLastDayOfThePeriod(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var ada = new Employee(Guid.NewGuid(), "Ada");
+        var monday = new DateOnly(2026, 3, 2);
+        var wednesday = monday.AddDays(2);
+        var friday = monday.AddDays(4);
+        await new Seed<Employee>(
+            ada,
+            new BelongingAllocation(wednesday, friday, 30)
+        )
+            .Plant(memory);
+
+        Assert.Equal(
+            30,
+            (
+                await new EmployeesByPeakLoad(memory.Recall())
+                    .Run(new(ada.EmployeeId, monday, wednesday))
+            )
+                .Single()
+                .PeakLoad
+                .CapacityPercent
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_LeavesOutTheDaysAroundThePeriod(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var ada = new Employee(Guid.NewGuid(), "Ada");
+        var monday = new DateOnly(2026, 3, 2);
+        var tuesday = monday.AddDays(1);
+        var wednesday = monday.AddDays(2);
+        var thursday = monday.AddDays(3);
+        var friday = monday.AddDays(4);
+        await new Seed<Employee>(
+            ada,
+            new BelongingAllocation(monday, tuesday, 90),
+            new BelongingAllocation(wednesday, wednesday, 10),
+            new BelongingAllocation(thursday, friday, 80)
+        )
+            .Plant(memory);
+
+        Assert.Equal(
+            10,
+            (
+                await new EmployeesByPeakLoad(memory.Recall())
+                    .Run(new(ada.EmployeeId, wednesday, wednesday))
+            )
+                .Single()
+                .PeakLoad
+                .CapacityPercent
+        );
+    }
+}
