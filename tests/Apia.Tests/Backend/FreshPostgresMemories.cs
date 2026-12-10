@@ -13,7 +13,7 @@ namespace Apia.Tests.Backend;
 
 /// <summary>
 /// Memories in Postgres at the given connection, each in a schema and a small pool of its own, committing as widely
-/// as that pool, with the given specialised stores.
+/// as that pool, with the given targeted stores.
 /// </summary>
 public sealed class FreshPostgresMemories(string connection, int pool, ITargetedStores<IDocumentSession> stores)
     : IFreshMemories
@@ -43,20 +43,20 @@ public sealed class FreshPostgresMemories(string connection, int pool, ITargeted
 
     private IMemory Composed(
         IWarps warps,
-        ITargetedStores<IDocumentSession> specialisedStores,
+        ITargetedStores<IDocumentSession> targetedStores,
         Func<IDocumentStore, IContents> documentsAsContents
     ) =>
         Composed(
             Documents(),
             warps,
-            specialisedStores,
+            targetedStores,
             documentsAsContents
         );
 
     private IMemory Composed(
         IDocumentStore documents,
         IWarps warps,
-        ITargetedStores<IDocumentSession> specialisedStores,
+        ITargetedStores<IDocumentSession> targetedStores,
         Func<IDocumentStore, IContents> documentsAsContents
     ) =>
         new PostgresMemory(
@@ -65,7 +65,7 @@ public sealed class FreshPostgresMemories(string connection, int pool, ITargeted
             new ProcessGuard(
                 new SemaphoreSlim(pool, pool)
             ),
-            specialisedStores,
+            targetedStores,
             new ExampleBlueprint(
                 documentsAsContents(documents)
             )

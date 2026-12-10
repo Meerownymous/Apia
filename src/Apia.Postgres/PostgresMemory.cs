@@ -143,10 +143,10 @@ public sealed class PostgresMemory : MemoryEnvelope
         IDocumentStore store,
         IIdentities identities,
         IGuard commits,
-        ITargetedStores<IDocumentSession> specialisedStores
+        ITargetedStores<IDocumentSession> targetedStores
     )
     {
-        var stores = new SessionOpeningStores(store, identities, specialisedStores);
+        var stores = new SessionOpeningStores(store, identities, targetedStores);
         return new AsMemory(
             new AsRecall(
                 new AllStoredEntities(stores)
@@ -158,7 +158,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                     stores,
                     new TurnTakingCommit(
                         commits,
-                        new PostgresCommit(store, identities, specialisedStores)
+                        new PostgresCommit(store, identities, targetedStores)
                     )
                 )
             )

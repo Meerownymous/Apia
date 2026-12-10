@@ -49,7 +49,7 @@ public sealed class FileMemory(
     private static IMemory PlainMemory(
         string directory,
         IIdentities identities,
-        ITargetedStores<IStagedFiles> stores
+        ITargetedStores<IStagedFiles> targetedStores
     )
     {
         var staged = new DirectoryStagedFiles(
@@ -62,17 +62,17 @@ public sealed class FileMemory(
             new FileCommitLog(directory)
         );
         var readers = new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME);
-        var specialisedStores = new OwnAndSpecialisedStores<IStagedFiles>(
+        var stores = new OwnAndTargetedStores<IStagedFiles>(
             new FileStores(directory, identities, staged, readers),
-            new PublicationFinishingTargetedStores(stores, readers),
+            new PublicationFinishingTargetedStores(targetedStores, readers),
             staged
         );
         return new AsMemory(
             new AsRecall(
-                new AllStoredEntities(specialisedStores)
+                new AllStoredEntities(stores)
             ),
             new StoreBranches(
-                specialisedStores,
+                stores,
                 identities,
                 new TurnTakingCommit(
                     new DirectoryGuard(
@@ -82,7 +82,7 @@ public sealed class FileMemory(
                     ),
                     new FilePublishingCommit(
                         staged,
-                        new StoreCommit(specialisedStores)
+                        new StoreCommit(stores)
                     )
                 )
             )

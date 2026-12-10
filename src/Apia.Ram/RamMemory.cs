@@ -39,19 +39,19 @@ public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> sto
     /// <summary>The memory without features and warps, its reads and commits taking turns.</summary>
     private static IMemory PlainMemory(
         IIdentities identities,
-        ITargetedStores<IStagedWritings> stores
+        ITargetedStores<IStagedWritings> targetedStores
     )
     {
         var writings = new RamStagedWritings();
-        var specialisedStores = new OwnAndSpecialisedStores<IStagedWritings>(
+        var stores = new OwnAndTargetedStores<IStagedWritings>(
             new RamStores(identities, writings),
-            stores,
+            targetedStores,
             writings
         );
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
         );
-        var turnTakingStores = new TurnTakingStores(guard, specialisedStores);
+        var turnTakingStores = new TurnTakingStores(guard, stores);
         return new AsMemory(
             new AsRecall(
                 new AllStoredEntities(turnTakingStores)
@@ -63,7 +63,7 @@ public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> sto
                     guard,
                     new WritingPublishingCommit(
                         writings,
-                        new StoreCommit(specialisedStores)
+                        new StoreCommit(stores)
                     )
                 )
             )
