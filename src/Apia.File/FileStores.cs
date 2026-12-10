@@ -20,10 +20,10 @@ public sealed class FileStores(
             typeof(T),
             _ =>
                 new FileStore<T>(
-                    new GivenIdentity<T>(identities),
+                    new IdVerifyingIdentity<T>(identities),
                     staged,
                     guard,
-                    new IndexedEntityFile<T>(directory, new SystemTextEntityJson<T>())
+                    new IndexedEntityFiles<T>(directory, new SystemTextEntityJson<T>())
                 )
         );
 }

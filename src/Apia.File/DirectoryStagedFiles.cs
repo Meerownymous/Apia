@@ -51,7 +51,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
         if (changed.Count == 0 && kept.Count == 0)
             await Settle(state);
         else if (Moves(kept)
-            .Any() || state.Changes + changed.Count > Merging || state.Length + Size(changed) > Reaching
+            .Any() || state.ChangeCount + changed.Count > Merging || state.Length + Size(changed) > Reaching
         )
             await Merge(state);
         else
@@ -71,7 +71,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
             ? visible.Outcome(Finish)
             : Task.CompletedTask;
 
-    public Task<LogState> Logged() => log.State();
+    public Task<LogState> LogState() => log.State();
 
     /// <summary>Appends the staged changes to the log as one frame, which moves no file, then settles what waits.</summary>
     private async Task Append(LogState state)
@@ -100,7 +100,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
             foreach (var (type, changes) in await Merged(state))
                 merged.AddRange(
                     await new SortedEntityIndex(type.Directory, type.Type)
-                        .Merged(changes, sequence, type.Generation)
+                        .MergeSteps(changes, sequence, type.Sequence)
                 );
             merged.Add(
                 await log.Successor(state, sequence)
@@ -120,7 +120,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
                     merged.Select(step => step.Match(move => Line(move), erasure => Line(erasure), leftover => Line(leftover)))
                 )
                 .Concat(
-                    state.Waiting.Except(
+                    state.WaitingSteps.Except(
                         Settled(state)
                     )
                 )
@@ -296,7 +296,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
     /// </summary>
     private async Task SettleLogged(LogState state)
     {
-        var waiting = state.Waiting.Except(
+        var waiting = state.WaitingSteps.Except(
             Settled(state)
         )
             .ToList();

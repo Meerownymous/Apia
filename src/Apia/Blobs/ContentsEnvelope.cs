@@ -5,7 +5,7 @@ public abstract class ContentsEnvelope(IContents inner) : IContents
 {
     public Task Write(Guid location, Stream raw) => inner.Write(location, raw);
 
-    public Task<Stream> Content(Guid location) => inner.Content(location);
+    public Task<Stream> Stream(Guid location) => inner.Stream(location);
 
     public Task Remove(IReadOnlyCollection<Guid> locations) => inner.Remove(locations);
 }

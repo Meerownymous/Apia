@@ -26,7 +26,7 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
     private IStaging<T> FirstStaging<T>()
     {
         var created = new KeyedStaging<T>(
-            new GivenIdentity<T>(identities)
+            new IdVerifyingIdentity<T>(identities)
         );
         touched[typeof(T)] = created;
         types.Add(stores => created.Changes(stores.Store<T>()));

@@ -146,7 +146,7 @@ the first commit to the last.
   them into the index.
 - Reads open two files: a point read costs about 0,05 ms more, and `All()`, which reads the bodies in the
   same runs a compaction copies, up to 1,6 times as much.
-- `IndexedEntityFile` refuses a directory holding `<Type>.entities` or `<Type>.json` beside no
+- `IndexedEntityFiles` refuses a directory holding `<Type>.entities` or `<Type>.json` beside no
   `<Type>.index`, the formats of ADR-0013 and of the backend before it.
 - `FileMemoryTests` holds a commit to the stored form of the entities it leaves alone, through compaction
   as well.

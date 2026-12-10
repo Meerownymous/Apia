@@ -15,7 +15,7 @@ public sealed class BlobFeature(IContents contents) : IFeature
     public IMemory Memory<T>(IIdentities identities, IMemory inner) =>
         new BlobMemory<T>(
             contents,
-            new GivenIdentity<T>(identities),
+            new IdVerifyingIdentity<T>(identities),
             inner
         );
 }

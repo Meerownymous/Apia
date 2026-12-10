@@ -20,7 +20,7 @@ public interface IEntityIndex
     /// pending, and the bodies a copy replaces, which wait for the readers up to the waited generation. Every
     /// entity the changes leave alone keeps its stored bytes.
     /// </summary>
-    Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> Merged(
+    Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> MergeSteps(
         IEnumerable<OneOf<EntitySave, EntityRemoval>> changes,
         long sequence,
         long waited

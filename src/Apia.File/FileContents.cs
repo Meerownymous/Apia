@@ -34,7 +34,7 @@ public sealed class FileContents(string directory) : IContents
             file.Flush(flushToDisk: true);
     }
 
-    public Task<Stream> Content(Guid location)
+    public Task<Stream> Stream(Guid location)
     {
         try
         {

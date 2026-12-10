@@ -11,7 +11,7 @@ public sealed class LocationNotingContents(IContents inner, ICollection<Guid> wr
         return inner.Write(location, raw);
     }
 
-    public Task<Stream> Content(Guid location) => inner.Content(location);
+    public Task<Stream> Stream(Guid location) => inner.Stream(location);
 
     public Task Remove(IReadOnlyCollection<Guid> locations)
     {

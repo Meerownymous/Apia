@@ -19,7 +19,7 @@ public sealed class BlueprintTests
 
         Assert.Equal(
             user.UserId,
-            new GivenIdentity<User>(
+            new IdVerifyingIdentity<User>(
                 new Blueprint<User>(each => each.UserId)
                     .Identities()
             )

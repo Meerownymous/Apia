@@ -14,7 +14,7 @@ public sealed class IdentitiesOfTypeTests
 
         Assert.Equal(
             user.UserId,
-            new GivenIdentity<User>(
+            new IdVerifyingIdentity<User>(
                 new IdentitiesOfType<User>(each => each.UserId)
             )
                 .Of(user)

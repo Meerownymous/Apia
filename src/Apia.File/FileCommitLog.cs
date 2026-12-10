@@ -202,7 +202,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                     frame =>
                     {
                         frames.Add(frame);
-                        at += FrameHead + frame.Length + FrameTail;
+                        at += FrameHead + frame.BodyLength + FrameTail;
                         return true;
                     },
                     _ => false
@@ -218,7 +218,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                 at
             )
                 .Match(
-                    frame => bytes.Length - at >= FrameHead + frame.Length + FrameTail
+                    frame => bytes.Length - at >= FrameHead + frame.BodyLength + FrameTail
                         ? OneOf<FrameSpan, None>.FromT0(frame)
                         : new None(typeof(FrameSpan)),
                     none => none
@@ -258,11 +258,11 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     /// <summary>Whether the checksum at the tail of this frame matches its head and changes.</summary>
     private static bool Holds(byte[] bytes, FrameSpan frame) =>
         Checksum(
-            bytes.AsSpan((int)frame.Start, FrameHead + frame.Length)
+            bytes.AsSpan((int)frame.Start, FrameHead + frame.BodyLength)
         )
             .AsSpan()
             .SequenceEqual(
-                bytes.AsSpan((int)frame.Start + FrameHead + frame.Length, FrameTail - 1)
+                bytes.AsSpan((int)frame.Start + FrameHead + frame.BodyLength, FrameTail - 1)
             );
 
     /// <summary>The first half of the SHA-256 of these bytes, in upper-case hexadecimal ASCII.</summary>
@@ -278,10 +278,10 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     private static LogState Added(LogState state, byte[] bytes, FrameSpan frame, long offset)
     {
         var types = state.Types.ToBuilder();
-        var waiting = state.Waiting.ToBuilder();
-        var changes = state.Changes;
+        var waiting = state.WaitingSteps.ToBuilder();
+        var changes = state.ChangeCount;
         var at = (int)frame.Start + FrameHead;
-        var end = at + frame.Length;
+        var end = at + frame.BodyLength;
         while (at < end)
         {
             var newline = Array.IndexOf(bytes, (byte)'\n', at, end - at);
@@ -326,10 +326,10 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         return state with
         {
             Sequence = frame.Sequence,
-            Length = offset + frame.Start + FrameHead + frame.Length + FrameTail,
-            Changes = changes,
+            Length = offset + frame.Start + FrameHead + frame.BodyLength + FrameTail,
+            ChangeCount = changes,
             Types = types.ToImmutable(),
-            Waiting = waiting.ToImmutable()
+            WaitingSteps = waiting.ToImmutable()
         };
     }
 
@@ -346,7 +346,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             Path.Combine(folder, type),
             out var known
         )
-            ? known with { Generation = sequence, Entries = known.Entries.SetItem(id, entry) }
+            ? known with { Sequence = sequence, Entries = known.Entries.SetItem(id, entry) }
             : new TypeLog(
                 folder,
                 type,
@@ -402,6 +402,6 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             ? number
             : new None(typeof(long));
 
-    /// <summary>A frame within bytes read from the log: where it starts, its sequence and the length of its changes.</summary>
-    private sealed record FrameSpan(long Start, long Sequence, int Length);
+    /// <summary>A frame within bytes read from the log: where it starts, its sequence and the length of its body.</summary>
+    private sealed record FrameSpan(long Start, long Sequence, int BodyLength);
 }

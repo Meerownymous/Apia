@@ -8,7 +8,7 @@ namespace Apia.Ram;
 /// The given commit, publishing the staged writings where it is Committed and discarding them where it is Stale or
 /// throws.
 /// </summary>
-public sealed class RamCommit(IStagedWritings writings, ICommit inner)
+public sealed class WritingPublishingCommit(IStagedWritings writings, ICommit inner)
     : CommitEnvelope(async stagings =>
     {
         try

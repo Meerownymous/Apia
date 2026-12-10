@@ -43,7 +43,7 @@ public sealed class FileMemory(
 
     /// <summary>A memory of these types under the directory, which answers queries through the given warps.</summary>
     public FileMemory(string directory, IWarps warps, params IBlueprints[] types)
-        : this(directory, warps, new EmptyStores<IStagedFiles>(), types)
+        : this(directory, warps, new EmptyTargetedStores<IStagedFiles>(), types)
     {
     }
 
@@ -66,7 +66,7 @@ public sealed class FileMemory(
         var readers = new SharedDirectoryGuard(directory, Visible);
         var specialised = new OwnAndSpecialisedStores<IStagedFiles>(
             new FileStores(directory, identities, staged, readers),
-            new PublicationFinishingStores(stores, readers),
+            new PublicationFinishingTargetedStores(stores, readers),
             staged
         );
         return new AsMemory(
@@ -82,7 +82,7 @@ public sealed class FileMemory(
                         Turn,
                         new SemaphoreSlim(1, 1)
                     ),
-                    new FileCommit(
+                    new FilePublishingCommit(
                         staged,
                         new StoreCommit(specialised)
                     )

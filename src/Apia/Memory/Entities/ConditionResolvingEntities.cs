@@ -14,7 +14,7 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
         inner.Matching(
             conditions.Select(condition =>
-                new HoldsByValue(condition)
+                new ValueResolvingCondition(condition)
                     .Statement()
             )
                 .ToArray()
@@ -24,7 +24,7 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
     /// A condition whose every piece free of the entity stands as the value it evaluates to, times without a zone;
     /// <c>post.CreatedAt &gt; DateTime.UtcNow</c> names one instant per read.
     /// </summary>
-    private sealed class HoldsByValue(Expression<Func<T, bool>> condition) : ConditionEnvelope<T>(
+    private sealed class ValueResolvingCondition(Expression<Func<T, bool>> condition) : ConditionEnvelope<T>(
         () =>
             Stated(
                 condition,

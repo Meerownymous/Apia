@@ -4,6 +4,6 @@ using Apia.Query;
 namespace Timelines.UseCases.Posts.SharedQueries;
 
 /// <summary>Every post in the timeline, in no particular order.</summary>
-public sealed class TimelinePostsQuery(Guid timelineId) : AggregateQueryEnvelope<Post>(recall =>
+public sealed class PostsByTimelineQuery(Guid timelineId) : AggregateQueryEnvelope<Post>(recall =>
         recall.Matching<Post>(post => post.TimelineId == timelineId)
 );

@@ -32,7 +32,7 @@ public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> sto
 
     /// <summary>A memory of these types, which answers queries through the given warps.</summary>
     public RamMemory(IWarps warps, params IBlueprints[] types)
-        : this(warps, new EmptyStores<IStagedWritings>(), types)
+        : this(warps, new EmptyTargetedStores<IStagedWritings>(), types)
     {
     }
 
@@ -61,7 +61,7 @@ public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> sto
                 identities,
                 new TurnTakingCommit(
                     guard,
-                    new RamCommit(
+                    new WritingPublishingCommit(
                         writings,
                         new StoreCommit(specialised)
                     )

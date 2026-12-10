@@ -10,8 +10,8 @@ namespace Apia.File;
 /// costs the same short time however many entities the type holds, and a directory in the format of an earlier
 /// version throws InvalidOperationException.
 /// </summary>
-public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
-    : IEntityFile<T>
+public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
+    : IEntityFiles<T>
 {
     // The most bytes of adjoining entities one erasure overwrites.
     private const int LongestRun = 1 << 20;
@@ -81,7 +81,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         // The marks show that this state is still read, the type's own and the log's, and its bytes stay as they are
         // until the marks are let go. Opened for reading, they are locked on every file system .NET locks at all.
         var marks = new List<IDisposable> { Mark(
-            Path.Combine(directory, $"{type.Value}.{Math.Max(entries.Generation, based.Generation)}.reading")
+            Path.Combine(directory, $"{type.Value}.{Math.Max(entries.Sequence, based.Generation)}.reading")
         ) };
         try
         {
@@ -132,7 +132,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         var readers = new Readers(
             directory,
             type.Value,
-            Math.Max(entries.Generation, based.Generation)
+            Math.Max(entries.Sequence, based.Generation)
         );
         var steps = new List<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(ids.Count + based.Places.Count + 1);
         steps.AddRange(

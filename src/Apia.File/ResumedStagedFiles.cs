@@ -14,5 +14,5 @@ public sealed class ResumedStagedFiles(IStagedFiles inner) : IStagedFiles
 
     public Task Resume() => Task.CompletedTask;
 
-    public Task<LogState> Logged() => inner.Logged();
+    public Task<LogState> LogState() => inner.LogState();
 }

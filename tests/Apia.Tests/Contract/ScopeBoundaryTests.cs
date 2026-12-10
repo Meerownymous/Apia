@@ -13,9 +13,9 @@ namespace Apia.Tests.Contract;
 public sealed class ScopeBoundaryTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_AreTheSame_WithAndWithoutAWarp_BehindAScopeStatingACondition(
-        ITheoryMemories memories
+        IFreshMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -60,9 +60,9 @@ public sealed class ScopeBoundaryTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_LeaveOutEveryEntityTheScopeExcludes_WhenTheWarpAnswersWithOne(
-        ITheoryMemories memories
+        IFreshMemories memories
     ) =>
         Assert.Empty(
             await new ScopedMemory(
@@ -83,9 +83,9 @@ public sealed class ScopeBoundaryTests
         );
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_AreTheSame_WithAndWithoutAWarp_WhenTheWarpNamesAScopedTypeItDoesNotReturn(
-        ITheoryMemories memories
+        IFreshMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -129,9 +129,9 @@ public sealed class ScopeBoundaryTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Projection_Result_IsTheSame_WithAndWithoutAWarp_WhenTheWarpNamesAScopedType(
-        ITheoryMemories memories
+        IFreshMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -177,8 +177,8 @@ public sealed class ScopeBoundaryTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Projection_Result_ComesFromTheWarp_WhenTheWarpNamesNoScopedType(ITheoryMemories memories) =>
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Projection_Result_ComesFromTheWarp_WhenTheWarpNamesNoScopedType(IFreshMemories memories) =>
         Assert.Equal(
             41,
             await new ScopedMemory(
@@ -196,9 +196,9 @@ public sealed class ScopeBoundaryTests
         );
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_LeaveOutEveryEntityTheScopeExcludes_WhenTheWarpOfTheMemoryInsideAnswersWithOne(
-        ITheoryMemories memories
+        IFreshMemories memories
     ) =>
         Assert.Empty(
             await new ScopedMemory(
@@ -221,9 +221,9 @@ public sealed class ScopeBoundaryTests
         );
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Branch_Recall_LeavesOutEveryEntityTheScopeExcludes_WhenTheWarpAnswersWithOne(
-        ITheoryMemories memories
+        IFreshMemories memories
     ) =>
         Assert.Empty(
             await new ScopedMemory(
@@ -246,9 +246,9 @@ public sealed class ScopeBoundaryTests
         );
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_AreTheSame_WithAndWithoutALimitingWarp_BehindAScopeStatingNoCondition(
-        ITheoryMemories memories
+        IFreshMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -336,9 +336,9 @@ public sealed class ScopeBoundaryTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_AreTheSame_WithAndWithoutALimitingWarp_BehindAScopeStatingACondition(
-        ITheoryMemories memories
+        IFreshMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());

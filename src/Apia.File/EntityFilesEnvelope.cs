@@ -4,7 +4,7 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>An entity file that answers as the one given.</summary>
-public abstract class EntityFileEnvelope<T>(IEntityFile<T> inner) : IEntityFile<T>
+public abstract class EntityFilesEnvelope<T>(IEntityFiles<T> inner) : IEntityFiles<T>
 {
     public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id, LogState logged) => inner.Entity(id, logged);
 

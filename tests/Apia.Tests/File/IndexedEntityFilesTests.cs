@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Apia.Tests.File;
 
-public sealed class IndexedEntityFileTests
+public sealed class IndexedEntityFilesTests
 {
     [Fact]
     public async Task Changes_ErasesAdjoiningEntitiesAsOneRun_WhenTheyAreRemovedTogether()
@@ -27,7 +27,7 @@ public sealed class IndexedEntityFileTests
         Assert.Equal(
             1,
             (
-                await new IndexedEntityFile<User>(directory, new SystemTextEntityJson<User>())
+                await new IndexedEntityFiles<User>(directory, new SystemTextEntityJson<User>())
                     .Changes(
                         new Dictionary<Guid, Versioned<User>>(),
                         users.Select(user => user.UserId)

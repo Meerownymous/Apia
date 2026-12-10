@@ -14,7 +14,7 @@ namespace Timelines.Tests.UseCases.Posts;
 public sealed class PostsByTimelineTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_ListsThePostsNewestFirst(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -45,7 +45,7 @@ public sealed class PostsByTimelineTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_ListsNothing_WhenTheTimelineHoldsNoPost(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -62,7 +62,7 @@ public sealed class PostsByTimelineTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_ListsOnlyThePostsOfThatTimeline(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -89,7 +89,7 @@ public sealed class PostsByTimelineTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersNoSuchTimeline_WhenItBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();

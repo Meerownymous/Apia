@@ -4,7 +4,7 @@ using OneOf;
 namespace Apia.Composition;
 
 /// <summary>The given stores, extended by the store of one more entity type, made for each target.</summary>
-public sealed class StoresWith<TTarget, TEntity>(
+public sealed class TargetedStoresWith<TTarget, TEntity>(
     ITargetedStores<TTarget> inner,
     Func<TTarget, IStore<TEntity>> store
 )

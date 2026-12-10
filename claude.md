@@ -145,7 +145,7 @@ Each question has turned a name down before.
 ### Reading
 
 - EntitySmarts reads in one call and is the preferred way: `recall.Entity<Post>(id)`, `recall.All<Post>()`, `recall.Matching<Post>(…)`. `Entities<T>()` serves where the entities are handed on or wrapped.
-- QuerySmarts asks a query in one call: `branch.Aggregate(new TagsOfPostsQuery(postIds))`, and `Projection` likewise.
+- QuerySmarts asks a query in one call: `branch.Aggregate(new TagsByPostsQuery(postIds))`, and `Projection` likewise.
 
 ### Folders
 
@@ -183,7 +183,7 @@ Each question has turned a name down before.
 In every file, tests and examples included; the analyzers APIA2001 to APIA2005 check it.
 
 - A line holds one step, whatever its length. A call behind the first of its chain begins a line. Where a call holds a call that takes arguments, each of its arguments begins a line. A body of more than one step begins on the line under its `=>`, and the source of a `foreach` under its `in`. A call without arguments, a target-typed `new(…)` and a lambda holding one call count as values.
-- A closing parenthesis stands level with the line that opened its pair. Where a pair spans lines, the `)` begins a line of its own, behind at most the other closing signs of the same level, and what lies between stands one level deeper: `src/Apia/Identity/GivenIdentity.cs`.
+- A closing parenthesis stands level with the line that opened its pair. Where a pair spans lines, the `)` begins a line of its own, behind at most the other closing signs of the same level, and what lies between stands one level deeper: `src/Apia/Identity/IdVerifyingIdentity.cs`.
 - A broken chain keeps one step on its first line, a name with its first call or a construction by itself. Every further call has a line of its own, one level under that line.
 - A broken conditional keeps its condition on the first line, and `?` and `:` each begin a line one level deeper; two levels where the condition is a broken chain.
 - A broken expression body ends its signature line with `=>`, or with `=> await` where the body awaits, and the expression begins the next line.

@@ -7,7 +7,7 @@ public sealed class ReadSizeNotingContents(IContents inner, List<int> asked) : I
 {
     public Task Write(Guid location, Stream raw) => inner.Write(location, raw);
 
-    public async Task<Stream> Content(Guid location) =>
+    public async Task<Stream> Stream(Guid location) =>
         new ReadSizeNotingStream(
             await Bytes(location),
             asked
@@ -17,7 +17,7 @@ public sealed class ReadSizeNotingContents(IContents inner, List<int> asked) : I
 
     private async Task<byte[]> Bytes(Guid location)
     {
-        await using var source = await inner.Content(location);
+        await using var source = await inner.Stream(location);
         using var copy = new MemoryStream();
         await source.CopyToAsync(copy);
         return copy.ToArray();

@@ -6,7 +6,7 @@ namespace Apia.Identity;
 /// The identity of entities of type T that the given identities state; where they state none, and for an entity whose
 /// id is all zeroes, it throws InvalidOperationException naming the type.
 /// </summary>
-public sealed class GivenIdentity<T>(IIdentities identities) : IdentityEnvelope<T>(entity =>
+public sealed class IdVerifyingIdentity<T>(IIdentities identities) : IdentityEnvelope<T>(entity =>
     Identified(
         Compiled.GetValue(identities, static known => Read(known))(entity)
     )

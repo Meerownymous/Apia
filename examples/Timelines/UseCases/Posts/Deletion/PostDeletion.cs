@@ -36,7 +36,7 @@ public sealed class PostDeletion(IBranches branches)
     {
         await foreach (var tag in
             branch.Aggregate(
-                new TagsOfPostsQuery([postId])
+                new TagsByPostsQuery([postId])
             )
         )
             await branch.Delete<Tag>(tag.TagId);

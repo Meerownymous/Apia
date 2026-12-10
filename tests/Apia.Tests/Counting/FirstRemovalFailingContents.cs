@@ -9,7 +9,7 @@ public sealed class FirstRemovalFailingContents(IContents inner) : IContents
 
     public Task Write(Guid location, Stream raw) => inner.Write(location, raw);
 
-    public Task<Stream> Content(Guid location) => inner.Content(location);
+    public Task<Stream> Stream(Guid location) => inner.Stream(location);
 
     public Task Remove(IReadOnlyCollection<Guid> locations) =>
         Interlocked.Increment(ref removals) == 1

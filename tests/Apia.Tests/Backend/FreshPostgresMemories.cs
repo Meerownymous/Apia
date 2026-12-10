@@ -16,17 +16,17 @@ namespace Apia.Tests.Backend;
 /// Memories in Postgres at the given connection, each in a schema and a small pool of its own, committing as widely
 /// as that pool, with the given specialised stores.
 /// </summary>
-public sealed class PostgresTheoryMemories(string connection, int pool, ITargetedStores<IDocumentSession> stores)
-    : ITheoryMemories
+public sealed class FreshPostgresMemories(string connection, int pool, ITargetedStores<IDocumentSession> stores)
+    : IFreshMemories
 {
     private const int Pool = 12;
 
-    public PostgresTheoryMemories(string connection, int pool = Pool)
-        : this(connection, pool, new EmptyStores<IDocumentSession>())
+    public FreshPostgresMemories(string connection, int pool = Pool)
+        : this(connection, pool, new EmptyTargetedStores<IDocumentSession>())
     {
     }
 
-    public PostgresTheoryMemories(string connection, ITargetedStores<IDocumentSession> stores)
+    public FreshPostgresMemories(string connection, ITargetedStores<IDocumentSession> stores)
         : this(connection, Pool, stores)
     {
     }

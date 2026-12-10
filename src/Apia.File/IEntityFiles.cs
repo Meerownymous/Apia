@@ -4,7 +4,7 @@ using Apia.Memory.Store;
 namespace Apia.File;
 
 /// <summary>The files that entities of type T are stored in, read together with the changes a log holds for them.</summary>
-public interface IEntityFile<T>
+public interface IEntityFiles<T>
 {
     /// <summary>The entity stored under this id with its version, as the log leaves it, or <see cref="NotFound"/>.</summary>
     Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id, LogState logged);

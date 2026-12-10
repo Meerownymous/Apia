@@ -138,7 +138,7 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
             var asked = new ReadIds(staging.Reads());
             return asked.Count == 0
                 ? Array.Empty<Changed>()
-                : new MovedIds(
+                : new StaleIds(
                     staging.Reads(),
                     await store.Versions(asked)
                 )

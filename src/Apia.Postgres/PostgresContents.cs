@@ -36,7 +36,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
             await Copy(connection, location, raw, buffer);
     }
 
-    public async Task<Stream> Content(Guid location)
+    public async Task<Stream> Stream(Guid location)
     {
         var connection = await Opened();
         try

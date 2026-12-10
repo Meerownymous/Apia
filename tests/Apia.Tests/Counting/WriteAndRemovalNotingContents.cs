@@ -12,7 +12,7 @@ public sealed class WriteAndRemovalNotingContents(IContents inner, ICollection<G
         await inner.Write(location, raw);
     }
 
-    public Task<Stream> Content(Guid location) => inner.Content(location);
+    public Task<Stream> Stream(Guid location) => inner.Stream(location);
 
     public async Task Remove(IReadOnlyCollection<Guid> locations)
     {

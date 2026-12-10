@@ -8,7 +8,7 @@ namespace Apia.File;
 /// The given commit, publishing the staged files where it is Committed and discarding them where it is Stale or
 /// throws; a publication that was interrupted is finished first.
 /// </summary>
-public sealed class FileCommit(IStagedFiles staged, ICommit inner)
+public sealed class FilePublishingCommit(IStagedFiles staged, ICommit inner)
     : CommitEnvelope(async stagings =>
     {
         await staged.Resume();

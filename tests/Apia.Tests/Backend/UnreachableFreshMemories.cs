@@ -6,8 +6,8 @@ using Xunit;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>Postgres out of reach: asked for a memory, it throws a SkipException naming the reason.</summary>
-public sealed class UnreachableTheoryMemories(string reason) : ITheoryMemories
+/// <summary>Fresh memories out of reach: asked for one, they throw a SkipException naming the reason.</summary>
+public sealed class UnreachableFreshMemories(string reason) : IFreshMemories
 {
     public IMemory Memory(IWarps warps) => throw Skipped();
 

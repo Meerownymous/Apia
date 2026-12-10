@@ -9,7 +9,7 @@ namespace Timelines.Tests.UseCases.Timelines;
 public sealed class TimelinesByOwnerTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_ListsEveryTimelineOfThePersonByTitle(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -38,7 +38,7 @@ public sealed class TimelinesByOwnerTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesOutTheTimelinesOfOtherPeople(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -53,7 +53,7 @@ public sealed class TimelinesByOwnerTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_ListsNothing_WhenThePersonHasNoTimeline(IFreshMemories memories) =>
         Assert.Empty(
             await new TimelinesByOwner(

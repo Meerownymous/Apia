@@ -6,7 +6,7 @@ using Apia.Query;
 namespace Apia.Tests.Backend;
 
 /// <summary>Memories of the example entity types, each with storage of its own.</summary>
-public interface ITheoryMemories
+public interface IFreshMemories
 {
     /// <summary>A fresh memory answering queries through the given warps.</summary>
     IMemory Memory(IWarps warps);

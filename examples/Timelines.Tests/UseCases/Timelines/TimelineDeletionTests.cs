@@ -21,7 +21,7 @@ namespace Timelines.Tests.UseCases.Timelines;
 public sealed class TimelineDeletionTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_RemovesTheTimeline(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -38,7 +38,7 @@ public sealed class TimelineDeletionTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_RemovesThePhotosOfThePostsInIt(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -63,7 +63,7 @@ public sealed class TimelineDeletionTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_RemovesTheTagsOfThePostsInIt(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -88,7 +88,7 @@ public sealed class TimelineDeletionTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_RemovesThePostsInIt(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -110,7 +110,7 @@ public sealed class TimelineDeletionTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsTheOtherTimelinesWithTheirPosts(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -135,7 +135,7 @@ public sealed class TimelineDeletionTests
             ["kept"],
             await memory.Aggregate(
                 new PostsAndLabelsQuery(
-                    new TimelinePostsQuery(kept.TimelineId)
+                    new PostsByTimelineQuery(kept.TimelineId)
                 )
             )
                 .Select(listed => listed.Post.Content)
@@ -144,7 +144,7 @@ public sealed class TimelineDeletionTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersNoSuchTimeline_WhenItBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -163,7 +163,7 @@ public sealed class TimelineDeletionTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsTheTimeline_WhenItBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -183,7 +183,7 @@ public sealed class TimelineDeletionTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsThePosts_WhenTheTimelineBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();

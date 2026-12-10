@@ -11,8 +11,8 @@ namespace Apia.Tests.Contract;
 public sealed class ConcurrentBranchTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Entities_Entity_ReturnsEveryEntity_WhenReadAtOnce(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Entity_ReturnsEveryEntity_WhenReadAtOnce(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(1, 600)
@@ -40,8 +40,8 @@ public sealed class ConcurrentBranchTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsStaleNamingEveryEntity_WhenReadAtOnceAndChangedSince(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStaleNamingEveryEntity_WhenReadAtOnceAndChangedSince(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(1, 600)
@@ -82,8 +82,8 @@ public sealed class ConcurrentBranchTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_WritesEveryEntity_WhenSavedAndReadAtOnce(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_WritesEveryEntity_WhenSavedAndReadAtOnce(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(1, 600)
@@ -110,8 +110,8 @@ public sealed class ConcurrentBranchTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Entities_All_StreamsEveryEntity_WhenTheBranchSavesMeanwhile(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_All_StreamsEveryEntity_WhenTheBranchSavesMeanwhile(IFreshMemories memories)
     {
         var branch = memories.Memory(new EmptyWarps())
             .Branches()
@@ -132,8 +132,8 @@ public sealed class ConcurrentBranchTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_RemovesEveryEntity_WhenDeletedAtOnce(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_RemovesEveryEntity_WhenDeletedAtOnce(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(1, 600)
@@ -158,8 +158,8 @@ public sealed class ConcurrentBranchTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_WritesEveryBlob_WhenSavedAtOnce(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_WritesEveryBlob_WhenSavedAtOnce(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.Branches()

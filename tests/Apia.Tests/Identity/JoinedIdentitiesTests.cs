@@ -34,7 +34,7 @@ public sealed class JoinedIdentitiesTests
 
         Assert.Equal(
             comment.CommentId,
-            new GivenIdentity<Comment>(
+            new IdVerifyingIdentity<Comment>(
                 new JoinedIdentities(
                     new IdentitiesOfType<Comment>(each => each.PostId),
                     new IdentitiesOfType<Comment>(each => each.CommentId)

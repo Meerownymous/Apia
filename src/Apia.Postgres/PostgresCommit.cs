@@ -58,7 +58,7 @@ public sealed class PostgresCommit(
             new PostgresStores(
                 session,
                 identities,
-                new TypeNotingStores(stores, documents)
+                new TypeNotingTargetedStores(stores, documents)
             )
         )
             .Writes();
@@ -110,7 +110,7 @@ public sealed class PostgresCommit(
         };
 
     /// <summary>The given stores, noting every type they hold none for.</summary>
-    private sealed class TypeNotingStores(ITargetedStores<IDocumentSession> inner, ICollection<Type> documents)
+    private sealed class TypeNotingTargetedStores(ITargetedStores<IDocumentSession> inner, ICollection<Type> documents)
         : ITargetedStores<IDocumentSession>
     {
         public OneOf<IStore<T>, None> Store<T>(IDocumentSession session) =>

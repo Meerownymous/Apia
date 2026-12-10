@@ -6,9 +6,9 @@ The repo's profile for the `performance-review` skill.
 
 | Backend | Infrastructure | Start | Skip signal |
 |---|---|---|---|
-| Ram (`RamTheoryMemories`, `RamTheoryMemoriesWithPostStore`) | none | — | — |
-| File (`FileTheoryMemories`, `FileTheoryMemoriesWithPostStore`) | a temp directory | — | — |
-| Postgres (`PostgresTheoryMemories`, `PostgresTheoryMemoriesWithPostStore`) | Postgres 16, container `apia-pg` | From the Terminal panel: `colima start`, then `docker start apia-pg`; the `docker run` in [build-and-test.md](build-and-test.md) only where the container is missing. Set `APIA_POSTGRES_CONNECTION`. | `Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set…`; a full run reports `Skipped: 0` |
+| Ram (`FreshRamMemories`, `FreshRamMemoriesWithPostStore`) | none | — | — |
+| File (`FreshFileMemories`, `FreshFileMemoriesWithPostStore`) | a temp directory | — | — |
+| Postgres (`FreshPostgresMemories`, `FreshPostgresMemoriesWithPostStore`) | Postgres 16, container `apia-pg` | From the Terminal panel: `colima start`, then `docker start apia-pg`; the `docker run` in [build-and-test.md](build-and-test.md) only where the container is missing. Set `APIA_POSTGRES_CONNECTION`. | `Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set…`; a full run reports `Skipped: 0` |
 
 The `WithPostStore` row of each backend keeps `Post` in a store of its own: it measures the store seam of
 ADR-0008 on every backend.
@@ -65,8 +65,8 @@ Report these as confirmations, or as regressions against their bound.
 
 - Test project: `tests/Apia.Tests`, one xunit class `LoadHarness`. Its packages and build output are in
   place.
-- Fixture over every backend: `Apia.Tests.Backend.Backends`, a `TheoryData<ITheoryMemories>` of six rows.
-- Fresh store, and what one call costs: `ITheoryMemories.Memory(warps)`, and `Memory<T>(warps, store)` for
+- Fixture over every backend: `Apia.Tests.Backend.FreshMemoriesBundle`, a `TheoryData<IFreshMemories>` of six rows.
+- Fresh store, and what one call costs: `IFreshMemories.Memory(warps)`, and `Memory<T>(warps, store)` for
   the store seam. On Postgres each call builds a `DocumentStore`, a schema of its own and a pool of 12
   connections: call it once per case, never per round.
 - Model types to use: `User`, `Post`, `Comment`, `Measurement` from `Apia.Tests.Entities`.
@@ -102,7 +102,7 @@ These are harness mistakes and no findings:
 5. **Warm-up**: the first commit on Postgres builds the schema, the first on File creates the directory.
    Discard one round per case.
 6. **Turn width** ([ADR-0017](../adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)):
-   `PostgresTheoryMemories` sets the turn to the pool, 12. Postgres numbers at concurrency 64 measure that turn;
+   `FreshPostgresMemories` sets the turn to the pool, 12. Postgres numbers at concurrency 64 measure that turn;
    a collapse there is held to the ADR-0017 bound.
 
 ## Defaults

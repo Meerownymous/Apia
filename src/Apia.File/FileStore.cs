@@ -15,27 +15,27 @@ public sealed class FileStore<T>(
     IIdentity<T> identity,
     IStagedFiles staged,
     IGuard guard,
-    IEntityFile<T> file
+    IEntityFiles<T> files
 )
     : IStore<T>
 {
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {
         await Resumed();
-        return await guard.Outcome(async () => await file.Entity(id, await staged.Logged()));
+        return await guard.Outcome(async () => await files.Entity(id, await staged.LogState()));
     }
 
     public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
     {
         await Resumed();
-        return await guard.Outcome(async () => await file.Versions(ids, await staged.Logged()));
+        return await guard.Outcome(async () => await files.Versions(ids, await staged.LogState()));
     }
 
     public async IAsyncEnumerable<T> All()
     {
         await Resumed();
         // The state is taken under the guard, and the stream reads it on after the guard is let go.
-        await foreach (var stored in await guard.Outcome(async () => await file.Entities(await staged.Logged())))
+        await foreach (var stored in await guard.Outcome(async () => await files.Entities(await staged.LogState())))
             yield return stored.Entity;
     }
 
@@ -48,9 +48,9 @@ public sealed class FileStore<T>(
         Refuse(
             read,
             await guard.Outcome(async () =>
-                await file.Versions(
+                await files.Versions(
                     new ReadIds(read),
-                    await staged.Logged()
+                    await staged.LogState()
                 )
             )
         );
@@ -58,10 +58,10 @@ public sealed class FileStore<T>(
             return;
         staged.Stage(
             await guard.Outcome(async () =>
-                await file.Changes(
+                await files.Changes(
                     Stamped(saved),
                     removed,
-                    await staged.Logged()
+                    await staged.LogState()
                 )
             )
         );
@@ -70,7 +70,7 @@ public sealed class FileStore<T>(
     /// <summary>Throws where the stored versions contradict a read, before anything is staged.</summary>
     private static void Refuse(Reads read, IReadOnlyDictionary<Guid, Guid> stored)
     {
-        if (new MovedIds(read, stored)
+        if (new StaleIds(read, stored)
             .Any()
         )
             throw new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.");

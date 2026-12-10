@@ -11,7 +11,7 @@ using Apia.Tests.Identity;
 namespace Apia.Tests.Backend;
 
 /// <summary>Memories in files, each under a directory of its own, posts kept by a store of their own in a folder beside.</summary>
-public sealed class FileTheoryMemoriesWithPostStore : ITheoryMemories
+public sealed class FreshFileMemoriesWithPostStore : IFreshMemories
 {
     public IMemory Memory(IWarps warps) => Memory(warps, Contents());
 
@@ -46,17 +46,17 @@ public sealed class FileTheoryMemoriesWithPostStore : ITheoryMemories
     private static ITargetedStores<IStagedFiles> PostStore(string directory) =>
         PostStore(
             Path.Combine(directory, "posts"),
-            new EmptyStores<IStagedFiles>()
+            new EmptyTargetedStores<IStagedFiles>()
         );
 
     /// <summary>The given stores, extended by a file store of posts in their own folder, read beside each other.</summary>
     private static ITargetedStores<IStagedFiles> PostStore(string folder, ITargetedStores<IStagedFiles> stores) =>
         stores.With(staged =>
             new FileStore<Post>(
-                new GivenIdentity<Post>(new ExampleIdentities()),
+                new IdVerifyingIdentity<Post>(new ExampleIdentities()),
                 staged,
                 new SharedDirectoryGuard(folder, ".posts.readers"),
-                new IndexedEntityFile<Post>(folder, new SystemTextEntityJson<Post>())
+                new IndexedEntityFiles<Post>(folder, new SystemTextEntityJson<Post>())
             )
         );
 }

@@ -43,7 +43,7 @@ public sealed class TimelineDeletion(IBranches branches)
     /// <summary>The id of every post in the timeline.</summary>
     private static async Task<IReadOnlyCollection<Guid>> PostIds(IRecall recall, Guid timelineId) => await
         recall.Aggregate(
-            new TimelinePostsQuery(timelineId)
+            new PostsByTimelineQuery(timelineId)
         )
             .Select(post => post.PostId)
             .ToListAsync();
@@ -63,7 +63,7 @@ public sealed class TimelineDeletion(IBranches branches)
     {
         await foreach (var tag in
             branch.Aggregate(
-                new TagsOfPostsQuery(postIds)
+                new TagsByPostsQuery(postIds)
             )
         )
             await branch.Delete<Tag>(tag.TagId);

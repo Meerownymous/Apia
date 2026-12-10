@@ -9,8 +9,8 @@ namespace Apia.Tests.Contract;
 public sealed class CommitVisibilityTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Entities_Entity_NeverShowsOneTypeOfACommit_WhileAnotherIsStillUnchanged(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Entity_NeverShowsOneTypeOfACommit_WhileAnotherIsStillUnchanged(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var userId = Guid.NewGuid();

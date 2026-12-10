@@ -15,7 +15,7 @@ namespace Timelines.Tests.UseCases.Photos;
 public sealed class PhotoByPostTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_HandsOutThePhotoOfThePost(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -40,7 +40,7 @@ public sealed class PhotoByPostTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersNoSuchPhoto_WhenThePostBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -67,7 +67,7 @@ public sealed class PhotoByPostTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersNoSuchPhoto_ForAPostWithoutAPicture(IFreshMemories memories)
     {
         var memory = memories.Memory();

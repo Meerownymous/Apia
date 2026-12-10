@@ -8,10 +8,10 @@ using Marten;
 namespace Apia.Tests.Backend;
 
 /// <summary>Memories in Postgres at the given connection, posts kept by a store of their own in the same session.</summary>
-public sealed class PostgresTheoryMemoriesWithPostStore(string connection) : TheoryMemoriesEnvelope(
-    new PostgresTheoryMemories(
+public sealed class FreshPostgresMemoriesWithPostStore(string connection) : FreshMemoriesEnvelope(
+    new FreshPostgresMemories(
         connection,
-        new EmptyStores<IDocumentSession>()
+        new EmptyTargetedStores<IDocumentSession>()
             .With(session => new PostgresStore<Post>(session, new PostIdentity()))
     )
 );

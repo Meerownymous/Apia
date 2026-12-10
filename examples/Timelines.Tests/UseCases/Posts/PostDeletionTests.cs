@@ -19,7 +19,7 @@ namespace Timelines.Tests.UseCases.Posts;
 public sealed class PostDeletionTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_RemovesThePostFromItsTimeline(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -36,7 +36,7 @@ public sealed class PostDeletionTests
         Assert.Empty(
             await memory.Aggregate(
                 new PostsAndLabelsQuery(
-                    new TimelinePostsQuery(travel.TimelineId)
+                    new PostsByTimelineQuery(travel.TimelineId)
                 )
             )
                 .ToListAsync()
@@ -44,7 +44,7 @@ public sealed class PostDeletionTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_RemovesTheTagsOfThePost(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -69,7 +69,7 @@ public sealed class PostDeletionTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_RemovesThePhotoOfThePost(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -94,7 +94,7 @@ public sealed class PostDeletionTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsTheOtherPostsAndTheirTags(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -127,7 +127,7 @@ public sealed class PostDeletionTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersNoSuchPost_WhenItBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -150,7 +150,7 @@ public sealed class PostDeletionTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsThePost_WhenItBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();

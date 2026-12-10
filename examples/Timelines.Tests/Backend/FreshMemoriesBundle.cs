@@ -3,9 +3,9 @@ using Xunit;
 namespace Timelines.Tests.Backend;
 
 /// <summary>Fresh memories over every backend, an unreachable one included by name.</summary>
-public sealed class Backends : TheoryData<IFreshMemories>
+public sealed class FreshMemoriesBundle : TheoryData<IFreshMemories>
 {
-    public Backends()
+    public FreshMemoriesBundle()
     {
         Add(new FreshRamMemories());
         Add(new FreshFileMemories());

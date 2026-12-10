@@ -1,18 +1,16 @@
 using Apia.Blobs;
 using Apia.Composition;
-using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
-using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>Memories in the process, posts kept by a store of their own.</summary>
-public sealed class RamTheoryMemoriesWithPostStore : ITheoryMemories
+/// <summary>Memories in the process.</summary>
+public sealed class FreshRamMemories : IFreshMemories
 {
     public IMemory Memory(IWarps warps) => Memory(warps, new RamContents());
 
@@ -20,11 +18,16 @@ public sealed class RamTheoryMemoriesWithPostStore : ITheoryMemories
         Composed(
             warps,
             new RamContents(),
-            PostStore()
+            new EmptyTargetedStores<IStagedWritings>()
                 .With(_ => store)
         );
 
-    public IMemory Memory(IWarps warps, IContents contents) => Composed(warps, contents, PostStore());
+    public IMemory Memory(IWarps warps, IContents contents) =>
+        Composed(
+            warps,
+            contents,
+            new EmptyTargetedStores<IStagedWritings>()
+        );
 
     private static IMemory Composed(IWarps warps, IContents contents, ITargetedStores<IStagedWritings> stores) =>
         new RamMemory(
@@ -32,13 +35,4 @@ public sealed class RamTheoryMemoriesWithPostStore : ITheoryMemories
             stores,
             new ExampleBlueprints(contents)
         );
-
-    private static ITargetedStores<IStagedWritings> PostStore() =>
-        new EmptyStores<IStagedWritings>()
-            .With(writings =>
-                new RamStore<Post>(
-                    new GivenIdentity<Post>(new ExampleIdentities()),
-                    writings
-                )
-            );
 }

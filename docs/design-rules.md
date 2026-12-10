@@ -307,7 +307,7 @@ public sealed class PostTagging(IBranches branches)
 - `EntitySmarts` reads entities of a recall, a branch or a memory in one call, and is the preferred way:
   `recall.Entity<Post>(id)`, `recall.All<Post>()`, `recall.Matching<Post>(post => post.TimelineId == timelineId)`.
   `Entities<T>()` serves where the entities themselves are handed on or wrapped.
-- `QuerySmarts` asks a query in one call: `branch.Aggregate(new TagsOfPostsQuery(postIds))`, and `Projection` likewise.
+- `QuerySmarts` asks a query in one call: `branch.Aggregate(new TagsByPostsQuery(postIds))`, and `Projection` likewise.
 
 ### Folders
 
@@ -329,7 +329,7 @@ UseCases/
 │   ├── ByTimeline/         PostsByTimeline
 │   ├── Deletion/           PostDeletion
 │   ├── Tagging/            PostTagging
-│   └── SharedQueries/      PostsAndLabelsQuery, PostAndLabels, TimelinePostsQuery
+│   └── SharedQueries/      PostsAndLabelsQuery, PostAndLabels, PostsByTimelineQuery
 ├── Timelines/
 │   ├── Timeline, TimelineIdentity, NoSuchTimeline
 │   ├── ByOwner/            TimelinesByOwner
@@ -339,7 +339,7 @@ UseCases/
 │   └── Posting/            TimelinePosting
 └── Tags/
     ├── Tag, TagIdentity
-    └── SharedQueries/      TagsOfPostsQuery
+    └── SharedQueries/      TagsByPostsQuery
 ```
 
 - `UseCases` holds a folder for each entity, named in the plural. What every use case shares stands in `UseCases`

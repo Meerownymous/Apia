@@ -16,8 +16,8 @@ namespace Apia.Tests.Warp;
 public sealed class AnswerVerifyingWarpsTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Aggregate_Results_AreTheWarps_WhenTheWarpAnswersAsItsQueryDoes(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_Results_AreTheWarps_WhenTheWarpAnswersAsItsQueryDoes(IFreshMemories memories)
     {
         var written = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var author = new User(Guid.NewGuid(), "Ada");
@@ -50,8 +50,8 @@ public sealed class AnswerVerifyingWarpsTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Projection_Result_IsTheWarps_WhenTheWarpAnswersAsItsQueryDoes(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Projection_Result_IsTheWarps_WhenTheWarpAnswersAsItsQueryDoes(IFreshMemories memories)
     {
         var author = Guid.NewGuid();
         var memory = memories.Memory(
@@ -202,7 +202,7 @@ public sealed class AnswerVerifyingWarpsTests
                         await new RamMemory(
                             new AnswerVerifyingWarps(
                                 new EmptyWarps()
-                                    .With(new PostListedMeasurementCountWarp())
+                                    .With(new HalfListedPostAndMeasurementCountWarp())
                             ),
                             new ExampleBlueprints()
                         )
@@ -251,8 +251,8 @@ public sealed class AnswerVerifyingWarpsTests
         );
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Aggregate_Results_PassTheCheck_WhenTheScopeFiltersWhatTheWarpReadsPastIt(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_Results_PassTheCheck_WhenTheScopeFiltersWhatTheWarpReadsPastIt(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
@@ -302,8 +302,8 @@ public sealed class AnswerVerifyingWarpsTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Aggregate_Throws_WhenTheWarpLimitsBeforeTheScopeNarrows(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_Throws_WhenTheWarpLimitsBeforeTheScopeNarrows(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();

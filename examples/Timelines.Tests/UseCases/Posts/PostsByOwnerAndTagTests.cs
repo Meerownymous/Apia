@@ -10,7 +10,7 @@ namespace Timelines.Tests.UseCases.Posts;
 public sealed class PostsByOwnerAndTagTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_FindsThePostsAcrossAllTimelinesOfThePerson(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -50,7 +50,7 @@ public sealed class PostsByOwnerAndTagTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesOutThePostsOfOtherPeople(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -84,7 +84,7 @@ public sealed class PostsByOwnerAndTagTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_FindsNothing_WhenNoPostCarriesTheLabel(IFreshMemories memories)
     {
         var memory = memories.Memory();

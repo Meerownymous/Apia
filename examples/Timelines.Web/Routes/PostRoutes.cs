@@ -101,7 +101,7 @@ public sealed class PostRoutes(IMemory memory)
             );
 
     private static Guid Id(string person) =>
-        new OwnerIdentityOfVisitor()
+        new VisitorIdentity()
             .Of(
                 new Visitor(person)
             );

@@ -34,7 +34,7 @@ public sealed class CommitComparisonTests
             identities,
             new TurnTakingCommit(
                 guard,
-                new RamCommit(
+                new WritingPublishingCommit(
                     writings,
                     new StoreCommit(stores)
                 )
@@ -78,7 +78,7 @@ public sealed class CommitComparisonTests
             identities,
             new TurnTakingCommit(
                 guard,
-                new RamCommit(
+                new WritingPublishingCommit(
                     writings,
                     new StoreCommit(stores)
                 )

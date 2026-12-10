@@ -15,7 +15,7 @@ public sealed class RamStores(IIdentities identities, IStagedWritings writings) 
             typeof(T),
             _ =>
                 new RamStore<T>(
-                    new GivenIdentity<T>(identities),
+                    new IdVerifyingIdentity<T>(identities),
                     writings
                 )
         );

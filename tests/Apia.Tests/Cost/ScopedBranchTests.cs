@@ -33,7 +33,7 @@ public sealed class ScopedBranchTests
             identities,
             new TurnTakingCommit(
                 guard,
-                new RamCommit(
+                new WritingPublishingCommit(
                     writings,
                     new StoreCommit(stores)
                 )

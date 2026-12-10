@@ -13,5 +13,5 @@ public abstract class StagedFilesEnvelope(IStagedFiles inner) : IStagedFiles
 
     public Task Resume() => inner.Resume();
 
-    public Task<LogState> Logged() => inner.Logged();
+    public Task<LogState> LogState() => inner.LogState();
 }

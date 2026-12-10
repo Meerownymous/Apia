@@ -24,5 +24,5 @@ public interface IStagedFiles
     Task Resume();
 
     /// <summary>The log of what is published and stands in no index yet, as it stands when the task completes.</summary>
-    Task<LogState> Logged();
+    Task<LogState> LogState();
 }

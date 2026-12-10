@@ -17,7 +17,7 @@ public sealed class RamContents : IContents
         held[location] = copy;
     }
 
-    public Task<Stream> Content(Guid location) =>
+    public Task<Stream> Stream(Guid location) =>
         held.TryGetValue(location, out var raw)
             ? Task.FromResult<Stream>(
                 new MemoryStream(raw.GetBuffer(), 0, (int)raw.Length, writable: false)

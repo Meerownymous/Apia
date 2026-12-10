@@ -8,7 +8,7 @@ namespace Apia.Tests.Query;
 /// A warp of <see cref="PostAndMeasurementCountQuery"/> answering zero and naming posts alone, the measurements left
 /// out.
 /// </summary>
-public sealed class PostListedMeasurementCountWarp : IProjectionWarp<PostAndMeasurementCountQuery, int>
+public sealed class HalfListedPostAndMeasurementCountWarp : IProjectionWarp<PostAndMeasurementCountQuery, int>
 {
     public IEnumerable<Type> ReadTypes() => [typeof(Post)];
 

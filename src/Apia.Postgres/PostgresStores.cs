@@ -20,7 +20,7 @@ public sealed class PostgresStores(
                 _ =>
                     new PostgresStore<T>(
                         session,
-                        new GivenIdentity<T>(identities)
+                        new IdVerifyingIdentity<T>(identities)
                     )
             );
 }

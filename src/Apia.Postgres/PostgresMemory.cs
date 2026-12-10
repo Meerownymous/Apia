@@ -64,7 +64,7 @@ public sealed class PostgresMemory : MemoryEnvelope
 
     /// <summary>A memory over the Marten store, each type in a document table of its own.</summary>
     public PostgresMemory(IDocumentStore store, IWarps warps, IGuard commits, params IBlueprints[] types)
-        : this(store, warps, commits, new EmptyStores<IDocumentSession>(), types)
+        : this(store, warps, commits, new EmptyTargetedStores<IDocumentSession>(), types)
     {
     }
 
@@ -132,10 +132,10 @@ public sealed class PostgresMemory : MemoryEnvelope
             new ProcessGuard(
                 new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)
             ),
-            new IdMemberNotingStores(
+            new IdMemberNotingTargetedStores(
                 identities,
                 members,
-                new EmptyStores<IDocumentSession>()
+                new EmptyTargetedStores<IDocumentSession>()
             )
         );
 

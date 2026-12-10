@@ -9,7 +9,7 @@ using Apia.Tests.Identity;
 namespace Apia.Tests.Backend;
 
 /// <summary>Memories in files, each under a directory of its own.</summary>
-public sealed class FileTheoryMemories : ITheoryMemories
+public sealed class FreshFileMemories : IFreshMemories
 {
     public IMemory Memory(IWarps warps) => Memory(warps, Contents());
 
@@ -17,7 +17,7 @@ public sealed class FileTheoryMemories : ITheoryMemories
         Composed(
             warps,
             Contents(),
-            new EmptyStores<IStagedFiles>()
+            new EmptyTargetedStores<IStagedFiles>()
                 .With(_ => store)
         );
 
@@ -25,7 +25,7 @@ public sealed class FileTheoryMemories : ITheoryMemories
         Composed(
             warps,
             contents,
-            new EmptyStores<IStagedFiles>()
+            new EmptyTargetedStores<IStagedFiles>()
         );
 
     private static IMemory Composed(IWarps warps, IContents contents, ITargetedStores<IStagedFiles> stores) =>

@@ -17,7 +17,7 @@ namespace Timelines.Tests.UseCases.Posts;
 public sealed class PostTaggingTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LabelsThePost(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -36,7 +36,7 @@ public sealed class PostTaggingTests
             (
                 await memory.Aggregate(
                     new PostsAndLabelsQuery(
-                        new TimelinePostsQuery(travel.TimelineId)
+                        new PostsByTimelineQuery(travel.TimelineId)
                     )
                 )
                     .SingleAsync()
@@ -45,7 +45,7 @@ public sealed class PostTaggingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsAPostWithSeveralLabels(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -66,7 +66,7 @@ public sealed class PostTaggingTests
             (
                 await memory.Aggregate(
                     new PostsAndLabelsQuery(
-                        new TimelinePostsQuery(travel.TimelineId)
+                        new PostsByTimelineQuery(travel.TimelineId)
                     )
                 )
                     .SingleAsync()
@@ -75,7 +75,7 @@ public sealed class PostTaggingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsOneTag_WhenTheSameLabelComesAgain(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -96,7 +96,7 @@ public sealed class PostTaggingTests
             (
                 await memory.Aggregate(
                     new PostsAndLabelsQuery(
-                        new TimelinePostsQuery(travel.TimelineId)
+                        new PostsByTimelineQuery(travel.TimelineId)
                     )
                 )
                     .SingleAsync()
@@ -105,7 +105,7 @@ public sealed class PostTaggingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersNoSuchPost_WhenItBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -128,7 +128,7 @@ public sealed class PostTaggingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_IsUnacceptable_WhenTheLabelIsBlank(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -148,7 +148,7 @@ public sealed class PostTaggingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesNoTag_WhenTheLabelIsBlank(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -169,7 +169,7 @@ public sealed class PostTaggingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesNoTag_WhenThePostBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
