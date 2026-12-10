@@ -11,7 +11,7 @@ public sealed class BlueprintMemory(IWarps warps, Func<IIdentities, IMemory> ide
     : MemoryEnvelope(() =>
         new WarpedMemory(
             warps,
-            blueprint.Memory(
+            blueprint.Imprinted(
                 identitiesAsMemory(blueprint.Identities())
             )
         )

@@ -43,16 +43,24 @@ build checks; a review holds the rest.
 
 ## Names
 
+- A name answers what the signature leaves open. Cover the name and read the rest. A signature that leaves nothing
+  open takes the plain word of the domain: `IRecall Recall()`, `IBlueprint[] blueprints`. This holds for every name a
+  change brings: classes, methods, parameters, locals, tests.
+
+  | The signature | What it leaves open | The name |
+  | --- | --- | --- |
+  | `IMemory ___(IMemory)` | what becomes of the memory | `Imprinted`, where `Memory` stood |
+  | `Func<IIdentities, IMemory> ___` | what it makes of what | `identitiesAsMemory`, where `plain` stood |
+  | `bool ___(T entity)` | which fact it states | `Includes` |
+
 - An object's name says what it is. `Handler`, `Producer` and `Factory` are avoided.
 - An interface is named for how it behaves, whoever uses it: `IGuard` gives each piece of work its turn.
 - A class is named for what is special about it: `StoreCommit` is an `ICommit`. It carries the noun of
   its interface in the number the interface has, and a word of its own. `Blueprint<T>`, an `IBlueprints`, broke both
   halves: the bare name says nothing special, and the one class had the plural's interface. It became
   `EntityBlueprint<T>`, an `IBlueprint`.
-- A method that returns something is a noun, and one that acts is a verb. A `bool` method states a fact: `Includes`,
-  `CanWrite`.
-- A private static method is named like an object, for what it represents: `WithoutRevisions` hands back changes,
-  the revisions left out. Its doc comment describes that, the mechanism left to the code.
+- A method and a function have their own shapes ([Methods and functions](#methods-and-functions)). The doc comment of a
+  private static method describes what it represents, the mechanism left to the code.
 - A constant is written in capitals and named for the quantity or the thing it is, its unit included: `MAX_LOG_BYTES`,
   `TURN_FILE_NAME`. A number that stands for something is a constant, and one built from others spells the sum:
   `HEAD_BYTES = LONG_DIGITS + 1`.
@@ -67,18 +75,8 @@ build checks; a review holds the rest.
   | Scopes, one for each entity type they cover. | Scopes, one for each entity they cover. |
 
   Names follow the same rule: what an `IBlueprint[]` hands over are `blueprints`, and a commit changed an `Entity`.
-- A function handed over is named for what it makes of what, `XasY`. One that takes nothing or several things is named
-  for what it gives, and one that answers a bool for the fact it states:
-
-  | Function | Its name |
-  | --- | --- |
-  | `Func<IIdentities, IMemory>` | `identitiesAsMemory` |
-  | `Func<TWish, Guid>` | `wishAsOwnerId` |
-  | `Func<DateTime>` | `now` |
-  | `Func<IScopes, bool>` | `holds` |
-
-- An adjective needs its noun, for a name read alone answers "what?": `plain` became `identitiesAsMemory`, and the
-  method `Plain()` became `PlainMemory()`.
+- An adjective needs its noun, for a name read alone answers "what?": the method `Plain()` became `PlainMemory()`. A
+  participle takes its noun from the argument: `Imprinted(memory)`.
 - What an object belongs to is shown by the folder it stands in, and by where that folder stands. Its name and its doc
   comment leave it out.
 - Namespaces follow the folders, and a folder's name is one that no type already has
@@ -119,6 +117,28 @@ noting sets it apart: `LocationNotingContents`.
 Queries, use cases, identities and test classes have their shapes under [Query](#query), [Folders](#folders) and
 [Tests](#tests).
 
+### Methods and functions
+
+| The method or the function | Its name | Examples |
+| --- | --- | --- |
+| hands out something of its own | noun | `memory.Recall()`, `blueprint.Identities()` |
+| gives back what it is handed, changed | participle, the argument its noun | `blueprint.Imprinted(memory)`, `Included(results)` |
+| gives back its collection, one thing more or less | `With`, `Without` | `identities.With(member)`, `WithoutRevisions(changes)` |
+| acts | verb | `branch.Save(post)` |
+| answers a `bool` | the fact it states | `scope.Includes(post)`, `CanWrite(post)` |
+| is handed over, and makes one thing of another | `XasY` | `identitiesAsMemory`, `wishAsOwnerId` |
+| is handed over, and takes nothing or several things | what it gives | `now`, `answer` |
+| is handed over, and answers a `bool` | the fact it states | `holds` |
+
+Finding one:
+
+1. Write the call as its caller has it, a gap for the name: `blueprint.___(memory)`.
+2. Say what the owner does to the argument, with the verb its own name brings along: a blueprint imprints, a scope
+   narrows, a warp bends. The shape turns the verb into the name.
+3. Write three candidates, and hold each against the [questions](#questions-to-a-name). `Memory` leaves open
+   what the signature leaves open, `Extended` would be true of any decorator, `Imprinted` stays.
+4. Read the call aloud: `blueprint.Imprinted(memory)`.
+
 ### Words
 
 A word has one meaning throughout, and a meaning has one word. The [glossary](../CONTEXT.md) holds the words of the
@@ -155,6 +175,7 @@ Each question has turned a name down before.
 | Does it say what the object is, its making and mechanism left to the code? | `HandWrittenPostCount`, `EntitiesByType` | `GivenPostCountWarp`, `AllEntities` |
 | Does every word add something? | `FileEntityStore`, `RetryingCommitStep` | `FileStore`, `RetryingCommit` |
 | Does it answer "what?", read alone? | `plain`, `Plain()` | `identitiesAsMemory`, `PlainMemory()` |
+| Does it answer what the signature leaves open? | `IMemory Memory(IMemory)` | `IMemory Imprinted(IMemory)` |
 | Does it hold for every case it could be handed? A single case becomes a parameter. | `NamedAda` | `GreetingUser`, which is given the user |
 
 ## Patterns of the library
@@ -521,3 +542,4 @@ await recall
 | APIA4003 | fails | A doc comment speaks of the entity and leaves out the word type; a media type passes. |
 | APIA4004 | fails | A name leaves out the word type; a media type and the members of an interface pass. |
 | APIA4005 | fails | A function that makes one thing of another is named for both, `identitiesAsMemory`. |
+| APIA4006 | fails | A method that gives back what it is handed is named for the change: `Imprinted(memory)`. |

@@ -35,6 +35,7 @@ Each smell reads *what it is* → *how to fix*.
 - **Half Name**: leaves out part of what the thing gives (`StagedItems` that holds stored ones too). → name all of it.
 - **Content for Container**: reads as what it holds, yields or tests (`EveryUser`, a filter). → name the thing itself.
 - **Mechanism**: tells how it is made, stored or once came to be (`HashMapPrices`, `NewParser`). → what it is.
+- **Echo**: says again what the signature says, and leaves open what it leaves open (`Order Order(Order order)`: what becomes of the order?). → the answer (`Discounted(order)`). A signature that leaves nothing open takes the plain word (`Basket Basket()`).
 - **Idle Word**: can go without loss (`Data`, `Info`, `Manager`, `Impl`). → drop it, or find the word it stands in for.
 - **Flow Doc**: the doc sentence tells the thing's part in a flow: who uses it, what another thing does with it, what comes before or after, why it is needed there ("The state of all orders; every commit that writes one renews it"). → what the thing is, alone; the reason moves to a comment at the step that needs it. Always a hard finding: whoever has to know the flow to understand the sentence is told nothing by it.
 - **Frozen Case**: a type or function named for one case of what it could be handed (`AdminAnna` as a class). → take the case as a parameter.
@@ -52,7 +53,7 @@ Each smell reads *what it is* → *how to fix*.
 
 ### 2. Take the inventory
 
-Pin the scope: with a fixed point from the user (commit, branch, tag), the names that `git diff <fixed-point>...HEAD` adds or changes; otherwise the whole repo. Confirm the fixed point resolves and the diff is non-empty. The names are the types, the members they offer, their private static methods and their constants, or the exported functions; local names join when the user asks. A private static method is named as an object is, for what it represents, and a constant for the quantity it is. Vendored and generated code stays out.
+Pin the scope: with a fixed point from the user (commit, branch, tag), the names that `git diff <fixed-point>...HEAD` adds or changes; otherwise the whole repo. Confirm the fixed point resolves and the diff is non-empty. The names are the types, the members they offer, their private static methods and their constants, or the exported functions, and the parameters of all of these; local names join when the user asks. A private static method is named as an object is, for what it represents, and a constant for the quantity it is. Vendored and generated code stays out.
 
 Write three files to the temp directory, all sorted so that siblings, the names that implement or extend the same thing, stand together:
 
@@ -66,7 +67,8 @@ Then take the mechanical findings first, from the inventory alone, before any ag
 
 - a thing that carries the bare name of what it implements, or that name in the other number (`Blueprint` implements `IBlueprints`, `Blob` implements `IBlob`);
 - a thing that leaves out the noun of what it implements;
-- what it implements in the plural where each thing is one, or in the singular where each thing is many.
+- what it implements in the plural where each thing is one, or in the singular where each thing is many;
+- a method that is handed what it gives back and carries only the noun of that (`Order Order(Order order)`).
 
 Each is a hard finding. Where the repo can enforce one at build time (a linter, an analyzer) and does not yet, propose that rule along with the rename: a name the build rejects is never reviewed again.
 

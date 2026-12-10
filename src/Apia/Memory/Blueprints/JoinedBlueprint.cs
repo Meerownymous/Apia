@@ -11,6 +11,6 @@ public sealed class JoinedBlueprint(params IBlueprint[] given) : IBlueprint
                 .ToArray()
         );
 
-    public IMemory Memory(IMemory inner) =>
-        given.Aggregate(inner, (memory, each) => each.Memory(memory));
+    public IMemory Imprinted(IMemory memory) =>
+        given.Aggregate(memory, (imprinted, each) => each.Imprinted(imprinted));
 }

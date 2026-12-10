@@ -6,8 +6,8 @@ namespace Apia.Memory.Blueprints;
 public interface IFeature
 {
     /// <summary>The given identities, and those of what this feature stores for an entity.</summary>
-    IIdentities Identities<T>(IIdentities inner);
+    IIdentities Extended<T>(IIdentities identities);
 
     /// <summary>The given memory, offering this feature for an entity whose id the given identities state.</summary>
-    IMemory Memory<T>(IIdentities identities, IMemory inner);
+    IMemory Imprinted<T>(IIdentities identities, IMemory memory);
 }

@@ -18,7 +18,7 @@ _Avoid_: Attachment, streamable, asset, file, binary
 
 **Blueprint**:
 What a **Memory** is to hold: **Entities**, each with its id and the **Features** it has (`IBlueprint`; one entity is
-an `EntityBlueprint<T>`, several are a `JoinedBlueprint`). It is free of any **Backend**.
+an `EntityBlueprint<T>`, several are a `JoinedBlueprint`), and imprinted onto one. It is free of any **Backend**.
 _Avoid_: Mapping, schema, registration, model, setup, configuration
 
 **Feature**:

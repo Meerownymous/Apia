@@ -9,5 +9,5 @@ public interface IBlueprint
     IIdentities Identities();
 
     /// <summary>The given memory, offering the features of these entities as well.</summary>
-    IMemory Memory(IMemory inner);
+    IMemory Imprinted(IMemory memory);
 }

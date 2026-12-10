@@ -10,15 +10,15 @@ namespace Apia.Memory.Blobs;
 /// </summary>
 public sealed class BlobFeature(IContents contents) : IFeature
 {
-    public IIdentities Identities<T>(IIdentities inner) =>
-        inner
+    public IIdentities Extended<T>(IIdentities identities) =>
+        identities
             .With<BlobHead<T>>(head => head.Id)
             .With<Revision<BlobHead<T>>>(revision => revision.Id);
 
-    public IMemory Memory<T>(IIdentities identities, IMemory inner) =>
+    public IMemory Imprinted<T>(IIdentities identities, IMemory memory) =>
         new BlobMemory<T>(
             contents,
             new IdVerifyingIdentity<T>(identities),
-            inner
+            memory
         );
 }

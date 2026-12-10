@@ -43,13 +43,13 @@ public sealed class FreshFileMemoriesWithPostStore : IFreshMemories
     private static string Fresh() => Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
 
     private static ITargetedStores<IStagedFiles> PostStore(string directory) =>
-        PostStore(
+        WithPostStore(
             Path.Combine(directory, "posts"),
             new EmptyTargetedStores<IStagedFiles>()
         );
 
     /// <summary>The given stores, extended by a file store of posts in their own folder, read beside each other.</summary>
-    private static ITargetedStores<IStagedFiles> PostStore(string folder, ITargetedStores<IStagedFiles> stores) =>
+    private static ITargetedStores<IStagedFiles> WithPostStore(string folder, ITargetedStores<IStagedFiles> stores) =>
         stores.With(staged =>
             new FileStore<Post>(
                 new IdVerifyingIdentity<Post>(new ExampleIdentities()),

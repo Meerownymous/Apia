@@ -15,5 +15,5 @@ public abstract class BlueprintEnvelope(IBlueprint inner) : IBlueprint
 
     public IIdentities Identities() => inner.Identities();
 
-    public IMemory Memory(IMemory plain) => inner.Memory(plain);
+    public IMemory Imprinted(IMemory memory) => inner.Imprinted(memory);
 }

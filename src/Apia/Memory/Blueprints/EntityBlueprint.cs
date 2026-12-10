@@ -40,9 +40,9 @@ public sealed class EntityBlueprint<T> : IBlueprint
     public IIdentities Identities() =>
         features.Aggregate(
             own.With<Revision<T>>(revision => revision.Id),
-            (known, feature) => feature.Identities<T>(known)
+            (extended, feature) => feature.Extended<T>(extended)
         );
 
-    public IMemory Memory(IMemory inner) =>
-        features.Aggregate(inner, (memory, feature) => feature.Memory<T>(own, memory));
+    public IMemory Imprinted(IMemory memory) =>
+        features.Aggregate(memory, (imprinted, feature) => feature.Imprinted<T>(own, imprinted));
 }
