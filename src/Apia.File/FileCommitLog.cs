@@ -217,8 +217,10 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                 bytes.AsSpan((int)at, FrameHead),
                 at
             )
-                .Match<OneOf<FrameSpan, None>>(
-                    frame => bytes.Length - at >= FrameHead + frame.Length + FrameTail ? frame : new None(typeof(FrameSpan)),
+                .Match(
+                    frame => bytes.Length - at >= FrameHead + frame.Length + FrameTail
+                        ? OneOf<FrameSpan, None>.FromT0(frame)
+                        : new None(typeof(FrameSpan)),
                     none => none
                 )
             : new None(typeof(FrameSpan));
@@ -239,11 +241,17 @@ public sealed class FileCommitLog(string directory) : ICommitLog
 
     /// <summary>The frame of these numbers, or <see cref="None"/> where one of them spells no number or the length is too great.</summary>
     private static OneOf<FrameSpan, None> Spelled(OneOf<long, None> sequence, OneOf<long, None> length, long at) =>
-        sequence.Match<OneOf<FrameSpan, None>>(
-            counted => length.Match<OneOf<FrameSpan, None>>(
-                bytes => bytes <= int.MaxValue ? new FrameSpan(at, counted, (int)bytes) : new None(typeof(FrameSpan)),
-                none => none
-            ),
+        sequence.Match(
+            counted =>
+                length.Match(
+                    bytes =>
+                        bytes <= int.MaxValue
+                            ? OneOf<FrameSpan, None>.FromT0(
+                                new FrameSpan(at, counted, (int)bytes)
+                            )
+                            : new None(typeof(FrameSpan)),
+                    none => none
+                ),
             none => none
         );
 

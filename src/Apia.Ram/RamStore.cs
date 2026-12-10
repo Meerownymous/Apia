@@ -11,9 +11,9 @@ namespace Apia.Ram;
 
 /// <summary>
 /// Entities of type T kept in process, given a new version on every write. A write joins the memory's
-/// held-back writings and becomes visible when the commit writes them all.
+/// staged writings and becomes visible when the commit publishes them.
 /// </summary>
-public sealed class RamStore<T>(IIdentity<T> identity, ICollection<IWriting> held) : IStore<T>
+public sealed class RamStore<T>(IIdentity<T> identity, IStagedWritings writings) : IStore<T>
 {
     private readonly ConcurrentDictionary<Guid, Versioned<T>> entities = new();
 
@@ -54,7 +54,7 @@ public sealed class RamStore<T>(IIdentity<T> identity, ICollection<IWriting> hel
             .Any()
         )
             throw new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.");
-        held.Add(
+        writings.Stage(
             new RamChanges<T>(
                 entities,
                 IdentifiedEntities(saved),

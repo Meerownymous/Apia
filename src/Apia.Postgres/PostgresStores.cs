@@ -11,7 +11,7 @@ namespace Apia.Postgres;
 /// memory was composed with one, Marten's document table for every other type, the commits of each type among them.
 /// </summary>
 public sealed class PostgresStores(
-    IDocumentSession session, IIdentities identities, IStoresIn<IDocumentSession> specialised
+    IDocumentSession session, IIdentities identities, IStoresPerCommit<IDocumentSession> specialised
 )
     : IStores
 {

@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by [ADR-0032](0032-what-only-tests-use-stands-in-apia-test-shared.md)
 ---
 
 # A blueprint is built in a storage

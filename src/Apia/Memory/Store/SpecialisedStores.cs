@@ -3,12 +3,12 @@ using System.Collections.Concurrent;
 namespace Apia.Memory.Store;
 
 /// <summary>
-/// A backend's own stores with the specialised ones in their place, each made once in the given transaction.
+/// A backend's own stores with the specialised ones in their place, each made once for the given commit.
 /// </summary>
-public sealed class SpecialisedStores<TTransaction>(
+public sealed class SpecialisedStores<TCommit>(
     IStores own,
-    IStoresIn<TTransaction> specialised,
-    TTransaction transaction
+    IStoresPerCommit<TCommit> specialised,
+    TCommit commit
 )
     : IStores
 {
@@ -19,6 +19,6 @@ public sealed class SpecialisedStores<TTransaction>(
 
     /// <summary>The specialised store of type T where one was composed, the backend's own otherwise.</summary>
     private IStore<T> Resolved<T>() =>
-        specialised.Store<T>(transaction)
+        specialised.Store<T>(commit)
             .Match(store => store, _ => own.Store<T>());
 }

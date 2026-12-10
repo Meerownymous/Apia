@@ -10,14 +10,11 @@ public sealed class RamChanges<T>(
     IReadOnlyCollection<KeyValuePair<Guid, T>> saved,
     IReadOnlyCollection<Guid> removed
 )
-    : IWriting
-{
-    public Task Write()
+    : WritingEnvelope(() =>
     {
         foreach (var entity in saved)
             entities[entity.Key] = new Versioned<T>(entity.Value, Guid.NewGuid());
         foreach (var id in removed)
             entities.TryRemove(id, out _);
         return Task.CompletedTask;
-    }
-}
+    });

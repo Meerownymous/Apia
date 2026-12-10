@@ -1,7 +1,7 @@
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
-using Apia.Seeding;
+using Apia.Test.Shared.Seeding;
 using Apia.Tests.Entities;
 using OneOf;
 

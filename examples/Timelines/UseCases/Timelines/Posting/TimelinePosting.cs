@@ -1,21 +1,23 @@
+using Apia;
+using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
-using Timelines.Clock;
 using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Timelines.Posting;
 
 /// <summary>Posts a place, a link or a text into a timeline of the person.</summary>
-public sealed class TimelinePosting(IBranches branches, IClock clock)
+public sealed class TimelinePosting(IBranches branches, Func<DateTime> now)
     : UseCaseEnvelope<TimelinePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async (wish, answer) =>
     {
         var branch = branches.Branch();
-        var owns = await new TimelineOwnership(branch.Recall(), wish.OwnerId)
-            .Includes(wish.TimelineId);
+        var known = await branch.Recall()
+            .Entity<Timeline>(wish.TimelineId)
+            .Match(_ => true, _ => false);
         var acceptable = Acceptable(wish);
-        var post = NewPost(wish, clock);
-        return await answer.Require(owns, () => new NoSuchTimeline(wish.TimelineId))
+        var post = NewPost(wish, now);
+        return await answer.Require(known, () => new NoSuchTimeline(wish.TimelineId))
             .Require(acceptable, () => Refusal(wish))
             .Then(async () =>
             {
@@ -32,13 +34,19 @@ public sealed class TimelinePosting(IBranches branches, IClock clock)
         new($"A {wish.Kind} cannot be remembered from \"{wish.Content}\".");
 
     /// <summary>The post the wish asks for, posted at this moment.</summary>
-    private static Post NewPost(Wish wish, IClock clock) =>
-        new(Guid.NewGuid(), wish.TimelineId, wish.OwnerId, wish.Kind, wish.Content, clock.Moment());
+    private static Post NewPost(Wish wish, Func<DateTime> now) =>
+        new(Guid.NewGuid(), wish.TimelineId, wish.OwnerId, wish.Kind, wish.Content, now());
 
-    /// <summary>Whether the content is what the kind remembers: a web address for a link, some words otherwise.</summary>
+    /// <summary>
+    /// Whether the content is what the kind remembers: a web address for a link, some words for a place or a text.
+    /// A photo comes with its picture, which <see cref="PhotoPosting.TimelinePhotoPosting"/> takes.
+    /// </summary>
     private static bool Acceptable(Wish wish) =>
-        wish.Kind == PostKind.Link
-            ? Uri.TryCreate(wish.Content, UriKind.Absolute, out var address)
-                && address.Scheme is "http" or "https"
-            : !string.IsNullOrWhiteSpace(wish.Content);
+        wish.Kind switch
+        {
+            PostKind.Link => Uri.TryCreate(wish.Content, UriKind.Absolute, out var address)
+                && address.Scheme is "http" or "https",
+            PostKind.Photo => false,
+            _ => !string.IsNullOrWhiteSpace(wish.Content)
+        };
 }

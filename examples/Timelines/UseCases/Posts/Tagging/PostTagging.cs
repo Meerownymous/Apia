@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
+using Apia;
 using Apia.Identity;
+using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
@@ -13,11 +15,12 @@ public sealed class PostTagging(IBranches branches)
     : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
     {
         var branch = branches.Branch();
-        var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
-            .Includes(wish.PostId);
+        var known = await branch.Recall()
+            .Entity<Post>(wish.PostId)
+            .Match(_ => true, _ => false);
         var labelled = !string.IsNullOrWhiteSpace(wish.Label);
         var tag = NewTag(wish);
-        return await answer.Require(owns, () => new NoSuchPost(wish.PostId))
+        return await answer.Require(known, () => new NoSuchPost(wish.PostId))
             .Require(labelled, () => new Unacceptable("A tag needs a label."))
             .Then(async () =>
             {

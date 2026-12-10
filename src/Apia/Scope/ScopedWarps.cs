@@ -11,7 +11,7 @@ public sealed class ScopedWarps<TFilter>(IWarps inner, IScopes<TFilter> scopes, 
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions) =>
         Answers(query)
             ? inner.Results(query, recall, conditions)
-                .Match<OneOf<IAsyncEnumerable<T>, None>>(
+                .Match(
                     results =>
                         OneOf<IAsyncEnumerable<T>, None>.FromT0(
                             Included(results)

@@ -1,34 +1,45 @@
-using Apia;
+using Apia.Blobs;
 using Apia.Identity;
+using Apia.Memory.Branch.Commit;
 using Apia.Memory;
-using Timelines.Clock;
-using Timelines.UseCases.Posts;
+using Apia;
+using OneOf;
 using Timelines.UseCases.Posts.ByTimeline;
-using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Posts.SharedQueries;
+using Timelines.UseCases.Posts;
 using Timelines.UseCases.Timelines.ByOwner;
 using Timelines.UseCases.Timelines.Creation;
 using Timelines.UseCases.Timelines.Deletion;
+using Timelines.UseCases.Timelines.PhotoPosting;
 using Timelines.UseCases.Timelines.Posting;
+using Timelines.UseCases.Timelines;
+using Timelines.UseCases;
 using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;
 
-/// <summary>A visitor's timelines: see them, start one, read one, post into it and forget it.</summary>
-public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
+/// <summary>A visitor's timelines: see them, start one, read one, post into it, post a photo into it and forget it.</summary>
+public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
+    : RoutesEnvelope(application =>
+        Mapped(
+            application.MapGroup("/people/{person}/timelines"),
+            memory,
+            now
+        )
+    )
 {
-    private readonly IIdentity<Visitor> owner = new OwnerIdentityOfVisitor();
-
-    public void Map(IEndpointRouteBuilder application)
+    /// <summary>Maps each route of the group onto its handler, every handler handed the memory.</summary>
+    private static void Mapped(RouteGroupBuilder timelines, IMemory memory, Func<DateTime> now)
     {
-        var timelines = application.MapGroup("/people/{person}/timelines");
-        timelines.MapGet("", Owned);
-        timelines.MapPost("", Started);
-        timelines.MapGet("/{timelineId:guid}/posts", Listed);
-        timelines.MapPost("/{timelineId:guid}/posts", Posted);
-        timelines.MapDelete("/{timelineId:guid}", Forgotten);
+        timelines.MapGet("", (string person) => Owned(memory, person));
+        timelines.MapPost("", (string person, NewTimeline timeline) => Started(memory, person, timeline));
+        timelines.MapGet("/{timelineId:guid}/posts", (string person, Guid timelineId) => Listed(memory, person, timelineId));
+        timelines.MapPost("/{timelineId:guid}/posts", (string person, Guid timelineId, NewPost post) => Posted(memory, now, person, timelineId, post));
+        timelines.MapPost("/{timelineId:guid}/photos", (string person, Guid timelineId, string caption, HttpRequest request) => PhotoPosted(memory, now, person, timelineId, caption, request));
+        timelines.MapDelete("/{timelineId:guid}", (string person, Guid timelineId) => Forgotten(memory, person, timelineId));
     }
 
-    private Task<IReadOnlyList<Timeline>> Owned(string person) =>
+    private static Task<IReadOnlyList<Timeline>> Owned(IMemory memory, string person) =>
         new TimelinesByOwner(memory.Recall())
             .Run(
                 new(
@@ -36,7 +47,7 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
                 )
             );
 
-    private Task<IResult> Started(string person, NewTimeline timeline) =>
+    private static Task<IResult> Started(IMemory memory, string person, NewTimeline timeline) =>
         new TimelineCreation(memory.Branches())
             .Run(
                 new(
@@ -50,8 +61,11 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
                 _ => Results.Conflict()
             );
 
-    private Task<IResult> Listed(string person, Guid timelineId) =>
-        new PostsByTimeline(memory.Recall())
+    private static Task<IResult> Listed(IMemory memory, string person, Guid timelineId) =>
+        memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new PostsByTimeline(owned.Recall())
+        )
             .Run(
                 new(
                     Id(person),
@@ -63,8 +77,11 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
                 _ => Results.NotFound()
             );
 
-    private Task<IResult> Posted(string person, Guid timelineId, NewPost post) =>
-        new TimelinePosting(memory.Branches(), clock)
+    private static Task<IResult> Posted(IMemory memory, Func<DateTime> now, string person, Guid timelineId, NewPost post) =>
+        memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new TimelinePosting(owned.Branches(), now)
+        )
             .Run(
                 new(
                     Id(person),
@@ -80,8 +97,37 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
                 _ => Results.Conflict()
             );
 
-    private Task<IResult> Forgotten(string person, Guid timelineId) =>
-        new TimelineDeletion(memory.Branches())
+    /// <summary>The photo whose picture is the request's body, streamed into the memory as it arrives.</summary>
+    private static Task<IResult> PhotoPosted(IMemory memory, Func<DateTime> now, string person, Guid timelineId, string caption, HttpRequest request) =>
+        memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned =>
+                new TimelinePhotoPosting(
+                    owned.Branches(),
+                    now,
+                    new GivenContent(request.Body)
+                )
+        )
+            .Run(
+                new(
+                    Id(person),
+                    timelineId,
+                    caption,
+                    request.ContentType ?? string.Empty
+                )
+            )
+            .Match(
+                posted => Results.Ok(posted),
+                _ => Results.NotFound(),
+                unacceptable => Results.BadRequest(unacceptable),
+                _ => Results.Conflict()
+            );
+
+    private static Task<IResult> Forgotten(IMemory memory, string person, Guid timelineId) =>
+        memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new TimelineDeletion(owned.Branches())
+        )
             .Run(
                 new(
                     Id(person),
@@ -94,10 +140,11 @@ public sealed class TimelineRoutes(IMemory memory, IClock clock) : IRoutes
                 _ => Results.Conflict()
             );
 
-    private Guid Id(string person) =>
-        owner.Of(
-            new Visitor(person)
-        );
+    private static Guid Id(string person) =>
+        new OwnerIdentityOfVisitor()
+            .Of(
+                new Visitor(person)
+            );
 
     /// <summary>What a visitor sends to start a timeline.</summary>
     private sealed record NewTimeline(string Title);

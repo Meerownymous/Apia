@@ -19,6 +19,7 @@ so a change to a rule changes both files.
 | APIA1008 | warns | A type carries data or behaviour. |
 | APIA1009 | warns | A record is pure data. |
 | APIA1010 | fails | No getters: a public member is one an interface defines, and an interface declares no property. |
+| APIA1011 | fails | A record holds values: no member of it is an interface of the code, directly or as an element. |
 | APIA2001 | fails | A `)` stands level with the line that opened its pair. |
 | APIA2002 | warns | A broken chain gives every call behind its first step a line of its own, one level deeper. |
 | APIA2003 | warns | A broken conditional begins a line with `?` and with `:`. |
@@ -49,7 +50,9 @@ public abstract class IdentityEnvelope<TEntity> : IIdentity<TEntity>
 public sealed class PostIdentity() : IdentityEnvelope<Post>(entity => entity.PostId);
 ```
 
-- A class that fits an envelope wears it, in `src`, `tests` and `examples` alike.
+- Every interface has its envelope beside it: `IStore` has `StoreEnvelope`, `IRoutes` has `RoutesEnvelope`.
+- A class that fits an envelope wears it, in `src`, `tests` and `examples` alike. A class whose one member a lambda
+  states wears the envelope with that lambda, its helpers private and static: `StoredContent`, `TimelineRoutes`.
 - A class that wears an envelope hands a composed object or a lambda to its constructor and forwards nothing itself.
 - An envelope of one member takes a lambda, and the interface as well. A larger envelope takes the object.
 - The constructor is public over a private field, since a primary constructor of an abstract class is protected.
@@ -64,11 +67,12 @@ public sealed class PostTagging(IBranches branches)
     : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
     {
         var branch = branches.Branch();
-        var owns = await new PostOwnership(branch.Recall(), wish.OwnerId)
-            .Includes(wish.PostId);
+        var known = await branch.Recall()
+            .Entity<Post>(wish.PostId)
+            .Match(_ => true, _ => false);
         var labelled = !string.IsNullOrWhiteSpace(wish.Label);
         var tag = NewTag(wish);
-        return await answer.Require(owns, () => new NoSuchPost(wish.PostId))
+        return await answer.Require(known, () => new NoSuchPost(wish.PostId))
             .Require(labelled, () => new Unacceptable("A tag needs a label."))
             .Then(async () =>
             {
@@ -86,7 +90,7 @@ public sealed class PostTagging(IBranches branches)
 - A well-named method carries the detail of a step and does the one thing its name says.
 - A use case that writes states what it requires and then what it does: `Require` for each requirement, then `Then`,
   whose body saves or deletes, commits and answers.
-- A requirement is stated in the affirmative: `owns`, `labelled`, `titled`, `acceptable`. One that takes a call is named
+- A requirement is stated in the affirmative: `known`, `labelled`, `titled`, `acceptable`. One that takes a call is named
   in a variable above the chain.
 - The first requirement that fails answers with its refusal and the body of `Then` stays unrun, so the memory is as it
   was, and a test holds each refusal to that.
@@ -99,30 +103,35 @@ The folders are the entities of the problem domain, and each name says what the 
 ```text
 UseCases/
 ├── IUseCase, UseCaseEnvelope, AsUseCase     the shape of a use case
-├── IOwnership, IChange                      the shape of a step that use cases share
 ├── IAnswer, OpenAnswer, RefusedAnswer       what a use case requires before it acts
+├── OwnedUseCase                             a use case in the memory of the person who wishes it
 ├── Deleted, Unacceptable                    outcomes that every entity shares
+├── Photos/
+│   ├── Photo, NoSuchPhoto
+│   └── ByPost/             PhotoByPost
 ├── Posts/
-│   ├── Post, PostKind, PostIdentity, NoSuchPost, PostOwnership
+│   ├── Post, PostKind, PostIdentity, NoSuchPost
 │   ├── ByOwnerAndTag/      PostsByOwnerAndTag, PostsByOwnerAndTagQuery
 │   ├── ByTimeline/         PostsByTimeline
 │   ├── Deletion/           PostDeletion
 │   ├── Tagging/            PostTagging
 │   └── SharedQueries/      PostsAndLabelsQuery, PostAndLabels, TimelinePostsQuery
 ├── Timelines/
-│   ├── Timeline, TimelineIdentity, NoSuchTimeline, TimelineOwnership
+│   ├── Timeline, TimelineIdentity, NoSuchTimeline
 │   ├── ByOwner/            TimelinesByOwner
 │   ├── Creation/           TimelineCreation
 │   ├── Deletion/           TimelineDeletion
+│   ├── PhotoPosting/       TimelinePhotoPosting
 │   └── Posting/            TimelinePosting
 └── Tags/
-    ├── Tag, TagIdentity, TagsOfPostsDeletion
+    ├── Tag, TagIdentity
     └── SharedQueries/      TagsOfPostsQuery
 ```
 
 - `UseCases` holds a folder for each entity of the problem domain, named in the plural: `Timelines`, `Posts`, `Tags`. What every use case shares stands in `UseCases` itself. `examples/Timelines/UseCases` shows it.
-- An entity's folder holds its record, its identity and its outcomes directly: `Posts/Post.cs`, `Posts/PostIdentity.cs`, `Posts/NoSuchPost.cs`. What several use cases ask of the entity or do to it stands there too: `Posts/PostOwnership.cs`, `Tags/TagsOfPostsDeletion.cs`.
-- A step that several use cases take is a class of its own. A read that a decision rests on goes by id through the recall of the branch, so such a step is an object that is handed that recall: `PostOwnership(branch.Recall(), ownerId)`.
+- An entity's folder holds its record, its identity and its outcomes directly: `Posts/Post.cs`, `Posts/PostIdentity.cs`, `Posts/NoSuchPost.cs`.
+- An application declares no interface of its own besides `IUseCase` and the `IAnswer` a use case is handed, so its reader learns Apia's interfaces and these two. A step that several use cases take is a private method in each. A read that a decision rests on goes by id through the recall of the branch, so the commit protects it.
+- `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it, so whatever another person owns reads as missing and the use case answers it as unknown. One `OwnerScope` per entity type names the owner: `new OwnerScope<Post>(post => post.OwnerId)`.
 - Each use case stands in a folder below, named for what it does there, the entity left to the folder above: `Posts/Tagging/PostTagging.cs`, `Posts/ByOwnerAndTag/PostsByOwnerAndTag.cs`. The queries it alone asks stand beside it.
 - A folder's name says what it holds. `SharedQueries` holds the queries that several use cases ask, with their result types.
 - The class of a use case holds its request as a nested record named `Wish`: `PostTagging` is asked with `PostTagging.Wish`.
@@ -200,8 +209,15 @@ await new Seed<Timeline>(
 - Every object carries data or behaviour. An outcome carries what it is about: `Deleted(Id)`, `NotFound(Id)`,
   `None(Sought)`, `Committed(Changes)`.
 - A record is pure data. Whatever has behaviour is a class.
+- A record holds values. An interface of the code stands for an object with behaviour, so a record holds none, directly
+  or as an element; the interfaces of the System namespaces, the read-only collections among them, pass as values.
+  `StagedWrites<T>` holds an `IReadOnlyDictionary<Guid, T>` where `IEntitiesById<T>` would bring an object along.
 - A class implements one interface, and its public methods are the ones of that interface.
 - An interface has five methods at most, each documented there.
+- A class declares four private fields at most; its constants and the parameters of its primary constructor stand
+  beside them. What it holds beyond that, it composes into an object of its own.
+- A constructor composes and runs no code: it stores what it is given and wraps it in new objects. A call, a
+  computation or a check happens on first use, as `ReadIds` defers its set.
 - The library keeps few interfaces. `src/Apia` holds only interfaces that every backend shares.
 - Objects have behaviour in place of getters and setters. Constructors, overrides, tests, extension methods and the
   values of a record are the public members beside those an interface defines.

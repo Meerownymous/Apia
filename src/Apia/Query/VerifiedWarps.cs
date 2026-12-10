@@ -17,7 +17,7 @@ public sealed class VerifiedWarps(IWarps inner) : IWarps
             new TypeObservingRecall(recall, this, warpOpened),
             conditions
         )
-            .Match<OneOf<IAsyncEnumerable<T>, None>>(
+            .Match(
                 warped =>
                     OneOf<IAsyncEnumerable<T>, None>.FromT0(
                         Verified(
@@ -46,7 +46,7 @@ public sealed class VerifiedWarps(IWarps inner) : IWarps
             query,
             new TypeObservingRecall(recall, this, warpOpened)
         )
-            .Match<OneOf<Task<T>, None>>(
+            .Match(
                 warped =>
                     OneOf<Task<T>, None>.FromT0(
                         Verified(

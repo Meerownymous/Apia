@@ -12,9 +12,9 @@ namespace Apia.Postgres;
 /// type's first use.
 /// </summary>
 public sealed class StoresNotingIdMembers(
-    IIdentities identities, IDictionary<Type, MemberInfo> members, IStoresIn<IDocumentSession> inner
+    IIdentities identities, IDictionary<Type, MemberInfo> members, IStoresPerCommit<IDocumentSession> inner
 )
-    : IStoresIn<IDocumentSession>
+    : IStoresPerCommit<IDocumentSession>
 {
     public OneOf<IStore<T>, None> Store<T>(IDocumentSession session)
     {

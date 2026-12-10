@@ -5,7 +5,7 @@ status: accepted
 # A condition reaches a backend as members and values
 
 This states the condition language ADR-0005 left open. A condition reaches a backend in two steps, in
-`ComposedRecall`, for a caller's condition and a scope's alike:
+`AsRecall`, for a caller's condition and a scope's alike:
 
 1. **Every value is evaluated.** A piece free of parameters reaches the backend as its value.
 2. **The language is read off what is left:** a member of the entity read; `==`, `!=`, `<`, `<=`, `>`,

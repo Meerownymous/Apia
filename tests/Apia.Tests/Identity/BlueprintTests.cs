@@ -1,5 +1,6 @@
 using Apia.Composition;
 using Apia.Identity;
+using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
 using Xunit;
 

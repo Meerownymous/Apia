@@ -1,9 +1,9 @@
-using Timelines.UseCases.Timelines;
 using Apia;
-using Xunit;
 using Timelines.Tests.Backend;
 using Timelines.UseCases.Timelines.ByOwner;
 using Timelines.UseCases.Timelines.Creation;
+using Timelines.UseCases.Timelines;
+using Xunit;
 
 namespace Timelines.Tests.UseCases.Timelines;
 

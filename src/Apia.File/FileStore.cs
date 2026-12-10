@@ -9,12 +9,12 @@ namespace Apia.File;
 
 /// <summary>
 /// Entities of type T kept in their type's files and the memory's commit log; a write changes what it changed
-/// and becomes visible when the memory's publication goes out, reads run beside each other, and All streams
+/// and becomes visible when the memory's staged files are published, reads run beside each other, and All streams
 /// while commits go ahead.
 /// </summary>
 public sealed class FileStore<T>(
     IIdentity<T> identity,
-    IPublication publication,
+    IStagedFiles staged,
     IGuard guard,
     IEntityFile<T> file
 )
@@ -23,20 +23,20 @@ public sealed class FileStore<T>(
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {
         await Resumed();
-        return await guard.Outcome(async () => await file.Entity(id, await publication.Logged()));
+        return await guard.Outcome(async () => await file.Entity(id, await staged.Logged()));
     }
 
     public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
     {
         await Resumed();
-        return await guard.Outcome(async () => await file.Versions(ids, await publication.Logged()));
+        return await guard.Outcome(async () => await file.Versions(ids, await staged.Logged()));
     }
 
     public async IAsyncEnumerable<T> All()
     {
         await Resumed();
         // The state is taken under the guard; the stream reads it on after the guard is let go.
-        await foreach (var stored in await guard.Outcome(async () => await file.Entities(await publication.Logged())))
+        await foreach (var stored in await guard.Outcome(async () => await file.Entities(await staged.Logged())))
             yield return stored.Entity;
     }
 
@@ -51,18 +51,18 @@ public sealed class FileStore<T>(
             await guard.Outcome(async () =>
                 await file.Versions(
                     new ReadIds(read),
-                    await publication.Logged()
+                    await staged.Logged()
                 )
             )
         );
         if (saved.Count == 0 && removed.Count == 0)
             return;
-        publication.Stage(
+        staged.Stage(
             await guard.Outcome(async () =>
                 await file.Changes(
                     Stamped(saved),
                     removed,
-                    await publication.Logged()
+                    await staged.Logged()
                 )
             )
         );
@@ -78,7 +78,7 @@ public sealed class FileStore<T>(
     }
 
     /// <summary>Finishes a publication an earlier run left half done, before the read takes its turn.</summary>
-    private Task Resumed() => publication.Resume();
+    private Task Resumed() => staged.Resume();
 
     /// <summary>Each saved entity under its id at a fresh version; a later entity under one id wins.</summary>
     private Dictionary<Guid, Versioned<T>> Stamped(IEnumerable<T> saved)

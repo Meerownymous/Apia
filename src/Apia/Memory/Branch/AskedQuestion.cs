@@ -14,18 +14,18 @@ namespace Apia.Memory.Branch;
 /// </summary>
 public sealed class AskedQuestion(
     ChangedAnswer changed,
-    Func<IRecall, Task<string>> fingerprinted,
+    Func<IRecall, Task<string>> fingerprint,
     string answer,
     IStagings frozen,
     IIdentities identities,
     IWarps warps,
     IReadOnlyCollection<TypeCommit> commits,
-    IEnumerable<Type> opened
+    IReadOnlyCollection<Type> opened
 )
     : IQuestion
 {
     private readonly IIdentity<Type> named = new NamedTypeId();
-    private readonly HashSet<Type> types = opened.ToHashSet();
+    private readonly HashSet<Type> reopened = new();
     private IReadOnlyCollection<TypeCommit> confirmed = commits;
 
     public async Task<OneOf<Held, ChangedAnswer>> Confirmation(IStores stores, IReadOnlyCollection<TypeCommit> commits) =>
@@ -39,7 +39,8 @@ public sealed class AskedQuestion(
             : changed;
 
     public IReadOnlyCollection<Guid> Types() =>
-        types
+        opened
+            .Concat(reopened)
             .Select(named.Of)
             .ToHashSet();
 
@@ -47,7 +48,7 @@ public sealed class AskedQuestion(
     private async Task<OneOf<Held, ChangedAnswer>> Asked(IStores stores, IReadOnlyCollection<TypeCommit> commits)
     {
         var observed = new ConcurrentBag<Type>();
-        var same = await fingerprinted(
+        var same = await fingerprint(
             Frozen(stores, observed)
         ) == answer;
         if (same)
@@ -60,7 +61,7 @@ public sealed class AskedQuestion(
     /// <summary>Confirms the answer at these commits, resting on these types as well.</summary>
     private void Confirm(IEnumerable<Type> observed, IReadOnlyCollection<TypeCommit> commits)
     {
-        types.UnionWith(observed);
+        reopened.UnionWith(observed);
         confirmed = commits;
     }
 
@@ -77,7 +78,7 @@ public sealed class AskedQuestion(
     /// <summary>The recall the question is asked again through: these stores beside the staged changes as they stood when it was first asked.</summary>
     private IRecall Frozen(IStores stores, IProducerConsumerCollection<Type> observed) =>
         new TypeObservingRecall(
-            new ComposedRecall(
+            new AsRecall(
                 new StagedVaults(stores, frozen, identities),
                 warps
             ),

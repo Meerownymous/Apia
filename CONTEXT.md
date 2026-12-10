@@ -25,10 +25,10 @@ _Avoid_: Repository, context, store
 What a **Memory** is to hold, declared free of any **Backend**: the identities of its entity types.
 _Avoid_: Setup, configuration, schema
 
-**Storage**:
-A **Backend** at one location, such as a directory or a database schema, in which a **Blueprint** is built
-into a **Memory** (`IStorage`).
-_Avoid_: Storage technique, provider
+**Theory memory**:
+A **Backend** at one location, such as a directory or a database schema, in which a test builds a **Blueprint**
+into a **Memory** (`ITheoryMemory`, in `Apia.Test.Shared`).
+_Avoid_: Storage, storage technique, provider
 
 **Scenario**:
 Entities to start from, made of **Seeds** and smaller scenarios, planted into a **Memory** in one **Commit**.
@@ -100,7 +100,7 @@ A **Question** whose answer differs at commit, named by its query as the query p
 
 **Type commit**:
 The latest commit that wrote one entity type, kept in the memory beside the entities; a **Question** is asked again
-where its types show a newer one ([ADR-0032](docs/adr/0032-a-type-commit-is-written-with-the-commit.md)).
+where its types show a newer one ([ADR-0038](docs/adr/0038-a-type-commit-is-written-with-the-commit.md)).
 
 **Absent**:
 An id a branch read as empty, remembered so that an entity arriving under it makes the commit **Stale**.

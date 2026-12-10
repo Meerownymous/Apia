@@ -2,7 +2,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Apia.Memory;
 using Timelines.Backend;
-using Timelines.Clock;
 using Timelines.Web.Routes;
 
 namespace Timelines.Web;
@@ -11,27 +10,27 @@ namespace Timelines.Web;
 /// The timelines of the memory as a website at the given URL. It takes every visitor's name on trust,
 /// so it is a demonstration for one's own machine.
 /// </summary>
-public sealed class TimelineSite(IMemory memory, IClock clock, string url) : ISite
+public sealed class TimelineSite(IMemory memory, Func<DateTime> now, string url) : ISite
 {
-    private readonly WebApplication application = Application(memory, clock, url);
+    private readonly Lazy<WebApplication> application = new(() => Application(memory, now, url));
 
-    public Task Open() => application.StartAsync();
+    public Task Open() => application.Value.StartAsync();
 
-    public Uri Address() => new(application.Urls.First());
+    public Uri Address() => new(application.Value.Urls.First());
 
-    public Task Closure() => application.WaitForShutdownAsync();
+    public Task Closure() => application.Value.WaitForShutdownAsync();
 
     public async Task Close()
     {
-        await application.StopAsync();
-        await application.DisposeAsync();
+        await application.Value.StopAsync();
+        await application.Value.DisposeAsync();
     }
 
     private static async Task Main(string[] arguments)
     {
         var site = new TimelineSite(
             Kept(arguments),
-            new SystemClock(),
+            () => DateTime.UtcNow,
             "http://127.0.0.1:5080"
         );
         await site.Open();
@@ -50,7 +49,7 @@ public sealed class TimelineSite(IMemory memory, IClock clock, string url) : ISi
             )
         };
 
-    private static WebApplication Application(IMemory memory, IClock clock, string url)
+    private static WebApplication Application(IMemory memory, Func<DateTime> now, string url)
     {
         var builder = WebApplication.CreateBuilder(
             new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory }
@@ -61,7 +60,7 @@ public sealed class TimelineSite(IMemory memory, IClock clock, string url) : ISi
         var application = builder.Build();
         application.UseDefaultFiles();
         application.UseStaticFiles();
-        new TimelineRoutes(memory, clock)
+        new TimelineRoutes(memory, now)
             .Map(application);
         new PostRoutes(memory)
             .Map(application);

@@ -1,8 +1,11 @@
+using Apia.Blobs;
 using Apia.Memory.Branch.Commit;
+using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Query;
+using OneOf;
 using Xunit;
 
 namespace Apia.Tests.Contract;
@@ -348,4 +351,116 @@ public sealed class AnswerComparisonTests
                 .Match(_ => true, _ => false)
         );
     }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Commit_ReportsStale_WhenAnotherBranchReplacedABlobOfAReadStream(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var seeding = memory.Branches()
+            .Branch();
+        await seeding.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Night"),
+                new GivenContent(new MemoryStream())
+            )
+        );
+        await seeding.Commit();
+        var asking = memory.Branches()
+            .Branch();
+        await asking
+            .All<AsBlob<Poster>>()
+            .ToListAsync();
+        var meddling = memory.Branches()
+            .Branch();
+        await meddling.Save(
+            new AsBlob<Poster>(
+                id,
+                new Poster("Day"),
+                new GivenContent(new MemoryStream())
+            )
+        );
+        await meddling.Commit();
+        await asking.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+
+        Assert.IsType<Stale>(
+            (await asking.Commit())
+                .Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Commit_Commits_WhenAnAnswerOfSeveralOutcomesStands(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var sought = Guid.NewGuid();
+        var asking = memory.Branches()
+            .Branch();
+        await asking.Projection(
+            new AsProjectionQuery<OneOf<Post, NotFound>>(recall => recall.Entity<Post>(sought))
+        );
+        var meddling = memory.Branches()
+            .Branch();
+        await meddling.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch)
+        );
+        await meddling.Commit();
+        await asking.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+
+        Assert.IsType<Committed>(
+            (await asking.Commit())
+                .Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Commit_ReportsStale_WhenAnAnswerOfSeveralOutcomesChanged(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var sought = Guid.NewGuid();
+        var asking = memory.Branches()
+            .Branch();
+        await asking.Projection(
+            new AsProjectionQuery<OneOf<Post, NotFound>>(recall => recall.Entity<Post>(sought))
+        );
+        var meddling = memory.Branches()
+            .Branch();
+        await meddling.Save(
+            new Post(sought, Guid.NewGuid(), "arrived", 0, DateTime.UnixEpoch)
+        );
+        await meddling.Commit();
+        await asking.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+
+        Assert.IsType<Stale>(
+            (await asking.Commit())
+                .Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Projection_Answers_WhenItsResultNamesAType(ITheoryMemories memories) =>
+        Assert.Equal(
+            new None(typeof(Post)),
+            await memories.Memory(new EmptyWarps())
+                .Branches()
+                .Branch()
+                .Projection(
+                    new AsProjectionQuery<None>(_ =>
+                        Task.FromResult(
+                            new None(typeof(Post))
+                        )
+                    )
+                )
+        );
 }

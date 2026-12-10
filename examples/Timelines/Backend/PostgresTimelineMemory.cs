@@ -12,7 +12,7 @@ using Timelines.UseCases.Timelines;
 namespace Timelines.Backend;
 
 /// <summary>The timelines kept in a Postgres schema, committing as widely as the connection pool carries.</summary>
-public sealed class PostgresTimelineMemory(string connection, string schema) : MemoryEnvelope(
+public sealed class PostgresTimelineMemory(string connection, string schema) : MemoryEnvelope(() =>
     new PostgresMemory(
         DocumentStore.For(options =>
         {
@@ -28,14 +28,20 @@ public sealed class PostgresTimelineMemory(string connection, string schema) : M
             options.AutoCreateSchemaObjects = AutoCreate.All;
             options.DatabaseSchemaName = schema;
             options.Schema.For<Timeline>()
-                .Identity(timeline => timeline.TimelineId);
+                .Identity(timeline => timeline.TimelineId)
+                .Index(timeline => timeline.OwnerId);
             options.Schema.For<Post>()
-                .Identity(post => post.PostId);
+                .Identity(post => post.PostId)
+                .Index(post => post.OwnerId)
+                .Index(post => post.TimelineId);
             options.Schema.For<Tag>()
-                .Identity(tag => tag.TagId);
+                .Identity(tag => tag.TagId)
+                .Index(tag => tag.OwnerId)
+                .Index(tag => tag.PostId);
         }),
         new TimelineIdentities(),
         new EmptyWarps(),
+        new TimelineBlobs(),
         new ProcessGuard(
             new SemaphoreSlim(Pool, Pool)
         )

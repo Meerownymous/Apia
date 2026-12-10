@@ -13,6 +13,8 @@ The patterns with their examples, and which rule has an analyzer, stand in `docs
 - No setters
 - No public or internal members
 - Small, composable objects
+- A class declares four private fields at most; its constants and the parameters of its primary constructor stand beside them. What it holds beyond that, it composes into an object of its own.
+- A constructor composes and runs no code: it stores what it is given and wraps it in new objects, and whatever needs a call, a computation or a check happens on first use. `ReadIds` defers its set, and a memory builds its parts once, on its first call.
 - A helper that one class alone uses, and whose object never leaves that class, is a private type nested in it: PostTagging holds its TagIdentityFromPostAndLabel.
 - classes can only have public methods which are defined by the interface they implement
 - classes implement maximum of one interface
@@ -32,9 +34,11 @@ The patterns with their examples, and which rule has an analyzer, stand in `docs
 - internal modifiers are strictly forbidden
 - protected modifiers are strictly forbidden
 - Decorator pattern is favorited (composable objects)
+- Every interface has its envelope beside it, and a class that fits an envelope wears it: a class whose one member a lambda states hands that lambda to the envelope, its helpers private and static. `StoredContent` and `TimelineRoutes` show it.
 - No internal methods, classes, or members
 - Classes that do not implement interfaces are forbidden, except record and record struct types that carry values and have no behaviour
 - A record is pure data. Whatever has behaviour is a class, a query among them: it wears AggregateQueryEnvelope or ProjectionQueryEnvelope and keeps the values it asks with private. A query that is warped with them nests a WarpEnvelope, which hands them to the warps that wear it: `tests/Apia.Tests/Query/LatestPostsQuery.cs` shows it. APIA1009 warns where a record has behaviour.
+- A record holds values. None of its members is an interface of the code, directly or as an element: an interface stands for an object with behaviour, and a record that holds one carries that behaviour along. The interfaces of the System namespaces pass as values, the read-only collections among them, so `StagedWrites<T>(IReadOnlyDictionary<Guid, T> Saved, IReadOnlySet<Guid> Removed)` holds values where an `IEntitiesById<T>` would hold an object. What holds an object is a class that implements an interface. APIA1011 fails the build.
 - Marker interfaces are forbidden
 - Reflection is forbidden, exception: type inspection
 - Public static methods that are not extensions are forbidde
@@ -49,12 +53,13 @@ The patterns with their examples, and which rule has an analyzer, stand in `docs
 - A method holds one return statement, and so does an accessor, a local function and a lambda (Elegant Objects). A conditional expression, a switch expression or a Match chooses the value, one line for each case, and a refusal is a case of its own. Where a try, a loop or a catch finds the value, a local carries it to the one return. APIA3001 warns where a second return stands.
 - An expression carries one await. What is still on its way is chained and matched through OutcomeSmarts: `await recall.Entity<Post>(id).Match(…)`.
 - A union type is spelled once, where it is declared. Where `Match` cannot infer its result from its two cases, a conditional takes its place, which its target types: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
-- A use case that writes states what it requires and then what it does: `answer.Require(owns, () => new NoSuchPost(wish.PostId))` for each requirement, then `.Then(…)`, whose body saves or deletes, commits and answers. A requirement is stated in the affirmative, and one that takes a call is named in a variable above the chain. The first requirement that fails answers with its refusal and the body of `Then` stays unrun, so the memory is as it was, and a test holds each refusal to that. `UseCaseEnvelope` hands the body its `IAnswer`. `examples/Timelines/UseCases/Posts/Tagging/PostTagging.cs` shows it.
+- A use case that writes states what it requires and then what it does: `answer.Require(known, () => new NoSuchPost(wish.PostId))` for each requirement, then `.Then(…)`, whose body saves or deletes, commits and answers. A requirement is stated in the affirmative, and one that takes a call is named in a variable above the chain. The first requirement that fails answers with its refusal and the body of `Then` stays unrun, so the memory is as it was, and a test holds each refusal to that. `UseCaseEnvelope` hands the body its `IAnswer`. `examples/Timelines/UseCases/Posts/Tagging/PostTagging.cs` shows it.
 - A query is asked of a branch or a memory in one call, through QuerySmarts: `branch.Aggregate(new TagsOfPostsQuery(postIds))`, and `Projection` likewise.
 - Entities are read of a recall, a branch or a memory in one call, through VaultSmarts, which is the preferred way to read: `recall.Entity<Post>(id)`, `recall.All<Post>()`, `recall.Matching<Post>(post => post.TimelineId == timelineId)`. `Vault<T>()` serves where the vault itself is handed on or wrapped.
 - `UseCases` holds a folder for each entity of the problem domain, named in the plural: `Timelines`, `Posts`, `Tags`. What every use case shares stands in `UseCases` itself. `examples/Timelines/UseCases` shows it.
-- An entity's folder holds its record, its identity and its outcomes directly: `Posts/Post.cs`, `Posts/PostIdentity.cs`, `Posts/NoSuchPost.cs`. What several use cases ask of the entity or do to it stands there too: `Posts/PostOwnership.cs`, `Tags/TagsOfPostsDeletion.cs`.
-- A step that several use cases take is a class of its own. A read that a decision rests on goes by id through the recall of the branch, so such a step is an object that is handed that recall: `PostOwnership(branch.Recall(), ownerId)`.
+- An entity's folder holds its record, its identity and its outcomes directly: `Posts/Post.cs`, `Posts/PostIdentity.cs`, `Posts/NoSuchPost.cs`.
+- An application declares no interface of its own besides `IUseCase` and the `IAnswer` a use case is handed. A step that several use cases take is a private method in each. A read that a decision rests on goes by id through the recall of the branch, so the commit protects it: `branch.Recall().Entity<Post>(wish.PostId)`.
+- `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it, so whatever another person owns reads as missing and the use case answers it as unknown. One `OwnerScope` per entity type names the owner: `new OwnerScope<Post>(post => post.OwnerId)`.
 - Each use case stands in a folder below, named for what it does there, the entity left to the folder above: `Posts/Tagging/PostTagging.cs`, `Posts/ByOwnerAndTag/PostsByOwnerAndTag.cs`. The queries it alone asks stand beside it.
 - A folder's name says what it holds. `SharedQueries` holds the queries that several use cases ask, with their result types.
 - The class of a use case holds its request as a nested record named `Wish`: `PostTagging` is asked with `PostTagging.Wish`.

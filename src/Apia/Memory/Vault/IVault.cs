@@ -21,7 +21,7 @@ public interface IVault<T>
 
     /// <summary>
     /// Every entity of type T the memory holds; for small types, since it reads the whole type. Ask a query for
-    /// anything larger. Read through a branch, the stream is a question its commit asks again.
+    /// anything larger.
     /// </summary>
     IAsyncEnumerable<T> All();
 
@@ -30,7 +30,8 @@ public interface IVault<T>
     /// written in Apia's condition language (entity members, values, comparisons, &amp;&amp;, || and !, string
     /// Contains/StartsWith/EndsWith with values, Contains over a collection of values), and any other construct
     /// stops the read on every backend with a message naming it; compute the rest before the read or give the
-    /// query a warp. See docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md. Read through a
+    /// query a warp. See docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md. A read of a
+    /// <see cref="Blobs.AsBlob{T}"/> type stops as well: a blob is read by id or as a whole. Read through a
     /// branch, the stream is a question its commit asks again, with the values the conditions held.
     /// </summary>
     IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);

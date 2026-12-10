@@ -1,5 +1,6 @@
 using Apia.Composition;
 using Apia.Identity;
+using Apia.Test.Shared.Theories;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Xunit;
@@ -13,8 +14,8 @@ namespace Apia.Tests.Contract;
 public sealed class IdentifiedMemoryTests
 {
     [SkippableTheory]
-    [ClassData(typeof(IdentifiedBackends))]
-    public async Task Vault_Entity_ReturnsTheEntity_UnderTheIdItsMemberHolds(IIdentifiedMemories memories)
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Vault_Entity_ReturnsTheEntity_UnderTheIdItsMemberHolds(ITheoryMemory memories)
     {
         var memory = memories.Memory(
             new EmptyIdentities()
@@ -34,8 +35,8 @@ public sealed class IdentifiedMemoryTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(IdentifiedBackends))]
-    public async Task Vault_Entity_ReturnsTheEntity_WhenEveryTypesIdentityIsListed(IIdentifiedMemories memories)
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Vault_Entity_ReturnsTheEntity_WhenEveryTypesIdentityIsListed(ITheoryMemory memories)
     {
         var memory = memories.Memory(
             new IdentityFor<User>(user => user.UserId),
@@ -61,8 +62,8 @@ public sealed class IdentifiedMemoryTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(IdentifiedBackends))]
-    public async Task Vault_Entity_ReturnsTheEntity_UnderAMemberItsBaseDeclares(IIdentifiedMemories memories)
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Vault_Entity_ReturnsTheEntity_UnderAMemberItsBaseDeclares(ITheoryMemory memories)
     {
         var memory = memories.Memory(
             new EmptyIdentities()
@@ -82,8 +83,8 @@ public sealed class IdentifiedMemoryTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(IdentifiedBackends))]
-    public async Task Branch_Commit_IsStale_WhenAnotherBranchWroteWhatItRead(IIdentifiedMemories memories)
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Branch_Commit_IsStale_WhenAnotherBranchWroteWhatItRead(ITheoryMemory memories)
     {
         var memory = memories.Memory(
             new EmptyIdentities()
@@ -110,8 +111,8 @@ public sealed class IdentifiedMemoryTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(IdentifiedBackends))]
-    public async Task Branch_Commit_Fails_ForATypeNoIdentityWasGivenFor(IIdentifiedMemories memories)
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Branch_Commit_Fails_ForATypeNoIdentityWasGivenFor(ITheoryMemory memories)
     {
         var branch = memories.Memory(
             new EmptyIdentities()
