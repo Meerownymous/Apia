@@ -4,7 +4,7 @@ using System.Linq.Expressions;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>A store that records the ids of every question it is asked, one entry per question.</summary>
+/// <summary>The given store, recording the ids of every question it is asked, one entry per question.</summary>
 public sealed class RecordedStore<T>(IStore<T> inner, List<IReadOnlyCollection<Guid>> asked)
     : IStore<T>
 {

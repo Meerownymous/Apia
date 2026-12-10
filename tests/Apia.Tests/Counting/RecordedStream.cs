@@ -1,6 +1,6 @@
 namespace Apia.Tests.Counting;
 
-/// <summary>Raw data read once from its start, recording how many bytes each read asked for.</summary>
+/// <summary>The given raw data as a stream, recording how many bytes each read asks for.</summary>
 public sealed class RecordedStream(byte[] raw, List<int> asked) : Stream
 {
     private readonly MemoryStream inner = new(raw, writable: false);

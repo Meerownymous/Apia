@@ -2,7 +2,7 @@ using Xunit;
 
 namespace Timelines.Tests.Backend;
 
-/// <summary>Every backend the use cases run against, an unreachable one included so that it is named.</summary>
+/// <summary>Fresh memories over every backend, an unreachable one included by name.</summary>
 public sealed class Backends : TheoryData<IFreshMemories>
 {
     public Backends()

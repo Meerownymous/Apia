@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>What a branch gives several tasks that use it at once, on every backend; an unreachable backend shows as skipped.</summary>
+/// <summary>What a branch of every backend promises to several tasks at once.</summary>
 public sealed class ConcurrentBranchTests
 {
     [SkippableTheory]

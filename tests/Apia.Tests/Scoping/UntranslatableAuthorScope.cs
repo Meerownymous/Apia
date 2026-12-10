@@ -5,7 +5,7 @@ using OneOf;
 
 namespace Apia.Tests.Scoping;
 
-/// <summary>The author rule as a condition calling a method of its own, which stops every read behind it.</summary>
+/// <summary>The posts of one author, its condition calling a method of its own, which lies outside the condition language.</summary>
 public sealed class UntranslatableAuthorScope(Guid authorId) : IScope<Post>
 {
     public bool Includes(Post entity) => entity.AuthorId == authorId;

@@ -5,7 +5,7 @@ using Xunit.Sdk;
 
 namespace Apia.Test.Shared.Databases;
 
-/// <summary>Tests that run in a database made for the run and dropped behind it.</summary>
+/// <summary>The given tests, run in the given database, which is created ahead of them and dropped behind them.</summary>
 public sealed class TestsInOwnDatabase(ITestFramework tests, ITemporaryDatabase database)
     : LongLivedMarshalByRefObject, ITestFramework
 {

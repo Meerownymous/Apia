@@ -3,7 +3,7 @@ using Apia.Memory;
 
 namespace Apia.Test.Shared.Theories;
 
-/// <summary>A theory memory that answers as the given lambda or the given theory memory does.</summary>
+/// <summary>A theory memory whose memories the given function makes.</summary>
 public abstract class TheoryMemoryEnvelope(Func<IBlueprints[], IMemory> inner) : ITheoryMemory
 {
     /// <summary>The theory memory that answers as the one given.</summary>

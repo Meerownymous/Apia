@@ -10,7 +10,7 @@ using Apia.Tests.Identity;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>The file backend, its posts kept by a store of their own in a folder beside the files File gives every other type.</summary>
+/// <summary>Memories in files, each under a directory of its own, posts kept by a store of their own in a folder beside.</summary>
 public sealed class FileMemoriesWithPostStore : ITheoryMemories
 {
     public IMemory Memory(IWarps warps) => Memory(warps, Contents());

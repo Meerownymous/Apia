@@ -11,7 +11,7 @@ using Apia.Tests.Identity;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>The in-memory backend, its posts kept by a store of their own beside the stores Ram gives every other type.</summary>
+/// <summary>Memories in the process, posts kept by a store of their own.</summary>
 public sealed class RamMemoriesWithPostStore : ITheoryMemories
 {
     public IMemory Memory(IWarps warps) => Memory(warps, new RamContents());

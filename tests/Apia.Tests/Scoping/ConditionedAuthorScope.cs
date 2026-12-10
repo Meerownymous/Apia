@@ -5,7 +5,7 @@ using OneOf;
 
 namespace Apia.Tests.Scoping;
 
-/// <summary>The author rule again, stated as a condition a backend can push into its own query language.</summary>
+/// <summary>The posts of one author, who alone sees, changes and removes them, stated as a condition as well.</summary>
 public sealed class ConditionedAuthorScope(Guid authorId) : IScope<Post>
 {
     public bool Includes(Post entity) => entity.AuthorId == authorId;

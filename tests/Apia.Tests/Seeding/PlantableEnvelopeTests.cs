@@ -47,7 +47,7 @@ public sealed class PlantableEnvelopeTests
         );
     }
 
-    /// <summary>Ada under the given id, as a scenario of its own.</summary>
+    /// <summary>A user named Ada under the given id.</summary>
     private sealed class NamedAda(Guid userId) : PlantableEnvelope(
         new Seed<User>(
             new User(userId, "Ada")

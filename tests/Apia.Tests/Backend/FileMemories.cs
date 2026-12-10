@@ -8,7 +8,7 @@ using Apia.Tests.Identity;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>The file backend, each memory under a directory of its own.</summary>
+/// <summary>Memories in files, each under a directory of its own.</summary>
 public sealed class FileMemories : ITheoryMemories
 {
     public IMemory Memory(IWarps warps) => Memory(warps, Contents());

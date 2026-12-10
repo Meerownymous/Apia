@@ -7,7 +7,7 @@ using Timelines.UseCases.Timelines;
 
 namespace Timelines.Backend;
 
-/// <summary>The timeline entities, shared by every backend, the pictures of photos in the given contents.</summary>
+/// <summary>The timeline entities, the pictures of photos in the given contents.</summary>
 public sealed class TimelineBlueprints(IContents pictures) : BlueprintsEnvelope(
     new Blueprint<Timeline>(new TimelineIdentity()),
     new Blueprint<Post>(new PostIdentity()),

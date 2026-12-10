@@ -5,7 +5,7 @@ using OneOf;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The given memory, whose commits go through and lose their answer, as a connection that breaks at the last moment does.</summary>
+/// <summary>The given memory, whose commits go through and then throw an IOException.</summary>
 public sealed class AnswerLosingMemory(IMemory inner) : MemoryEnvelope(
     inner.Recall,
     () =>

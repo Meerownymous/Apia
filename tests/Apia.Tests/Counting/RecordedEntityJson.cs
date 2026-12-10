@@ -2,7 +2,7 @@ using Apia.File;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>An entity's JSON that records the size of every body it parses.</summary>
+/// <summary>The given JSON, recording the size of every body it parses.</summary>
 public sealed class RecordedEntityJson<T>(IEntityJson<T> inner, List<int> parsed) : IEntityJson<T>
 {
     public T Entity(byte[] body)

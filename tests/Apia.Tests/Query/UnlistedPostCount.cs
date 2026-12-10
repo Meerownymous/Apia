@@ -3,7 +3,7 @@ using Apia.Query;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A warp to <see cref="PostCountQuery"/> answering zero and naming none of the posts its statement stands in for counting.</summary>
+/// <summary>A warp of <see cref="PostCountQuery"/> answering zero and naming no type.</summary>
 public sealed class UnlistedPostCount : IProjectionWarp<PostCountQuery, int>
 {
     public IEnumerable<Type> ReadTypes() => [];

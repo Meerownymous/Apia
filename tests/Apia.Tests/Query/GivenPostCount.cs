@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A backend's own answer to <see cref="PostCountQuery"/>, standing in for a counting statement.</summary>
+/// <summary>A warp of <see cref="PostCountQuery"/> answering the given count.</summary>
 public sealed class GivenPostCount(int count) : IProjectionWarp<PostCountQuery, int>
 {
     public IEnumerable<Type> ReadTypes() => [typeof(Post)];

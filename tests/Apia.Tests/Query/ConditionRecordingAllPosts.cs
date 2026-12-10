@@ -6,7 +6,10 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A backend's own answer to <see cref="AllPostsQuery"/> that keeps each condition on posts it is offered in the given list.</summary>
+/// <summary>
+/// A warp of <see cref="AllPostsQuery"/> answering through its recall and keeping each condition on posts it is
+/// handed in the given list.
+/// </summary>
 public sealed class ConditionRecordingAllPosts(ICollection<Expression<Func<Post, bool>>> offered)
     : IAggregateWarp<AllPostsQuery, Post>
 {

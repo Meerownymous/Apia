@@ -3,7 +3,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A backend's own answer to <see cref="UserFeedQuery"/>, picking the user's posts by a condition every backend evaluates, through its recall alone.</summary>
+/// <summary>A warp of <see cref="UserFeedQuery"/> picking the user's posts by a condition, through its recall.</summary>
 public sealed class ConditionedUserFeed() : UserFeedQuery.WarpEnvelope(
     (userId, limit, recall, _) => Feed(userId, limit, recall)
 )

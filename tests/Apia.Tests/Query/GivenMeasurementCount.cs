@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A backend's own answer to <see cref="MeasurementCountQuery"/>, standing in for a counting statement.</summary>
+/// <summary>A warp of <see cref="MeasurementCountQuery"/> answering the given count.</summary>
 public sealed class GivenMeasurementCount(int count) : IProjectionWarp<MeasurementCountQuery, int>
 {
     public IEnumerable<Type> ReadTypes() => [typeof(Measurement)];

@@ -3,8 +3,8 @@ using Xunit;
 namespace Apia.Tests.Backend;
 
 /// <summary>
-/// Every backend the contract suite runs against, unreachable ones included so they are named, each once on its
-/// own stores and once with posts kept by a store of their own.
+/// Theory memories over every backend, unreachable ones included by name, each once on its own stores and once with
+/// posts kept by a store of their own.
 /// </summary>
 public sealed class Backends : TheoryData<ITheoryMemories>
 {

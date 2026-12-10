@@ -5,7 +5,7 @@ using OneOf;
 
 namespace Apia.Tests.Scoping;
 
-/// <summary>A user under their name, who alone sees, changes and removes their own entry.</summary>
+/// <summary>The user of one name, who alone sees, changes and removes their own entry.</summary>
 public sealed class UsernameScope(string username) : IScope<User>
 {
     public bool Includes(User entity) => entity.Username == username;

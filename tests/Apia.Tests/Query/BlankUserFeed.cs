@@ -2,7 +2,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A backend's own answer to <see cref="UserFeedQuery"/>, answered from the question alone.</summary>
+/// <summary>A warp of <see cref="UserFeedQuery"/> answering blank posts by the user, as many as the limit.</summary>
 public sealed class BlankUserFeed() : UserFeedQuery.WarpEnvelope(
     (userId, limit, _, _) =>
         Enumerable

@@ -5,7 +5,7 @@ using OneOf;
 
 namespace Apia.Test.Shared.Seeding;
 
-/// <summary>Envelope for a scenario that carries a name of its own.</summary>
+/// <summary>A plantable that stages and plants as the one the given function makes, once, when first asked.</summary>
 public abstract class PlantableEnvelope(Func<IPlantable> inner) : IPlantable
 {
     private readonly Lazy<IPlantable> inner = new(inner);

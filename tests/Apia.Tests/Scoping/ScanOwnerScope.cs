@@ -6,7 +6,7 @@ using OneOf;
 
 namespace Apia.Tests.Scoping;
 
-/// <summary>A scanned invoice belongs to its owner, who alone sees, changes and removes it; as a blob type it states no condition.</summary>
+/// <summary>The scans of one owner, who alone sees, changes and removes them; it states no condition.</summary>
 public sealed class ScanOwnerScope(Guid ownerId) : IScope<AsBlob<Scan>>
 {
     public bool Includes(AsBlob<Scan> entity) => entity.Details().OwnerId == ownerId;

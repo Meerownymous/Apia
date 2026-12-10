@@ -3,7 +3,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A backend's own answer to <see cref="LatestPostsQuery"/>, reading the whole store past every scope and limiting before any narrowing.</summary>
+/// <summary>A warp of <see cref="LatestPostsQuery"/> reading the whole store, its condition left aside.</summary>
 public sealed class LimitFirstLatestPosts(IMemory store) : LatestPostsQuery.WarpEnvelope(
     (limit, _, _) =>
         store.All<Post>()

@@ -9,7 +9,7 @@ using Apia.Tests.Identity;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>The in-memory backend.</summary>
+/// <summary>Memories in the process.</summary>
 public sealed class RamMemories : ITheoryMemories
 {
     public IMemory Memory(IWarps warps) => Memory(warps, new RamContents());

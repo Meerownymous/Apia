@@ -5,9 +5,7 @@ using Apia.Query;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>
-/// Envelope for TheoryMemories
-/// </summary>
+/// <summary>Theory memories that answer as the ones given.</summary>
 public abstract class TheoryMemoriesEnvelope(ITheoryMemories inner) : ITheoryMemories
 {
     public IMemory Memory(IWarps warps) => inner.Memory(warps);

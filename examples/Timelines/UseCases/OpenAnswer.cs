@@ -1,6 +1,6 @@
 namespace Timelines.UseCases;
 
-/// <summary>An answer nothing has refused yet.</summary>
+/// <summary>An answer without requirements.</summary>
 public sealed class OpenAnswer<TOutcome> : IAnswer<TOutcome>
 {
     public IAnswer<TOutcome> Require(bool holds, Func<TOutcome> refusal) =>

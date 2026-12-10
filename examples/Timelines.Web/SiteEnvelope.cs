@@ -1,6 +1,6 @@
 namespace Timelines.Web;
 
-/// <summary>Answers as the given <see cref="ISite"/> does; a class that is a composition of one wears this envelope.</summary>
+/// <summary>A site that answers as the one given.</summary>
 public abstract class SiteEnvelope(ISite inner) : ISite
 {
     public Task Open() => inner.Open();

@@ -13,8 +13,8 @@ using Npgsql;
 namespace Apia.Tests.Backend;
 
 /// <summary>
-/// The Postgres backend at the given connection, each memory in a schema and a small pool of its own, committing
-/// as widely as that pool, its types kept by the given specialised stores where they name one.
+/// Memories in Postgres at the given connection, each in a schema and a small pool of its own, committing as widely
+/// as that pool, with the given specialised stores.
 /// </summary>
 public sealed class PostgresMemories(string connection, int pool, ITargetedStores<IDocumentSession> stores)
     : ITheoryMemories

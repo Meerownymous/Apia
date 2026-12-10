@@ -6,10 +6,7 @@ using Timelines.Web.Routes;
 
 namespace Timelines.Web;
 
-/// <summary>
-/// The timelines of the memory as a website at the given URL. It takes every visitor's name on trust,
-/// so it is a demonstration for one's own machine.
-/// </summary>
+/// <summary>The timelines of the memory as a website at the given URL, which takes every visitor's name on trust.</summary>
 public sealed class TimelineSite(IMemory memory, Func<DateTime> now, string url) : ISite
 {
     private readonly Lazy<WebApplication> application = new(() => Application(memory, now, url));
@@ -67,7 +64,7 @@ public sealed class TimelineSite(IMemory memory, Func<DateTime> now, string url)
         return application;
     }
 
-    /// <summary>A request lacking a value, or naming an unknown kind, is refused before any use case sees it.</summary>
+    /// <summary>Makes a request fail that lacks a value or names an unknown kind.</summary>
     private static void Tighten(JsonSerializerOptions options)
     {
         options.RespectNullableAnnotations = true;

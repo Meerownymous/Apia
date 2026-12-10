@@ -7,10 +7,7 @@ using Marten;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>
-/// The Postgres backend at the given connection, its posts kept by a store of their own, made in every session the
-/// memory opens; a row of its own so a failure names the composition.
-/// </summary>
+/// <summary>Memories in Postgres at the given connection, posts kept by a store of their own in the same session.</summary>
 public sealed class PostgresMemoriesWithPostStore(string connection) : TheoryMemoriesEnvelope(
     new PostgresMemories(
         connection,

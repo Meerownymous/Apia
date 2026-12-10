@@ -5,10 +5,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>
-/// The example entity types, shared by every backend, the raw data of posters and scans in the given contents; Note
-/// is left out on purpose.
-/// </summary>
+/// <summary>The example entity types, the raw data of posters and scans in the given contents; Note is left out on purpose.</summary>
 public sealed class ExampleBlueprints(IContents contents) : BlueprintsEnvelope(
     new Blueprint<User>(new UserIdentity()),
     new Blueprint<Post>(new PostIdentity()),

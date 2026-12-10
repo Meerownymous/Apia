@@ -2,7 +2,7 @@ using Apia.Blobs;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The given contents, whose first removal fails as an object store out of reach does.</summary>
+/// <summary>The given contents, whose first removal fails.</summary>
 public sealed class FirstRemovalFailingContents(IContents inner) : IContents
 {
     private int removals;

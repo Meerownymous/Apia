@@ -1,6 +1,6 @@
 namespace Timelines.UseCases;
 
-/// <summary>The answer of a use case that requires something before it acts.</summary>
+/// <summary>An answer under requirements: a refusal where one of them fails, the outcome of an action where all hold.</summary>
 public interface IAnswer<TOutcome>
 {
     /// <summary>The answer that is the refusal where the requirement fails; the first requirement that fails wins.</summary>

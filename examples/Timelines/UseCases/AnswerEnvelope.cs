@@ -1,6 +1,6 @@
 namespace Timelines.UseCases;
 
-/// <summary>Answers as the given <see cref="IAnswer{TOutcome}"/> does; a class that is a composition of one wears this envelope.</summary>
+/// <summary>An answer that answers as the one given.</summary>
 public abstract class AnswerEnvelope<TOutcome>(IAnswer<TOutcome> inner) : IAnswer<TOutcome>
 {
     public IAnswer<TOutcome> Require(bool holds, Func<TOutcome> refusal) => inner.Require(holds, refusal);

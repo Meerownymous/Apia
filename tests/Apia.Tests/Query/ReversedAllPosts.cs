@@ -5,7 +5,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A warp to <see cref="AllPostsQuery"/> answering every post in reverse of the order the entities stream them, through its recall alone.</summary>
+/// <summary>A warp of <see cref="AllPostsQuery"/> answering every post in reverse order, through its recall.</summary>
 public sealed class ReversedAllPosts : IAggregateWarp<AllPostsQuery, Post>
 {
     public IEnumerable<Type> ReadTypes() => [];

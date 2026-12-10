@@ -113,6 +113,6 @@ public sealed class PostRoutes(IMemory memory)
         await picture.CopyToAsync(body);
     }
 
-    /// <summary>What a visitor sends to label a post.</summary>
+    /// <summary>The label to put on a post.</summary>
     private sealed record NewTag(string Label);
 }

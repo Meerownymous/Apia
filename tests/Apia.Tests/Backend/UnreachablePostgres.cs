@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>Postgres where this run reaches no database; asking it for a memory skips the test with the reason.</summary>
+/// <summary>Postgres out of reach: asked for a memory, it throws a SkipException naming the reason.</summary>
 public sealed class UnreachablePostgres(string reason) : ITheoryMemories
 {
     public IMemory Memory(IWarps warps) => throw Skipped();

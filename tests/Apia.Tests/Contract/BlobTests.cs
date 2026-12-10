@@ -15,7 +15,7 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>The promises a use case relies on for blobs, run through the memory on every backend; an unreachable backend shows as skipped.</summary>
+/// <summary>What a memory of every backend promises about blobs.</summary>
 public sealed class BlobTests
 {
     [SkippableTheory]
@@ -1270,7 +1270,7 @@ public sealed class BlobTests
                 )
             )
         );
-        // A second save leaves the first one's raw data to remove once the commit has gone through.
+        // The second save replaces the raw data of the first, which the commit then removes.
         await branch.Save(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
@@ -1318,7 +1318,7 @@ public sealed class BlobTests
                 )
             )
         );
-        // A second save leaves the first one's raw data to remove once the commit has gone through.
+        // The second save replaces the raw data of the first, which the commit then removes.
         await branch.Save(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),

@@ -2,7 +2,7 @@ using Apia.Identity;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>An identity that records every id it resolves.</summary>
+/// <summary>The given identity, recording every id it resolves.</summary>
 public sealed class RecordedIdentity<T>(IIdentity<T> inner, List<Guid> resolved) : IdentityEnvelope<T>(
     entity =>
         Recorded(

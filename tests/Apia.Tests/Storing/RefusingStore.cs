@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Tests.Storing;
 
-/// <summary>A store holding nothing, which throws on every write as a medium does when it fails.</summary>
+/// <summary>A store that holds nothing and throws on every write.</summary>
 public sealed class RefusingStore<T> : IStore<T>
 {
     public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) =>
