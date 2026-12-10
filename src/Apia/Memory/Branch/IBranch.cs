@@ -13,7 +13,8 @@ namespace Apia.Memory.Branch;
 /// Matching or a query's answer stays unprotected. Give a rule that must hold, such as seats left or a unique
 /// name, an entity of its own (the concert with its booked seats, the claim on the name) that every writer
 /// reads by id and saves, and racing writers meet on it. A branch serves one piece of work and commits once;
-/// take a new branch for the next.
+/// take a new branch for the next. Several tasks may read, save and delete through one branch at once; commit once they
+/// are done.
 /// </remarks>
 public interface IBranch
 {

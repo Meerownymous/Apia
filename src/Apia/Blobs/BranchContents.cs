@@ -9,7 +9,8 @@ public sealed class BranchContents(IContents inner, ICollection<Guid> written, I
     public Task Write(Guid location, Stream raw)
     {
         // Noted before the write, so a write that fails part-way is removed with the rest.
-        written.Add(location);
+        lock (written)
+            written.Add(location);
         return inner.Write(location, raw);
     }
 
@@ -17,8 +18,9 @@ public sealed class BranchContents(IContents inner, ICollection<Guid> written, I
 
     public Task Remove(IReadOnlyCollection<Guid> locations)
     {
-        foreach (var location in locations)
-            unnamed.Add(location);
+        lock (unnamed)
+            foreach (var location in locations)
+                unnamed.Add(location);
         return Task.CompletedTask;
     }
 }

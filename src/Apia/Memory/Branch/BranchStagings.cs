@@ -13,8 +13,11 @@ public sealed class BranchStagings(IIdentities identities) : IStagings
     private readonly Dictionary<Type, object> touched = new();
     private readonly List<IChangesOverStores> types = new();
 
-    public IStaging<T> Staging<T>() =>
-        touched.TryGetValue(typeof(T), out var staging) ? (IStaging<T>)staging : FirstStaging<T>();
+    public IStaging<T> Staging<T>()
+    {
+        lock (touched)
+            return touched.TryGetValue(typeof(T), out var staging) ? (IStaging<T>)staging : FirstStaging<T>();
+    }
 
     public IReadOnlyCollection<IStagedChanges> Changes(IStores stores) =>
         types.Select(entry => entry.Changes(stores))

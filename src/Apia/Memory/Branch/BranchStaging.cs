@@ -9,7 +9,8 @@ namespace Apia.Memory.Branch;
 
 /// <summary>
 /// What one branch staged and read of entities of type T, each saved entity kept under the id its identity gives;
-/// its entities read the staged changes over a store, and its changes write them into one.
+/// its entities read the staged changes over a store, and its changes write them into one. Several tasks may stage and
+/// read at once.
 /// </summary>
 public sealed class BranchStaging<T>(IIdentity<T> identity) : IStaging<T>
 {
@@ -18,28 +19,54 @@ public sealed class BranchStaging<T>(IIdentity<T> identity) : IStaging<T>
     private readonly Dictionary<Guid, Guid> found = new();
     private readonly HashSet<Guid> absent = new();
 
-    public void Save(T entity) => saved.Hold(entity);
+    public void Save(T entity)
+    {
+        lock (saved)
+            saved.Hold(entity);
+    }
 
     public void Delete(Guid id)
     {
-        saved.Drop(id);
-        removed.Add(id);
+        lock (saved)
+        {
+            saved.Drop(id);
+            removed.Add(id);
+        }
     }
 
     public IEntities<T> Entities(IStore<T> store) => new StagedEntities(this, store);
 
     public IStagedChanges Changes(IStore<T> store) => new StagingChanges(this, store);
 
-    /// <summary>The staged saves, one entity per id, as they stand now.</summary>
+    /// <summary>The staged saves, one entity per id.</summary>
     private IReadOnlyDictionary<Guid, T> Saves() => saved.Entities();
 
-    /// <summary>Whether the branch removes this id: it staged the removal and saved nothing under the id in these saves.</summary>
-    private bool Removes(Guid id, IReadOnlyDictionary<Guid, T> saves) => removed.Contains(id) && !saves.ContainsKey(id);
+    /// <summary>Every id the branch removes: it staged the removal and saved nothing under the id in these saves.</summary>
+    private IReadOnlySet<Guid> Removals(IReadOnlyDictionary<Guid, T> saves) =>
+        removed.Where(id => !saves.ContainsKey(id))
+            .ToHashSet();
 
-    /// <summary>Every id the branch removes, judged against these saves.</summary>
-    private IReadOnlyCollection<Guid> Removals(IReadOnlyDictionary<Guid, T> saves) =>
-        removed.Where(id => Removes(id, saves))
-            .ToList();
+    /// <summary>The staged saves and removals as they stand now, which later changes leave as they are.</summary>
+    private (IReadOnlyDictionary<Guid, T> Saves, IReadOnlySet<Guid> Removals) Standing()
+    {
+        lock (saved)
+        {
+            var saves = Saves()
+                .ToDictionary(entry => entry.Key, entry => entry.Value);
+            return (saves, Removals(saves));
+        }
+    }
+
+    /// <summary>Whether the branch saves or removes this id, which then reads as the entity saved or as absent.</summary>
+    private bool Stages(Guid id, out OneOf<T, NotFound> staged)
+    {
+        lock (saved)
+        {
+            var saves = Saves();
+            staged = saves.TryGetValue(id, out var entity) ? entity : new NotFound(id);
+            return saves.ContainsKey(id) || removed.Contains(id);
+        }
+    }
 
     /// <summary>What the branch read of this type by id: each id found at its version, and each id found absent.</summary>
     private Reads Reads() => new(found, absent);
@@ -53,17 +80,17 @@ public sealed class BranchStaging<T>(IIdentity<T> identity) : IStaging<T>
     /// </summary>
     private T Noted(Versioned<T> stored)
     {
-        found.TryAdd(
-            Id(stored.Entity),
-            stored.Version
-        );
+        var id = Id(stored.Entity);
+        lock (found)
+            found.TryAdd(id, stored.Version);
         return stored.Entity;
     }
 
     /// <summary>The absence of this id, noted for the commit to check.</summary>
     private NotFound NotedAbsence(Guid id)
     {
-        absent.Add(id);
+        lock (absent)
+            absent.Add(id);
         return new NotFound(id);
     }
 
@@ -71,7 +98,11 @@ public sealed class BranchStaging<T>(IIdentity<T> identity) : IStaging<T>
     /// <remarks>Reads through All and Matching note nothing.</remarks>
     private sealed class StagedEntities(BranchStaging<T> staging, IStore<T> store) : IEntities<T>
     {
-        public Task<OneOf<T, NotFound>> Entity(Guid id) => Entity(id, staging.Saves());
+        public async Task<OneOf<T, NotFound>> Entity(Guid id) =>
+            // Absence the branch staged itself goes unnoted, so reading back its own delete keeps the commit fresh.
+            staging.Stages(id, out var staged)
+                ? staged
+                : await store.Entity(id) is { Value: Versioned<T> stored } ? staging.Noted(stored) : staging.NotedAbsence(id);
 
         public IAsyncEnumerable<T> All() => Overlay(store.All(), _ => true);
 
@@ -80,15 +111,6 @@ public sealed class BranchStaging<T>(IIdentity<T> identity) : IStaging<T>
                 store.Matching(conditions),
                 Satisfying(conditions)
             );
-
-        /// <summary>The entity under this id as the branch staged it, else as the store holds it, noting what the store answered.</summary>
-        private async Task<OneOf<T, NotFound>> Entity(Guid id, IReadOnlyDictionary<Guid, T> saves) =>
-            saves.TryGetValue(id, out var entity)
-                ? entity
-                // Absence the branch staged itself goes unnoted, so reading back its own delete keeps the commit fresh.
-                : staging.Removes(id, saves)
-                    ? new NotFound(id)
-                    : await store.Entity(id) is { Value: Versioned<T> stored } ? staging.Noted(stored) : staging.NotedAbsence(id);
 
         /// <summary>
         /// The conditions as one test, applied to what the branch staged and compiled at its first use, so a read
@@ -105,14 +127,12 @@ public sealed class BranchStaging<T>(IIdentity<T> identity) : IStaging<T>
 
         private async IAsyncEnumerable<T> Overlay(IAsyncEnumerable<T> stored, Func<T, bool> satisfied)
         {
-            // The staged entities as they stand when the stream opens.
-            var saves = staging.Saves()
-                .ToDictionary(entry => entry.Key, entry => entry.Value);
+            var (saves, removals) = staging.Standing();
             var seen = new HashSet<Guid>();
             await foreach (var entity in stored)
             {
                 var id = staging.Id(entity);
-                if (staging.Removes(id, saves))
+                if (removals.Contains(id))
                     continue;
                 seen.Add(id);
                 if (!saves.TryGetValue(id, out var replacement))

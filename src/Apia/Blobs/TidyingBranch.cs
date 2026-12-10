@@ -26,7 +26,8 @@ public sealed class TidyingBranch<TDetails>(
     {
         await inner.Save(entity);
         if (entity is BlobHead<TDetails> head)
-            saved[head.Id] = head.Location;
+            lock (saved)
+                saved[head.Id] = head.Location;
     }
 
     public Task Delete<T>(Guid id) => inner.Delete<T>(id);
