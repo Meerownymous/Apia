@@ -34,15 +34,52 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 
 - An object's name says what it IS. Handler, Producer and Factory are avoided.
 - An interface is named for how it behaves, whoever uses it: IGuard.
-- A name holds wherever its object stands: it says what the object does, and a flow alone shows where it is used. BranchContents became LocationNotingContents.
 - A class is named for what is special about it: StoreCommit over ICommit. It never carries its interface's name with the I dropped.
-- `AsX` turns what it is given into an X and adds nothing: AsIdentity, AsMemory.
 - A method that returns something is a noun, and one that acts is a verb. A bool method states a fact: Includes, CanWrite.
-- A condition is named as the fact it states about an entity: AlwaysTrue, IsInScope, HoldsByValue.
-- A decorator keeps the number of its interface: IdentitiesWith, WarpsWithProjection, ScopesWith.
-- The empty root of a chain is named Empty: EmptyIdentities, EmptyWarps.
-- An extension class is a Smarts, named in the singular for the one thing it composes: IdentitySmarts.
 - A namespace is named for its folder, and a folder's name is one that no type already has (docs/adr/0011).
+
+### Finding a name
+
+1. Write the doc comment first, one sentence that describes the object by itself (Prose). The name is this sentence, shortened.
+2. Read the names of every other implementer: `git grep -nE ": (IStore|StoreEnvelope)(<|\(|$)"`.
+3. End the name with the noun of the interface, in its number: IStore → Store, IStores → Stores. The noun belongs to the implementers.
+4. Put in front what the others lack, in one of the shapes and with the words in use.
+5. Hold the name against the questions.
+
+"The given contents, noting the location of each write and each removal" → IContents, noting → LocationNotingContents.
+
+### Shapes
+
+- keeps its data in a medium → medium, noun: RamMemory, FileStore
+- is made of another object → its noun, noun: StoreCommit, BlueprintMemory
+- does something of its own in a call it passes on → what it acts on, verb in -ing, noun: ConditionVerifyingEntities, TurnTakingStore, RetryingCommit
+- gives back what another one holds, selected or changed → participle, noun: ScopedRecall, WarpedMemory
+- is several as one → Joined, noun: JoinedIdentities
+- is everything of a kind → All ahead of every other word: AllBlobEntities
+- is a collection extended by one → noun in its number, With: IdentitiesWith
+- is a collection of nothing → Empty, noun: EmptyWarps
+- turns what it is given into an X and adds nothing → AsX: AsIdentity
+- answers with what it is given → Given, noun: GivenContent
+- is a condition → the fact it states about an entity: AlwaysTrue, IsInScope
+- is an outcome → what came of it: Committed, NoSuchPost
+- is an extension class → the one thing it composes, singular, Smarts: IdentitySmarts
+
+### Words
+
+A word has one meaning throughout, and a meaning has one word. `CONTEXT.md` holds the words of the domain and those to avoid. given: handed over in the constructor or the call. inner: the parameter a decorator decorates. staged: waiting to be written. stored: written, and there for everyone. Noting: writing down what passes, into what it is given. Verifying: letting pass what holds, throwing at the rest. Resolving: putting the value in place of what stands for it. TurnTaking: running while it holds a turn of a guard.
+
+### Questions to a name
+
+Each question has turned a name down before.
+
+- Is it true wherever the object is used? BranchContents → LocationNotingContents
+- Would it be false for every other implementer? CommitStep → StoreCommit
+- Is every word meant literally? Vault → Entities, PatientCommitStep → RetryingCommit
+- Is the adjective true of its noun? TranslatableEntities → ConditionVerifyingEntities
+- Does it name all the object gives? AllStagedEntities → AllStoredAndStagedEntities
+- Does it tell the object from what it holds? EveryEntity → AlwaysTrue
+- Does it say what the object is, its making and mechanism left to the code? HandWrittenPostCount → GivenPostCount
+- Does every word add something? FileEntityStore → FileStore
 
 ## Patterns of the library
 
