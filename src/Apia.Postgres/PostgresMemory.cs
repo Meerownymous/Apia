@@ -53,11 +53,18 @@ public sealed class PostgresMemory : MemoryEnvelope
 
     /// <summary>The memory of the connection string in the given schema, with the warps for its queries.</summary>
     public PostgresMemory(string connection, string schema, IWarps warps, params IBlueprints[] types)
-        : this(
-            connection,
-            schema,
-            warps,
-            new JoinedBlueprints(types)
+        : base(
+            new BlueprintMemory(
+                warps,
+                identities =>
+                    Plain(
+                        Settings(connection),
+                        schema,
+                        identities,
+                        new ConcurrentDictionary<Type, MemberInfo>()
+                    ),
+                types
+            )
         )
     {
     }
@@ -76,51 +83,11 @@ public sealed class PostgresMemory : MemoryEnvelope
         IStoresPerCommit<IDocumentSession> stores,
         params IBlueprints[] types
     )
-        : this(
-            store,
-            warps,
-            commits,
-            stores,
-            new JoinedBlueprints(types)
-        )
-    {
-    }
-
-    private PostgresMemory(string connection, string schema, IWarps warps, IBlueprints types)
-        : base(() =>
-            new WarpedMemory(
+        : base(
+            new BlueprintMemory(
                 warps,
-                types.Memory(
-                    Plain(
-                        Settings(connection),
-                        schema,
-                        types.Identities(),
-                        new ConcurrentDictionary<Type, MemberInfo>()
-                    )
-                )
-            )
-        )
-    {
-    }
-
-    private PostgresMemory(
-        IDocumentStore store,
-        IWarps warps,
-        IGuard commits,
-        IStoresPerCommit<IDocumentSession> stores,
-        IBlueprints types
-    )
-        : base(() =>
-            new WarpedMemory(
-                warps,
-                types.Memory(
-                    Plain(
-                        store,
-                        types.Identities(),
-                        commits,
-                        stores
-                    )
-                )
+                identities => Plain(store, identities, commits, stores),
+                types
             )
         )
     {

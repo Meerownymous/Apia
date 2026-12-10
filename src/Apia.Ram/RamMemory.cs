@@ -37,24 +37,11 @@ public sealed class RamMemory : MemoryEnvelope
 
     /// <summary>A memory in which the given types keep a specialised store, made once in the writings a commit holds back until every store has taken its share.</summary>
     public RamMemory(IWarps warps, IStoresPerCommit<IStagedWritings> stores, params IBlueprints[] types)
-        : this(
-            warps,
-            stores,
-            new JoinedBlueprints(types)
-        )
-    {
-    }
-
-    private RamMemory(IWarps warps, IStoresPerCommit<IStagedWritings> stores, IBlueprints types)
-        : base(() =>
-            new WarpedMemory(
+        : base(
+            new BlueprintMemory(
                 warps,
-                types.Memory(
-                    Plain(
-                        types.Identities(),
-                        stores
-                    )
-                )
+                identities => Plain(identities, stores),
+                types
             )
         )
     {

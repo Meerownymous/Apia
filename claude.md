@@ -40,7 +40,7 @@ The patterns with their examples, and which rule has an analyzer, stand in `docs
 - An object takes what it works with in its constructor, and a member takes what differs from call to call: `new AuthorScope(authorId)` answers `Includes(post)`. A type parameter that only carries such a value through other types goes with it.
 - A member is handed the one thing it uses, ready to use: a warp takes the `ICondition<Post>` of its results. A collection handed over for one of its entries is replaced by that entry.
 - The object that holds the data does the work on it: the staged changes of a branch write themselves through `Apply`. An object that is only made from another to act in its place goes.
-- The memory of every backend is composed of the same shared parts, `AsMemory`, `AsRecall` and `StoreBranches`; a backend brings its stores and its commit step.
+- The memory of every backend is composed of the same shared parts, `AsMemory`, `AsRecall` and `StoreBranches`, with a `BlueprintMemory` around them; a backend brings its stores and its commit step.
 - Every interface has its envelope beside it, and a class that fits an envelope wears it: a class whose one member a lambda states hands that lambda to the envelope, its helpers private and static. `StoredContent` and `TimelineRoutes` show it.
 - No internal methods, classes, or members
 - Classes that do not implement interfaces are forbidden, except record and record struct types that carry values and have no behaviour

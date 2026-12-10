@@ -46,26 +46,11 @@ public sealed class FileMemory : MemoryEnvelope
 
     /// <summary>A memory in which the given types keep a specialised store, made once, staging into the files that become visible together.</summary>
     public FileMemory(string directory, IWarps warps, IStoresPerCommit<IStagedFiles> stores, params IBlueprints[] types)
-        : this(
-            directory,
-            warps,
-            stores,
-            new JoinedBlueprints(types)
-        )
-    {
-    }
-
-    private FileMemory(string directory, IWarps warps, IStoresPerCommit<IStagedFiles> stores, IBlueprints types)
-        : base(() =>
-            new WarpedMemory(
+        : base(
+            new BlueprintMemory(
                 warps,
-                types.Memory(
-                    Plain(
-                        directory,
-                        types.Identities(),
-                        stores
-                    )
-                )
+                identities => Plain(directory, identities, stores),
+                types
             )
         )
     {

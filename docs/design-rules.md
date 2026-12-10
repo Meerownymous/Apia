@@ -205,10 +205,7 @@ finished composition, so everything inside is made without it:
 new WarpedMemory(                // answers queries through the warps
     warps,
     types.Memory(                // adds what the features of the types bring
-        Plain(
-            types.Identities(),
-            stores
-        )
+        plain(types.Identities())
     )
 )
 ```
@@ -273,6 +270,9 @@ new AsMemory(
     )
 )
 ```
+
+`BlueprintMemory` stands around it: it states the identities of the types, adds their features and answers queries
+through the warps.
 
 ### Decorator, Empty and Smarts
 
