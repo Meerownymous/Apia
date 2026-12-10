@@ -35,7 +35,7 @@ public sealed class MemberDocumentationRule : DiagnosticAnalyzer
             );
     }
 
-    /// <summary>Whether no interface documents the member: it is declared by an interface itself, or it extends another type.</summary>
+    /// <summary>Whether the member is declared by an interface itself, or is an extension method.</summary>
     private static bool NeedsDocumentation(ISymbol member) =>
         member switch
         {

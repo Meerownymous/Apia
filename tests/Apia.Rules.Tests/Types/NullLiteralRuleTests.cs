@@ -23,7 +23,7 @@ public sealed class NullLiteralRuleTests
     [InlineData("public class Person { public string Name(string name) => name ?? string.Empty; }")]
     [InlineData("public class Person { public int? Age() => default; }")]
     [InlineData("public class Person { public string Name() => \"null\"; }")]
-    public void Rule_PassesWhatNamesNoNull(string snippet) =>
+    public void Rule_PassesWhatIsNoNullLiteral(string snippet) =>
         Assert.Empty(
             new ReportedIds(new NullLiteralRule(), snippet)
         );

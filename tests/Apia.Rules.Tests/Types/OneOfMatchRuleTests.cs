@@ -10,8 +10,9 @@ public sealed class OneOfMatchRuleTests
     [InlineData("public class Answer { public bool Is(OneOf.OneOf<int, string> answer) => answer.IsT0; }")]
     [InlineData("public class Answer { public int Read(OneOf.OneOf<int, string> answer) => answer.AsT0; }")]
     [InlineData("public class Answer { public bool Picks(OneOf.OneOf<int, string> answer) => answer.TryPickT0(out var number, out var text); }")]
+    [InlineData("public class Answer { public bool Is(OneOf.OneOf<int, string> answer) => answer is { IsT0: true }; }")]
     [InlineData("public record Found(int Id) : OneOf.OneOfBase<int, string>(Id); public class Answer { public bool Is(Found found) => found.IsT1; }")]
-    public void Rule_ReportsAReadThroughATypeParameter(string snippet) =>
+    public void Rule_ReportsAReadByPosition(string snippet) =>
         Assert.Contains(
             "APIA1017",
             new ReportedIds(new OneOfMatchRule(), snippet)

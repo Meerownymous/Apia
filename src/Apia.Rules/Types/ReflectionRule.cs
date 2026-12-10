@@ -15,14 +15,14 @@ public sealed class ReflectionRule : DiagnosticAnalyzer
     private readonly DiagnosticDescriptor descriptor = new(
         "APIA1018",
         "Reflection inspects types",
-        "'{0}' acts on an instance through reflection. Reflection inspects types and nothing more: call the member, or make the instance, through an interface.",
+        "'{0}' acts on an instance through reflection. Reflection inspects types: call the member, or make the instance, through an interface.",
         "Types",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true
     );
 
     // Each type with the methods of it that act on an instance: the rest of reflection reads the shape of a type.
-    private readonly ImmutableDictionary<string, ImmutableHashSet<string>> acting = ImmutableDictionary<string, ImmutableHashSet<string>>.Empty
+    private readonly ImmutableDictionary<string, ImmutableHashSet<string>> actingMethodsByType = ImmutableDictionary<string, ImmutableHashSet<string>>.Empty
         .Add("System.Reflection.MethodBase", ImmutableHashSet.Create("Invoke"))
         .Add("System.Reflection.ConstructorInfo", ImmutableHashSet.Create("Invoke"))
         .Add("System.Reflection.MethodInfo", ImmutableHashSet.Create("CreateDelegate", "MakeGenericMethod"))
@@ -45,7 +45,7 @@ public sealed class ReflectionRule : DiagnosticAnalyzer
     private void Analyze(OperationAnalysisContext context)
     {
         var method = ((IInvocationOperation)context.Operation).TargetMethod;
-        if (acting.TryGetValue(method.ContainingType.ToDisplayString(), out var names) && names.Contains(method.Name))
+        if (actingMethodsByType.TryGetValue(method.ContainingType.ToDisplayString(), out var actingMethods) && actingMethods.Contains(method.Name))
             context.ReportDiagnostic(
                 Diagnostic.Create(descriptor, context.Operation.Syntax.GetLocation(), $"{method.ContainingType.Name}.{method.Name}")
             );

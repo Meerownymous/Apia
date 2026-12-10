@@ -104,7 +104,7 @@ public sealed class ShownValuesIdentity<T> : IIdentity<T>
         json.WriteEndArray();
     }
 
-    /// <summary>Whether a property of the given value holds none.</summary>
+    /// <summary>Whether the given value is absent.</summary>
     // System.Text.Json hands the value of a property that holds none as null.
 #pragma warning disable APIA1016
     private static bool IsAbsent([NotNullWhen(false)] object? value) => value is null;

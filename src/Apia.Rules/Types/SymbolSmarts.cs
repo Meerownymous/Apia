@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Apia.Rules.Types;
 
-/// <summary>The facts about a symbol that more than one rule reads.</summary>
+/// <summary>Facts about a symbol: whether it is a test, publicly visible or documented.</summary>
 public static class SymbolSmarts
 {
     /// <summary>Whether the symbol is a method that xunit runs as a test.</summary>

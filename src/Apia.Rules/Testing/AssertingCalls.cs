@@ -11,7 +11,8 @@ namespace Apia.Rules.Testing;
 /// The calls within a syntax node that assert: a member of xunit's Assert, a Verify method of the Roslyn testing
 /// packages, and a call of a method declared in source whose body asserts, each helper call counting once. An
 /// assertion whose value another assertion compares, such as the exception that Assert.Throws catches, leads up to
-/// that comparison and does not count.
+/// that comparison and does not count, and neither does one inside Assert.All or Assert.Collection, which assert once
+/// for each element.
 /// </summary>
 public sealed class AssertingCalls(Compilation compilation, SyntaxNode body) : IEnumerable<InvocationExpressionSyntax>
 {
@@ -21,38 +22,52 @@ public sealed class AssertingCalls(Compilation compilation, SyntaxNode body) : I
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    private IEnumerable<InvocationExpressionSyntax> Within(SyntaxNode node, ImmutableHashSet<IMethodSymbol> visited) =>
+    private IEnumerable<InvocationExpressionSyntax> Within(SyntaxNode node, ImmutableHashSet<IMethodSymbol> visitedMethods) =>
         node.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
-            .Where(call => Asserts(call, visited) && !LeadsUpToAssertion(call));
+            .Where(call => Asserts(call, visitedMethods) && !LeadsUpToAssertion(call) && !IsWithinCollectionAssertion(call));
 
-    private bool Asserts(InvocationExpressionSyntax call, ImmutableHashSet<IMethodSymbol> visited) =>
-        compilation.GetSemanticModel(call.SyntaxTree)
-            .GetSymbolInfo(call)
-            .Symbol is IMethodSymbol method &&
-        (IsAssertion(method) || !visited.Contains(method) && AssertsWithin(method, visited.Add(method)));
+    private bool Asserts(InvocationExpressionSyntax call, ImmutableHashSet<IMethodSymbol> visitedMethods) =>
+        Called(call)
+            .Any(method => IsAssertion(method) || !visitedMethods.Contains(method) && AssertsWithin(method, visitedMethods.Add(method)));
+
+    /// <summary>The method the call invokes, none where the compiler found no single one.</summary>
+    private IEnumerable<IMethodSymbol> Called(InvocationExpressionSyntax call) =>
+        new[]
+        {
+            compilation.GetSemanticModel(call.SyntaxTree)
+                .GetSymbolInfo(call)
+                .Symbol
+        }
+            .OfType<IMethodSymbol>();
+
+    /// <summary>Whether the call stands in the lambda of Assert.All or Assert.Collection, which state their assertion for each element.</summary>
+    private bool IsWithinCollectionAssertion(InvocationExpressionSyntax call) =>
+        call.Ancestors()
+            .OfType<InvocationExpressionSyntax>()
+            .Any(outer =>
+                Called(outer)
+                    .Any(method => method.ContainingType.ToDisplayString() == "Xunit.Assert" && method.Name is "All" or "Collection")
+            );
 
     /// <summary>Whether the call hands a value to an assertion that holds it, within the same statement.</summary>
     private bool LeadsUpToAssertion(InvocationExpressionSyntax call) =>
-        compilation.GetSemanticModel(call.SyntaxTree)
-            .GetSymbolInfo(call)
-            .Symbol is IMethodSymbol { ReturnsVoid: false } method &&
-        IsAssertion(method) &&
+        Called(call)
+            .Any(method => !method.ReturnsVoid && IsAssertion(method)) &&
         call.Ancestors()
             .TakeWhile(ancestor => ancestor is not (StatementSyntax or AnonymousFunctionExpressionSyntax))
             .OfType<InvocationExpressionSyntax>()
             .Any(outer =>
-                compilation.GetSemanticModel(outer.SyntaxTree)
-                    .GetSymbolInfo(outer)
-                    .Symbol is IMethodSymbol asserting && IsAssertion(asserting)
+                Called(outer)
+                    .Any(IsAssertion)
             );
 
     /// <summary>Whether the method is declared in source, and its body asserts.</summary>
-    private bool AssertsWithin(IMethodSymbol method, ImmutableHashSet<IMethodSymbol> visited) =>
+    private bool AssertsWithin(IMethodSymbol method, ImmutableHashSet<IMethodSymbol> visitedMethods) =>
         method.DeclaringSyntaxReferences
             .Select(reference => reference.GetSyntax())
             .Any(declaration =>
-                Within(declaration, visited)
+                Within(declaration, visitedMethods)
                     .Any()
             );
 

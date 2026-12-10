@@ -13,6 +13,9 @@ public sealed class ReflectionRuleTests
     [InlineData("public class Person { public int Age; public object Read(Person person) => typeof(Person).GetField(\"Age\")!.GetValue(person); }")]
     [InlineData("public class Person { public object Make() => System.Activator.CreateInstance(typeof(Person)); }")]
     [InlineData("public class Person { public object Make() => typeof(Person).GetConstructor(System.Type.EmptyTypes)!.Invoke(new object[0]); }")]
+    [InlineData("public class Person { public int Age; public void Write(Person person) => typeof(Person).GetField(\"Age\")!.SetValue(person, 36); }")]
+    [InlineData("public class Person { public void Greet() { } public object Of() => typeof(Person).GetMethod(\"Greet\")!.CreateDelegate(typeof(System.Action), new Person()); }")]
+    [InlineData("public class Person { public void Greet<T>() { } public object Of() => typeof(Person).GetMethod(\"Greet\")!.MakeGenericMethod(typeof(int)); }")]
     [InlineData("public class Person { public object Call(System.Delegate greet) => greet.DynamicInvoke(); }")]
     [InlineData("public class Person { public object Make() => typeof(Person).InvokeMember(\"Greet\", System.Reflection.BindingFlags.InvokeMethod, null, new Person(), new object[0]); }")]
     public void Rule_ReportsWhatActsOnAnInstance(string snippet) =>

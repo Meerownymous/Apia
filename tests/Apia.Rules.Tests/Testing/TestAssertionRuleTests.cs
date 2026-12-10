@@ -30,6 +30,8 @@ public sealed class TestAssertionRuleTests
     [InlineData("namespace Microsoft.CodeAnalysis.Testing { public static class AnalyzerVerifier { public static void VerifyAnalyzer() { } } } public sealed class PersonTests { [Xunit.Fact] public void Greets() => Microsoft.CodeAnalysis.Testing.AnalyzerVerifier.VerifyAnalyzer(); }")]
     [InlineData("public sealed class PersonTests { [Xunit.Fact] public void Greets() => Xunit.Assert.Equal(\"Failed\", Xunit.Assert.Throws<System.Exception>(Failing).Message); private static void Failing() { throw new System.Exception(\"Failed\"); } }")]
     [InlineData("public sealed class PersonTests { [Xunit.Fact] public void Greets() => Xunit.Assert.Equal(1, Xunit.Assert.Single(new[] { 1 })); }")]
+    [InlineData("public sealed class PersonTests { [Xunit.Fact] public void Greets() => Xunit.Assert.All(new[] { 1, 2 }, age => Xunit.Assert.True(age > 0)); }")]
+    [InlineData("public sealed class PersonTests { [Xunit.Fact] public void Greets() => Xunit.Assert.Collection(new[] { 1, 2 }, first => Xunit.Assert.Equal(1, first), second => Xunit.Assert.Equal(2, second)); }")]
     [InlineData("public sealed class Person { public void Greet() { Xunit.Assert.True(true); Xunit.Assert.False(false); } }")]
     public void Rule_PassesATestThatAssertsOnce(string snippet) =>
         Assert.Empty(

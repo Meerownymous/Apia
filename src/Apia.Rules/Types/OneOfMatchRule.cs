@@ -19,7 +19,7 @@ public sealed class OneOfMatchRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    private readonly Regex positional = new(@"^(IsT|AsT|TryPickT)\d+$");
+    private readonly Regex positionalMembers = new(@"^(IsT|AsT|TryPickT)\d+$");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
@@ -39,7 +39,7 @@ public sealed class OneOfMatchRule : DiagnosticAnalyzer
 
     private void Analyze(OperationAnalysisContext context, ISymbol member)
     {
-        if (positional.IsMatch(member.Name) && IsOfOneOf(member.ContainingType))
+        if (positionalMembers.IsMatch(member.Name) && IsOfOneOf(member.ContainingType))
             context.ReportDiagnostic(
                 Diagnostic.Create(descriptor, context.Operation.Syntax.GetLocation(), member.Name)
             );

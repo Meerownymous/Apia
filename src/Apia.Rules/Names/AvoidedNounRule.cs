@@ -18,7 +18,7 @@ public sealed class AvoidedNounRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    private readonly ImmutableArray<string> avoided = ImmutableArray.Create("Handler", "Producer", "Factory");
+    private readonly ImmutableArray<string> avoidedNouns = ImmutableArray.Create("Handler", "Producer", "Factory");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
@@ -32,7 +32,7 @@ public sealed class AvoidedNounRule : DiagnosticAnalyzer
     private void Analyze(SymbolAnalysisContext context)
     {
         var type = (INamedTypeSymbol)context.Symbol;
-        foreach (var noun in avoided.Where(noun => type.Name.EndsWith(noun, System.StringComparison.Ordinal)))
+        foreach (var noun in avoidedNouns.Where(noun => type.Name.EndsWith(noun, System.StringComparison.Ordinal)))
             context.ReportDiagnostic(
                 Diagnostic.Create(descriptor, type.Locations[0], type.Name, noun)
             );
