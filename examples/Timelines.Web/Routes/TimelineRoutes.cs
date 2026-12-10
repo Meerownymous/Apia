@@ -1,4 +1,4 @@
-using Apia.Blobs;
+using Apia.Memory.Blobs;
 using Apia.Identity;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory;

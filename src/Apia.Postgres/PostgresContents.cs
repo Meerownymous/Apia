@@ -1,6 +1,6 @@
 using System.Data;
 using System.IO.Pipelines;
-using Apia.Blobs;
+using Apia.Memory.Blobs;
 using Marten;
 using Npgsql;
 using NpgsqlTypes;
@@ -14,23 +14,23 @@ namespace Apia.Postgres;
 /// </summary>
 public sealed class PostgresContents(IDocumentStore store) : IContents
 {
-    private const int Part = 65536;
+    private const int PART_BYTES = 64 * 1024;
     private readonly SemaphoreSlim creation = new(1, 1);
     private bool created;
 
     public async Task Write(Guid location, Stream raw)
     {
-        var buffer = new byte[Part];
+        var buffer = new byte[PART_BYTES];
         // The first part is read ahead of the connection, so a slow upload of a small blob holds none.
-        var filled = await Filled(raw, buffer);
+        var filledBytes = await Filled(raw, buffer);
         await using var connection = await Opened();
         // Raw data of one part takes one insert; longer raw data streams through one copy statement.
         // Every raw data holds a first part, so empty raw data reads back apart from raw data that is gone.
-        if (filled < Part)
+        if (filledBytes < PART_BYTES)
             await Insert(
                 connection,
                 location,
-                new ArraySegment<byte>(buffer, 0, filled)
+                new ArraySegment<byte>(buffer, 0, filledBytes)
             );
         else
             await Copy(connection, location, raw, buffer);
@@ -67,7 +67,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
         }
     }
 
-    /// <summary>The raw data under the location, its parts handed through a pipe that owns the connection from here.</summary>
+    /// <summary>The raw data under the location, as a stream that owns the connection.</summary>
     private async Task<Stream> Streamed(NpgsqlConnection connection, Guid location)
     {
         var query = new NpgsqlCommand($"select data from {Table()} where id = @id order by part", connection);
@@ -82,7 +82,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
             );
         }
         var pipe = new Pipe(
-            new PipeOptions(pauseWriterThreshold: 4 * Part, resumeWriterThreshold: 2 * Part)
+            new PipeOptions(pauseWriterThreshold: 4 * PART_BYTES, resumeWriterThreshold: 2 * PART_BYTES)
         );
         _ = Pump(connection, rows, pipe.Writer);
         return pipe.Reader.AsStream();
@@ -135,8 +135,8 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
             )
                 .ExecuteNonQueryAsync();
         }
-        catch (PostgresException raced) when (
-            raced.SqlState is PostgresErrorCodes.UniqueViolation
+        catch (PostgresException exception) when (
+            exception.SqlState is PostgresErrorCodes.UniqueViolation
                 or PostgresErrorCodes.DuplicateTable
                 or PostgresErrorCodes.DuplicateSchema
         )
@@ -164,17 +164,17 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
             $"copy {Table()} (id, part, data) from stdin (format binary)"
         );
         var part = 0;
-        var filled = buffer.Length;
-        while (filled > 0)
+        var filledBytes = buffer.Length;
+        while (filledBytes > 0)
         {
             await import.StartRowAsync();
             await import.WriteAsync(location, NpgsqlDbType.Uuid);
             await import.WriteAsync(part++, NpgsqlDbType.Integer);
             await import.WriteAsync(
-                new ArraySegment<byte>(buffer, 0, filled),
+                new ArraySegment<byte>(buffer, 0, filledBytes),
                 NpgsqlDbType.Bytea
             );
-            filled = filled == buffer.Length ? await Filled(raw, buffer) : 0;
+            filledBytes = filledBytes == buffer.Length ? await Filled(raw, buffer) : 0;
         }
         await import.CompleteAsync();
     }
@@ -182,16 +182,16 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
     /// <summary>How many bytes of the raw data fill the buffer, fewer only where the raw data ends.</summary>
     private static async Task<int> Filled(Stream raw, byte[] buffer)
     {
-        var filled = 0;
-        var read = 1;
-        while (filled < buffer.Length && read > 0)
+        var filledBytes = 0;
+        var readBytes = 1;
+        while (filledBytes < buffer.Length && readBytes > 0)
         {
-            read = await raw.ReadAsync(
-                buffer.AsMemory(filled)
+            readBytes = await raw.ReadAsync(
+                buffer.AsMemory(filledBytes)
             );
-            filled += read;
+            filledBytes += readBytes;
         }
-        return filled;
+        return filledBytes;
     }
 
     /// <summary>Hands the rows' parts to the pipe one by one, ending where its reader stops reading.</summary>
@@ -207,9 +207,9 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
             } while (reading && await rows.ReadAsync());
             await pipe.CompleteAsync();
         }
-        catch (Exception broken)
+        catch (Exception exception)
         {
-            await pipe.CompleteAsync(broken);
+            await pipe.CompleteAsync(exception);
         }
         finally
         {

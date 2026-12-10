@@ -1,4 +1,3 @@
-using Apia.Composition;
 using Apia.File;
 using Apia.Identity;
 using Apia.Memory.Store;
@@ -10,7 +9,7 @@ using Xunit;
 
 namespace Apia.Tests.File;
 
-/// <summary>A specialised store of the file backend, read while the memory's publication goes out.</summary>
+/// <summary>An added store of the file backend, read while the memory's publication goes out.</summary>
 public sealed class PublicationFinishingStoreTests
 {
     [Fact]
@@ -18,8 +17,8 @@ public sealed class PublicationFinishingStoreTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         // The gate opens once a commit has recorded the moves of its publication, which then waits for this
-        // read to let the readers' turn go; the specialised store reads on inside that turn.
-        var recorded = Task.Run(async () =>
+        // read to let the readers' turn go; the added store reads on inside that turn.
+        var recording = Task.Run(async () =>
         {
             while (!System.IO.File.Exists(
                 Path.Combine(directory, ".apia.publication")
@@ -29,13 +28,13 @@ public sealed class PublicationFinishingStoreTests
         var memory = new FileMemory(
             directory,
             new EmptyWarps(),
-            new EmptyTargetedStores<IStagedFiles>()
-                .With(staged =>
+            new EmptyChangeStagingStores<IFileChangeSet>()
+                .With(changeSet =>
                     new GatedStore<Post>(
-                        recorded,
+                        recording,
                         new FileStore<Post>(
                             new IdVerifyingIdentity<Post>(new ExampleIdentities()),
-                            staged,
+                            changeSet,
                             new SharedDirectoryGuard(
                                 Path.Combine(directory, "posts"),
                                 ".posts.readers"
@@ -47,22 +46,22 @@ public sealed class PublicationFinishingStoreTests
                         )
                     )
                 ),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "read beside a publication", 0, DateTime.UnixEpoch);
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(post);
-        await seeding.Commit();
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
         var reading = memory.Entity<Post>(post.PostId);
         // More users than the log holds, so the commit merges them into the index and records its moves.
-        var merging = memory.Branches()
+        var mergingBranch = memory.Branches()
             .Branch();
         foreach (var number in Enumerable.Range(0, 300))
-            await merging.Save(
+            await mergingBranch.Save(
                 new User(Guid.NewGuid(), $"user {number}")
             );
-        var committing = merging.Commit();
+        var commit = mergingBranch.Commit();
 
         Assert.Equal(
             post,
@@ -71,26 +70,26 @@ public sealed class PublicationFinishingStoreTests
             )
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
-        await committing;
+        await commit;
     }
 
     [Fact]
-    public async Task Branch_Commit_GoesOut_WhileAFullReadOfASpecialisedStoreStreams()
+    public async Task Branch_Commit_GoesOut_WhileAFullReadOfAnAddedStoreStreams()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var begun = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var committed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var commitSignal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var memory = new FileMemory(
             directory,
             new EmptyWarps(),
-            new EmptyTargetedStores<IStagedFiles>()
-                .With(staged =>
+            new EmptyChangeStagingStores<IFileChangeSet>()
+                .With(changeSet =>
                     new GatedStreamStore<Post>(
                         begun,
-                        committed.Task,
+                        commitSignal.Task,
                         new FileStore<Post>(
                             new IdVerifyingIdentity<Post>(new ExampleIdentities()),
-                            staged,
+                            changeSet,
                             new SharedDirectoryGuard(
                                 Path.Combine(directory, "posts"),
                                 ".posts.readers"
@@ -102,15 +101,15 @@ public sealed class PublicationFinishingStoreTests
                         )
                     )
                 ),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         );
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
         foreach (var number in Enumerable.Range(0, 2))
-            await seeding.Save(
+            await seedingBranch.Save(
                 new Post(Guid.NewGuid(), Guid.NewGuid(), $"seeded {number}", 0, DateTime.UnixEpoch)
             );
-        await seeding.Commit();
+        await seedingBranch.Commit();
         // The read holds its first post and reads on only once the commit has gone out.
         var reading = memory.All<Post>()
             .ToListAsync()
@@ -120,22 +119,22 @@ public sealed class PublicationFinishingStoreTests
         );
         // More users than the log holds, so the commit merges them into the index and moves its files while
         // readers wait.
-        var merging = memory.Branches()
+        var mergingBranch = memory.Branches()
             .Branch();
         foreach (var number in Enumerable.Range(0, 300))
-            await merging.Save(
+            await mergingBranch.Save(
                 new User(Guid.NewGuid(), $"user {number}")
             );
-        var committing = merging.Commit();
+        var commit = mergingBranch.Commit();
         var finished = await Task.WhenAny(
-            committing,
+            commit,
             Task.Delay(
                 TimeSpan.FromSeconds(10)
             )
         );
-        committed.TrySetResult();
+        commitSignal.TrySetResult();
         await reading;
 
-        Assert.Same(committing, finished);
+        Assert.Same(commit, finished);
     }
 }

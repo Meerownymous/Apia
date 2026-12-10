@@ -1,47 +1,82 @@
-using Apia.Composition;
+using Apia.Memory.Entities;
+using Apia.Memory.Scope;
 using Apia.Query;
+using Apia.Ram;
 using Apia.Tests.Entities;
+using Apia.Tests.Identity;
 using Apia.Tests.Query;
+using Apia.Tests.Scoping;
 using Xunit;
 
 namespace Apia.Tests.Warp;
 
-/// <summary>Warps extended by an aggregate warp name that warp's types for its query and ask the warps they extend for every other.</summary>
+/// <summary>Warps extended by an aggregate warp answer its query, within the scopes it holds in.</summary>
 public sealed class WarpsWithAggregateTests
 {
     [Fact]
-    public void ReadTypes_AreTheWarps_ForItsOwnQuery() =>
-        Assert.Equal(
-            new[] { typeof(User), typeof(Post), typeof(Comment) },
-            new EmptyWarps()
-                .With(new BlankUserFeedWarp())
-                .ReadTypes(
-                    new UserFeedQuery(Guid.NewGuid(), 3)
-                )
-                .Match(named => named, _ => Type.EmptyTypes)
-        );
-
-    [Fact]
-    public void ReadTypes_AreNone_ForAnotherAggregate() =>
+    public void Results_AreNone_ForAnotherAggregate() =>
         Assert.True(
             new EmptyWarps()
                 .With(new BlankUserFeedWarp())
-                .ReadTypes(new AllPostsQuery())
+                .Results(
+                    new AllPostsQuery(),
+                    new RamMemory(new ExampleBlueprint())
+                        .Recall(),
+                    new AlwaysTrue<Post>()
+                )
                 .Match(_ => false, _ => true)
         );
 
     [Fact]
-    public void ReadTypes_ComeFromTheWarpsItExtends_ForAProjection() =>
-        Assert.Equal(
-            new[] { typeof(Post) },
+    public void Within_KeepAWarpThatBypassesNone() =>
+        Assert.True(
             new EmptyWarps()
+                .With(new BlankUserFeedWarp())
+                .Within(new EmptyScopes())
+                .Results(
+                    new UserFeedQuery(Guid.NewGuid(), 3),
+                    new RamMemory(new ExampleBlueprint())
+                        .Recall(),
+                    new AlwaysTrue<UserPostSummary>()
+                )
+                .Match(_ => true, _ => false)
+        );
+
+    [Fact]
+    public void Within_LeaveOutAWarpThatReadsWhatTheScopesCover() =>
+        Assert.True(
+            new EmptyWarps()
+                .With(new BlankUserFeedWarp())
+                .Within(
+                    new EmptyScopes()
+                        .With(
+                            new AuthorScope(Guid.NewGuid())
+                        )
+                )
+                .Results(
+                    new UserFeedQuery(Guid.NewGuid(), 3),
+                    new RamMemory(new ExampleBlueprint())
+                        .Recall(),
+                    new AlwaysTrue<UserPostSummary>()
+                )
+                .Match(_ => false, _ => true)
+        );
+
+    [Fact]
+    public async Task Within_KeepTheProjectionWarpTheyExtend() =>
+        Assert.Equal(
+            41,
+            await new EmptyWarps()
                 .With(
                     new GivenPostCountWarp(41)
                 )
                 .With(new BlankUserFeedWarp())
-                .ReadTypes(
-                    new PostCountQuery(Guid.NewGuid())
+                .Within(new EmptyScopes())
+                .Result(
+                    new PostCountQuery(Guid.NewGuid()),
+                    new RamMemory(new ExampleBlueprint())
+                        .Recall()
                 )
-                .Match(named => named, _ => Type.EmptyTypes)
+                .Match(result => result, _ => Task.FromResult(0))
         );
 }

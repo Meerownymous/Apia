@@ -1,7 +1,6 @@
-using Apia.Composition;
+using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
-using Apia.Scope;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Scoping;
@@ -18,7 +17,7 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var branch =
             new ScopedMemory(
-                new RamMemory(new ExampleBlueprints()),
+                new RamMemory(new ExampleBlueprint()),
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
@@ -43,7 +42,7 @@ public sealed class ScopeTests
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var branch =
             new ScopedMemory(
-                new RamMemory(new ExampleBlueprints()),
+                new RamMemory(new ExampleBlueprint()),
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
@@ -66,11 +65,11 @@ public sealed class ScopeTests
     {
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
-        var memory = new RamMemory(new ExampleBlueprints());
-        var seeding = memory.Branches()
+        var memory = new RamMemory(new ExampleBlueprint());
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(post);
-        await seeding.Commit();
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
         var branch =
             new ScopedMemory(
                 memory,
@@ -90,11 +89,11 @@ public sealed class ScopeTests
     public async Task Branch_Delete_Throws_WhenTheEntityIsOutsideTheScope()
     {
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
-        var memory = new RamMemory(new ExampleBlueprints());
-        var seeding = memory.Branches()
+        var memory = new RamMemory(new ExampleBlueprint());
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(post);
-        await seeding.Commit();
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
         var branch =
             new ScopedMemory(
                 memory,
@@ -117,7 +116,7 @@ public sealed class ScopeTests
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var branch =
             new ScopedMemory(
-                new RamMemory(new ExampleBlueprints()),
+                new RamMemory(new ExampleBlueprint()),
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
@@ -139,22 +138,22 @@ public sealed class ScopeTests
     public async Task Recall_All_StaysInsideEachScope_WhenTheScopesDecideByDifferentValues()
     {
         var author = Guid.NewGuid();
-        var memory = new RamMemory(new ExampleBlueprints());
-        var seeding = memory.Branches()
+        var memory = new RamMemory(new ExampleBlueprint());
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(
+        await seedingBranch.Save(
             new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)
         );
-        await seeding.Save(
+        await seedingBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
         );
-        await seeding.Save(
+        await seedingBranch.Save(
             new User(Guid.NewGuid(), "Ralph")
         );
-        await seeding.Save(
+        await seedingBranch.Save(
             new User(Guid.NewGuid(), "Ada")
         );
-        await seeding.Commit();
+        await seedingBranch.Commit();
         var recall =
             new ScopedMemory(
                 memory,
@@ -186,11 +185,11 @@ public sealed class ScopeTests
     {
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
-        var memory = new RamMemory(new ExampleBlueprints());
-        var seeding = memory.Branches()
+        var memory = new RamMemory(new ExampleBlueprint());
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(post);
-        await seeding.Commit();
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
         var branch =
             new ScopedMemory(
                 memory,

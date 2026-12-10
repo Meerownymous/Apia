@@ -138,12 +138,12 @@ public sealed class TimelineSiteTests
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         await client.PostAsJsonAsync($"/people/ada/posts/{postId}/tags", new { label = "coffee" });
-        var found = await client.GetFromJsonAsync<JsonElement>("/people/ada/posts?label=coffee");
+        var posts = await client.GetFromJsonAsync<JsonElement>("/people/ada/posts?label=coffee");
         await site.Close();
 
         Assert.Equal(
             ["Café Central"],
-            found.EnumerateArray()
+            posts.EnumerateArray()
                 .Select(p =>
                     p.GetProperty("post")
                         .GetProperty("content")
@@ -192,11 +192,11 @@ public sealed class TimelineSiteTests
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var posted = await client.PostAsync(
+        var posting = await client.PostAsync(
             $"/people/ada/timelines/{timelineId}/photos?caption=Vienna",
             new ByteArrayContent(raw) { Headers = { ContentType = new("image/png") } }
         );
-        var post = await posted.Content.ReadFromJsonAsync<JsonElement>();
+        var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
         var picture = await client.GetByteArrayAsync(
             $"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/photo"
         );
@@ -219,11 +219,11 @@ public sealed class TimelineSiteTests
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var posted = await client.PostAsync(
+        var posting = await client.PostAsync(
             $"/people/ada/timelines/{timelineId}/photos?caption=Vienna",
             new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("image/png") } }
         );
-        var post = await posted.Content.ReadFromJsonAsync<JsonElement>();
+        var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
         var response = await client.GetAsync(
             $"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/photo"
         );

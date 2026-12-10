@@ -4,6 +4,8 @@
         <TargetFramework>net9.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <!-- The rules are about types, and their tests speak of them. -->
+        <NoWarn>$(NoWarn);APIA4004</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>

@@ -21,7 +21,7 @@ public sealed class ChosenInterfaces(INamedTypeSymbol type, IEnumerable<INamedTy
         contract.ContainingNamespace.ToDisplayString() == "System" &&
         IsRecordInLineage(contract.TypeArguments[0]);
 
-    private bool IsRecordInLineage(ITypeSymbol equated) =>
+    private bool IsRecordInLineage(ITypeSymbol other) =>
         new Lineage(type)
-            .Any(ancestor => ancestor.IsRecord && SymbolEqualityComparer.Default.Equals(ancestor, equated));
+            .Any(ancestor => ancestor.IsRecord && SymbolEqualityComparer.Default.Equals(ancestor, other));
 }

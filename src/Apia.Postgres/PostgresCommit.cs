@@ -11,15 +11,15 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// A commit in one serializable transaction: the reads are asked in the batch of the writes, and one that has moved
-/// makes the outcome Stale; a transaction the database refuses throws.
+/// A commit in one serializable transaction of the given document store; a transaction the database refuses throws.
 /// </summary>
 public sealed class PostgresCommit(
-    IDocumentStore store, IIdentities identities, ITargetedStores<IDocumentSession> stores
+    IDocumentStore store, IIdentities identities, IChangeStagingStores<IDocumentSession> changeStagingStores
 )
     : CommitEnvelope(async staged =>
     {
-        await Furnish(store, identities, stores, staged);
+        // Marten creates a table on a connection of its own, and transactions may hold every connection of a narrow pool.
+        await CreateTables(store, identities, changeStagingStores, staged);
         await using var connection = store.Storage.Database.CreateConnection();
         await connection.OpenAsync();
         // The transaction is opened here, so whatever Marten writes lands only when it is committed here.
@@ -28,37 +28,34 @@ public sealed class PostgresCommit(
             SessionOptions.ForTransaction(transaction)
         );
         var outcome = await new StoreCommit(
-            new PostgresStores(session, identities, stores)
+            new PostgresStores(session, identities, changeStagingStores)
         )
-            .Outcome(staged);
+            .Write(staged);
         // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.
         return await outcome.Match(
-            committed => Published(session, transaction, committed),
+            committed => Publish(session, transaction, committed),
             stale => Task.FromResult<OneOf<Committed, Stale>>(stale)
         );
 
     })
 {
-    /// <summary>
-    /// Creates the document tables of these changes ahead of opening the transaction: Marten creates a table on a
-    /// connection of its own, and transactions may hold every connection of a narrow pool.
-    /// </summary>
-    private static async Task Furnish(
+    /// <summary>Creates the document tables of these changes.</summary>
+    private static async Task CreateTables(
         IDocumentStore store,
         IIdentities identities,
-        ITargetedStores<IDocumentSession> stores,
+        IChangeStagingStores<IDocumentSession> changeStagingStores,
         IStagings staged
     )
     {
         var documents = new HashSet<Type>();
         await using var session = store.LightweightSession();
-        // Asking for the changes notes each document type. Naming them throws for an entity no id can be read
-        // from, ahead of anything Marten would say about its type.
+        // Asking for the changes notes each kind of document. Naming them throws for an entity no id can be read
+        // from, ahead of anything Marten would say about it.
         staged.Changes(
             new PostgresStores(
                 session,
                 identities,
-                new TypeNotingTargetedStores(stores, documents)
+                new AbsenceNotingChangeStagingStores(changeStagingStores, documents)
             )
         )
             .Writes();
@@ -66,11 +63,8 @@ public sealed class PostgresCommit(
             await store.Storage.Database.EnsureStorageExistsAsync(document);
     }
 
-    /// <summary>
-    /// Committed once what the stores queued has gone out as one batch and the transaction has committed, or
-    /// Stale naming every read the batch found moved.
-    /// </summary>
-    private static async Task<OneOf<Committed, Stale>> Published(
+    /// <summary>Publishes the session: Committed where the transaction goes through, Stale naming each moved read that refuses it.</summary>
+    private static async Task<OneOf<Committed, Stale>> Publish(
         IDocumentSession session, DbTransaction transaction, Committed committed
     )
     {
@@ -80,12 +74,12 @@ public sealed class PostgresCommit(
             await session.SaveChangesAsync();
             outcome = committed;
         }
-        catch (Exception refused) when (Named(refused)
+        catch (Exception exception) when (MovedReads(exception)
             .Any()
         )
         {
             outcome = new Stale(
-                Named(refused)
+                MovedReads(exception)
                     .ToList()
             );
         }
@@ -94,24 +88,24 @@ public sealed class PostgresCommit(
     }
 
     /// <summary>The moved reads the exception and every exception it wraps name.</summary>
-    private static IEnumerable<Changed> Named(Exception thrown) =>
-        (thrown.Data[typeof(Changed)] as IReadOnlyCollection<Changed> ?? Array.Empty<Changed>())
+    private static IEnumerable<Changed> MovedReads(Exception exception) =>
+        (exception.Data[typeof(Changed)] as IReadOnlyCollection<Changed> ?? Array.Empty<Changed>())
             .Concat(
-                Wrapped(thrown)
-                    .SelectMany(Named)
+                WrappedExceptions(exception)
+                    .SelectMany(MovedReads)
             );
 
-    private static IEnumerable<Exception> Wrapped(Exception thrown) =>
-        thrown switch
+    private static IEnumerable<Exception> WrappedExceptions(Exception exception) =>
+        exception switch
         {
             AggregateException many => many.InnerExceptions,
             { InnerException: { } one } => new[] { one },
             _ => Array.Empty<Exception>()
         };
 
-    /// <summary>The given stores, noting every type they hold none for.</summary>
-    private sealed class TypeNotingTargetedStores(ITargetedStores<IDocumentSession> inner, ICollection<Type> documents)
-        : ITargetedStores<IDocumentSession>
+    /// <summary>The given change staging stores, noting every entity they hold none for.</summary>
+    private sealed class AbsenceNotingChangeStagingStores(IChangeStagingStores<IDocumentSession> inner, ICollection<Type> documents)
+        : IChangeStagingStores<IDocumentSession>
     {
         public OneOf<IStore<T>, None> Store<T>(IDocumentSession session) =>
             inner.Store<T>(session)

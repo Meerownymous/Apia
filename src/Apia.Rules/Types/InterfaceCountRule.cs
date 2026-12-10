@@ -10,7 +10,7 @@ namespace Apia.Rules.Types;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceCountRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor Descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA1002",
         "A class implements at most one interface",
         "'{0}' implements {1} interfaces. A class implements at most one interface: split it into one class per interface, or decorate one with the other.",
@@ -19,7 +19,7 @@ public sealed class InterfaceCountRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Descriptor);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -28,7 +28,7 @@ public sealed class InterfaceCountRule : DiagnosticAnalyzer
         context.RegisterSymbolAction(Analyze, SymbolKind.NamedType);
     }
 
-    private static void Analyze(SymbolAnalysisContext context)
+    private void Analyze(SymbolAnalysisContext context)
     {
         var type = (INamedTypeSymbol)context.Symbol;
         if (type.TypeKind is not (TypeKind.Class or TypeKind.Struct) || type.AllInterfaces.Length < 2)
@@ -40,7 +40,7 @@ public sealed class InterfaceCountRule : DiagnosticAnalyzer
             .Count();
         if (count > 1)
             context.ReportDiagnostic(
-                Diagnostic.Create(Descriptor, type.Locations[0], type.Name, count)
+                Diagnostic.Create(descriptor, type.Locations[0], type.Name, count)
             );
     }
 

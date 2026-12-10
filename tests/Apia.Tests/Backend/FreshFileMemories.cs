@@ -1,8 +1,7 @@
-using Apia.Blobs;
-using Apia.Composition;
 using Apia.File;
-using Apia.Memory;
+using Apia.Memory.Blobs;
 using Apia.Memory.Store;
+using Apia.Memory;
 using Apia.Query;
 using Apia.Tests.Identity;
 
@@ -17,7 +16,7 @@ public sealed class FreshFileMemories : IFreshMemories
         Composed(
             warps,
             Contents(),
-            new EmptyTargetedStores<IStagedFiles>()
+            new EmptyChangeStagingStores<IFileChangeSet>()
                 .With(_ => store)
         );
 
@@ -25,15 +24,15 @@ public sealed class FreshFileMemories : IFreshMemories
         Composed(
             warps,
             contents,
-            new EmptyTargetedStores<IStagedFiles>()
+            new EmptyChangeStagingStores<IFileChangeSet>()
         );
 
-    private static IMemory Composed(IWarps warps, IContents contents, ITargetedStores<IStagedFiles> stores) =>
+    private static IMemory Composed(IWarps warps, IContents contents, IChangeStagingStores<IFileChangeSet> changeStagingStores) =>
         new FileMemory(
             Fresh(),
             warps,
-            stores,
-            new ExampleBlueprints(contents)
+            changeStagingStores,
+            new ExampleBlueprint(contents)
         );
 
     private static IContents Contents() =>

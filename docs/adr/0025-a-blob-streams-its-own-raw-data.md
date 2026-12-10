@@ -11,7 +11,7 @@ the details a `BlobFeature` ([ADR-0033](0033-a-memory-is-composed-of-blueprints.
 ```csharp
 new FileMemory(
     "data",
-    new Blueprint<Poster>(
+    new EntityBlueprint<Poster>(
         poster => poster.PosterId,
         new BlobFeature(new FileContents("posters"))
     )

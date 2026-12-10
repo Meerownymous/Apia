@@ -1,4 +1,4 @@
-using Apia.Scope;
+using Apia.Memory.Scope;
 using Xunit;
 
 namespace Apia.Tests.Scope;

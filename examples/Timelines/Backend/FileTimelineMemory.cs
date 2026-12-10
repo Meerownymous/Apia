@@ -7,7 +7,7 @@ namespace Timelines.Backend;
 public sealed class FileTimelineMemory(string directory) : MemoryEnvelope(
     new FileMemory(
         directory,
-        new TimelineBlueprints(
+        new TimelineBlueprint(
             new FileContents(
                 Path.Combine(directory, "contents")
             )

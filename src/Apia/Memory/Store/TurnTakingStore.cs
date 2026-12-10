@@ -9,21 +9,21 @@ namespace Apia.Memory.Store;
 /// </summary>
 public sealed class TurnTakingStore<T>(IGuard guard, IStore<T> inner) : IStore<T>
 {
-    public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => guard.Outcome(() => inner.Entity(id));
+    public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => guard.Run(() => inner.Entity(id));
 
     public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids) =>
-        guard.Outcome(() => inner.Versions(ids));
+        guard.Run(() => inner.Versions(ids));
 
     public async IAsyncEnumerable<T> All()
     {
-        foreach (var entity in await guard.Outcome(() => Settled(inner.All())))
+        foreach (var entity in await guard.Run(() => Settled(inner.All())))
             yield return entity;
     }
 
     public async IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
     {
         foreach (var entity in
-            await guard.Outcome(() =>
+            await guard.Run(() =>
                 Settled(
                     inner.Matching(conditions)
                 )
@@ -32,18 +32,18 @@ public sealed class TurnTakingStore<T>(IGuard guard, IStore<T> inner) : IStore<T
             yield return entity;
     }
 
-    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read) =>
-        guard.Outcome(async () =>
+    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads) =>
+        guard.Run(async () =>
         {
-            await inner.Write(saved, removed, read);
+            await inner.Write(saved, removed, reads);
             return saved;
         });
 
-    private static async Task<IReadOnlyCollection<T>> Settled(IAsyncEnumerable<T> streamed)
+    private static async Task<IReadOnlyCollection<T>> Settled(IAsyncEnumerable<T> entities)
     {
-        var settled = new List<T>();
-        await foreach (var entity in streamed)
-            settled.Add(entity);
-        return settled;
+        var settledEntities = new List<T>();
+        await foreach (var entity in entities)
+            settledEntities.Add(entity);
+        return settledEntities;
     }
 }

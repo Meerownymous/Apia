@@ -7,7 +7,7 @@ using Xunit;
 namespace Apia.Tests.Contract;
 
 /// <summary>
-/// A commit is all or nothing across the stores of its memory, a specialised store among them: when one store
+/// A commit is all or nothing across the stores of its memory, an added store among them: when one store
 /// refuses its write, every other store stands as it did, on every backend.
 /// </summary>
 public sealed class RefusedWriteTests

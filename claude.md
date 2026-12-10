@@ -15,6 +15,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - No getters, no setters.
 - Everything is public or private. `internal` and `protected` are forbidden, and so is every way around them. The primary constructor of an abstract class passes.
 - Static code is private helpers and extension methods.
+- A class has no static field. What several instances share is an object handed to them, and a value that never changes is a `const`.
 - A helper that one class alone uses, and whose object stays inside it, is a private type nested in that class.
 - Reflection is limited to type inspection.
 
@@ -32,32 +33,42 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 
 ## Names
 
+- A name answers what the signature leaves open. Cover the name and read the rest: `IMemory ___(IMemory)` leaves open what becomes of the memory, so it is Imprinted. A signature that leaves nothing open takes the plain word of the domain: `IRecall Recall()`, `IBlueprint[] blueprints`. This holds for every name a change brings: classes, methods, parameters, locals, tests.
 - An object's name says what it IS. Handler, Producer and Factory are avoided.
 - An interface is named for how it behaves, whoever uses it: IGuard.
-- A class is named for what is special about it: StoreCommit over ICommit. It never carries its interface's name with the I dropped.
-- A method that returns something is a noun, and one that acts is a verb. A bool method states a fact: Includes, CanWrite.
-- A namespace is named for its folder, and a folder's name is one that no type already has (docs/adr/0011).
+- A class is named for what is special about it, and the name says what that is: ChangeStagingStores stage changes, where SpecialisedStores says only that something is different. Special, Custom, Plain and Default leave the same question open.
+- A class carries the noun of its interface in the number the interface has, and a word of its own: never `Blueprint` for an IBlueprints.
+- The pillars of the library are pictures and carry its story: Memory, Recall, Blueprint, Branch, Warp. Each lends its picture to the names around it: a blueprint imprints, a warp bypasses. Every other word is meant literally.
+- A method and a function have their own shapes (Methods and functions).
+- A private static method is named like an object, for what it represents: WithoutRevisions. Its doc comment describes that, the mechanism left to the code.
+- An adjective needs its noun, for a name read alone answers "what?": `Plain()` → `StoreMemory()`. A participle takes its noun from the argument: `Imprinted(memory)`. This holds for parameters and locals too: `rested` → `revisionReads`. The standing adjectives (Words) stand alone, and so does a bool, for it states a fact: `known`.
+- The analyzers APIA4001 and APIA4002 hold the build to the noun of the interface and capitals to constants alone. The rest is held by the questions below, ahead of the first build: a name that fails one is never shown.
+- A constant is written in capitals and named for the quantity or the thing it is, its unit included: MAX_LOG_BYTES, TURN_FILE_NAME. A constant is a `const`, and it alone is written in capitals. A number that stands for something is a constant, and one built from others spells the sum: LONG_DIGITS + 1.
+- A name leaves the word Type out, and so does every sentence about the domain: a doc comment, the glossary, a report. They speak of the entity, where the signature already says `<T>`: "The store of one entity" stands for "The store of entities of type T". What an `IBlueprint[]` hands over are `blueprints`. The analyzers APIA4003 and APIA4004 hold doc comments and names to it.
+- What an object belongs to is shown by the folder it stands in, and by where that folder stands. Its name and its doc comment leave it out.
+- Namespaces follow the folders, and a folder's name is one that no type already has (docs/adr/0011).
 
 ### Finding a name
 
 1. Write the doc comment first, one sentence that describes the object by itself (Prose). The name is this sentence, shortened.
 2. Read the names of every other implementer: `git grep -nE ": (IStore|StoreEnvelope)(<|\(|$)"`.
 3. End the name with the noun of the interface, in its number: IStore → Store, IStores → Stores. The noun belongs to the implementers.
-4. Put in front what the others lack, in one of the shapes and with the words in use.
-5. Hold the name against the questions.
+4. Put in front what the others lack, in one of the shapes and with the words in use. It is a thing or a deed: Store, ChangeStaging.
+5. Ask every adjective back: in what, how, by whom? The name holds the answer.
+6. Hold the name against the questions.
 
 "The given contents, noting the location of each write and each removal" → IContents, noting → LocationNotingContents.
 
 ### Shapes
 
 - keeps its data in a medium → medium, noun: RamMemory, FileStore
-- is made of another object → its noun, noun: StoreCommit, BlueprintMemory
+- is made of another object → its noun, noun: StoreCommit
 - does something of its own in a call it passes on → what it acts on, verb in -ing, noun: ConditionVerifyingEntities, TurnTakingStore, RetryingCommit
-- gives back what another one holds, selected or changed → participle, noun: ScopedRecall, WarpedMemory
+- gives back what another one holds, selected or changed → participle, noun: ScopedRecall, WarpedMemory, ImprintedMemory
 - is several as one → Joined, noun: JoinedIdentities
 - is everything of a kind → All ahead of every other word: AllBlobEntities
 - is a collection extended by one → noun in its number, With: IdentitiesWith
-- is a collection of one type → noun in its number, OfType: IdentitiesOfType
+- is about one entity → Entity, noun: EntityBlueprint, EntityIdentities
 - is a collection of nothing → Empty, noun: EmptyWarps
 - turns what it is given into an X and adds nothing → AsX: AsIdentity
 - answers with what it is given → Given, noun: GivenContent
@@ -65,9 +76,32 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - is an outcome → what came of it: Committed, NoSuchPost
 - is an extension class → the one thing it composes, singular, Smarts: IdentitySmarts
 
+A noun in front leaves open how it belongs to the noun behind it, and a reader fills the gap with the names they know: a FileStore keeps its data in files, so a BlueprintMemory would keep blueprints. It keeps entities, and the blueprints only shaped it. A participle fills the gap: ImprintedMemory says what happened to the memory, and the verb names the doer, for blueprints alone imprint. So a noun stands in front where the object keeps its data in it or is made of it, and a participle where something was done to it.
+
+### Methods and functions
+
+- hands out something of its own → noun: `memory.Recall()`
+- gives back what it is handed, changed → participle: `blueprint.Imprinted(memory)`, `Included(results)`
+- gives back its collection, one thing more or less → With, Without: `identities.With(member)`, `WithoutRevisions(changes)`
+- makes something else of what it is handed → what it makes: `Summaries(author)`; where only the form changes, AsX: `AsJson(results)`
+- acts → verb, and it stays one where it answers what came of it: `branch.Commit()`, `guard.Run(work)`
+- answers a bool → the fact: `scope.Includes(post)`
+- a function handed over that makes one thing of another → XasY: `Func<IIdentities, IMemory> identitiesAsMemory`
+- a function that takes nothing or several things → what it gives: `now`, `answer`; that answers a bool → the fact: `bypasses`
+
+Finding one:
+
+1. Write the call as its caller has it, a gap for the name: `blueprint.___(memory)`.
+2. Say what the owner does to the argument, with the verb its own name brings along: a blueprint imprints, a scope narrows, a warp bypasses. The shape turns the verb into the name.
+3. Write three candidates, and hold each against the questions. Memory leaves open what the signature leaves open, Extended would be true of any decorator, Imprinted stays.
+4. Read the call aloud: `blueprint.Imprinted(memory)`.
+5. Where every candidate fails, the signature is at fault: a parameter too many, or two jobs in one. Change it, and the name is there: `IIdentities Extended<T>(IIdentities)` → `IIdentities Identities<T>()`.
+
+The analyzers APIA4005 and APIA4006 hold the build to XasY and to the participle.
+
 ### Words
 
-A word has one meaning throughout, and a meaning has one word. `CONTEXT.md` holds the words of the domain and those to avoid. given: handed over in the constructor or the call. inner: the parameter a decorator decorates. staged: waiting to be written. stored: written, and there for everyone. Noting: writing down what passes, into what it is given. Verifying: letting pass what holds, throwing at the rest. Resolving: putting the value in place of what stands for it. TurnTaking: running while it holds a turn of a guard. Remembering: answering again with what it answered before. Forbidding: answering that it is not allowed. Belonging: planted along with the entity it belongs to.
+A word has one meaning throughout, and a meaning has one word. `CONTEXT.md` holds the words of the domain and those to avoid. given: handed over in the constructor or the call. inner: the parameter a decorator decorates. staged: waiting to be written. stored: written, and there for everyone. saved, removed: handed over to be written, to be deleted. These six are the standing adjectives. Noting: writing down what passes, into what it is given. Staging: laying changes ready to be written. Verifying: letting pass what holds, throwing at the rest. Resolving: putting the value in place of what stands for it. TurnTaking: running while it holds a turn of a guard. Remembering: answering again with what it answered before. Forbidding: answering that it is not allowed. Belonging: planted along with the entity it belongs to.
 
 ### Questions to a name
 
@@ -75,7 +109,9 @@ Each question has turned a name down before.
 
 - Is it true wherever the object is used? BranchContents → LocationNotingContents
 - Would it be false for every other implementer? CommitStep → StoreCommit
-- Is every word meant literally? Vault → Entities, PatientCommitStep → RetryingCommit
+- Does it say what sets the object apart? SpecialisedStores → ChangeStagingStores, PlainMemory → StoreMemory
+- Is a noun in front what the object is made of, or keeps its data in? BlueprintMemory, which keeps no blueprints → ImprintedMemory
+- Is every word meant literally, the pillars aside? Vault → Entities, PatientCommitStep → RetryingCommit
 - Is the adjective true of its noun? TranslatableEntities → ConditionVerifyingEntities
 - Does it say which kind of object it is? GivenPostCount → GivenPostCountWarp, LabelsOfPost → BelongingTags
 - Does its noun belong to an interface it implements? AuthorScopes → AuthorScopeBundle
@@ -83,6 +119,8 @@ Each question has turned a name down before.
 - Does it tell the object from what it holds? EveryEntity → AlwaysTrue
 - Does it say what the object is, its making and mechanism left to the code? HandWrittenPostCount → GivenPostCountWarp
 - Does every word add something? FileEntityStore → FileStore
+- Does it answer "what?", read alone? plain → identitiesAsMemory
+- Does it answer what the signature leaves open? Memory(IMemory) → Imprinted(IMemory)
 - Does it hold for every case it could be handed? A single case becomes a parameter: NamedAda → GreetingUser, which is given the user
 
 ## Patterns of the library
@@ -119,7 +157,7 @@ Each question has turned a name down before.
 
 ### One composition for every backend
 
-- The memory of every backend is composed of `AsMemory`, `AsRecall` and `StoreBranches`, with a `BlueprintMemory` around them; a backend brings its stores and its commit.
+- The memory of every backend is composed of `AsMemory`, `AsRecall` and `StoreBranches`, with an `ImprintedMemory` around them; a backend brings its stores and its commit.
 
 ### Query
 
@@ -139,7 +177,7 @@ Each question has turned a name down before.
 - A requirement is stated in the affirmative, and one that takes a call is named in a variable above the chain.
 - The first requirement that fails answers with its refusal and `Then` stays unrun. A test holds each refusal to that.
 - A read that a decision rests on goes by id through the recall of the branch: `branch.Recall().Entity<Post>(wish.PostId)`.
-- `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScope` per entity type names the owner.
+- `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScope` per entity names the owner.
 - An application declares two interfaces of its own, `IUseCase` and `IAnswer`. A step that several use cases take is a private method in each.
 
 ### Reading
@@ -194,6 +232,7 @@ In every file, tests and examples included; the analyzers APIA2001 to APIA2005 c
 - This holds for doc comments, commit messages, ADR headings and reports alike.
 - A doc comment is one sentence where one will do.
 - A doc comment describes its object by itself: what it is and how it behaves, in terms of its own constructor parameters and members. Someone who knows none of its callers understands it. "The entities a branch's recall reads" became "The entities of the given stores with the staged changes applied".
+- A doc comment that places its object in a flow is forbidden: who uses it, what another object does with it, what comes before or after, and why it is needed there. "The state of all entities T; every commit that writes one renews it" became "The state of all entities". The reason a step needs stands in the body, as a `//` at that step. `/naming-review` reads every doc comment for this.
 - What a caller has to heed stands there as behaviour, as the answer or the exception it meets. Advice on how to use the library stands in `README.md`.
 
 ## Working on a change

@@ -1,6 +1,6 @@
 namespace Apia.File;
 
-/// <summary>Entities of type T as bytes, each on one line.</summary>
+/// <summary>Entities as bytes, each on one line.</summary>
 public interface IEntityJson<T>
 {
     /// <summary>The entity these bytes hold.</summary>

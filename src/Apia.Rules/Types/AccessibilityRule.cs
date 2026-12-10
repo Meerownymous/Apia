@@ -14,7 +14,7 @@ namespace Apia.Rules.Types;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class AccessibilityRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor Descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA1007",
         "A type or member is public or private",
         "'{0}' is {1}. Types and members are public or private: make a type public, and give a member that reaches across classes an interface of its own.",
@@ -23,7 +23,7 @@ public sealed class AccessibilityRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Descriptor);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -39,13 +39,13 @@ public sealed class AccessibilityRule : DiagnosticAnalyzer
         );
     }
 
-    private static void Analyze(SymbolAnalysisContext context)
+    private void Analyze(SymbolAnalysisContext context)
     {
         var symbol = context.Symbol;
         if (IsAuthored(symbol) && Hidden(symbol) is var hidden && hidden != Accessibility.NotApplicable)
             context.ReportDiagnostic(
                 Diagnostic.Create(
-                    Descriptor,
+                    descriptor,
                     symbol.Locations[0],
                     symbol.Name,
                     Keyword(hidden)
@@ -62,7 +62,7 @@ public sealed class AccessibilityRule : DiagnosticAnalyzer
     /// <summary>Whether the symbol is a constructor declared in the head of its type, where an abstract class makes it protected.</summary>
     private static bool IsPrimaryConstructor(ISymbol symbol) =>
         symbol is IMethodSymbol { MethodKind: MethodKind.Constructor } constructor
-            && constructor.DeclaringSyntaxReferences.Any(declared => declared.GetSyntax() is TypeDeclarationSyntax);
+            && constructor.DeclaringSyntaxReferences.Any(reference => reference.GetSyntax() is TypeDeclarationSyntax);
 
     /// <summary>The first internal or protected accessibility of the symbol and its accessors, NotApplicable where none is.</summary>
     private static Accessibility Hidden(ISymbol symbol) =>

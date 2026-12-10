@@ -1,13 +1,11 @@
-using Apia.Composition;
-using Apia.Identity;
+using Apia.Memory.Blueprint;
 using Apia.Test.Shared.Theories;
-using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>What a memory of every backend promises when its identities name each type's id as a member.</summary>
+/// <summary>What a memory of every backend promises when its identities name each id as a member.</summary>
 public sealed class IdentifiedMemoryTests
 {
     [SkippableTheory]
@@ -15,7 +13,7 @@ public sealed class IdentifiedMemoryTests
     public async Task Entities_Entity_ReturnsTheEntity_UnderTheIdItsMemberHolds(ITheoryMemory memories)
     {
         var memory = memories.Memory(
-            new Blueprint<User>(user => user.UserId)
+            new EntityBlueprint<User>(user => user.UserId)
         );
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = memory.Branches()
@@ -32,11 +30,11 @@ public sealed class IdentifiedMemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
-    public async Task Entities_Entity_ReturnsTheEntity_WhenEveryTypesIdentityIsListed(ITheoryMemory memories)
+    public async Task Entities_Entity_ReturnsTheEntity_WhenEveryEntitysIdentityIsListed(ITheoryMemory memories)
     {
         var memory = memories.Memory(
-            new Blueprint<User>(user => user.UserId),
-            new Blueprint<Post>(post => post.PostId)
+            new EntityBlueprint<User>(user => user.UserId),
+            new EntityBlueprint<Post>(post => post.PostId)
         );
         var post = new Post(
             Guid.NewGuid(),
@@ -62,7 +60,7 @@ public sealed class IdentifiedMemoryTests
     public async Task Entities_Entity_ReturnsTheEntity_UnderAMemberItsBaseDeclares(ITheoryMemory memories)
     {
         var memory = memories.Memory(
-            new Blueprint<Photo>(photo => photo.MediumId)
+            new EntityBlueprint<Photo>(photo => photo.MediumId)
         );
         var photo = new Photo(Guid.NewGuid());
         var branch = memory.Branches()
@@ -82,34 +80,34 @@ public sealed class IdentifiedMemoryTests
     public async Task Branch_Commit_IsStale_WhenAnotherBranchWroteWhatItRead(ITheoryMemory memories)
     {
         var memory = memories.Memory(
-            new Blueprint<User>(user => user.UserId)
+            new EntityBlueprint<User>(user => user.UserId)
         );
         var ada = new User(Guid.NewGuid(), "Ada");
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(ada);
-        await seeding.Commit();
-        var reading = memory.Branches()
+        await seedingBranch.Save(ada);
+        await seedingBranch.Commit();
+        var readingBranch = memory.Branches()
             .Branch();
-        await reading.Entity<User>(ada.UserId);
-        var writing = memory.Branches()
+        await readingBranch.Entity<User>(ada.UserId);
+        var writingBranch = memory.Branches()
             .Branch();
-        await writing.Save(ada with { Username = "Grace" });
-        await writing.Commit();
-        await reading.Save(ada with { Username = "Ralph" });
+        await writingBranch.Save(ada with { Username = "Grace" });
+        await writingBranch.Commit();
+        await readingBranch.Save(ada with { Username = "Ralph" });
 
         Assert.True(
-            await reading.Commit()
+            await readingBranch.Commit()
                 .Match(_ => false, _ => true)
         );
     }
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
-    public async Task Branch_Commit_Fails_ForATypeNoIdentityWasGivenFor(ITheoryMemory memories)
+    public async Task Branch_Commit_Fails_ForAnEntityNoIdentityWasGivenFor(ITheoryMemory memories)
     {
         var branch = memories.Memory(
-            new Blueprint<User>(user => user.UserId)
+            new EntityBlueprint<User>(user => user.UserId)
         )
             .Branches()
             .Branch();

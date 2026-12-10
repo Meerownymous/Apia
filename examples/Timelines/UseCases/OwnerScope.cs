@@ -1,11 +1,11 @@
 using System.Linq.Expressions;
 using Apia;
-using Apia.Scope;
+using Apia.Memory.Scope;
 using OneOf;
 
 namespace Timelines.UseCases;
 
-/// <summary>Entities of type T whose owner is the one given, who alone sees, changes and removes them.</summary>
+/// <summary>Entities whose owner is the one given, who alone sees, changes and removes them.</summary>
 public sealed class OwnerScope<T>(Expression<Func<T, Guid>> owner, Guid ownerId) : IScope<T>
 {
     // Interpreted: compiling costs more than testing the few entities a scope lives for.

@@ -1,5 +1,5 @@
 using Apia;
-using Apia.Blobs;
+using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Commit;
 using Apia.Test.Shared.Seeding;
 using OneOf;
@@ -115,27 +115,27 @@ public sealed class TimelineDeletionTests
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
-        var gone = new Timeline(Guid.NewGuid(), person, "Travel");
-        var kept = new Timeline(Guid.NewGuid(), person, "Reading");
+        var goneTimeline = new Timeline(Guid.NewGuid(), person, "Travel");
+        var keptTimeline = new Timeline(Guid.NewGuid(), person, "Reading");
         await new Scenario(
             new Seed<Timeline>(
-                gone,
+                goneTimeline,
                 new BelongingPost("gone")
             ),
             new Seed<Timeline>(
-                kept,
+                keptTimeline,
                 new BelongingPost("kept")
             )
         )
             .Plant(memory);
         await new TimelineDeletion(memory.Branches())
-            .Run(new(person, gone.TimelineId));
+            .Run(new(person, goneTimeline.TimelineId));
 
         Assert.Equal(
             ["kept"],
             await memory.Aggregate(
                 new PostsAndLabelsQuery(
-                    new PostsByTimelineQuery(kept.TimelineId)
+                    new PostsByTimelineQuery(keptTimeline.TimelineId)
                 )
             )
                 .Select(listed => listed.Post.Content)

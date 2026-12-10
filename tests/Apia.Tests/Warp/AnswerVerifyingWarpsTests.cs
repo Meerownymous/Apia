@@ -1,8 +1,7 @@
-using Apia.Composition;
 using Apia.Memory.Entities;
+using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
-using Apia.Scope;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -12,16 +11,16 @@ using Xunit;
 
 namespace Apia.Tests.Warp;
 
-/// <summary>Warps checked against their queries' own implementations: a warped question fails when the answers differ or the query opens a type its warp leaves out.</summary>
+/// <summary>Warps checked against their queries' own implementations: a warped question fails when the answers differ or the query opens entities its warp leaves out.</summary>
 public sealed class AnswerVerifyingWarpsTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_AreTheWarps_WhenTheWarpAnswersAsItsQueryDoes(IFreshMemories memories)
     {
-        var written = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var createdAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var author = new User(Guid.NewGuid(), "Ada");
-        var post = new Post(Guid.NewGuid(), author.UserId, "verified", 3, written);
+        var post = new Post(Guid.NewGuid(), author.UserId, "verified", 3, createdAt);
         var memory = memories.Memory(
             new AnswerVerifyingWarps(
                 new EmptyWarps()
@@ -33,12 +32,12 @@ public sealed class AnswerVerifyingWarpsTests
         await branch.Save(author);
         await branch.Save(post);
         await branch.Save(
-            new Comment(Guid.NewGuid(), post.PostId, author.UserId, "and commented", written)
+            new Comment(Guid.NewGuid(), post.PostId, author.UserId, "and commented", createdAt)
         );
         await branch.Commit();
 
         Assert.Equal(
-            new UserPostSummary(post.PostId, author.Username, post.Content, post.LikeCount, 1, written),
+            new UserPostSummary(post.PostId, author.Username, post.Content, post.LikeCount, 1, createdAt),
             (
                 await memory.Aggregate(
                     new UserFeedQuery(author.UserId, 1)
@@ -89,7 +88,7 @@ public sealed class AnswerVerifyingWarpsTests
                 new EmptyWarps()
                     .With(new ReversedAllPostsWarp())
             ),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         );
         var branch = memory.Branches()
             .Branch();
@@ -119,7 +118,7 @@ public sealed class AnswerVerifyingWarpsTests
                         new EmptyWarps()
                             .With(new BlankUserFeedWarp())
                     ),
-                    new ExampleBlueprints()
+                    new ExampleBlueprint()
                 )
                     .Aggregate(
                         new UserFeedQuery(Guid.NewGuid(), 3)
@@ -138,7 +137,7 @@ public sealed class AnswerVerifyingWarpsTests
                                 new GivenPostCountWarp(41)
                             )
                     ),
-                    new ExampleBlueprints()
+                    new ExampleBlueprint()
                 )
                     .Projection(
                         new PostCountQuery(Guid.NewGuid())
@@ -159,7 +158,7 @@ public sealed class AnswerVerifyingWarpsTests
                                         new GivenPostCountWarp(41)
                                     )
                             ),
-                            new ExampleBlueprints()
+                            new ExampleBlueprint()
                         )
                             .Projection(
                                 new PostCountQuery(Guid.NewGuid())
@@ -169,19 +168,19 @@ public sealed class AnswerVerifyingWarpsTests
         );
 
     [Fact]
-    public async Task Projection_Result_FailsNamingTheTypeTheWarpLeavesOut() =>
+    public async Task Projection_Result_FailsNamingTheEntityTheWarpLeavesOut() =>
         Assert.Equal(
-            "PostCountQuery reads Post, which its warp leaves out. Name typeof(Post) in the ReadTypes() of " +
-            "the warp of PostCountQuery, which lists every entity type the warp's own statement reads.",
+            "The warp of PostCountQuery bypasses a scope of Apia.Tests.Entities.Post, which PostCountQuery reads. Have " +
+            "its Bypasses() answer true for every scope of what its own statement reads.",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
                         await new RamMemory(
                             new AnswerVerifyingWarps(
                                 new EmptyWarps()
-                                    .With(new UnlistedPostCountWarp())
+                                    .With(new LeakingPostCountWarp())
                             ),
-                            new ExampleBlueprints()
+                            new ExampleBlueprint()
                         )
                             .Projection(
                                 new PostCountQuery(Guid.NewGuid())
@@ -191,20 +190,19 @@ public sealed class AnswerVerifyingWarpsTests
         );
 
     [Fact]
-    public async Task Projection_Result_FailsNamingTheTypeOfTheQueryItsQueryAsks_WhenTheWarpLeavesItOut() =>
+    public async Task Projection_Result_FailsNamingTheEntityOfTheQueryItsQueryAsks_WhenTheWarpLeavesItOut() =>
         Assert.Equal(
-            "PostAndMeasurementCountQuery reads Measurement, which its warp leaves out. Name typeof(Measurement) in " +
-            "the ReadTypes() of the warp of PostAndMeasurementCountQuery, which lists every entity type the warp's " +
-            "own statement reads.",
+            "The warp of PostAndMeasurementCountQuery bypasses a scope of Apia.Tests.Entities.Measurement, which " +
+            "PostAndMeasurementCountQuery reads. Have its Bypasses() answer true for every scope of what its own statement reads.",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
                         await new RamMemory(
                             new AnswerVerifyingWarps(
                                 new EmptyWarps()
-                                    .With(new HalfListedPostAndMeasurementCountWarp())
+                                    .With(new LeakingPostAndMeasurementCountWarp())
                             ),
-                            new ExampleBlueprints()
+                            new ExampleBlueprint()
                         )
                             .Projection(new PostAndMeasurementCountQuery())
                 )
@@ -217,7 +215,7 @@ public sealed class AnswerVerifyingWarpsTests
             new AnswerVerifyingWarps(new EmptyWarps())
                 .Results(
                     new AllPostsQuery(),
-                    new RamMemory(new ExampleBlueprints())
+                    new RamMemory(new ExampleBlueprint())
                         .Recall(),
                     new AlwaysTrue<Post>()
                 )
@@ -230,24 +228,69 @@ public sealed class AnswerVerifyingWarpsTests
             new AnswerVerifyingWarps(new EmptyWarps())
                 .Result(
                     new PostCountQuery(Guid.NewGuid()),
-                    new RamMemory(new ExampleBlueprints())
+                    new RamMemory(new ExampleBlueprint())
                         .Recall()
                 )
                 .Match(_ => false, _ => true)
         );
 
     [Fact]
-    public void ReadTypes_AreTheWarps() =>
-        Assert.Equal(
-            new[] { typeof(User), typeof(Post), typeof(Comment) },
+    public async Task Aggregate_Results_Fail_WhenTheWarpAnswersOtherwiseWithinScopes() => await
+        Assert.ThrowsAsync<InvalidOperationException>(
+            async () =>
+                await new RamMemory(
+                    new AnswerVerifyingWarps(
+                        new EmptyWarps()
+                            .With(new BlankUserFeedWarp())
+                    )
+                        .Within(new EmptyScopes()),
+                    new ExampleBlueprint()
+                )
+                    .Aggregate(
+                        new UserFeedQuery(Guid.NewGuid(), 3)
+                    )
+                    .ToListAsync()
+        );
+
+    [Fact]
+    public void Within_LeaveOutAWarpThatReadsWhatTheScopesCover() =>
+        Assert.True(
             new AnswerVerifyingWarps(
                 new EmptyWarps()
-                    .With(new BlankUserFeedWarp())
+                    .With(
+                        new GivenPostCountWarp(0)
+                    )
             )
-                .ReadTypes(
-                    new UserFeedQuery(Guid.NewGuid(), 3)
+                .Within(
+                    new EmptyScopes()
+                        .With(
+                            new AuthorScope(Guid.NewGuid())
+                        )
                 )
-                .Match(named => named, _ => Type.EmptyTypes)
+                .Result(
+                    new PostCountQuery(Guid.NewGuid()),
+                    new RamMemory(new ExampleBlueprint())
+                        .Recall()
+                )
+                .Match(_ => false, _ => true)
+        );
+
+    [Fact]
+    public async Task Projection_Result_IsTheWarps_WhenTheWarpDeniesEveryScopeOfWhatItsQueryReads() =>
+        Assert.Equal(
+            0,
+            await new RamMemory(
+                new AnswerVerifyingWarps(
+                    new EmptyWarps()
+                        .With(
+                            new GivenPostCountWarp(0)
+                        )
+                ),
+                new ExampleBlueprint()
+            )
+                .Projection(
+                    new PostCountQuery(Guid.NewGuid())
+                )
         );
 
     [SkippableTheory]

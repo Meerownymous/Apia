@@ -16,7 +16,7 @@ public sealed class PointReadTests
     public async Task Entities_Entity_Answers_WhenAnotherEntitysStoredFormCannotBeParsed()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new FileMemory(directory, new ExampleBlueprints());
+        var memory = new FileMemory(directory, new ExampleBlueprint());
         var sought = new User(Guid.NewGuid(), "sought");
         var branch = memory.Branches()
             .Branch();
@@ -48,27 +48,27 @@ public sealed class PointReadTests
     [Theory]
     [InlineData(1)]
     [InlineData(1000)]
-    public async Task Entities_Entity_ParsesOneEntity_HoweverManyAreStoredUnderTheType(int stored)
+    public async Task Entities_Entity_ParsesOneEntity_HoweverManyAreStored(int stored)
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var parsed = new List<int>();
-        var seeding = new FileMemory(directory, new ExampleBlueprints())
+        var bodySizes = new List<int>();
+        var seedingBranch = new FileMemory(directory, new ExampleBlueprint())
             .Branches()
             .Branch();
         // Counted from one: an id of all zeroes identifies nothing and no backend stores one, which
         // docs/adr/0014-an-id-of-all-zeroes-identifies-nothing.md states.
         foreach (var index in Enumerable.Range(1, stored))
-            await seeding.Save(
+            await seedingBranch.Save(
                 new User(
                     Guid.ParseExact($"{index:x32}", "N"),
                     $"user-{index}"
                 )
             );
-        await seeding.Commit();
+        await seedingBranch.Commit();
         // Composed by hand, so that what the file hands to a parse is counted where it happens.
         var store = new FileStore<User>(
             new IdVerifyingIdentity<User>(new ExampleIdentities()),
-            new DirectoryStagedFiles(
+            new DirectoryFileChangeSet(
                 directory,
                 new DirectoryGuard(
                     directory,
@@ -80,13 +80,13 @@ public sealed class PointReadTests
             new SharedDirectoryGuard(directory, ".apia.visible"),
             new IndexedEntityFiles<User>(
                 directory,
-                new BodySizeNotingEntityJson<User>(new SystemTextEntityJson<User>(), parsed)
+                new BodySizeNotingEntityJson<User>(new SystemTextEntityJson<User>(), bodySizes)
             )
         );
         await store.Entity(
             Guid.ParseExact($"{stored:x32}", "N")
         );
 
-        Assert.Single(parsed);
+        Assert.Single(bodySizes);
     }
 }

@@ -14,4 +14,6 @@ public abstract class StagingEnvelope<T>(IStaging<T> inner) : IStaging<T>
     public IEntities<T> Entities(IStore<T> store) => inner.Entities(store);
 
     public IStagedChanges Changes(IStore<T> store) => inner.Changes(store);
+
+    public IStaging<T> Snapshot() => inner.Snapshot();
 }

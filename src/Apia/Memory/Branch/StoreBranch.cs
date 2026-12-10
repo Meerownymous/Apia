@@ -1,38 +1,176 @@
+using System.Collections.Concurrent;
 using Apia.Identity;
 using Apia.Memory.Branch.Commit;
+using Apia.Memory.Branch.Questions;
+using Apia.Memory.Branch.Revisions;
 using Apia.Memory.Store;
+using Apia.Query;
 using OneOf;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>A branch over the given stores, writing through the given commit.</summary>
+/// <summary>
+/// A branch over the given stores, writing through the given commit; a commit that asks its questions again takes a
+/// turn of the guard.
+/// </summary>
 public sealed class StoreBranch(
     IStores stores,
     IIdentities identities,
+    IStagings staged,
+    IStagings revisions,
+    IGuard guard,
     ICommit commit
 )
     : IBranch
 {
-    private readonly IStagings stagings = new KeyedStagings(identities);
+    private readonly IStores revisionNotingStores = new RevisionNotingStores(stores, revisions);
+    private readonly ConcurrentQueue<(IProjectionQuery<bool> Question, IStagings Snapshot)> questions = new();
+    private readonly Lazy<Guid> revisionId = new(RandomRevisionId);
+
+    /// <summary>The branch that stages its entities under the ids of these identities.</summary>
+    public StoreBranch(IStores stores, IIdentities identities, IGuard guard, ICommit commit)
+        : this(
+            stores,
+            identities,
+            new KeyedStagings(identities),
+            new KeyedStagings(identities),
+            guard,
+            commit
+        )
+    {
+    }
 
     public IRecall Recall() =>
-        new AsRecall(
-            new AllStoredAndStagedEntities(stores, stagings)
+        new QuestionNotingRecall(
+            new AsRecall(
+                new AllStoredAndStagedEntities(stores, staged)
+            ),
+            revisionNotingStores,
+            staged,
+            (question, snapshot) => questions.Enqueue((question, snapshot))
         );
 
     public Task Save<T>(T entity)
     {
-        stagings.Staging<T>()
+        staged.Staging<T>()
             .Save(entity);
+        Renew<T>();
         return Task.CompletedTask;
     }
 
     public Task Delete<T>(Guid id)
     {
-        stagings.Staging<T>()
+        staged.Staging<T>()
             .Delete(id);
+        // An entity without an identity is never stored, and so has no revision to renew.
+        identities.Identity<Revision<T>>()
+            .Switch(_ => Renew<T>(), _ => { });
         return Task.CompletedTask;
     }
 
-    public Task<OneOf<Committed, Stale>> Commit() => commit.Outcome(stagings);
+    public async Task<OneOf<Committed, Stale>> Commit()
+    {
+        var outcome = await Outcome(revisions);
+        return await outcome.Match(
+            committed => Task.FromResult<OneOf<Committed, Stale>>(committed),
+            stale => guard.Run(() => ConfirmedOutcome(stale, revisions))
+        );
+    }
+
+    /// <summary>Saves a revision of the entity.</summary>
+    private void Renew<T>() =>
+        revisions.Staging<Revision<T>>()
+            .Save(
+                new Revision<T>(revisionId.Value)
+            );
+
+    /// <summary>The outcome of what is staged, resting on these revisions, which it leaves unnamed.</summary>
+    private async Task<OneOf<Committed, Stale>> Outcome(IStagings revisionReads)
+    {
+        var outcome = await commit.Write(
+            new JoinedStagings(staged, revisionReads)
+        );
+        return outcome.Match<OneOf<Committed, Stale>>(
+            committed =>
+                new Committed(
+                    WithoutRevisions(committed.Changes)
+                ),
+            stale =>
+                new Stale(
+                    WithoutRevisions(stale.Changes)
+                )
+        );
+    }
+
+    /// <summary>The outcome resting on these revisions, confirmed where it is Stale.</summary>
+    private async Task<OneOf<Committed, Stale>> RepeatedOutcome(IStagings revisionReads)
+    {
+        var outcome = await Outcome(revisionReads);
+        return await outcome.Match(
+            committed => Task.FromResult<OneOf<Committed, Stale>>(committed),
+            stale => ConfirmedOutcome(stale, revisionReads)
+        );
+    }
+
+    /// <summary>
+    /// The stale outcome with every changed answer named; where it names nothing, the outcome resting on the revisions
+    /// of now.
+    /// </summary>
+    private async Task<OneOf<Committed, Stale>> ConfirmedOutcome(Stale stale, IStagings revisionReads)
+    {
+        var movedReads = await revisionReads.Changes(stores)
+            .StaleReads();
+        var renewedReads = movedReads.Count == 0 ? revisionReads : revisionReads.Snapshot();
+        var changedAnswers = movedReads.Count == 0 ? [] : await ChangedAnswers(renewedReads);
+        return await (
+            stale.Changes.Count + changedAnswers.Count > 0
+                ? StaleOutcome(stale, changedAnswers)
+                : RepeatedOutcome(renewedReads)
+        );
+    }
+
+    /// <summary>The stale outcome, naming these answers as well and every read that moved beside them.</summary>
+    private async Task<OneOf<Committed, Stale>> StaleOutcome(Stale stale, IReadOnlyCollection<ChangedAnswer> changedAnswers) =>
+        changedAnswers.Count == 0
+            ? stale
+            : new Stale(
+                await staged.Changes(stores)
+                    .StaleReads(),
+                changedAnswers
+            );
+
+    /// <summary>The questions answered differently now, the revisions their answers rest on noted in these stagings.</summary>
+    private async Task<IReadOnlyCollection<ChangedAnswer>> ChangedAnswers(IStagings revisionReads)
+    {
+        var changedAnswers = new List<ChangedAnswer>();
+        var currentStores = new RevisionNotingStores(stores, revisionReads);
+        foreach (var (question, snapshot) in questions)
+        {
+            var recall = new AsRecall(
+                new AllStoredAndStagedEntities(currentStores, snapshot)
+            );
+            if (!await question.Result(recall))
+                changedAnswers.Add(
+                    new ChangedAnswer($"{question}")
+                );
+        }
+        return changedAnswers;
+    }
+
+    /// <summary>The changes of everything but revisions.</summary>
+    private static IReadOnlyCollection<Changed> WithoutRevisions(IReadOnlyCollection<Changed> changes) =>
+        changes
+            .Where(change => !IsRevision(change.Entity))
+            .ToList();
+
+    private static bool IsRevision(Type entity) =>
+        entity.IsGenericType && entity.GetGenericTypeDefinition() == typeof(Revision<>);
+
+    private static Guid RandomRevisionId()
+    {
+        var ids = new RevisionIds();
+        return ids.ElementAt(
+            Random.Shared.Next(ids.Count)
+        );
+    }
 }

@@ -1,18 +1,20 @@
-using Apia.Composition;
+using Apia.Memory.Entities;
+using Apia.Memory.Scope;
 using Apia.Query;
-using Apia.Scope;
+using Apia.Ram;
 using Apia.Tests.Entities;
+using Apia.Tests.Identity;
 using Apia.Tests.Query;
 using Apia.Tests.Scoping;
 using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>Warps behind a scope name a warp's types only where that warp answers inside the scope.</summary>
+/// <summary>Warps behind a scope answer where their warp bypasses none of it and the scope can test what they return.</summary>
 public sealed class ScopedWarpsTests
 {
     [Fact]
-    public void ReadTypes_AreNone_WhenTheProjectionsWarpNamesAScopedType() =>
+    public void Result_IsNone_WhenTheProjectionsWarpReadsWhatTheScopeCovers() =>
         Assert.True(
             new ScopedWarps(
                 new EmptyWarps()
@@ -24,16 +26,17 @@ public sealed class ScopedWarpsTests
                         new AuthorScope(Guid.NewGuid())
                     )
             )
-                .ReadTypes(
-                    new PostCountQuery(Guid.NewGuid())
+                .Result(
+                    new PostCountQuery(Guid.NewGuid()),
+                    new RamMemory(new ExampleBlueprint())
+                        .Recall()
                 )
                 .Match(_ => false, _ => true)
         );
 
     [Fact]
-    public void ReadTypes_AreTheWarps_WhenTheAggregatesWarpNamesOnlyTheScopedTypeItReturns() =>
-        Assert.Equal(
-            new[] { typeof(Post) },
+    public void Results_AreTheWarps_WhenTheScopeCoversOnlyWhatTheAggregateReturns() =>
+        Assert.True(
             new ScopedWarps(
                 new EmptyWarps()
                     .With(
@@ -46,12 +49,17 @@ public sealed class ScopedWarpsTests
                         new ConditionedAuthorScope(Guid.NewGuid())
                     )
             )
-                .ReadTypes(new AllPostsQuery())
-                .Match(named => named, _ => Type.EmptyTypes)
+                .Results(
+                    new AllPostsQuery(),
+                    new RamMemory(new ExampleBlueprint())
+                        .Recall(),
+                    new AlwaysTrue<Post>()
+                )
+                .Match(_ => true, _ => false)
         );
 
     [Fact]
-    public void ReadTypes_AreNone_WhenTheScopeOfTheResultTypeStatesNoCondition() =>
+    public void Results_AreNone_WhenTheScopeOfTheResultsStatesNoCondition() =>
         Assert.True(
             new ScopedWarps(
                 new EmptyWarps()
@@ -65,12 +73,17 @@ public sealed class ScopedWarpsTests
                         new AuthorScope(Guid.NewGuid())
                     )
             )
-                .ReadTypes(new AllPostsQuery())
+                .Results(
+                    new AllPostsQuery(),
+                    new RamMemory(new ExampleBlueprint())
+                        .Recall(),
+                    new AlwaysTrue<Post>()
+                )
                 .Match(_ => false, _ => true)
         );
 
     [Fact]
-    public void ReadTypes_AreNone_WhenTheAggregatesWarpNamesAScopedTypeItDoesNotReturn() =>
+    public void Results_AreNone_WhenTheAggregatesWarpReadsWhatTheScopeCovers() =>
         Assert.True(
             new ScopedWarps(
                 new EmptyWarps()
@@ -80,8 +93,11 @@ public sealed class ScopedWarpsTests
                         new AuthorScope(Guid.NewGuid())
                     )
             )
-                .ReadTypes(
-                    new UserFeedQuery(Guid.NewGuid(), 3)
+                .Results(
+                    new UserFeedQuery(Guid.NewGuid(), 3),
+                    new RamMemory(new ExampleBlueprint())
+                        .Recall(),
+                    new AlwaysTrue<UserPostSummary>()
                 )
                 .Match(_ => false, _ => true)
         );

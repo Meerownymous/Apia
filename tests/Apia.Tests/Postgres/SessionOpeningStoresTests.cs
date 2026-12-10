@@ -16,7 +16,7 @@ public sealed class SessionOpeningStoresTests
             new SessionOpeningStores(
                 DocumentStore.For("Host=localhost"),
                 new ExampleIdentities(),
-                new EmptyTargetedStores<IDocumentSession>()
+                new EmptyChangeStagingStores<IDocumentSession>()
             )
                 .Store<Post>()
                 .Write(

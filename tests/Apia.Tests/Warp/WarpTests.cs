@@ -1,7 +1,6 @@
-using Apia.Composition;
+using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
-using Apia.Scope;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Query;
@@ -22,7 +21,7 @@ public sealed class WarpTests
                 .With(
                     new GivenAllPostsWarp(answer)
                 ),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         );
         var branch = memory.Branches()
             .Branch();
@@ -44,7 +43,7 @@ public sealed class WarpTests
     [Fact]
     public async Task Aggregate_Results_ComeFromTheQuery_WhenNoWarpWasGiven()
     {
-        var memory = new RamMemory(new ExampleBlueprints());
+        var memory = new RamMemory(new ExampleBlueprint());
         var stored = new Post(Guid.NewGuid(), Guid.NewGuid(), "from the store", 0, DateTime.UtcNow);
         var branch = memory.Branches()
             .Branch();
@@ -68,7 +67,7 @@ public sealed class WarpTests
         var memory = new RamMemory(
             new EmptyWarps()
                 .With(new BlankUserFeedWarp()),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         );
 
         Assert.Equal(
@@ -91,7 +90,7 @@ public sealed class WarpTests
                 .With(
                     new GivenPostCountWarp(41)
                 ),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         );
 
         Assert.Equal(
@@ -107,7 +106,7 @@ public sealed class WarpTests
         Assert.Equal(
             41,
             await new ScopedMemory(
-                new RamMemory(new ExampleBlueprints()),
+                new RamMemory(new ExampleBlueprint()),
                 new EmptyWarps()
                     .With(
                         new GivenMeasurementCountWarp(41)
@@ -130,7 +129,7 @@ public sealed class WarpTests
                         .With(
                             new GivenPostCountWarp(41)
                         ),
-                    new ExampleBlueprints()
+                    new ExampleBlueprint()
                 ),
                 new EmptyWarps(),
                 new EmptyScopes()

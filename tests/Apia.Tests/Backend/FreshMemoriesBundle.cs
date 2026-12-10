@@ -24,10 +24,10 @@ public sealed class FreshMemoriesBundle : TheoryData<IFreshMemories>
 
     private static string Connection() => Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
 
-    private static IFreshMemories Postgres(string connection, Func<string, IFreshMemories> reached) =>
+    private static IFreshMemories Postgres(string connection, Func<string, IFreshMemories> connectionAsMemories) =>
         connection.Length == 0
             ? new UnreachableFreshMemories(
                 "APIA_POSTGRES_CONNECTION is not set, so no database was available to run against"
             )
-            : reached(connection);
+            : connectionAsMemories(connection);
 }

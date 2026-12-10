@@ -1,6 +1,6 @@
 using Apia.Query;
 using Apia.Ram;
-using Apia.Scope;
+using Apia.Memory.Scope;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Scoping;
@@ -14,30 +14,30 @@ public sealed class ScopedReadTests
     [Theory]
     [ClassData(typeof(AuthorScopeBundle))]
     public async Task Entities_Matching_StreamsTheScopesEntitiesSatisfyingTheCondition(
-        Func<Guid, IScope<Post>> scope
+        Func<Guid, IScope<Post>> authorIdAsScope
     )
     {
         var author = Guid.NewGuid();
-        var memory = new RamMemory(new ExampleBlueprints());
-        var seeding = memory.Branches()
+        var memory = new RamMemory(new ExampleBlueprint());
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(
+        await seedingBranch.Save(
             new Post(Guid.NewGuid(), author, "mine, liked", 7, DateTime.UnixEpoch)
         );
-        await seeding.Save(
+        await seedingBranch.Save(
             new Post(Guid.NewGuid(), author, "mine, unliked", 1, DateTime.UnixEpoch)
         );
-        await seeding.Save(
+        await seedingBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's, liked", 9, DateTime.UnixEpoch)
         );
-        await seeding.Commit();
+        await seedingBranch.Commit();
 
         Assert.Equal(
             new[] { "mine, liked" },
             await new ScopedEntities<Post>(
                 memory.Recall()
                     .Entities<Post>(),
-                scope(author)
+                authorIdAsScope(author)
             )
                 .Matching(post => post.LikeCount > 3)
                 .Select(post => post.Content)

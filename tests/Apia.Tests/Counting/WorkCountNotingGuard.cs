@@ -7,8 +7,8 @@ public sealed class WorkCountNotingGuard(IGuard inner, List<int> flight) : IGuar
 {
     private int inside;
 
-    public Task<TOutcome> Outcome<TOutcome>(Func<Task<TOutcome>> work) =>
-        inner.Outcome(async () =>
+    public Task<TOutcome> Run<TOutcome>(Func<Task<TOutcome>> work) =>
+        inner.Run(async () =>
         {
             var entered = Interlocked.Increment(ref inside);
             lock (flight)

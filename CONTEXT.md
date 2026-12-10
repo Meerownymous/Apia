@@ -12,26 +12,23 @@ Everything a **Memory** stores, identified by a Guid.
 _Avoid_: Record, document, item, content
 
 **Blob**:
-An **Entity** of opaque raw data of any size, read and written as a stream; an entity type of its own,
+An **Entity** of opaque raw data of any size, read and written as a stream; an entity of its own,
 referred to by id.
 _Avoid_: Attachment, streamable, asset, file, binary
 
 **Blueprint**:
-One **Entity** type of a **Memory**: its id and the **Features** it has (`Blueprint<T>`).
-_Avoid_: Mapping, schema, registration, model
+What a **Memory** is to hold: **Entities**, each with its id and the **Features** it has (`IBlueprint`; one entity is
+an `EntityBlueprint<T>`, several are a `JoinedBlueprint`), and imprinted onto one. It is free of any **Backend**.
+_Avoid_: Mapping, schema, registration, model, setup, configuration
 
 **Feature**:
-What a **Memory** offers for an **Entity** type beyond storing it (`IFeature`; `BlobFeature`).
+What a **Memory** offers for an **Entity** beyond storing it (`IFeature`; `BlobFeature`).
 _Avoid_: Plugin, extension, capability
 
 **Memory**:
 The one object a bounded context's state goes through, handed out as a **Recall** or as **Branches**
 (`IMemory`; `RamMemory`, `FileMemory`, `PostgresMemory`).
 _Avoid_: Repository, context, store
-
-**Blueprint**:
-What a **Memory** is to hold, declared free of any **Backend**: the identities of its entity types.
-_Avoid_: Setup, configuration, schema
 
 **Theory memory**:
 A **Backend** at one location, such as a directory or a database schema, in which a test builds a **Blueprint**
@@ -64,7 +61,7 @@ A place beneath the **Memory** where a part is replaced by a specialised one: th
 _Avoid_: Theme, hook, plug-in point
 
 **Entities**:
-Read access to the entities of one type; the store keeps them, the entities ask it.
+Read access to what a **Memory** keeps of one **Entity**; the store keeps them, the entities ask it.
 _Avoid_: Vault, repository
 
 **Condition**:
@@ -73,7 +70,18 @@ alike.
 _Avoid_: Predicate, filter, expression, where clause
 
 **Store**:
-The persistence of one entity type in one backend, committing in its memory's one transaction.
+The persistence of one **Entity** in one backend, committing in its memory's one transaction.
+
+**Change set**:
+The changes of several **Stores**, staged together and written as one: the files of a directory
+(`IFileChangeSet`), the writings in the process (`IWritingChangeSet`), a session of Marten
+(`IDocumentSession`).
+_Avoid_: Target, staged files, staged writings
+
+**Added store**:
+The **Store** an application adds for one **Entity**, staging in the **Change set** of its memory
+(`IChangeStagingStores`).
+_Avoid_: Specialised store, targeted store, change set store
 
 **Branch**:
 A unit of work and the way to write: reads through it see its staged changes, and a commit makes them
@@ -91,17 +99,31 @@ The flush of a branch, all or nothing, its comparison and its write made one ste
 **Stale**.
 
 **Stale**:
-The outcome of a commit whose reads went out of date, naming each one; the use case decides what follows.
+The outcome of a commit whose reads went out of date, naming each **Changed** entity and each **Changed answer**;
+the use case decides what follows, and Apia never repeats a branch.
 
 **Changed**:
-An entity a branch read that another branch has written since, named by type and id.
+An entity a branch read that another branch has written since, named by what it is and its id.
+
+**Question**:
+A **Query** that answers itself or a stream of **Entities**, asked through a **Branch** and remembered with its answer
+and the entities it opened, so the commit asks it again
+([ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md)).
+
+**Changed answer**:
+A **Question** whose answer differs at commit, named by its query as the query prints.
+
+**Revision**:
+Stands for everything stored of one **Entity** (`Revision<Post>` for all posts), written anew by every commit that
+writes one; a **Question** is asked again where a revision of its entities moved
+([ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md)).
 
 **Absent**:
 An id a branch read as empty, remembered so that an entity arriving under it makes the commit **Stale**.
 _Avoid_: Missing, empty, not found (NotFound is a read's answer)
 
 **Query**:
-A question asked of a **Memory**, carrying its own implementation. The entity types it reads are noted
+A question asked of a **Memory**, carrying its own implementation. The entities it reads are noted
 each time it answers.
 
 **Aggregate**:
@@ -113,7 +135,7 @@ _Avoid_: View
 
 **Warp**:
 A backend-specific implementation of a **Query**, chosen at composition, reaching the same answer by a
-shorter way within every **Scope**. Names the entity types its own statement reads.
+shorter way. Says which **Scopes** it bypasses; within those the **Query** answers itself.
 _Avoid_: Override, Boost, Speedup
 
 **Scope**:

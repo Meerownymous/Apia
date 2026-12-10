@@ -4,7 +4,7 @@ namespace Apia.Memory.Store;
 /// <param name="gate">The permits: <c>new SemaphoreSlim(20, 20)</c> lets twenty pieces of work run at once.</param>
 public sealed class ProcessGuard(SemaphoreSlim gate) : IGuard
 {
-    public async Task<TOutcome> Outcome<TOutcome>(Func<Task<TOutcome>> work)
+    public async Task<TOutcome> Run<TOutcome>(Func<Task<TOutcome>> work)
     {
         await gate.WaitAsync();
         try

@@ -13,7 +13,7 @@ and `ITheoryMemory`, one backend at one location in which a theory builds its me
 [ClassData(typeof(TheoryMemoryBundle))]
 public async Task Memory_HoldsWhatABranchCommits(ITheoryMemory backend)
 {
-    var memory = new Blueprint<User>(user => user.UserId)
+    var memory = new EntityBlueprint<User>(user => user.UserId)
         .In(backend);
 }
 ```

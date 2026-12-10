@@ -1,7 +1,6 @@
-using Apia.Blobs;
-using Apia.Composition;
-using Apia.Memory;
+using Apia.Memory.Blobs;
 using Apia.Memory.Store;
+using Apia.Memory;
 using Apia.Postgres;
 using Apia.Query;
 using Apia.Tests.Entities;
@@ -14,51 +13,51 @@ namespace Apia.Tests.Backend;
 
 /// <summary>
 /// Memories in Postgres at the given connection, each in a schema and a small pool of its own, committing as widely
-/// as that pool, with the given specialised stores.
+/// as that pool, with the given added stores.
 /// </summary>
-public sealed class FreshPostgresMemories(string connection, int pool, ITargetedStores<IDocumentSession> stores)
+public sealed class FreshPostgresMemories(string connection, int pool, IChangeStagingStores<IDocumentSession> changeStagingStores)
     : IFreshMemories
 {
-    private const int Pool = 12;
+    private const int POOL_SIZE = 12;
 
-    public FreshPostgresMemories(string connection, int pool = Pool)
-        : this(connection, pool, new EmptyTargetedStores<IDocumentSession>())
+    public FreshPostgresMemories(string connection, int pool = POOL_SIZE)
+        : this(connection, pool, new EmptyChangeStagingStores<IDocumentSession>())
     {
     }
 
-    public FreshPostgresMemories(string connection, ITargetedStores<IDocumentSession> stores)
-        : this(connection, Pool, stores)
+    public FreshPostgresMemories(string connection, IChangeStagingStores<IDocumentSession> changeStagingStores)
+        : this(connection, POOL_SIZE, changeStagingStores)
     {
     }
 
-    public IMemory Memory(IWarps warps) => Composed(warps, stores, documents => new PostgresContents(documents));
+    public IMemory Memory(IWarps warps) => Composed(warps, changeStagingStores, documents => new PostgresContents(documents));
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
         Composed(
             warps,
-            stores.With(_ => store),
+            changeStagingStores.With(_ => store),
             documents => new PostgresContents(documents)
         );
 
-    public IMemory Memory(IWarps warps, IContents contents) => Composed(warps, stores, _ => contents);
+    public IMemory Memory(IWarps warps, IContents contents) => Composed(warps, changeStagingStores, _ => contents);
 
     private IMemory Composed(
         IWarps warps,
-        ITargetedStores<IDocumentSession> specialised,
-        Func<IDocumentStore, IContents> contents
+        IChangeStagingStores<IDocumentSession> changeStagingStores,
+        Func<IDocumentStore, IContents> documentsAsContents
     ) =>
         Composed(
             Documents(),
             warps,
-            specialised,
-            contents
+            changeStagingStores,
+            documentsAsContents
         );
 
     private IMemory Composed(
         IDocumentStore documents,
         IWarps warps,
-        ITargetedStores<IDocumentSession> specialised,
-        Func<IDocumentStore, IContents> contents
+        IChangeStagingStores<IDocumentSession> changeStagingStores,
+        Func<IDocumentStore, IContents> documentsAsContents
     ) =>
         new PostgresMemory(
             documents,
@@ -66,9 +65,9 @@ public sealed class FreshPostgresMemories(string connection, int pool, ITargeted
             new ProcessGuard(
                 new SemaphoreSlim(pool, pool)
             ),
-            specialised,
-            new ExampleBlueprints(
-                contents(documents)
+            changeStagingStores,
+            new ExampleBlueprint(
+                documentsAsContents(documents)
             )
         );
 

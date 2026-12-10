@@ -1,5 +1,4 @@
-using Apia.Composition;
-using Apia.Test.Shared.Seeding;
+using Apia.Memory.Blueprint;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
 using Xunit;
@@ -12,9 +11,9 @@ public sealed class PlantableEnvelopeTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Plant_SavesWhatTheEnvelopeWraps(ITheoryMemory backend)
     {
-        var memory = new JoinedBlueprints(
-            new Blueprint<User>(user => user.UserId),
-            new Blueprint<Post>(post => post.PostId)
+        var memory = new JoinedBlueprint(
+            new EntityBlueprint<User>(user => user.UserId),
+            new EntityBlueprint<Post>(post => post.PostId)
         )
             .In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
@@ -32,9 +31,9 @@ public sealed class PlantableEnvelopeTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Stage_LeavesTheCommitToTheCaller(ITheoryMemory backend)
     {
-        var memory = new JoinedBlueprints(
-            new Blueprint<User>(user => user.UserId),
-            new Blueprint<Post>(post => post.PostId)
+        var memory = new JoinedBlueprint(
+            new EntityBlueprint<User>(user => user.UserId),
+            new EntityBlueprint<Post>(post => post.PostId)
         )
             .In(backend);
         var userId = Guid.NewGuid();

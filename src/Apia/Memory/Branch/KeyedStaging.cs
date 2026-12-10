@@ -12,8 +12,8 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
 {
     private readonly Dictionary<Guid, T> saved = new();
     private readonly HashSet<Guid> removed = new();
-    private readonly Dictionary<Guid, Guid> found = new();
-    private readonly HashSet<Guid> absent = new();
+    private readonly Dictionary<Guid, Guid> foundVersions = new();
+    private readonly HashSet<Guid> absentIds = new();
 
     public void Save(T entity)
     {
@@ -38,8 +38,19 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
 
     public IStagedChanges Changes(IStore<T> store) => new KeyedStagedChanges(this, store);
 
+    public IStaging<T> Snapshot()
+    {
+        var (saves, removals) = StandingChanges();
+        var copy = new KeyedStaging<T>(identity);
+        foreach (var id in removals)
+            copy.Delete(id);
+        foreach (var save in saves)
+            copy.saved[save.Key] = save.Value;
+        return copy;
+    }
+
     /// <summary>The staged saves and removals as they stand now, which later changes leave as they are.</summary>
-    private (IReadOnlyDictionary<Guid, T> Saves, IReadOnlySet<Guid> Removals) Standing()
+    private (IReadOnlyDictionary<Guid, T> Saves, IReadOnlySet<Guid> Removals) StandingChanges()
     {
         lock (saved)
             return (new Dictionary<Guid, T>(saved), new HashSet<Guid>(removed));
@@ -56,28 +67,25 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
     }
 
     /// <summary>The reads noted: each id found, at its version, and each id found absent.</summary>
-    private Reads Reads() => new(found, absent);
+    private Reads Reads() => new(foundVersions, absentIds);
 
     /// <summary>The id of this entity.</summary>
     private Guid Id(T entity) => identity.Of(entity);
 
-    /// <summary>
-    /// The stored entity, noted at the version it was first read at, so a read that has moved by the next reading
-    /// still counts.
-    /// </summary>
+    /// <summary>The stored entity, its version noted unless an earlier one is.</summary>
     private T Noted(Versioned<T> stored)
     {
         var id = Id(stored.Entity);
-        lock (found)
-            found.TryAdd(id, stored.Version);
+        lock (foundVersions)
+            foundVersions.TryAdd(id, stored.Version);
         return stored.Entity;
     }
 
     /// <summary>The absence of this id, noted.</summary>
     private NotFound NotedAbsence(Guid id)
     {
-        lock (absent)
-            absent.Add(id);
+        lock (absentIds)
+            absentIds.Add(id);
         return new NotFound(id);
     }
 
@@ -101,30 +109,30 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
         /// <summary>The conditions as one test, compiled at its first use.</summary>
         private static Func<T, bool> Satisfying(IReadOnlyCollection<Expression<Func<T, bool>>> conditions)
         {
-            var compiled = new Lazy<List<Func<T, bool>>>(() =>
+            var compiledConditions = new Lazy<List<Func<T, bool>>>(() =>
                 conditions.Select(condition => condition.Compile())
                     .ToList()
             );
-            return entity => compiled.Value.All(satisfied => satisfied(entity));
+            return entity => compiledConditions.Value.All(satisfied => satisfied(entity));
         }
 
         private async IAsyncEnumerable<T> Overlay(IAsyncEnumerable<T> stored, Func<T, bool> satisfied)
         {
-            var (saves, removals) = staging.Standing();
-            var seen = new HashSet<Guid>();
+            var (saves, removals) = staging.StandingChanges();
+            var seenIds = new HashSet<Guid>();
             await foreach (var entity in stored)
             {
                 var id = staging.Id(entity);
                 if (removals.Contains(id))
                     continue;
-                seen.Add(id);
+                seenIds.Add(id);
                 if (!saves.TryGetValue(id, out var replacement))
                     yield return entity;
                 else if (satisfied(replacement))
                     yield return replacement;
             }
             foreach (var addition in saves)
-                if (!seen.Contains(addition.Key) && satisfied(addition.Value))
+                if (!seenIds.Contains(addition.Key) && satisfied(addition.Value))
                     yield return addition.Value;
         }
     }
@@ -135,12 +143,12 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
         public async Task<IReadOnlyCollection<Changed>> StaleReads()
         {
             // One question for every id read, and none where nothing was read.
-            var asked = new ReadIds(staging.Reads());
-            return asked.Count == 0
+            var ids = new ReadIds(staging.Reads());
+            return ids.Count == 0
                 ? Array.Empty<Changed>()
                 : new StaleIds(
                     staging.Reads(),
-                    await store.Versions(asked)
+                    await store.Versions(ids)
                 )
                     .Select(id => new Changed(typeof(T), id))
                     .ToList();

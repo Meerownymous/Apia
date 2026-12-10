@@ -23,6 +23,9 @@ build checks; a review holds the rest.
 - Objects have behaviour in place of getters and setters.
 - Everything is public or private. The primary constructor of an abstract class is protected by the language, and passes.
 - Static code is private helpers and extension methods.
+- A class has no static field. What several instances share is an object handed to them, and a value that never changes
+  is a `const`: `IdVerifyingIdentity` kept its compiled ids in a static table, and `EntityIdentities` now holds the one
+  it compiles.
 - A helper that one class alone uses, and whose object stays inside it, is a private type nested in that class:
   `PostTagging` holds its `TagIdentityFromPostAndLabel`.
 - Reflection is limited to type inspection.
@@ -43,13 +46,50 @@ build checks; a review holds the rest.
 
 ## Names
 
+- A name answers what the signature leaves open. Cover the name and read the rest. A signature that leaves nothing
+  open takes the plain word of the domain: `IRecall Recall()`, `IBlueprint[] blueprints`. This holds for every name a
+  change brings: classes, methods, parameters, locals, tests.
+
+  | The signature | What it leaves open | The name |
+  | --- | --- | --- |
+  | `IMemory ___(IMemory)` | what becomes of the memory | `Imprinted`, where `Memory` stood |
+  | `Func<IIdentities, IMemory> ___` | what it makes of what | `identitiesAsMemory`, where `plain` stood |
+  | `bool ___(T entity)` | which fact it states | `Includes` |
+
 - An object's name says what it is. `Handler`, `Producer` and `Factory` are avoided.
 - An interface is named for how it behaves, whoever uses it: `IGuard` gives each piece of work its turn.
-- A class is named for what is special about it: `StoreCommit` is an `ICommit`. Its interface's name without
-  the `I` says nothing special and is left free.
-- A method that returns something is a noun, and one that acts is a verb. A `bool` method states a fact: `Includes`,
-  `CanWrite`.
-- A namespace is named for its folder, and a folder's name is one that no type already has
+- A class is named for what is special about it, and the name says what that is. `SpecialisedStores` says only that
+  something is different, and a reader asks "specialised in what?"; `ChangeStagingStores` answers: they stage changes.
+  `Special`, `Custom`, `Plain` and `Default` leave the same question open.
+- A class carries the noun of its interface in the number the interface has, and a word of its own. `Blueprint<T>`, an
+  `IBlueprints`, broke both halves: the bare name says nothing special, and the one class had the plural's interface.
+  It became `EntityBlueprint<T>`, an `IBlueprint`.
+- The pillars of the library are pictures and carry its story: `Memory`, `Recall`, `Blueprint`, `Branch`, `Warp`. Each
+  lends its picture to the names around it: a blueprint imprints, a warp bypasses. Every other word is meant literally.
+- A method and a function have their own shapes ([Methods and functions](#methods-and-functions)).
+- A private static method is named like an object, for what it represents: `WithoutRevisions`. Its doc comment describes
+  that, the mechanism left to the code.
+- A constant is written in capitals and named for the quantity or the thing it is, its unit included: `MAX_LOG_BYTES`,
+  `TURN_FILE_NAME`. A constant is a `const`, and it alone is written in capitals. A number that stands for something
+  is a constant, and one built from others spells the sum: `HEAD_BYTES = LONG_DIGITS + 1`.
+- A name leaves the word `Type` out, and so does every sentence about the domain: a doc comment, the glossary, a
+  report. They speak of the entity. The signature already says `<T>`, and a comment that spells it out describes the
+  compiler's view:
+
+  | Spells out the signature | Speaks of the entity |
+  | --- | --- |
+  | A blueprint of one entity type. | A blueprint of one entity. |
+  | The store holding entities of type T. | The store of one entity. |
+  | Scopes, one for each entity type they cover. | Scopes, one for each entity they cover. |
+
+  Names follow the same rule: what an `IBlueprint[]` hands over are `blueprints`, and a commit changed an `Entity`.
+- An adjective needs its noun, for a name read alone answers "what?": the method `Plain()` became `StoreMemory()`. A
+  participle takes its noun from the argument: `Imprinted(memory)`. This holds for parameters and locals too: `rested`
+  became `revisionReads`. The standing adjectives ([Words](#words)) stand alone, and so does a `bool`, for it states a
+  fact: `known`.
+- What an object belongs to is shown by the folder it stands in, and by where that folder stands. Its name and its doc
+  comment leave it out.
+- Namespaces follow the folders, and a folder's name is one that no type already has
   ([ADR-0011](adr/0011-a-namespace-is-named-for-its-folder.md)).
 
 ### Finding a name
@@ -59,8 +99,10 @@ build checks; a review holds the rest.
 2. Read the names of every other implementer of the interface: `git grep -nE ": (IStore|StoreEnvelope)(<|\(|$)"`.
 3. End the name with the noun of the interface, in its number: an `IStore` ends in `Store`, an `IStores` in `Stores`.
    This noun belongs to the implementers, so a reader who meets it knows the members.
-4. Put in front what the others lack, in one of the [shapes](#shapes) and with the [words](#words) in use.
-5. Hold the name against the [questions](#questions-to-a-name).
+4. Put in front what the others lack, in one of the [shapes](#shapes) and with the [words](#words) in use. It is a
+   thing or a deed: `Store`, `ChangeStaging`.
+5. Ask every adjective back: in what, how, by whom? The name holds the answer.
+6. Hold the name against the [questions](#questions-to-a-name).
 
 The sentence "The given contents, noting the location of each write and each removal" is an `IContents`, and its
 noting sets it apart: `LocationNotingContents`.
@@ -70,13 +112,13 @@ noting sets it apart: `LocationNotingContents`.
 | The object | Its name | Examples |
 | --- | --- | --- |
 | keeps its data in a medium | medium, noun | `RamMemory`, `FileStore`, `PostgresContents` |
-| is made of another object | noun of that object, noun | `StoreCommit`, `StoreBranch`, `BlueprintMemory` |
+| is made of another object | noun of that object, noun | `StoreCommit`, `StoreBranch`, `StoreMemory()` |
 | does something of its own in a call it passes on | what it acts on, verb in -ing, noun | `ConditionVerifyingEntities`, `TurnTakingStore`, `RetryingCommit` |
-| gives back what another one holds, selected or changed | participle, noun | `ScopedRecall`, `WarpedMemory`, `StoredEntities` |
-| is several as one | `Joined`, noun | `JoinedIdentities`, `JoinedBlueprints` |
+| gives back what another one holds, selected or changed | participle, noun | `ScopedRecall`, `WarpedMemory`, `ImprintedMemory`, `StoredEntities` |
+| is several as one | `Joined`, noun | `JoinedIdentities`, `JoinedBlueprint` |
 | is everything of a kind | `All` ahead of every other word | `AllStoredEntities`, `AllBlobEntities` |
 | is a collection extended by one | noun in its number, `With` | `IdentitiesWith`, `WarpsWithProjection`, `ScopesWith` |
-| is a collection of one type | noun in its number, `OfType` | `IdentitiesOfType` |
+| is about one entity | `Entity`, noun | `EntityBlueprint`, `EntityIdentities` |
 | is a collection of nothing | `Empty`, noun | `EmptyIdentities`, `EmptyWarps` |
 | turns what it is given into an `X` and adds nothing | `AsX` | `AsIdentity`, `AsMemory` |
 | answers with what it is given | `Given`, noun | `GivenContent`, `GivenPostCountWarp` |
@@ -84,13 +126,52 @@ noting sets it apart: `LocationNotingContents`.
 | is an outcome | what came of it | `Committed`, `Stale`, `NoSuchPost` |
 | is an extension class | the one thing it composes, singular, `Smarts` | `IdentitySmarts`, `ScopeSmarts` |
 
+#### A noun or a participle in front
+
+A noun in front leaves open how it belongs to the noun behind it, so a reader fills the gap with the names they know. A
+`FileStore` keeps its data in files, and by that pattern a `BlueprintMemory` keeps blueprints. It keeps entities, and
+the blueprints only shaped it: the name sends the reader the wrong way.
+
+A participle fills the gap, for its verb says what happened. An `ImprintedMemory` is a memory, and something imprinted
+it. Who did follows from the verb, which belongs to one pillar alone: blueprints imprint, warps warp, scopes scope. So
+the participle names the doer along with the deed, and the name stands beside `WarpedMemory` and `ScopedMemory`.
+
+- A noun stands in front where the object keeps its data in it, or is made of it: `FileStore`, `StoreCommit`.
+- A participle stands in front where something was done to the object. Its verb is the one the doer brings along.
+
 Queries, use cases, identities and test classes have their shapes under [Query](#query), [Folders](#folders) and
 [Tests](#tests).
+
+### Methods and functions
+
+| The method or the function | Its name | Examples |
+| --- | --- | --- |
+| hands out something of its own | noun | `memory.Recall()`, `blueprint.Identities()` |
+| gives back what it is handed, changed | participle, the argument its noun | `blueprint.Imprinted(memory)`, `Included(results)` |
+| gives back its collection, one thing more or less | `With`, `Without` | `identities.With(member)`, `WithoutRevisions(changes)` |
+| makes something else of what it is handed | what it makes, and `AsX` where only the form changes | `Summaries(author)`, `AsJson(results)` |
+| acts | verb, and it stays one where it answers what came of it | `branch.Save(post)`, `branch.Commit()`, `guard.Run(work)` |
+| answers a `bool` | the fact it states | `scope.Includes(post)`, `CanWrite(post)` |
+| is handed over, and makes one thing of another | `XasY` | `identitiesAsMemory`, `wishAsOwnerId` |
+| is handed over, and takes nothing or several things | what it gives | `now`, `answer` |
+| is handed over, and answers a `bool` | the fact it states | `bypasses` |
+
+Finding one:
+
+1. Write the call as its caller has it, a gap for the name: `blueprint.___(memory)`.
+2. Say what the owner does to the argument, with the verb its own name brings along: a blueprint imprints, a scope
+   narrows, a warp bypasses. The shape turns the verb into the name.
+3. Write three candidates, and hold each against the [questions](#questions-to-a-name). `Memory` leaves open
+   what the signature leaves open, `Extended` would be true of any decorator, `Imprinted` stays.
+4. Read the call aloud: `blueprint.Imprinted(memory)`.
+5. Where every candidate fails, the signature is at fault: a parameter too many, or two jobs in one. Change it, and
+   the name is there. `IIdentities Extended<T>(IIdentities)` took the identities it added to and found no name of its
+   own; `IIdentities Identities<T>()` gives those of the feature alone.
 
 ### Words
 
 A word has one meaning throughout, and a meaning has one word. The [glossary](../CONTEXT.md) holds the words of the
-domain and those to avoid; these are the words for what objects do:
+domain and those to avoid; these are the words for what objects do. The first six are the standing adjectives:
 
 | Word | Meaning |
 | --- | --- |
@@ -98,7 +179,9 @@ domain and those to avoid; these are the words for what objects do:
 | `inner` | the parameter that a decorator decorates |
 | `staged` | waiting to be written |
 | `stored` | written, and there for everyone |
+| `saved`, `removed` | handed over to be written, to be deleted |
 | `Noting` | writing down what passes, into what it is given |
+| `Staging` | laying changes ready to be written |
 | `Verifying` | letting pass what holds, and throwing at the rest |
 | `Resolving` | putting the value in place of what stands for it |
 | `TurnTaking` | running while it holds a turn of a guard |
@@ -114,7 +197,9 @@ Each question has turned a name down before.
 | --- | --- | --- |
 | Is it true wherever the object is used? | `BranchContents`, `ITestDatabase` | `LocationNotingContents`, `ITemporaryDatabase` |
 | Would it be false for every other implementer? | `CommitStep`, `Blob` | `StoreCommit`, `AsBlob` |
-| Is every word meant literally? | `Vault`, `PatientCommitStep` | `Entities`, `RetryingCommit` |
+| Does it say what sets the object apart? `Specialised` says only that something does. | `SpecialisedStores`, `PlainMemory()` | `ChangeStagingStores`, `StoreMemory()` |
+| Is a noun in front what the object is made of, or keeps its data in? A `BlueprintMemory` reads as one that keeps blueprints. | `BlueprintMemory` | `ImprintedMemory` |
+| Is every word meant literally, the [pillars](#names) aside? | `Vault`, `PatientCommitStep` | `Entities`, `RetryingCommit` |
 | Is the adjective true of its noun? Conditions are translatable, and entities are read. | `TranslatableEntities`, `IndelibleAuthorScope` | `ConditionVerifyingEntities`, `DeletionForbiddingAuthorScope` |
 | Does it say which kind of object it is? | `GivenPostCount`, `LabelsOfPost` | `GivenPostCountWarp`, `BelongingTags` |
 | Does its noun belong to an interface it implements? | `AuthorScopes`, `IndexedEntities` | `AuthorScopeBundle`, `IndexedBodies` |
@@ -122,6 +207,8 @@ Each question has turned a name down before.
 | Does it tell the object from what the object holds? | `EveryEntity`, a condition | `AlwaysTrue` |
 | Does it say what the object is, its making and mechanism left to the code? | `HandWrittenPostCount`, `EntitiesByType` | `GivenPostCountWarp`, `AllEntities` |
 | Does every word add something? | `FileEntityStore`, `RetryingCommitStep` | `FileStore`, `RetryingCommit` |
+| Does it answer "what?", read alone? | `plain`, `Plain()` | `identitiesAsMemory`, `StoreMemory()` |
+| Does it answer what the signature leaves open? | `IMemory Memory(IMemory)` | `IMemory Imprinted(IMemory)` |
 | Does it hold for every case it could be handed? A single case becomes a parameter. | `NamedAda` | `GreetingUser`, which is given the user |
 
 ## Patterns of the library
@@ -133,10 +220,10 @@ assembles it. Whoever knows `IMemory` then knows this whole composition:
 
 ```csharp
 new ScopedMemory(                // shows what its owner may see
-    new RamMemory(               // keeps the types of the shop, and the pictures of its posters
+    new RamMemory(               // keeps the entities of the shop, and the pictures of its posters
         warps,
-        new Blueprint<Order>(order => order.OrderId),
-        new Blueprint<Poster>(
+        new EntityBlueprint<Order>(order => order.OrderId),
+        new EntityBlueprint<Poster>(
             poster => poster.PosterId,
             new BlobFeature(contents)
         )
@@ -156,11 +243,11 @@ new ScopedMemory(                // shows what its owner may see
 Forwarding lives in an `XEnvelope` base class. The class that wears it says what it is.
 
 ```csharp
-public abstract class IdentityEnvelope<TEntity>(Func<TEntity, Guid> inner) : IIdentity<TEntity>
+public abstract class IdentityEnvelope<TEntity>(Func<TEntity, Guid> entityAsId) : IIdentity<TEntity>
 {
     public IdentityEnvelope(IIdentity<TEntity> inner) : this(inner.Of) { }
 
-    public Guid Of(TEntity entity) => inner(entity);
+    public Guid Of(TEntity entity) => entityAsId(entity);
 }
 
 public sealed class PostIdentity() : IdentityEnvelope<Post>(entity => entity.PostId);
@@ -180,8 +267,8 @@ finished composition, so everything inside is made without it:
 ```csharp
 new WarpedMemory(                // answers queries through the warps
     warps,
-    types.Memory(                // adds what the features of the types bring
-        plain(types.Identities())
+    blueprint.Memory(            // adds what the features of the entities bring
+        identitiesAsMemory(blueprint.Identities())
     )
 )
 ```
@@ -246,7 +333,7 @@ new AsMemory(
 )
 ```
 
-- `BlueprintMemory` stands around it: it states the identities of the types, adds their features and answers queries
+- `ImprintedMemory` stands around it: it states the identities of the entities, adds their features and answers queries
   through the warps.
 
 ### Query
@@ -297,7 +384,7 @@ public sealed class PostTagging(IBranches branches)
   was. A test holds each refusal to that.
 - A read that a decision rests on goes by id through the recall of the branch, so the commit protects it.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it, so whatever another person owns reads
-  as missing. One `OwnerScope` per entity type names the owner:
+  as missing. One `OwnerScope` per entity names the owner:
   `new OwnerScope<Post>(post => post.OwnerId, ownerId)`.
 - An application declares two interfaces of its own, `IUseCase` and the `IAnswer` a use case is handed. A step that
   several use cases take is a private method in each.
@@ -439,9 +526,18 @@ await recall
 
   | Object | A comment that needs the flow | A comment that describes the object |
   | --- | --- | --- |
-  | `AllStoredAndStagedEntities` | The entities a branch's recall reads: each type's staging over what its store holds. | The entities of the given stores with the staged changes applied: a staged save replaces the stored entity, a staged removal leaves it out. |
+  | `AllStoredAndStagedEntities` | The entities a branch's recall reads: each one's staging over what its store holds. | The entities of the given stores with the staged changes applied: a staged save replaces the stored entity, a staged removal leaves it out. |
   | `EmptyWarps` | Warps holding nothing yet: the start of every composition. | Warps that answer no query. |
-  | `IStagedFiles.Discard` | Deletes every staged file; a failed commit calls it. | Deletes every staged file and leaves every target as it stands. |
+  | `IFileChangeSet.Discard` | Deletes the files of the change set; a failed commit calls it. | Deletes the files of the change set and leaves every other as it stands. |
+
+- A doc comment that places its object in a flow is forbidden: who uses it, what another object does with it, what comes
+  before or after, and why it is needed there. The reason a step needs stands in the body, as a `//` at that step:
+
+  | Object | Forbidden | Became |
+  | --- | --- | --- |
+  | `Revision<T>` | The state of all entities T; every commit that writes one renews it. | The state of all entities. |
+  | `Erasure` | Bytes of a file that no index names any longer, overwritten with spaces once the readers of the states that named them have finished. | Bytes of a file to be overwritten, and the readers they wait for. |
+  | `None` | …the entity type of an identity, a store or a scope, the query type of a warp. | The answer of a lookup that found nothing, naming what it was about. |
 
 - What a caller has to heed stands there as behaviour, as the answer or the exception it meets: "An id of all zeroes
   throws InvalidOperationException". Advice on how to use the library stands in the [README](../README.md).
@@ -468,9 +564,16 @@ await recall
 | APIA1009 | warns | A record is pure data. |
 | APIA1010 | fails | A public member is one an interface defines, and an interface declares no property. |
 | APIA1011 | fails | A record holds values. |
+| APIA1012 | fails | A class has no static field; a `const` passes. |
 | APIA2001 | fails | A `)` stands level with the line that opened its pair. |
 | APIA2002 | warns | A broken chain gives every call behind its first step a line of its own. |
 | APIA2003 | warns | A broken conditional begins a line with `?` and with `:`. |
 | APIA2004 | warns | A broken expression body begins below its `=>`, and `await` stands beside the arrow. |
 | APIA2005 | warns | A line holds one step. |
 | APIA3001 | warns | A method, accessor, local function or lambda holds one return statement. |
+| APIA4001 | fails | A class carries a word of its own and the noun of its interface, in the interface's number; conditions, use cases and what an interface in -able describes pass. |
+| APIA4002 | fails | A `const` is written in capitals, and it alone. |
+| APIA4003 | fails | A doc comment speaks of the entity and leaves out the word type; a media type passes. |
+| APIA4004 | fails | A name leaves out the word type; a media type and the members of an interface pass. |
+| APIA4005 | fails | A function that makes one thing of another is named for both, `identitiesAsMemory`. |
+| APIA4006 | fails | A method that gives back what it is handed is named for the change: `Imprinted(memory)`. |

@@ -9,7 +9,7 @@ namespace Apia.Rules.Types;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EmptyTypeRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor Descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA1008",
         "A type carries data or behaviour",
         "'{0}' carries neither data nor behaviour and signals by its name alone. Give it the data it is about, as Deleted(Guid Id) does, or the behaviour it stands for.",
@@ -18,7 +18,7 @@ public sealed class EmptyTypeRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Descriptor);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -27,14 +27,14 @@ public sealed class EmptyTypeRule : DiagnosticAnalyzer
         context.RegisterSymbolAction(Analyze, SymbolKind.NamedType);
     }
 
-    private static void Analyze(SymbolAnalysisContext context)
+    private void Analyze(SymbolAnalysisContext context)
     {
         var type = (INamedTypeSymbol)context.Symbol;
         if (IsRoot(type) && !CarriesData(type) && !new AuthoredBehaviour(type)
             .Any()
         )
             context.ReportDiagnostic(
-                Diagnostic.Create(Descriptor, type.Locations[0], type.Name)
+                Diagnostic.Create(descriptor, type.Locations[0], type.Name)
             );
     }
 

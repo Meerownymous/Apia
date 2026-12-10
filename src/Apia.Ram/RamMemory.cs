@@ -1,69 +1,69 @@
-using Apia.Blobs;
-using Apia.Composition;
 using Apia.Identity;
-using Apia.Memory;
-using Apia.Memory.Branch;
+using Apia.Memory.Blobs;
+using Apia.Memory.Blueprint;
 using Apia.Memory.Branch.Commit;
-using Apia.Memory.Store;
+using Apia.Memory.Branch;
 using Apia.Memory.Entities;
+using Apia.Memory.Store;
+using Apia.Memory;
 using Apia.Query;
 
 namespace Apia.Ram;
 
 /// <summary>A memory in the process, keeping entities as the very instances saved.</summary>
 /// <remarks>
-/// Commits run one at a time, and a read sees the state before or after a commit. A type the given stores hold is
-/// kept in theirs. A type whose blueprint names a <see cref="BlobFeature"/> keeps blobs.
+/// Commits run one at a time, and a read sees the state before or after a commit. Entities the change staging stores
+/// hold are kept there. A blueprint naming a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
-public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> stores, params IBlueprints[] types)
+public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeSet> changeStagingStores, params IBlueprint[] blueprints)
     : MemoryEnvelope(
-        new BlueprintMemory(
+        new ImprintedMemory(
             warps,
-            identities => Plain(identities, stores),
-            types
+            identities => StoreMemory(identities, changeStagingStores),
+            blueprints
         )
     )
 {
-    /// <summary>A memory of these types, whose queries all answer by their own implementation.</summary>
-    public RamMemory(params IBlueprints[] types)
-        : this(new EmptyWarps(), types)
+    /// <summary>A memory of the blueprint, whose queries all answer by their own implementation.</summary>
+    public RamMemory(params IBlueprint[] blueprints)
+        : this(new EmptyWarps(), blueprints)
     {
     }
 
-    /// <summary>A memory of these types, which answers queries through the given warps.</summary>
-    public RamMemory(IWarps warps, params IBlueprints[] types)
-        : this(warps, new EmptyTargetedStores<IStagedWritings>(), types)
+    /// <summary>A memory of the blueprint, which answers queries through the given warps.</summary>
+    public RamMemory(IWarps warps, params IBlueprint[] blueprints)
+        : this(warps, new EmptyChangeStagingStores<IWritingChangeSet>(), blueprints)
     {
     }
 
-    /// <summary>The memory without features and warps, its reads and commits taking turns.</summary>
-    private static IMemory Plain(
+    /// <summary>The memory of the stores in the process, its reads and commits taking turns.</summary>
+    private static IMemory StoreMemory(
         IIdentities identities,
-        ITargetedStores<IStagedWritings> stores
+        IChangeStagingStores<IWritingChangeSet> changeStagingStores
     )
     {
-        var writings = new RamStagedWritings();
-        var specialised = new OwnAndSpecialisedStores<IStagedWritings>(
-            new RamStores(identities, writings),
-            stores,
-            writings
+        var changeSet = new RamWritingChangeSet();
+        var stores = new OwnAndAddedStores<IWritingChangeSet>(
+            new RamStores(identities, changeSet),
+            changeStagingStores,
+            changeSet
         );
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
         );
-        var inTurn = new TurnTakingStores(guard, specialised);
+        var turnTakingStores = new TurnTakingStores(guard, stores);
         return new AsMemory(
             new AsRecall(
-                new AllStoredEntities(inTurn)
+                new AllStoredEntities(turnTakingStores)
             ),
             new StoreBranches(
-                inTurn,
+                turnTakingStores,
                 identities,
                 new TurnTakingCommit(
                     guard,
                     new WritingPublishingCommit(
-                        writings,
-                        new StoreCommit(specialised)
+                        changeSet,
+                        new StoreCommit(stores)
                     )
                 )
             )

@@ -5,22 +5,22 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// The given commit, publishing the staged files where it is Committed and discarding them where it is Stale or
+/// The given commit, publishing the given change set where it is Committed and discarding it where it is Stale or
 /// throws; a publication that was interrupted is finished first.
 /// </summary>
-public sealed class FilePublishingCommit(IStagedFiles staged, ICommit inner)
+public sealed class FilePublishingCommit(IFileChangeSet changeSet, ICommit inner)
     : CommitEnvelope(async stagings =>
     {
-        await staged.Resume();
+        await changeSet.Resume();
         try
         {
-            var outcome = await inner.Outcome(stagings);
-            await outcome.Match(_ => staged.Publish(), _ => staged.Discard());
+            var outcome = await inner.Write(stagings);
+            await outcome.Match(_ => changeSet.Publish(), _ => changeSet.Discard());
             return outcome;
         }
         catch
         {
-            await staged.Discard();
+            await changeSet.Discard();
             throw;
         }
     });

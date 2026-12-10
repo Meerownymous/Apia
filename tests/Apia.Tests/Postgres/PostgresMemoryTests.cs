@@ -1,5 +1,4 @@
-using Apia.Composition;
-using Apia.Identity;
+using Apia.Memory.Blueprint;
 using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
@@ -8,8 +7,8 @@ using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using JasperFx;
-using Marten;
 using Marten.Exceptions;
+using Marten;
 using Npgsql;
 using Xunit;
 
@@ -26,13 +25,13 @@ public sealed class PostgresMemoryTests
         var branch = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
-            new Blueprint<Post>(new PostIdentity())
+            new EntityBlueprint<Post>(new PostIdentity())
         )
             .Branches()
             .Branch();
 
         Assert.Contains(
-            "new Blueprint<Post>(",
+            "new EntityBlueprint<Post>(",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
                 {
@@ -46,7 +45,7 @@ public sealed class PostgresMemoryTests
     }
 
     [SkippableFact]
-    public async Task Entities_Entity_Fails_ForATypeNoIdentityNamesAndMartenFindsNoIdIn()
+    public async Task Entities_Entity_Fails_ForAnEntityNoIdentityNamesAndMartenFindsNoIdIn()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
@@ -72,14 +71,14 @@ public sealed class PostgresMemoryTests
                 new PostgresMemory(
                     $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
                     $"apia_{Guid.NewGuid():N}",
-                    new Blueprint<Post>(new PostIdentity())
+                    new EntityBlueprint<Post>(new PostIdentity())
                 )
                     .Entity<Post>(Guid.NewGuid())
         );
     }
 
     [SkippableFact]
-    public async Task Branch_Commit_Fails_ForARemovalOfATypeGivenNoIdentity()
+    public async Task Branch_Commit_Fails_ForARemovalOfAnEntityGivenNoIdentity()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
@@ -101,8 +100,8 @@ public sealed class PostgresMemoryTests
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var memory = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            new Blueprint<User>(user => user.UserId),
-            new Blueprint<Post>(post => post.PostId)
+            new EntityBlueprint<User>(user => user.UserId),
+            new EntityBlueprint<Post>(post => post.PostId)
         );
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = memory.Branches()
@@ -110,11 +109,11 @@ public sealed class PostgresMemoryTests
         await branch.Save(ada);
         await branch.Commit();
         await using var database = NpgsqlDataSource.Create(connection);
-        await using var asked = database.CreateCommand(
+        await using var command = database.CreateCommand(
             $"select count(*) from public.mt_doc_user where id = '{ada.UserId}'"
         );
 
-        Assert.Equal(1L, await asked.ExecuteScalarAsync());
+        Assert.Equal(1L, await command.ExecuteScalarAsync());
     }
 
     [SkippableFact]
@@ -125,7 +124,7 @@ public sealed class PostgresMemoryTests
         var branch = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
-            new Blueprint<Post>(new PostIdentity())
+            new EntityBlueprint<Post>(new PostIdentity())
         )
             .Branches()
             .Branch();
@@ -141,16 +140,16 @@ public sealed class PostgresMemoryTests
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var backend = new PostgresTheoryMemory(connection);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
-        var seeding = new Blueprint<Post>(each => each.PostId)
+        var seedingBranch = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend)
             .Branches()
             .Branch();
-        await seeding.Save(post);
-        await seeding.Commit();
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
 
         Assert.True(
             (
-                await new Blueprint<Post>(each => each.PostId)
+                await new EntityBlueprint<Post>(each => each.PostId)
                     .In(backend)
                     .Entity<Post>(post.PostId)
             )
@@ -167,7 +166,7 @@ public sealed class PostgresMemoryTests
         var memory = new PostgresMemory(
             $"{connection};Maximum Pool Size=4;Connection Idle Lifetime=1;Connection Pruning Interval=1",
             schema,
-            new Blueprint<Post>(post => post.PostId)
+            new EntityBlueprint<Post>(post => post.PostId)
         );
         var id = Guid.NewGuid();
         var branch = memory.Branches()
@@ -178,10 +177,10 @@ public sealed class PostgresMemoryTests
         await branch.Commit();
         await using var database = NpgsqlDataSource.Create(connection);
         // The document now names another id than its row, so only a search of the row's key finds it.
-        await using var parted = database.CreateCommand(
+        await using var command = database.CreateCommand(
             $"update {schema}.mt_doc_post set data = jsonb_set(data, '{{PostId}}', to_jsonb(gen_random_uuid()))"
         );
-        await parted.ExecuteNonQueryAsync();
+        await command.ExecuteNonQueryAsync();
 
         Assert.True(
             await memory.Matching<Post>(post => post.PostId == id)
@@ -196,18 +195,18 @@ public sealed class PostgresMemoryTests
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var backend = new PostgresTheoryMemory(connection);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
-        var seeding = new Blueprint<Post>(each => each.PostId)
+        var seedingBranch = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend)
             .Branches()
             .Branch();
-        await seeding.Save(post);
-        await seeding.Commit();
-        var memory = new Blueprint<Post>(each => each.PostId)
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
+        var memory = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend);
-        var removing = memory.Branches()
+        var removingBranch = memory.Branches()
             .Branch();
-        await removing.Delete<Post>(post.PostId);
-        await removing.Commit();
+        await removingBranch.Delete<Post>(post.PostId);
+        await removingBranch.Commit();
 
         Assert.True(
             (
@@ -224,16 +223,16 @@ public sealed class PostgresMemoryTests
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var backend = new PostgresTheoryMemory(connection);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
-        var seeding = new Blueprint<Post>(each => each.PostId)
+        var seedingBranch = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend)
             .Branches()
             .Branch();
-        await seeding.Save(post);
-        await seeding.Commit();
-        var found = 0;
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
+        var count = 0;
         foreach (var round in Enumerable.Range(0, 10))
         {
-            var memory = new Blueprint<Post>(each => each.PostId)
+            var memory = new EntityBlueprint<Post>(each => each.PostId)
                 .In(backend);
             var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             var reads = Enumerable.Range(0, 4)
@@ -247,11 +246,11 @@ public sealed class PostgresMemoryTests
                 }))
                 .ToList();
             gate.SetResult();
-            found += (await Task.WhenAll(reads))
+            count += (await Task.WhenAll(reads))
                 .Sum();
         }
 
-        Assert.Equal(40, found);
+        Assert.Equal(40, count);
     }
 
     [SkippableFact]
@@ -263,22 +262,22 @@ public sealed class PostgresMemoryTests
         var memory = new PostgresMemory(
             $"{connection};Maximum Pool Size=2;Timeout=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
             schema,
-            new Blueprint<User>(user => user.UserId)
+            new EntityBlueprint<User>(user => user.UserId)
         );
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(
+        await seedingBranch.Save(
             new User(Guid.NewGuid(), "seed")
         );
-        await seeding.Commit();
+        await seedingBranch.Commit();
         await using var database = NpgsqlDataSource.Create(connection);
-        await using var slowed = database.CreateCommand(
+        await using var command = database.CreateCommand(
             $"create function {schema}.slowed() returns trigger language plpgsql as "
             + "$$ begin perform pg_sleep(0.8); return new; end $$; "
             + $"create trigger slowed before insert on {schema}.mt_doc_user "
             + $"for each row execute function {schema}.slowed()"
         );
-        await slowed.ExecuteNonQueryAsync();
+        await command.ExecuteNonQueryAsync();
 
         Assert.Equal(
             8,
@@ -313,23 +312,23 @@ public sealed class PostgresMemoryTests
         var memory = new PostgresMemory(
             $"{connection};{setting}Maximum Pool Size=1;Connection Idle Lifetime=1;Connection Pruning Interval=1",
             schema,
-            new Blueprint<User>(user => user.UserId)
+            new EntityBlueprint<User>(user => user.UserId)
         );
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(
+        await seedingBranch.Save(
             new User(Guid.NewGuid(), "seed")
         );
-        await seeding.Commit();
+        await seedingBranch.Commit();
         await using var database = NpgsqlDataSource.Create(connection);
-        await using var watched = database.CreateCommand(
+        await using var command = database.CreateCommand(
             $"create table {schema}.prepared (statements bigint); "
             + $"create function {schema}.counted() returns trigger language plpgsql as "
             + $"$$ begin insert into {schema}.prepared select count(*) from pg_prepared_statements; return new; end $$; "
             + $"create trigger counted before insert on {schema}.mt_doc_user "
             + $"for each row execute function {schema}.counted()"
         );
-        await watched.ExecuteNonQueryAsync();
+        await command.ExecuteNonQueryAsync();
         foreach (var index in Enumerable.Range(0, 12))
         {
             var branch = memory.Branches()
@@ -339,9 +338,9 @@ public sealed class PostgresMemoryTests
             );
             await branch.Commit();
         }
-        await using var asked = database.CreateCommand($"select max(statements) from {schema}.prepared");
+        await using var countCommand = database.CreateCommand($"select max(statements) from {schema}.prepared");
 
-        Assert.Equal(prepared, (long)(await asked.ExecuteScalarAsync())! > 0);
+        Assert.Equal(prepared, (long)(await countCommand.ExecuteScalarAsync())! > 0);
     }
 
     [SkippableFact]
@@ -352,14 +351,14 @@ public sealed class PostgresMemoryTests
         var memory = new PostgresMemory(
             $"{connection};Timeout=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
-            new Blueprint<User>(user => user.UserId)
+            new EntityBlueprint<User>(user => user.UserId)
         );
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(
+        await seedingBranch.Save(
             new User(Guid.NewGuid(), "seed")
         );
-        await seeding.Commit();
+        await seedingBranch.Commit();
         var streams = Enumerable.Range(0, 20)
             .Select(_ =>
                 memory.All<User>()
@@ -368,13 +367,13 @@ public sealed class PostgresMemoryTests
             .ToList();
         foreach (var stream in streams)
             await stream.MoveNextAsync();
-        var refused = await Record.ExceptionAsync(() =>
+        var exception = await Record.ExceptionAsync(() =>
             memory.Entity<User>(Guid.NewGuid())
         );
         foreach (var stream in streams)
             await stream.DisposeAsync();
 
-        Assert.IsType<NpgsqlException>(refused);
+        Assert.IsType<NpgsqlException>(exception);
     }
 
     [SkippableFact]
@@ -402,7 +401,7 @@ public sealed class PostgresMemoryTests
                 ),
                 flight
             ),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         )
             .Branches()
             .Branch();
@@ -439,7 +438,7 @@ public sealed class PostgresMemoryTests
                 ),
                 flight
             ),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         )
             .Branches();
         await Task.WhenAll(
@@ -479,7 +478,7 @@ public sealed class PostgresMemoryTests
             new ProcessGuard(
                 new SemaphoreSlim(2, 2)
             ),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         )
             .Branches();
 

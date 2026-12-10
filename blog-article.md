@@ -179,15 +179,15 @@ public sealed class PostIdentity : IIdentity<Post>
     public Guid Of(Post entity) => entity.PostId;
 }
 
-public sealed class FeedBlueprints() : BlueprintsEnvelope(
-    new Blueprint<User>(new UserIdentity()),
-    new Blueprint<Post>(new PostIdentity()),
-    new Blueprint<Comment>(new CommentIdentity()));
+public sealed class FeedBlueprint() : BlueprintEnvelope(
+    new EntityBlueprint<User>(new UserIdentity()),
+    new EntityBlueprint<Post>(new PostIdentity()),
+    new EntityBlueprint<Comment>(new CommentIdentity()));
 
-var prototype  = new RamMemory(new FeedBlueprints());
-var onDisk     = new FileMemory("/var/lib/myapp", new FeedBlueprints());
+var prototype  = new RamMemory(new FeedBlueprint());
+var onDisk     = new FileMemory("/var/lib/myapp", new FeedBlueprint());
 var inPostgres = new PostgresMemory(
-    documentStore, new EmptyWarps(), new ProcessGuard(new SemaphoreSlim(20, 20)), new FeedBlueprints());
+    documentStore, new EmptyWarps(), new ProcessGuard(new SemaphoreSlim(20, 20)), new FeedBlueprint());
 ```
 
 The same blueprints compose all three. Starting a project on `RamMemory` costs nothing, and moving it
@@ -217,7 +217,7 @@ var memory = new PostgresMemory(
     documentStore,
     new EmptyWarps().With(new PostgresUserFeedWarp(documentStore)),
     new ProcessGuard(new SemaphoreSlim(20, 20)),
-    new FeedBlueprints());
+    new FeedBlueprint());
 ```
 
 The use case still calls `memory.Aggregate(new UserFeedQuery(userId, 20))`. It never names the warp and
@@ -358,7 +358,7 @@ Every use case can be exercised against `RamMemory`. No mocks, no containers, no
 [Fact]
 public async Task PostAppearsInFeed()
 {
-    var memory = new RamMemory(new FeedBlueprints());
+    var memory = new RamMemory(new FeedBlueprint());
     var user = new User(Guid.NewGuid(), "alice");
     var branch = memory.Branch();
     await branch.Save(user);

@@ -1,11 +1,11 @@
-using Apia.Scope;
+using Apia.Memory.Scope;
 using Apia.Tests.Entities;
 using Apia.Tests.Scoping;
 using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>The condition the scopes state for a type: the scope's own where it states one, every entity otherwise.</summary>
+/// <summary>The condition the scopes state for entities: the scope's own where it states one, every entity otherwise.</summary>
 public sealed class IsInScopeTests
 {
     [Fact]
@@ -39,7 +39,7 @@ public sealed class IsInScopeTests
         );
 
     [Fact]
-    public void Statement_AdmitsEveryEntity_OfATypeNoScopeCovers() =>
+    public void Statement_AdmitsEveryEntity_NoScopeCovers() =>
         Assert.True(
             new IsInScope<User>(
                 new EmptyScopes()

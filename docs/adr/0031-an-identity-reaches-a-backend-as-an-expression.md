@@ -4,14 +4,16 @@ status: accepted
 
 # An identity reaches a backend as an expression
 
-`IIdentities.Identity<T>()` answers the id of an entity of type T as an expression over the entity. Ram and
-File compile it. Postgres compiles it too and reads the member out of it, which becomes Marten's document id.
+`IIdentities.Identity<T>()` answers the id of an entity as an `EntityId<T>`: an expression over the entity and the
+function that gives the id. Every backend calls the function. Postgres also reads the member out of the expression,
+which becomes Marten's document id.
 
-- A member identity, from `IdentitiesOfType<T>` or `With<T>(member)`, answers the member expression itself.
-- A hand-written `IIdentity<T>` is answered as a call to it. Postgres treats such a type as
+- A member identity, from `EntityIdentities<T>` or `With<T>(member)`, answers the member expression itself and the
+  function it compiles of it, once.
+- A hand-written `IIdentity<T>` is answered as a call to it, and as its own function. Postgres treats such a type as
   [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md) describes.
 
-`IdMemberNotingTargetedStores` notes a type's member each time a store of the type is asked for, and a Marten document
+`IdMemberNotingChangeStagingStores` notes a type's member each time a store of the type is asked for, and a Marten document
 policy sets that member as Marten lays the type out.
 
 ## Why
@@ -24,8 +26,8 @@ one user. A condition already reaches a backend as an expression it may translat
 
 - `IIdentities` has one method. `IIdMembers`, `IdMembersExcept` and `MemberIdentity` are gone.
 - `IIdentity<T>`, the compositions a caller writes, the Postgres tables and the answers of a memory stay.
-- The answer for a type holds as long as the identities do. A memory compiles it once for each `IIdentities` it
-  is composed from.
+- The answer for an entity holds as long as the identities do, and they compile it once. A memory asks them once for
+  each entity.
 - Marten learns a type at its first use, so whatever Marten has to say about a type is said then.
 - Amends [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md): the member is read from
   the expression, type by type as the memory first uses it.

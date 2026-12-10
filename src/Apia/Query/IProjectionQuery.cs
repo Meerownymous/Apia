@@ -3,6 +3,10 @@ using Apia.Memory;
 namespace Apia.Query;
 
 /// <summary>A question with exactly one answer, which it finds itself in a recall.</summary>
+/// <remarks>
+/// A query is deterministic: asked of the same entities it answers the same, free of clock and chance. A collection
+/// inside the answer is the same in the same order alone, so a query that collects entities sorts them.
+/// </remarks>
 public interface IProjectionQuery<T>
 {
     /// <summary>The result of this query, read through the given recall.</summary>

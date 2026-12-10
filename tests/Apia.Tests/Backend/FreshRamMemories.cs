@@ -1,8 +1,6 @@
-using Apia.Blobs;
-using Apia.Composition;
-using Apia.Memory;
-using Apia.Memory.Branch.Commit;
+using Apia.Memory.Blobs;
 using Apia.Memory.Store;
+using Apia.Memory;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Tests.Identity;
@@ -18,7 +16,7 @@ public sealed class FreshRamMemories : IFreshMemories
         Composed(
             warps,
             new RamContents(),
-            new EmptyTargetedStores<IStagedWritings>()
+            new EmptyChangeStagingStores<IWritingChangeSet>()
                 .With(_ => store)
         );
 
@@ -26,13 +24,13 @@ public sealed class FreshRamMemories : IFreshMemories
         Composed(
             warps,
             contents,
-            new EmptyTargetedStores<IStagedWritings>()
+            new EmptyChangeStagingStores<IWritingChangeSet>()
         );
 
-    private static IMemory Composed(IWarps warps, IContents contents, ITargetedStores<IStagedWritings> stores) =>
+    private static IMemory Composed(IWarps warps, IContents contents, IChangeStagingStores<IWritingChangeSet> changeStagingStores) =>
         new RamMemory(
             warps,
-            stores,
-            new ExampleBlueprints(contents)
+            changeStagingStores,
+            new ExampleBlueprint(contents)
         );
 }

@@ -14,7 +14,7 @@ namespace Apia.Rules.Layout;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ClosingParenthesisRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor Descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA2001",
         "A closing parenthesis stands level with its opening line",
         "This ')' closes a pair opened on line {0}. Begin a line with it, at the indentation of line {0}.",
@@ -23,7 +23,7 @@ public sealed class ClosingParenthesisRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Descriptor);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -32,22 +32,22 @@ public sealed class ClosingParenthesisRule : DiagnosticAnalyzer
         context.RegisterSyntaxTreeAction(Analyze);
     }
 
-    private static void Analyze(SyntaxTreeAnalysisContext context)
+    private void Analyze(SyntaxTreeAnalysisContext context)
     {
         var text = context.Tree.GetText(context.CancellationToken);
-        foreach (var close in context.Tree.GetRoot(context.CancellationToken)
+        foreach (var closingSign in context.Tree.GetRoot(context.CancellationToken)
             .DescendantTokens()
             .Where(IsClosing)
         )
-        foreach (var open in close.Parent!.ChildTokens()
+        foreach (var openingSign in closingSign.Parent!.ChildTokens()
             .Where(token => token.IsKind(SyntaxKind.OpenParenToken))
         )
-            if (!IsLevel(text, open, close))
+            if (!IsLevel(text, openingSign, closingSign))
                 context.ReportDiagnostic(
                     Diagnostic.Create(
-                        Descriptor,
-                        close.GetLocation(),
-                        text.Lines.GetLineFromPosition(open.SpanStart).LineNumber + 1
+                        descriptor,
+                        closingSign.GetLocation(),
+                        text.Lines.GetLineFromPosition(openingSign.SpanStart).LineNumber + 1
                     )
                 );
     }
@@ -56,28 +56,28 @@ public sealed class ClosingParenthesisRule : DiagnosticAnalyzer
         token.IsKind(SyntaxKind.CloseParenToken) && !token.IsMissing;
 
     /// <summary>Whether the pair stands on one line, or its ")" begins a line indented as the line of its "(".</summary>
-    private static bool IsLevel(SourceText text, SyntaxToken open, SyntaxToken close) =>
+    private static bool IsLevel(SourceText text, SyntaxToken openingSign, SyntaxToken closingSign) =>
         SharesLine(
-            text.Lines.GetLineFromPosition(open.SpanStart),
-            text.Lines.GetLineFromPosition(close.SpanStart)
+            text.Lines.GetLineFromPosition(openingSign.SpanStart),
+            text.Lines.GetLineFromPosition(closingSign.SpanStart)
         ) ||
-        BeginsItsLine(text, close) &&
+        BeginsItsLine(text, closingSign) &&
         Indentation(
-            text.Lines.GetLineFromPosition(open.SpanStart)
+            text.Lines.GetLineFromPosition(openingSign.SpanStart)
         ) ==
         Indentation(
-            text.Lines.GetLineFromPosition(close.SpanStart)
+            text.Lines.GetLineFromPosition(closingSign.SpanStart)
         );
 
-    private static bool SharesLine(TextLine opening, TextLine closing) =>
-        opening.LineNumber == closing.LineNumber;
+    private static bool SharesLine(TextLine openingLine, TextLine closingLine) =>
+        openingLine.LineNumber == closingLine.LineNumber;
 
     /// <summary>Whether nothing but closing signs stands before the token on its line.</summary>
-    private static bool BeginsItsLine(SourceText text, SyntaxToken close) =>
+    private static bool BeginsItsLine(SourceText text, SyntaxToken closingSign) =>
         text.ToString(
             TextSpan.FromBounds(
-                text.Lines.GetLineFromPosition(close.SpanStart).Start,
-                close.SpanStart
+                text.Lines.GetLineFromPosition(closingSign.SpanStart).Start,
+                closingSign.SpanStart
             )
         )
             .TrimStart()

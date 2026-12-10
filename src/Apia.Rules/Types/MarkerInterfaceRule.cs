@@ -9,7 +9,7 @@ namespace Apia.Rules.Types;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class MarkerInterfaceRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor Descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA1006",
         "An interface declares members",
         "'{0}' declares no member. An interface promises behaviour: give it the members its callers use, or mark the type by what it carries.",
@@ -18,7 +18,7 @@ public sealed class MarkerInterfaceRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Descriptor);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -27,14 +27,14 @@ public sealed class MarkerInterfaceRule : DiagnosticAnalyzer
         context.RegisterSymbolAction(Analyze, SymbolKind.NamedType);
     }
 
-    private static void Analyze(SymbolAnalysisContext context)
+    private void Analyze(SymbolAnalysisContext context)
     {
         var type = (INamedTypeSymbol)context.Symbol;
         if (type.TypeKind == TypeKind.Interface && !type.GetMembers()
             .Any(IsBehaviour)
         )
             context.ReportDiagnostic(
-                Diagnostic.Create(Descriptor, type.Locations[0], type.Name)
+                Diagnostic.Create(descriptor, type.Locations[0], type.Name)
             );
     }
 

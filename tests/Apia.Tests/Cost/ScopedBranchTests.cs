@@ -3,7 +3,7 @@ using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
-using Apia.Scope;
+using Apia.Memory.Scope;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -18,12 +18,13 @@ public sealed class ScopedBranchTests
     [Fact]
     public async Task Delete_ReadsNothingMore_WhenTheBranchReadTheEntity()
     {
-        var asked = new List<IReadOnlyCollection<Guid>>();
-        var identities = new ExampleIdentities();
-        var writings = new RamStagedWritings();
+        var askedIds = new List<IReadOnlyCollection<Guid>>();
+        var identities = new ExampleBlueprint()
+            .Identities();
+        var changeSet = new RamWritingChangeSet();
         var stores = new IdNotingStores(
-            new RamStores(identities, writings),
-            asked
+            new RamStores(identities, changeSet),
+            askedIds
         );
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
@@ -34,16 +35,16 @@ public sealed class ScopedBranchTests
             new TurnTakingCommit(
                 guard,
                 new WritingPublishingCommit(
-                    writings,
+                    changeSet,
                     new StoreCommit(stores)
                 )
             )
         );
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch);
-        var seeding = branches.Branch();
-        await seeding.Save(post);
-        await seeding.Commit();
+        var seedingBranch = branches.Branch();
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
         var branch =
             new ScopedBranches(
                 branches,
@@ -54,21 +55,21 @@ public sealed class ScopedBranchTests
             )
                 .Branch();
         await branch.Entity<Post>(post.PostId);
-        asked.Clear();
+        askedIds.Clear();
         await branch.Delete<Post>(post.PostId);
 
-        Assert.Empty(asked);
+        Assert.Empty(askedIds);
     }
 
     [Fact]
     public async Task Delete_Throws_WhenTheBranchReadAnEntityOutsideTheScope()
     {
-        var memory = new RamMemory(new ExampleBlueprints());
+        var memory = new RamMemory(new ExampleBlueprint());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch);
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(post);
-        await seeding.Commit();
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
         var branch =
             new ScopedMemory(
                 memory,

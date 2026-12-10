@@ -1,0 +1,24 @@
+using Apia.Identity;
+using Apia.Memory.Blueprint;
+using Apia.Memory.Branch.Revisions;
+
+namespace Apia.Memory.Blobs;
+
+/// <summary>
+/// The feature of raw data beside an entity, kept in the given contents: an entity with it is saved and read as
+/// <see cref="AsBlob{TDetails}"/> under the id of its details, and any number of features share the contents.
+/// </summary>
+public sealed class BlobFeature(IContents contents) : IFeature
+{
+    public IIdentities Identities<T>() =>
+        new EmptyIdentities()
+            .With<BlobHead<T>>(head => head.Id)
+            .With<Revision<BlobHead<T>>>(revision => revision.Id);
+
+    public IMemory Imprinted<T>(IIdentities identities, IMemory memory) =>
+        new BlobMemory<T>(
+            contents,
+            new IdVerifyingIdentity<T>(identities),
+            memory
+        );
+}

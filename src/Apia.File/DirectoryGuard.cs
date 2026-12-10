@@ -12,9 +12,10 @@ namespace Apia.File;
 /// <param name="gate">The permits for callers inside this process.</param>
 public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim gate) : IGuard
 {
-    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
+    private const int LONGEST_WAIT_SECONDS = 30;
+    private const int MILLISECONDS_BETWEEN_TRIES = 5;
 
-    public async Task<TOutcome> Outcome<TOutcome>(Func<Task<TOutcome>> work)
+    public async Task<TOutcome> Run<TOutcome>(Func<Task<TOutcome>> work)
     {
         await gate.WaitAsync();
         try
@@ -33,35 +34,33 @@ public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim 
     private async Task<FileStream> Held(string path)
     {
         Directory.CreateDirectory(directory);
-        var waited = TimeSpan.Zero;
+        var waitedTime = TimeSpan.Zero;
         while (true)
         {
             if (Opened(path) is { } held)
                 return held;
-            if (waited >= Patience)
+            if (waitedTime.TotalSeconds >= LONGEST_WAIT_SECONDS)
                 throw new TimeoutException(
-                    $"Another holder of {directory} has kept {name} for longer than {Patience}. A commit "
+                    $"Another holder of {directory} has kept {name} for longer than {LONGEST_WAIT_SECONDS} seconds. A commit "
                     + "or a read of this directory is waiting on it."
                 );
-            await Task.Delay(
-                TimeSpan.FromMilliseconds(5)
-            );
-            waited += TimeSpan.FromMilliseconds(5);
+            await Task.Delay(MILLISECONDS_BETWEEN_TRIES);
+            waitedTime += TimeSpan.FromMilliseconds(MILLISECONDS_BETWEEN_TRIES);
         }
     }
 
     /// <summary>The lock file opened alone, or default while another holder has it.</summary>
     private static FileStream? Opened(string path)
     {
-        FileStream? opened;
+        FileStream? stream;
         try
         {
-            opened = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         }
-        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            opened = default;
+            stream = default;
         }
-        return opened;
+        return stream;
     }
 }

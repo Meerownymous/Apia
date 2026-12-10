@@ -1,4 +1,5 @@
 using Apia.Memory.Entities;
+using Apia.Memory.Scope;
 using Apia.Memory;
 using OneOf;
 
@@ -11,7 +12,5 @@ public abstract class WarpsEnvelope(IWarps inner) : IWarps
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall) => inner.Result<T>(query, recall);
 
-    public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IAggregateQuery<T> query) => inner.ReadTypes<T>(query);
-
-    public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IProjectionQuery<T> query) => inner.ReadTypes<T>(query);
+    public IWarps Within(IScopes scopes) => inner.Within(scopes);
 }

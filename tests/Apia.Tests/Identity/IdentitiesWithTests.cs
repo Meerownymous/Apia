@@ -1,5 +1,4 @@
 using System.Linq.Expressions;
-using Apia.Composition;
 using Apia.Identity;
 using Apia.Tests.Entities;
 using Xunit;
@@ -16,7 +15,7 @@ public sealed class IdentitiesWithTests
                 .With<Post>(post => post.AuthorId)
                 .With(new PostIdentity())
                 .Identity<Post>()
-                .Match(stated => stated.Body is MemberExpression, _ => true)
+                .Match(stated => stated.Expression.Body is MemberExpression, _ => true)
         );
 
     [Fact]

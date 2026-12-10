@@ -24,14 +24,20 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
             warps.Results(query, this, new AlwaysTrue<T>())
                 .Match(
                     results => results,
-                    _ => query.Results(this)
+                    _ =>
+                        inner.Aggregate(
+                            new RecallDecoratingAggregateQuery<T>(recall => new WarpedRecall(warps, recall), query)
+                        )
                 );
 
         public Task<T> Projection<T>(IProjectionQuery<T> query) =>
             warps.Result(query, this)
                 .Match(
                     result => result,
-                    _ => query.Result(this)
+                    _ =>
+                        inner.Projection(
+                            new RecallDecoratingProjectionQuery<T>(recall => new WarpedRecall(warps, recall), query)
+                        )
                 );
 
         public IEntities<T> Entities<T>() => inner.Entities<T>();

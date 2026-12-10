@@ -1,40 +1,38 @@
 using System.Collections.Concurrent;
+using System.Linq.Expressions;
 using System.Text.Json;
 using Apia.Memory;
 using Apia.Memory.Entities;
+using Apia.Memory.Scope;
 using OneOf;
 
 namespace Apia.Query;
 
 /// <summary>
 /// The given warps, failing where a warp's answer, narrowed by the condition it is handed, differs from its query's
-/// own, or where the query opens a type the warp neither names nor opens through its recall.
+/// own, or where the warp bypasses a scope without saying so.
 /// </summary>
 public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, ICondition<T> condition)
     {
-        var warpOpened = new ConcurrentBag<Type>();
+        var recalledEntities = new ConcurrentDictionary<string, IScopes>();
         return inner.Results(
             query,
-            new TypeNotingRecall(recall, this, warpOpened),
+            new EntityNotingRecall(recall, recalledEntities),
             condition
         )
             .Match(
-                warped =>
+                warpResults =>
                     OneOf<IAsyncEnumerable<T>, None>.FromT0(
                         Verified(
                             query,
-                            warped.Where(
+                            warpResults.Where(
                                 condition.Statement()
                                     .Compile()
                             ),
-                            Named(
-                                inner.ReadTypes(query)
-                            )
-                                .Concat(warpOpened),
                             recall,
-                            this
+                            recalledEntities
                         )
                     ),
                 none => none
@@ -43,112 +41,146 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall)
     {
-        var warpOpened = new ConcurrentBag<Type>();
+        var recalledEntities = new ConcurrentDictionary<string, IScopes>();
         return inner.Result(
             query,
-            new TypeNotingRecall(recall, this, warpOpened)
+            new EntityNotingRecall(recall, recalledEntities)
         )
             .Match(
-                warped =>
+                warpResult =>
                     OneOf<Task<T>, None>.FromT0(
-                        Verified(
-                            query,
-                            warped,
-                            Named(
-                                inner.ReadTypes(query)
-                            )
-                                .Concat(warpOpened),
-                            recall,
-                            this
-                        )
+                        Verified(query, warpResult, recall, recalledEntities)
                     ),
                 none => none
             );
     }
 
-    public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IAggregateQuery<T> query) => inner.ReadTypes(query);
-
-    public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IProjectionQuery<T> query) => inner.ReadTypes(query);
+    public IWarps Within(IScopes scopes) =>
+        new AnswerVerifyingWarps(
+            inner.Within(scopes)
+        );
 
     /// <summary>The warp's results, streamed once the query's own implementation has answered the same.</summary>
-    private static async IAsyncEnumerable<T> Verified<T>(
+    private async IAsyncEnumerable<T> Verified<T>(
         IAggregateQuery<T> query,
-        IAsyncEnumerable<T> warped,
-        IEnumerable<Type> covered,
+        IAsyncEnumerable<T> warpResults,
         IRecall recall,
-        IWarps warps
+        IReadOnlyDictionary<string, IScopes> recalledEntities
     )
     {
-        var answer = await warped.ToListAsync();
-        var opened = new ConcurrentBag<Type>();
-        Hold(
+        var answer = await warpResults.ToListAsync();
+        var openedEntities = new ConcurrentDictionary<string, IScopes>();
+        Verify(
             query.GetType(),
-            CanonicalUnordered(answer),
-            CanonicalUnordered(
+            AsSortedJson(answer),
+            AsSortedJson(
                 await query.Results(
-                    new TypeNotingRecall(recall, warps, opened)
+                    new EntityNotingRecall(recall, openedEntities)
                 )
                     .ToListAsync()
             ),
-            opened,
-            covered
+            // A scope tests the results themselves, one by one.
+            PastRecall(openedEntities, recalledEntities)
+                .Where(entity => entity.Key != $"{typeof(T)}")
+                .Where(entity =>
+                    inner.Within(entity.Value)
+                        .Results(query, recall, new AlwaysTrue<T>())
+                        .Match(_ => true, _ => false)
+                )
         );
         foreach (var result in answer)
             yield return result;
     }
 
     /// <summary>The warp's result, once the query's own implementation has answered the same.</summary>
-    private static async Task<T> Verified<T>(
+    private async Task<T> Verified<T>(
         IProjectionQuery<T> query,
-        Task<T> warped,
-        IEnumerable<Type> covered,
+        Task<T> warpResult,
         IRecall recall,
-        IWarps warps
+        IReadOnlyDictionary<string, IScopes> recalledEntities
     )
     {
-        var answer = await warped;
-        var opened = new ConcurrentBag<Type>();
-        Hold(
+        var answer = await warpResult;
+        var openedEntities = new ConcurrentDictionary<string, IScopes>();
+        Verify(
             query.GetType(),
-            Canonical(answer),
-            Canonical(
+            AsJson(answer),
+            AsJson(
                 await query.Result(
-                    new TypeNotingRecall(recall, warps, opened)
+                    new EntityNotingRecall(recall, openedEntities)
                 )
             ),
-            opened,
-            covered
+            PastRecall(openedEntities, recalledEntities)
+                .Where(entity =>
+                    inner.Within(entity.Value)
+                        .Result(query, recall)
+                        .Match(_ => true, _ => false)
+                )
         );
         return answer;
     }
 
-    /// <summary>Stops the question when the two answers differ or the query opened a type the warp leaves out.</summary>
-    private static void Hold(Type asked, string warped, string own, IEnumerable<Type> opened, IEnumerable<Type> covered)
+    /// <summary>Throws where the two answers differ or the warp bypasses the scope of an entity without saying so.</summary>
+    private static void Verify(Type query, string warpAnswer, string queryAnswer, IEnumerable<KeyValuePair<string, IScopes>> bypassedEntities)
     {
-        if (warped != own)
+        if (warpAnswer != queryAnswer)
             throw new InvalidOperationException(
-                $"The warp of {asked.Name} answers {warped} where {asked.Name} itself answers {own}."
+                $"The warp of {query.Name} answers {warpAnswer} where {query.Name} itself answers {queryAnswer}."
             );
-        var missing = opened.Except(covered)
-            .Select(type => type.Name)
+        var names = bypassedEntities.Select(entity => entity.Key)
             .Order(StringComparer.Ordinal)
             .ToList();
-        if (missing.Count > 0)
+        if (names.Count > 0)
             throw new InvalidOperationException(
-                $"{asked.Name} reads {string.Join(", ", missing)}, which its warp leaves out. Name " +
-                $"{string.Join(", ", missing.Select(name => $"typeof({name})"))} in the ReadTypes() of the warp " +
-                $"of {asked.Name}, which lists every entity type the warp's own statement reads."
+                $"The warp of {query.Name} bypasses a scope of {string.Join(", ", names)}, which {query.Name} "
+                + "reads. Have its Bypasses() answer true for every scope of what its own statement reads."
             );
     }
 
-    /// <summary>The types a warp names, none where there is no warp.</summary>
-    private static IEnumerable<Type> Named(OneOf<IEnumerable<Type>, None> readTypes) =>
-        readTypes.Match(named => named, _ => Type.EmptyTypes);
+    /// <summary>The entities the query opened and the warp's recall did not.</summary>
+    private static IEnumerable<KeyValuePair<string, IScopes>> PastRecall(
+        IReadOnlyDictionary<string, IScopes> openedEntities,
+        IReadOnlyDictionary<string, IScopes> recalledEntities
+    ) =>
+        openedEntities.Where(entity => !recalledEntities.ContainsKey(entity.Key));
 
     /// <summary>The given value as JSON.</summary>
-    private static string Canonical<T>(T value) => JsonSerializer.Serialize(value);
+    private static string AsJson<T>(T value) => JsonSerializer.Serialize(value);
 
     /// <summary>The given results as a JSON array, ordered by each result's own JSON so that order makes no difference.</summary>
-    private static string CanonicalUnordered<T>(IEnumerable<T> results) =>
+    private static string AsSortedJson<T>(IEnumerable<T> results) =>
         $"[{string.Join(",", results.Select(result => JsonSerializer.Serialize(result)).Order(StringComparer.Ordinal))}]";
+
+    /// <summary>
+    /// The given recall, noting every entity opened through it, each with scopes that cover it alone; a query asked
+    /// within answers by itself.
+    /// </summary>
+    private sealed class EntityNotingRecall(IRecall inner, ConcurrentDictionary<string, IScopes> openedEntities) : IRecall
+    {
+        public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => query.Results(this);
+
+        public Task<T> Projection<T>(IProjectionQuery<T> query) => query.Result(this);
+
+        public IEntities<T> Entities<T>()
+        {
+            openedEntities.TryAdd(
+                $"{typeof(T)}",
+                new EmptyScopes()
+                    .With(new ForbiddingScope<T>())
+            );
+            return inner.Entities<T>();
+        }
+    }
+
+    /// <summary>A scope that no entity is in.</summary>
+    private sealed class ForbiddingScope<T> : IScope<T>
+    {
+        public bool Includes(T entity) => false;
+
+        public bool CanWrite(T entity) => false;
+
+        public bool CanDelete(T entity) => false;
+
+        public OneOf<Expression<Func<T, bool>>, None> Condition() => (Expression<Func<T, bool>>)(_ => false);
+    }
 }

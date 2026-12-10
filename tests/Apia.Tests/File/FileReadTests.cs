@@ -13,12 +13,12 @@ public sealed class FileReadTests
     public async Task Entities_Entity_Answers_WhileAnotherHolderHasTheDirectorysCommitTurn()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new FileMemory(directory, new ExampleBlueprints());
+        var memory = new FileMemory(directory, new ExampleBlueprint());
         var user = new User(Guid.NewGuid(), "seeded");
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(user);
-        await seeding.Commit();
+        await seedingBranch.Save(user);
+        await seedingBranch.Commit();
         // The commit turn is taken from outside the memory and held for as long as the read is given to
         // answer, so the test does not depend on catching a commit of its own in mid-flight.
         await using var held = new FileStream(

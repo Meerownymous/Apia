@@ -1,4 +1,3 @@
-using Apia.Composition;
 using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Tests.Entities;
@@ -11,7 +10,7 @@ namespace Apia.Tests.Backend;
 public sealed class FreshPostgresMemoriesWithPostStore(string connection) : FreshMemoriesEnvelope(
     new FreshPostgresMemories(
         connection,
-        new EmptyTargetedStores<IDocumentSession>()
+        new EmptyChangeStagingStores<IDocumentSession>()
             .With(session => new PostgresStore<Post>(session, new PostIdentity()))
     )
 );

@@ -6,18 +6,11 @@ using Weasel.Postgresql;
 
 namespace Apia.Postgres;
 
-/// <summary>
-/// Many documents of one type upserted in one statement of a session's batch, through Marten's own upsert
-/// function, so every column is written as Marten writes it.
-/// </summary>
-/// <remarks>
-/// The statement answers with a row for each document. Marten steps past the answer of every operation that has
-/// one, so the operation after this one reads its own.
-/// </remarks>
+/// <summary>Many documents of one table, upserted in one statement through Marten's own upsert function.</summary>
 public sealed class ChunkUpsertOperation(IDocumentType mapping, string[] documents, string[] kinds, Guid[] ids)
     : IStorageOperation
 {
-    // Marten's interface asks for the property; it names the type whose table is written.
+    // Marten's interface asks for the property; it names the entities whose table is written.
     public Type DocumentType => mapping.DocumentType;
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
@@ -38,6 +31,7 @@ public sealed class ChunkUpsertOperation(IDocumentType mapping, string[] documen
 
     public void Postprocess(DbDataReader reader, IList<Exception> exceptions)
     {
+        // The statement answers with a row for each document, which Marten steps past by itself.
     }
 
     public Task PostprocessAsync(DbDataReader reader, IList<Exception> exceptions, CancellationToken token) =>

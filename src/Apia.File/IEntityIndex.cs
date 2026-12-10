@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>The index of one entity type and the bodies it names, laid out on disk.</summary>
+/// <summary>An index of entities and the bodies it names, laid out on disk.</summary>
 public interface IEntityIndex
 {
     /// <summary>Where each of these ids lies, for the ids the index names, and the generation of its state.</summary>

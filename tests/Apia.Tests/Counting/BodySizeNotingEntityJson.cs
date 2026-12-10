@@ -3,11 +3,11 @@ using Apia.File;
 namespace Apia.Tests.Counting;
 
 /// <summary>The given JSON, noting the size of every body it parses.</summary>
-public sealed class BodySizeNotingEntityJson<T>(IEntityJson<T> inner, List<int> parsed) : IEntityJson<T>
+public sealed class BodySizeNotingEntityJson<T>(IEntityJson<T> inner, List<int> bodySizes) : IEntityJson<T>
 {
     public T Entity(byte[] body)
     {
-        parsed.Add(body.Length);
+        bodySizes.Add(body.Length);
         return inner.Entity(body);
     }
 

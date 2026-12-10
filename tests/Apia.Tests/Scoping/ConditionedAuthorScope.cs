@@ -1,5 +1,5 @@
 using System.Linq.Expressions;
-using Apia.Scope;
+using Apia.Memory.Scope;
 using Apia.Tests.Entities;
 using OneOf;
 

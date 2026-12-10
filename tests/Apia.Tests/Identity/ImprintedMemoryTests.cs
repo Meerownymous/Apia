@@ -1,0 +1,99 @@
+using Apia.Identity;
+using Apia.Memory.Blobs;
+using Apia.Memory.Blueprint;
+using Apia.Query;
+using Apia.Ram;
+using Apia.Tests.Entities;
+using Apia.Tests.Query;
+using Xunit;
+
+namespace Apia.Tests.Identity;
+
+/// <summary>What the memory made of a blueprint keeps, and through what it answers.</summary>
+public sealed class ImprintedMemoryTests
+{
+    [Fact]
+    public async Task Recall_AnswersThroughTheWarps_AroundTheFeaturesOfTheBlueprints()
+    {
+        var answer = new Post(Guid.NewGuid(), Guid.NewGuid(), "from the backend", 0, DateTime.UtcNow);
+
+        Assert.Equal(
+            [answer],
+            await new ImprintedMemory(
+                new EmptyWarps()
+                    .With(
+                        new GivenAllPostsWarp(answer)
+                    ),
+                _ => new RamMemory(new ExampleBlueprint()),
+                new EntityBlueprint<Poster>(
+                    poster => poster.PosterId,
+                    new BlobFeature(new RamContents())
+                )
+            )
+                .Aggregate(new AllPostsQuery())
+                .ToListAsync()
+        );
+    }
+
+    [Fact]
+    public void Recall_StatesTheIdentitiesOfEveryBlueprint()
+    {
+        var statedIdentities = new List<IIdentities>();
+        new ImprintedMemory(
+            new EmptyWarps(),
+            identities =>
+            {
+                statedIdentities.Add(identities);
+                return new RamMemory(new ExampleBlueprint());
+            },
+            new EntityBlueprint<User>(user => user.UserId),
+            new EntityBlueprint<Post>(post => post.PostId)
+        )
+            .Recall();
+
+        Assert.True(
+            statedIdentities.Single()
+                .Identity<User>()
+                .Match(_ => true, _ => false)
+                    && statedIdentities.Single()
+                        .Identity<Post>()
+                        .Match(_ => true, _ => false)
+        );
+    }
+
+    [Fact]
+    public void MakesAMemoryOfItsIdentitiesOnce()
+    {
+        var statedIdentities = new List<IIdentities>();
+        var memory = new ImprintedMemory(
+            new EmptyWarps(),
+            identities =>
+            {
+                statedIdentities.Add(identities);
+                return new RamMemory(new ExampleBlueprint());
+            },
+            new EntityBlueprint<User>(user => user.UserId)
+        );
+        memory.Recall();
+        memory.Branches();
+
+        Assert.Single(statedIdentities);
+    }
+
+    [Fact]
+    public void MakesNoMemoryOfItsIdentities_BeforeItIsAsked()
+    {
+        var statedIdentities = new List<IIdentities>();
+        var _ = new ImprintedMemory(
+            new EmptyWarps(),
+            identities =>
+            {
+                statedIdentities.Add(identities);
+                return new RamMemory(new ExampleBlueprint());
+            },
+            new EntityBlueprint<User>(user => user.UserId)
+        );
+
+        Assert.Empty(statedIdentities);
+    }
+}

@@ -62,14 +62,14 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
                 InvocationExpression invocation => Valued(
                     Rebuilt(invocation)
                 ),
-                NewExpression made => Valued(
-                    Rebuilt(made)
+                NewExpression construction => Valued(
+                    Rebuilt(construction)
                 ),
                 NewArrayExpression array => Valued(
                     Rebuilt(array)
                 ),
-                TypeBinaryExpression asked => Valued(
-                    Rebuilt(asked)
+                TypeBinaryExpression test => Valued(
+                    Rebuilt(test)
                 ),
                 LambdaExpression lambda => Rebuilt(lambda),
                 _ => new Piece(node, true),
@@ -81,7 +81,8 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
                 ? piece
                 : Value(piece);
 
-        /// <summary>That piece as the value it evaluates to, typed as the piece it replaces; interpreted, measured at 1,4 µs against 28 µs compiled.</summary>
+        /// <summary>That piece as the value it evaluates to, typed as the piece it replaces.</summary>
+        // Interpreting takes 1,4 µs, where compiling takes 28 µs.
         private static Piece Value(Piece piece) =>
             new(
                 Expression.Constant(
@@ -172,35 +173,35 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
 
         private static Piece Rebuilt(ConditionalExpression choice)
         {
-            var asked = Restated(choice.Test);
-            var met = Restated(choice.IfTrue);
-            var unmet = Restated(choice.IfFalse);
+            var test = Restated(choice.Test);
+            var whenMet = Restated(choice.IfTrue);
+            var whenUnmet = Restated(choice.IfFalse);
             return new Piece(
-                choice.Update(asked.Expression, met.Expression, unmet.Expression),
-                asked.NamesEntity || met.NamesEntity || unmet.NamesEntity
+                choice.Update(test.Expression, whenMet.Expression, whenUnmet.Expression),
+                test.NamesEntity || whenMet.NamesEntity || whenUnmet.NamesEntity
             );
         }
 
         private static Piece Rebuilt(InvocationExpression invocation)
         {
-            var invoked = Restated(invocation.Expression);
+            var invokedPiece = Restated(invocation.Expression);
             var arguments = invocation.Arguments.Select(Restated)
                 .ToList();
             return new Piece(
                 invocation.Update(
-                    invoked.Expression,
+                    invokedPiece.Expression,
                     Expressions(arguments)
                 ),
-                invoked.NamesEntity || arguments.Any(argument => argument.NamesEntity)
+                invokedPiece.NamesEntity || arguments.Any(argument => argument.NamesEntity)
             );
         }
 
-        private static Piece Rebuilt(NewExpression made)
+        private static Piece Rebuilt(NewExpression construction)
         {
-            var arguments = made.Arguments.Select(Restated)
+            var arguments = construction.Arguments.Select(Restated)
                 .ToList();
             return new Piece(
-                made.Update(
+                construction.Update(
                     Expressions(arguments)
                 ),
                 arguments.Any(argument => argument.NamesEntity)
@@ -219,12 +220,12 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
             );
         }
 
-        private static Piece Rebuilt(TypeBinaryExpression asked)
+        private static Piece Rebuilt(TypeBinaryExpression test)
         {
-            var tested = Restated(asked.Expression);
+            var operand = Restated(test.Expression);
             return new Piece(
-                asked.Update(tested.Expression),
-                tested.NamesEntity
+                test.Update(operand.Expression),
+                operand.NamesEntity
             );
         }
 

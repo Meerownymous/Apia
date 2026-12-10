@@ -1,9 +1,7 @@
-using Apia.Blobs;
-using Apia.Composition;
 using Apia.Identity;
-using Apia.Memory;
-using Apia.Memory.Branch.Commit;
+using Apia.Memory.Blobs;
 using Apia.Memory.Store;
+using Apia.Memory;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Tests.Entities;
@@ -26,19 +24,19 @@ public sealed class FreshRamMemoriesWithPostStore : IFreshMemories
 
     public IMemory Memory(IWarps warps, IContents contents) => Composed(warps, contents, PostStore());
 
-    private static IMemory Composed(IWarps warps, IContents contents, ITargetedStores<IStagedWritings> stores) =>
+    private static IMemory Composed(IWarps warps, IContents contents, IChangeStagingStores<IWritingChangeSet> changeStagingStores) =>
         new RamMemory(
             warps,
-            stores,
-            new ExampleBlueprints(contents)
+            changeStagingStores,
+            new ExampleBlueprint(contents)
         );
 
-    private static ITargetedStores<IStagedWritings> PostStore() =>
-        new EmptyTargetedStores<IStagedWritings>()
-            .With(writings =>
+    private static IChangeStagingStores<IWritingChangeSet> PostStore() =>
+        new EmptyChangeStagingStores<IWritingChangeSet>()
+            .With(changeSet =>
                 new RamStore<Post>(
                     new IdVerifyingIdentity<Post>(new ExampleIdentities()),
-                    writings
+                    changeSet
                 )
             );
 }

@@ -4,20 +4,20 @@ status: accepted
 
 # A memory is composed of blueprints
 
-A memory takes one `Blueprint<T>` for each entity type, which names the type's id and the features it has:
+A memory takes one `EntityBlueprint<T>` for each entity type, which names the type's id and the features it has:
 
 ```csharp
 var blobs = new BlobFeature(new FileContents("shop/pictures"));
 
 new FileMemory(
     "shop",
-    new Blueprint<Post>(post => post.PostId),
-    new Blueprint<Poster>(poster => poster.PosterId, blobs),
-    new Blueprint<Scan>(scan => scan.ScanId, blobs)
+    new EntityBlueprint<Post>(post => post.PostId),
+    new EntityBlueprint<Poster>(poster => poster.PosterId, blobs),
+    new EntityBlueprint<Scan>(scan => scan.ScanId, blobs)
 );
 ```
 
-`IFeature` adds to a memory what a type has beyond being stored. `Blueprint<T>` hands its type on as a type
+`IFeature` adds to a memory what a type has beyond being stored. `EntityBlueprint<T>` hands its type on as a type
 argument, so a feature serves any type and is shared between blueprints. `BlobFeature` is the first: it lays a
 `BlobMemory<T>` of [ADR-0025](0025-a-blob-streams-its-own-raw-data.md) inside the memory, and the type is saved and
 read as `AsBlob<T>`.
@@ -29,9 +29,9 @@ memory asked for the warps twice, for the identity of `BlobHead<T>` and for one 
 
 ## Consequences
 
-- `IBlueprints` is the one or several blueprints a memory takes, and a class wearing `BlueprintsEnvelope` lists
+- `IBlueprint` is one entity type, as an `EntityBlueprint<T>`, or several, as a `JoinedBlueprint`, and a class wearing `BlueprintEnvelope` lists
   those of an application for every backend.
-- Blueprints stand last, behind the warps and the specialised stores.
+- Blueprints stand last, behind the warps and the added stores.
 - The details of a blob hold its id, as every entity does: `new Poster(id, "Night")`, and `AsBlob<T>` takes the
   details and the content.
 - The contents of a feature lie wherever the composition puts them, each type's in its own place. The entities of
@@ -42,7 +42,7 @@ memory asked for the warps twice, for the identity of `BlobHead<T>` and for one 
 - Amends [ADR-0003](0003-memory-is-constructed.md) and
   [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md): a memory takes blueprints where it
   took identities. Amends [ADR-0032](0032-what-only-tests-use-stands-in-apia-test-shared.md): `ITheoryMemory` builds
-  a memory from `IBlueprints`, and the tests' own `Blueprint` is gone.
+  a memory from `IBlueprint`, and the tests' own `Blueprint` is gone.
 
 ## Considered Options
 

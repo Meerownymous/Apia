@@ -14,7 +14,7 @@ namespace Apia.Rules.Layout;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ChainLineRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor Descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA2002",
         "A broken chain takes a line for each further call",
         "This '.' belongs to the chain starting on line {0}. Begin a line with it, one level under line {0}.",
@@ -23,7 +23,7 @@ public sealed class ChainLineRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Descriptor);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -32,7 +32,7 @@ public sealed class ChainLineRule : DiagnosticAnalyzer
         context.RegisterSyntaxTreeAction(Analyze);
     }
 
-    private static void Analyze(SyntaxTreeAnalysisContext context)
+    private void Analyze(SyntaxTreeAnalysisContext context)
     {
         var text = context.Tree.GetText(context.CancellationToken);
         foreach (var end in context.Tree.GetRoot(context.CancellationToken)
@@ -46,7 +46,7 @@ public sealed class ChainLineRule : DiagnosticAnalyzer
                 foreach (var link in links.Where(link => IsMisplaced(text, link)))
                     context.ReportDiagnostic(
                         Diagnostic.Create(
-                            Descriptor,
+                            descriptor,
                             link.Dot.GetLocation(),
                             Line(text, link.Start).LineNumber + 1
                         )

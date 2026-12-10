@@ -11,8 +11,8 @@ public static class UseCaseSmarts
     /// <summary>The use case, run in this memory as the person the wish names sees it.</summary>
     public static IUseCase<TWish, TOutcome> OwnedUseCase<TWish, TOutcome>(
         this IMemory memory,
-        Func<TWish, Guid> owner,
-        Func<IMemory, IUseCase<TWish, TOutcome>> useCase
+        Func<TWish, Guid> wishAsOwnerId,
+        Func<IMemory, IUseCase<TWish, TOutcome>> memoryAsUseCase
     ) =>
-        new OwnedUseCase<TWish, TOutcome>(memory, owner, useCase);
+        new OwnedUseCase<TWish, TOutcome>(memory, wishAsOwnerId, memoryAsUseCase);
 }

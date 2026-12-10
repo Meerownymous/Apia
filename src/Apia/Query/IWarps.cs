@@ -1,5 +1,6 @@
 using Apia.Memory;
 using Apia.Memory.Entities;
+using Apia.Memory.Scope;
 using OneOf;
 
 namespace Apia.Query;
@@ -16,15 +17,6 @@ public interface IWarps
     /// <summary>The result of the given projection query's warp, or <see cref="None"/> where it has no warp.</summary>
     OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall);
 
-    /// <summary>
-    /// The entity types the given aggregate query's warp reads past its recall, or <see cref="None"/> where it has no
-    /// warp.
-    /// </summary>
-    OneOf<IEnumerable<Type>, None> ReadTypes<T>(IAggregateQuery<T> query);
-
-    /// <summary>
-    /// The entity types the given projection query's warp reads past its recall, or <see cref="None"/> where it has
-    /// no warp.
-    /// </summary>
-    OneOf<IEnumerable<Type>, None> ReadTypes<T>(IProjectionQuery<T> query);
+    /// <summary>Those of the warps that bypass none of the given scopes.</summary>
+    IWarps Within(IScopes scopes);
 }

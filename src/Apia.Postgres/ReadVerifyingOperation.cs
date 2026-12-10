@@ -11,13 +11,12 @@ using Weasel.Postgresql;
 namespace Apia.Postgres;
 
 /// <summary>
-/// The reads a writing of one entity type stands on, asked in the batch of that writing and ahead of it; a read
-/// that has moved refuses the batch once it has run, with a <see cref="DBConcurrencyException"/> whose data holds
-/// every moved read of the type under the key <c>typeof(Changed)</c>.
+/// The given reads of one table, verified by the database; where one has moved, a <see
+/// cref="DBConcurrencyException"/> carries every moved one in its data under the key <c>typeof(Changed)</c>.
 /// </summary>
-public sealed class ReadVerifyingOperation(IDocumentType mapping, Reads read) : IStorageOperation
+public sealed class ReadVerifyingOperation(IDocumentType mapping, Reads reads) : IStorageOperation
 {
-    // Marten's interface asks for the property; it names the type whose table is asked.
+    // Marten's interface asks for the property; it names the entities whose table is asked.
     public Type DocumentType => mapping.DocumentType;
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
@@ -26,7 +25,7 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Reads read) : 
             $"select d.id, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d where d.id = any("
         );
         builder.AppendParameter(
-            new ReadIds(read)
+            new ReadIds(reads)
                 .ToArray()
         );
         builder.Append(")");
@@ -57,14 +56,14 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Reads read) : 
     /// <summary>Adds the refusal to the batch's exceptions where the stored versions contradict a read.</summary>
     private void Report(IReadOnlyDictionary<Guid, Guid> stored, IList<Exception> exceptions)
     {
-        var moved = new StaleIds(read, stored)
+        var movedReads = new StaleIds(reads, stored)
             .Select(id => new Changed(mapping.DocumentType, id))
             .ToList();
-        if (moved.Count > 0)
+        if (movedReads.Count > 0)
             exceptions.Add(
                 new DBConcurrencyException($"A read of {mapping.DocumentType.Name} has moved since the branch made it.")
                 {
-                    Data = { [typeof(Changed)] = moved }
+                    Data = { [typeof(Changed)] = movedReads }
                 }
             );
     }

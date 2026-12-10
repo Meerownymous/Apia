@@ -3,14 +3,16 @@ using Apia.Memory.Branch;
 using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Tests.Backend;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
+using Apia.Tests.Query;
 using Xunit;
 
 namespace Apia.Tests.Cost;
 
-/// <summary>What a commit's comparison costs its store, counted in questions.</summary>
+/// <summary>What a commit's comparison costs, counted in ids asked of the store and queries asked again.</summary>
 public sealed class CommitComparisonTests
 {
     [Theory]
@@ -18,12 +20,13 @@ public sealed class CommitComparisonTests
     [InlineData(50)]
     public async Task Commit_AsksTheStoreNothing_WhenEveryReadStands(int read)
     {
-        var asked = new List<IReadOnlyCollection<Guid>>();
-        var identities = new ExampleIdentities();
-        var writings = new RamStagedWritings();
+        var askedIds = new List<IReadOnlyCollection<Guid>>();
+        var identities = new ExampleBlueprint()
+            .Identities();
+        var changeSet = new RamWritingChangeSet();
         var stores = new IdNotingStores(
-            new RamStores(identities, writings),
-            asked
+            new RamStores(identities, changeSet),
+            askedIds
         );
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
@@ -35,7 +38,7 @@ public sealed class CommitComparisonTests
             new TurnTakingCommit(
                 guard,
                 new WritingPublishingCommit(
-                    writings,
+                    changeSet,
                     new StoreCommit(stores)
                 )
             )
@@ -43,18 +46,18 @@ public sealed class CommitComparisonTests
         var posts = Enumerable.Range(0, read)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seeding = branches.Branch();
+        var seedingBranch = branches.Branch();
         foreach (var post in posts)
-            await seeding.Save(post);
-        await seeding.Commit();
+            await seedingBranch.Save(post);
+        await seedingBranch.Commit();
         var branch = branches.Branch();
         foreach (var post in posts)
             await branch.Entity<Post>(post.PostId);
         await branch.Save(posts[0] with { Content = "rewritten" });
-        asked.Clear();
+        askedIds.Clear();
         await branch.Commit();
 
-        Assert.Empty(asked);
+        Assert.Empty(askedIds);
     }
 
     [Theory]
@@ -62,12 +65,13 @@ public sealed class CommitComparisonTests
     [InlineData(50)]
     public async Task Commit_AsksTheStoreOnce_WhenAReadMoved(int read)
     {
-        var asked = new List<IReadOnlyCollection<Guid>>();
-        var identities = new ExampleIdentities();
-        var writings = new RamStagedWritings();
+        var askedIds = new List<IReadOnlyCollection<Guid>>();
+        var identities = new ExampleBlueprint()
+            .Identities();
+        var changeSet = new RamWritingChangeSet();
         var stores = new IdNotingStores(
-            new RamStores(identities, writings),
-            asked
+            new RamStores(identities, changeSet),
+            askedIds
         );
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
@@ -79,7 +83,7 @@ public sealed class CommitComparisonTests
             new TurnTakingCommit(
                 guard,
                 new WritingPublishingCommit(
-                    writings,
+                    changeSet,
                     new StoreCommit(stores)
                 )
             )
@@ -87,20 +91,70 @@ public sealed class CommitComparisonTests
         var posts = Enumerable.Range(0, read)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seeding = branches.Branch();
+        var seedingBranch = branches.Branch();
         foreach (var post in posts)
-            await seeding.Save(post);
-        await seeding.Commit();
+            await seedingBranch.Save(post);
+        await seedingBranch.Commit();
         var branch = branches.Branch();
         foreach (var post in posts)
             await branch.Entity<Post>(post.PostId);
-        var overtaking = branches.Branch();
-        await overtaking.Save(posts[0] with { Content = "overtaken" });
-        await overtaking.Commit();
+        var overtakingBranch = branches.Branch();
+        await overtakingBranch.Save(posts[0] with { Content = "overtaken" });
+        await overtakingBranch.Commit();
         await branch.Save(posts[0] with { Content = "rewritten" });
-        asked.Clear();
+        askedIds.Clear();
         await branch.Commit();
 
-        Assert.Single(asked);
+        Assert.Single(askedIds);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_LeavesAQuestionUnaskedAgain_WhenNoEntityItOpenedWasWrittenSince(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var askings = new List<Guid>();
+        var askingBranch = memory.Branches()
+            .Branch();
+        await askingBranch.Projection(
+            new AuthorNotingPostCountQuery(Guid.NewGuid(), askings)
+        );
+        var elsewhere = memory.Branches()
+            .Branch();
+        await elsewhere.Save(
+            new User(Guid.NewGuid(), "Ralph")
+        );
+        await elsewhere.Commit();
+        await askingBranch.Save(
+            new Measurement(Guid.NewGuid(), 1)
+        );
+        await askingBranch.Commit();
+
+        Assert.Single(askings);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_AsksAQuestionAgain_WhenAnEntityItOpenedWasWrittenSince(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var askings = new List<Guid>();
+        var askingBranch = memory.Branches()
+            .Branch();
+        await askingBranch.Projection(
+            new AuthorNotingPostCountQuery(Guid.NewGuid(), askings)
+        );
+        var elsewhere = memory.Branches()
+            .Branch();
+        await elsewhere.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+        );
+        await elsewhere.Commit();
+        await askingBranch.Save(
+            new Measurement(Guid.NewGuid(), 1)
+        );
+        await askingBranch.Commit();
+
+        Assert.Equal(2, askings.Count);
     }
 }

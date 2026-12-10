@@ -6,8 +6,8 @@ namespace Apia.Memory.Branch.Commit;
 public interface ICommit
 {
     /// <summary>
-    /// <see cref="Committed"/> when every read still holds and the staged changes are written, or <see cref="Stale"/>
-    /// naming every read that moved, with nothing written.
+    /// Writes the staged changes when every read still holds, answering <see cref="Committed"/>; otherwise
+    /// <see cref="Stale"/> naming every read that moved, with nothing written.
     /// </summary>
-    Task<OneOf<Committed, Stale>> Outcome(IStagings staged);
+    Task<OneOf<Committed, Stale>> Write(IStagings staged);
 }

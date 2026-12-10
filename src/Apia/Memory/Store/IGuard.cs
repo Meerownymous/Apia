@@ -7,8 +7,8 @@ namespace Apia.Memory.Store;
 public interface IGuard
 {
     /// <summary>
-    /// The outcome of the given work, run while a turn is held that is given back however the work ends; a turn that
-    /// stays out of reach throws TimeoutException.
+    /// Runs the given work while a turn is held that is given back however the work ends, and answers as it does; a turn
+    /// that stays out of reach throws TimeoutException.
     /// </summary>
-    Task<TOutcome> Outcome<TOutcome>(Func<Task<TOutcome>> work);
+    Task<TOutcome> Run<TOutcome>(Func<Task<TOutcome>> work);
 }

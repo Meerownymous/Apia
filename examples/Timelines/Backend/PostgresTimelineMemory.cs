@@ -18,7 +18,7 @@ public sealed class PostgresTimelineMemory(string connection, string schema) : M
     )
 )
 {
-    private const int Pool = 12;
+    private const int POOL_SIZE = 12;
 
     /// <summary>The timelines over the document store, their pictures beside them in its schema.</summary>
     private static IMemory Composed(IDocumentStore documents) =>
@@ -26,9 +26,9 @@ public sealed class PostgresTimelineMemory(string connection, string schema) : M
             documents,
             new EmptyWarps(),
             new ProcessGuard(
-                new SemaphoreSlim(Pool, Pool)
+                new SemaphoreSlim(POOL_SIZE, POOL_SIZE)
             ),
-            new TimelineBlueprints(
+            new TimelineBlueprint(
                 new PostgresContents(documents)
             )
         );
@@ -39,7 +39,7 @@ public sealed class PostgresTimelineMemory(string connection, string schema) : M
             options.Connection(
                 new NpgsqlConnectionStringBuilder(connection)
                 {
-                    MaxPoolSize = Pool,
+                    MaxPoolSize = POOL_SIZE,
                     ConnectionIdleLifetime = 1,
                     ConnectionPruningInterval = 1,
                     MaxAutoPrepare = 32

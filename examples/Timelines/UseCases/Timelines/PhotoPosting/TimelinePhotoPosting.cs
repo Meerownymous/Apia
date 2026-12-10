@@ -1,5 +1,5 @@
 using Apia;
-using Apia.Blobs;
+using Apia.Memory.Blobs;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;

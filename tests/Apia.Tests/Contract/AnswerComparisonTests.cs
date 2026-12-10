@@ -1,0 +1,700 @@
+using Apia.Memory.Blobs;
+using Apia.Memory.Branch.Commit;
+using Apia.Memory.Scope;
+using Apia.Memory.Store;
+using Apia.Query;
+using Apia.Tests.Backend;
+using Apia.Tests.Entities;
+using Apia.Tests.Query;
+using Apia.Tests.Scoping;
+using OneOf;
+using Xunit;
+
+namespace Apia.Tests.Contract;
+
+/// <summary>A commit goes stale exactly when a question its branch asked would now be answered differently, on every backend.</summary>
+public sealed class AnswerComparisonTests
+{
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStaleNamingTheQuery_WhenAnotherBranchChangedTheAnswerOfAProjection(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var askingBranch = memory.Branches()
+            .Branch();
+        await askingBranch.Projection(
+            new PostCountQuery(author)
+        );
+        var meddlingBranch = memory.Branches()
+            .Branch();
+        await meddlingBranch.Save(
+            new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
+        );
+        await meddlingBranch.Commit();
+        await askingBranch.Save(
+            new User(author, "Ada")
+        );
+
+        Assert.Equal(
+            new[] { new ChangedAnswer($"{new PostCountQuery(author)}") },
+            await askingBranch.Commit()
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Answers
+                )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStaleNamingTheQuery_WhenAnotherBranchChangedTheAnswerOfAnAggregate(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = new User(Guid.NewGuid(), "Ada");
+        var seedingBranch = memory.Branches()
+            .Branch();
+        await seedingBranch.Save(author);
+        await seedingBranch.Commit();
+        var askingBranch = memory.Branches()
+            .Branch();
+        await askingBranch
+            .Aggregate(
+                new UserFeedQuery(author.UserId, 10)
+            )
+            .ToListAsync();
+        var meddlingBranch = memory.Branches()
+            .Branch();
+        await meddlingBranch.Save(
+            new Post(Guid.NewGuid(), author.UserId, "a thought", 0, DateTime.UtcNow)
+        );
+        await meddlingBranch.Commit();
+        await askingBranch.Save(
+            new Measurement(Guid.NewGuid(), 1)
+        );
+
+        Assert.Equal(
+            new[] { new ChangedAnswer($"{new UserFeedQuery(author.UserId, 10)}") },
+            await askingBranch.Commit()
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Answers
+                )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStaleNamingTheRead_WhenAnotherBranchChangedAnEntityTheBranchReadAll(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var user = new User(Guid.NewGuid(), "Ada");
+        var seedingBranch = memory.Branches()
+            .Branch();
+        await seedingBranch.Save(user);
+        await seedingBranch.Commit();
+        var streamingBranch = memory.Branches()
+            .Branch();
+        await streamingBranch.All<User>()
+            .ToListAsync();
+        var meddlingBranch = memory.Branches()
+            .Branch();
+        await meddlingBranch.Save(user with { Username = "Ralph" });
+        await meddlingBranch.Commit();
+        await streamingBranch.Save(
+            new Post(Guid.NewGuid(), user.UserId, "a thought", 0, DateTime.UtcNow)
+        );
+
+        Assert.Equal(
+            new[] { new ChangedAnswer("AllEntitiesQuery { Entity = Apia.Tests.Entities.User }") },
+            await streamingBranch.Commit()
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Answers
+                )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStale_WhenAnotherBranchAddedAnEntityToThoseTheBranchRead(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var streamingBranch = memory.Branches()
+            .Branch();
+        await streamingBranch.All<User>()
+            .ToListAsync();
+        var meddlingBranch = memory.Branches()
+            .Branch();
+        await meddlingBranch.Save(
+            new User(Guid.NewGuid(), "Ralph")
+        );
+        await meddlingBranch.Commit();
+        await streamingBranch.Save(
+            new User(Guid.NewGuid(), "Bart")
+        );
+
+        Assert.True(
+            await streamingBranch.Commit()
+                .Match(_ => false, _ => true)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStaleNamingTheRead_WhenAnotherBranchChangedWhatTheBranchReadMatching(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var askingBranch = memory.Branches()
+            .Branch();
+        await askingBranch.Matching<Post>(post => post.AuthorId == author)
+            .ToListAsync();
+        var meddlingBranch = memory.Branches()
+            .Branch();
+        await meddlingBranch.Save(
+            new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
+        );
+        await meddlingBranch.Commit();
+        await askingBranch.Save(
+            new User(author, "Ada")
+        );
+
+        Assert.StartsWith(
+            "MatchingEntitiesQuery { Entity = Apia.Tests.Entities.Post, Conditions = [post => (post.AuthorId == ",
+            await askingBranch.Commit()
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Answers.Single().Query
+                )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsCommitted_WhenTheBranchStagedOneOfTheEntitiesItCounted(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var booking = memory.Branches()
+            .Branch();
+        await booking.Projection(
+            new PostCountQuery(author)
+        );
+        await booking.Save(
+            new Post(Guid.NewGuid(), author, "booked", 0, DateTime.UtcNow)
+        );
+
+        Assert.True(
+            await booking.Commit()
+                .Match(_ => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsCommitted_WhenACountedEntityWasWrittenElsewhereBesideTheBranchsOwnEntity(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var booking = memory.Branches()
+            .Branch();
+        await booking.Projection(
+            new PostCountQuery(author)
+        );
+        await booking.Save(
+            new Post(Guid.NewGuid(), author, "booked", 0, DateTime.UtcNow)
+        );
+        var elsewhere = memory.Branches()
+            .Branch();
+        await elsewhere.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+        );
+        await elsewhere.Commit();
+
+        Assert.True(
+            await booking.Commit()
+                .Match(_ => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsCommitted_WhenAnotherBranchsWriteLeftTheAnswerAsItWas(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var askingBranch = memory.Branches()
+            .Branch();
+        await askingBranch.Projection(
+            new PostCountQuery(author)
+        );
+        var elsewhere = memory.Branches()
+            .Branch();
+        await elsewhere.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+        );
+        await elsewhere.Commit();
+        await askingBranch.Save(
+            new User(author, "Ada")
+        );
+
+        Assert.True(
+            await askingBranch.Commit()
+                .Match(_ => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsCommitted_WhenTheAnswerChangedAndChangedBack(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var post = new Post(Guid.NewGuid(), author, "fleeting", 0, DateTime.UtcNow);
+        var askingBranch = memory.Branches()
+            .Branch();
+        await askingBranch.Projection(
+            new PostCountQuery(author)
+        );
+        var addingBranch = memory.Branches()
+            .Branch();
+        await addingBranch.Save(post);
+        await addingBranch.Commit();
+        var removingBranch = memory.Branches()
+            .Branch();
+        await removingBranch.Delete<Post>(post.PostId);
+        await removingBranch.Commit();
+        await askingBranch.Save(
+            new User(author, "Ada")
+        );
+
+        Assert.True(
+            await askingBranch.Commit()
+                .Match(_ => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsCommitted_WhenAnAnswerHoldingACollectionStayedAsItWas(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var seedingBranch = memory.Branches()
+            .Branch();
+        await seedingBranch.Save(
+            new Post(Guid.NewGuid(), author, "first", 0, DateTime.UtcNow)
+        );
+        await seedingBranch.Save(
+            new Post(Guid.NewGuid(), author, "second", 0, DateTime.UtcNow)
+        );
+        await seedingBranch.Commit();
+        var askingBranch = memory.Branches()
+            .Branch();
+        await askingBranch.Projection(
+            new AuthoredPostIdsQuery(author)
+        );
+        var elsewhere = memory.Branches()
+            .Branch();
+        await elsewhere.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+        );
+        await elsewhere.Commit();
+        await askingBranch.Save(
+            new User(author, "Ada")
+        );
+
+        Assert.True(
+            await askingBranch.Commit()
+                .Match(_ => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsCommitted_WhenTheBranchStreamedAllEntitiesAndNothingWroteOneSince(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var seedingBranch = memory.Branches()
+            .Branch();
+        await seedingBranch.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+        await seedingBranch.Commit();
+        var streamingBranch = memory.Branches()
+            .Branch();
+        await streamingBranch.All<User>()
+            .ToListAsync();
+        var elsewhere = memory.Branches()
+            .Branch();
+        await elsewhere.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow)
+        );
+        await elsewhere.Commit();
+        await streamingBranch.Save(
+            new User(Guid.NewGuid(), "Bart")
+        );
+
+        Assert.True(
+            await streamingBranch.Commit()
+                .Match(_ => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStale_WhenAnotherBranchReplacedABlobOfAReadStream(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var seedingBranch = memory.Branches()
+            .Branch();
+        await seedingBranch.Save(
+            new AsBlob<Poster>(
+                new Poster(id, "Night"),
+                new GivenContent(new MemoryStream())
+            )
+        );
+        await seedingBranch.Commit();
+        var askingBranch = memory.Branches()
+            .Branch();
+        await askingBranch
+            .All<AsBlob<Poster>>()
+            .ToListAsync();
+        var meddlingBranch = memory.Branches()
+            .Branch();
+        await meddlingBranch.Save(
+            new AsBlob<Poster>(
+                new Poster(id, "Day"),
+                new GivenContent(new MemoryStream())
+            )
+        );
+        await meddlingBranch.Commit();
+        await askingBranch.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+
+        Assert.IsType<Stale>(
+            (await askingBranch.Commit())
+                .Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_Commits_WhenAnAnswerOfSeveralOutcomesStands(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var sought = Guid.NewGuid();
+        var askingBranch = memory.Branches()
+            .Branch();
+        await askingBranch.Projection(
+            new AsProjectionQuery<OneOf<Post, NotFound>>(recall => recall.Entity<Post>(sought))
+        );
+        var meddlingBranch = memory.Branches()
+            .Branch();
+        await meddlingBranch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch)
+        );
+        await meddlingBranch.Commit();
+        await askingBranch.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+
+        Assert.IsType<Committed>(
+            (await askingBranch.Commit())
+                .Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStale_WhenAnAnswerOfSeveralOutcomesChanged(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var sought = Guid.NewGuid();
+        var askingBranch = memory.Branches()
+            .Branch();
+        await askingBranch.Projection(
+            new AsProjectionQuery<OneOf<Post, NotFound>>(recall => recall.Entity<Post>(sought))
+        );
+        var meddlingBranch = memory.Branches()
+            .Branch();
+        await meddlingBranch.Save(
+            new Post(sought, Guid.NewGuid(), "arrived", 0, DateTime.UnixEpoch)
+        );
+        await meddlingBranch.Commit();
+        await askingBranch.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+
+        Assert.IsType<Stale>(
+            (await askingBranch.Commit())
+                .Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsCommitted_WhenAnotherBranchWroteBesideTheScopeOfTheQuery(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var askingBranch = new ScopedMemory(
+            memory,
+            new EmptyWarps(),
+            new EmptyScopes()
+                .With(
+                    new AuthorScope(author)
+                )
+        )
+            .Branches()
+            .Branch();
+        await askingBranch
+            .Aggregate(new AllPostsQuery())
+            .ToListAsync();
+        var meddlingBranch = memory.Branches()
+            .Branch();
+        await meddlingBranch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow)
+        );
+        await meddlingBranch.Commit();
+        await askingBranch.Save(
+            new User(author, "Ada")
+        );
+
+        Assert.IsType<Committed>(
+            (await askingBranch.Commit())
+                .Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStaleNamingTheQuery_WhenAnotherBranchWroteWithinTheScopeOfTheQuery(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var askingBranch = new ScopedMemory(
+            memory,
+            new EmptyWarps(),
+            new EmptyScopes()
+                .With(
+                    new AuthorScope(author)
+                )
+        )
+            .Branches()
+            .Branch();
+        await askingBranch
+            .Aggregate(new AllPostsQuery())
+            .ToListAsync();
+        var meddlingBranch = memory.Branches()
+            .Branch();
+        await meddlingBranch.Save(
+            new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
+        );
+        await meddlingBranch.Commit();
+        await askingBranch.Save(
+            new User(author, "Ada")
+        );
+
+        Assert.Equal(
+            new[] { new ChangedAnswer($"{new AllPostsQuery()}") },
+            await askingBranch.Commit()
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Answers
+                )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStaleNamingEveryQuery_WhenSeveralTasksAskedAtOnce(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var authors = Enumerable.Range(0, 8)
+            .Select(_ => Guid.NewGuid())
+            .ToList();
+        var askingBranch = memory.Branches()
+            .Branch();
+        await Task.WhenAll(
+            authors.Select(author =>
+                Task.Run(() =>
+                    askingBranch.Projection(
+                        new PostCountQuery(author)
+                    )
+                )
+            )
+        );
+        var meddlingBranch = memory.Branches()
+            .Branch();
+        foreach (var author in authors)
+            await meddlingBranch.Save(
+                new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
+            );
+        await meddlingBranch.Commit();
+        await askingBranch.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+
+        Assert.Equal(
+            authors.Count,
+            await askingBranch.Commit()
+                .Match(_ => 0, stale => stale.Answers.Count)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStaleNamingTheEntity_WhenAnAnswerChangedBesideIt(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var user = new User(Guid.NewGuid(), "Ada");
+        var askingBranch = memory.Branches()
+            .Branch();
+        await askingBranch.Entity<User>(user.UserId);
+        await askingBranch.Projection(
+            new PostCountQuery(user.UserId)
+        );
+        var meddlingBranch = memory.Branches()
+            .Branch();
+        await meddlingBranch.Save(user);
+        await meddlingBranch.Save(
+            new Post(Guid.NewGuid(), user.UserId, "a thought", 0, DateTime.UtcNow)
+        );
+        await meddlingBranch.Commit();
+        await askingBranch.Save(
+            new Measurement(Guid.NewGuid(), 1)
+        );
+
+        Assert.Equal(
+            new[] { new Changed(typeof(User), user.UserId) },
+            await askingBranch.Commit()
+                .Match(
+                    _ => Array.Empty<Changed>(),
+                    stale => stale.Changes
+                )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStale_WhenAQueryThatAnsweredThrowsNow(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var seedingBranch = memory.Branches()
+            .Branch();
+        await seedingBranch.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+        await seedingBranch.Commit();
+        var askingBranch = memory.Branches()
+            .Branch();
+        await askingBranch.Projection(
+            new AsProjectionQuery<User>(async recall =>
+                await recall.Matching<User>(user => user.Username == "Ada")
+                    .SingleAsync()
+            )
+        );
+        var meddlingBranch = memory.Branches()
+            .Branch();
+        await meddlingBranch.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+        await meddlingBranch.Commit();
+        await askingBranch.Save(
+            new Measurement(Guid.NewGuid(), 1)
+        );
+
+        Assert.IsType<Stale>(
+            (await askingBranch.Commit())
+                .Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStale_WhenItsOwnSaveMakesUpForAnEntityGoneFromTheAnswer(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var countedPost = new Post(Guid.NewGuid(), author, "counted", 0, DateTime.UnixEpoch);
+        var saved = new Post(Guid.NewGuid(), author, "saved", 0, DateTime.UnixEpoch);
+        var seedingBranch = memory.Branches()
+            .Branch();
+        await seedingBranch.Save(countedPost);
+        await seedingBranch.Commit();
+        var askingBranch = memory.Branches()
+            .Branch();
+        await askingBranch.Projection(
+            new AsProjectionQuery<int>(async recall =>
+            {
+                var count = await recall.Matching<Post>(post => post.AuthorId == author)
+                    .CountAsync();
+                // Another task's save, which lands before the query has answered.
+                await askingBranch.Save(saved);
+                return count;
+            })
+        );
+        var meddlingBranch = memory.Branches()
+            .Branch();
+        await meddlingBranch.Delete<Post>(countedPost.PostId);
+        await meddlingBranch.Commit();
+
+        Assert.IsType<Stale>(
+            (await askingBranch.Commit())
+                .Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsCommitted_WhenAnEntityTheQueryReadByIdChangedBack(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var user = new User(Guid.NewGuid(), "Ada");
+        var seedingBranch = memory.Branches()
+            .Branch();
+        await seedingBranch.Save(user);
+        await seedingBranch.Commit();
+        var askingBranch = memory.Branches()
+            .Branch();
+        await askingBranch.Projection(
+            new AsProjectionQuery<OneOf<User, NotFound>>(recall => recall.Entity<User>(user.UserId))
+        );
+        var renamingBranch = memory.Branches()
+            .Branch();
+        await renamingBranch.Save(user with { Username = "Ralph" });
+        await renamingBranch.Commit();
+        var restoringBranch = memory.Branches()
+            .Branch();
+        await restoringBranch.Save(user);
+        await restoringBranch.Commit();
+        await askingBranch.Save(
+            new Measurement(Guid.NewGuid(), 1)
+        );
+
+        Assert.IsType<Committed>(
+            (await askingBranch.Commit())
+                .Value
+        );
+    }
+}

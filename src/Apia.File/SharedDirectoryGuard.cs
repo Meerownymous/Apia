@@ -10,9 +10,10 @@ namespace Apia.File;
 /// <param name="name">The lock file the turn is taken through.</param>
 public sealed class SharedDirectoryGuard(string directory, string name) : IGuard
 {
-    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
+    private const int LONGEST_WAIT_SECONDS = 30;
+    private const int MILLISECONDS_BETWEEN_TRIES = 5;
 
-    public async Task<TOutcome> Outcome<TOutcome>(Func<Task<TOutcome>> work)
+    public async Task<TOutcome> Run<TOutcome>(Func<Task<TOutcome>> work)
     {
         await using var held = await Held(
             Path.Combine(directory, name)
@@ -23,35 +24,33 @@ public sealed class SharedDirectoryGuard(string directory, string name) : IGuard
     private async Task<FileStream> Held(string path)
     {
         Directory.CreateDirectory(directory);
-        var waited = TimeSpan.Zero;
+        var waitedTime = TimeSpan.Zero;
         while (true)
         {
             if (Opened(path) is { } held)
                 return held;
-            if (waited >= Patience)
+            if (waitedTime.TotalSeconds >= LONGEST_WAIT_SECONDS)
                 throw new TimeoutException(
-                    $"A sole holder of {directory} has kept {name} for longer than {Patience}. A read of "
+                    $"A sole holder of {directory} has kept {name} for longer than {LONGEST_WAIT_SECONDS} seconds. A read of "
                     + "this directory is waiting on it."
                 );
-            await Task.Delay(
-                TimeSpan.FromMilliseconds(5)
-            );
-            waited += TimeSpan.FromMilliseconds(5);
+            await Task.Delay(MILLISECONDS_BETWEEN_TRIES);
+            waitedTime += TimeSpan.FromMilliseconds(MILLISECONDS_BETWEEN_TRIES);
         }
     }
 
     /// <summary>The lock file opened alongside other shared holders, or default while one holds it alone.</summary>
     private static FileStream? Opened(string path)
     {
-        FileStream? opened;
+        FileStream? stream;
         try
         {
-            opened = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite);
+            stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite);
         }
-        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            opened = default;
+            stream = default;
         }
-        return opened;
+        return stream;
     }
 }

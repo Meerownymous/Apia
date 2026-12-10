@@ -13,7 +13,7 @@ namespace Apia.Rules.Types;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class PublicMemberRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor Descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA1010",
         "A public member is defined by an interface",
         "'{0}.{1}' is a getter or a public member no interface defines. Keep the value inside the object and give it the behaviour its caller needs, declared by the interface the class implements.",
@@ -22,7 +22,7 @@ public sealed class PublicMemberRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Descriptor);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -31,12 +31,12 @@ public sealed class PublicMemberRule : DiagnosticAnalyzer
         context.RegisterSymbolAction(Analyze, SymbolKind.NamedType);
     }
 
-    private static void Analyze(SymbolAnalysisContext context)
+    private void Analyze(SymbolAnalysisContext context)
     {
         var type = (INamedTypeSymbol)context.Symbol;
         foreach (var member in Offending(type))
             context.ReportDiagnostic(
-                Diagnostic.Create(Descriptor, member.Locations[0], type.Name, member.Name)
+                Diagnostic.Create(descriptor, member.Locations[0], type.Name, member.Name)
             );
     }
 
@@ -52,14 +52,14 @@ public sealed class PublicMemberRule : DiagnosticAnalyzer
     /// <summary>The public members of a class or struct that its interfaces leave undefined.</summary>
     private static IEnumerable<ISymbol> Undefined(INamedTypeSymbol type)
     {
-        var defined = new HashSet<ISymbol>(
+        var definedMembers = new HashSet<ISymbol>(
             Defined(type),
             SymbolEqualityComparer.Default
         );
         return Authored(type)
             .Where(member =>
                 member.DeclaredAccessibility == Accessibility.Public && !member.IsImplicitlyDeclared && !member.IsOverride &&
-                !defined.Contains(member) && !IsExtension(member) && !IsTest(member)
+                !definedMembers.Contains(member) && !IsExtension(member) && !IsTest(member)
             );
     }
 

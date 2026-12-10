@@ -1,6 +1,4 @@
-using Apia.Composition;
-using Apia.Identity;
-using Apia.Ram;
+using Apia.Memory.Blueprint;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
 using Xunit;
@@ -13,7 +11,7 @@ public sealed class RamTheoryMemoryTests
     [Fact]
     public async Task Memory_StartsEmpty_WhateverAnEarlierOneHolds()
     {
-        var blueprint = new Blueprint<User>(user => user.UserId);
+        var blueprint = new EntityBlueprint<User>(user => user.UserId);
         var backend = new RamTheoryMemory();
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = blueprint.In(backend)

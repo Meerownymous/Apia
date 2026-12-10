@@ -11,7 +11,7 @@ namespace Apia.Rules.Flow;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SingleReturnRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor Descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new(
         "APIA3001",
         "A method holds one return statement",
         "A method holds one return statement. Choose the value in one expression: a conditional, a switch expression or a Match.",
@@ -20,7 +20,7 @@ public sealed class SingleReturnRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Descriptor);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -29,17 +29,17 @@ public sealed class SingleReturnRule : DiagnosticAnalyzer
         context.RegisterSyntaxNodeAction(Analyze, SyntaxKind.ReturnStatement);
     }
 
-    private static void Analyze(SyntaxNodeAnalysisContext context)
+    private void Analyze(SyntaxNodeAnalysisContext context)
     {
         if (!IsFirstOfItsFunction(context.Node))
             context.ReportDiagnostic(
-                Diagnostic.Create(Descriptor, context.Node.GetLocation())
+                Diagnostic.Create(descriptor, context.Node.GetLocation())
             );
     }
 
-    private static bool IsFirstOfItsFunction(SyntaxNode returned) =>
-        returned == FirstReturn(
-            returned.Ancestors()
+    private static bool IsFirstOfItsFunction(SyntaxNode statement) =>
+        statement == FirstReturn(
+            statement.Ancestors()
                 .First(node => IsFunction(node) || node is CompilationUnitSyntax)
         );
 

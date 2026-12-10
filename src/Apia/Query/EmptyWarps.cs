@@ -1,5 +1,6 @@
 using Apia.Memory;
 using Apia.Memory.Entities;
+using Apia.Memory.Scope;
 using OneOf;
 
 namespace Apia.Query;
@@ -13,9 +14,5 @@ public sealed class EmptyWarps : IWarps
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall) =>
         new None(query.GetType());
 
-    public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IAggregateQuery<T> query) =>
-        new None(query.GetType());
-
-    public OneOf<IEnumerable<Type>, None> ReadTypes<T>(IProjectionQuery<T> query) =>
-        new None(query.GetType());
+    public IWarps Within(IScopes scopes) => this;
 }

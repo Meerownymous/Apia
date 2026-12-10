@@ -13,25 +13,25 @@ public sealed class FileCommitLogTests
     public async Task Commit_LeavesTheIndexAsItStands_WhenItChangesOneEntity()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new FileMemory(directory, new ExampleBlueprints());
+        var memory = new FileMemory(directory, new ExampleBlueprint());
         var users = Enumerable.Range(0, 1000)
             .Select(index => new User(Guid.NewGuid(), $"seeded {index}"))
             .ToList();
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
         foreach (var user in users)
-            await seeding.Save(user);
-        await seeding.Commit();
-        var indexed = await System.IO.File.ReadAllBytesAsync(
+            await seedingBranch.Save(user);
+        await seedingBranch.Commit();
+        var indexedBytes = await System.IO.File.ReadAllBytesAsync(
             Path.Combine(directory, "User.index")
         );
-        var changing = memory.Branches()
+        var changingBranch = memory.Branches()
             .Branch();
-        await changing.Save(users[500] with { Username = "changed" });
-        await changing.Commit();
+        await changingBranch.Save(users[500] with { Username = "changed" });
+        await changingBranch.Commit();
 
         Assert.Equal(
-            indexed,
+            indexedBytes,
             await System.IO.File.ReadAllBytesAsync(
                 Path.Combine(directory, "User.index")
             )
@@ -43,27 +43,27 @@ public sealed class FileCommitLogTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var user = new User(Guid.NewGuid(), "committed");
-        var committing = new FileMemory(directory, new ExampleBlueprints())
+        var committingBranch = new FileMemory(directory, new ExampleBlueprint())
             .Branches()
             .Branch();
-        await committing.Save(user);
-        await committing.Commit();
+        await committingBranch.Save(user);
+        await committingBranch.Commit();
         var log = Directory.EnumerateFiles(directory, ".apia.*.log")
             .Single();
-        var whole = await System.IO.File.ReadAllBytesAsync(log);
-        var cut = new FileMemory(directory, new ExampleBlueprints())
+        var wholeBytes = await System.IO.File.ReadAllBytesAsync(log);
+        var cut = new FileMemory(directory, new ExampleBlueprint())
             .Branches()
             .Branch();
         await cut.Save(user with { Username = "cut short" });
         await cut.Commit();
         // The system stopped while the frame was written: only its first half reached the disk, and nothing the
         // commit would have done after it.
-        var written = await System.IO.File.ReadAllBytesAsync(log);
-        await System.IO.File.WriteAllBytesAsync(log, [.. whole, .. written[whole.Length..(whole.Length + (written.Length - whole.Length) / 2)]]);
+        var writtenBytes = await System.IO.File.ReadAllBytesAsync(log);
+        await System.IO.File.WriteAllBytesAsync(log, [.. wholeBytes, .. writtenBytes[wholeBytes.Length..(wholeBytes.Length + (writtenBytes.Length - wholeBytes.Length) / 2)]]);
 
         Assert.Equal(
             user,
-            await new FileMemory(directory, new ExampleBlueprints())
+            await new FileMemory(directory, new ExampleBlueprint())
                 .Entity<User>(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
@@ -74,28 +74,28 @@ public sealed class FileCommitLogTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var user = new User(Guid.NewGuid(), "committed");
-        var committing = new FileMemory(directory, new ExampleBlueprints())
+        var committingBranch = new FileMemory(directory, new ExampleBlueprint())
             .Branches()
             .Branch();
-        await committing.Save(user);
-        await committing.Commit();
+        await committingBranch.Save(user);
+        await committingBranch.Commit();
         var log = Directory.EnumerateFiles(directory, ".apia.*.log")
             .Single();
-        var whole = await System.IO.File.ReadAllBytesAsync(log);
-        var spoiled = new FileMemory(directory, new ExampleBlueprints())
+        var wholeBytes = await System.IO.File.ReadAllBytesAsync(log);
+        var spoiledBranch = new FileMemory(directory, new ExampleBlueprint())
             .Branches()
             .Branch();
-        await spoiled.Save(user with { Username = "spoiled" });
-        await spoiled.Commit();
+        await spoiledBranch.Save(user with { Username = "spoiled" });
+        await spoiledBranch.Commit();
         // The frame stands at its full length, but the disk holds other bytes than the ones written, and nothing
         // the commit would have done after it.
-        var written = await System.IO.File.ReadAllBytesAsync(log);
+        var writtenBytes = await System.IO.File.ReadAllBytesAsync(log);
         await System.IO.File.WriteAllBytesAsync(
             log,
             [
-                .. whole,
+                .. wholeBytes,
                 .. System.Text.Encoding.UTF8.GetBytes(
-                    System.Text.Encoding.UTF8.GetString(written[whole.Length..])
+                    System.Text.Encoding.UTF8.GetString(writtenBytes[wholeBytes.Length..])
                         .Replace("\"spoiled\"", "\"spoilt!\"")
                 )
             ]
@@ -103,7 +103,7 @@ public sealed class FileCommitLogTests
 
         Assert.Equal(
             user,
-            await new FileMemory(directory, new ExampleBlueprints())
+            await new FileMemory(directory, new ExampleBlueprint())
                 .Entity<User>(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
@@ -113,7 +113,7 @@ public sealed class FileCommitLogTests
     public async Task Entities_All_ReturnsTheCommitsAroundAFrameCutShort()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var before = new FileMemory(directory, new ExampleBlueprints())
+        var before = new FileMemory(directory, new ExampleBlueprint())
             .Branches()
             .Branch();
         await before.Save(
@@ -122,18 +122,18 @@ public sealed class FileCommitLogTests
         await before.Commit();
         var log = Directory.EnumerateFiles(directory, ".apia.*.log")
             .Single();
-        var whole = await System.IO.File.ReadAllBytesAsync(log);
-        var cut = new FileMemory(directory, new ExampleBlueprints())
+        var wholeBytes = await System.IO.File.ReadAllBytesAsync(log);
+        var cut = new FileMemory(directory, new ExampleBlueprint())
             .Branches()
             .Branch();
         await cut.Save(
             new User(Guid.NewGuid(), "cut short")
         );
         await cut.Commit();
-        var written = await System.IO.File.ReadAllBytesAsync(log);
-        await System.IO.File.WriteAllBytesAsync(log, [.. whole, .. written[whole.Length..(whole.Length + (written.Length - whole.Length) / 2)]]);
+        var writtenBytes = await System.IO.File.ReadAllBytesAsync(log);
+        await System.IO.File.WriteAllBytesAsync(log, [.. wholeBytes, .. writtenBytes[wholeBytes.Length..(wholeBytes.Length + (writtenBytes.Length - wholeBytes.Length) / 2)]]);
         // The next commit goes on from the last whole frame.
-        var after = new FileMemory(directory, new ExampleBlueprints())
+        var after = new FileMemory(directory, new ExampleBlueprint())
             .Branches()
             .Branch();
         await after.Save(
@@ -144,7 +144,7 @@ public sealed class FileCommitLogTests
         Assert.Equal(
             new[] { "after", "before" },
             (
-                await new FileMemory(directory, new ExampleBlueprints())
+                await new FileMemory(directory, new ExampleBlueprint())
                     .All<User>()
                     .ToListAsync()
             )
@@ -157,31 +157,31 @@ public sealed class FileCommitLogTests
     public async Task Entities_Entity_ReturnsTheLatestEntity_WhenAnotherMemoryOverTheDirectoryMergedTheLog()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var reading = new FileMemory(directory, new ExampleBlueprints());
-        var writing = new FileMemory(directory, new ExampleBlueprints());
+        var readingMemory = new FileMemory(directory, new ExampleBlueprint());
+        var writingMemory = new FileMemory(directory, new ExampleBlueprint());
         var user = new User(Guid.NewGuid(), "first");
-        var seeding = writing.Branches()
+        var seedingBranch = writingMemory.Branches()
             .Branch();
-        await seeding.Save(user);
-        await seeding.Commit();
-        await reading.Entity<User>(user.UserId);
+        await seedingBranch.Save(user);
+        await seedingBranch.Commit();
+        await readingMemory.Entity<User>(user.UserId);
         // More changes than the log holds: the other memory merges the log into the index and starts a new one.
-        var merging = writing.Branches()
+        var mergingBranch = writingMemory.Branches()
             .Branch();
-        await merging.Save(user with { Username = "merged" });
+        await mergingBranch.Save(user with { Username = "merged" });
         foreach (var index in Enumerable.Range(0, 300))
-            await merging.Save(
+            await mergingBranch.Save(
                 new User(Guid.NewGuid(), $"beside {index}")
             );
-        await merging.Commit();
-        var later = writing.Branches()
+        await mergingBranch.Commit();
+        var laterBranch = writingMemory.Branches()
             .Branch();
-        await later.Save(user with { Username = "latest" });
-        await later.Commit();
+        await laterBranch.Save(user with { Username = "latest" });
+        await laterBranch.Commit();
 
         Assert.Equal(
             user with { Username = "latest" },
-            await reading.Entity<User>(user.UserId)
+            await readingMemory.Entity<User>(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }

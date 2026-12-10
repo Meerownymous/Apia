@@ -1,5 +1,5 @@
 using Apia;
-using Apia.Blobs;
+using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Commit;
 using Apia.Test.Shared.Seeding;
 using OneOf;
@@ -99,11 +99,11 @@ public sealed class PostDeletionTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var gone = Guid.NewGuid();
+        var gonePostId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
             new BelongingPost(
-                gone,
+                gonePostId,
                 "gone",
                 new BelongingTags("city")
             ),
@@ -114,7 +114,7 @@ public sealed class PostDeletionTests
         )
             .Plant(memory);
         await new PostDeletion(memory.Branches())
-            .Run(new(travel.OwnerId, gone));
+            .Run(new(travel.OwnerId, gonePostId));
 
         Assert.Equal(
             ["kept"],
