@@ -28,13 +28,13 @@ public sealed class PublicationFinishingStoreTests
         var memory = new FileMemory(
             directory,
             new EmptyWarps(),
-            new EmptyTargetedStores<IStagedFiles>()
-                .With(staged =>
+            new EmptyChangeSetStores<IFileChangeSet>()
+                .With(changeSet =>
                     new GatedStore<Post>(
                         recording,
                         new FileStore<Post>(
                             new IdVerifyingIdentity<Post>(new ExampleIdentities()),
-                            staged,
+                            changeSet,
                             new SharedDirectoryGuard(
                                 Path.Combine(directory, "posts"),
                                 ".posts.readers"
@@ -82,14 +82,14 @@ public sealed class PublicationFinishingStoreTests
         var memory = new FileMemory(
             directory,
             new EmptyWarps(),
-            new EmptyTargetedStores<IStagedFiles>()
-                .With(staged =>
+            new EmptyChangeSetStores<IFileChangeSet>()
+                .With(changeSet =>
                     new GatedStreamStore<Post>(
                         begun,
                         commitSignal.Task,
                         new FileStore<Post>(
                             new IdVerifyingIdentity<Post>(new ExampleIdentities()),
-                            staged,
+                            changeSet,
                             new SharedDirectoryGuard(
                                 Path.Combine(directory, "posts"),
                                 ".posts.readers"

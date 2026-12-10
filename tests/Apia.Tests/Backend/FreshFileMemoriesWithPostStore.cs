@@ -24,7 +24,7 @@ public sealed class FreshFileMemoriesWithPostStore : IFreshMemories
         string directory,
         IWarps warps,
         IContents contents,
-        Func<ITargetedStores<IStagedFiles>, ITargetedStores<IStagedFiles>> storesAsExtendedStores
+        Func<IChangeSetStores<IFileChangeSet>, IChangeSetStores<IFileChangeSet>> storesAsExtendedStores
     ) =>
         new FileMemory(
             directory,
@@ -42,18 +42,18 @@ public sealed class FreshFileMemoriesWithPostStore : IFreshMemories
 
     private static string Fresh() => Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
 
-    private static ITargetedStores<IStagedFiles> PostStore(string directory) =>
+    private static IChangeSetStores<IFileChangeSet> PostStore(string directory) =>
         WithPostStore(
             Path.Combine(directory, "posts"),
-            new EmptyTargetedStores<IStagedFiles>()
+            new EmptyChangeSetStores<IFileChangeSet>()
         );
 
     /// <summary>The given stores, extended by a file store of posts in their own folder, read beside each other.</summary>
-    private static ITargetedStores<IStagedFiles> WithPostStore(string folder, ITargetedStores<IStagedFiles> stores) =>
-        stores.With(staged =>
+    private static IChangeSetStores<IFileChangeSet> WithPostStore(string folder, IChangeSetStores<IFileChangeSet> changeSetStores) =>
+        changeSetStores.With(changeSet =>
             new FileStore<Post>(
                 new IdVerifyingIdentity<Post>(new ExampleIdentities()),
-                staged,
+                changeSet,
                 new SharedDirectoryGuard(folder, ".posts.readers"),
                 new IndexedEntityFiles<Post>(folder, new SystemTextEntityJson<Post>())
             )

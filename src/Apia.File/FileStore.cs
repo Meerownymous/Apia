@@ -8,12 +8,12 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// Entities kept in files; a write is staged among the given files, reads run beside each other, and All
+/// Entities kept in files; a write is staged in the given change set, reads run beside each other, and All
 /// streams one state to its end.
 /// </summary>
 public sealed class FileStore<T>(
     IIdentity<T> identity,
-    IStagedFiles staged,
+    IFileChangeSet changeSet,
     IGuard guard,
     IEntityFiles<T> files
 )
@@ -22,20 +22,20 @@ public sealed class FileStore<T>(
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {
         await Resumed();
-        return await guard.Run(async () => await files.Entity(id, await staged.LogState()));
+        return await guard.Run(async () => await files.Entity(id, await changeSet.LogState()));
     }
 
     public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
     {
         await Resumed();
-        return await guard.Run(async () => await files.Versions(ids, await staged.LogState()));
+        return await guard.Run(async () => await files.Versions(ids, await changeSet.LogState()));
     }
 
     public async IAsyncEnumerable<T> All()
     {
         await Resumed();
         // The state is taken under the guard, and the stream reads it on after the guard is let go.
-        await foreach (var stored in await guard.Run(async () => await files.Entities(await staged.LogState())))
+        await foreach (var stored in await guard.Run(async () => await files.Entities(await changeSet.LogState())))
             yield return stored.Entity;
     }
 
@@ -50,18 +50,18 @@ public sealed class FileStore<T>(
             await guard.Run(async () =>
                 await files.Versions(
                     new ReadIds(reads),
-                    await staged.LogState()
+                    await changeSet.LogState()
                 )
             )
         );
         if (saved.Count == 0 && removed.Count == 0)
             return;
-        staged.Stage(
+        changeSet.Stage(
             await guard.Run(async () =>
                 await files.Changes(
                     Stamped(saved),
                     removed,
-                    await staged.LogState()
+                    await changeSet.LogState()
                 )
             )
         );
@@ -77,7 +77,7 @@ public sealed class FileStore<T>(
     }
 
     /// <summary>Finishes a publication that was interrupted.</summary>
-    private Task Resumed() => staged.Resume();
+    private Task Resumed() => changeSet.Resume();
 
     /// <summary>Each saved entity under its id at a fresh version; a later entity under one id wins.</summary>
     private Dictionary<Guid, Versioned<T>> Stamped(IEnumerable<T> saved)

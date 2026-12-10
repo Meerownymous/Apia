@@ -8,10 +8,10 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>The given stores, noting the member that the identity of its entities names.</summary>
-public sealed class IdMemberNotingTargetedStores(
-    IIdentities identities, IDictionary<Type, MemberInfo> members, ITargetedStores<IDocumentSession> inner
+public sealed class IdMemberNotingChangeSetStores(
+    IIdentities identities, IDictionary<Type, MemberInfo> members, IChangeSetStores<IDocumentSession> inner
 )
-    : ITargetedStores<IDocumentSession>
+    : IChangeSetStores<IDocumentSession>
 {
     public OneOf<IStore<T>, None> Store<T>(IDocumentSession session)
     {

@@ -15,11 +15,11 @@ namespace Apia.Ram;
 /// Commits run one at a time, and a read sees the state before or after a commit. Entities a given store holds are
 /// kept in it. A blueprint naming a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
-public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> stores, params IBlueprint[] blueprints)
+public sealed class RamMemory(IWarps warps, IChangeSetStores<IWritingChangeSet> changeSetStores, params IBlueprint[] blueprints)
     : MemoryEnvelope(
         new BlueprintMemory(
             warps,
-            identities => PlainMemory(identities, stores),
+            identities => PlainMemory(identities, changeSetStores),
             blueprints
         )
     )
@@ -32,21 +32,21 @@ public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> sto
 
     /// <summary>A memory of the blueprint, which answers queries through the given warps.</summary>
     public RamMemory(IWarps warps, params IBlueprint[] blueprints)
-        : this(warps, new EmptyTargetedStores<IStagedWritings>(), blueprints)
+        : this(warps, new EmptyChangeSetStores<IWritingChangeSet>(), blueprints)
     {
     }
 
     /// <summary>The memory without features and warps, its reads and commits taking turns.</summary>
     private static IMemory PlainMemory(
         IIdentities identities,
-        ITargetedStores<IStagedWritings> targetedStores
+        IChangeSetStores<IWritingChangeSet> changeSetStores
     )
     {
-        var writings = new RamStagedWritings();
-        var stores = new OwnAndTargetedStores<IStagedWritings>(
-            new RamStores(identities, writings),
-            targetedStores,
-            writings
+        var changeSet = new RamWritingChangeSet();
+        var stores = new OwnAndChangeSetStores<IWritingChangeSet>(
+            new RamStores(identities, changeSet),
+            changeSetStores,
+            changeSet
         );
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
@@ -62,7 +62,7 @@ public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> sto
                 new TurnTakingCommit(
                     guard,
                     new WritingPublishingCommit(
-                        writings,
+                        changeSet,
                         new StoreCommit(stores)
                     )
                 )

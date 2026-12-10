@@ -3,7 +3,7 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>Changes to the files of one directory, staged to become visible all at once.</summary>
-public interface IStagedFiles
+public interface IFileChangeSet
 {
     /// <summary>Stages these steps, in their order.</summary>
     void Stage(IEnumerable<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>> steps);

@@ -14,12 +14,12 @@ namespace Apia.Postgres;
 /// A commit in one serializable transaction of the given document store; a transaction the database refuses throws.
 /// </summary>
 public sealed class PostgresCommit(
-    IDocumentStore store, IIdentities identities, ITargetedStores<IDocumentSession> stores
+    IDocumentStore store, IIdentities identities, IChangeSetStores<IDocumentSession> changeSetStores
 )
     : CommitEnvelope(async staged =>
     {
         // Marten creates a table on a connection of its own, and transactions may hold every connection of a narrow pool.
-        await CreateTables(store, identities, stores, staged);
+        await CreateTables(store, identities, changeSetStores, staged);
         await using var connection = store.Storage.Database.CreateConnection();
         await connection.OpenAsync();
         // The transaction is opened here, so whatever Marten writes lands only when it is committed here.
@@ -28,7 +28,7 @@ public sealed class PostgresCommit(
             SessionOptions.ForTransaction(transaction)
         );
         var outcome = await new StoreCommit(
-            new PostgresStores(session, identities, stores)
+            new PostgresStores(session, identities, changeSetStores)
         )
             .Write(staged);
         // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.
@@ -43,7 +43,7 @@ public sealed class PostgresCommit(
     private static async Task CreateTables(
         IDocumentStore store,
         IIdentities identities,
-        ITargetedStores<IDocumentSession> stores,
+        IChangeSetStores<IDocumentSession> changeSetStores,
         IStagings staged
     )
     {
@@ -55,7 +55,7 @@ public sealed class PostgresCommit(
             new PostgresStores(
                 session,
                 identities,
-                new AbsenceNotingTargetedStores(stores, documents)
+                new AbsenceNotingChangeSetStores(changeSetStores, documents)
             )
         )
             .Writes();
@@ -104,8 +104,8 @@ public sealed class PostgresCommit(
         };
 
     /// <summary>The given stores, noting all they hold none for.</summary>
-    private sealed class AbsenceNotingTargetedStores(ITargetedStores<IDocumentSession> inner, ICollection<Type> documents)
-        : ITargetedStores<IDocumentSession>
+    private sealed class AbsenceNotingChangeSetStores(IChangeSetStores<IDocumentSession> inner, ICollection<Type> documents)
+        : IChangeSetStores<IDocumentSession>
     {
         public OneOf<IStore<T>, None> Store<T>(IDocumentSession session) =>
             inner.Store<T>(session)

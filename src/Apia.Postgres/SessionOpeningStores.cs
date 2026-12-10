@@ -10,15 +10,15 @@ namespace Apia.Postgres;
 /// Stores that open a session of their own for each read and refuse every write with InvalidOperationException.
 /// </summary>
 public sealed class SessionOpeningStores(
-    IDocumentStore store, IIdentities identities, ITargetedStores<IDocumentSession> targetedStores
+    IDocumentStore store, IIdentities identities, IChangeSetStores<IDocumentSession> changeSetStores
 )
     : IStores
 {
-    public IStore<T> Store<T>() => new SessionOpeningStore<T>(store, identities, targetedStores);
+    public IStore<T> Store<T>() => new SessionOpeningStore<T>(store, identities, changeSetStores);
 
     /// <summary>The entities, each read in a session of its own.</summary>
     private sealed class SessionOpeningStore<T>(
-        IDocumentStore store, IIdentities identities, ITargetedStores<IDocumentSession> targetedStores
+        IDocumentStore store, IIdentities identities, IChangeSetStores<IDocumentSession> changeSetStores
     )
         : IStore<T>
     {
@@ -64,7 +64,7 @@ public sealed class SessionOpeningStores(
 
         /// <summary>The store in the given session.</summary>
         private IStore<T> Opened(IDocumentSession session) =>
-            new PostgresStores(session, identities, targetedStores)
+            new PostgresStores(session, identities, changeSetStores)
                 .Store<T>();
     }
 }

@@ -5,16 +5,16 @@ using Marten;
 namespace Apia.Postgres;
 
 /// <summary>
-/// The stores of one Marten session: the targeted store of the entities that have one, Marten's document table for
+/// The stores of one Marten session: the specialised store of the entities that have one, Marten's document table for
 /// every other.
 /// </summary>
 public sealed class PostgresStores(
-    IDocumentSession session, IIdentities identities, ITargetedStores<IDocumentSession> targetedStores
+    IDocumentSession session, IIdentities identities, IChangeSetStores<IDocumentSession> changeSetStores
 )
     : IStores
 {
     public IStore<T> Store<T>() =>
-        targetedStores.Store<T>(session)
+        changeSetStores.Store<T>(session)
             .Match(
                 store => store,
                 _ =>

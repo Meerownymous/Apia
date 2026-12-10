@@ -5,8 +5,8 @@ using Apia.Memory.Store;
 
 namespace Apia.Ram;
 
-/// <summary>Stores in the process, all staging their writes among the given writings.</summary>
-public sealed class RamStores(IIdentities identities, IStagedWritings writings) : IStores
+/// <summary>Stores in the process, all staging their writes in the given change set.</summary>
+public sealed class RamStores(IIdentities identities, IWritingChangeSet changeSet) : IStores
 {
     private readonly ConcurrentDictionary<Type, object> stores = new();
 
@@ -16,7 +16,7 @@ public sealed class RamStores(IIdentities identities, IStagedWritings writings) 
             _ =>
                 new RamStore<T>(
                     new IdVerifyingIdentity<T>(identities),
-                    writings
+                    changeSet
                 )
         );
 }

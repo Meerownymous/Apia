@@ -1,7 +1,7 @@
 namespace Apia.Ram;
 
-/// <summary>Writings staged to be written together.</summary>
-public interface IStagedWritings
+/// <summary>Writings, staged to be written together.</summary>
+public interface IWritingChangeSet
 {
     /// <summary>Stages the given writing.</summary>
     void Stage(IWriting writing);

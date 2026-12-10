@@ -20,12 +20,12 @@ namespace Apia.File;
 /// a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
 public sealed class FileMemory(
-    string directory, IWarps warps, ITargetedStores<IStagedFiles> stores, params IBlueprint[] blueprints
+    string directory, IWarps warps, IChangeSetStores<IFileChangeSet> changeSetStores, params IBlueprint[] blueprints
 )
     : MemoryEnvelope(
         new BlueprintMemory(
             warps,
-            identities => PlainMemory(directory, identities, stores),
+            identities => PlainMemory(directory, identities, changeSetStores),
             blueprints
         )
     )
@@ -41,7 +41,7 @@ public sealed class FileMemory(
 
     /// <summary>A memory of the blueprint under the directory, which answers queries through the given warps.</summary>
     public FileMemory(string directory, IWarps warps, params IBlueprint[] blueprints)
-        : this(directory, warps, new EmptyTargetedStores<IStagedFiles>(), blueprints)
+        : this(directory, warps, new EmptyChangeSetStores<IFileChangeSet>(), blueprints)
     {
     }
 
@@ -49,10 +49,10 @@ public sealed class FileMemory(
     private static IMemory PlainMemory(
         string directory,
         IIdentities identities,
-        ITargetedStores<IStagedFiles> targetedStores
+        IChangeSetStores<IFileChangeSet> changeSetStores
     )
     {
-        var staged = new DirectoryStagedFiles(
+        var changeSet = new DirectoryFileChangeSet(
             directory,
             new DirectoryGuard(
                 directory,
@@ -62,10 +62,10 @@ public sealed class FileMemory(
             new FileCommitLog(directory)
         );
         var readers = new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME);
-        var stores = new OwnAndTargetedStores<IStagedFiles>(
-            new FileStores(directory, identities, staged, readers),
-            new PublicationFinishingTargetedStores(targetedStores, readers),
-            staged
+        var stores = new OwnAndChangeSetStores<IFileChangeSet>(
+            new FileStores(directory, identities, changeSet, readers),
+            new PublicationFinishingChangeSetStores(changeSetStores, readers),
+            changeSet
         );
         return new AsMemory(
             new AsRecall(
@@ -81,7 +81,7 @@ public sealed class FileMemory(
                         new SemaphoreSlim(1, 1)
                     ),
                     new FilePublishingCommit(
-                        staged,
+                        changeSet,
                         new StoreCommit(stores)
                     )
                 )

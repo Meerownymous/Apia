@@ -8,8 +8,8 @@ using OneOf;
 
 namespace Apia.Ram;
 
-/// <summary>Entities kept in the process; a write is staged among the given writings.</summary>
-public sealed class RamStore<T>(IIdentity<T> identity, IStagedWritings writings) : IStore<T>
+/// <summary>Entities kept in the process; a write is staged in the given change set.</summary>
+public sealed class RamStore<T>(IIdentity<T> identity, IWritingChangeSet changeSet) : IStore<T>
 {
     private readonly ConcurrentDictionary<Guid, Versioned<T>> entities = new();
 
@@ -57,7 +57,7 @@ public sealed class RamStore<T>(IIdentity<T> identity, IStagedWritings writings)
 
     private Task Staged(IEnumerable<T> saved, IReadOnlyCollection<Guid> removed)
     {
-        writings.Stage(
+        changeSet.Stage(
             new RamWriting<T>(
                 entities,
                 IdentifiedEntities(saved),

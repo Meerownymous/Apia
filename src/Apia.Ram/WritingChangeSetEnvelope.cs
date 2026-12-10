@@ -1,7 +1,7 @@
 namespace Apia.Ram;
 
-/// <summary>Staged writings that answer as the ones given.</summary>
-public abstract class StagedWritingsEnvelope(IStagedWritings inner) : IStagedWritings
+/// <summary>A writing change set that answers as the one given.</summary>
+public abstract class WritingChangeSetEnvelope(IWritingChangeSet inner) : IWritingChangeSet
 {
     public void Stage(IWriting writing) => inner.Stage(writing);
 

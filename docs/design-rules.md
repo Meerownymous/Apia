@@ -505,7 +505,7 @@ await recall
   | --- | --- | --- |
   | `AllStoredAndStagedEntities` | The entities a branch's recall reads: each one's staging over what its store holds. | The entities of the given stores with the staged changes applied: a staged save replaces the stored entity, a staged removal leaves it out. |
   | `EmptyWarps` | Warps holding nothing yet: the start of every composition. | Warps that answer no query. |
-  | `IStagedFiles.Discard` | Deletes every staged file; a failed commit calls it. | Deletes every staged file and leaves every target as it stands. |
+  | `IFileChangeSet.Discard` | Deletes every staged file; a failed commit calls it. | Deletes every staged file and leaves every target as it stands. |
 
 - A doc comment that places its object in a flow is forbidden: who uses it, what another object does with it, what comes
   before or after, and why it is needed there. The reason a step needs stands in the body, as a `//` at that step:

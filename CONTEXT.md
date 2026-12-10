@@ -72,6 +72,12 @@ _Avoid_: Predicate, filter, expression, where clause
 **Store**:
 The persistence of one **Entity** in one backend, committing in its memory's one transaction.
 
+**Change set**:
+The changes of several **Stores**, staged together and written as one: the files of a directory
+(`IFileChangeSet`), the writings in the process (`IWritingChangeSet`), a session of Marten
+(`IDocumentSession`).
+_Avoid_: Target, staged files, staged writings
+
 **Branch**:
 A unit of work and the way to write: reads through it see its staged changes, and a commit makes them
 real (`IBranches` hands them out).

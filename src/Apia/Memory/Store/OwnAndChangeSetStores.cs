@@ -3,12 +3,12 @@ using System.Collections.Concurrent;
 namespace Apia.Memory.Store;
 
 /// <summary>
-/// The targeted store of each entity that has one, made for the given target, and the own store of every other.
+/// The specialised store of each entity that has one, made for the given change set, and the own store of every other.
 /// </summary>
-public sealed class OwnAndTargetedStores<TTarget>(
+public sealed class OwnAndChangeSetStores<TChangeSet>(
     IStores ownStores,
-    ITargetedStores<TTarget> targetedStores,
-    TTarget target
+    IChangeSetStores<TChangeSet> changeSetStores,
+    TChangeSet changeSet
 )
     : IStores
 {
@@ -17,8 +17,8 @@ public sealed class OwnAndTargetedStores<TTarget>(
     public IStore<T> Store<T>() =>
         (IStore<T>)madeStores.GetOrAdd(typeof(T), static (_, stores) => stores.Resolved<T>(), this);
 
-    /// <summary>The targeted store of an entity where there is one, its own otherwise.</summary>
+    /// <summary>The specialised store of an entity where there is one, its own otherwise.</summary>
     private IStore<T> Resolved<T>() =>
-        targetedStores.Store<T>(target)
+        changeSetStores.Store<T>(changeSet)
             .Match(store => store, _ => ownStores.Store<T>());
 }

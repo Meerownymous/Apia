@@ -2,8 +2,8 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>Staged files that answer as the ones given.</summary>
-public abstract class StagedFilesEnvelope(IStagedFiles inner) : IStagedFiles
+/// <summary>A file change set that answers as the one given.</summary>
+public abstract class FileChangeSetEnvelope(IFileChangeSet inner) : IFileChangeSet
 {
     public void Stage(IEnumerable<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>> steps) => inner.Stage(steps);
 

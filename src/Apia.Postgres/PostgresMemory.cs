@@ -64,7 +64,7 @@ public sealed class PostgresMemory : MemoryEnvelope
 
     /// <summary>A memory over the Marten store, each entity in a document table of its own.</summary>
     public PostgresMemory(IDocumentStore store, IWarps warps, IGuard commits, params IBlueprint[] blueprints)
-        : this(store, warps, commits, new EmptyTargetedStores<IDocumentSession>(), blueprints)
+        : this(store, warps, commits, new EmptyChangeSetStores<IDocumentSession>(), blueprints)
     {
     }
 
@@ -76,13 +76,13 @@ public sealed class PostgresMemory : MemoryEnvelope
         IDocumentStore store,
         IWarps warps,
         IGuard commits,
-        ITargetedStores<IDocumentSession> stores,
+        IChangeSetStores<IDocumentSession> changeSetStores,
         params IBlueprint[] blueprints
     )
         : base(
             new BlueprintMemory(
                 warps,
-                identities => PlainMemory(store, identities, commits, stores),
+                identities => PlainMemory(store, identities, commits, changeSetStores),
                 blueprints
             )
         )
@@ -131,10 +131,10 @@ public sealed class PostgresMemory : MemoryEnvelope
             new ProcessGuard(
                 new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)
             ),
-            new IdMemberNotingTargetedStores(
+            new IdMemberNotingChangeSetStores(
                 identities,
                 members,
-                new EmptyTargetedStores<IDocumentSession>()
+                new EmptyChangeSetStores<IDocumentSession>()
             )
         );
 
@@ -143,10 +143,10 @@ public sealed class PostgresMemory : MemoryEnvelope
         IDocumentStore store,
         IIdentities identities,
         IGuard commits,
-        ITargetedStores<IDocumentSession> targetedStores
+        IChangeSetStores<IDocumentSession> changeSetStores
     )
     {
-        var stores = new SessionOpeningStores(store, identities, targetedStores);
+        var stores = new SessionOpeningStores(store, identities, changeSetStores);
         return new AsMemory(
             new AsRecall(
                 new AllStoredEntities(stores)
@@ -158,7 +158,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                     stores,
                     new TurnTakingCommit(
                         commits,
-                        new PostgresCommit(store, identities, targetedStores)
+                        new PostgresCommit(store, identities, changeSetStores)
                     )
                 )
             )

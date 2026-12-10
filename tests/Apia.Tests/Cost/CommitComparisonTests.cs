@@ -23,9 +23,9 @@ public sealed class CommitComparisonTests
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var identities = new ExampleBlueprint()
             .Identities();
-        var writings = new RamStagedWritings();
+        var changeSet = new RamWritingChangeSet();
         var stores = new IdNotingStores(
-            new RamStores(identities, writings),
+            new RamStores(identities, changeSet),
             askedIds
         );
         var guard = new ProcessGuard(
@@ -38,7 +38,7 @@ public sealed class CommitComparisonTests
             new TurnTakingCommit(
                 guard,
                 new WritingPublishingCommit(
-                    writings,
+                    changeSet,
                     new StoreCommit(stores)
                 )
             )
@@ -68,9 +68,9 @@ public sealed class CommitComparisonTests
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var identities = new ExampleBlueprint()
             .Identities();
-        var writings = new RamStagedWritings();
+        var changeSet = new RamWritingChangeSet();
         var stores = new IdNotingStores(
-            new RamStores(identities, writings),
+            new RamStores(identities, changeSet),
             askedIds
         );
         var guard = new ProcessGuard(
@@ -83,7 +83,7 @@ public sealed class CommitComparisonTests
             new TurnTakingCommit(
                 guard,
                 new WritingPublishingCommit(
-                    writings,
+                    changeSet,
                     new StoreCommit(stores)
                 )
             )

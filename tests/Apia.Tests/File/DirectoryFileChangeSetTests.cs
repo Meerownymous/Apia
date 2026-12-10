@@ -3,8 +3,8 @@ using Xunit;
 
 namespace Apia.Tests.File;
 
-/// <summary>The staged files of one directory finish what they recorded, whatever stopped them part-way.</summary>
-public sealed class DirectoryStagedFilesTests
+/// <summary>The change set of one directory finishes what it recorded, whatever stopped it part-way.</summary>
+public sealed class DirectoryFileChangeSetTests
 {
     [Fact]
     public async Task Resume_FinishesThePublication_WhenAMoveFailedPartWay()
@@ -12,7 +12,7 @@ public sealed class DirectoryStagedFilesTests
         var directory = Directory.CreateDirectory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
         ).FullName;
-        var staged = new DirectoryStagedFiles(
+        var changeSet = new DirectoryFileChangeSet(
             directory,
             new DirectoryGuard(
                 directory,
@@ -29,7 +29,7 @@ public sealed class DirectoryStagedFilesTests
         ).FullName;
         await System.IO.File.WriteAllTextAsync(firstPath, "first");
         await System.IO.File.WriteAllTextAsync(secondPath, "second");
-        staged.Stage(
+        changeSet.Stage(
             [
                 new PendingMove(
                     firstPath,
@@ -37,16 +37,16 @@ public sealed class DirectoryStagedFilesTests
                 )
             ]
         );
-        staged.Stage(
+        changeSet.Stage(
             [
                 new PendingMove(secondPath, blockedPath)
             ]
         );
-        try { await staged.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        try { await changeSet.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         // Discarded, as after a commit that fails.
-        await staged.Discard();
+        await changeSet.Discard();
         Directory.Delete(blockedPath);
-        await staged.Resume();
+        await changeSet.Resume();
 
         Assert.Equal(
             "second",
@@ -60,7 +60,7 @@ public sealed class DirectoryStagedFilesTests
         var directory = Directory.CreateDirectory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
         ).FullName;
-        var staged = new DirectoryStagedFiles(
+        var changeSet = new DirectoryFileChangeSet(
             directory,
             new DirectoryGuard(
                 directory,
@@ -77,12 +77,12 @@ public sealed class DirectoryStagedFilesTests
         ).FullName;
         await System.IO.File.WriteAllTextAsync(keptPath, "visible secret");
         await System.IO.File.WriteAllTextAsync(pendingPath, "next");
-        staged.Stage(
+        changeSet.Stage(
             [
                 new PendingMove(pendingPath, blockedPath)
             ]
         );
-        staged.Stage(
+        changeSet.Stage(
             [
                 new Erasure(
                     keptPath,
@@ -92,12 +92,12 @@ public sealed class DirectoryStagedFilesTests
                 )
             ]
         );
-        try { await staged.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-        await staged.Discard();
+        try { await changeSet.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        await changeSet.Discard();
         Directory.Delete(blockedPath);
-        await staged.Resume();
+        await changeSet.Resume();
         // The next publication settles what the interrupted one kept.
-        await staged.Publish();
+        await changeSet.Publish();
 
         Assert.Equal(
             "visible       ",
@@ -129,7 +129,7 @@ public sealed class DirectoryStagedFilesTests
         try
         {
             await Assert.ThrowsAnyAsync<UnauthorizedAccessException>(() =>
-                new DirectoryStagedFiles(
+                new DirectoryFileChangeSet(
                     directory,
                     new DirectoryGuard(
                         directory,

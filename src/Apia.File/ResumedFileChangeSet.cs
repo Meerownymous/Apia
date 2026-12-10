@@ -2,8 +2,8 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>The given staged files, whose Resume completes at once.</summary>
-public sealed class ResumedStagedFiles(IStagedFiles inner) : IStagedFiles
+/// <summary>The given change set, whose Resume completes at once.</summary>
+public sealed class ResumedFileChangeSet(IFileChangeSet inner) : IFileChangeSet
 {
     public void Stage(IEnumerable<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>> steps) =>
         inner.Stage(steps);

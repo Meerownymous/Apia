@@ -5,21 +5,21 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// The given store, read under the guard once an interrupted publication of the staged files is finished; All and
+/// The given store, read under the guard once an interrupted publication of the change set is finished; All and
 /// Matching let the guard go at their first entity.
 /// </summary>
 /// <remarks>The given store takes the state it streams by its first entity, and resumes nothing itself.</remarks>
-public sealed class PublicationFinishingStore<T>(IStagedFiles staged, IGuard guard, IStore<T> inner) : IStore<T>
+public sealed class PublicationFinishingStore<T>(IFileChangeSet changeSet, IGuard guard, IStore<T> inner) : IStore<T>
 {
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {
-        await staged.Resume();
+        await changeSet.Resume();
         return await guard.Run(() => inner.Entity(id));
     }
 
     public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
     {
-        await staged.Resume();
+        await changeSet.Resume();
         return await guard.Run(() => inner.Versions(ids));
     }
 
@@ -32,7 +32,7 @@ public sealed class PublicationFinishingStore<T>(IStagedFiles staged, IGuard gua
 
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads)
     {
-        await staged.Resume();
+        await changeSet.Resume();
         await inner.Write(saved, removed, reads);
     }
 
@@ -42,7 +42,7 @@ public sealed class PublicationFinishingStore<T>(IStagedFiles staged, IGuard gua
     /// </summary>
     private async IAsyncEnumerable<T> Begun(IAsyncEnumerable<T> entities)
     {
-        await staged.Resume();
+        await changeSet.Resume();
         await using var enumerator = entities.GetAsyncEnumerator();
         var more = await guard.Run(async () => await enumerator.MoveNextAsync());
         while (more)

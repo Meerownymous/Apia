@@ -3,11 +3,11 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>The staged files of one directory.</summary>
+/// <summary>The change set of the files of one directory.</summary>
 /// <param name="directory">The directory the files lie in.</param>
 /// <param name="visible">The guard that the moves run under.</param>
 /// <param name="log">The log the changed entities are appended to.</param>
-public sealed class DirectoryStagedFiles(string directory, IGuard visible, ICommitLog log) : IStagedFiles
+public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICommitLog log) : IFileChangeSet
 {
     private const string COMPLETE_MARK = ".";
     // The most entities a log holds changed before it is merged into the indexes.

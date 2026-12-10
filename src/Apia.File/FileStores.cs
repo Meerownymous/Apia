@@ -4,11 +4,11 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>Stores in files under one directory, all staging their writes among the given files.</summary>
+/// <summary>Stores in files under one directory, all staging their writes in the given change set.</summary>
 public sealed class FileStores(
     string directory,
     IIdentities identities,
-    IStagedFiles staged,
+    IFileChangeSet changeSet,
     IGuard guard
 )
     : IStores
@@ -21,7 +21,7 @@ public sealed class FileStores(
             _ =>
                 new FileStore<T>(
                     new IdVerifyingIdentity<T>(identities),
-                    staged,
+                    changeSet,
                     guard,
                     new IndexedEntityFiles<T>(directory, new SystemTextEntityJson<T>())
                 )
