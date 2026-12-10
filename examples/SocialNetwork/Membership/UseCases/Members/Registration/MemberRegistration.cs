@@ -1,14 +1,14 @@
-using System.Text;
 using Apia;
 using Apia.Identity;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
 using SocialNetwork.UseCases;
+using System.Text;
 
 namespace SocialNetwork.Membership.UseCases.Members.Registration;
 
-/// <summary>Makes a person a member under a username, where spellings in capitals and in surrounding blanks are one username.</summary>
+/// <summary>Makes a person a member under a username, whatever its capitals and surrounding blanks.</summary>
 public sealed class MemberRegistration(IBranches membership)
     : UseCaseEnvelope<MemberRegistration.Wish, OneOf<Member, Unacceptable, UsernameTaken>>(async (wish, answer) =>
     {
@@ -39,13 +39,13 @@ public sealed class MemberRegistration(IBranches membership)
             wish.Username.Trim()
         );
 
-    /// <summary>The id of a member derived from the username: every spelling of one username has one id.</summary>
+    /// <summary>The identity of a member, one for each username, whatever its capitals and surrounding blanks.</summary>
     private sealed class MemberIdentityFromUsername() : IdentityEnvelope<Wish>(wish =>
         new BytesIdentity()
             .Of(
                 Encoding.UTF8.GetBytes(
                     wish.Username.Trim()
-                        .ToLowerInvariant()
+                        .ToUpperInvariant()
                 )
             )
     );

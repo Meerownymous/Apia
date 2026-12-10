@@ -23,7 +23,7 @@ public sealed class UnrefusedAnswerTests
         );
 
     [Fact]
-    public async Task Require_LeavesTheAction_WhereTheRequirementHolds() =>
+    public async Task Require_LetsTheActionRun_WhereTheRequirementHolds() =>
         Assert.Equal(
             "done",
             await new UnrefusedAnswer<string>()

@@ -6,7 +6,7 @@ namespace SocialNetwork.SocialGraph.Backend;
 
 /// <summary>Who follows whom, kept in a Postgres schema.</summary>
 public sealed class PostgresSocialGraphMemory(string connection, string schema) : MemoryEnvelope(
-    new IndexedPostgresMemory(
+    new MappedPostgresMemory(
         connection,
         schema,
         new SocialGraphBlueprint(),

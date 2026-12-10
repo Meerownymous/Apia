@@ -3,7 +3,7 @@ using SocialNetwork.SocialGraph.UseCases.Follows;
 
 namespace SocialNetwork.SocialGraph.Backend;
 
-/// <summary>Who follows whom.</summary>
+/// <summary>A blueprint of follows.</summary>
 public sealed class SocialGraphBlueprint() : BlueprintEnvelope(
     new EntityBlueprint<Follow>(new FollowIdentity())
 );

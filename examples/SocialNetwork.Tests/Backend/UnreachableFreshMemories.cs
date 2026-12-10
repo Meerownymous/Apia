@@ -11,7 +11,7 @@ public sealed class UnreachableFreshMemories(string reason)
         () => UnreachableMemory(reason)
     )
 {
-    /// <summary>A memory that nobody can reach.</summary>
+    /// <summary>A memory out of reach for the given reason.</summary>
     private static IMemory UnreachableMemory(string reason) =>
         throw new SkipException($"Postgres was not exercised: {reason}");
 }

@@ -1,4 +1,4 @@
-using SocialNetwork.Content.Backend;
+using SocialNetwork.Discussion.Backend;
 using SocialNetwork.Membership.Backend;
 using SocialNetwork.SocialGraph.Backend;
 
@@ -16,11 +16,11 @@ public sealed class FreshFileMemories()
                 FreshDirectory()
             ),
         () =>
-            new FileContentMemory(
+            new FileDiscussionMemory(
                 FreshDirectory()
             )
     )
 {
-    /// <summary>A directory under the temporary path that nobody has used.</summary>
+    /// <summary>The path of a new directory under the temporary path.</summary>
     private static string FreshDirectory() => Path.Combine(Path.GetTempPath(), $"social-network-{Guid.NewGuid():N}");
 }

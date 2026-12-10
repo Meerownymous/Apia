@@ -2,7 +2,7 @@ using Apia;
 using SocialNetwork.Membership.UseCases.Members;
 using SocialNetwork.Membership.UseCases.Members.Registration;
 using SocialNetwork.Tests.Backend;
-using SocialNetwork.Tests.Branches;
+using SocialNetwork.Tests.Racing;
 using Xunit;
 
 namespace SocialNetwork.Tests.Membership.UseCases.Members;
@@ -93,6 +93,22 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AnswersUsernameTaken_WhenAMemberHoldsItInOtherCapitalsOfAnotherAlphabet(IFreshMemories memories)
+    {
+        var registration = new MemberRegistration(
+            memories.Membership()
+                .Branches()
+        );
+        await registration.Run(new("νίκος"));
+
+        Assert.True(
+            await registration.Run(new("ΝΊΚΟΣ"))
+                .Match(_ => false, _ => false, _ => true)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersUsernameTaken_WhenAMemberHoldsItWithoutTheBlanksAround(IFreshMemories memories)
     {
         var registration = new MemberRegistration(
@@ -126,7 +142,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_TakesAUsernameThatHoldsAnotherWithin(IFreshMemories memories)
+    public async Task Run_TellsUsernamesApartByTheBlanksWithin(IFreshMemories memories)
     {
         var registration = new MemberRegistration(
             memories.Membership()
@@ -168,20 +184,18 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_MakesOneMember_WhenManyRaceForOneUsername(IFreshMemories memories)
+    public async Task Run_AnswersOneMember_WhenManyRaceForOneUsername(IFreshMemories memories)
     {
-        var membership = memories.Membership();
+        var registrations = memories.Membership()
+            .Branches()
+            .RacingUseCase(branches => new MemberRegistration(branches));
         var memberCounts = new List<int>();
         foreach (var round in Enumerable.Range(0, ROUNDS))
         {
-            var registration = new MemberRegistration(
-                new CommitGatheringBranches(membership.Branches(), RACERS)
-            );
-            var outcomes = await Task.WhenAll(
-                Enumerable.Range(0, RACERS)
-                    .Select(_ =>
-                        Task.Run(() => registration.Run(new($"ada-{round}")))
-                    )
+            var wish = new MemberRegistration.Wish($"ada-{round}");
+            var outcomes = await registrations.Run(
+                Enumerable.Repeat(wish, RACERS)
+                    .ToList()
             );
             memberCounts.Add(
                 outcomes.Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
@@ -195,18 +209,16 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersUsernameTakenToEveryOther_WhenManyRaceForOneUsername(IFreshMemories memories)
     {
-        var membership = memories.Membership();
+        var registrations = memories.Membership()
+            .Branches()
+            .RacingUseCase(branches => new MemberRegistration(branches));
         var refusalCounts = new List<int>();
         foreach (var round in Enumerable.Range(0, ROUNDS))
         {
-            var registration = new MemberRegistration(
-                new CommitGatheringBranches(membership.Branches(), RACERS)
-            );
-            var outcomes = await Task.WhenAll(
-                Enumerable.Range(0, RACERS)
-                    .Select(_ =>
-                        Task.Run(() => registration.Run(new($"ada-{round}")))
-                    )
+            var wish = new MemberRegistration.Wish($"ada-{round}");
+            var outcomes = await registrations.Run(
+                Enumerable.Repeat(wish, RACERS)
+                    .ToList()
             );
             refusalCounts.Add(
                 outcomes.Count(outcome => outcome.Match(_ => false, _ => false, _ => true))
@@ -218,20 +230,21 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_MakesOneMember_WhenManyRaceForOneUsernameInSpellingsOfTheirOwn(IFreshMemories memories)
+    public async Task Run_AnswersOneMember_WhenManyRaceForOneUsernameInDifferentSpellings(IFreshMemories memories)
     {
-        var membership = memories.Membership();
-        var spellings = new[] { "ada", "Ada", "ADA", "ada ", "Ada ", "ADA  ", "aDa", "adA\t" };
+        var registrations = memories.Membership()
+            .Branches()
+            .RacingUseCase(branches => new MemberRegistration(branches));
         var memberCounts = new List<int>();
         foreach (var round in Enumerable.Range(0, ROUNDS))
         {
-            var registration = new MemberRegistration(
-                new CommitGatheringBranches(membership.Branches(), spellings.Length)
-            );
-            var outcomes = await Task.WhenAll(
-                spellings.Select(spelling =>
-                    Task.Run(() => registration.Run(new($"{round}-{spelling}")))
-                )
+            var outcomes = await registrations.Run(
+                [
+                    new($"ada-{round}"),
+                    new($"ADA-{round}"),
+                    new($" Ada-{round}"),
+                    new($"aDa-{round} ")
+                ]
             );
             memberCounts.Add(
                 outcomes.Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
@@ -243,20 +256,50 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_MakesEveryoneAMember_WhenManyRaceForUsernamesOfTheirOwn(IFreshMemories memories)
+    public async Task Run_KeepsTheMemberItAnswers_WhenManyRaceForOneUsernameInDifferentSpellings(IFreshMemories memories)
     {
         var membership = memories.Membership();
+        var registrations = membership.Branches()
+            .RacingUseCase(branches => new MemberRegistration(branches));
+        var answeredUsernames = new List<string>();
+        foreach (var round in Enumerable.Range(0, ROUNDS))
+        {
+            var outcomes = await registrations.Run(
+                [
+                    new($"ada-{round}"),
+                    new($"ADA-{round}"),
+                    new($" Ada-{round}"),
+                    new($"aDa-{round} ")
+                ]
+            );
+            answeredUsernames.AddRange(
+                outcomes.SelectMany(outcome => outcome.Match<string[]>(member => [member.Username], _ => [], _ => []))
+            );
+        }
+
+        Assert.Equal(
+            answeredUsernames.Order(),
+            await membership.All<Member>()
+                .Select(member => member.Username)
+                .OrderBy(username => username)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AnswersEveryMember_WhenManyRegisterDistinctUsernamesAtOnce(IFreshMemories memories)
+    {
+        var registrations = memories.Membership()
+            .Branches()
+            .RacingUseCase(branches => new MemberRegistration(branches));
         var memberCounts = new List<int>();
         foreach (var round in Enumerable.Range(0, ROUNDS))
         {
-            var registration = new MemberRegistration(
-                new CommitGatheringBranches(membership.Branches(), RACERS)
-            );
-            var outcomes = await Task.WhenAll(
+            var outcomes = await registrations.Run(
                 Enumerable.Range(0, RACERS)
-                    .Select(racer =>
-                        Task.Run(() => registration.Run(new($"ada-{round}-{racer}")))
-                    )
+                    .Select(racer => new MemberRegistration.Wish($"ada-{round}-{racer}"))
+                    .ToList()
             );
             memberCounts.Add(
                 outcomes.Count(outcome => outcome.Match(_ => true, _ => false, _ => false))

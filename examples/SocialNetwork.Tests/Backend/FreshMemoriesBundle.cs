@@ -2,7 +2,7 @@ using Xunit;
 
 namespace SocialNetwork.Tests.Backend;
 
-/// <summary>Fresh memories over every backend, an unreachable one included by name.</summary>
+/// <summary>Fresh memories on every backend, reachable or out of reach.</summary>
 public sealed class FreshMemoriesBundle : TheoryData<IFreshMemories>
 {
     public FreshMemoriesBundle()

@@ -6,7 +6,7 @@ namespace SocialNetwork.Membership.Backend;
 
 /// <summary>The members kept in a Postgres schema.</summary>
 public sealed class PostgresMembershipMemory(string connection, string schema) : MemoryEnvelope(
-    new IndexedPostgresMemory(
+    new MappedPostgresMemory(
         connection,
         schema,
         new MembershipBlueprint(),

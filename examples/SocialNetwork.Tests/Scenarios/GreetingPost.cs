@@ -1,5 +1,5 @@
 using Apia.Test.Shared.Seeding;
-using SocialNetwork.Content.UseCases.Posts;
+using SocialNetwork.Discussion.UseCases.Posts;
 
 namespace SocialNetwork.Tests.Scenarios;
 

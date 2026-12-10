@@ -1,4 +1,4 @@
-using SocialNetwork.Content.Backend;
+using SocialNetwork.Discussion.Backend;
 using SocialNetwork.Membership.Backend;
 using SocialNetwork.SocialGraph.Backend;
 
@@ -9,25 +9,25 @@ public sealed class FreshPostgresMemories(string connection)
     : FreshMemoriesEnvelope(
         () =>
             new PostgresMembershipMemory(
-                Pruned(connection),
+                IdleLimited(connection),
                 FreshSchema()
             ),
         () =>
             new PostgresSocialGraphMemory(
-                Pruned(connection),
+                IdleLimited(connection),
                 FreshSchema()
             ),
         () =>
-            new PostgresContentMemory(
-                Pruned(connection),
+            new PostgresDiscussionMemory(
+                IdleLimited(connection),
                 FreshSchema()
             )
     )
 {
-    /// <summary>The connection, whose idle connections close after a second.</summary>
-    private static string Pruned(string connection) =>
+    /// <summary>The connection string, whose idle connections close after a second.</summary>
+    private static string IdleLimited(string connection) =>
         $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1";
 
-    /// <summary>The name of a schema that nobody has used.</summary>
+    /// <summary>The name of a new schema.</summary>
     private static string FreshSchema() => $"social_network_{Guid.NewGuid():N}";
 }
