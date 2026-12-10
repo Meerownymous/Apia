@@ -12,7 +12,7 @@ namespace Apia.Rules.Types;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class RecordValuesRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor Descriptor = new(
+    private static readonly DiagnosticDescriptor DESCRIPTOR = new(
         "APIA1011",
         "A record holds values",
         "'{0}' holds '{1}' as {2}, an interface and so an object with behaviour. A record holds values: hand it the values the object answers, or make '{0}' a class that implements the interface its callers learn it by.",
@@ -21,7 +21,7 @@ public sealed class RecordValuesRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Descriptor);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(DESCRIPTOR);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -41,7 +41,7 @@ public sealed class RecordValuesRule : DiagnosticAnalyzer
             if (Behaving(held) is { } behaving)
                 context.ReportDiagnostic(
                     Diagnostic.Create(
-                        Descriptor,
+                        DESCRIPTOR,
                         member.Locations[0],
                         type.Name,
                         member.Name,

@@ -45,7 +45,9 @@ public sealed class QuerySurfaceTests
                 .Where(type => type != typeof(WarpSmarts) && type != typeof(QuerySmarts))
                 .Where(type =>
                     !type.GetInterfaces()
-                        .Any(answered => answered.Name is "IAggregateQuery`1" or "IProjectionQuery`1")
+                        .Where(answered => answered.IsGenericType)
+                        .Select(answered => answered.GetGenericTypeDefinition())
+                        .Any(answered => answered == typeof(IAggregateQuery<>) || answered == typeof(IProjectionQuery<>))
                 )
                 .Where(type =>
                     type

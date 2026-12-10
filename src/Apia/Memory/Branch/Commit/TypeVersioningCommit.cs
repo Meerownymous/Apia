@@ -1,139 +1,109 @@
 using Apia.Memory.Store;
+using OneOf;
 
 namespace Apia.Memory.Branch.Commit;
 
 /// <summary>
-/// A commit into the given stores that keeps the versions of the entity types, the given number of records for each:
-/// it writes a fresh version of every type it writes, and answers Stale where a question rests on a version that has
-/// moved.
+/// A commit into the given stores that keeps versions of the entity types, the given number for each: it renews one
+/// of every type it writes, and answers Stale, writing nothing, where a question rests on versions that have moved.
 /// </summary>
-public sealed class TypeVersioningCommit(IStores stores, int records)
-    : CommitEnvelope(
-        new VersionComparingCommit(
-            stores,
-            records,
-            new VersionWritingCommit(
-                stores,
-                records,
-                new StoreCommit(stores)
-            )
-        )
-    )
-{
-    /// <summary>
-    /// The given commit, answering Stale before it writes where a type one of the questions rests on stands at
-    /// another version.
-    /// </summary>
-    private sealed class VersionComparingCommit(IStores stores, int records, ICommit inner)
-        : CommitEnvelope(async staged =>
-        {
-            var moved = Moved(
-                staged.Questions(),
-                await Versions(
-                    Ids(staged.Questions(), records),
+/// <remarks>An outcome that is Stale for moved versions alone names nothing: the answers may hold all the same.</remarks>
+public sealed class TypeVersioningCommit(IStores stores, int versionsPerType)
+    : CommitEnvelope(async staged =>
+    {
+        var versions = await StoredVersions(
+            VersionIds(staged.Questions(), versionsPerType),
+            stores
+        );
+        var stands = staged
+            .Questions()
+            .All(question => question.RestsOn(versions));
+        var outcome = await (
+            stands
+                ? new StoreCommit(stores)
+                    .Outcome(staged)
+                : StaleOutcome(staged, stores)
+        );
+        await outcome.Match(
+            committed =>
+                Write(
+                    FreshVersions(committed.Changes, versionsPerType),
                     stores
-                )
-            );
-            return moved.Count > 0
-                ? new Stale(
-                    await staged.Changes(stores)
-                        .StaleReads(),
-                    moved
-                )
-                : await inner.Outcome(staged);
-        })
+                ),
+            _ => Task.CompletedTask
+        );
+        return outcome;
+    })
+{
+    /// <summary>The commit that keeps one version of each type.</summary>
+    public TypeVersioningCommit(IStores stores) : this(stores, 1)
     {
-        /// <summary>The questions that do not stand at these versions.</summary>
-        private static IReadOnlyCollection<ChangedAnswer> Moved(
-            IEnumerable<IQuestion> questions, IReadOnlyCollection<TypeVersion> versions
-        )
-        {
-            var moved = new List<ChangedAnswer>();
-            foreach (var question in questions)
-                question
-                    .Standing(versions)
-                    .Switch(_ => { }, moved.Add);
-            return moved;
-        }
-
-        /// <summary>
-        /// The versions under these ids, read by id so that a commit orders itself only against those that wrote
-        /// the same types.
-        /// </summary>
-        private static async Task<IReadOnlyCollection<TypeVersion>> Versions(Guid[] ids, IStores stores) =>
-            ids.Length == 0
-                ? Array.Empty<TypeVersion>()
-                : await stores
-                    .Store<TypeVersion>()
-                    .Matching(version => ids.Contains(version.Id))
-                    .ToListAsync();
-
-        /// <summary>The ids of every record of the types these questions rest on.</summary>
-        private static Guid[] Ids(IEnumerable<IQuestion> questions, int records) =>
-            questions
-                .SelectMany(question => question.Types())
-                .Distinct()
-                .SelectMany(type => Ids(type, records))
-                .ToArray();
-
-        private static IEnumerable<Guid> Ids(Guid type, int records) =>
-            Enumerable
-                .Range(0, records)
-                .Select(record => Id(type, record));
-
-        private static Guid Id(Guid type, int record) =>
-            new NumberedIdentity(record)
-                .Of(type);
     }
 
-    /// <summary>The given commit, writing a fresh version of every type it wrote into one of the type's records.</summary>
-    private sealed class VersionWritingCommit(IStores stores, int records, ICommit inner)
-        : CommitEnvelope(async staged =>
-        {
-            var outcome = await inner.Outcome(staged);
-            await outcome.Match(
-                committed =>
-                    Write(
-                        Fresh(committed.Changes, records),
-                        stores
-                    ),
-                _ => Task.CompletedTask
-            );
-            return outcome;
-        })
-    {
-        private static Task Write(IReadOnlyCollection<TypeVersion> versions, IStores stores) =>
-            versions.Count == 0
-                ? Task.CompletedTask
-                : stores
-                    .Store<TypeVersion>()
-                    .Write(
-                        versions,
-                        Array.Empty<Guid>(),
-                        new Reads(
-                            new Dictionary<Guid, Guid>(),
-                            Array.Empty<Guid>()
-                        )
-                    );
+    /// <summary>The outcome that names the reads which moved beside the versions.</summary>
+    private static async Task<OneOf<Committed, Stale>> StaleOutcome(IStagings staged, IStores stores) =>
+        new Stale(
+            await staged.Changes(stores)
+                .StaleReads()
+        );
 
-        /// <summary>A fresh version of each type these entities belong to.</summary>
-        private static IReadOnlyCollection<TypeVersion> Fresh(IEnumerable<Changed> written, int records) =>
-            written
-                .Select(entity => entity.EntityType)
-                .Distinct()
-                .Select(new TypeNameIdentity().Of)
-                .Select(type => Fresh(type, records))
-                .ToList();
+    /// <summary>The versions under these ids, read by id so that other types' versions stay unread.</summary>
+    private static async Task<IReadOnlyCollection<TypeVersion>> StoredVersions(Guid[] ids, IStores stores) =>
+        ids.Length == 0
+            ? Array.Empty<TypeVersion>()
+            : await stores
+                .Store<TypeVersion>()
+                .Matching(version => ids.Contains(version.Id))
+                .ToListAsync();
 
-        /// <summary>A fresh version of the type with this id, in one of its records picked at random.</summary>
-        private static TypeVersion Fresh(Guid type, int records) =>
-            new(
-                new NumberedIdentity(
-                    Random.Shared.Next(records)
-                )
-                    .Of(type),
+    /// <summary>The ids of every version of the types these questions rest on.</summary>
+    private static Guid[] VersionIds(IEnumerable<IQuestion> questions, int versionsPerType) =>
+        questions
+            .SelectMany(question => question.Types())
+            .Distinct()
+            .SelectMany(type => VersionIds(type, versionsPerType))
+            .ToArray();
+
+    private static IEnumerable<Guid> VersionIds(Guid type, int versionsPerType) =>
+        Enumerable
+            .Range(0, versionsPerType)
+            .Select(number => VersionId(type, number));
+
+    private static Guid VersionId(Guid type, int number) =>
+        new NumberedIdentity(number)
+            .Of(type);
+
+    private static Task Write(IReadOnlyCollection<TypeVersion> versions, IStores stores) =>
+        versions.Count == 0
+            ? Task.CompletedTask
+            : stores
+                .Store<TypeVersion>()
+                .Write(
+                    versions,
+                    Array.Empty<Guid>(),
+                    new Reads(
+                        new Dictionary<Guid, Guid>(),
+                        Array.Empty<Guid>()
+                    )
+                );
+
+    /// <summary>A fresh version of each type these entities belong to.</summary>
+    private static IReadOnlyCollection<TypeVersion> FreshVersions(IEnumerable<Changed> written, int versionsPerType) =>
+        written
+            .Select(entity => entity.EntityType)
+            .Distinct()
+            .Select(new TypeNameIdentity().Of)
+            .Select(type => FreshVersion(type, versionsPerType))
+            .ToList();
+
+    /// <summary>A fresh version of the type with this id, in place of one picked at random.</summary>
+    private static TypeVersion FreshVersion(Guid type, int versionsPerType) =>
+        new(
+            VersionId(
                 type,
-                Guid.NewGuid()
-            );
-    }
+                Random.Shared.Next(versionsPerType)
+            ),
+            type,
+            Guid.NewGuid()
+        );
 }

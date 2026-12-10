@@ -46,14 +46,19 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
     }
 
     /// <summary>An empty staging of the type, kept from now on.</summary>
-    private IStaging<T> FirstStaging<T>()
-    {
-        var created = new KeyedStaging<T>(
-            new IdVerifyingIdentity<T>(identities)
+    private IStaging<T> FirstStaging<T>() =>
+        KeptStaging(
+            new KeyedStaging<T>(
+                new IdVerifyingIdentity<T>(identities)
+            )
         );
-        touched[typeof(T)] = created;
-        types.Add(stores => created.Changes(stores.Store<T>()));
-        copies.Add(copy => copy.touched[typeof(T)] = created.Snapshot());
-        return created;
+
+    /// <summary>The staging, kept from now on.</summary>
+    private IStaging<T> KeptStaging<T>(IStaging<T> staging)
+    {
+        touched[typeof(T)] = staging;
+        types.Add(stores => staging.Changes(stores.Store<T>()));
+        copies.Add(copy => copy.KeptStaging(staging.Snapshot()));
+        return staging;
     }
 }

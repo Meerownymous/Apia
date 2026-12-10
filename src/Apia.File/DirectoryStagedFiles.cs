@@ -14,13 +14,13 @@ namespace Apia.File;
 /// <param name="log">The log the changed entities are appended to.</param>
 public sealed class DirectoryStagedFiles(string directory, IGuard visible, ICommitLog log) : IStagedFiles
 {
-    private const string Complete = ".";
+    private const string COMPLETE_MARK = ".";
     // The most entities a log holds changed before it is merged into the indexes.
-    private const int Merging = 256;
+    private const int MAX_LOG_CHANGES = 256;
     // The most bytes a log grows to before it is merged into the indexes.
-    private const long Reaching = 1 << 20;
+    private const long MAX_LOG_BYTES = 1 << 20;
     // The name the marks of a log's readers start with: .apia.<generation>.reading.
-    private const string LogReaders = ".apia";
+    private const string LOG_READERS_PREFIX = ".apia";
 
     // The changed entities, and apart from them the steps that are recorded.
     private readonly List<OneOf<EntitySave, EntityRemoval>> changed = new();
@@ -51,7 +51,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
         if (changed.Count == 0 && kept.Count == 0)
             await Settle(state);
         else if (Moves(kept)
-            .Any() || state.ChangeCount + changed.Count > Merging || state.Length + Size(changed) > Reaching
+            .Any() || state.ChangeCount + changed.Count > MAX_LOG_CHANGES || state.Length + Size(changed) > MAX_LOG_BYTES
         )
             await Merge(state);
         else
@@ -128,7 +128,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
                     Line(
                         new Leftover(
                             state.Log,
-                            new Readers(directory, LogReaders, state.Generation)
+                            new Readers(directory, LOG_READERS_PREFIX, state.Generation)
                         )
                     )
                 )
@@ -224,7 +224,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
             lines.Concat(
                 await Lines(DeferredPath())
             )
-                .Append(Complete)
+                .Append(COMPLETE_MARK)
         );
         // Once recorded, the staged files belong to the record: a move that fails here leaves them to be moved later,
         // and discarding deletes none of them.
@@ -245,7 +245,7 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
 
     /// <summary>The moves carried out for this record, none where the record is incomplete.</summary>
     private IReadOnlyCollection<PendingMove> Finished(IReadOnlyCollection<string> recorded) =>
-        recorded.LastOrDefault() == Complete ? Moved(recorded) : Discarded(recorded);
+        recorded.LastOrDefault() == COMPLETE_MARK ? Moved(recorded) : Discarded(recorded);
 
     /// <summary>The empty list of moves, once the files of an incomplete record and the record are gone.</summary>
     private IReadOnlyCollection<PendingMove> Discarded(IEnumerable<string> recorded)
@@ -394,12 +394,12 @@ public sealed class DirectoryStagedFiles(string directory, IGuard visible, IComm
             Erase(erased.Key, erased.ToList(), flushed);
         foreach (var leftover in
             Leftovers(due)
-                .Where(leftover => leftover.Waiting.Type != LogReaders)
+                .Where(leftover => leftover.Waiting.Type != LOG_READERS_PREFIX)
         )
             Delete(leftover.File);
         Retire(
             Leftovers(due)
-                .Where(leftover => leftover.Waiting.Type == LogReaders)
+                .Where(leftover => leftover.Waiting.Type == LOG_READERS_PREFIX)
         );
     }
 

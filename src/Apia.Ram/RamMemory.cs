@@ -24,9 +24,6 @@ public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> sto
         )
     )
 {
-    // Commits take turns, so one record for each type serves them all.
-    private const int Records = 1;
-
     /// <summary>A memory of these types, whose queries all answer by their own implementation.</summary>
     public RamMemory(params IBlueprints[] types)
         : this(new EmptyWarps(), types)
@@ -62,11 +59,14 @@ public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> sto
             new StoreBranches(
                 inTurn,
                 identities,
-                new TurnTakingCommit(
-                    guard,
-                    new WritingPublishingCommit(
-                        writings,
-                        new TypeVersioningCommit(specialised, Records)
+                new AnswerConfirmingCommit(
+                    inTurn,
+                    new TurnTakingCommit(
+                        guard,
+                        new WritingPublishingCommit(
+                            writings,
+                            new TypeVersioningCommit(specialised)
+                        )
                     )
                 )
             )

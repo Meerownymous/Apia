@@ -5,16 +5,16 @@ namespace Apia.File;
 /// <summary>Contents in one file per location under the given directory.</summary>
 public sealed class FileContents(string directory) : IContents
 {
-    private const int Chunk = 81920;
+    private const int CHUNK_BYTES = 80 * 1024;
 
     public async Task Write(Guid location, Stream raw)
     {
         Directory.CreateDirectory(directory);
-        var chunk = new byte[Chunk];
+        var chunk = new byte[CHUNK_BYTES];
         var filled = await Filled(raw, chunk);
         // Raw data of one chunk is written through to the drive, whose cache the next flush of any file empties.
         // Longer raw data is flushed once, behind its last chunk.
-        var through = filled is > 0 and < Chunk;
+        var through = filled is > 0 and < CHUNK_BYTES;
         await using var file = new FileStream(
             Placed(location),
             FileMode.CreateNew,
@@ -28,7 +28,7 @@ public sealed class FileContents(string directory) : IContents
             await file.WriteAsync(
                 chunk.AsMemory(0, filled)
             );
-            filled = filled == Chunk ? await Filled(raw, chunk) : 0;
+            filled = filled == CHUNK_BYTES ? await Filled(raw, chunk) : 0;
         }
         if (!through)
             file.Flush(flushToDisk: true);
@@ -44,7 +44,7 @@ public sealed class FileContents(string directory) : IContents
                     FileMode.Open,
                     FileAccess.Read,
                     FileShare.Read | FileShare.Delete,
-                    Chunk,
+                    CHUNK_BYTES,
                     useAsync: true
                 )
             );
@@ -86,5 +86,5 @@ public sealed class FileContents(string directory) : IContents
 
     /// <summary>How many bytes of the raw data fill the chunk, fewer only where the raw data ends.</summary>
     private static ValueTask<int> Filled(Stream raw, byte[] chunk) =>
-        raw.ReadAtLeastAsync(chunk, Chunk, throwOnEndOfStream: false);
+        raw.ReadAtLeastAsync(chunk, CHUNK_BYTES, throwOnEndOfStream: false);
 }

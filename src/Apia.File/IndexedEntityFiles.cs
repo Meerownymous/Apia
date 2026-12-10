@@ -14,7 +14,7 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
     : IEntityFiles<T>
 {
     // The most bytes of adjoining entities one erasure overwrites.
-    private const int LongestRun = 1 << 20;
+    private const int MAX_ERASED_BYTES = 1 << 20;
 
     private readonly Lazy<string> type = new(() => Named(typeof(T)));
     private readonly Lazy<IEntityIndex> index = new(() =>
@@ -193,7 +193,7 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
     private static bool Adjoins(Erasure erasure, StoredPlace place) =>
         erasure.File == place.File
             && erasure.Offset + erasure.Length + 1 == place.Offset
-            && place.Offset + place.Length - erasure.Offset <= LongestRun;
+            && place.Offset + place.Length - erasure.Offset <= MAX_ERASED_BYTES;
 
     /// <summary>What the log holds for this type, nothing where it holds nothing.</summary>
     private TypeLog Logged(LogState logged) =>

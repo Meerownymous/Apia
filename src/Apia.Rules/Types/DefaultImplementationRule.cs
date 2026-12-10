@@ -9,7 +9,7 @@ namespace Apia.Rules.Types;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class DefaultImplementationRule : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor Descriptor = new(
+    private static readonly DiagnosticDescriptor DESCRIPTOR = new(
         "APIA1005",
         "An interface member has no body",
         "'{0}.{1}' carries a body. Behaviour belongs in classes: declare the member without a body and implement it in the class that states the decision.",
@@ -18,7 +18,7 @@ public sealed class DefaultImplementationRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Descriptor);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(DESCRIPTOR);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -36,7 +36,7 @@ public sealed class DefaultImplementationRule : DiagnosticAnalyzer
             .Where(IsImplemented)
         )
             context.ReportDiagnostic(
-                Diagnostic.Create(Descriptor, member.Locations[0], type.Name, member.Name)
+                Diagnostic.Create(DESCRIPTOR, member.Locations[0], type.Name, member.Name)
             );
     }
 

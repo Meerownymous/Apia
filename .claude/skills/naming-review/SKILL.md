@@ -50,7 +50,7 @@ Each smell reads *what it is* → *how to fix*.
 
 ### 2. Take the inventory
 
-Pin the scope: with a fixed point from the user (commit, branch, tag), the names that `git diff <fixed-point>...HEAD` adds or changes; otherwise the whole repo. Confirm the fixed point resolves and the diff is non-empty. The names are the types and the members they offer, or the exported functions; local names join when the user asks. Vendored and generated code stays out.
+Pin the scope: with a fixed point from the user (commit, branch, tag), the names that `git diff <fixed-point>...HEAD` adds or changes; otherwise the whole repo. Confirm the fixed point resolves and the diff is non-empty. The names are the types, the members they offer, their private static methods and their constants, or the exported functions; local names join when the user asks. A private static method is named as an object is, for what it represents, and a constant for the quantity it is. Vendored and generated code stays out.
 
 Write two files to the temp directory, both sorted so that siblings, the names that implement or extend the same thing, stand together:
 

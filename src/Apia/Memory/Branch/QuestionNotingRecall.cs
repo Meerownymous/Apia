@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Collections.Concurrent;
 using System.Linq.Expressions;
 using Apia.Memory.Branch.Commit;
@@ -17,19 +18,28 @@ public sealed class QuestionNotingRecall(IStores stores, IStagings stagings) : I
     public async IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query)
     {
         // Read before the query runs, so a commit landing while it runs shows as a newer version.
-        var versions = await Versions(stores);
+        var versions = await TypeVersions(stores);
         var opened = new ConcurrentBag<Type>();
+        var beside = stagings.Snapshot();
         var results = await query
             .Results(
-                Observed(opened)
+                Recall(stores, beside, opened)
             )
             .ToListAsync();
-        await Note(
-            new ChangedAnswer($"{query}"),
-            new FingerprintQuery<T>(query.Results),
-            new FingerprintQuery<T>(_ => results.ToAsyncEnumerable()),
-            versions,
-            opened
+        stagings.Note(
+            new AskedQuestion(
+                new ChangedAnswer($"{query}"),
+                recall =>
+                    Fingerprint(
+                        query.Results(recall)
+                    ),
+                await Fingerprint(
+                    results.ToAsyncEnumerable()
+                ),
+                beside,
+                versions,
+                opened.ToHashSet()
+            )
         );
         foreach (var result in results)
             yield return result;
@@ -38,17 +48,24 @@ public sealed class QuestionNotingRecall(IStores stores, IStagings stagings) : I
     public async Task<T> Projection<T>(IProjectionQuery<T> query)
     {
         // Read before the query runs, so a commit landing while it runs shows as a newer version.
-        var versions = await Versions(stores);
+        var versions = await TypeVersions(stores);
         var opened = new ConcurrentBag<Type>();
+        var beside = stagings.Snapshot();
         var result = await query.Result(
-            Observed(opened)
+            Recall(stores, beside, opened)
         );
-        await Note(
-            new ChangedAnswer($"{query}"),
-            new FingerprintQuery<T>(query.Result),
-            new FingerprintQuery<T>(_ => Task.FromResult(result)),
-            versions,
-            opened
+        stagings.Note(
+            new AskedQuestion(
+                new ChangedAnswer($"{query}"),
+                async recall =>
+                    Fingerprint(
+                        await query.Result(recall)
+                    ),
+                Fingerprint(result),
+                beside,
+                versions,
+                opened.ToHashSet()
+            )
         );
         return result;
     }
@@ -58,53 +75,43 @@ public sealed class QuestionNotingRecall(IStores stores, IStagings stagings) : I
             new ConditionVerifyingEntities<T>(
                 new QuestionAskingEntities<T>(
                     this,
-                    Plain()
+                    new AllStoredAndStagedEntities(stores, stagings)
                         .Entities<T>()
                 )
             )
         );
 
-    /// <summary>Notes a question by the fingerprint of its answer.</summary>
-    private async Task Note(
-        ChangedAnswer changed,
-        IProjectionQuery<string> query,
-        IProjectionQuery<string> answer,
-        IReadOnlyCollection<TypeVersion> versions,
-        IReadOnlyCollection<Type> opened
-    ) =>
-        stagings.Note(
-            new AskedQuestion(
-                changed,
-                query.Result,
-                await answer.Result(
-                    Plain()
-                ),
-                stagings.Snapshot(),
-                versions,
-                opened
-            )
-        );
-
-    /// <summary>The stores with what is staged over them, a query answering by itself.</summary>
-    private IRecall Plain() =>
-        new AsRecall(
-            new AllStoredAndStagedEntities(stores, stagings)
-        );
-
-    /// <summary>The same, noting every type that is opened.</summary>
-    private IRecall Observed(IProducerConsumerCollection<Type> opened) =>
+    /// <summary>The stores with these stagings over them, noting every type that is opened.</summary>
+    private static IRecall Recall(IStores stores, IStagings beside, IProducerConsumerCollection<Type> opened) =>
         new TypeNotingRecall(
-            Plain(),
+            new AsRecall(
+                new AllStoredAndStagedEntities(stores, beside)
+            ),
             new EmptyWarps(),
             opened
         );
 
     /// <summary>Every version of every type the stores hold.</summary>
-    private static async Task<IReadOnlyCollection<TypeVersion>> Versions(IStores stores) => await
+    private static async Task<IReadOnlyCollection<TypeVersion>> TypeVersions(IStores stores) => await
         stores
             .Store<TypeVersion>()
             .All()
             .ToListAsync();
+
+    /// <summary>The sum of the results' fingerprints, the same in whatever order they come.</summary>
+    private static async Task<UInt128> Fingerprint<T>(IAsyncEnumerable<T> results) => await
+        results.AggregateAsync(
+            UInt128.Zero,
+            (sum, result) => unchecked(sum + Fingerprint(result))
+        );
+
+    /// <summary>The fingerprint of the result: the id of the values it shows, as a number.</summary>
+    private static UInt128 Fingerprint<T>(T result) =>
+        BinaryPrimitives.ReadUInt128BigEndian(
+            new ShownValuesIdentity<T>()
+                .Of(result)
+                .ToByteArray()
+        );
 
     /// <summary>The given entities, streamed as queries of the given recall.</summary>
     private sealed class QuestionAskingEntities<T>(IRecall asked, IEntities<T> inner) : IEntities<T>

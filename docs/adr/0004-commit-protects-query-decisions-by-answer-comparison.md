@@ -14,7 +14,7 @@ Protecting reads by id alone let two branches each count 99 bookings for 100 sea
 
 1. **One step**: asking again, comparing and writing are atomic.
 2. **Own changes frozen**: asking again sees the branch's staged changes as they were at the first ask.
-3. **Canonical comparison**: answers compare by canonical serialisation or its hash, order-independent unless the query sets an order. Queries are deterministic.
+3. **Canonical comparison**: answers compare by canonical serialisation or its hash, order-independent unless the query sets an order. Queries are deterministic. Amended by [ADR-0038](0038-a-type-version-is-written-with-the-commit.md).
 4. **Only affected queries**: each entity type has a commit counter; a question is asked again when a type its query opened was written since. Amended by [ADR-0038](0038-a-type-version-is-written-with-the-commit.md).
 5. **Stale names the query**.
 6. **Postgres warps** asked again run inside the commit transaction.

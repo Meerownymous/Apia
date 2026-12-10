@@ -42,7 +42,7 @@ public sealed class AnswerComparisonTests
 
         Assert.Equal(
             new[] { new ChangedAnswer($"{new PostCountQuery(author)}") },
-            (await asking.Commit())
+            await asking.Commit()
                 .Match(
                     _ => throw new InvalidOperationException("Committed"),
                     stale => stale.Answers
@@ -81,7 +81,7 @@ public sealed class AnswerComparisonTests
 
         Assert.Equal(
             new[] { new ChangedAnswer($"{new UserFeedQuery(author.UserId, 10)}") },
-            (await asking.Commit())
+            await asking.Commit()
                 .Match(
                     _ => throw new InvalidOperationException("Committed"),
                     stale => stale.Answers
@@ -114,8 +114,8 @@ public sealed class AnswerComparisonTests
         );
 
         Assert.Equal(
-            new[] { new ChangedAnswer("AllEntitiesQuery { EntityType = User }") },
-            (await streaming.Commit())
+            new[] { new ChangedAnswer("AllEntitiesQuery { EntityType = Apia.Tests.Entities.User }") },
+            await streaming.Commit()
                 .Match(
                     _ => throw new InvalidOperationException("Committed"),
                     stale => stale.Answers
@@ -145,7 +145,7 @@ public sealed class AnswerComparisonTests
         );
 
         Assert.True(
-            (await streaming.Commit())
+            await streaming.Commit()
                 .Match(_ => false, _ => true)
         );
     }
@@ -173,8 +173,8 @@ public sealed class AnswerComparisonTests
         );
 
         Assert.StartsWith(
-            "MatchingEntitiesQuery { EntityType = Post, Conditions = [post => (post.AuthorId == ",
-            (await asking.Commit())
+            "MatchingEntitiesQuery { EntityType = Apia.Tests.Entities.Post, Conditions = [post => (post.AuthorId == ",
+            await asking.Commit()
                 .Match(
                     _ => throw new InvalidOperationException("Committed"),
                     stale => stale.Answers.Single().Query
@@ -198,7 +198,7 @@ public sealed class AnswerComparisonTests
         );
 
         Assert.True(
-            (await booking.Commit())
+            await booking.Commit()
                 .Match(_ => true, _ => false)
         );
     }
@@ -227,7 +227,7 @@ public sealed class AnswerComparisonTests
         await elsewhere.Commit();
 
         Assert.True(
-            (await booking.Commit())
+            await booking.Commit()
                 .Match(_ => true, _ => false)
         );
     }
@@ -254,7 +254,7 @@ public sealed class AnswerComparisonTests
         );
 
         Assert.True(
-            (await asking.Commit())
+            await asking.Commit()
                 .Match(_ => true, _ => false)
         );
     }
@@ -284,7 +284,7 @@ public sealed class AnswerComparisonTests
         );
 
         Assert.True(
-            (await asking.Commit())
+            await asking.Commit()
                 .Match(_ => true, _ => false)
         );
     }
@@ -320,7 +320,7 @@ public sealed class AnswerComparisonTests
         );
 
         Assert.True(
-            (await asking.Commit())
+            await asking.Commit()
                 .Match(_ => true, _ => false)
         );
     }
@@ -351,7 +351,7 @@ public sealed class AnswerComparisonTests
         );
 
         Assert.True(
-            (await streaming.Commit())
+            await streaming.Commit()
                 .Match(_ => true, _ => false)
         );
     }
@@ -451,23 +451,6 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_Answers_WhenItsResultNamesAType(IFreshMemories memories) =>
-        Assert.Equal(
-            new None(typeof(Post)),
-            await memories.Memory(new EmptyWarps())
-                .Branches()
-                .Branch()
-                .Projection(
-                    new AsProjectionQuery<None>(_ =>
-                        Task.FromResult(
-                            new None(typeof(Post))
-                        )
-                    )
-                )
-        );
-
-    [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsCommitted_WhenAnotherBranchWroteBesideTheScopeOfTheQuery(
         IFreshMemories memories
     )
@@ -536,7 +519,7 @@ public sealed class AnswerComparisonTests
 
         Assert.Equal(
             new[] { new ChangedAnswer($"{new AllPostsQuery()}") },
-            (await asking.Commit())
+            await asking.Commit()
                 .Match(
                     _ => throw new InvalidOperationException("Committed"),
                     stale => stale.Answers
@@ -576,7 +559,7 @@ public sealed class AnswerComparisonTests
 
         Assert.Equal(
             authors.Count,
-            (await asking.Commit())
+            await asking.Commit()
                 .Match(_ => 0, stale => stale.Answers.Count)
         );
     }
@@ -606,11 +589,114 @@ public sealed class AnswerComparisonTests
 
         Assert.Equal(
             new[] { new Changed(typeof(User), user.UserId) },
-            (await asking.Commit())
+            await asking.Commit()
                 .Match(
                     _ => Array.Empty<Changed>(),
                     stale => stale.Changes
                 )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStale_WhenAQueryThatAnsweredThrowsNow(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var seeding = memory.Branches()
+            .Branch();
+        await seeding.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+        await seeding.Commit();
+        var asking = memory.Branches()
+            .Branch();
+        await asking.Projection(
+            new AsProjectionQuery<User>(async recall =>
+                await recall.Matching<User>(user => user.Username == "Ada")
+                    .SingleAsync()
+            )
+        );
+        var meddling = memory.Branches()
+            .Branch();
+        await meddling.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+        await meddling.Commit();
+        await asking.Save(
+            new Measurement(Guid.NewGuid(), 1)
+        );
+
+        Assert.IsType<Stale>(
+            (await asking.Commit())
+                .Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStale_WhenItsOwnSaveMakesUpForAnEntityGoneFromTheAnswer(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var counted = new Post(Guid.NewGuid(), author, "counted", 0, DateTime.UnixEpoch);
+        var saved = new Post(Guid.NewGuid(), author, "saved", 0, DateTime.UnixEpoch);
+        var seeding = memory.Branches()
+            .Branch();
+        await seeding.Save(counted);
+        await seeding.Commit();
+        var asking = memory.Branches()
+            .Branch();
+        await asking.Projection(
+            new AsProjectionQuery<int>(async recall =>
+            {
+                var count = await recall.Matching<Post>(post => post.AuthorId == author)
+                    .CountAsync();
+                // Another task's save, which lands before the query has answered.
+                await asking.Save(saved);
+                return count;
+            })
+        );
+        var meddling = memory.Branches()
+            .Branch();
+        await meddling.Delete<Post>(counted.PostId);
+        await meddling.Commit();
+
+        Assert.IsType<Stale>(
+            (await asking.Commit())
+                .Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsCommitted_WhenAnEntityTheQueryReadByIdChangedBack(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var user = new User(Guid.NewGuid(), "Ada");
+        var seeding = memory.Branches()
+            .Branch();
+        await seeding.Save(user);
+        await seeding.Commit();
+        var asking = memory.Branches()
+            .Branch();
+        await asking.Projection(
+            new AsProjectionQuery<OneOf<User, NotFound>>(recall => recall.Entity<User>(user.UserId))
+        );
+        var renaming = memory.Branches()
+            .Branch();
+        await renaming.Save(user with { Username = "Ralph" });
+        await renaming.Commit();
+        var restoring = memory.Branches()
+            .Branch();
+        await restoring.Save(user);
+        await restoring.Commit();
+        await asking.Save(
+            new Measurement(Guid.NewGuid(), 1)
+        );
+
+        Assert.IsType<Committed>(
+            (await asking.Commit())
+                .Value
         );
     }
 }

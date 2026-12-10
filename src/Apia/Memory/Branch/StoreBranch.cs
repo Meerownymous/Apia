@@ -31,7 +31,5 @@ public sealed class StoreBranch(
         return Task.CompletedTask;
     }
 
-    public Task<OneOf<Committed, Stale>> Commit() =>
-        new AnswerConfirmingCommit(stores, commit)
-            .Outcome(stagings);
+    public Task<OneOf<Committed, Stale>> Commit() => commit.Outcome(stagings);
 }

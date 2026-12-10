@@ -32,11 +32,8 @@ public sealed class FileMemory(
         )
     )
 {
-    private const string Turn = ".apia.turn";
-    private const string Visible = ".apia.visible";
-
-    // Commits take turns, so one record for each type serves them all.
-    private const int Records = 1;
+    private const string TURN_FILE_NAME = ".apia.turn";
+    private const string VISIBLE_FILE_NAME = ".apia.visible";
 
     /// <summary>A memory of these types under the directory, whose queries all answer by their own implementation.</summary>
     public FileMemory(string directory, params IBlueprints[] types)
@@ -61,12 +58,12 @@ public sealed class FileMemory(
             directory,
             new DirectoryGuard(
                 directory,
-                Visible,
+                VISIBLE_FILE_NAME,
                 new SemaphoreSlim(1, 1)
             ),
             new FileCommitLog(directory)
         );
-        var readers = new SharedDirectoryGuard(directory, Visible);
+        var readers = new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME);
         var specialised = new OwnAndSpecialisedStores<IStagedFiles>(
             new FileStores(directory, identities, staged, readers),
             new PublicationFinishingTargetedStores(stores, readers),
@@ -79,15 +76,18 @@ public sealed class FileMemory(
             new StoreBranches(
                 specialised,
                 identities,
-                new TurnTakingCommit(
-                    new DirectoryGuard(
-                        directory,
-                        Turn,
-                        new SemaphoreSlim(1, 1)
-                    ),
-                    new FilePublishingCommit(
-                        staged,
-                        new TypeVersioningCommit(specialised, Records)
+                new AnswerConfirmingCommit(
+                    specialised,
+                    new TurnTakingCommit(
+                        new DirectoryGuard(
+                            directory,
+                            TURN_FILE_NAME,
+                            new SemaphoreSlim(1, 1)
+                        ),
+                        new FilePublishingCommit(
+                            staged,
+                            new TypeVersioningCommit(specialised)
+                        )
                     )
                 )
             )

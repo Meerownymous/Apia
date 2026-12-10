@@ -16,12 +16,21 @@ namespace Apia.File;
 /// <param name="directory">The directory the log lies in.</param>
 public sealed class FileCommitLog(string directory) : ICommitLog
 {
-    // The head of a log: the sequence it starts at in 19 digits and a newline.
-    private const int Head = 19 + 1;
-    // The head of a frame: an F, the sequence and the length of its changes in 19 digits each, two spaces and a newline.
-    private const int FrameHead = 1 + 1 + 19 + 1 + 19 + 1;
-    // The tail of a frame: the first half of the SHA-256 of its head and changes in hexadecimal, and a newline.
-    private const int FrameTail = 32 + 1;
+    // The digits of the widest long.
+    private const int LONG_DIGITS = 19;
+    // The head of a log: the sequence it starts at and a newline.
+    private const int HEAD_BYTES = LONG_DIGITS + 1;
+    // The sequence in the head of a frame, behind an F and a space.
+    private const int FRAME_SEQUENCE_START = 2;
+    // The length of the changes in the head of a frame, behind the sequence and a space.
+    private const int FRAME_LENGTH_START = FRAME_SEQUENCE_START + LONG_DIGITS + 1;
+    // The head of a frame, up to the newline behind the length of its changes.
+    private const int FRAME_HEAD_BYTES = FRAME_LENGTH_START + LONG_DIGITS + 1;
+    // The half of a SHA-256 that a frame carries of its head and changes, spelled in two digits for each byte.
+    private const int CHECKSUM_BYTES = 16;
+    private const int CHECKSUM_DIGITS = 2 * CHECKSUM_BYTES;
+    // The tail of a frame: its checksum and a newline.
+    private const int FRAME_TAIL_BYTES = CHECKSUM_DIGITS + 1;
 
     private readonly SemaphoreSlim gate = new(1, 1);
     private OneOf<LogState, None> latest = new None(typeof(LogState));
@@ -63,7 +72,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                     Encoding.ASCII.GetBytes($"{basis.Sequence:D19}\n")
                 );
             log.Seek(
-                Math.Max(basis.Length, Head),
+                Math.Max(basis.Length, HEAD_BYTES),
                 SeekOrigin.Begin
             );
             await log.WriteAsync(frame);
@@ -163,17 +172,17 @@ public sealed class FileCommitLog(string directory) : ICommitLog
 
     /// <summary>The state of a log read from its first byte: its head, where it stands whole, and its frames.</summary>
     private static LogState Headed(LogState known, byte[] bytes) =>
-        bytes.Length >= Head
+        bytes.Length >= HEAD_BYTES
             ? Number(
-                bytes.AsSpan(0, 19)
+                bytes.AsSpan(0, LONG_DIGITS)
             )
                 .Match(
                     sequence =>
                         Framed(
-                            known with { Sequence = sequence, Length = Head },
-                            bytes.AsSpan(Head)
+                            known with { Sequence = sequence, Length = HEAD_BYTES },
+                            bytes.AsSpan(HEAD_BYTES)
                                 .ToArray(),
-                            Head
+                            HEAD_BYTES
                         ),
                     _ => known
                 )
@@ -202,7 +211,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                     frame =>
                     {
                         frames.Add(frame);
-                        at += FrameHead + frame.BodyLength + FrameTail;
+                        at += FRAME_HEAD_BYTES + frame.BodyLength + FRAME_TAIL_BYTES;
                         return true;
                     },
                     _ => false
@@ -212,13 +221,13 @@ public sealed class FileCommitLog(string directory) : ICommitLog
 
     /// <summary>The frame starting at this offset of the bytes where they hold it whole, or <see cref="None"/>.</summary>
     private static OneOf<FrameSpan, None> Whole(byte[] bytes, long at) =>
-        bytes.Length - at >= FrameHead
+        bytes.Length - at >= FRAME_HEAD_BYTES
             ? Opened(
-                bytes.AsSpan((int)at, FrameHead),
+                bytes.AsSpan((int)at, FRAME_HEAD_BYTES),
                 at
             )
                 .Match(
-                    frame => bytes.Length - at >= FrameHead + frame.BodyLength + FrameTail
+                    frame => bytes.Length - at >= FRAME_HEAD_BYTES + frame.BodyLength + FRAME_TAIL_BYTES
                         ? OneOf<FrameSpan, None>.FromT0(frame)
                         : new None(typeof(FrameSpan)),
                     none => none
@@ -227,13 +236,13 @@ public sealed class FileCommitLog(string directory) : ICommitLog
 
     /// <summary>The frame a head spells, starting at this offset, or <see cref="None"/> where the bytes spell no head.</summary>
     private static OneOf<FrameSpan, None> Opened(ReadOnlySpan<byte> head, long at) =>
-        head[0] == (byte)'F' && head[1] == (byte)' ' && head[21] == (byte)' ' && head[^1] == (byte)'\n'
+        head[0] == (byte)'F' && head[1] == (byte)' ' && head[FRAME_LENGTH_START - 1] == (byte)' ' && head[^1] == (byte)'\n'
             ? Spelled(
                 Number(
-                    head.Slice(2, 19)
+                    head.Slice(FRAME_SEQUENCE_START, LONG_DIGITS)
                 ),
                 Number(
-                    head.Slice(22, 19)
+                    head.Slice(FRAME_LENGTH_START, LONG_DIGITS)
                 ),
                 at
             )
@@ -258,11 +267,11 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     /// <summary>Whether the checksum at the tail of this frame matches its head and changes.</summary>
     private static bool Holds(byte[] bytes, FrameSpan frame) =>
         Checksum(
-            bytes.AsSpan((int)frame.Start, FrameHead + frame.BodyLength)
+            bytes.AsSpan((int)frame.Start, FRAME_HEAD_BYTES + frame.BodyLength)
         )
             .AsSpan()
             .SequenceEqual(
-                bytes.AsSpan((int)frame.Start + FrameHead + frame.BodyLength, FrameTail - 1)
+                bytes.AsSpan((int)frame.Start + FRAME_HEAD_BYTES + frame.BodyLength, CHECKSUM_DIGITS)
             );
 
     /// <summary>The first half of the SHA-256 of these bytes, in upper-case hexadecimal ASCII.</summary>
@@ -270,7 +279,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         Encoding.ASCII.GetBytes(
             Convert.ToHexString(
                 SHA256.HashData(bytes)
-                    .AsSpan(0, 16)
+                    .AsSpan(0, CHECKSUM_BYTES)
             )
         );
 
@@ -280,7 +289,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         var types = state.Types.ToBuilder();
         var waiting = state.WaitingSteps.ToBuilder();
         var changes = state.ChangeCount;
-        var at = (int)frame.Start + FrameHead;
+        var at = (int)frame.Start + FRAME_HEAD_BYTES;
         var end = at + frame.BodyLength;
         while (at < end)
         {
@@ -326,7 +335,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         return state with
         {
             Sequence = frame.Sequence,
-            Length = offset + frame.Start + FrameHead + frame.BodyLength + FrameTail,
+            Length = offset + frame.Start + FRAME_HEAD_BYTES + frame.BodyLength + FRAME_TAIL_BYTES,
             ChangeCount = changes,
             Types = types.ToImmutable(),
             WaitingSteps = waiting.ToImmutable()

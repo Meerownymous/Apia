@@ -14,19 +14,19 @@ namespace Apia.Postgres;
 /// </summary>
 public sealed class PostgresContents(IDocumentStore store) : IContents
 {
-    private const int Part = 65536;
+    private const int PART_BYTES = 64 * 1024;
     private readonly SemaphoreSlim creation = new(1, 1);
     private bool created;
 
     public async Task Write(Guid location, Stream raw)
     {
-        var buffer = new byte[Part];
+        var buffer = new byte[PART_BYTES];
         // The first part is read ahead of the connection, so a slow upload of a small blob holds none.
         var filled = await Filled(raw, buffer);
         await using var connection = await Opened();
         // Raw data of one part takes one insert; longer raw data streams through one copy statement.
         // Every raw data holds a first part, so empty raw data reads back apart from raw data that is gone.
-        if (filled < Part)
+        if (filled < PART_BYTES)
             await Insert(
                 connection,
                 location,
@@ -82,7 +82,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
             );
         }
         var pipe = new Pipe(
-            new PipeOptions(pauseWriterThreshold: 4 * Part, resumeWriterThreshold: 2 * Part)
+            new PipeOptions(pauseWriterThreshold: 4 * PART_BYTES, resumeWriterThreshold: 2 * PART_BYTES)
         );
         _ = Pump(connection, rows, pipe.Writer);
         return pipe.Reader.AsStream();

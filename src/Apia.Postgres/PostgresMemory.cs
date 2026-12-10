@@ -24,10 +24,10 @@ namespace Apia.Postgres;
 public sealed class PostgresMemory : MemoryEnvelope
 {
     /// <summary>The connections of the pool at most, where the connection string names no number.</summary>
-    private const int Pool = 20;
+    private const int DEFAULT_POOL_SIZE = 20;
 
     /// <summary>The statements a connection keeps prepared, where the connection string names no number.</summary>
-    private const int Prepared = 32;
+    private const int DEFAULT_PREPARED_STATEMENTS = 32;
 
     /// <summary>
     /// A memory of these types in the database at the connection string, in Marten's default schema, which it
@@ -94,9 +94,9 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
         var settings = new NpgsqlConnectionStringBuilder(connection);
         if (!settings.ShouldSerialize("Maximum Pool Size"))
-            settings.MaxPoolSize = Math.Max(Pool, settings.MinPoolSize);
+            settings.MaxPoolSize = Math.Max(DEFAULT_POOL_SIZE, settings.MinPoolSize);
         if (!settings.ShouldSerialize("Max Auto Prepare"))
-            settings.MaxAutoPrepare = Prepared;
+            settings.MaxAutoPrepare = DEFAULT_PREPARED_STATEMENTS;
         return settings;
     }
 
@@ -155,11 +155,14 @@ public sealed class PostgresMemory : MemoryEnvelope
             new StoreBranches(
                 stores,
                 identities,
-                new RetryingCommit(
+                new AnswerConfirmingCommit(
                     stores,
-                    new TurnTakingCommit(
-                        commits,
-                        new PostgresCommit(store, identities, specialised)
+                    new RetryingCommit(
+                        stores,
+                        new TurnTakingCommit(
+                            commits,
+                            new PostgresCommit(store, identities, specialised)
+                        )
                     )
                 )
             )

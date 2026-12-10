@@ -19,15 +19,15 @@ namespace Apia.Tests.Backend;
 public sealed class FreshPostgresMemories(string connection, int pool, ITargetedStores<IDocumentSession> stores)
     : IFreshMemories
 {
-    private const int Pool = 12;
+    private const int POOL_SIZE = 12;
 
-    public FreshPostgresMemories(string connection, int pool = Pool)
+    public FreshPostgresMemories(string connection, int pool = POOL_SIZE)
         : this(connection, pool, new EmptyTargetedStores<IDocumentSession>())
     {
     }
 
     public FreshPostgresMemories(string connection, ITargetedStores<IDocumentSession> stores)
-        : this(connection, Pool, stores)
+        : this(connection, POOL_SIZE, stores)
     {
     }
 

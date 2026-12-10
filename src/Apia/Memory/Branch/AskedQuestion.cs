@@ -8,82 +8,90 @@ using OneOf;
 namespace Apia.Memory.Branch;
 
 /// <summary>
-/// A question whose answer has the given fingerprint and rests on the given versions of the types it opened; asked
-/// again, it is asked beside the given stagings.
+/// A question whose answer has the given fingerprint and rests on the given versions of the given types; asked again,
+/// it is asked beside the given stagings, and throwing counts as another answer.
 /// </summary>
 public sealed class AskedQuestion(
     ChangedAnswer changed,
-    Func<IRecall, Task<string>> fingerprint,
-    string answer,
+    Func<IRecall, Task<UInt128>> fingerprint,
+    UInt128 answer,
     IStagings beside,
     IReadOnlyCollection<TypeVersion> versions,
-    IReadOnlyCollection<Type> opened
+    IReadOnlyCollection<Type> types
 )
     : IQuestion
 {
-    private readonly IIdentity<Type> identity = new TypeNameIdentity();
     private readonly HashSet<Type> reopened = new();
     private IReadOnlyCollection<TypeVersion> rested = versions;
 
-    public async Task<OneOf<Held, ChangedAnswer>> Confirmation(IStores stores, IReadOnlyCollection<TypeVersion> versions) =>
-        Stands(versions)
+    public async Task<OneOf<Held, ChangedAnswer>> Confirmation(IStores stores, IReadOnlyCollection<TypeVersion> current) =>
+        RestsOn(current)
             ? new Held(changed.Query)
-            : await Repeated(stores, versions);
+            : await RepeatedAnswer(stores, current);
 
-    public OneOf<Held, ChangedAnswer> Standing(IReadOnlyCollection<TypeVersion> versions) =>
-        Stands(versions)
-            ? new Held(changed.Query)
-            : changed;
-
-    public IReadOnlyCollection<Guid> Types() =>
-        opened
-            .Concat(reopened)
-            .Select(identity.Of)
-            .ToHashSet();
-
-    /// <summary>The question asked again over these stores, which rests on these versions where it is answered the same.</summary>
-    private async Task<OneOf<Held, ChangedAnswer>> Repeated(IStores stores, IReadOnlyCollection<TypeVersion> versions)
+    public bool RestsOn(IReadOnlyCollection<TypeVersion> current)
     {
-        var observed = new ConcurrentBag<Type>();
-        var same = await fingerprint(
-            Recall(stores, observed)
-        ) == answer;
-        if (same)
-            Rest(observed, versions);
-        return same
-            ? new Held(changed.Query)
-            : changed;
-    }
-
-    /// <summary>Rests the answer on these versions, and on these types as well.</summary>
-    private void Rest(IEnumerable<Type> observed, IReadOnlyCollection<TypeVersion> versions)
-    {
-        reopened.UnionWith(observed);
-        rested = versions;
-    }
-
-    /// <summary>Whether every type the answer rests on stands at these versions as it did.</summary>
-    private bool Stands(IReadOnlyCollection<TypeVersion> current)
-    {
-        var types = Types();
-        return Of(current, types)
+        var mine = Types();
+        return VersionsOf(mine, current)
             .SetEquals(
-                Of(rested, types)
+                VersionsOf(mine, rested)
             );
     }
 
+    public IReadOnlyCollection<Guid> Types() =>
+        types
+            .Union(reopened)
+            .Select(new TypeNameIdentity().Of)
+            .ToHashSet();
+
+    /// <summary>The question asked again over these stores, resting on these versions where it is answered the same.</summary>
+    private async Task<OneOf<Held, ChangedAnswer>> RepeatedAnswer(IStores stores, IReadOnlyCollection<TypeVersion> current)
+    {
+        var opened = new ConcurrentBag<Type>();
+        var holds = await Holds(
+            Recall(stores, opened)
+        );
+        if (holds)
+            Rest(opened, current);
+        return holds
+            ? new Held(changed.Query)
+            : changed;
+    }
+
+    /// <summary>Whether the question is answered the same in this recall.</summary>
+    private async Task<bool> Holds(IRecall recall)
+    {
+        bool holds;
+        try
+        {
+            holds = await fingerprint(recall) == answer;
+        }
+        catch (Exception)
+        {
+            holds = false;
+        }
+        return holds;
+    }
+
+    /// <summary>Rests the answer on these versions, and on these types as well.</summary>
+    private void Rest(IEnumerable<Type> opened, IReadOnlyCollection<TypeVersion> current)
+    {
+        reopened.UnionWith(opened);
+        rested = current;
+    }
+
     /// <summary>What these stores hold beside the stagings, noting every type that is opened.</summary>
-    private IRecall Recall(IStores stores, IProducerConsumerCollection<Type> observed) =>
+    private IRecall Recall(IStores stores, IProducerConsumerCollection<Type> opened) =>
         new TypeNotingRecall(
             new AsRecall(
                 new AllStoredAndStagedEntities(stores, beside)
             ),
             new EmptyWarps(),
-            observed
+            opened
         );
 
-    /// <summary>The versions of the types with these ids.</summary>
-    private static HashSet<TypeVersion> Of(IEnumerable<TypeVersion> versions, IReadOnlyCollection<Guid> types) =>
+    /// <summary>The versions that are of these types.</summary>
+    private static HashSet<TypeVersion> VersionsOf(IReadOnlyCollection<Guid> types, IEnumerable<TypeVersion> versions) =>
         versions
             .Where(version => types.Contains(version.Type))
             .ToHashSet();

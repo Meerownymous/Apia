@@ -5,8 +5,8 @@ namespace Apia.Memory.Branch.Commit;
 /// entity read by id, and <c>Answers</c> every question that is answered differently now.
 /// </summary>
 /// <remarks>
-/// Nothing is tried again by itself: a use case either runs again on a new branch, which reads what stands now, or
-/// tells its caller what changed.
+/// Running again is up to the use case alone: it runs again on a new branch, which reads what stands now, or tells
+/// its caller what changed.
 /// </remarks>
 public sealed record Stale(IReadOnlyCollection<Changed> Changes, IReadOnlyCollection<ChangedAnswer> Answers)
 {

@@ -12,7 +12,7 @@ public sealed class MatchingEntitiesQueryTests
     public void ToString_NamesTheEntityTypeAndEveryCondition()
     {
         Assert.Equal(
-            "MatchingEntitiesQuery { EntityType = Post, Conditions = [post => (post.LikeCount > 3)] }",
+            "MatchingEntitiesQuery { EntityType = Apia.Tests.Entities.Post, Conditions = [post => (post.LikeCount > 3)] }",
             new MatchingEntitiesQuery<Post>(
                 new Expression<Func<Post, bool>>[] { post => post.LikeCount > 3 }
             )

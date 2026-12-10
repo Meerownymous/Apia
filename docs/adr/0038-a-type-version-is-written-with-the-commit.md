@@ -13,7 +13,9 @@ writes, in its own write, so the record of a write reaches the medium exactly wh
   on (`AnswerConfirmingCommit`).
 - **Inside the turn** the commit compares versions alone, and reads only the records of its questions' types, by
   id (`TypeVersioningCommit`). Where one moved in between, the commit leaves the turn, asks the question again and
-  takes another turn.
+  takes another turn. Such overtaken commits of one memory follow one after another.
+- The question is asked over a **snapshot** of the staged changes, at first and again, so a task saving meanwhile
+  counts in neither answer. What it reads by id is protected by its answer.
 - A type's versions are **spread** across records, and a commit writes one picked at random: Ram and File keep one
   record per type, Postgres 64.
 - A memory **around another** hands a query on to the one inside, wrapped so that it answers from the outer recall:
@@ -67,10 +69,12 @@ run with sequential scans off.
   holding a set whose order varies answers Stale.
 - A question settles its stream in memory when first asked, so the use case reads exactly what was fingerprinted: a
   remembered `All` over a large type holds that type once. Asked again, it streams.
-- An aggregate's fingerprint is the sum of its elements' hashes modulo 2^256, built while the stream runs.
+- An aggregate's fingerprint is the sum of its elements' ids by value modulo 2^128, built while the stream runs. Each
+  nested value is shown as the type it is.
+- A question that throws when asked again is answered differently: the commit is Stale.
 - Two answers are the same where they show the same values, a union the outcome it holds. An answer that shows none
   answers Stale once another commit wrote a type it opened: a blob in the result of a query, whose details and raw
-  data its methods hand out, and whatever JSON refuses. `All` over blobs compares their heads.
+  data its methods hand out, a lookup's groups, and whatever JSON refuses. `All` over blobs compares their heads.
 - A stream read past any query is a question about what the branch beneath streams: behind a scope that states no
   condition, that is the whole type. A query asked within the scope is compared by its scoped answer.
 - A commit reads the type versions once before the turn and once inside it, whatever the number of questions; inside
@@ -79,9 +83,9 @@ run with sequential scans off.
   the spread between runs.
 - A commit leaves the turn and asks again for as long as other commits keep writing its types; a branch whose
   questions span a type written without pause waits on it.
-- Amends guardrails 4, 7 and 8 of [ADR-0004](0004-commit-protects-query-decisions-by-answer-comparison.md):
-  counters are type versions, Ram and File take the memory's one turn (ADR-0009), and Postgres orders decisions by its
-  serializable transaction.
+- Amends guardrails 3, 4, 7 and 8 of [ADR-0004](0004-commit-protects-query-decisions-by-answer-comparison.md):
+  a collection inside a projection compares in its order, counters are type versions, Ram and File take the memory's
+  one turn (ADR-0009), and Postgres orders decisions by its serializable transaction.
 
 ## Considered Options
 

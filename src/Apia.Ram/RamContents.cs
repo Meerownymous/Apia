@@ -6,7 +6,7 @@ namespace Apia.Ram;
 /// <summary>Contents kept in the process.</summary>
 public sealed class RamContents : IContents
 {
-    private const int Chunk = 81920;
+    private const int CHUNK_BYTES = 80 * 1024;
     private readonly ConcurrentDictionary<Guid, MemoryStream> held = new();
 
     public async Task Write(Guid location, Stream raw)
@@ -34,10 +34,10 @@ public sealed class RamContents : IContents
         return Task.CompletedTask;
     }
 
-    /// <summary>Copies the raw data in chunks of at most <see cref="Chunk"/> bytes.</summary>
+    /// <summary>Copies the raw data in chunks of at most <see cref="CHUNK_BYTES"/> bytes.</summary>
     private static async Task Copy(Stream raw, Stream target)
     {
-        var chunk = new byte[Chunk];
+        var chunk = new byte[CHUNK_BYTES];
         int read;
         while ((read = await raw.ReadAsync(chunk)) > 0)
             await target.WriteAsync(

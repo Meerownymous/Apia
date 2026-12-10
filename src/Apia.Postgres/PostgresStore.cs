@@ -68,11 +68,11 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             session.QueueOperation(
                 new ReadVerifyingOperation(mapping, read)
             );
-        if (saved.Count >= SetBased)
+        if (saved.Count >= MIN_BULK_SAVES)
             await QueueMany(mapping, saved);
         else
             StoreEach(saved);
-        if (removed.Count >= RemovedAtOnce || removed.Count > 0 && mapping.DocumentType != typeof(T))
+        if (removed.Count >= MIN_BULK_REMOVALS || removed.Count > 0 && mapping.DocumentType != typeof(T))
             QueueRemoval(removed.ToArray());
         else
             RemoveEach(removed);
@@ -82,20 +82,20 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// From this many saves on, a write queues one statement per thousand entities: Marten's unit of work spends
     /// time quadratic in the documents one session stores, and sends one function call per document.
     /// </summary>
-    private const int SetBased = 64;
+    private const int MIN_BULK_SAVES = 64;
 
     /// <summary>The entities a statement of upserts passes at once.</summary>
-    private const int Chunk = 1000;
+    private const int MAX_SAVES_PER_STATEMENT = 1000;
 
     /// <summary>
     /// From this many removals on, a write queues one delete naming all of them: Marten's session spends time
     /// quadratic in the documents it deletes one by one. A subclass of a document hierarchy takes that delete
     /// from the first removal, since it alone confines the removal to the subclass.
     /// </summary>
-    private const int RemovedAtOnce = 16;
+    private const int MIN_BULK_REMOVALS = 16;
 
     /// <summary>The upsert signature Marten gives a type that keeps no column beyond its document.</summary>
-    private const string PlainUpsert = "doc jsonb, docdotnettype character varying, docid uuid, docversion uuid";
+    private const string PLAIN_UPSERT_SIGNATURE = "doc jsonb, docdotnettype character varying, docid uuid, docversion uuid";
 
     /// <summary>
     /// Many saves queued between the statements that make the upsert function find each row by its id. The
@@ -138,7 +138,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// <summary>The saves queued in the session's unit of work, one statement for each thousand entities.</summary>
     private void QueueUpserts(IDocumentType mapping, IReadOnlyCollection<T> saved)
     {
-        foreach (var chunk in saved.Chunk(Chunk))
+        foreach (var chunk in saved.Chunk(MAX_SAVES_PER_STATEMENT))
             session.QueueOperation(
                 new ChunkUpsertOperation(
                     mapping,
@@ -175,7 +175,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         query.Parameters.AddWithValue("schema", mapping.UpsertFunction.Schema);
         query.Parameters.AddWithValue("function", mapping.UpsertFunction.Name);
         await using var rows = await session.ExecuteReaderAsync(query);
-        return await rows.ReadAsync() && rows.GetString(0) == PlainUpsert;
+        return await rows.ReadAsync() && rows.GetString(0) == PLAIN_UPSERT_SIGNATURE;
     }
 
     /// <summary>The query narrowed by every condition, which Marten translates into one statement.</summary>

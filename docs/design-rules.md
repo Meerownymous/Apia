@@ -49,6 +49,11 @@ build checks; a review holds the rest.
   the `I` says nothing special and is left free.
 - A method that returns something is a noun, and one that acts is a verb. A `bool` method states a fact: `Includes`,
   `CanWrite`.
+- A private static method is named like an object, for what it represents: `RowReadingTransaction` hands back a
+  transaction that reads rows. Its doc comment describes that, the mechanism left to the code.
+- A constant is written in capitals and named for the quantity or the thing it is, its unit included: `MAX_LOG_BYTES`,
+  `TURN_FILE_NAME`. A number that stands for something is a constant, and one built from others spells the sum:
+  `HEAD_BYTES = LONG_DIGITS + 1`.
 - A namespace is named for its folder, and a folder's name is one that no type already has
   ([ADR-0011](adr/0011-a-namespace-is-named-for-its-folder.md)).
 

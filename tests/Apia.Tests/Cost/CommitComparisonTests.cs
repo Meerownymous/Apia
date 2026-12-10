@@ -3,6 +3,7 @@ using Apia.Memory.Branch;
 using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Tests.Backend;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -105,18 +106,17 @@ public sealed class CommitComparisonTests
         Assert.Single(asked);
     }
 
-    [Fact]
-    public async Task Commit_LeavesAQuestionUnaskedAgain_WhenNoTypeItOpenedWasWrittenSince()
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_LeavesAQuestionUnaskedAgain_WhenNoTypeItOpenedWasWrittenSince(IFreshMemories memories)
     {
-        var memory = new RamMemory(new ExampleBlueprints());
+        var memory = memories.Memory(new EmptyWarps());
         var askings = new List<Guid>();
         var asking = memory.Branches()
             .Branch();
-        await asking
-            .Recall()
-            .Projection(
-                new TalliedPostCountQuery(Guid.NewGuid(), askings)
-            );
+        await asking.Projection(
+            new TalliedPostCountQuery(Guid.NewGuid(), askings)
+        );
         var elsewhere = memory.Branches()
             .Branch();
         await elsewhere.Save(
@@ -131,18 +131,17 @@ public sealed class CommitComparisonTests
         Assert.Single(askings);
     }
 
-    [Fact]
-    public async Task Commit_AsksAQuestionAgain_WhenATypeItOpenedWasWrittenSince()
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_AsksAQuestionAgain_WhenATypeItOpenedWasWrittenSince(IFreshMemories memories)
     {
-        var memory = new RamMemory(new ExampleBlueprints());
+        var memory = memories.Memory(new EmptyWarps());
         var askings = new List<Guid>();
         var asking = memory.Branches()
             .Branch();
-        await asking
-            .Recall()
-            .Projection(
-                new TalliedPostCountQuery(Guid.NewGuid(), askings)
-            );
+        await asking.Projection(
+            new TalliedPostCountQuery(Guid.NewGuid(), askings)
+        );
         var elsewhere = memory.Branches()
             .Branch();
         await elsewhere.Save(

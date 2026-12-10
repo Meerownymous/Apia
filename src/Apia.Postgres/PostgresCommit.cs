@@ -6,6 +6,7 @@ using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Marten;
 using Marten.Services;
+using Npgsql;
 using OneOf;
 
 namespace Apia.Postgres;
@@ -19,42 +20,53 @@ public sealed class PostgresCommit(
 )
     : CommitEnvelope(async staged =>
     {
-        await Furnish(store, identities, stores, staged);
+        await CreateTables(store, identities, stores, staged);
         await using var connection = store.Storage.Database.CreateConnection();
         await connection.OpenAsync();
         // The transaction is opened here, so whatever Marten writes lands only when it is committed here.
-        await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.Serializable);
-        if (staged.Questions().Count > 0)
-            await IndexOnly(connection, transaction);
+        await using var transaction = await (
+            staged.Questions().Count == 0
+                ? SerializableTransaction(connection)
+                : RowReadingTransaction(connection)
+        );
         await using var session = store.LightweightSession(
             SessionOptions.ForTransaction(transaction)
         );
         var outcome = await new TypeVersioningCommit(
             new PostgresStores(session, identities, stores),
-            Records
+            VERSIONS_PER_TYPE
         )
             .Outcome(staged);
         // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.
         return await outcome.Match(
-            committed => Published(session, transaction, committed),
+            committed => PublishedOutcome(session, transaction, committed),
             stale => Task.FromResult<OneOf<Committed, Stale>>(stale)
         );
 
     })
 {
-    // Commits running at once rarely pick one record of a type among this many; measured in ADR-0038.
-    private const int Records = 64;
+    /// <summary>
+    /// The type versions each type has. Every commit writes one of them, so two commits that run at once meet in one
+    /// of 64 cases. Every memory over one database counts on the same number.
+    /// </summary>
+    private const int VERSIONS_PER_TYPE = 64;
+
+    /// <summary>A serializable transaction of the connection.</summary>
+    private static async Task<NpgsqlTransaction> SerializableTransaction(NpgsqlConnection connection) => await
+        connection.BeginTransactionAsync(IsolationLevel.Serializable);
 
     /// <summary>
-    /// Has the transaction read through indexes: a sequential scan locks a whole table against serializable writers,
-    /// and the table of the type versions is small enough for Postgres to scan it whenever it may.
+    /// A serializable transaction of the connection that reads single rows by their index. Postgres refuses a
+    /// transaction that read a table as a whole once another one wrote any row of it.
     /// </summary>
-    private static async Task IndexOnly(DbConnection connection, DbTransaction transaction)
+    private static async Task<NpgsqlTransaction> RowReadingTransaction(NpgsqlConnection connection)
     {
+        var transaction = await SerializableTransaction(connection);
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = "set local enable_seqscan = off";
         await command.ExecuteNonQueryAsync();
+        return transaction;
     }
 
     /// <summary>
@@ -62,7 +74,7 @@ public sealed class PostgresCommit(
     /// transaction: Marten creates a table on a connection of its own, and transactions may hold every connection of
     /// a narrow pool.
     /// </summary>
-    private static async Task Furnish(
+    private static async Task CreateTables(
         IDocumentStore store,
         IIdentities identities,
         ITargetedStores<IDocumentSession> stores,
@@ -89,7 +101,7 @@ public sealed class PostgresCommit(
     /// Committed once what the stores queued has gone out as one batch and the transaction has committed, or
     /// Stale naming every read the batch found moved.
     /// </summary>
-    private static async Task<OneOf<Committed, Stale>> Published(
+    private static async Task<OneOf<Committed, Stale>> PublishedOutcome(
         IDocumentSession session, DbTransaction transaction, Committed committed
     )
     {
@@ -99,12 +111,12 @@ public sealed class PostgresCommit(
             await session.SaveChangesAsync();
             outcome = committed;
         }
-        catch (Exception refused) when (Named(refused)
+        catch (Exception refused) when (MovedReads(refused)
             .Any()
         )
         {
             outcome = new Stale(
-                Named(refused)
+                MovedReads(refused)
                     .ToList()
             );
         }
@@ -113,14 +125,14 @@ public sealed class PostgresCommit(
     }
 
     /// <summary>The moved reads the exception and every exception it wraps name.</summary>
-    private static IEnumerable<Changed> Named(Exception thrown) =>
+    private static IEnumerable<Changed> MovedReads(Exception thrown) =>
         (thrown.Data[typeof(Changed)] as IReadOnlyCollection<Changed> ?? Array.Empty<Changed>())
             .Concat(
-                Wrapped(thrown)
-                    .SelectMany(Named)
+                WrappedExceptions(thrown)
+                    .SelectMany(MovedReads)
             );
 
-    private static IEnumerable<Exception> Wrapped(Exception thrown) =>
+    private static IEnumerable<Exception> WrappedExceptions(Exception thrown) =>
         thrown switch
         {
             AggregateException many => many.InnerExceptions,

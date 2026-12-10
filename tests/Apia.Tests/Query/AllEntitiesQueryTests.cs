@@ -11,7 +11,7 @@ public sealed class AllEntitiesQueryTests
     public void ToString_NamesTheEntityType()
     {
         Assert.Equal(
-            "AllEntitiesQuery { EntityType = Post }",
+            "AllEntitiesQuery { EntityType = Apia.Tests.Entities.Post }",
             new AllEntitiesQuery<Post>()
                 .ToString()
         );
