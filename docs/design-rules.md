@@ -42,7 +42,9 @@ build checks; a review holds the rest.
 
 ### Null
 
-- Null stays at the border of a third-party API, and is replaced there at once.
+- Null stays at the border of a third-party API, and is replaced there at once. The border is marked by
+  `#pragma warning disable APIA1016` around the one statement that touches it, and a comment above names the API:
+  `ShownValuesIdentity.IsAbsent`.
 - Elsewhere an outcome is a `OneOf`. `Match` answers it, and a value becomes one by implicit conversion.
 - Generic parameters go without `where T : notnull`, unless a third-party API demands it.
 
@@ -570,6 +572,9 @@ await recall
 | APIA1013 | fails | An interface declares at most five methods. |
 | APIA1014 | fails | A public type carries a doc comment; a test class passes. |
 | APIA1015 | fails | A public interface member and a public extension method carry a doc comment; a class member that implements an interface member passes. |
+| APIA1016 | fails | The code holds no `null` literal; a statement at the border of a third-party API passes behind `#pragma warning disable APIA1016`. |
+| APIA1017 | fails | A `OneOf` is answered with `Match`, never through its `IsT`, `AsT` or `TryPickT` members. |
+| APIA1018 | fails | Reflection inspects types: a call that invokes, reads, writes or instantiates through it fails. |
 | APIA2001 | fails | A `)` stands level with the line that opened its pair. |
 | APIA2002 | warns | A broken chain gives every call behind its first step a line of its own. |
 | APIA2003 | warns | A broken conditional begins a line with `?` and with `:`. |
@@ -582,3 +587,4 @@ await recall
 | APIA4004 | fails | A name leaves out the word type; a media type and the members of an interface pass. |
 | APIA4005 | fails | A function that makes one thing of another is named for both, `identitiesAsMemory`. |
 | APIA4006 | fails | A method that gives back what it is handed is named for the change: `Imprinted(memory)`. |
+| APIA4007 | fails | A type is not named Handler, Producer or Factory. |
