@@ -4,9 +4,7 @@ using OneOf;
 
 namespace Apia.Memory.Entities;
 
-/// <summary>
-/// Read access to the entities of type T that hands the backend every condition with its values evaluated.
-/// </summary>
+/// <summary>The given entities, read by conditions whose values are evaluated beforehand.</summary>
 public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntities<T>
 {
     public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);
@@ -16,17 +14,17 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
         inner.Matching(
             conditions.Select(condition =>
-                new HoldsByValue(condition)
+                new ValueResolvingCondition(condition)
                     .Statement()
             )
                 .ToArray()
         );
 
     /// <summary>
-    /// A condition whose every piece free of the entity stands as the value it evaluates to, times without a zone,
-    /// so every backend reads values alike; <c>post.CreatedAt &gt; DateTime.UtcNow</c> names one instant per read.
+    /// A condition whose every piece free of the entity stands as the value it evaluates to, times without a zone;
+    /// <c>post.CreatedAt &gt; DateTime.UtcNow</c> names one instant per read.
     /// </summary>
-    private sealed class HoldsByValue(Expression<Func<T, bool>> condition) : ConditionEnvelope<T>(
+    private sealed class ValueResolvingCondition(Expression<Func<T, bool>> condition) : ConditionEnvelope<T>(
         () =>
             Stated(
                 condition,
@@ -77,7 +75,7 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
                 _ => new Piece(node, true),
             };
 
-        /// <summary>The piece as a backend is handed it: evaluated where it is free of parameters, as it stands where it names one.</summary>
+        /// <summary>The piece, evaluated where it is free of parameters and as it stands where it names one.</summary>
         private static Piece Valued(Piece piece) =>
             piece.NamesEntity || piece.Expression is ConstantExpression
                 ? piece
@@ -244,7 +242,7 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
             pieces.Select(piece => piece.Expression)
                 .ToList();
 
-        /// <summary>A piece of a condition as it now stands, and whether it names a parameter, which leaves it for the backend to translate.</summary>
+        /// <summary>A piece of a condition as it now stands, and whether it names a parameter.</summary>
         private readonly record struct Piece(Expression Expression, bool NamesEntity);
     }
 }

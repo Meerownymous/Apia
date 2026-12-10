@@ -3,14 +3,9 @@ using OneOf;
 
 namespace Apia.Scope;
 
-/// <summary>Answers as the given <see cref="IScope{T}"/> does; a class that is a composition of one wears this envelope.</summary>
-public abstract class ScopeEnvelope<T> : IScope<T>
+/// <summary>A scope that answers as the one given.</summary>
+public abstract class ScopeEnvelope<T>(IScope<T> inner) : IScope<T>
 {
-    private readonly IScope<T> inner;
-
-    /// <summary>Answers as the one given.</summary>
-    public ScopeEnvelope(IScope<T> inner) => this.inner = inner;
-
     public bool Includes(T entity) => inner.Includes(entity);
 
     public bool CanWrite(T entity) => inner.CanWrite(entity);

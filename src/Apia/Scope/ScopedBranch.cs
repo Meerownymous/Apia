@@ -6,13 +6,10 @@ using OneOf;
 namespace Apia.Scope;
 
 /// <summary>
-/// A unit of work that throws UnauthorizedAccessException for a save or removal the scope forbids and reads
-/// through a scoped recall.
+/// The given branch within the scopes: its recall gives back what they include, and a save or removal they forbid
+/// throws UnauthorizedAccessException.
 /// </summary>
-/// <remarks>
-/// A removal reads the entity it tests through the given branch; given a <see cref="RememberingBranch"/>, a use
-/// case that reads what it then removes pays one read for both.
-/// </remarks>
+/// <remarks>A removal first reads the entity it tests through the given branch.</remarks>
 public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
 {
     public IRecall Recall() =>

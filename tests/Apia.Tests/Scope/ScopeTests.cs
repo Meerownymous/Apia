@@ -121,7 +121,7 @@ public sealed class ScopeTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new IndelibleAuthorScope(author)
+                        new DeletionForbiddingAuthorScope(author)
                     )
             )
                 .Branches()
@@ -197,7 +197,7 @@ public sealed class ScopeTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new IndelibleAuthorScope(author)
+                        new DeletionForbiddingAuthorScope(author)
                     )
             )
                 .Branches()

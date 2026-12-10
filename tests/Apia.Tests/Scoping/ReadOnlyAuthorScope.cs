@@ -5,7 +5,7 @@ using OneOf;
 
 namespace Apia.Tests.Scoping;
 
-/// <summary>An author who may read their own posts and change none of them.</summary>
+/// <summary>The posts of one author, who alone sees them; nobody changes or removes them.</summary>
 public sealed class ReadOnlyAuthorScope(Guid authorId) : IScope<Post>
 {
     public bool Includes(Post entity) => entity.AuthorId == authorId;

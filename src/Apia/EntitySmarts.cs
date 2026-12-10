@@ -29,7 +29,7 @@ public static class EntitySmarts
         recall.Entities<T>()
             .Matching(conditions);
 
-    /// <summary>The entity of type T with the given id as this branch holds it, which its commit protects.</summary>
+    /// <summary>The entity of type T with the given id as this branch holds it, or NotFound.</summary>
     public static Task<OneOf<T, NotFound>> Entity<T>(this IBranch branch, Guid id) =>
         branch.Recall()
             .Entity<T>(id);

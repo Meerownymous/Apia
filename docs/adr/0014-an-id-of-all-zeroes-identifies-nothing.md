@@ -4,7 +4,7 @@ status: accepted
 
 # An id of all zeroes identifies nothing
 
-An entity whose id is all zeroes is refused on every backend. `GivenIdentity` refuses it where a branch
+An entity whose id is all zeroes is refused on every backend. `IdVerifyingIdentity` refuses it where a branch
 stages the entity, so the save fails. The `InvalidOperationException` names the entity type and the reason.
 
 ## Why

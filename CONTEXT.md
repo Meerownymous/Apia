@@ -85,11 +85,9 @@ The use of a memory's stores for one piece of work, shared by as many pieces as 
 ([ADR-0012](docs/adr/0012-a-read-waits-for-a-publication.md),
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)).
 
-**Commit step**:
-The backend's own way of making a commit's comparison and write one step.
-
 **Commit**:
-The flush of a branch, all or nothing; of two commits racing for one entity, one commits and one is
+The flush of a branch, all or nothing, its comparison and its write made one step in each **Backend**'s own way
+(`ICommit`); of two commits racing for one entity, one commits and one is
 **Stale**.
 
 **Stale**:
@@ -103,7 +101,7 @@ An id a branch read as empty, remembered so that an entity arriving under it mak
 _Avoid_: Missing, empty, not found (NotFound is a read's answer)
 
 **Query**:
-A question asked of a **Memory**, carrying its own implementation. The entity types it reads are recorded
+A question asked of a **Memory**, carrying its own implementation. The entity types it reads are noted
 each time it answers.
 
 **Aggregate**:

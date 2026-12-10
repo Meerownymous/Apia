@@ -19,7 +19,7 @@ public sealed class StagedReadTests
         var resolved = new List<Guid>();
         var branch = new RamMemory(
             new Blueprint<Post>(
-                new RecordedIdentity<Post>(new PostIdentity(), resolved)
+                new IdNotingIdentity<Post>(new PostIdentity(), resolved)
             )
         )
             .Branches()

@@ -11,8 +11,9 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - A constructor composes and runs no code: it stores and wraps. A call, a computation or a check happens on first use.
 - A record is pure data, and its values are its public members. Whatever has behaviour is a class.
 - A record holds values: no member of it is an interface of the code, directly or as an element. The interfaces of the System namespaces pass.
+- A class takes what it is made of through its primary constructor, wherever one will do; its further constructors chain to it.
 - No getters, no setters.
-- Everything is public or private. `internal` and `protected` are forbidden, and so is every way around them.
+- Everything is public or private. `internal` and `protected` are forbidden, and so is every way around them. The primary constructor of an abstract class passes.
 - Static code is private helpers and extension methods.
 - A helper that one class alone uses, and whose object stays inside it, is a private type nested in that class.
 - Reflection is limited to type inspection.
@@ -33,14 +34,56 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 
 - An object's name says what it IS. Handler, Producer and Factory are avoided.
 - An interface is named for how it behaves, whoever uses it: IGuard.
-- A class is named for what is special about it: StoreCommitStep over ICommitStep. It never carries its interface's name with the I dropped.
-- `AsX` turns what it is given into an X and adds nothing: AsIdentity, AsMemory.
+- A class is named for what is special about it: StoreCommit over ICommit. It never carries its interface's name with the I dropped.
 - A method that returns something is a noun, and one that acts is a verb. A bool method states a fact: Includes, CanWrite.
-- A condition is named as the fact it states about an entity: AlwaysTrue, IsInScope, HoldsByValue.
-- A decorator keeps the number of its interface: IdentitiesWith, WarpsWithProjection, ScopesWith.
-- The empty root of a chain is named Empty: EmptyIdentities, EmptyWarps.
-- An extension class is a Smarts, named in the singular for the one thing it composes: IdentitySmarts.
 - A namespace is named for its folder, and a folder's name is one that no type already has (docs/adr/0011).
+
+### Finding a name
+
+1. Write the doc comment first, one sentence that describes the object by itself (Prose). The name is this sentence, shortened.
+2. Read the names of every other implementer: `git grep -nE ": (IStore|StoreEnvelope)(<|\(|$)"`.
+3. End the name with the noun of the interface, in its number: IStore → Store, IStores → Stores. The noun belongs to the implementers.
+4. Put in front what the others lack, in one of the shapes and with the words in use.
+5. Hold the name against the questions.
+
+"The given contents, noting the location of each write and each removal" → IContents, noting → LocationNotingContents.
+
+### Shapes
+
+- keeps its data in a medium → medium, noun: RamMemory, FileStore
+- is made of another object → its noun, noun: StoreCommit, BlueprintMemory
+- does something of its own in a call it passes on → what it acts on, verb in -ing, noun: ConditionVerifyingEntities, TurnTakingStore, RetryingCommit
+- gives back what another one holds, selected or changed → participle, noun: ScopedRecall, WarpedMemory
+- is several as one → Joined, noun: JoinedIdentities
+- is everything of a kind → All ahead of every other word: AllBlobEntities
+- is a collection extended by one → noun in its number, With: IdentitiesWith
+- is a collection of one type → noun in its number, OfType: IdentitiesOfType
+- is a collection of nothing → Empty, noun: EmptyWarps
+- turns what it is given into an X and adds nothing → AsX: AsIdentity
+- answers with what it is given → Given, noun: GivenContent
+- is a condition → the fact it states about an entity: AlwaysTrue, IsInScope
+- is an outcome → what came of it: Committed, NoSuchPost
+- is an extension class → the one thing it composes, singular, Smarts: IdentitySmarts
+
+### Words
+
+A word has one meaning throughout, and a meaning has one word. `CONTEXT.md` holds the words of the domain and those to avoid. given: handed over in the constructor or the call. inner: the parameter a decorator decorates. staged: waiting to be written. stored: written, and there for everyone. Noting: writing down what passes, into what it is given. Verifying: letting pass what holds, throwing at the rest. Resolving: putting the value in place of what stands for it. TurnTaking: running while it holds a turn of a guard. Remembering: answering again with what it answered before. Forbidding: answering that it is not allowed. Belonging: planted along with the entity it belongs to.
+
+### Questions to a name
+
+Each question has turned a name down before.
+
+- Is it true wherever the object is used? BranchContents → LocationNotingContents
+- Would it be false for every other implementer? CommitStep → StoreCommit
+- Is every word meant literally? Vault → Entities, PatientCommitStep → RetryingCommit
+- Is the adjective true of its noun? TranslatableEntities → ConditionVerifyingEntities
+- Does it say which kind of object it is? GivenPostCount → GivenPostCountWarp, LabelsOfPost → BelongingTags
+- Does its noun belong to an interface it implements? AuthorScopes → AuthorScopeBundle
+- Does it name all the object gives? AllStagedEntities → AllStoredAndStagedEntities
+- Does it tell the object from what it holds? EveryEntity → AlwaysTrue
+- Does it say what the object is, its making and mechanism left to the code? HandWrittenPostCount → GivenPostCountWarp
+- Does every word add something? FileEntityStore → FileStore
+- Does it hold for every case it could be handed? A single case becomes a parameter: NamedAda → GreetingUser, which is given the user
 
 ## Patterns of the library
 
@@ -55,7 +98,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 
 - Every interface has its envelope beside it, and a class that fits an envelope wears it, in `src`, `tests` and `examples` alike.
 - The wearer hands a composed object or a lambda to the constructor, forwards nothing itself, and keeps its helpers private and static.
-- An envelope takes its interface, and lambdas beside it where lambdas can state the members. Its constructor is public over a private field.
+- An envelope takes its interface, and lambdas beside it where lambdas can state the members.
 
 ### A shared parameter becomes a decorator
 
@@ -76,11 +119,12 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 
 ### One composition for every backend
 
-- The memory of every backend is composed of `AsMemory`, `AsRecall` and `StoreBranches`, with a `BlueprintMemory` around them; a backend brings its stores and its commit step.
+- The memory of every backend is composed of `AsMemory`, `AsRecall` and `StoreBranches`, with a `BlueprintMemory` around them; a backend brings its stores and its commit.
 
 ### Query
 
 - A query is a class that wears AggregateQueryEnvelope or ProjectionQueryEnvelope, and its name ends in `Query`.
+- A warp's name ends in `Warp`: GivenPostCountWarp.
 - A query keeps the values it asks with private. For its warps it nests a WarpEnvelope that hands them over: `tests/Apia.Tests/Query/LatestPostsQuery.cs`.
 
 ## Patterns of an application
@@ -101,7 +145,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 ### Reading
 
 - EntitySmarts reads in one call and is the preferred way: `recall.Entity<Post>(id)`, `recall.All<Post>()`, `recall.Matching<Post>(…)`. `Entities<T>()` serves where the entities are handed on or wrapped.
-- QuerySmarts asks a query in one call: `branch.Aggregate(new TagsOfPostsQuery(postIds))`, and `Projection` likewise.
+- QuerySmarts asks a query in one call: `branch.Aggregate(new TagsByPostsQuery(postIds))`, and `Projection` likewise.
 
 ### Folders
 
@@ -121,7 +165,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 ### Scenario
 
 - A test starts from entities planted into the memory, and runs only the use case it tests.
-- What belongs to an entity is handed to its `Seed` as `IBelonging<T>`. A `Scenario` plants several seeds as one, and a situation that comes up often is a class wearing `PlantableEnvelope`: `examples/Timelines.Tests/Scenarios`.
+- What belongs to an entity is handed to its `Seed` as `IBelonging<T>`, whose name begins with Belonging: BelongingTags. A `Scenario` plants several seeds as one, and a situation that comes up often is a class wearing `PlantableEnvelope`: `examples/Timelines.Tests/Scenarios`.
 
 ## Code shape
 
@@ -139,7 +183,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 In every file, tests and examples included; the analyzers APIA2001 to APIA2005 check it.
 
 - A line holds one step, whatever its length. A call behind the first of its chain begins a line. Where a call holds a call that takes arguments, each of its arguments begins a line. A body of more than one step begins on the line under its `=>`, and the source of a `foreach` under its `in`. A call without arguments, a target-typed `new(…)` and a lambda holding one call count as values.
-- A closing parenthesis stands level with the line that opened its pair. Where a pair spans lines, the `)` begins a line of its own, behind at most the other closing signs of the same level, and what lies between stands one level deeper: `src/Apia/Identity/GivenIdentity.cs`.
+- A closing parenthesis stands level with the line that opened its pair. Where a pair spans lines, the `)` begins a line of its own, behind at most the other closing signs of the same level, and what lies between stands one level deeper: `src/Apia/Identity/IdVerifyingIdentity.cs`.
 - A broken chain keeps one step on its first line, a name with its first call or a construction by itself. Every further call has a line of its own, one level under that line.
 - A broken conditional keeps its condition on the first line, and `?` and `:` each begin a line one level deeper; two levels where the condition is a broken chain.
 - A broken expression body ends its signature line with `=>`, or with `=> await` where the body awaits, and the expression begins the next line.
@@ -148,7 +192,9 @@ In every file, tests and examples included; the analyzers APIA2001 to APIA2005 c
 
 - A sentence states a fact in the affirmative and carries only what holds. The forms "X, not Y", "X rather than Y" and "X statt Y" are out. Where the excluded half carries information, say it as a fact of its own. A quotation keeps its source's words.
 - This holds for doc comments, commit messages, ADR headings and reports alike.
-- A doc comment is one sentence where one will do, and describes an object by what it does for its caller.
+- A doc comment is one sentence where one will do.
+- A doc comment describes its object by itself: what it is and how it behaves, in terms of its own constructor parameters and members. Someone who knows none of its callers understands it. "The entities a branch's recall reads" became "The entities of the given stores with the staged changes applied".
+- What a caller has to heed stands there as behaviour, as the answer or the exception it meets. Advice on how to use the library stands in `README.md`.
 
 ## Working on a change
 

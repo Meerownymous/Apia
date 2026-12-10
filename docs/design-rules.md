@@ -18,8 +18,10 @@ build checks; a review holds the rest.
 - A record holds values. An interface of the code stands for an object with behaviour, so a record holds none, directly
   or as an element. The interfaces of the System namespaces pass as values: `Reads` holds an
   `IReadOnlyDictionary<Guid, Guid>`.
+- A class takes what it is made of through its primary constructor, wherever one will do, and its further constructors
+  chain to it.
 - Objects have behaviour in place of getters and setters.
-- Everything is public or private.
+- Everything is public or private. The primary constructor of an abstract class is protected by the language, and passes.
 - Static code is private helpers and extension methods.
 - A helper that one class alone uses, and whose object stays inside it, is a private type nested in that class:
   `PostTagging` holds its `TagIdentityFromPostAndLabel`.
@@ -43,18 +45,84 @@ build checks; a review holds the rest.
 
 - An object's name says what it is. `Handler`, `Producer` and `Factory` are avoided.
 - An interface is named for how it behaves, whoever uses it: `IGuard` gives each piece of work its turn.
-- A class is named for what is special about it: `StoreCommitStep` is an `ICommitStep`. Its interface's name without
+- A class is named for what is special about it: `StoreCommit` is an `ICommit`. Its interface's name without
   the `I` says nothing special and is left free.
-- `AsX` turns what it is given into an `X` and adds nothing: `AsIdentity`, `AsMemory`.
 - A method that returns something is a noun, and one that acts is a verb. A `bool` method states a fact: `Includes`,
   `CanWrite`.
-- A condition is named as the fact it states about an entity: `AlwaysTrue`, `IsInScope`, `HoldsByValue`.
-- A decorator keeps the number of its interface: `IdentitiesWith`, `WarpsWithProjection`, `ScopesWith` each are the
-  whole collection, extended by one.
-- The empty root of a chain is named `Empty`: `EmptyIdentities`, `EmptyWarps`, `EmptyScopes`.
-- An extension class is a Smarts, named in the singular for the one thing it composes: `IdentitySmarts`.
 - A namespace is named for its folder, and a folder's name is one that no type already has
   ([ADR-0011](adr/0011-a-namespace-is-named-for-its-folder.md)).
+
+### Finding a name
+
+1. Write the doc comment first, one sentence that describes the object by itself ([Prose](#prose)). The name is this
+   sentence, shortened.
+2. Read the names of every other implementer of the interface: `git grep -nE ": (IStore|StoreEnvelope)(<|\(|$)"`.
+3. End the name with the noun of the interface, in its number: an `IStore` ends in `Store`, an `IStores` in `Stores`.
+   This noun belongs to the implementers, so a reader who meets it knows the members.
+4. Put in front what the others lack, in one of the [shapes](#shapes) and with the [words](#words) in use.
+5. Hold the name against the [questions](#questions-to-a-name).
+
+The sentence "The given contents, noting the location of each write and each removal" is an `IContents`, and its
+noting sets it apart: `LocationNotingContents`.
+
+### Shapes
+
+| The object | Its name | Examples |
+| --- | --- | --- |
+| keeps its data in a medium | medium, noun | `RamMemory`, `FileStore`, `PostgresContents` |
+| is made of another object | noun of that object, noun | `StoreCommit`, `StoreBranch`, `BlueprintMemory` |
+| does something of its own in a call it passes on | what it acts on, verb in -ing, noun | `ConditionVerifyingEntities`, `TurnTakingStore`, `RetryingCommit` |
+| gives back what another one holds, selected or changed | participle, noun | `ScopedRecall`, `WarpedMemory`, `StoredEntities` |
+| is several as one | `Joined`, noun | `JoinedIdentities`, `JoinedBlueprints` |
+| is everything of a kind | `All` ahead of every other word | `AllStoredEntities`, `AllBlobEntities` |
+| is a collection extended by one | noun in its number, `With` | `IdentitiesWith`, `WarpsWithProjection`, `ScopesWith` |
+| is a collection of one type | noun in its number, `OfType` | `IdentitiesOfType` |
+| is a collection of nothing | `Empty`, noun | `EmptyIdentities`, `EmptyWarps` |
+| turns what it is given into an `X` and adds nothing | `AsX` | `AsIdentity`, `AsMemory` |
+| answers with what it is given | `Given`, noun | `GivenContent`, `GivenPostCountWarp` |
+| is a condition | the fact it states about an entity | `AlwaysTrue`, `IsInScope` |
+| is an outcome | what came of it | `Committed`, `Stale`, `NoSuchPost` |
+| is an extension class | the one thing it composes, singular, `Smarts` | `IdentitySmarts`, `ScopeSmarts` |
+
+Queries, use cases, identities and test classes have their shapes under [Query](#query), [Folders](#folders) and
+[Tests](#tests).
+
+### Words
+
+A word has one meaning throughout, and a meaning has one word. The [glossary](../CONTEXT.md) holds the words of the
+domain and those to avoid; these are the words for what objects do:
+
+| Word | Meaning |
+| --- | --- |
+| `given` | handed over in the constructor or the call |
+| `inner` | the parameter that a decorator decorates |
+| `staged` | waiting to be written |
+| `stored` | written, and there for everyone |
+| `Noting` | writing down what passes, into what it is given |
+| `Verifying` | letting pass what holds, and throwing at the rest |
+| `Resolving` | putting the value in place of what stands for it |
+| `TurnTaking` | running while it holds a turn of a guard |
+| `Remembering` | answering again with what it answered before |
+| `Forbidding` | answering that it is not allowed |
+| `Belonging` | planted along with the entity it belongs to |
+
+### Questions to a name
+
+Each question has turned a name down before.
+
+| Question | Turned down | Became |
+| --- | --- | --- |
+| Is it true wherever the object is used? | `BranchContents`, `ITestDatabase` | `LocationNotingContents`, `ITemporaryDatabase` |
+| Would it be false for every other implementer? | `CommitStep`, `Blob` | `StoreCommit`, `AsBlob` |
+| Is every word meant literally? | `Vault`, `PatientCommitStep` | `Entities`, `RetryingCommit` |
+| Is the adjective true of its noun? Conditions are translatable, and entities are read. | `TranslatableEntities`, `IndelibleAuthorScope` | `ConditionVerifyingEntities`, `DeletionForbiddingAuthorScope` |
+| Does it say which kind of object it is? | `GivenPostCount`, `LabelsOfPost` | `GivenPostCountWarp`, `BelongingTags` |
+| Does its noun belong to an interface it implements? | `AuthorScopes`, `IndexedEntities` | `AuthorScopeBundle`, `IndexedBodies` |
+| Does it name all the object gives? | `AllStagedEntities` | `AllStoredAndStagedEntities` |
+| Does it tell the object from what the object holds? | `EveryEntity`, a condition | `AlwaysTrue` |
+| Does it say what the object is, its making and mechanism left to the code? | `HandWrittenPostCount`, `EntitiesByType` | `GivenPostCountWarp`, `AllEntities` |
+| Does every word add something? | `FileEntityStore`, `RetryingCommitStep` | `FileStore`, `RetryingCommit` |
+| Does it hold for every case it could be handed? A single case becomes a parameter. | `NamedAda` | `GreetingUser`, which is given the user |
 
 ## Patterns of the library
 
@@ -88,12 +156,8 @@ new ScopedMemory(                // shows what its owner may see
 Forwarding lives in an `XEnvelope` base class. The class that wears it says what it is.
 
 ```csharp
-public abstract class IdentityEnvelope<TEntity> : IIdentity<TEntity>
+public abstract class IdentityEnvelope<TEntity>(Func<TEntity, Guid> inner) : IIdentity<TEntity>
 {
-    private readonly Func<TEntity, Guid> inner;
-
-    public IdentityEnvelope(Func<TEntity, Guid> inner) => this.inner = inner;
-
     public IdentityEnvelope(IIdentity<TEntity> inner) : this(inner.Of) { }
 
     public Guid Of(TEntity entity) => inner(entity);
@@ -107,7 +171,6 @@ public sealed class PostIdentity() : IdentityEnvelope<Post>(entity => entity.Pos
   lambda to the constructor, forwards nothing itself, and keeps its helpers private and static: `StoredContent`,
   `TimelineRoutes`.
 - An envelope takes its interface, and lambdas beside it where lambdas can state the members.
-- Its constructor is public over a private field, since a primary constructor of an abstract class is protected.
 
 ### A shared parameter becomes a decorator
 
@@ -168,7 +231,7 @@ await changes.Apply();
 
 ### One composition for every backend
 
-The memory of every backend is composed of the same shared parts. A backend brings its stores and its commit step:
+The memory of every backend is composed of the same shared parts. A backend brings its stores and its commit:
 
 ```csharp
 new AsMemory(
@@ -178,7 +241,7 @@ new AsMemory(
     new StoreBranches(
         stores,
         identities,
-        step
+        commit
     )
 )
 ```
@@ -189,6 +252,7 @@ new AsMemory(
 ### Query
 
 - A query is a class that wears `AggregateQueryEnvelope` or `ProjectionQueryEnvelope`, and its name ends in `Query`.
+- A warp's name ends in `Warp`: `GivenPostCountWarp`.
 - A query keeps the values it asks with private. For its warps it nests a `WarpEnvelope` that hands them over:
   `tests/Apia.Tests/Query/LatestPostsQuery.cs`.
 
@@ -243,7 +307,7 @@ public sealed class PostTagging(IBranches branches)
 - `EntitySmarts` reads entities of a recall, a branch or a memory in one call, and is the preferred way:
   `recall.Entity<Post>(id)`, `recall.All<Post>()`, `recall.Matching<Post>(post => post.TimelineId == timelineId)`.
   `Entities<T>()` serves where the entities themselves are handed on or wrapped.
-- `QuerySmarts` asks a query in one call: `branch.Aggregate(new TagsOfPostsQuery(postIds))`, and `Projection` likewise.
+- `QuerySmarts` asks a query in one call: `branch.Aggregate(new TagsByPostsQuery(postIds))`, and `Projection` likewise.
 
 ### Folders
 
@@ -252,7 +316,8 @@ The folders are the entities of the problem domain, and each name says what the 
 ```text
 UseCases/
 ├── IUseCase, UseCaseEnvelope, AsUseCase                the shape of a use case
-├── IAnswer, AnswerEnvelope, OpenAnswer, RefusedAnswer  what a use case requires before it acts
+├── IAnswer, AnswerEnvelope, UnrefusedAnswer, RefusedAnswer
+│                                                       what a use case requires before it acts
 ├── OwnedUseCase, UseCaseSmarts, OwnerScope             a use case in the memory of the person who wishes it
 ├── Deleted, Unacceptable                               outcomes that every entity shares
 ├── Photos/
@@ -264,7 +329,7 @@ UseCases/
 │   ├── ByTimeline/         PostsByTimeline
 │   ├── Deletion/           PostDeletion
 │   ├── Tagging/            PostTagging
-│   └── SharedQueries/      PostsAndLabelsQuery, PostAndLabels, TimelinePostsQuery
+│   └── SharedQueries/      PostsAndLabelsQuery, PostAndLabels, PostsByTimelineQuery
 ├── Timelines/
 │   ├── Timeline, TimelineIdentity, NoSuchTimeline
 │   ├── ByOwner/            TimelinesByOwner
@@ -274,7 +339,7 @@ UseCases/
 │   └── Posting/            TimelinePosting
 └── Tags/
     ├── Tag, TagIdentity
-    └── SharedQueries/      TagsOfPostsQuery
+    └── SharedQueries/      TagsByPostsQuery
 ```
 
 - `UseCases` holds a folder for each entity, named in the plural. What every use case shares stands in `UseCases`
@@ -302,15 +367,16 @@ A test starts from entities planted into the memory, and runs only the use case 
 ```csharp
 await new Seed<Timeline>(
     travel,
-    new PostOfTimeline(
+    new BelongingPost(
         "Café Central",
-        new LabelsOfPost("vienna")
+        new BelongingTags("vienna")
     )
 )
     .Plant(memory);
 ```
 
-- What belongs to an entity is handed to its seed as `IBelonging<T>`, so the test shows the whole situation.
+- What belongs to an entity is handed to its seed as `IBelonging<T>`, so the test shows the whole situation. Its name
+  begins with `Belonging`: `BelongingTags`.
 - A `Scenario` plants several seeds as one. A situation that comes up often is a class wearing `PlantableEnvelope`:
   `examples/Timelines.Tests/Scenarios`.
 
@@ -366,7 +432,19 @@ await recall
 - A sentence states a fact in the affirmative and carries only what holds. Where an excluded half carries information,
   it is a fact of its own: "A record, where the other outcomes are record structs". A quotation keeps its source's words.
 - This holds for doc comments, commit messages, ADR headings and reports alike.
-- A doc comment is one sentence where one will do, and describes an object by what it does for its caller.
+- A doc comment is one sentence where one will do.
+- A doc comment describes its object by itself: what it is and how it behaves, in terms of its own constructor
+  parameters and members. Whoever reads a flow meets its objects there, and looks at the comment of one to learn what it
+  does. Someone who has this one object before them, and knows none of its callers, understands every word:
+
+  | Object | A comment that needs the flow | A comment that describes the object |
+  | --- | --- | --- |
+  | `AllStoredAndStagedEntities` | The entities a branch's recall reads: each type's staging over what its store holds. | The entities of the given stores with the staged changes applied: a staged save replaces the stored entity, a staged removal leaves it out. |
+  | `EmptyWarps` | Warps holding nothing yet: the start of every composition. | Warps that answer no query. |
+  | `IStagedFiles.Discard` | Deletes every staged file; a failed commit calls it. | Deletes every staged file and leaves every target as it stands. |
+
+- What a caller has to heed stands there as behaviour, as the answer or the exception it meets: "An id of all zeroes
+  throws InvalidOperationException". Advice on how to use the library stands in the [README](../README.md).
 
 ## Working on a change
 
@@ -385,7 +463,7 @@ await recall
 | APIA1004 | fails | An interface stands alone, with no base interface. |
 | APIA1005 | fails | An interface member is declared without a body. |
 | APIA1006 | fails | An interface declares members. |
-| APIA1007 | fails | Types and members are public or private. |
+| APIA1007 | fails | Types and members are public or private; a primary constructor passes. |
 | APIA1008 | warns | A type carries data or behaviour. |
 | APIA1009 | warns | A record is pure data. |
 | APIA1010 | fails | A public member is one an interface defines, and an interface declares no property. |

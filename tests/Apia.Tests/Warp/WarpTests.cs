@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Apia.Tests.Warp;
 
-/// <summary>A warp supplied at composition answers the query a use case asks unchanged.</summary>
+/// <summary>A warp given to a memory answers its query, which stays as it is.</summary>
 public sealed class WarpTests
 {
     [Fact]
@@ -20,7 +20,7 @@ public sealed class WarpTests
         var memory = new RamMemory(
             new EmptyWarps()
                 .With(
-                    new HandWrittenAllPosts(answer)
+                    new GivenAllPostsWarp(answer)
                 ),
             new ExampleBlueprints()
         );
@@ -67,7 +67,7 @@ public sealed class WarpTests
         var user = Guid.NewGuid();
         var memory = new RamMemory(
             new EmptyWarps()
-                .With(new HandWrittenUserFeed()),
+                .With(new BlankUserFeedWarp()),
             new ExampleBlueprints()
         );
 
@@ -89,7 +89,7 @@ public sealed class WarpTests
         var memory = new RamMemory(
             new EmptyWarps()
                 .With(
-                    new HandWrittenPostCount(41)
+                    new GivenPostCountWarp(41)
                 ),
             new ExampleBlueprints()
         );
@@ -110,7 +110,7 @@ public sealed class WarpTests
                 new RamMemory(new ExampleBlueprints()),
                 new EmptyWarps()
                     .With(
-                        new HandWrittenMeasurementCount(41)
+                        new GivenMeasurementCountWarp(41)
                     ),
                 new EmptyScopes()
                     .With(
@@ -128,7 +128,7 @@ public sealed class WarpTests
                 new RamMemory(
                     new EmptyWarps()
                         .With(
-                            new HandWrittenPostCount(41)
+                            new GivenPostCountWarp(41)
                         ),
                     new ExampleBlueprints()
                 ),

@@ -18,7 +18,7 @@ namespace Timelines.Tests.UseCases.Timelines;
 public sealed class TimelinePhotoPostingTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsThePicture(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -48,7 +48,7 @@ public sealed class TimelinePhotoPostingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsTheMediaTypeOfThePicture(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -74,7 +74,7 @@ public sealed class TimelinePhotoPostingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_PostsTheCaptionIntoTheTimeline(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -94,7 +94,7 @@ public sealed class TimelinePhotoPostingTests
             (PostKind.Photo, "Vienna at night"),
             await memory.Aggregate(
                 new PostsAndLabelsQuery(
-                    new TimelinePostsQuery(travel.TimelineId)
+                    new PostsByTimelineQuery(travel.TimelineId)
                 )
             )
                 .Select(listed => (listed.Post.Kind, listed.Post.Content))
@@ -103,7 +103,7 @@ public sealed class TimelinePhotoPostingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersNoSuchTimeline_WhenItBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -129,7 +129,7 @@ public sealed class TimelinePhotoPostingTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_IsUnacceptable_WhenTheRawDataIsNoImage(IFreshMemories memories)
     {
         var memory = memories.Memory();

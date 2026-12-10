@@ -5,7 +5,7 @@ using OneOf;
 
 namespace Apia.Tests.Scoping;
 
-/// <summary>A post belongs to the author who wrote it, who may also change and remove it.</summary>
+/// <summary>The posts of one author, who alone sees, changes and removes them; it states no condition.</summary>
 public sealed class AuthorScope(Guid authorId) : IScope<Post>
 {
     public bool Includes(Post entity) => entity.AuthorId == authorId;

@@ -67,7 +67,7 @@ public sealed class PointReadTests
         await seeding.Commit();
         // Composed by hand, so that what the file hands to a parse is counted where it happens.
         var store = new FileStore<User>(
-            new GivenIdentity<User>(new ExampleIdentities()),
+            new IdVerifyingIdentity<User>(new ExampleIdentities()),
             new DirectoryStagedFiles(
                 directory,
                 new DirectoryGuard(
@@ -78,9 +78,9 @@ public sealed class PointReadTests
                 new FileCommitLog(directory)
             ),
             new SharedDirectoryGuard(directory, ".apia.visible"),
-            new IndexedEntityFile<User>(
+            new IndexedEntityFiles<User>(
                 directory,
-                new RecordedEntityJson<User>(new SystemTextEntityJson<User>(), parsed)
+                new BodySizeNotingEntityJson<User>(new SystemTextEntityJson<User>(), parsed)
             )
         );
         await store.Entity(

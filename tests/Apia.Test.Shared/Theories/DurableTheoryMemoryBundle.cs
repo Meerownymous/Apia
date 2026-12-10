@@ -2,7 +2,7 @@ using Xunit;
 
 namespace Apia.Test.Shared.Theories;
 
-/// <summary>A theory memory on every backend that outlives its process: File, and Postgres where one is named.</summary>
+/// <summary>The theory memories that outlive their process: File, and Postgres where APIA_POSTGRES_CONNECTION names a database.</summary>
 public sealed class DurableTheoryMemoryBundle : TheoryData<ITheoryMemory>
 {
     /// <summary>The durable theory memories whose memories answer every query by its own implementation.</summary>

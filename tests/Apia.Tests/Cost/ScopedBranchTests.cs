@@ -21,7 +21,7 @@ public sealed class ScopedBranchTests
         var asked = new List<IReadOnlyCollection<Guid>>();
         var identities = new ExampleIdentities();
         var writings = new RamStagedWritings();
-        var stores = new RecordedStores(
+        var stores = new IdNotingStores(
             new RamStores(identities, writings),
             asked
         );
@@ -31,11 +31,11 @@ public sealed class ScopedBranchTests
         var branches = new StoreBranches(
             new TurnTakingStores(guard, stores),
             identities,
-            new TurnTakingCommitStep(
+            new TurnTakingCommit(
                 guard,
-                new RamCommitStep(
+                new WritingPublishingCommit(
                     writings,
-                    new StoreCommitStep(stores)
+                    new StoreCommit(stores)
                 )
             )
         );

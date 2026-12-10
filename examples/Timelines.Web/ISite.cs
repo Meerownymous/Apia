@@ -1,6 +1,6 @@
 namespace Timelines.Web;
 
-/// <summary>A website that people reach over the network while it is open.</summary>
+/// <summary>A website that answers while it is open.</summary>
 public interface ISite
 {
     /// <summary>Starts answering visitors.</summary>

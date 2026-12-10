@@ -13,10 +13,10 @@ namespace Apia.Tests.Contract;
 public sealed class RefusedWriteTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_Throws_WhenAStoreRefusesItsWrite(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_Throws_WhenAStoreRefusesItsWrite(IFreshMemories memories)
     {
-        var branch = memories.Memory(new EmptyWarps(), new RefusingStore<Comment>())
+        var branch = memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>())
             .Branches()
             .Branch();
         await branch.Save(
@@ -27,10 +27,10 @@ public sealed class RefusedWriteTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Entities_Entity_ReturnsNotFound_WhenAnotherStoreRefusedTheCommit(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Entity_ReturnsNotFound_WhenAnotherStoreRefusedTheCommit(IFreshMemories memories)
     {
-        var memory = memories.Memory(new EmptyWarps(), new RefusingStore<Comment>());
+        var memory = memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "written first", 0, DateTime.UnixEpoch);
         var branch = memory.Branches()
             .Branch();
@@ -47,10 +47,10 @@ public sealed class RefusedWriteTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Entities_All_StreamsNothing_WhenAnotherStoreRefusedTheCommit(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_All_StreamsNothing_WhenAnotherStoreRefusedTheCommit(IFreshMemories memories)
     {
-        var memory = memories.Memory(new EmptyWarps(), new RefusingStore<Comment>());
+        var memory = memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>());
         var branch = memory.Branches()
             .Branch();
         await branch.Save(

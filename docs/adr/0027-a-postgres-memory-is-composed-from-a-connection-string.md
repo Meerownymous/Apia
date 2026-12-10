@@ -13,17 +13,17 @@ Two forms declare it, over the same code:
 
 ```csharp
 new PostgresMemory(connection,
-    new IdentityFor<Post>(post => post.PostId),
-    new IdentityFor<User>(user => user.UserId));
+    new IdentitiesOfType<Post>(post => post.PostId),
+    new IdentitiesOfType<User>(user => user.UserId));
 
 var identities = new EmptyIdentities().With<Post>(post => post.PostId).With<User>(user => user.UserId);
 new PostgresMemory(connection, identities);
 ```
 
-`IdentityFor<T>` is an `IIdentities` holding one type, so identities of different types fit one list. The
+`IdentitiesOfType<T>` is an `IIdentities` holding one type, so identities of different types fit one list. The
 short constructors take `params IIdentities[]` and join them, and `With<T>` joins the chain so far with one
-more `IdentityFor<T>`. Of two identities for a type, the later one holds. `IdentityFor<T>` is singular where
-a composition is otherwise plural: it is the one entry a caller lists.
+more `IdentitiesOfType<T>`. Of two identities for a type, the later one holds. Each `IdentitiesOfType<T>` is one entry a
+caller lists.
 
 The connection string gets, wherever it names no value of its own:
 
@@ -75,7 +75,7 @@ A pool of 80 beside the pools of earlier runs ran the server out of connections.
 
 Marten creates a table on a connection of its own. With the turn as wide as the pool, every connection was
 held by a commit waiting for that table: of 64 first commits at once, 5 failed at pool 2 and 40 at pool 20
-and 40, with connection timeouts. `PostgresCommitStep` creates the tables before it takes its connection,
+and 40, with connection timeouts. `PostgresCommit` creates the tables before it takes its connection,
 and all 64 commit at every width from 2 to 40.
 
 This covers the types a memory keeps in its own document tables. A specialised store that writes a Marten

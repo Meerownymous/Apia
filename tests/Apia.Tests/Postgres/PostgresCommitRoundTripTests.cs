@@ -34,7 +34,7 @@ public sealed class PostgresCommitRoundTripTests
                     options.Schema.For<Post>()
                         .Identity(post => post.PostId);
                     options.Logger(
-                        new RecordedCommands(executed)
+                        new RoundTripNotingLogger(executed)
                     );
                 }),
                 new EmptyWarps(),
@@ -82,7 +82,7 @@ public sealed class PostgresCommitRoundTripTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
                 options.Logger(
-                    new RecordedCommands(executed)
+                    new RoundTripNotingLogger(executed)
                 );
             }),
             new EmptyWarps(),
@@ -126,7 +126,7 @@ public sealed class PostgresCommitRoundTripTests
                 options.Schema.For<Comment>()
                     .Identity(comment => comment.CommentId);
                 options.Logger(
-                    new RecordedCommands(executed)
+                    new RoundTripNotingLogger(executed)
                 );
             }),
             new EmptyWarps(),
@@ -175,7 +175,7 @@ public sealed class PostgresCommitRoundTripTests
                 options.Schema.For<Comment>()
                     .Identity(comment => comment.CommentId);
                 options.Logger(
-                    new RecordedCommands(executed)
+                    new RoundTripNotingLogger(executed)
                 );
             }),
             new EmptyWarps(),
@@ -221,7 +221,7 @@ public sealed class PostgresCommitRoundTripTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
                 options.Logger(
-                    new RecordedCommands(executed)
+                    new RoundTripNotingLogger(executed)
                 );
             }),
             new EmptyWarps(),

@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>What a blueprint built in a backend promises on every backend.</summary>
+/// <summary>What a theory memory of every backend promises.</summary>
 public sealed class TheoryMemoryTests
 {
     [SkippableTheory]

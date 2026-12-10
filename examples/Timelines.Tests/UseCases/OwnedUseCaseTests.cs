@@ -10,7 +10,7 @@ namespace Timelines.Tests.UseCases;
 public sealed class OwnedUseCaseTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_ShowsTheTimelineOfThePerson(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -34,7 +34,7 @@ public sealed class OwnedUseCaseTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_HidesTheTimelineOfAnotherPerson(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -58,7 +58,7 @@ public sealed class OwnedUseCaseTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_RefusesToSaveATimelineOfAnotherPerson(IFreshMemories memories)
     {
         var memory = memories.Memory();

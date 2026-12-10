@@ -5,9 +5,7 @@ using OneOf;
 
 namespace Apia.Test.Shared.Seeding;
 
-/// <summary>
-/// One entity to start from together with what belongs to it, replacing whatever is stored under their ids.
-/// </summary>
+/// <summary>One entity together with what belongs to it, replacing whatever is stored under their ids.</summary>
 public sealed class Seed<T>(T entity, params IBelonging<T>[] belongings) : IPlantable
 {
     public async Task Stage(IBranch branch)

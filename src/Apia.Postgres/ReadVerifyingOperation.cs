@@ -57,7 +57,7 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Reads read) : 
     /// <summary>Adds the refusal to the batch's exceptions where the stored versions contradict a read.</summary>
     private void Report(IReadOnlyDictionary<Guid, Guid> stored, IList<Exception> exceptions)
     {
-        var moved = new MovedReads(read, stored)
+        var moved = new StaleIds(read, stored)
             .Select(id => new Changed(mapping.DocumentType, id))
             .ToList();
         if (moved.Count > 0)

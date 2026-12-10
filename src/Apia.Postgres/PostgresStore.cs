@@ -14,13 +14,11 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// Entities of type T kept in one Marten session, saved together when the session commits; reads stream row by
-/// row, a commit asks the reads its writing stands on in the batch of that writing, and a commit of many entities
-/// sends one statement per thousand saves and one for its removals.
+/// Entities of type T in one Marten session, which a write is queued in; reads stream row by row, a write asks the
+/// reads it rests on in the batch it goes out in, and many entities take one statement per thousand saves and one for
+/// their removals.
 /// </summary>
-/// <remarks>
-/// The identity agrees with the id member Marten is configured with for T.
-/// </remarks>
+/// <remarks>The identity agrees with the id member Marten is configured with for T.</remarks>
 public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> identity) : IStore<T>
 {
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
@@ -142,7 +140,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     {
         foreach (var chunk in saved.Chunk(Chunk))
             session.QueueOperation(
-                new ChunkUpsert(
+                new ChunkUpsertOperation(
                     mapping,
                     chunk.Select(entity =>
                         session.DocumentStore.Options.Serializer()

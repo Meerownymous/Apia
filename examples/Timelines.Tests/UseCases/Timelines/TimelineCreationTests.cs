@@ -10,7 +10,7 @@ namespace Timelines.Tests.UseCases.Timelines;
 public sealed class TimelineCreationTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_GivesThePersonTheTimeline(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -29,7 +29,7 @@ public sealed class TimelineCreationTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_IsUnacceptable_WhenTheTitleIsBlank(IFreshMemories memories) =>
         Assert.True(
             await new TimelineCreation(
@@ -41,7 +41,7 @@ public sealed class TimelineCreationTests
         );
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesNoTimeline_WhenTheTitleIsBlank(IFreshMemories memories)
     {
         var memory = memories.Memory();

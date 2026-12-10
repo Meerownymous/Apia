@@ -2,7 +2,7 @@ using Apia.Blobs;
 
 namespace Apia.File;
 
-/// <summary>The raw data of a memory's blobs, one file per location under the given directory, written and read in bounded chunks.</summary>
+/// <summary>Contents in one file per location under the given directory.</summary>
 public sealed class FileContents(string directory) : IContents
 {
     private const int Chunk = 81920;
@@ -12,8 +12,8 @@ public sealed class FileContents(string directory) : IContents
         Directory.CreateDirectory(directory);
         var chunk = new byte[Chunk];
         var filled = await Filled(raw, chunk);
-        // Raw data of one chunk is written through to the drive, and the commit that names it empties the drive's
-        // cache for every file at once. Longer raw data is flushed once, behind its last chunk.
+        // Raw data of one chunk is written through to the drive, whose cache the next flush of any file empties.
+        // Longer raw data is flushed once, behind its last chunk.
         var through = filled is > 0 and < Chunk;
         await using var file = new FileStream(
             Placed(location),
@@ -34,7 +34,7 @@ public sealed class FileContents(string directory) : IContents
             file.Flush(flushToDisk: true);
     }
 
-    public Task<Stream> Content(Guid location)
+    public Task<Stream> Stream(Guid location)
     {
         try
         {

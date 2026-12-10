@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Apia.Tests.Warp;
 
-/// <summary>Warps holding nothing name no types for any question.</summary>
+/// <summary>Empty warps name no types for any query.</summary>
 public sealed class EmptyWarpsTests
 {
     [Fact]

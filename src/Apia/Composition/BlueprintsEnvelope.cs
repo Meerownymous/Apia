@@ -4,14 +4,9 @@ using Apia.Memory;
 namespace Apia.Composition;
 
 /// <summary>Blueprints that answer as the ones given.</summary>
-public abstract class BlueprintsEnvelope : IBlueprints
+public abstract class BlueprintsEnvelope(IBlueprints inner) : IBlueprints
 {
-    private readonly IBlueprints inner;
-
-    /// <summary>The blueprints that answer as the ones given.</summary>
-    public BlueprintsEnvelope(IBlueprints inner) => this.inner = inner;
-
-    /// <summary>The blueprints that answer as the ones given together.</summary>
+    /// <summary>The given blueprints as one.</summary>
     public BlueprintsEnvelope(params IBlueprints[] inner)
         : this(
             new JoinedBlueprints(inner)

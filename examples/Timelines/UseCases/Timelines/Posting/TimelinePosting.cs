@@ -38,8 +38,8 @@ public sealed class TimelinePosting(IBranches branches, Func<DateTime> now)
         new(Guid.NewGuid(), wish.TimelineId, wish.OwnerId, wish.Kind, wish.Content, now());
 
     /// <summary>
-    /// Whether the content is what the kind remembers: a web address for a link, some words for a place or a text.
-    /// A photo comes with its picture, which <see cref="PhotoPosting.TimelinePhotoPosting"/> takes.
+    /// Whether the content is what the kind remembers: a web address for a link, some words for a place or a text. A
+    /// photo, which comes with a picture, is refused.
     /// </summary>
     private static bool Acceptable(Wish wish) =>
         wish.Kind switch

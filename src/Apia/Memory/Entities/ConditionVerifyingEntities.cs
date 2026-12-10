@@ -4,7 +4,10 @@ using OneOf;
 
 namespace Apia.Memory.Entities;
 
-/// <summary>Read access to the entities of type T that holds every condition to Apia's condition language.</summary>
+/// <summary>
+/// The given entities, read only by conditions in Apia's condition language; a condition outside it throws, naming
+/// the construct.
+/// </summary>
 public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntities<T>
 {
     public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);
@@ -14,7 +17,7 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
         inner.Matching(
             conditions.Select(condition =>
-                new HoldsInLanguage(condition)
+                new LanguageVerifyingCondition(condition)
                     .Statement()
             )
                 .ToArray()
@@ -24,7 +27,7 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
     /// A condition held to Apia's condition language (see <see cref="IEntities{T}.Matching"/>); a construct outside it
     /// stops the read with a message naming the construct.
     /// </summary>
-    private sealed class HoldsInLanguage(Expression<Func<T, bool>> condition) : ConditionEnvelope<T>(
+    private sealed class LanguageVerifyingCondition(Expression<Func<T, bool>> condition) : ConditionEnvelope<T>(
         () =>
             Refused(condition.Body)
                 .Match<Expression<Func<T, bool>>>(

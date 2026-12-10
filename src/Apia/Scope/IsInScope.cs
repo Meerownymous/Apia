@@ -3,7 +3,10 @@ using Apia.Memory.Entities;
 
 namespace Apia.Scope;
 
-/// <summary>The condition the scopes state for entities of type T, admitting every entity where none covers the type or its scope leaves the rule to <see cref="IScope{T}.Includes"/>.</summary>
+/// <summary>
+/// The condition the scopes state for entities of type T, one that every entity meets where no scope covers the type
+/// or its scope answers <see cref="IScope{T}.Includes"/> alone.
+/// </summary>
 public sealed class IsInScope<T>(IScopes scopes)
     : ConditionEnvelope<T>(() =>
         scopes.Scope<T>()

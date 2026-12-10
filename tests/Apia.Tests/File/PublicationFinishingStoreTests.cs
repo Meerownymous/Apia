@@ -29,18 +29,18 @@ public sealed class PublicationFinishingStoreTests
         var memory = new FileMemory(
             directory,
             new EmptyWarps(),
-            new EmptyStores<IStagedFiles>()
+            new EmptyTargetedStores<IStagedFiles>()
                 .With(staged =>
                     new GatedStore<Post>(
                         recorded,
                         new FileStore<Post>(
-                            new GivenIdentity<Post>(new ExampleIdentities()),
+                            new IdVerifyingIdentity<Post>(new ExampleIdentities()),
                             staged,
                             new SharedDirectoryGuard(
                                 Path.Combine(directory, "posts"),
                                 ".posts.readers"
                             ),
-                            new IndexedEntityFile<Post>(
+                            new IndexedEntityFiles<Post>(
                                 Path.Combine(directory, "posts"),
                                 new SystemTextEntityJson<Post>()
                             )
@@ -83,19 +83,19 @@ public sealed class PublicationFinishingStoreTests
         var memory = new FileMemory(
             directory,
             new EmptyWarps(),
-            new EmptyStores<IStagedFiles>()
+            new EmptyTargetedStores<IStagedFiles>()
                 .With(staged =>
                     new GatedStreamStore<Post>(
                         begun,
                         committed.Task,
                         new FileStore<Post>(
-                            new GivenIdentity<Post>(new ExampleIdentities()),
+                            new IdVerifyingIdentity<Post>(new ExampleIdentities()),
                             staged,
                             new SharedDirectoryGuard(
                                 Path.Combine(directory, "posts"),
                                 ".posts.readers"
                             ),
-                            new IndexedEntityFile<Post>(
+                            new IndexedEntityFiles<Post>(
                                 Path.Combine(directory, "posts"),
                                 new SystemTextEntityJson<Post>()
                             )

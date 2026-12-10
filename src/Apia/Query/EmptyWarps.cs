@@ -4,10 +4,7 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>
-/// Warps holding nothing yet, so every query answers itself: the start of every composition, extended with
-/// <c>With</c>.
-/// </summary>
+/// <summary>Warps that answer no query.</summary>
 public sealed class EmptyWarps : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, ICondition<T> condition) =>

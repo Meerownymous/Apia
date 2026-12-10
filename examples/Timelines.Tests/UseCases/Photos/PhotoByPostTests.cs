@@ -15,7 +15,7 @@ namespace Timelines.Tests.UseCases.Photos;
 public sealed class PhotoByPostTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_HandsOutThePhotoOfThePost(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -23,10 +23,10 @@ public sealed class PhotoByPostTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(
+            new BelongingPost(
                 postId,
                 "Vienna at night",
-                new PhotoOfPost(1, 2, 3)
+                new BelongingPhoto(1, 2, 3)
             )
         )
             .Plant(memory);
@@ -40,7 +40,7 @@ public sealed class PhotoByPostTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersNoSuchPhoto_WhenThePostBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -48,10 +48,10 @@ public sealed class PhotoByPostTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(
+            new BelongingPost(
                 postId,
                 "Vienna at night",
-                new PhotoOfPost(1, 2, 3)
+                new BelongingPhoto(1, 2, 3)
             )
         )
             .Plant(memory);
@@ -67,7 +67,7 @@ public sealed class PhotoByPostTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersNoSuchPhoto_ForAPostWithoutAPicture(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -75,7 +75,7 @@ public sealed class PhotoByPostTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(postId, "just words")
+            new BelongingPost(postId, "just words")
         )
             .Plant(memory);
 

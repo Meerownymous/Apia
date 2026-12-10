@@ -6,13 +6,13 @@ status: accepted
 
 A commit on Postgres opens its serializable transaction itself and hands it to the Marten session, and it
 commits the transaction itself. Marten then has no transaction of its own to retry into, the writes land
-only with the commit, and a refusal reaches `RetryingCommitStep` as the `40001` the database
+only with the commit, and a refusal reaches `RetryingCommit` as the `40001` the database
 raised. Amends [ADR-0010](0010-a-refusal-is-asked-about.md).
 
 ## Why
 
 With the transaction Marten's own, a batch refused with `40001` was retried, the write landed, and the
-commit then threw because the transaction had completed. `RetryingCommitStep` counted that as a refusal,
+commit then threw because the transaction had completed. `RetryingCommit` counted that as a refusal,
 found the branch's own write, and answered **Stale**. Twenty rounds of eight concurrent commits, each
 creating an id it had read as absent:
 
@@ -26,9 +26,9 @@ stored by commits that answered Stale.
 
 ## Consequences
 
-- `PostgresCommitStep` takes its connection from the store's database and enlists the session with
+- `PostgresCommit` takes its connection from the store's database and enlists the session with
   `SessionOptions.ForTransaction`.
-- `RetryingCommitStep` counts `40001`, `40P01` and `23505` as refusals.
+- `RetryingCommit` counts `40001`, `40P01` and `23505` as refusals.
 - `RacingCommitTests` holds that disjoint commits all commit after reading what they write, that a stale
   commit writes nothing, and that two commits each writing what the other read end with one committed. The
   last fails with the commit at read committed, and holds the isolation the removed substitute test held.

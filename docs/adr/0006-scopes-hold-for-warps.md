@@ -11,7 +11,7 @@ A scope holds for warps, replacing ADR-0001:
 - An aggregate whose warp names a scoped type other than the type of its results answers through its own implementation inside that scope, since the scope tests the entities of a type one by one.
 - A projection whose warp names a scoped type answers through its own implementation inside that scope, since the scope tests entities and a projection computes a value.
 
-A warp names the types its own statement reads, and a memory records the types a query opens while it answers ([ADR-0018](0018-a-query-is-observed-and-a-warp-names-its-types.md)). The decisions above read the warp's names.
+A warp names the types its own statement reads, and a memory notes the types a query opens while it answers ([ADR-0018](0018-a-query-is-observed-and-a-warp-names-its-types.md)). The decisions above read the warp's names.
 
 ## Why
 

@@ -4,12 +4,12 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>The write entry of a memory over stores, every branch committing through one step.</summary>
+/// <summary>Branches over the given stores, each writing through the given commit.</summary>
 public sealed class StoreBranches(
     IStores stores,
     IIdentities identities,
-    ICommitStep step
+    ICommit commit
 )
     : BranchesEnvelope(() =>
-        new StoreBranch(stores, identities, step)
+        new StoreBranch(stores, identities, commit)
     );

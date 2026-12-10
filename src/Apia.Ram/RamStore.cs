@@ -8,10 +8,7 @@ using OneOf;
 
 namespace Apia.Ram;
 
-/// <summary>
-/// Entities of type T kept in process, given a new version on every write. A write joins the memory's
-/// staged writings and becomes visible when the commit publishes them.
-/// </summary>
+/// <summary>Entities of type T kept in the process; a write is staged among the given writings and shows once they are published.</summary>
 public sealed class RamStore<T>(IIdentity<T> identity, IStagedWritings writings) : IStore<T>
 {
     private readonly ConcurrentDictionary<Guid, Versioned<T>> entities = new();
@@ -41,7 +38,7 @@ public sealed class RamStore<T>(IIdentity<T> identity, IStagedWritings writings)
             .ToAsyncEnumerable();
 
     public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read) =>
-        new MovedReads(
+        new StaleIds(
             read,
             StoredVersions(
                 new ReadIds(read)
@@ -61,7 +58,7 @@ public sealed class RamStore<T>(IIdentity<T> identity, IStagedWritings writings)
     private Task Staged(IEnumerable<T> saved, IReadOnlyCollection<Guid> removed)
     {
         writings.Stage(
-            new RamChanges<T>(
+            new RamWriting<T>(
                 entities,
                 IdentifiedEntities(saved),
                 removed.ToList()

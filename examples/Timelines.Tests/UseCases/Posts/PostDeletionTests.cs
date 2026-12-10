@@ -19,7 +19,7 @@ namespace Timelines.Tests.UseCases.Posts;
 public sealed class PostDeletionTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_RemovesThePostFromItsTimeline(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -27,7 +27,7 @@ public sealed class PostDeletionTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(postId, "gone")
+            new BelongingPost(postId, "gone")
         )
             .Plant(memory);
         await new PostDeletion(memory.Branches())
@@ -36,7 +36,7 @@ public sealed class PostDeletionTests
         Assert.Empty(
             await memory.Aggregate(
                 new PostsAndLabelsQuery(
-                    new TimelinePostsQuery(travel.TimelineId)
+                    new PostsByTimelineQuery(travel.TimelineId)
                 )
             )
                 .ToListAsync()
@@ -44,7 +44,7 @@ public sealed class PostDeletionTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_RemovesTheTagsOfThePost(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -52,10 +52,10 @@ public sealed class PostDeletionTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(
+            new BelongingPost(
                 postId,
                 "gone",
-                new LabelsOfPost("city")
+                new BelongingTags("city")
             )
         )
             .Plant(memory);
@@ -69,7 +69,7 @@ public sealed class PostDeletionTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_RemovesThePhotoOfThePost(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -77,10 +77,10 @@ public sealed class PostDeletionTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(
+            new BelongingPost(
                 postId,
                 "gone",
-                new PhotoOfPost(1, 2, 3)
+                new BelongingPhoto(1, 2, 3)
             )
         )
             .Plant(memory);
@@ -94,7 +94,7 @@ public sealed class PostDeletionTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsTheOtherPostsAndTheirTags(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -102,14 +102,14 @@ public sealed class PostDeletionTests
         var gone = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(
+            new BelongingPost(
                 gone,
                 "gone",
-                new LabelsOfPost("city")
+                new BelongingTags("city")
             ),
-            new PostOfTimeline(
+            new BelongingPost(
                 "kept",
-                new LabelsOfPost("city")
+                new BelongingTags("city")
             )
         )
             .Plant(memory);
@@ -127,7 +127,7 @@ public sealed class PostDeletionTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersNoSuchPost_WhenItBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -135,7 +135,7 @@ public sealed class PostDeletionTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(postId, "mine")
+            new BelongingPost(postId, "mine")
         )
             .Plant(memory);
 
@@ -150,7 +150,7 @@ public sealed class PostDeletionTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsThePost_WhenItBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -158,7 +158,7 @@ public sealed class PostDeletionTests
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new PostOfTimeline(postId, "mine")
+            new BelongingPost(postId, "mine")
         )
             .Plant(memory);
         await memory.OwnedUseCase(

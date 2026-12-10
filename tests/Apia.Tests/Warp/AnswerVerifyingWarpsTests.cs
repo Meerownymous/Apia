@@ -16,8 +16,8 @@ namespace Apia.Tests.Warp;
 public sealed class AnswerVerifyingWarpsTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Aggregate_Results_AreTheWarps_WhenTheWarpAnswersAsItsQueryDoes(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_Results_AreTheWarps_WhenTheWarpAnswersAsItsQueryDoes(IFreshMemories memories)
     {
         var written = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var author = new User(Guid.NewGuid(), "Ada");
@@ -25,7 +25,7 @@ public sealed class AnswerVerifyingWarpsTests
         var memory = memories.Memory(
             new AnswerVerifyingWarps(
                 new EmptyWarps()
-                    .With(new ConditionedUserFeed())
+                    .With(new ConditionedUserFeedWarp())
             )
         );
         var branch = memory.Branches()
@@ -50,14 +50,14 @@ public sealed class AnswerVerifyingWarpsTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Projection_Result_IsTheWarps_WhenTheWarpAnswersAsItsQueryDoes(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Projection_Result_IsTheWarps_WhenTheWarpAnswersAsItsQueryDoes(IFreshMemories memories)
     {
         var author = Guid.NewGuid();
         var memory = memories.Memory(
             new AnswerVerifyingWarps(
                 new EmptyWarps()
-                    .With(new ConditionedPostCount())
+                    .With(new ConditionedPostCountWarp())
             )
         );
         var branch = memory.Branches()
@@ -87,7 +87,7 @@ public sealed class AnswerVerifyingWarpsTests
         var memory = new RamMemory(
             new AnswerVerifyingWarps(
                 new EmptyWarps()
-                    .With(new ReversedAllPosts())
+                    .With(new ReversedAllPostsWarp())
             ),
             new ExampleBlueprints()
         );
@@ -117,7 +117,7 @@ public sealed class AnswerVerifyingWarpsTests
                 await new RamMemory(
                     new AnswerVerifyingWarps(
                         new EmptyWarps()
-                            .With(new HandWrittenUserFeed())
+                            .With(new BlankUserFeedWarp())
                     ),
                     new ExampleBlueprints()
                 )
@@ -135,7 +135,7 @@ public sealed class AnswerVerifyingWarpsTests
                     new AnswerVerifyingWarps(
                         new EmptyWarps()
                             .With(
-                                new HandWrittenPostCount(41)
+                                new GivenPostCountWarp(41)
                             )
                     ),
                     new ExampleBlueprints()
@@ -156,7 +156,7 @@ public sealed class AnswerVerifyingWarpsTests
                             new AnswerVerifyingWarps(
                                 new EmptyWarps()
                                     .With(
-                                        new HandWrittenPostCount(41)
+                                        new GivenPostCountWarp(41)
                                     )
                             ),
                             new ExampleBlueprints()
@@ -179,7 +179,7 @@ public sealed class AnswerVerifyingWarpsTests
                         await new RamMemory(
                             new AnswerVerifyingWarps(
                                 new EmptyWarps()
-                                    .With(new UnlistedPostCount())
+                                    .With(new UnlistedPostCountWarp())
                             ),
                             new ExampleBlueprints()
                         )
@@ -193,8 +193,8 @@ public sealed class AnswerVerifyingWarpsTests
     [Fact]
     public async Task Projection_Result_FailsNamingTheTypeOfTheQueryItsQueryAsks_WhenTheWarpLeavesItOut() =>
         Assert.Equal(
-            "AskedMeasurementCountQuery reads Measurement, which its warp leaves out. Name typeof(Measurement) in " +
-            "the ReadTypes() of the warp of AskedMeasurementCountQuery, which lists every entity type the warp's " +
+            "PostAndMeasurementCountQuery reads Measurement, which its warp leaves out. Name typeof(Measurement) in " +
+            "the ReadTypes() of the warp of PostAndMeasurementCountQuery, which lists every entity type the warp's " +
             "own statement reads.",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
@@ -202,11 +202,11 @@ public sealed class AnswerVerifyingWarpsTests
                         await new RamMemory(
                             new AnswerVerifyingWarps(
                                 new EmptyWarps()
-                                    .With(new PostListedMeasurementCount())
+                                    .With(new HalfListedPostAndMeasurementCountWarp())
                             ),
                             new ExampleBlueprints()
                         )
-                            .Projection(new AskedMeasurementCountQuery())
+                            .Projection(new PostAndMeasurementCountQuery())
                 )
             ).Message
         );
@@ -242,7 +242,7 @@ public sealed class AnswerVerifyingWarpsTests
             new[] { typeof(User), typeof(Post), typeof(Comment) },
             new AnswerVerifyingWarps(
                 new EmptyWarps()
-                    .With(new HandWrittenUserFeed())
+                    .With(new BlankUserFeedWarp())
             )
                 .ReadTypes(
                     new UserFeedQuery(Guid.NewGuid(), 3)
@@ -251,8 +251,8 @@ public sealed class AnswerVerifyingWarpsTests
         );
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Aggregate_Results_PassTheCheck_WhenTheScopeFiltersWhatTheWarpReadsPastIt(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_Results_PassTheCheck_WhenTheScopeFiltersWhatTheWarpReadsPastIt(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
@@ -285,7 +285,7 @@ public sealed class AnswerVerifyingWarpsTests
                 new AnswerVerifyingWarps(
                     new EmptyWarps()
                         .With(
-                            new LimitFirstLatestPosts(memory)
+                            new LimitFirstLatestPostsWarp(memory)
                         )
                 ),
                 new EmptyScopes()
@@ -302,8 +302,8 @@ public sealed class AnswerVerifyingWarpsTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Aggregate_Throws_WhenTheWarpLimitsBeforeTheScopeNarrows(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_Throws_WhenTheWarpLimitsBeforeTheScopeNarrows(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
@@ -335,7 +335,7 @@ public sealed class AnswerVerifyingWarpsTests
                 new AnswerVerifyingWarps(
                     new EmptyWarps()
                         .With(
-                            new LimitFirstLatestPosts(memory)
+                            new LimitFirstLatestPostsWarp(memory)
                         )
                 ),
                 new EmptyScopes()

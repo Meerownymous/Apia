@@ -5,10 +5,7 @@ using OneOf;
 
 namespace Apia.Scope;
 
-/// <summary>
-/// Read access to the entities of type T a scope lets through; an id outside the scope reads as <see
-/// cref="NotFound"/>.
-/// </summary>
+/// <summary>The given entities as far as the scope includes them; an id outside it reads as <see cref="NotFound"/>.</summary>
 public sealed class ScopedEntities<T>(IEntities<T> inner, IScope<T> scope)
     : IEntities<T>
 {

@@ -4,8 +4,8 @@ using Apia.Query;
 namespace Apia.Memory;
 
 /// <summary>
-/// What a memory gives back over the given entities: a query answers by itself, and every condition is held to Apia's
-/// condition language.
+/// The recall of the given entities: a query answers by itself, and every condition is held to Apia's condition
+/// language.
 /// </summary>
 public sealed class AsRecall(IAllEntities all) : IRecall
 {

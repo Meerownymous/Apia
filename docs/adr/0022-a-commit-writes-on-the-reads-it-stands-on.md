@@ -55,7 +55,7 @@ from 856 to 1 135 a second at 5ce0517.
   database's refusal is.
 - `MemoryTests.Commit_ReportsStaleNamingOnlyTheMovedEntity_WhenItRewroteAnotherItRead` holds on every backend
   that the naming leaves out what the commit itself wrote.
-- Every store honours the reads, a specialised one too; `ReadIds` names what to ask and `MovedReads` what
+- Every store honours the reads, a specialised one too; `ReadIds` names what to ask and `StaleIds` what
   contradicts a read. A store that ignores the reads commits over a moved read.
 - A type the commit read without writing is written as a comparison: `Write` with nothing to save.
 - File looks up the version of each read in the type's index, a search per read, before it stages the writing.

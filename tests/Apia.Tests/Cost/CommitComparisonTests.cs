@@ -21,7 +21,7 @@ public sealed class CommitComparisonTests
         var asked = new List<IReadOnlyCollection<Guid>>();
         var identities = new ExampleIdentities();
         var writings = new RamStagedWritings();
-        var stores = new RecordedStores(
+        var stores = new IdNotingStores(
             new RamStores(identities, writings),
             asked
         );
@@ -32,11 +32,11 @@ public sealed class CommitComparisonTests
         var branches = new StoreBranches(
             inTurn,
             identities,
-            new TurnTakingCommitStep(
+            new TurnTakingCommit(
                 guard,
-                new RamCommitStep(
+                new WritingPublishingCommit(
                     writings,
-                    new StoreCommitStep(stores)
+                    new StoreCommit(stores)
                 )
             )
         );
@@ -65,7 +65,7 @@ public sealed class CommitComparisonTests
         var asked = new List<IReadOnlyCollection<Guid>>();
         var identities = new ExampleIdentities();
         var writings = new RamStagedWritings();
-        var stores = new RecordedStores(
+        var stores = new IdNotingStores(
             new RamStores(identities, writings),
             asked
         );
@@ -76,11 +76,11 @@ public sealed class CommitComparisonTests
         var branches = new StoreBranches(
             inTurn,
             identities,
-            new TurnTakingCommitStep(
+            new TurnTakingCommit(
                 guard,
-                new RamCommitStep(
+                new WritingPublishingCommit(
                     writings,
-                    new StoreCommitStep(stores)
+                    new StoreCommit(stores)
                 )
             )
         );

@@ -56,6 +56,25 @@ public sealed class AccessibilityRuleTests
         );
 
     [Fact]
+    public void Rule_PassesThePrimaryConstructorOfAnAbstractClass() =>
+        Assert.Empty(
+            new ReportedIds(
+                new AccessibilityRule(),
+                "public abstract class Person(string given) { public string Name() => given; }"
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsAProtectedConstructor() =>
+        Assert.Contains(
+            "APIA1007",
+            new ReportedIds(
+                new AccessibilityRule(),
+                "public abstract class Person { protected Person() { } }"
+            )
+        );
+
+    [Fact]
     public void Rule_PassesPublicAndPrivate() =>
         Assert.Empty(
             new ReportedIds(

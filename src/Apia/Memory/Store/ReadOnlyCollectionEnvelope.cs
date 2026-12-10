@@ -2,18 +2,13 @@ using System.Collections;
 
 namespace Apia.Memory.Store;
 
-/// <summary>
-/// Envelope for ReadOnlyCollection
-/// </summary>
-public abstract class ReadOnlyCollectionEnvelope<T> : IReadOnlyCollection<T>
+/// <summary>A collection that answers as the one the given function makes, once, when first asked.</summary>
+public abstract class ReadOnlyCollectionEnvelope<T>(Func<IReadOnlyCollection<T>> inner) : IReadOnlyCollection<T>
 {
-    private readonly Lazy<IReadOnlyCollection<T>> inner;
+    private readonly Lazy<IReadOnlyCollection<T>> inner = new(inner);
 
     /// <summary>The collection that answers as the one given.</summary>
     public ReadOnlyCollectionEnvelope(IReadOnlyCollection<T> inner) : this(() => inner) { }
-
-    /// <summary>The collection that answers as the one the given function makes, once, when it is first asked.</summary>
-    public ReadOnlyCollectionEnvelope(Func<IReadOnlyCollection<T>> inner) => this.inner = new Lazy<IReadOnlyCollection<T>>(inner);
 
     public int Count => inner.Value.Count;
 

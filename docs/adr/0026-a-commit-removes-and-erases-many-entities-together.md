@@ -56,7 +56,7 @@ each branch read its 1 000 documents first.
   a File deletion grows with the entities it ends: the index finds each one's bytes, and the record names each
   run before they are overwritten.
 - `PostgresStoreTests` holds that a commit of a thousand removals sends one delete and that a removal keeps a
-  sibling subclass's document; `IndexedEntityFileTests` holds that adjoining entities removed together are one
+  sibling subclass's document; `IndexedEntityFilesTests` holds that adjoining entities removed together are one
   erasure. The three fail against a6ab74a.
 
 ## Considered Options

@@ -4,7 +4,7 @@ using Apia.Query;
 
 namespace Apia.Scope;
 
-/// <summary>What a memory gives back within the scopes, every query answering by itself.</summary>
+/// <summary>The given recall within the scopes, every query answering by itself.</summary>
 public sealed class ScopedRecall(IRecall inner, IScopes scopes) : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => query.Results(this);

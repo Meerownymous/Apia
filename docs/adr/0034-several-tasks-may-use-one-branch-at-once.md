@@ -15,7 +15,7 @@ once were lost. This held on Ram, File and Postgres alike.
 
 ## Consequences
 
-- `BranchStaging`, `BranchStagings`, `BranchContents` and `TidyingBranch` change their collections under a lock, and no lock is held across a read or a write.
+- `KeyedStaging`, `KeyedStagings`, `LocationNotingContents` and `RawDataRemovingBranch` change their collections under a lock, and no lock is held across a read or a write.
 - A stream of `All` or `Matching` shows the saves and the removals as they stand when it opens.
 - On Ram a read through a branch takes 0,51 µs where it took 0,48. On File and Postgres the locks stay below what
   the measurement resolves.

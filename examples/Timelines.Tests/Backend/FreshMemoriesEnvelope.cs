@@ -2,15 +2,10 @@ using Apia.Memory;
 
 namespace Timelines.Tests.Backend;
 
-/// <summary>Answers as the given <see cref="IFreshMemories"/> does; a class that is a composition of one wears this envelope.</summary>
-public abstract class FreshMemoriesEnvelope : IFreshMemories
+/// <summary>Fresh memories that the given function makes.</summary>
+public abstract class FreshMemoriesEnvelope(Func<IMemory> inner) : IFreshMemories
 {
-    private readonly Func<IMemory> inner;
-
-    /// <summary>Answers as the given lambda does.</summary>
-    public FreshMemoriesEnvelope(Func<IMemory> inner) => this.inner = inner;
-
-    /// <summary>Answers as the one given.</summary>
+    /// <summary>The fresh memories that answer as the ones given.</summary>
     public FreshMemoriesEnvelope(IFreshMemories inner) : this(inner.Memory) { }
 
     public IMemory Memory() => inner();

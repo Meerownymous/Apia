@@ -1,11 +1,8 @@
 namespace Apia.Memory.Branch;
 
-/// <summary>
-/// Where writing starts, and the whole of what a writing use case is given; each <c>Branch()</c> is a new unit
-/// of work.
-/// </summary>
+/// <summary>Branches, each a unit of work of its own.</summary>
 public interface IBranches
 {
-    /// <summary>A new unit of work for one piece of work, committing once.</summary>
+    /// <summary>A new branch.</summary>
     IBranch Branch();
 }

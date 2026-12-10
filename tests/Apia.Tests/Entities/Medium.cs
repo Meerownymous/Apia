@@ -1,4 +1,4 @@
 namespace Apia.Tests.Entities;
 
-/// <summary>The root of a document hierarchy a Postgres memory keeps in one table.</summary>
+/// <summary>A medium, such as a book or a film.</summary>
 public record Medium(Guid MediumId);
