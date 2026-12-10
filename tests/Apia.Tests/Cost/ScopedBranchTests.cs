@@ -50,12 +50,13 @@ public sealed class ScopedBranchTests
         await seeding.Save(post);
         await seeding.Commit();
         var branch =
-            new ScopedBranches<Guid>(
+            new ScopedBranches(
                 branches,
                 warps,
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                author
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(author)
+                    )
             )
                 .Branch();
         await branch.Entity<Post>(post.PostId);
@@ -75,12 +76,13 @@ public sealed class ScopedBranchTests
         await seeding.Save(post);
         await seeding.Commit();
         var branch =
-            new ScopedMemory<Guid>(
+            new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                Guid.NewGuid()
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(Guid.NewGuid())
+                    )
             )
                 .Branches()
                 .Branch();

@@ -5,8 +5,8 @@ using OneOf;
 
 namespace Apia.Scope;
 
-/// <summary>The given warps answering within the scopes for one filter value, as far as the scope can test what they return.</summary>
-public sealed class ScopedWarps<TFilter>(IWarps inner, IScopes<TFilter> scopes, TFilter filter) : IWarps
+/// <summary>The given warps answering within the scopes, as far as the scope can test what they return.</summary>
+public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IConditions conditions) =>
         Answers(query)
@@ -42,7 +42,7 @@ public sealed class ScopedWarps<TFilter>(IWarps inner, IScopes<TFilter> scopes, 
                 && scopes.Scope<T>()
                     .Match(
                         scope =>
-                            scope.Condition(filter)
+                            scope.Condition()
                                 .Match(_ => true, _ => false),
                         _ => true
                     );
@@ -56,7 +56,7 @@ public sealed class ScopedWarps<TFilter>(IWarps inner, IScopes<TFilter> scopes, 
     private IAsyncEnumerable<T> Included<T>(IAsyncEnumerable<T> results) =>
         scopes.Scope<T>()
             .Match(
-                scope => results.Where(result => scope.Includes(result, filter)),
+                scope => results.Where(result => scope.Includes(result)),
                 _ => results
             );
 }

@@ -4,8 +4,8 @@ using Apia.Query;
 namespace Apia.Scope;
 
 /// <summary>
-/// A memory whose two sides read and write what the scopes permit for one filter value, a complete boundary; create
-/// one per signed-in user over the shared memory.
+/// A memory whose two sides read and write what the scopes permit, a complete boundary; create one per signed-in
+/// user over the shared memory.
 /// </summary>
 /// <remarks>
 /// An id outside the scope reads as NotFound, and a branch throws UnauthorizedAccessException on a save or
@@ -14,21 +14,19 @@ namespace Apia.Scope;
 /// its own implementation.
 /// <para>
 /// Give a memory one ScopedMemory holding every rule. Where a type answers to two rules, such as tenant and author,
-/// state both in one scope over a filter that carries both values. A ScopedMemory over another holds warps to its
+/// state both in one scope that carries both values. A ScopedMemory over another holds warps to its
 /// own scopes alone, and a warp reading past its recall then reads past the inner ones.
 /// </para>
 /// </remarks>
 /// <param name="inner">The memory whose entities the scopes narrow.</param>
 /// <param name="warps">The backend's answers to queries.</param>
-/// <param name="scopes">The rules for the entity types that need one.</param>
-/// <param name="filter">The value the scopes are evaluated against, such as the signed-in user's id, or a record carrying every value the rules need.</param>
-public sealed class ScopedMemory<TFilter>(
+/// <param name="scopes">The rules for the entity types that need one, each carrying what it decides by, such as the signed-in user's id.</param>
+public sealed class ScopedMemory(
     IMemory inner,
     IWarps warps,
-    IScopes<TFilter> scopes,
-    TFilter filter
+    IScopes scopes
 )
     : MemoryEnvelope(
-        () => new ScopedRecall<TFilter>(inner.Recall(), warps, scopes, filter),
-        () => new ScopedBranches<TFilter>(inner.Branches(), warps, scopes, filter)
+        () => new ScopedRecall(inner.Recall(), warps, scopes),
+        () => new ScopedBranches(inner.Branches(), warps, scopes)
     );

@@ -15,26 +15,27 @@ public sealed class OwnedUseCase<TWish, TOutcome>(
 )
     : UseCaseEnvelope<TWish, TOutcome>(wish =>
         useCase(
-            new ScopedMemory<Guid>(
+            new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                OwnerScopes(),
-                owner(wish)
+                OwnerScopes(
+                    owner(wish)
+                )
             )
         )
             .Run(wish)
     )
 {
-    /// <summary>Timelines, posts and tags, each visible and writable for its owner alone.</summary>
-    private static IScopes<Guid> OwnerScopes() =>
-        new EmptyScopes<Guid>()
+    /// <summary>Timelines, posts and tags, each visible and writable for this owner alone.</summary>
+    private static IScopes OwnerScopes(Guid ownerId) =>
+        new EmptyScopes()
             .With(
-                new OwnerScope<Timeline>(timeline => timeline.OwnerId)
+                new OwnerScope<Timeline>(timeline => timeline.OwnerId, ownerId)
             )
             .With(
-                new OwnerScope<Post>(post => post.OwnerId)
+                new OwnerScope<Post>(post => post.OwnerId, ownerId)
             )
             .With(
-                new OwnerScope<Tag>(tag => tag.OwnerId)
+                new OwnerScope<Tag>(tag => tag.OwnerId, ownerId)
             );
 }

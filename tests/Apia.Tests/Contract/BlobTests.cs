@@ -566,12 +566,13 @@ public sealed class BlobTests
         await seeding.Commit();
 
         Assert.True(
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new ScanOwnerScope()),
-                Guid.NewGuid()
+                new EmptyScopes()
+                    .With(
+                        new ScanOwnerScope(Guid.NewGuid())
+                    )
             )
                 .Entity<AsBlob<Scan>>(id)
                 .Match(_ => false, _ => true)
@@ -597,12 +598,13 @@ public sealed class BlobTests
         await seeding.Commit();
 
         Assert.True(
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new ScanOwnerScope()),
-                Guid.NewGuid()
+                new EmptyScopes()
+                    .With(
+                        new ScanOwnerScope(Guid.NewGuid())
+                    )
             )
                 .Entity<AsBlob<Poster>>(id)
                 .Match(_ => true, _ => false)
@@ -1372,12 +1374,13 @@ public sealed class BlobTests
     public async Task ScopeBranch_Save_Throws_ForABlobTheScopeOfItsTypeForbidsWriting(ITheoryMemories memories)
     {
         var branch =
-            new ScopedMemory<Guid>(
+            new ScopedMemory(
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new ScanOwnerScope()),
-                Guid.NewGuid()
+                new EmptyScopes()
+                    .With(
+                        new ScanOwnerScope(Guid.NewGuid())
+                    )
             )
                 .Branches()
                 .Branch();
@@ -1412,12 +1415,13 @@ public sealed class BlobTests
         );
         await seeding.Commit();
         var branch =
-            new ScopedMemory<Guid>(
+            new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new ScanOwnerScope()),
-                Guid.NewGuid()
+                new EmptyScopes()
+                    .With(
+                        new ScanOwnerScope(Guid.NewGuid())
+                    )
             )
                 .Branches()
                 .Branch();

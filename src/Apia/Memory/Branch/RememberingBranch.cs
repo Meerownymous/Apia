@@ -10,7 +10,7 @@ namespace Apia.Memory.Branch;
 
 /// <summary>A branch that answers a repeated read by id with the entity it read before, until it saves or deletes.</summary>
 /// <remarks>
-/// A decorator that tests what it removes, such as <see cref="Apia.Scope.ScopedBranch{TFilter}"/>, reads the
+/// A decorator that tests what it removes, such as <see cref="Apia.Scope.ScopedBranch"/>, reads the
 /// entity through it, so a use case that reads what it then removes pays one read for both.
 /// </remarks>
 public sealed class RememberingBranch(IBranch inner) : IBranch

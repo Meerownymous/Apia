@@ -6,14 +6,14 @@ using OneOf;
 namespace Apia.Tests.Scoping;
 
 /// <summary>The author rule again, stated as a condition a backend can push into its own query language.</summary>
-public sealed class ConditionedAuthorScope : IScope<Post, Guid>
+public sealed class ConditionedAuthorScope(Guid authorId) : IScope<Post>
 {
-    public bool Includes(Post entity, Guid authorId) => entity.AuthorId == authorId;
+    public bool Includes(Post entity) => entity.AuthorId == authorId;
 
-    public bool CanWrite(Post entity, Guid authorId) => entity.AuthorId == authorId;
+    public bool CanWrite(Post entity) => entity.AuthorId == authorId;
 
-    public bool CanDelete(Post entity, Guid authorId) => entity.AuthorId == authorId;
+    public bool CanDelete(Post entity) => entity.AuthorId == authorId;
 
-    public OneOf<Expression<Func<Post, bool>>, None> Condition(Guid authorId) =>
+    public OneOf<Expression<Func<Post, bool>>, None> Condition() =>
         (Expression<Func<Post, bool>>)(post => post.AuthorId == authorId);
 }

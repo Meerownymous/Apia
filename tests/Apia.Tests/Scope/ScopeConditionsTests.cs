@@ -5,16 +5,17 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>The conditions the scopes state for one filter value: the scope's own where it states one, every entity otherwise.</summary>
+/// <summary>The conditions the scopes state: the scope's own where it states one, every entity otherwise.</summary>
 public sealed class ScopeConditionsTests
 {
     [Fact]
     public void Condition_RefusesWhatTheScopeExcludes_WhenTheScopeStatesOne() =>
         Assert.False(
-            new ScopeConditions<Guid>(
-                new EmptyScopes<Guid>()
-                    .With(new ConditionedAuthorScope()),
-                Guid.NewGuid()
+            new ScopeConditions(
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(Guid.NewGuid())
+                    )
             )
                 .Condition<Post>()
                 .Statement()
@@ -26,10 +27,11 @@ public sealed class ScopeConditionsTests
     [Fact]
     public void Condition_AdmitsWhatTheScopeExcludes_WhenTheScopeStatesNone() =>
         Assert.True(
-            new ScopeConditions<Guid>(
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                Guid.NewGuid()
+            new ScopeConditions(
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(Guid.NewGuid())
+                    )
             )
                 .Condition<Post>()
                 .Statement()
@@ -41,10 +43,11 @@ public sealed class ScopeConditionsTests
     [Fact]
     public void Condition_AdmitsEveryEntity_OfATypeNoScopeCovers() =>
         Assert.True(
-            new ScopeConditions<Guid>(
-                new EmptyScopes<Guid>()
-                    .With(new ConditionedAuthorScope()),
-                Guid.NewGuid()
+            new ScopeConditions(
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(Guid.NewGuid())
+                    )
             )
                 .Condition<User>()
                 .Statement()

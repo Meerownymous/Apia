@@ -17,12 +17,13 @@ public sealed class ScopeTests
     {
         var author = Guid.NewGuid();
         var branch =
-            new ScopedMemory<Guid>(
+            new ScopedMemory(
                 new RamMemory(new ExampleBlueprints()),
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new ReadOnlyAuthorScope()),
-                author
+                new EmptyScopes()
+                    .With(
+                        new ReadOnlyAuthorScope(author)
+                    )
             )
                 .Branches()
                 .Branch();
@@ -41,12 +42,13 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var branch =
-            new ScopedMemory<Guid>(
+            new ScopedMemory(
                 new RamMemory(new ExampleBlueprints()),
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                author
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(author)
+                    )
             )
                 .Branches()
                 .Branch();
@@ -70,12 +72,13 @@ public sealed class ScopeTests
         await seeding.Save(post);
         await seeding.Commit();
         var branch =
-            new ScopedMemory<Guid>(
+            new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new ReadOnlyAuthorScope()),
-                author
+                new EmptyScopes()
+                    .With(
+                        new ReadOnlyAuthorScope(author)
+                    )
             )
                 .Branches()
                 .Branch();
@@ -93,12 +96,13 @@ public sealed class ScopeTests
         await seeding.Save(post);
         await seeding.Commit();
         var branch =
-            new ScopedMemory<Guid>(
+            new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                Guid.NewGuid()
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(Guid.NewGuid())
+                    )
             )
                 .Branches()
                 .Branch();
@@ -112,12 +116,13 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var branch =
-            new ScopedMemory<Guid>(
+            new ScopedMemory(
                 new RamMemory(new ExampleBlueprints()),
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new IndelibleAuthorScope()),
-                author
+                new EmptyScopes()
+                    .With(
+                        new IndelibleAuthorScope(author)
+                    )
             )
                 .Branches()
                 .Branch();
@@ -126,6 +131,52 @@ public sealed class ScopeTests
 
         Assert.Single(
             await branch.All<Post>()
+                .ToListAsync()
+        );
+    }
+
+    [Fact]
+    public async Task Recall_All_StaysInsideEachScope_WhenTheScopesDecideByDifferentValues()
+    {
+        var author = Guid.NewGuid();
+        var memory = new RamMemory(new ExampleBlueprints());
+        var seeding = memory.Branches()
+            .Branch();
+        await seeding.Save(
+            new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)
+        );
+        await seeding.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+        );
+        await seeding.Save(
+            new User(Guid.NewGuid(), "Ralph")
+        );
+        await seeding.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+        await seeding.Commit();
+        var recall =
+            new ScopedMemory(
+                memory,
+                new EmptyWarps(),
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(author)
+                    )
+                    .With(
+                        new UsernameScope("Ralph")
+                    )
+            )
+                .Recall();
+
+        Assert.Equal(
+            new[] { "mine", "Ralph" },
+            await recall.All<Post>()
+                .Select(post => post.Content)
+                .Concat(
+                    recall.All<User>()
+                        .Select(user => user.Username)
+                )
                 .ToListAsync()
         );
     }
@@ -141,12 +192,13 @@ public sealed class ScopeTests
         await seeding.Save(post);
         await seeding.Commit();
         var branch =
-            new ScopedMemory<Guid>(
+            new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new IndelibleAuthorScope()),
-                author
+                new EmptyScopes()
+                    .With(
+                        new IndelibleAuthorScope(author)
+                    )
             )
                 .Branches()
                 .Branch();

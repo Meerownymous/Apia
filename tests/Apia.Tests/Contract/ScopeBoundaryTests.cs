@@ -32,25 +32,27 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new ConditionedAuthorScope()),
-                author
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(author)
+                    )
             )
                 .Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
                 .ToListAsync(),
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps()
                     .With(
                         new StoreWideAllPosts(memory)
                     ),
-                new EmptyScopes<Guid>()
-                    .With(new ConditionedAuthorScope()),
-                author
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(author)
+                    )
             )
                 .Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
@@ -64,7 +66,7 @@ public sealed class ScopeBoundaryTests
         ITheoryMemories memories
     ) =>
         Assert.Empty(
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps()
                     .With(
@@ -72,9 +74,10 @@ public sealed class ScopeBoundaryTests
                             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
                         )
                     ),
-                new EmptyScopes<Guid>()
-                    .With(new ConditionedAuthorScope()),
-                Guid.NewGuid()
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(Guid.NewGuid())
+                    )
             )
                 .Aggregate(new AllPostsQuery())
                 .ToListAsync()
@@ -98,24 +101,26 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                reader
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(reader)
+                    )
             )
                 .Aggregate(
                     new UserFeedQuery(stranger.UserId, 20)
                 )
                 .CountAsync(),
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps()
                     .With(new HandWrittenUserFeed()),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                reader
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(reader)
+                    )
             )
                 .Aggregate(
                     new UserFeedQuery(stranger.UserId, 20)
@@ -144,25 +149,27 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                reader
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(reader)
+                    )
             )
                 .Projection(
                     new PostCountQuery(stranger)
                 ),
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps()
                     .With(
                         new HandWrittenPostCount(41)
                     ),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                reader
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(reader)
+                    )
             )
                 .Projection(
                     new PostCountQuery(stranger)
@@ -175,15 +182,16 @@ public sealed class ScopeBoundaryTests
     public async Task Projection_Result_ComesFromTheWarp_WhenTheWarpNamesNoScopedType(ITheoryMemories memories) =>
         Assert.Equal(
             41,
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps()
                     .With(
                         new HandWrittenMeasurementCount(41)
                     ),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                Guid.NewGuid()
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(Guid.NewGuid())
+                    )
             )
                 .Projection(new MeasurementCountQuery())
         );
@@ -193,15 +201,16 @@ public sealed class ScopeBoundaryTests
     public async Task Aggregate_Warp_IsOfferedTheScopesCondition_WhenTheScopeStatesOne(ITheoryMemories memories)
     {
         var offered = new List<Expression<Func<Post, bool>>>();
-        await new ScopedMemory<Guid>(
+        await new ScopedMemory(
             memories.Memory(new EmptyWarps()),
             new EmptyWarps()
                 .With(
                     new ConditionRecordingAllPosts(offered)
                 ),
-            new EmptyScopes<Guid>()
-                .With(new ConditionedAuthorScope()),
-            Guid.NewGuid()
+            new EmptyScopes()
+                .With(
+                    new ConditionedAuthorScope(Guid.NewGuid())
+                )
         )
             .Aggregate(new AllPostsQuery())
             .ToListAsync();
@@ -220,7 +229,7 @@ public sealed class ScopeBoundaryTests
         ITheoryMemories memories
     ) =>
         Assert.Empty(
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps()
                     .With(
@@ -228,9 +237,10 @@ public sealed class ScopeBoundaryTests
                             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
                         )
                     ),
-                new EmptyScopes<Guid>()
-                    .With(new ConditionedAuthorScope()),
-                Guid.NewGuid()
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(Guid.NewGuid())
+                    )
             )
                 .Branches()
                 .Branch()
@@ -296,27 +306,29 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                reader
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(reader)
+                    )
             )
                 .Aggregate(
                     new LatestPostsQuery(2)
                 )
                 .Select(post => post.Content)
                 .ToListAsync(),
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps()
                     .With(
                         new LimitFirstLatestPosts(memory)
                     ),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                reader
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(reader)
+                    )
             )
                 .Aggregate(
                     new LatestPostsQuery(2)
@@ -384,27 +396,29 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new ConditionedAuthorScope()),
-                reader
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(reader)
+                    )
             )
                 .Aggregate(
                     new LatestPostsQuery(2)
                 )
                 .Select(post => post.Content)
                 .ToListAsync(),
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps()
                     .With(
                         new NarrowedLatestPosts(memory)
                     ),
-                new EmptyScopes<Guid>()
-                    .With(new ConditionedAuthorScope()),
-                reader
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(reader)
+                    )
             )
                 .Aggregate(
                     new LatestPostsQuery(2)

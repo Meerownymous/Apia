@@ -280,7 +280,7 @@ public sealed class AnswerVerifyingWarpsTests
 
         Assert.Equal(
             new[] { "mine" },
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new AnswerVerifyingWarps(
                     new EmptyWarps()
@@ -288,9 +288,10 @@ public sealed class AnswerVerifyingWarpsTests
                             new LimitFirstLatestPosts(memory)
                         )
                 ),
-                new EmptyScopes<Guid>()
-                    .With(new ConditionedAuthorScope()),
-                reader
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(reader)
+                    )
             )
                 .Aggregate(
                     new LatestPostsQuery(10)
@@ -329,7 +330,7 @@ public sealed class AnswerVerifyingWarpsTests
         await branch.Commit();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () =>
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new AnswerVerifyingWarps(
                     new EmptyWarps()
@@ -337,9 +338,10 @@ public sealed class AnswerVerifyingWarpsTests
                             new LimitFirstLatestPosts(memory)
                         )
                 ),
-                new EmptyScopes<Guid>()
-                    .With(new ConditionedAuthorScope()),
-                reader
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(reader)
+                    )
             )
                 .Aggregate(
                     new LatestPostsQuery(1)

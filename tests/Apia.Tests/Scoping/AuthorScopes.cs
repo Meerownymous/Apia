@@ -4,12 +4,12 @@ using Xunit;
 
 namespace Apia.Tests.Scoping;
 
-/// <summary>The author rule as a test the process applies and as a condition a backend takes; a read answers the same through either.</summary>
-public sealed class AuthorScopes : TheoryData<IScope<Post, Guid>>
+/// <summary>The author rule for a given author, as a test the process applies and as a condition a backend takes; a read answers the same through either.</summary>
+public sealed class AuthorScopes : TheoryData<Func<Guid, IScope<Post>>>
 {
     public AuthorScopes()
     {
-        Add(new AuthorScope());
-        Add(new ConditionedAuthorScope());
+        Add(author => new AuthorScope(author));
+        Add(author => new ConditionedAuthorScope(author));
     }
 }

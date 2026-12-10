@@ -17,15 +17,14 @@ public sealed class ScopedMatchingTests
     public void Entities_Matching_HandsDownTheScopesConditionBesideTheCallers()
     {
         var asked = new List<IReadOnlyCollection<Expression<Func<Post, bool>>>>();
-        new ScopedEntities<Post, Guid>(
+        new ScopedEntities<Post>(
             new RecordedEntities<Post>(
                 new RamMemory(new ExampleBlueprints())
                     .Recall()
                     .Entities<Post>(),
                 asked
             ),
-            new ConditionedAuthorScope(),
-            Guid.NewGuid()
+            new ConditionedAuthorScope(Guid.NewGuid())
         )
             .Matching(post => post.LikeCount > 3);
 

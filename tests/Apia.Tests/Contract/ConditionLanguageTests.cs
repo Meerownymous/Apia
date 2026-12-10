@@ -364,12 +364,13 @@ public sealed class ConditionLanguageTests
             "a warp.",
             Assert.Throws<InvalidOperationException>(
                 () =>
-                    new ScopedMemory<Guid>(
+                    new ScopedMemory(
                         memories.Memory(new EmptyWarps()),
                         new EmptyWarps(),
-                        new EmptyScopes<Guid>()
-                            .With(new UntranslatableAuthorScope()),
-                        Guid.NewGuid()
+                        new EmptyScopes()
+                            .With(
+                                new UntranslatableAuthorScope(Guid.NewGuid())
+                            )
                     )
                         .All<Post>()
             ).Message

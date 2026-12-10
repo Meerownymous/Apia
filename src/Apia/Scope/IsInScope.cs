@@ -3,10 +3,10 @@ using Apia.Memory.Entities;
 
 namespace Apia.Scope;
 
-/// <summary>The condition a scope states for one filter value, admitting every entity where the scope leaves its rule to <see cref="IScope{T,TFilter}.Includes"/>.</summary>
-public sealed class IsInScope<T, TFilter>(IScope<T, TFilter> scope, TFilter filter)
+/// <summary>The condition a scope states, admitting every entity where the scope leaves its rule to <see cref="IScope{T}.Includes"/>.</summary>
+public sealed class IsInScope<T>(IScope<T> scope)
     : ConditionEnvelope<T>(() =>
-        scope.Condition(filter)
+        scope.Condition()
             .Match(
                 stated => stated,
                 _ =>

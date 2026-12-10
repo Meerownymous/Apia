@@ -13,7 +13,9 @@ public sealed class ScopedReadTests
 {
     [Theory]
     [ClassData(typeof(AuthorScopes))]
-    public async Task Entities_Matching_StreamsTheScopesEntitiesSatisfyingTheCondition(IScope<Post, Guid> scope)
+    public async Task Entities_Matching_StreamsTheScopesEntitiesSatisfyingTheCondition(
+        Func<Guid, IScope<Post>> scope
+    )
     {
         var author = Guid.NewGuid();
         var memory = new RamMemory(new ExampleBlueprints());
@@ -32,11 +34,10 @@ public sealed class ScopedReadTests
 
         Assert.Equal(
             new[] { "mine, liked" },
-            await new ScopedEntities<Post, Guid>(
+            await new ScopedEntities<Post>(
                 memory.Recall()
                     .Entities<Post>(),
-                scope,
-                author
+                scope(author)
             )
                 .Matching(post => post.LikeCount > 3)
                 .Select(post => post.Content)

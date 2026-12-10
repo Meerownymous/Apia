@@ -214,21 +214,21 @@ Every commit is all or nothing. Two branches racing over one entity end as one `
 
 ## Scopes
 
-A scope states what is visible, writable and deletable for one filter value, such as the signed-in user.
+A scope states what is visible, writable and deletable, such as the posts of the signed-in user, whose id it carries.
 
 ```csharp
-public sealed class ConditionedAuthorScope : IScope<Post, Guid>
+public sealed class ConditionedAuthorScope(Guid authorId) : IScope<Post>
 {
-    public bool Includes(Post entity, Guid authorId)  => entity.AuthorId == authorId;
-    public bool CanWrite(Post entity, Guid authorId)  => entity.AuthorId == authorId;
-    public bool CanDelete(Post entity, Guid authorId) => entity.AuthorId == authorId;
+    public bool Includes(Post entity)  => entity.AuthorId == authorId;
+    public bool CanWrite(Post entity)  => entity.AuthorId == authorId;
+    public bool CanDelete(Post entity) => entity.AuthorId == authorId;
 
-    public OneOf<Expression<Func<Post, bool>>, None> Condition(Guid authorId) =>
+    public OneOf<Expression<Func<Post, bool>>, None> Condition() =>
         (Expression<Func<Post, bool>>)(post => post.AuthorId == authorId);
 }
 
-var scoped = new ScopedMemory<Guid>(
-    memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new ConditionedAuthorScope()), signedInUserId);
+var scoped = new ScopedMemory(
+    memory, new EmptyWarps(), new EmptyScopes().With(new ConditionedAuthorScope(signedInUserId)));
 ```
 
 `Condition` hands the rule to the backend as an expression, or answers `None`. An id outside the scope reads as

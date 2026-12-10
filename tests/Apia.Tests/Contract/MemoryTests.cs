@@ -927,12 +927,13 @@ public sealed class MemoryTests
         await branch.Commit();
 
         Assert.True(
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                Guid.NewGuid()
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(Guid.NewGuid())
+                    )
             )
                 .Entity<Post>(post.PostId)
                 .Match(_ => false, _ => true)
@@ -961,12 +962,13 @@ public sealed class MemoryTests
         Assert.Equal(
             2,
             (
-                await new ScopedMemory<Guid>(
+                await new ScopedMemory(
                     memory,
                     new EmptyWarps(),
-                    new EmptyScopes<Guid>()
-                        .With(new AuthorScope()),
-                    author
+                    new EmptyScopes()
+                        .With(
+                            new AuthorScope(author)
+                        )
                 )
                     .All<Post>()
                     .ToListAsync()
@@ -994,12 +996,13 @@ public sealed class MemoryTests
         Assert.Equal(
             "mine",
             (
-                await new ScopedMemory<Guid>(
+                await new ScopedMemory(
                     memory,
                     new EmptyWarps(),
-                    new EmptyScopes<Guid>()
-                        .With(new AuthorScope()),
-                    author
+                    new EmptyScopes()
+                        .With(
+                            new AuthorScope(author)
+                        )
                 )
                     .Aggregate(new AllPostsQuery())
                     .ToListAsync()
@@ -1027,12 +1030,13 @@ public sealed class MemoryTests
         await branch.Commit();
 
         Assert.Empty(
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                reader
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(reader)
+                    )
             )
                 .Aggregate(
                     new UserFeedQuery(stranger.UserId, 20)
@@ -1057,12 +1061,13 @@ public sealed class MemoryTests
         );
         await seeding.Commit();
         var branch =
-            new ScopedMemory<Guid>(
+            new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                author
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(author)
+                    )
             )
                 .Branches()
                 .Branch();
@@ -1099,12 +1104,13 @@ public sealed class MemoryTests
 
         Assert.Equal(
             0,
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                Guid.NewGuid()
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(Guid.NewGuid())
+                    )
             )
                 .Branches()
                 .Branch()
@@ -1136,12 +1142,13 @@ public sealed class MemoryTests
 
         Assert.Equal(
             0,
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                author
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(author)
+                    )
             )
                 .Projection(
                     new PostCountQuery(stranger)
@@ -1168,12 +1175,13 @@ public sealed class MemoryTests
         Assert.Equal(
             "mine",
             (
-                await new ScopedMemory<Guid>(
+                await new ScopedMemory(
                     memory,
                     new EmptyWarps(),
-                    new EmptyScopes<Guid>()
-                        .With(new ConditionedAuthorScope()),
-                    author
+                    new EmptyScopes()
+                        .With(
+                            new ConditionedAuthorScope(author)
+                        )
                 )
                     .All<Post>()
                     .ToListAsync()

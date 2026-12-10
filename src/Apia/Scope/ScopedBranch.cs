@@ -15,26 +15,24 @@ namespace Apia.Scope;
 /// A removal reads the entity it tests through the given branch; given a <see cref="RememberingBranch"/>, a use
 /// case that reads what it then removes pays one read for both.
 /// </remarks>
-public sealed class ScopedBranch<TFilter>(
+public sealed class ScopedBranch(
     IBranch inner,
     IWarps warps,
-    IScopes<TFilter> scopes,
-    TFilter filter
+    IScopes scopes
 )
     : IBranch
 {
     public IRecall Recall() =>
-        new ScopedRecall<TFilter>(
+        new ScopedRecall(
             inner.Recall(),
             warps,
-            scopes,
-            filter
+            scopes
         );
 
     public Task Save<T>(T entity) =>
         scopes.Scope<T>()
             .Match(
-                scope => scope.CanWrite(entity, filter)
+                scope => scope.CanWrite(entity)
                     ? inner.Save(entity)
                     : throw new UnauthorizedAccessException(
                         $"Cannot save {typeof(T).Name}: the scope in force does not permit writing it."
@@ -54,13 +52,13 @@ public sealed class ScopedBranch<TFilter>(
 
     public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
 
-    private async Task Refuse<T>(IScope<T, TFilter> scope, Guid id)
+    private async Task Refuse<T>(IScope<T> scope, Guid id)
     {
         var stored = await inner.Entity<T>(id);
         stored.Switch(
             entity =>
             {
-                if (!scope.CanDelete(entity, filter))
+                if (!scope.CanDelete(entity))
                     throw new UnauthorizedAccessException(
                         $"Cannot delete {typeof(T).Name} {id}: the scope in force does not permit removing it."
                     );

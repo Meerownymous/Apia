@@ -4,21 +4,20 @@ using Apia.Query;
 
 namespace Apia.Scope;
 
-/// <summary>What a memory gives back within the scopes for one filter value, answering with the warps handed to it as far as the scopes let them.</summary>
-public sealed class ScopedRecall<TFilter>(
+/// <summary>What a memory gives back within the scopes, answering with the warps handed to it as far as the scopes let them.</summary>
+public sealed class ScopedRecall(
     IRecall inner,
     IWarps warps,
-    IScopes<TFilter> scopes,
-    TFilter filter
+    IScopes scopes
 )
     : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
-        new ScopedWarps<TFilter>(warps, scopes, filter)
+        new ScopedWarps(warps, scopes)
             .Results(
                 query,
                 this,
-                new ScopeConditions<TFilter>(scopes, filter)
+                new ScopeConditions(scopes)
             )
             .Match(
                 results => results,
@@ -26,7 +25,7 @@ public sealed class ScopedRecall<TFilter>(
             );
 
     public Task<T> Projection<T>(IProjectionQuery<T> query) =>
-        new ScopedWarps<TFilter>(warps, scopes, filter)
+        new ScopedWarps(warps, scopes)
             .Result(query, this)
             .Match(
                 result => result,
@@ -36,7 +35,7 @@ public sealed class ScopedRecall<TFilter>(
     public IEntities<T> Entities<T>() =>
         scopes.Scope<T>()
             .Match<IEntities<T>>(
-                scope => new ScopedEntities<T, TFilter>(inner.Entities<T>(), scope, filter),
+                scope => new ScopedEntities<T>(inner.Entities<T>(), scope),
                 _ => inner.Entities<T>()
             );
 }

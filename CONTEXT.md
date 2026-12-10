@@ -119,7 +119,4 @@ shorter way within every **Scope**. Names the entity types its own statement rea
 _Avoid_: Override, Boost, Speedup
 
 **Scope**:
-The rule deciding which entities are visible, writable and deletable for a **Filter**.
-
-**Filter**:
-The value a scope is evaluated against, such as the signed-in user's id.
+The rule deciding which entities are visible, writable and deletable, such as those of the signed-in user.

@@ -106,15 +106,16 @@ public sealed class WarpTests
     public async Task Projection_Result_ComesFromTheWarp_WhenTheScopedMemoryWasGivenOne() =>
         Assert.Equal(
             41,
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 new RamMemory(new ExampleBlueprints()),
                 new EmptyWarps()
                     .With(
                         new HandWrittenMeasurementCount(41)
                     ),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                Guid.NewGuid()
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(Guid.NewGuid())
+                    )
             )
                 .Projection(new MeasurementCountQuery())
         );
@@ -123,7 +124,7 @@ public sealed class WarpTests
     public async Task Projection_Result_ComesFromTheQuery_WhenTheScopedMemoryWasGivenNoWarp() =>
         Assert.Equal(
             0,
-            await new ScopedMemory<Guid>(
+            await new ScopedMemory(
                 new RamMemory(
                     new EmptyWarps()
                         .With(
@@ -132,9 +133,10 @@ public sealed class WarpTests
                     new ExampleBlueprints()
                 ),
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                Guid.NewGuid()
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(Guid.NewGuid())
+                    )
             )
                 .Projection(
                     new PostCountQuery(Guid.NewGuid())
