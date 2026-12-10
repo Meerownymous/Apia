@@ -10,7 +10,6 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
     private readonly Dictionary<Type, object> touched = new();
     private readonly List<Func<IStores, IStagedChanges>> types = new();
     private readonly List<Action<KeyedStagings>> copies = new();
-    private readonly List<IQuestion> questions = new();
 
     public IStaging<T> Staging<T>()
     {
@@ -23,18 +22,6 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
             types.Select(changes => changes(stores))
                 .ToList()
         );
-
-    public void Note(IQuestion question)
-    {
-        lock (questions)
-            questions.Add(question);
-    }
-
-    public IReadOnlyCollection<IQuestion> Questions()
-    {
-        lock (questions)
-            return questions.ToList();
-    }
 
     public IStagings Snapshot()
     {

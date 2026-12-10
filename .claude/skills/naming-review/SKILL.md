@@ -62,6 +62,14 @@ Write three files to the temp directory, all sorted so that siblings, the names 
 
 Done when the inventory's count matches a second count made another way, such as the declaration keywords in the source. An inventory cut by an output limit passes every name it dropped as sound.
 
+Then take the mechanical findings first, from the inventory alone, before any agent reads:
+
+- a thing that carries the bare name of what it implements, or that name in the other number (`Blueprint` implements `IBlueprints`, `Blob` implements `IBlob`);
+- a thing that leaves out the noun of what it implements;
+- what it implements in the plural where each thing is one, or in the singular where each thing is many.
+
+Each is a hard finding. Where the repo can enforce one at build time (a linter, an analyzer) and does not yet, propose that rule along with the rename: a name the build rejects is never reviewed again.
+
 ### 3. Spawn the three sub-agents in parallel
 
 **Cold reader prompt** carries the path of the names file and the brief, and leaves the repo unmentioned:

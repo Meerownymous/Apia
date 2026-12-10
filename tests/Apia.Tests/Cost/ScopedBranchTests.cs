@@ -19,7 +19,8 @@ public sealed class ScopedBranchTests
     public async Task Delete_ReadsNothingMore_WhenTheBranchReadTheEntity()
     {
         var asked = new List<IReadOnlyCollection<Guid>>();
-        var identities = new ExampleIdentities();
+        var identities = new ExampleBlueprint()
+            .Identities();
         var writings = new RamStagedWritings();
         var stores = new IdNotingStores(
             new RamStores(identities, writings),

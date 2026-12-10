@@ -45,12 +45,14 @@ build checks; a review holds the rest.
 
 - An object's name says what it is. `Handler`, `Producer` and `Factory` are avoided.
 - An interface is named for how it behaves, whoever uses it: `IGuard` gives each piece of work its turn.
-- A class is named for what is special about it: `StoreCommit` is an `ICommit`. Its interface's name without
-  the `I` says nothing special and is left free.
+- A class is named for what is special about it: `StoreCommit` is an `ICommit`. It carries the noun of
+  its interface in the number the interface has, and a word of its own. `Blueprint<T>`, an `IBlueprints`, broke both
+  halves: the bare name says nothing special, and the one class had the plural's interface. It became
+  `EntityBlueprint<T>`, an `IBlueprint`.
 - A method that returns something is a noun, and one that acts is a verb. A `bool` method states a fact: `Includes`,
   `CanWrite`.
-- A private static method is named like an object, for what it represents: `RowReadingTransaction` hands back a
-  transaction that reads rows. Its doc comment describes that, the mechanism left to the code.
+- A private static method is named like an object, for what it represents: `WithoutRevisions` hands back changes,
+  the revisions left out. Its doc comment describes that, the mechanism left to the code.
 - A constant is written in capitals and named for the quantity or the thing it is, its unit included: `MAX_LOG_BYTES`,
   `TURN_FILE_NAME`. A number that stands for something is a constant, and one built from others spells the sum:
   `HEAD_BYTES = LONG_DIGITS + 1`.
@@ -490,3 +492,5 @@ await recall
 | APIA2004 | warns | A broken expression body begins below its `=>`, and `await` stands beside the arrow. |
 | APIA2005 | warns | A line holds one step. |
 | APIA3001 | warns | A method, accessor, local function or lambda holds one return statement. |
+| APIA4001 | fails | A class carries a word of its own and the noun of its interface, in the interface's number; conditions, use cases and what an interface in -able describes pass. |
+| APIA4002 | fails | A constant is written in capitals. |

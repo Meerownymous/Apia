@@ -1,6 +1,6 @@
 using Apia.Composition;
 using Apia.Identity;
-using Apia.Memory;
+using Apia.Memory.Branch.Revisions;
 
 namespace Apia.Memory.Blobs;
 
@@ -10,7 +10,10 @@ namespace Apia.Memory.Blobs;
 /// </summary>
 public sealed class BlobFeature(IContents contents) : IFeature
 {
-    public IIdentities Identities<T>(IIdentities inner) => inner.With<BlobHead<T>>(head => head.Id);
+    public IIdentities Identities<T>(IIdentities inner) =>
+        inner
+            .With<BlobHead<T>>(head => head.Id)
+            .With<Revision<BlobHead<T>>>(revision => revision.Id);
 
     public IMemory Memory<T>(IIdentities identities, IMemory inner) =>
         new BlobMemory<T>(

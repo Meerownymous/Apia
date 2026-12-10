@@ -59,14 +59,11 @@ public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> sto
             new StoreBranches(
                 inTurn,
                 identities,
-                new AnswerConfirmingCommit(
-                    inTurn,
-                    new TurnTakingCommit(
-                        guard,
-                        new WritingPublishingCommit(
-                            writings,
-                            new TypeVersioningCommit(specialised)
-                        )
+                new TurnTakingCommit(
+                    guard,
+                    new WritingPublishingCommit(
+                        writings,
+                        new StoreCommit(specialised)
                     )
                 )
             )

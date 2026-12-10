@@ -21,7 +21,8 @@ public sealed class CommitComparisonTests
     public async Task Commit_AsksTheStoreNothing_WhenEveryReadStands(int read)
     {
         var asked = new List<IReadOnlyCollection<Guid>>();
-        var identities = new ExampleIdentities();
+        var identities = new ExampleBlueprint()
+            .Identities();
         var writings = new RamStagedWritings();
         var stores = new IdNotingStores(
             new RamStores(identities, writings),
@@ -65,7 +66,8 @@ public sealed class CommitComparisonTests
     public async Task Commit_AsksTheStoreOnce_WhenAReadMoved(int read)
     {
         var asked = new List<IReadOnlyCollection<Guid>>();
-        var identities = new ExampleIdentities();
+        var identities = new ExampleBlueprint()
+            .Identities();
         var writings = new RamStagedWritings();
         var stores = new IdNotingStores(
             new RamStores(identities, writings),

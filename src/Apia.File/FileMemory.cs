@@ -74,18 +74,15 @@ public sealed class FileMemory(
             new StoreBranches(
                 specialised,
                 identities,
-                new AnswerConfirmingCommit(
-                    specialised,
-                    new TurnTakingCommit(
-                        new DirectoryGuard(
-                            directory,
-                            TURN_FILE_NAME,
-                            new SemaphoreSlim(1, 1)
-                        ),
-                        new FilePublishingCommit(
-                            staged,
-                            new TypeVersioningCommit(specialised)
-                        )
+                new TurnTakingCommit(
+                    new DirectoryGuard(
+                        directory,
+                        TURN_FILE_NAME,
+                        new SemaphoreSlim(1, 1)
+                    ),
+                    new FilePublishingCommit(
+                        staged,
+                        new StoreCommit(specialised)
                     )
                 )
             )

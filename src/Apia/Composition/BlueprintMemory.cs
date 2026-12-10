@@ -1,6 +1,5 @@
 using Apia.Identity;
 using Apia.Memory;
-using Apia.Memory.Branch.Commit;
 using Apia.Query;
 
 namespace Apia.Composition;
@@ -14,10 +13,7 @@ public sealed class BlueprintMemory(IWarps warps, Func<IIdentities, IMemory> pla
         new WarpedMemory(
             warps,
             types.Memory(
-                plain(
-                    types.Identities()
-                        .With<TypeVersion>(version => version.Id)
-                )
+                plain(types.Identities())
             )
         )
     )

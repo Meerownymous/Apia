@@ -215,7 +215,7 @@ now holds one, or a stream through `All` or `Matching` or a query answering itse
 `stale.Answers` names each such question by its query. The commit asks a question again only where another commit
 wrote a type it opened, beside the branch's own changes as they stood when it asked, and a stale commit leaves the
 stores as they were ([ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md),
-[ADR-0038](docs/adr/0038-a-type-version-is-written-with-the-commit.md)). A query is deterministic: one that reads a
+[ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-types.md)). A query is deterministic: one that reads a
 clock or a random number answers Stale whenever it is asked again. Two answers are the same where they show the same
 values, so an answer that shows none, such as a query's blob, answers Stale once another commit wrote its type.
 

@@ -102,10 +102,10 @@ and the entity types it opened, so the commit asks it again
 **Changed answer**:
 A **Question** whose answer differs at commit, named by its query as the query prints.
 
-**Type version**:
-The version one entity type stands at, kept in the memory beside the entities and written anew by every commit that
-writes the type; a **Question** is asked again where its types show a newer one
-([ADR-0038](docs/adr/0038-a-type-version-is-written-with-the-commit.md)).
+**Revision**:
+An entity that stands for all entities of one type (`Revision<T>`), written anew by every commit that writes the type;
+a **Question** is asked again where a revision of its types moved
+([ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-types.md)).
 
 **Absent**:
 An id a branch read as empty, remembered so that an entity arriving under it makes the commit **Stale**.

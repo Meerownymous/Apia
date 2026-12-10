@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Apia.Identity;
 using Apia.Memory;
+using Apia.Memory.Branch.Revisions;
 
 namespace Apia.Composition;
 
@@ -38,7 +39,10 @@ public sealed class EntityBlueprint<T> : IBlueprint
     }
 
     public IIdentities Identities() =>
-        features.Aggregate(own, (known, feature) => feature.Identities<T>(known));
+        features.Aggregate(
+            own.With<Revision<T>>(revision => revision.Id),
+            (known, feature) => feature.Identities<T>(known)
+        );
 
     public IMemory Memory(IMemory inner) =>
         features.Aggregate(inner, (memory, feature) => feature.Memory<T>(own, memory));

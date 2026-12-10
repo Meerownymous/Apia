@@ -154,14 +154,11 @@ public sealed class PostgresMemory : MemoryEnvelope
             new StoreBranches(
                 stores,
                 identities,
-                new AnswerConfirmingCommit(
+                new RetryingCommit(
                     stores,
-                    new RetryingCommit(
-                        stores,
-                        new TurnTakingCommit(
-                            commits,
-                            new PostgresCommit(store, identities, specialised)
-                        )
+                    new TurnTakingCommit(
+                        commits,
+                        new PostgresCommit(store, identities, specialised)
                     )
                 )
             )

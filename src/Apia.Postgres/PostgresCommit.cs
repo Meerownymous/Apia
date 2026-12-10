@@ -6,7 +6,6 @@ using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Marten;
 using Marten.Services;
-using Npgsql;
 using OneOf;
 
 namespace Apia.Postgres;
@@ -24,18 +23,12 @@ public sealed class PostgresCommit(
         await using var connection = store.Storage.Database.CreateConnection();
         await connection.OpenAsync();
         // The transaction is opened here, so whatever Marten writes lands only when it is committed here.
-        // One that reads a whole table is refused as soon as another transaction writes a row of it.
-        await using var transaction = await (
-            staged.Questions().Count == 0
-                ? SerializableTransaction(connection)
-                : RowReadingTransaction(connection)
-        );
+        await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.Serializable);
         await using var session = store.LightweightSession(
             SessionOptions.ForTransaction(transaction)
         );
-        var outcome = await new TypeVersioningCommit(
-            new PostgresStores(session, identities, stores),
-            VERSIONS_PER_TYPE
+        var outcome = await new StoreCommit(
+            new PostgresStores(session, identities, stores)
         )
             .Outcome(staged);
         // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.
@@ -46,26 +39,7 @@ public sealed class PostgresCommit(
 
     })
 {
-    /// <summary>The number of versions kept of each type.</summary>
-    // Every memory over one database has to use the same number.
-    private const int VERSIONS_PER_TYPE = 64;
-
-    /// <summary>A serializable transaction of the connection.</summary>
-    private static async Task<NpgsqlTransaction> SerializableTransaction(NpgsqlConnection connection) => await
-        connection.BeginTransactionAsync(IsolationLevel.Serializable);
-
-    /// <summary>A serializable transaction of the connection that reads rows by their index.</summary>
-    private static async Task<NpgsqlTransaction> RowReadingTransaction(NpgsqlConnection connection)
-    {
-        var transaction = await SerializableTransaction(connection);
-        await using var command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = "set local enable_seqscan = off";
-        await command.ExecuteNonQueryAsync();
-        return transaction;
-    }
-
-    /// <summary>Creates the document tables of these changes, and the one of the type versions.</summary>
+    /// <summary>Creates the document tables of these changes.</summary>
     private static async Task CreateTables(
         IDocumentStore store,
         IIdentities identities,
@@ -73,7 +47,7 @@ public sealed class PostgresCommit(
         IStagings staged
     )
     {
-        var documents = new HashSet<Type> { typeof(TypeVersion) };
+        var documents = new HashSet<Type>();
         await using var session = store.LightweightSession();
         // Asking for the changes notes each document type. Naming them throws for an entity no id can be read
         // from, ahead of anything Marten would say about its type.

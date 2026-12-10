@@ -6,7 +6,7 @@ using System.Text.Json.Serialization.Metadata;
 using Apia.Identity;
 using OneOf;
 
-namespace Apia.Memory.Branch;
+namespace Apia.Memory.Branch.Questions;
 
 /// <summary>
 /// An identity of results by the values they show, each value shown as the type it is; a result that shows none, or
