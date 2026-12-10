@@ -38,12 +38,12 @@ public sealed class BlueprintMemoryTests
     [Fact]
     public void Recall_StatesTheIdentitiesOfEveryBlueprint()
     {
-        var stated = new List<IIdentities>();
+        var statedIdentities = new List<IIdentities>();
         new BlueprintMemory(
             new EmptyWarps(),
             identities =>
             {
-                stated.Add(identities);
+                statedIdentities.Add(identities);
                 return new RamMemory(new ExampleBlueprint());
             },
             new EntityBlueprint<User>(user => user.UserId),
@@ -52,10 +52,10 @@ public sealed class BlueprintMemoryTests
             .Recall();
 
         Assert.True(
-            stated.Single()
+            statedIdentities.Single()
                 .Identity<User>()
                 .Match(_ => true, _ => false)
-                    && stated.Single()
+                    && statedIdentities.Single()
                         .Identity<Post>()
                         .Match(_ => true, _ => false)
         );
@@ -64,12 +64,12 @@ public sealed class BlueprintMemoryTests
     [Fact]
     public void MakesThePlainMemoryOnce()
     {
-        var stated = new List<IIdentities>();
+        var statedIdentities = new List<IIdentities>();
         var memory = new BlueprintMemory(
             new EmptyWarps(),
             identities =>
             {
-                stated.Add(identities);
+                statedIdentities.Add(identities);
                 return new RamMemory(new ExampleBlueprint());
             },
             new EntityBlueprint<User>(user => user.UserId)
@@ -77,23 +77,23 @@ public sealed class BlueprintMemoryTests
         memory.Recall();
         memory.Branches();
 
-        Assert.Single(stated);
+        Assert.Single(statedIdentities);
     }
 
     [Fact]
     public void MakesNoPlainMemory_BeforeItIsAsked()
     {
-        var stated = new List<IIdentities>();
+        var statedIdentities = new List<IIdentities>();
         var _ = new BlueprintMemory(
             new EmptyWarps(),
             identities =>
             {
-                stated.Add(identities);
+                statedIdentities.Add(identities);
                 return new RamMemory(new ExampleBlueprint());
             },
             new EntityBlueprint<User>(user => user.UserId)
         );
 
-        Assert.Empty(stated);
+        Assert.Empty(statedIdentities);
     }
 }

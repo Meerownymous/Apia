@@ -10,15 +10,15 @@ namespace Apia.Postgres;
 /// Stores that open a session of their own for each read and refuse every write with InvalidOperationException.
 /// </summary>
 public sealed class SessionOpeningStores(
-    IDocumentStore store, IIdentities identities, ITargetedStores<IDocumentSession> specialised
+    IDocumentStore store, IIdentities identities, ITargetedStores<IDocumentSession> specialisedStores
 )
     : IStores
 {
-    public IStore<T> Store<T>() => new SessionOpeningStore<T>(store, identities, specialised);
+    public IStore<T> Store<T>() => new SessionOpeningStore<T>(store, identities, specialisedStores);
 
     /// <summary>The entities, each read in a session of its own.</summary>
     private sealed class SessionOpeningStore<T>(
-        IDocumentStore store, IIdentities identities, ITargetedStores<IDocumentSession> specialised
+        IDocumentStore store, IIdentities identities, ITargetedStores<IDocumentSession> specialisedStores
     )
         : IStore<T>
     {
@@ -56,7 +56,7 @@ public sealed class SessionOpeningStores(
                 yield return entity;
         }
 
-        public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read) =>
+        public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads) =>
             throw new InvalidOperationException(
                 $"The entities of {typeof(T).Name} were written past a commit. A commit to Postgres writes them in "
                 + "its own transaction: save through a branch and commit it."
@@ -64,7 +64,7 @@ public sealed class SessionOpeningStores(
 
         /// <summary>The store in the given session.</summary>
         private IStore<T> Opened(IDocumentSession session) =>
-            new PostgresStores(session, identities, specialised)
+            new PostgresStores(session, identities, specialisedStores)
                 .Store<T>();
     }
 }

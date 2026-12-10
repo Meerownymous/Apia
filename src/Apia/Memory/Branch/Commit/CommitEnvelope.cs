@@ -6,7 +6,7 @@ namespace Apia.Memory.Branch.Commit;
 public abstract class CommitEnvelope(Func<IStagings, Task<OneOf<Committed, Stale>>> stagingsAsOutcome) : ICommit
 {
     /// <summary>The commit that answers as the one given.</summary>
-    public CommitEnvelope(ICommit inner) : this(inner.Outcome) { }
+    public CommitEnvelope(ICommit inner) : this(inner.Write) { }
 
-    public Task<OneOf<Committed, Stale>> Outcome(IStagings staged) => stagingsAsOutcome(staged);
+    public Task<OneOf<Committed, Stale>> Write(IStagings staged) => stagingsAsOutcome(staged);
 }

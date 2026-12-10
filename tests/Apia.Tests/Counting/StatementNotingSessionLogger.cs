@@ -5,23 +5,23 @@ using Npgsql;
 namespace Apia.Tests.Counting;
 
 /// <summary>The logger of one Marten session, noting every statement, each of a batch on its own.</summary>
-public sealed class StatementNotingSessionLogger(List<string> executed) : IMartenSessionLogger
+public sealed class StatementNotingSessionLogger(List<string> statements) : IMartenSessionLogger
 {
-    public void LogSuccess(NpgsqlCommand command) => executed.Add(command.CommandText);
+    public void LogSuccess(NpgsqlCommand command) => statements.Add(command.CommandText);
 
-    public void LogFailure(NpgsqlCommand command, Exception thrown) => executed.Add(command.CommandText);
+    public void LogFailure(NpgsqlCommand command, Exception exception) => statements.Add(command.CommandText);
 
     public void LogSuccess(NpgsqlBatch batch) =>
-        executed.AddRange(
+        statements.AddRange(
             batch.BatchCommands.Select<NpgsqlBatchCommand, string>(sent => sent.CommandText)
         );
 
-    public void LogFailure(NpgsqlBatch batch, Exception thrown) =>
-        executed.AddRange(
+    public void LogFailure(NpgsqlBatch batch, Exception exception) =>
+        statements.AddRange(
             batch.BatchCommands.Select<NpgsqlBatchCommand, string>(sent => sent.CommandText)
         );
 
-    public void LogFailure(Exception thrown, string message) => executed.Add(message);
+    public void LogFailure(Exception exception, string message) => statements.Add(message);
 
     public void RecordSavedChanges(IDocumentSession session, IChangeSet commit)
     {

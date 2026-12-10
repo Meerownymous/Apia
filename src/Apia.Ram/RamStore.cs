@@ -37,11 +37,11 @@ public sealed class RamStore<T>(IIdentity<T> identity, IStagedWritings writings)
             )
             .ToAsyncEnumerable();
 
-    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read) =>
+    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads) =>
         new StaleIds(
-            read,
+            reads,
             StoredVersions(
-                new ReadIds(read)
+                new ReadIds(reads)
             )
         )
             .Any()

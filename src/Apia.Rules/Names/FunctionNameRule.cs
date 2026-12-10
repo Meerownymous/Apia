@@ -56,8 +56,8 @@ public sealed class FunctionNameRule : DiagnosticAnalyzer
     /// Whether it is a function of one thing to another; one that answers a fact, acts, or answers what its caller
     /// picks is none.
     /// </summary>
-    private static bool MakesOneOfAnother(ITypeSymbol? declared) =>
-        declared is INamedTypeSymbol { Name: "Func", Arity: 2 } function
+    private static bool MakesOneOfAnother(ITypeSymbol? symbol) =>
+        symbol is INamedTypeSymbol { Name: "Func", Arity: 2 } function
         && function.ContainingNamespace.ToDisplayString() == "System"
         && function.TypeArguments[1] is { SpecialType: not SpecialType.System_Boolean } made
         && made is not ITypeParameterSymbol

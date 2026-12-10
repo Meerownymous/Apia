@@ -36,8 +36,10 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - An object's name says what it IS. Handler, Producer and Factory are avoided.
 - An interface is named for how it behaves, whoever uses it: IGuard.
 - A class is named for what is special about it: StoreCommit over ICommit. It carries the noun of its interface in the number the interface has, and a word of its own: never `Blueprint` for an IBlueprints.
-- A method and a function have their own shapes (Methods and functions). The doc comment of a private static method describes what it represents, the mechanism left to the code.
-- An adjective needs its noun, for a name read alone answers "what?": `Plain()` → `PlainMemory()`. A participle takes its noun from the argument: `Imprinted(memory)`.
+- The pillars of the library are pictures and carry its story: Memory, Recall, Blueprint, Branch, Warp. Each lends its picture to the names around it: a blueprint imprints, a warp bypasses. Every other word is meant literally.
+- A method and a function have their own shapes (Methods and functions).
+- A private static method is named like an object, for what it represents: WithoutRevisions. Its doc comment describes that, the mechanism left to the code.
+- An adjective needs its noun, for a name read alone answers "what?": `Plain()` → `PlainMemory()`. A participle takes its noun from the argument: `Imprinted(memory)`. This holds for parameters and locals too: `rested` → `revisionReads`. The standing adjectives (Words) stand alone, and so does a bool, for it states a fact: `known`.
 - The analyzers APIA4001 and APIA4002 hold the build to the noun of the interface and the capitals of a constant. The rest is held by the questions below, ahead of the first build: a name that fails one is never shown.
 - A constant is written in capitals and named for the quantity or the thing it is, its unit included: MAX_LOG_BYTES, TURN_FILE_NAME. A number that stands for something is a constant, and one built from others spells the sum: LONG_DIGITS + 1.
 - A name leaves the word Type out, and so does every sentence about the domain: a doc comment, the glossary, a report. They speak of the entity, where the signature already says `<T>`: "The store of one entity" stands for "The store of entities of type T". What an `IBlueprint[]` hands over are `blueprints`. The analyzers APIA4003 and APIA4004 hold doc comments and names to it.
@@ -76,23 +78,25 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - hands out something of its own → noun: `memory.Recall()`
 - gives back what it is handed, changed → participle: `blueprint.Imprinted(memory)`, `Included(results)`
 - gives back its collection, one thing more or less → With, Without: `identities.With(member)`, `WithoutRevisions(changes)`
-- acts → verb: `branch.Save(post)`
+- makes something else of what it is handed → what it makes: `Summaries(author)`; where only the form changes, AsX: `AsJson(results)`
+- acts → verb, and it stays one where it answers what came of it: `branch.Commit()`, `guard.Run(work)`
 - answers a bool → the fact: `scope.Includes(post)`
 - a function handed over that makes one thing of another → XasY: `Func<IIdentities, IMemory> identitiesAsMemory`
-- a function that takes nothing or several things → what it gives: `now`, `answer`; that answers a bool → the fact: `holds`
+- a function that takes nothing or several things → what it gives: `now`, `answer`; that answers a bool → the fact: `bypasses`
 
 Finding one:
 
 1. Write the call as its caller has it, a gap for the name: `blueprint.___(memory)`.
-2. Say what the owner does to the argument, with the verb its own name brings along: a blueprint imprints, a scope narrows, a warp bends. The shape turns the verb into the name.
+2. Say what the owner does to the argument, with the verb its own name brings along: a blueprint imprints, a scope narrows, a warp bypasses. The shape turns the verb into the name.
 3. Write three candidates, and hold each against the questions. Memory leaves open what the signature leaves open, Extended would be true of any decorator, Imprinted stays.
 4. Read the call aloud: `blueprint.Imprinted(memory)`.
+5. Where every candidate fails, the signature is at fault: a parameter too many, or two jobs in one. Change it, and the name is there: `IIdentities Extended<T>(IIdentities)` → `IIdentities Identities<T>()`.
 
 The analyzers APIA4005 and APIA4006 hold the build to XasY and to the participle.
 
 ### Words
 
-A word has one meaning throughout, and a meaning has one word. `CONTEXT.md` holds the words of the domain and those to avoid. given: handed over in the constructor or the call. inner: the parameter a decorator decorates. staged: waiting to be written. stored: written, and there for everyone. Noting: writing down what passes, into what it is given. Verifying: letting pass what holds, throwing at the rest. Resolving: putting the value in place of what stands for it. TurnTaking: running while it holds a turn of a guard. Remembering: answering again with what it answered before. Forbidding: answering that it is not allowed. Belonging: planted along with the entity it belongs to.
+A word has one meaning throughout, and a meaning has one word. `CONTEXT.md` holds the words of the domain and those to avoid. given: handed over in the constructor or the call. inner: the parameter a decorator decorates. staged: waiting to be written. stored: written, and there for everyone. saved, removed: handed over to be written, to be deleted. These six are the standing adjectives. Noting: writing down what passes, into what it is given. Verifying: letting pass what holds, throwing at the rest. Resolving: putting the value in place of what stands for it. TurnTaking: running while it holds a turn of a guard. Remembering: answering again with what it answered before. Forbidding: answering that it is not allowed. Belonging: planted along with the entity it belongs to.
 
 ### Questions to a name
 
@@ -100,7 +104,7 @@ Each question has turned a name down before.
 
 - Is it true wherever the object is used? BranchContents → LocationNotingContents
 - Would it be false for every other implementer? CommitStep → StoreCommit
-- Is every word meant literally? Vault → Entities, PatientCommitStep → RetryingCommit
+- Is every word meant literally, the pillars aside? Vault → Entities, PatientCommitStep → RetryingCommit
 - Is the adjective true of its noun? TranslatableEntities → ConditionVerifyingEntities
 - Does it say which kind of object it is? GivenPostCount → GivenPostCountWarp, LabelsOfPost → BelongingTags
 - Does its noun belong to an interface it implements? AuthorScopes → AuthorScopeBundle

@@ -11,9 +11,9 @@ namespace Apia.Memory.Blobs;
 /// </summary>
 public sealed class RawDataRemovingBranch<TDetails>(
     IContents contents,
-    IReadOnlyCollection<Guid> written,
-    IReadOnlyCollection<Guid> unnamed,
-    IRecall committed,
+    IReadOnlyCollection<Guid> writtenLocations,
+    IReadOnlyCollection<Guid> unnamedLocations,
+    IRecall committedRecall,
     IBranch inner
 )
     : IBranch
@@ -34,16 +34,16 @@ public sealed class RawDataRemovingBranch<TDetails>(
 
     public async Task<OneOf<Committed, Stale>> Commit()
     {
-        var outcome = await Outcome();
+        var outcome = await CommitInner();
         // Removed once the outcome is known, so a failing removal leaves the commit as it went.
         await Remove(
-            outcome.Match(_ => unnamed, _ => written)
+            outcome.Match(_ => unnamedLocations, _ => writtenLocations)
         );
         return outcome;
     }
 
-    /// <summary>The outcome of the commit.</summary>
-    private async Task<OneOf<Committed, Stale>> Outcome()
+    /// <summary>The inner commit, and where it throws the removal of the raw data it left.</summary>
+    private async Task<OneOf<Committed, Stale>> CommitInner()
     {
         try
         {
@@ -64,7 +64,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
     {
         try
         {
-            await Remove(await Stands() ? unnamed : written);
+            await Remove(await Stands() ? unnamedLocations : writtenLocations);
         }
         catch (Exception)
         {
@@ -72,12 +72,12 @@ public sealed class RawDataRemovingBranch<TDetails>(
     }
 
     /// <summary>Removes the given raw data, as far as the contents let go of it.</summary>
-    private async Task Remove(IReadOnlyCollection<Guid> leftover)
+    private async Task Remove(IReadOnlyCollection<Guid> locations)
     {
         try
         {
-            if (leftover.Count > 0)
-                await contents.Remove(leftover);
+            if (locations.Count > 0)
+                await contents.Remove(locations);
         }
         catch (Exception)
         {
@@ -89,7 +89,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
     {
         var stands = false;
         foreach (var (id, location) in saved)
-            stands = stands || await committed.Entity<BlobHead<TDetails>>(id)
+            stands = stands || await committedRecall.Entity<BlobHead<TDetails>>(id)
                 .Match(head => head.Location == location, _ => false);
         return stands;
     }

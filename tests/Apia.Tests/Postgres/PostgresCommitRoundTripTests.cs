@@ -21,10 +21,10 @@ public sealed class PostgresCommitRoundTripTests
             connection.Length == 0,
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
-        var counted = new List<int>();
-        foreach (var read in new[] { 1, 50 })
+        var counts = new List<int>();
+        foreach (var readCount in new[] { 1, 50 })
         {
-            var executed = new List<string>();
+            var statements = new List<string>();
             var memory = new PostgresMemory(
                 DocumentStore.For(options =>
                 {
@@ -34,7 +34,7 @@ public sealed class PostgresCommitRoundTripTests
                     options.Schema.For<Post>()
                         .Identity(post => post.PostId);
                     options.Logger(
-                        new RoundTripNotingLogger(executed)
+                        new RoundTripNotingLogger(statements)
                     );
                 }),
                 new EmptyWarps(),
@@ -43,25 +43,25 @@ public sealed class PostgresCommitRoundTripTests
                 ),
                 new ExampleBlueprint()
             );
-            var posts = Enumerable.Range(0, read)
+            var posts = Enumerable.Range(0, readCount)
                 .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
                 .ToList();
-            var seeding = memory.Branches()
+            var seedingBranch = memory.Branches()
                 .Branch();
             foreach (var post in posts)
-                await seeding.Save(post);
-            await seeding.Commit();
+                await seedingBranch.Save(post);
+            await seedingBranch.Commit();
             var branch = memory.Branches()
                 .Branch();
             foreach (var post in posts)
                 await branch.Entity<Post>(post.PostId);
             await branch.Save(posts[0] with { Content = "rewritten" });
-            executed.Clear();
+            statements.Clear();
             await branch.Commit();
-            counted.Add(executed.Count);
+            counts.Add(statements.Count);
         }
 
-        Assert.Equal(counted[0], counted[1]);
+        Assert.Equal(counts[0], counts[1]);
     }
 
     [SkippableFact]
@@ -72,7 +72,7 @@ public sealed class PostgresCommitRoundTripTests
             connection.Length == 0,
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
-        var executed = new List<string>();
+        var statements = new List<string>();
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
             {
@@ -82,7 +82,7 @@ public sealed class PostgresCommitRoundTripTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
                 options.Logger(
-                    new RoundTripNotingLogger(executed)
+                    new RoundTripNotingLogger(statements)
                 );
             }),
             new EmptyWarps(),
@@ -92,18 +92,18 @@ public sealed class PostgresCommitRoundTripTests
             new ExampleBlueprint()
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(post);
-        await seeding.Commit();
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
         var branch = memory.Branches()
             .Branch();
         await branch.Entity<Post>(post.PostId);
         await branch.Save(post with { Content = "rewritten" });
-        executed.Clear();
+        statements.Clear();
         await branch.Commit();
 
-        Assert.Equal(new[] { "batch of 3" }, executed);
+        Assert.Equal(new[] { "batch of 3" }, statements);
     }
 
     [SkippableFact]
@@ -114,7 +114,7 @@ public sealed class PostgresCommitRoundTripTests
             connection.Length == 0,
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
-        var executed = new List<string>();
+        var statements = new List<string>();
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
             {
@@ -126,7 +126,7 @@ public sealed class PostgresCommitRoundTripTests
                 options.Schema.For<Comment>()
                     .Identity(comment => comment.CommentId);
                 options.Logger(
-                    new RoundTripNotingLogger(executed)
+                    new RoundTripNotingLogger(statements)
                 );
             }),
             new EmptyWarps(),
@@ -136,23 +136,23 @@ public sealed class PostgresCommitRoundTripTests
             new ExampleBlueprint()
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(post);
-        await seeding.Save(
+        await seedingBranch.Save(post);
+        await seedingBranch.Save(
             new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "first", DateTime.UnixEpoch)
         );
-        await seeding.Commit();
+        await seedingBranch.Commit();
         var branch = memory.Branches()
             .Branch();
         await branch.Save(post with { Content = "rewritten" });
         await branch.Save(
             new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "second", DateTime.UnixEpoch)
         );
-        executed.Clear();
+        statements.Clear();
         await branch.Commit();
 
-        Assert.Equal(new[] { "batch of 4" }, executed);
+        Assert.Equal(new[] { "batch of 4" }, statements);
     }
 
     [SkippableFact]
@@ -163,7 +163,7 @@ public sealed class PostgresCommitRoundTripTests
             connection.Length == 0,
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
-        var executed = new List<string>();
+        var statements = new List<string>();
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
             {
@@ -175,7 +175,7 @@ public sealed class PostgresCommitRoundTripTests
                 options.Schema.For<Comment>()
                     .Identity(comment => comment.CommentId);
                 options.Logger(
-                    new RoundTripNotingLogger(executed)
+                    new RoundTripNotingLogger(statements)
                 );
             }),
             new EmptyWarps(),
@@ -186,21 +186,21 @@ public sealed class PostgresCommitRoundTripTests
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var comment = new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "first", DateTime.UnixEpoch);
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(post);
-        await seeding.Save(comment);
-        await seeding.Commit();
+        await seedingBranch.Save(post);
+        await seedingBranch.Save(comment);
+        await seedingBranch.Commit();
         var branch = memory.Branches()
             .Branch();
         await branch.Entity<Post>(post.PostId);
         await branch.Entity<Comment>(comment.CommentId);
         await branch.Save(post with { Content = "rewritten" });
         await branch.Save(comment with { Text = "rewritten" });
-        executed.Clear();
+        statements.Clear();
         await branch.Commit();
 
-        Assert.Equal(new[] { "batch of 6" }, executed);
+        Assert.Equal(new[] { "batch of 6" }, statements);
     }
 
     [SkippableFact]
@@ -211,7 +211,7 @@ public sealed class PostgresCommitRoundTripTests
             connection.Length == 0,
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
-        var executed = new List<string>();
+        var statements = new List<string>();
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
             {
@@ -221,7 +221,7 @@ public sealed class PostgresCommitRoundTripTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
                 options.Logger(
-                    new RoundTripNotingLogger(executed)
+                    new RoundTripNotingLogger(statements)
                 );
             }),
             new EmptyWarps(),
@@ -231,21 +231,21 @@ public sealed class PostgresCommitRoundTripTests
             new ExampleBlueprint()
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(post);
-        await seeding.Commit();
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
         var branch = memory.Branches()
             .Branch();
         await branch.Entity<Post>(post.PostId);
-        var meddling = memory.Branches()
+        var meddlingBranch = memory.Branches()
             .Branch();
-        await meddling.Save(post with { Content = "meddled" });
-        await meddling.Commit();
+        await meddlingBranch.Save(post with { Content = "meddled" });
+        await meddlingBranch.Commit();
         await branch.Save(post with { Content = "rewritten" });
-        executed.Clear();
+        statements.Clear();
         await branch.Commit();
 
-        Assert.Equal(new[] { "batch of 3" }, executed);
+        Assert.Equal(new[] { "batch of 3" }, statements);
     }
 }

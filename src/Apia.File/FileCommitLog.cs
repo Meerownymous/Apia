@@ -39,14 +39,14 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         await gate.WaitAsync();
         try
         {
-            var known = Current(
+            var knownState = Current(
                 latest.Match(state => state, _ => Empty(Newest()))
             );
-            var file = new FileInfo(known.Log);
+            var file = new FileInfo(knownState.Log);
             var length = file.Exists ? file.Length : 0;
-            var read = length > known.Length ? await ReadOn(known, length) : known;
-            latest = read;
-            return read;
+            var readState = length > knownState.Length ? await ReadOn(knownState, length) : knownState;
+            latest = readState;
+            return readState;
         }
         finally
         {
@@ -57,11 +57,11 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     public async Task Append(
         LogState basis,
         IReadOnlyCollection<OneOf<EntitySave, EntityRemoval>> changes,
-        IReadOnlyCollection<string> waiting
+        IReadOnlyCollection<string> waitingSteps
     )
     {
         Directory.CreateDirectory(directory);
-        var frame = Frame(basis.Sequence + 1, changes, waiting);
+        var frame = Frame(basis.Sequence + 1, changes, waitingSteps);
         await using var log = new FileStream(basis.Log, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
         try
         {
@@ -88,10 +88,10 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     public async Task<PendingMove> Successor(LogState basis, long sequence)
     {
         Directory.CreateDirectory(directory);
-        var pending = Path.Combine(directory, $".apia.{Guid.NewGuid():N}.pending");
+        var pendingPath = Path.Combine(directory, $".apia.{Guid.NewGuid():N}.pending");
         try
         {
-            await using (var log = new FileStream(pending, FileMode.Create, FileAccess.Write, FileShare.None))
+            await using (var log = new FileStream(pendingPath, FileMode.Create, FileAccess.Write, FileShare.None))
             {
                 await log.WriteAsync(
                     Encoding.ASCII.GetBytes($"{sequence:D19}\n")
@@ -99,13 +99,13 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                 log.Flush(flushToDisk: true);
             }
             return new PendingMove(
-                pending,
+                pendingPath,
                 Log(basis.Generation + 1)
             );
         }
         catch
         {
-            System.IO.File.Delete(pending);
+            System.IO.File.Delete(pendingPath);
             throw;
         }
     }
@@ -118,15 +118,15 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         Directory.Exists(directory)
             ? Directory.EnumerateFiles(directory, ".apia.*.log")
                 .Select(log => Path.GetFileName(log)[".apia.".Length..^".log".Length])
-                .Select(generation => long.TryParse(generation, out var parsed) ? parsed : 0)
+                .Select(generation => long.TryParse(generation, out var number) ? number : 0)
                 .DefaultIfEmpty(0)
                 .Max()
             : 0;
 
     /// <summary>The known state while its log is the newest, else the empty state of the newest log.</summary>
-    private LogState Current(LogState known)
+    private LogState Current(LogState knownState)
     {
-        var generation = known.Generation;
+        var generation = knownState.Generation;
         // Older logs go oldest first, so a log that is gone leaves the newest to be looked up among the files.
         // The successor is asked for first: a log still standing after its successor was found missing had none.
         while (System.IO.File.Exists(
@@ -137,7 +137,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             Log(generation)
         ))
             generation = Newest();
-        return generation == known.Generation ? known : Empty(generation);
+        return generation == knownState.Generation ? knownState : Empty(generation);
     }
 
     /// <summary>The state of a log of this generation that holds nothing.</summary>
@@ -153,21 +153,21 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         );
 
     /// <summary>The state with every whole frame added that the log holds behind it, up to this length.</summary>
-    private async Task<LogState> ReadOn(LogState known, long length)
+    private async Task<LogState> ReadOn(LogState knownState, long length)
     {
-        var bytes = new byte[length - known.Length];
-        await using (var log = new FileStream(known.Log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+        var bytes = new byte[length - knownState.Length];
+        await using (var log = new FileStream(knownState.Log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
         {
-            log.Seek(known.Length, SeekOrigin.Begin);
+            log.Seek(knownState.Length, SeekOrigin.Begin);
             await log.ReadExactlyAsync(bytes);
         }
-        return known.Length == 0
-            ? Headed(known, bytes)
-            : Framed(known, bytes, known.Length);
+        return knownState.Length == 0
+            ? Headed(knownState, bytes)
+            : Framed(knownState, bytes, knownState.Length);
     }
 
     /// <summary>The state of a log read from its first byte: its head, where it stands whole, and its frames.</summary>
-    private static LogState Headed(LogState known, byte[] bytes) =>
+    private static LogState Headed(LogState knownState, byte[] bytes) =>
         bytes.Length >= HEAD_BYTES
             ? Number(
                 bytes.AsSpan(0, LONG_DIGITS)
@@ -175,24 +175,24 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                 .Match(
                     sequence =>
                         Framed(
-                            known with { Sequence = sequence, Length = HEAD_BYTES },
+                            knownState with { Sequence = sequence, Length = HEAD_BYTES },
                             bytes.AsSpan(HEAD_BYTES)
                                 .ToArray(),
                             HEAD_BYTES
                         ),
-                    _ => known
+                    _ => knownState
                 )
-            : known;
+            : knownState;
 
     /// <summary>
     /// The state with the whole frames among these bytes added, the bytes starting at this offset of the log;
     /// the last of them counts only where its checksum holds.
     /// </summary>
-    private static LogState Framed(LogState known, byte[] bytes, long offset)
+    private static LogState Framed(LogState knownState, byte[] bytes, long offset)
     {
         var frames = Frames(bytes);
-        var counted = frames.Count > 0 && !Holds(bytes, frames[^1]) ? frames.Take(frames.Count - 1) : frames;
-        return counted.Aggregate(known, (state, frame) => Added(state, bytes, frame, offset));
+        var countedFrames = frames.Count > 0 && !Holds(bytes, frames[^1]) ? frames.Take(frames.Count - 1) : frames;
+        return countedFrames.Aggregate(knownState, (state, frame) => Added(state, bytes, frame, offset));
     }
 
     /// <summary>Every frame these bytes hold whole, front to back, by where it starts, its sequence and length.</summary>
@@ -247,12 +247,12 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     /// <summary>The frame of these numbers, or <see cref="None"/> where one of them spells no number or the length is too great.</summary>
     private static OneOf<FrameSpan, None> Spelled(OneOf<long, None> sequence, OneOf<long, None> length, long at) =>
         sequence.Match(
-            counted =>
+            sequence =>
                 length.Match(
                     bytes =>
                         bytes <= int.MaxValue
                             ? OneOf<FrameSpan, None>.FromT0(
-                                new FrameSpan(at, counted, (int)bytes)
+                                new FrameSpan(at, sequence, (int)bytes)
                             )
                             : new None(typeof(FrameSpan)),
                     none => none
@@ -283,7 +283,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     private static LogState Added(LogState state, byte[] bytes, FrameSpan frame, long offset)
     {
         var logs = state.EntityLogs.ToBuilder();
-        var waiting = state.WaitingSteps.ToBuilder();
+        var waitingSteps = state.WaitingSteps.ToBuilder();
         var changes = state.ChangeCount;
         var at = (int)frame.Start + FRAME_HEAD_BYTES;
         var end = at + frame.BodyLength;
@@ -324,7 +324,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                     changes++;
                     break;
                 default:
-                    waiting.Add(line);
+                    waitingSteps.Add(line);
                     break;
             }
         }
@@ -334,7 +334,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             Length = offset + frame.Start + FRAME_HEAD_BYTES + frame.BodyLength + FRAME_TAIL_BYTES,
             ChangeCount = changes,
             EntityLogs = logs.ToImmutable(),
-            WaitingSteps = waiting.ToImmutable()
+            WaitingSteps = waitingSteps.ToImmutable()
         };
     }
 
@@ -349,9 +349,9 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     ) =>
         logs.TryGetValue(
             Path.Combine(folder, name),
-            out var known
+            out var knownLog
         )
-            ? known with { Sequence = sequence, Entries = known.Entries.SetItem(id, entry) }
+            ? knownLog with { Sequence = sequence, Entries = knownLog.Entries.SetItem(id, entry) }
             : new EntityLog(
                 folder,
                 name,
@@ -363,7 +363,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     private static byte[] Frame(
         long sequence,
         IReadOnlyCollection<OneOf<EntitySave, EntityRemoval>> changes,
-        IReadOnlyCollection<string> waiting
+        IReadOnlyCollection<string> waitingSteps
     )
     {
         using var body = new MemoryStream();
@@ -382,7 +382,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                         Encoding.UTF8.GetBytes($"R\t{removed.Directory}\t{removed.Name}\t{removed.Id:N}\n")
                     )
             );
-        foreach (var line in waiting)
+        foreach (var line in waitingSteps)
             body.Write(
                 Encoding.UTF8.GetBytes($"{line}\n")
             );
@@ -403,7 +403,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
 
     /// <summary>The number these decimal digits spell, or <see cref="None"/> where they spell none.</summary>
     private static OneOf<long, None> Number(ReadOnlySpan<byte> digits) =>
-        Utf8Parser.TryParse(digits, out long number, out var read) && read == digits.Length
+        Utf8Parser.TryParse(digits, out long number, out var digitCount) && digitCount == digits.Length
             ? number
             : new None(typeof(long));
 

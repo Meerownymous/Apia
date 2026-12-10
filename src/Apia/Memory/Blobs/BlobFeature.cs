@@ -10,8 +10,8 @@ namespace Apia.Memory.Blobs;
 /// </summary>
 public sealed class BlobFeature(IContents contents) : IFeature
 {
-    public IIdentities Extended<T>(IIdentities identities) =>
-        identities
+    public IIdentities Identities<T>() =>
+        new EmptyIdentities()
             .With<BlobHead<T>>(head => head.Id)
             .With<Revision<BlobHead<T>>>(revision => revision.Id);
 

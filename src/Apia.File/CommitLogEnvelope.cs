@@ -7,7 +7,7 @@ public abstract class CommitLogEnvelope(ICommitLog inner) : ICommitLog
 {
     public Task<LogState> State() => inner.State();
 
-    public Task Append(LogState basis, IReadOnlyCollection<OneOf<EntitySave, EntityRemoval>> changes, IReadOnlyCollection<string> waiting) => inner.Append(basis, changes, waiting);
+    public Task Append(LogState basis, IReadOnlyCollection<OneOf<EntitySave, EntityRemoval>> changes, IReadOnlyCollection<string> waitingSteps) => inner.Append(basis, changes, waitingSteps);
 
     public Task<PendingMove> Successor(LogState basis, long sequence) => inner.Successor(basis, sequence);
 }

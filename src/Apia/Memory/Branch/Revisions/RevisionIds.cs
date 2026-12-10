@@ -8,10 +8,10 @@ public sealed class RevisionIds() : ReadOnlyCollectionEnvelope<Guid>(() => ALL)
     // Every memory over one database has to use the same number.
     private const int REVISION_COUNT = 64;
 
-    private static readonly IReadOnlyCollection<Guid> ALL = Numbered(REVISION_COUNT);
+    private static readonly IReadOnlyCollection<Guid> ALL = NumberedIds(REVISION_COUNT);
 
     /// <summary>As many ids as given.</summary>
-    private static IReadOnlyCollection<Guid> Numbered(int count) =>
+    private static IReadOnlyCollection<Guid> NumberedIds(int count) =>
         Enumerable
             .Range(0, count)
             .Select(number => new Guid(number, 0x7265, 0x7669, "revision"u8.ToArray()))

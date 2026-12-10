@@ -31,9 +31,9 @@ public sealed class InterfaceInheritanceRule : DiagnosticAnalyzer
         var type = (INamedTypeSymbol)context.Symbol;
         if (type.TypeKind != TypeKind.Interface)
             return;
-        foreach (var inherited in type.Interfaces)
+        foreach (var parent in type.Interfaces)
             context.ReportDiagnostic(
-                Diagnostic.Create(DESCRIPTOR, type.Locations[0], type.Name, inherited.Name)
+                Diagnostic.Create(DESCRIPTOR, type.Locations[0], type.Name, parent.Name)
             );
     }
 }

@@ -38,10 +38,10 @@ public sealed class RamContents : IContents
     private static async Task Copy(Stream raw, Stream target)
     {
         var chunk = new byte[CHUNK_BYTES];
-        int read;
-        while ((read = await raw.ReadAsync(chunk)) > 0)
+        int readBytes;
+        while ((readBytes = await raw.ReadAsync(chunk)) > 0)
             await target.WriteAsync(
-                chunk.AsMemory(0, read)
+                chunk.AsMemory(0, readBytes)
             );
     }
 }

@@ -28,14 +28,14 @@ public sealed class WarpsWithProjectionTests
         );
 
     [Fact]
-    public async Task WarpsWithin_KeepAWarpThatHolds() =>
+    public async Task Within_KeepAWarpThatBypassesNone() =>
         Assert.Equal(
             41,
             await new EmptyWarps()
                 .With(
                     new GivenMeasurementCountWarp(41)
                 )
-                .WarpsWithin(
+                .Within(
                     new EmptyScopes()
                         .With(
                             new AuthorScope(Guid.NewGuid())
@@ -50,13 +50,13 @@ public sealed class WarpsWithProjectionTests
         );
 
     [Fact]
-    public void WarpsWithin_LeaveOutAWarpThatReadsWhatTheScopesCover() =>
+    public void Within_LeaveOutAWarpThatReadsWhatTheScopesCover() =>
         Assert.True(
             new EmptyWarps()
                 .With(
                     new GivenPostCountWarp(41)
                 )
-                .WarpsWithin(
+                .Within(
                     new EmptyScopes()
                         .With(
                             new AuthorScope(Guid.NewGuid())
@@ -71,14 +71,14 @@ public sealed class WarpsWithProjectionTests
         );
 
     [Fact]
-    public void WarpsWithin_KeepTheAggregateWarpTheyExtend() =>
+    public void Within_KeepTheAggregateWarpTheyExtend() =>
         Assert.True(
             new EmptyWarps()
                 .With(new BlankUserFeedWarp())
                 .With(
                     new GivenPostCountWarp(41)
                 )
-                .WarpsWithin(new EmptyScopes())
+                .Within(new EmptyScopes())
                 .Results(
                     new UserFeedQuery(Guid.NewGuid(), 3),
                     new RamMemory(new ExampleBlueprint())

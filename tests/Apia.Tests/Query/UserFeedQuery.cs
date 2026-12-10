@@ -15,15 +15,15 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
     private readonly int limit = limit;
 
     /// <summary>A warp of <see cref="UserFeedQuery"/>, handed the user and the limit the query asks with.</summary>
-    public abstract class WarpEnvelope(Func<Guid, int, IRecall, ICondition<UserPostSummary>, IAsyncEnumerable<UserPostSummary>> answer, Func<IScopes, bool> holds)
+    public abstract class WarpEnvelope(Func<Guid, int, IRecall, ICondition<UserPostSummary>, IAsyncEnumerable<UserPostSummary>> answer, Func<IScopes, bool> bypasses)
         : IAggregateWarp<UserFeedQuery, UserPostSummary>
     {
-        /// <summary>A warp that holds within every scope.</summary>
-        public WarpEnvelope(Func<Guid, int, IRecall, ICondition<UserPostSummary>, IAsyncEnumerable<UserPostSummary>> answer) : this(answer, _ => true)
+        /// <summary>A warp that bypasses no scope.</summary>
+        public WarpEnvelope(Func<Guid, int, IRecall, ICondition<UserPostSummary>, IAsyncEnumerable<UserPostSummary>> answer) : this(answer, _ => false)
         {
         }
 
-        public bool HoldsWithin(IScopes scopes) => holds(scopes);
+        public bool Bypasses(IScopes scopes) => bypasses(scopes);
 
         public IAsyncEnumerable<UserPostSummary> Results(UserFeedQuery query, IRecall recall, ICondition<UserPostSummary> condition) =>
             answer(query.userId, query.limit, recall, condition);

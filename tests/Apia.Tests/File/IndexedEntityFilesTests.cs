@@ -17,12 +17,12 @@ public sealed class IndexedEntityFilesTests
             .Select(index => new User(Guid.NewGuid(), $"user-{index}"))
             .ToList();
         // More than the log holds changed, so the commit is merged and the bodies lie one behind another.
-        var seeding = new FileMemory(directory, new ExampleBlueprint())
+        var seedingBranch = new FileMemory(directory, new ExampleBlueprint())
             .Branches()
             .Branch();
         foreach (var user in users)
-            await seeding.Save(user);
-        await seeding.Commit();
+            await seedingBranch.Save(user);
+        await seedingBranch.Commit();
 
         Assert.Equal(
             1,

@@ -19,7 +19,7 @@ public interface ICommitLog
     Task Append(
         LogState basis,
         IReadOnlyCollection<OneOf<EntitySave, EntityRemoval>> changes,
-        IReadOnlyCollection<string> waiting
+        IReadOnlyCollection<string> waitingSteps
     );
 
     /// <summary>

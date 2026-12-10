@@ -21,36 +21,36 @@ public sealed class DirectoryStagedFilesTests
             ),
             new FileCommitLog(directory)
         );
-        var first = Path.Combine(directory, "first.pending");
-        var second = Path.Combine(directory, "second.pending");
+        var firstPath = Path.Combine(directory, "first.pending");
+        var secondPath = Path.Combine(directory, "second.pending");
         // A directory stands where the second file lands, so the move onto it fails after the first has gone out.
-        var blocked = Directory.CreateDirectory(
+        var blockedPath = Directory.CreateDirectory(
             Path.Combine(directory, "second")
         ).FullName;
-        await System.IO.File.WriteAllTextAsync(first, "first");
-        await System.IO.File.WriteAllTextAsync(second, "second");
+        await System.IO.File.WriteAllTextAsync(firstPath, "first");
+        await System.IO.File.WriteAllTextAsync(secondPath, "second");
         staged.Stage(
             [
                 new PendingMove(
-                    first,
+                    firstPath,
                     Path.Combine(directory, "first")
                 )
             ]
         );
         staged.Stage(
             [
-                new PendingMove(second, blocked)
+                new PendingMove(secondPath, blockedPath)
             ]
         );
         try { await staged.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         // Discarded, as after a commit that fails.
         await staged.Discard();
-        Directory.Delete(blocked);
+        Directory.Delete(blockedPath);
         await staged.Resume();
 
         Assert.Equal(
             "second",
-            await System.IO.File.ReadAllTextAsync(blocked)
+            await System.IO.File.ReadAllTextAsync(blockedPath)
         );
     }
 
@@ -69,23 +69,23 @@ public sealed class DirectoryStagedFilesTests
             ),
             new FileCommitLog(directory)
         );
-        var kept = Path.Combine(directory, "kept");
-        var pending = Path.Combine(directory, "next.pending");
+        var keptPath = Path.Combine(directory, "kept");
+        var pendingPath = Path.Combine(directory, "next.pending");
         // A directory stands where the moved file lands, so the publication fails before it erases.
-        var blocked = Directory.CreateDirectory(
+        var blockedPath = Directory.CreateDirectory(
             Path.Combine(directory, "next")
         ).FullName;
-        await System.IO.File.WriteAllTextAsync(kept, "visible secret");
-        await System.IO.File.WriteAllTextAsync(pending, "next");
+        await System.IO.File.WriteAllTextAsync(keptPath, "visible secret");
+        await System.IO.File.WriteAllTextAsync(pendingPath, "next");
         staged.Stage(
             [
-                new PendingMove(pending, blocked)
+                new PendingMove(pendingPath, blockedPath)
             ]
         );
         staged.Stage(
             [
                 new Erasure(
-                    kept,
+                    keptPath,
                     8,
                     6,
                     new Readers(directory, "Kept", 1)
@@ -94,14 +94,14 @@ public sealed class DirectoryStagedFilesTests
         );
         try { await staged.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         await staged.Discard();
-        Directory.Delete(blocked);
+        Directory.Delete(blockedPath);
         await staged.Resume();
         // The next publication settles what the interrupted one kept.
         await staged.Publish();
 
         Assert.Equal(
             "visible       ",
-            await System.IO.File.ReadAllTextAsync(kept)
+            await System.IO.File.ReadAllTextAsync(keptPath)
         );
     }
 
@@ -112,12 +112,12 @@ public sealed class DirectoryStagedFilesTests
         var directory = Directory.CreateDirectory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
         ).FullName;
-        var kept = Path.Combine(directory, "kept");
-        await System.IO.File.WriteAllTextAsync(kept, "visible secret");
+        var keptPath = Path.Combine(directory, "kept");
+        await System.IO.File.WriteAllTextAsync(keptPath, "visible secret");
         // A finished record; left standing, it would finish its steps again on every later run.
         await System.IO.File.WriteAllTextAsync(
             Path.Combine(directory, ".apia.publication"),
-            $"E\t{kept}\t8\t6\t{directory}\tKept\t1\n.\n"
+            $"E\t{keptPath}\t8\t6\t{directory}\tKept\t1\n.\n"
         );
         // The lock file stands before the directory turns read-only, so the turn can still be taken.
         await System.IO.File.WriteAllTextAsync(

@@ -20,10 +20,10 @@ public sealed class QuestionNotingRecall(
 {
     public async IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query)
     {
-        var beside = staged.Snapshot();
+        var snapshot = staged.Snapshot();
         var results = await query
             .Results(
-                Recall(beside)
+                Recall(snapshot)
             )
             .ToListAsync();
         await Note(
@@ -31,7 +31,7 @@ public sealed class QuestionNotingRecall(
             new AggregateFingerprintQuery<T>(
                 new AsAggregateQuery<T>(_ => results.ToAsyncEnumerable())
             ),
-            beside
+            snapshot
         );
         foreach (var result in results)
             yield return result;
@@ -39,16 +39,16 @@ public sealed class QuestionNotingRecall(
 
     public async Task<T> Projection<T>(IProjectionQuery<T> query)
     {
-        var beside = staged.Snapshot();
+        var snapshot = staged.Snapshot();
         var result = await query.Result(
-            Recall(beside)
+            Recall(snapshot)
         );
         await Note(
             new ProjectionFingerprintQuery<T>(query),
             new ProjectionFingerprintQuery<T>(
                 new AsProjectionQuery<T>(_ => Task.FromResult(result))
             ),
-            beside
+            snapshot
         );
         return result;
     }
@@ -64,30 +64,30 @@ public sealed class QuestionNotingRecall(
         );
 
     /// <summary>Notes the question whether the query answers as the answered one does.</summary>
-    private async Task Note(IProjectionQuery<UInt128> query, IProjectionQuery<UInt128> answered, IStagings beside) =>
+    private async Task Note(IProjectionQuery<UInt128> query, IProjectionQuery<UInt128> answeredQuery, IStagings snapshot) =>
         note(
             new SameAnswerQuery<UInt128>(
                 query,
-                await answered.Result(inner)
+                await answeredQuery.Result(inner)
             ),
-            beside
+            snapshot
         );
 
     /// <summary>The stores with these stagings over them.</summary>
-    private IRecall Recall(IStagings beside) =>
+    private IRecall Recall(IStagings snapshot) =>
         new AsRecall(
-            new AllStoredAndStagedEntities(stores, beside)
+            new AllStoredAndStagedEntities(stores, snapshot)
         );
 
     /// <summary>The given entities, streamed as queries of the given recall.</summary>
-    private sealed class QuestionAskingEntities<T>(IRecall asked, IEntities<T> inner) : IEntities<T>
+    private sealed class QuestionAskingEntities<T>(IRecall recall, IEntities<T> inner) : IEntities<T>
     {
         public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);
 
-        public IAsyncEnumerable<T> All() => asked.Aggregate(new AllEntitiesQuery<T>());
+        public IAsyncEnumerable<T> All() => recall.Aggregate(new AllEntitiesQuery<T>());
 
         public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
-            asked.Aggregate(
+            recall.Aggregate(
                 new MatchingEntitiesQuery<T>(conditions)
             );
     }

@@ -8,16 +8,16 @@ namespace Apia.Memory.Branch.Revisions;
 public sealed class RevisionNotingStore<T>(
     IStore<T> inner,
     IStore<Revision<T>> revisions,
-    IStaging<Revision<T>> noted
+    IStaging<Revision<T>> staging
 )
     : IStore<T>
 {
     // A revision noted ahead of the read is older than whatever a commit writes meanwhile.
-    private readonly Lazy<Task> noting = new(() => Noting(revisions, noted));
+    private readonly Lazy<Task> revisionNoting = new(() => RevisionNoting(revisions, staging));
 
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {
-        await noting.Value;
+        await revisionNoting.Value;
         return await inner.Entity(id);
     }
 
@@ -30,24 +30,24 @@ public sealed class RevisionNotingStore<T>(
             inner.Matching(conditions)
         );
 
-    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read) =>
-        inner.Write(saved, removed, read);
+    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads) =>
+        inner.Write(saved, removed, reads);
 
     /// <summary>The entities, begun once the revisions are noted.</summary>
     private async IAsyncEnumerable<T> Begun(IAsyncEnumerable<T> entities)
     {
-        await noting.Value;
+        await revisionNoting.Value;
         await foreach (var entity in entities)
             yield return entity;
     }
 
     /// <summary>The noting of every revision the store holds or lacks.</summary>
-    private static async Task Noting(IStore<Revision<T>> revisions, IStaging<Revision<T>> noted)
+    private static async Task RevisionNoting(IStore<Revision<T>> revisions, IStaging<Revision<T>> staging)
     {
-        var read = noted.Entities(
+        var entities = staging.Entities(
             new RevisionStore<T>(revisions)
         );
         foreach (var id in new RevisionIds())
-            await read.Entity(id);
+            await entities.Entity(id);
     }
 }

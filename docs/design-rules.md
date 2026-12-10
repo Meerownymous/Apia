@@ -59,8 +59,11 @@ build checks; a review holds the rest.
   its interface in the number the interface has, and a word of its own. `Blueprint<T>`, an `IBlueprints`, broke both
   halves: the bare name says nothing special, and the one class had the plural's interface. It became
   `EntityBlueprint<T>`, an `IBlueprint`.
-- A method and a function have their own shapes ([Methods and functions](#methods-and-functions)). The doc comment of a
-  private static method describes what it represents, the mechanism left to the code.
+- The pillars of the library are pictures and carry its story: `Memory`, `Recall`, `Blueprint`, `Branch`, `Warp`. Each
+  lends its picture to the names around it: a blueprint imprints, a warp bypasses. Every other word is meant literally.
+- A method and a function have their own shapes ([Methods and functions](#methods-and-functions)).
+- A private static method is named like an object, for what it represents: `WithoutRevisions`. Its doc comment describes
+  that, the mechanism left to the code.
 - A constant is written in capitals and named for the quantity or the thing it is, its unit included: `MAX_LOG_BYTES`,
   `TURN_FILE_NAME`. A number that stands for something is a constant, and one built from others spells the sum:
   `HEAD_BYTES = LONG_DIGITS + 1`.
@@ -76,7 +79,9 @@ build checks; a review holds the rest.
 
   Names follow the same rule: what an `IBlueprint[]` hands over are `blueprints`, and a commit changed an `Entity`.
 - An adjective needs its noun, for a name read alone answers "what?": the method `Plain()` became `PlainMemory()`. A
-  participle takes its noun from the argument: `Imprinted(memory)`.
+  participle takes its noun from the argument: `Imprinted(memory)`. This holds for parameters and locals too: `rested`
+  became `revisionReads`. The standing adjectives ([Words](#words)) stand alone, and so does a `bool`, for it states a
+  fact: `known`.
 - What an object belongs to is shown by the folder it stands in, and by where that folder stands. Its name and its doc
   comment leave it out.
 - Namespaces follow the folders, and a folder's name is one that no type already has
@@ -124,25 +129,29 @@ Queries, use cases, identities and test classes have their shapes under [Query](
 | hands out something of its own | noun | `memory.Recall()`, `blueprint.Identities()` |
 | gives back what it is handed, changed | participle, the argument its noun | `blueprint.Imprinted(memory)`, `Included(results)` |
 | gives back its collection, one thing more or less | `With`, `Without` | `identities.With(member)`, `WithoutRevisions(changes)` |
-| acts | verb | `branch.Save(post)` |
+| makes something else of what it is handed | what it makes, and `AsX` where only the form changes | `Summaries(author)`, `AsJson(results)` |
+| acts | verb, and it stays one where it answers what came of it | `branch.Save(post)`, `branch.Commit()`, `guard.Run(work)` |
 | answers a `bool` | the fact it states | `scope.Includes(post)`, `CanWrite(post)` |
 | is handed over, and makes one thing of another | `XasY` | `identitiesAsMemory`, `wishAsOwnerId` |
 | is handed over, and takes nothing or several things | what it gives | `now`, `answer` |
-| is handed over, and answers a `bool` | the fact it states | `holds` |
+| is handed over, and answers a `bool` | the fact it states | `bypasses` |
 
 Finding one:
 
 1. Write the call as its caller has it, a gap for the name: `blueprint.___(memory)`.
 2. Say what the owner does to the argument, with the verb its own name brings along: a blueprint imprints, a scope
-   narrows, a warp bends. The shape turns the verb into the name.
+   narrows, a warp bypasses. The shape turns the verb into the name.
 3. Write three candidates, and hold each against the [questions](#questions-to-a-name). `Memory` leaves open
    what the signature leaves open, `Extended` would be true of any decorator, `Imprinted` stays.
 4. Read the call aloud: `blueprint.Imprinted(memory)`.
+5. Where every candidate fails, the signature is at fault: a parameter too many, or two jobs in one. Change it, and
+   the name is there. `IIdentities Extended<T>(IIdentities)` took the identities it added to and found no name of its
+   own; `IIdentities Identities<T>()` gives those of the feature alone.
 
 ### Words
 
 A word has one meaning throughout, and a meaning has one word. The [glossary](../CONTEXT.md) holds the words of the
-domain and those to avoid; these are the words for what objects do:
+domain and those to avoid; these are the words for what objects do. The first six are the standing adjectives:
 
 | Word | Meaning |
 | --- | --- |
@@ -150,6 +159,7 @@ domain and those to avoid; these are the words for what objects do:
 | `inner` | the parameter that a decorator decorates |
 | `staged` | waiting to be written |
 | `stored` | written, and there for everyone |
+| `saved`, `removed` | handed over to be written, to be deleted |
 | `Noting` | writing down what passes, into what it is given |
 | `Verifying` | letting pass what holds, and throwing at the rest |
 | `Resolving` | putting the value in place of what stands for it |
@@ -166,7 +176,7 @@ Each question has turned a name down before.
 | --- | --- | --- |
 | Is it true wherever the object is used? | `BranchContents`, `ITestDatabase` | `LocationNotingContents`, `ITemporaryDatabase` |
 | Would it be false for every other implementer? | `CommitStep`, `Blob` | `StoreCommit`, `AsBlob` |
-| Is every word meant literally? | `Vault`, `PatientCommitStep` | `Entities`, `RetryingCommit` |
+| Is every word meant literally, the [pillars](#names) aside? | `Vault`, `PatientCommitStep` | `Entities`, `RetryingCommit` |
 | Is the adjective true of its noun? Conditions are translatable, and entities are read. | `TranslatableEntities`, `IndelibleAuthorScope` | `ConditionVerifyingEntities`, `DeletionForbiddingAuthorScope` |
 | Does it say which kind of object it is? | `GivenPostCount`, `LabelsOfPost` | `GivenPostCountWarp`, `BelongingTags` |
 | Does its noun belong to an interface it implements? | `AuthorScopes`, `IndexedEntities` | `AuthorScopeBundle`, `IndexedBodies` |

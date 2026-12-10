@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>Warps behind a scope answer where their warp holds within it and the scope can test what they return.</summary>
+/// <summary>Warps behind a scope answer where their warp bypasses none of it and the scope can test what they return.</summary>
 public sealed class ScopedWarpsTests
 {
     [Fact]

@@ -20,6 +20,6 @@ public sealed class GatedStore<T>(Task gate, IStore<T> inner) : IStore<T>
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
         inner.Matching(conditions);
 
-    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read) =>
-        inner.Write(saved, removed, read);
+    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads) =>
+        inner.Write(saved, removed, reads);
 }

@@ -17,6 +17,6 @@ public interface IWarps
     /// <summary>The result of the given projection query's warp, or <see cref="None"/> where it has no warp.</summary>
     OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall);
 
-    /// <summary>Those of the warps that hold within the given scopes.</summary>
-    IWarps WarpsWithin(IScopes scopes);
+    /// <summary>Those of the warps that bypass none of the given scopes.</summary>
+    IWarps Within(IScopes scopes);
 }

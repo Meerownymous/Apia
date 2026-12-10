@@ -15,10 +15,10 @@ public sealed class StagedReadTests
     [InlineData(50)]
     public async Task Branch_ResolvesEachStagedEntityOnce_HoweverManyIdsItReads(int read)
     {
-        var resolved = new List<Guid>();
+        var resolvedIds = new List<Guid>();
         var branch = new RamMemory(
             new EntityBlueprint<Post>(
-                new IdNotingIdentity<Post>(new PostIdentity(), resolved)
+                new IdNotingIdentity<Post>(new PostIdentity(), resolvedIds)
             )
         )
             .Branches()
@@ -31,6 +31,6 @@ public sealed class StagedReadTests
         foreach (var look in Enumerable.Range(0, read))
             await branch.Entity<Post>(Guid.NewGuid());
 
-        Assert.Equal(staged.Count, resolved.Count);
+        Assert.Equal(staged.Count, resolvedIds.Count);
     }
 }

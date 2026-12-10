@@ -15,27 +15,27 @@ namespace Apia.Postgres;
 public sealed class RetryingCommit(IStores stores, ICommit inner)
     : CommitEnvelope(async staged =>
     {
-        var waited = Stopwatch.StartNew();
+        var waitedTime = Stopwatch.StartNew();
         OneOf<Committed, Stale> outcome = new Stale([]);
         var settled = false;
         while (!settled)
         {
             try
             {
-                outcome = await inner.Outcome(staged);
+                outcome = await inner.Write(staged);
                 settled = true;
             }
-            catch (Exception refused) when (Refusal(refused))
+            catch (Exception exception) when (Refuses(exception))
             {
-                var changed = await Overtaken(stores, staged);
-                outcome = new Stale(changed);
-                settled = changed.Count > 0;
-                if (!settled && waited.Elapsed >= LONGEST_WAIT)
+                var changes = await OvertakenReads(stores, staged);
+                outcome = new Stale(changes);
+                settled = changes.Count > 0;
+                if (!settled && waitedTime.Elapsed >= LONGEST_WAIT)
                     throw new TimeoutException(
                         $"Postgres refused this commit for longer than {LONGEST_WAIT}, and every time it did, "
                         + "asking the branch's reads again found all of them standing as they were read. "
                         + "The commit contradicts nothing and the database will not take it.",
-                        refused
+                        exception
                     );
             }
         }
@@ -46,21 +46,21 @@ public sealed class RetryingCommit(IStores stores, ICommit inner)
     private static readonly TimeSpan LONGEST_WAIT = TimeSpan.FromSeconds(30);
 
     /// <summary>The reads of the staged changes that the stores contradict.</summary>
-    private static Task<IReadOnlyCollection<Changed>> Overtaken(IStores stores, IStagings staged) =>
+    private static Task<IReadOnlyCollection<Changed>> OvertakenReads(IStores stores, IStagings staged) =>
         staged.Changes(stores)
             .StaleReads();
 
-    private static bool Refusal(Exception thrown) =>
-        Moved(thrown)
-            || Reports(thrown, PostgresErrorCodes.SerializationFailure)
-            || Reports(thrown, PostgresErrorCodes.DeadlockDetected)
-            || Reports(thrown, PostgresErrorCodes.UniqueViolation);
+    private static bool Refuses(Exception exception) =>
+        ReportsAMovedRead(exception)
+            || Reports(exception, PostgresErrorCodes.SerializationFailure)
+            || Reports(exception, PostgresErrorCodes.DeadlockDetected)
+            || Reports(exception, PostgresErrorCodes.UniqueViolation);
 
     /// <summary>Whether a moved read refused the commit, as the exception or one it wraps reports.</summary>
-    private static bool Moved(Exception thrown) =>
-        thrown is DBConcurrencyException || (thrown.InnerException is { } wrapped && Moved(wrapped));
+    private static bool ReportsAMovedRead(Exception exception) =>
+        exception is DBConcurrencyException || (exception.InnerException is { } innerException && ReportsAMovedRead(innerException));
 
-    private static bool Reports(Exception thrown, string state) =>
-        thrown is PostgresException refused && refused.SqlState == state
-            || (thrown.InnerException is { } wrapped && Reports(wrapped, state));
+    private static bool Reports(Exception exception, string state) =>
+        exception is PostgresException reported && reported.SqlState == state
+            || (exception.InnerException is { } innerException && Reports(innerException, state));
 }

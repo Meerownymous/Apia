@@ -57,10 +57,10 @@ public sealed class EntityIdentitiesTests
     [Fact]
     public void Identity_RefusesAMemberOfAnotherObject()
     {
-        var other = new User(Guid.NewGuid(), "Grace");
+        var otherUser = new User(Guid.NewGuid(), "Grace");
 
         Assert.Throws<ArgumentException>(() =>
-            new EntityIdentities<User>(_ => other.UserId)
+            new EntityIdentities<User>(_ => otherUser.UserId)
                 .Identity<User>()
         );
     }

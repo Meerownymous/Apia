@@ -26,6 +26,6 @@ public sealed class RevisionStore<T>(IStore<Revision<T>> inner) : IStore<Revisio
     public IAsyncEnumerable<Revision<T>> Matching(params Expression<Func<Revision<T>, bool>>[] conditions) =>
         inner.Matching(conditions);
 
-    public Task Write(IReadOnlyCollection<Revision<T>> saved, IReadOnlyCollection<Guid> removed, Reads read) =>
-        inner.Write(saved, removed, read);
+    public Task Write(IReadOnlyCollection<Revision<T>> saved, IReadOnlyCollection<Guid> removed, Reads reads) =>
+        inner.Write(saved, removed, reads);
 }

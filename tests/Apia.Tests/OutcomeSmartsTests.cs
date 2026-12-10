@@ -8,14 +8,14 @@ public sealed class OutcomeSmartsTests
     public async Task Then_HoldsTheNextStepBackUntilTheFirstIsDone()
     {
         var first = new TaskCompletionSource();
-        var taken = new List<string>();
+        var steps = new List<string>();
 
-        var chained = first.Task.Then(() => Task.Run(() => taken.Add("next")));
-        taken.Add("first");
+        var chainedTask = first.Task.Then(() => Task.Run(() => steps.Add("next")));
+        steps.Add("first");
         first.SetResult();
-        await chained;
+        await chainedTask;
 
-        Assert.Equal(["first", "next"], taken);
+        Assert.Equal(["first", "next"], steps);
     }
 
     [Fact]
@@ -28,13 +28,13 @@ public sealed class OutcomeSmartsTests
     [Fact]
     public async Task Then_LeavesTheNextStepUntaken_WhereTheFirstFails()
     {
-        var taken = new List<string>();
+        var steps = new List<string>();
 
         await Record.ExceptionAsync(() =>
             Task.FromException(new InvalidOperationException())
-                .Then(() => Task.Run(() => taken.Add("next")))
+                .Then(() => Task.Run(() => steps.Add("next")))
         );
 
-        Assert.Empty(taken);
+        Assert.Empty(steps);
     }
 }

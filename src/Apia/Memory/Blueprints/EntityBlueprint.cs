@@ -10,7 +10,7 @@ namespace Apia.Memory.Blueprints;
 /// </summary>
 public sealed class EntityBlueprint<T> : IBlueprint
 {
-    private readonly IIdentities own;
+    private readonly IIdentities identities;
     private readonly IReadOnlyCollection<IFeature> features;
 
     /// <summary>An entity whose id the given member holds.</summary>
@@ -31,18 +31,21 @@ public sealed class EntityBlueprint<T> : IBlueprint
     {
     }
 
-    private EntityBlueprint(IIdentities own, IReadOnlyCollection<IFeature> features)
+    private EntityBlueprint(IIdentities identities, IReadOnlyCollection<IFeature> features)
     {
-        this.own = own;
+        this.identities = identities;
         this.features = features;
     }
 
     public IIdentities Identities() =>
-        features.Aggregate(
-            own.With<Revision<T>>(revision => revision.Id),
-            (extended, feature) => feature.Extended<T>(extended)
+        new JoinedIdentities(
+            features.Select(feature => feature.Identities<T>())
+                .Prepend(
+                    identities.With<Revision<T>>(revision => revision.Id)
+                )
+                .ToArray()
         );
 
     public IMemory Imprinted(IMemory memory) =>
-        features.Aggregate(memory, (imprinted, feature) => feature.Imprinted<T>(own, imprinted));
+        features.Aggregate(memory, (imprinted, feature) => feature.Imprinted<T>(identities, imprinted));
 }

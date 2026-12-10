@@ -66,10 +66,10 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var memory = new RamMemory(new ExampleBlueprint());
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(post);
-        await seeding.Commit();
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
         var branch =
             new ScopedMemory(
                 memory,
@@ -90,10 +90,10 @@ public sealed class ScopeTests
     {
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
         var memory = new RamMemory(new ExampleBlueprint());
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(post);
-        await seeding.Commit();
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
         var branch =
             new ScopedMemory(
                 memory,
@@ -139,21 +139,21 @@ public sealed class ScopeTests
     {
         var author = Guid.NewGuid();
         var memory = new RamMemory(new ExampleBlueprint());
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(
+        await seedingBranch.Save(
             new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)
         );
-        await seeding.Save(
+        await seedingBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
         );
-        await seeding.Save(
+        await seedingBranch.Save(
             new User(Guid.NewGuid(), "Ralph")
         );
-        await seeding.Save(
+        await seedingBranch.Save(
             new User(Guid.NewGuid(), "Ada")
         );
-        await seeding.Commit();
+        await seedingBranch.Commit();
         var recall =
             new ScopedMemory(
                 memory,
@@ -186,10 +186,10 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var memory = new RamMemory(new ExampleBlueprint());
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(post);
-        await seeding.Commit();
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
         var branch =
             new ScopedMemory(
                 memory,

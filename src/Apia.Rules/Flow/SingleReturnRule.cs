@@ -37,9 +37,9 @@ public sealed class SingleReturnRule : DiagnosticAnalyzer
             );
     }
 
-    private static bool IsFirstOfItsFunction(SyntaxNode returned) =>
-        returned == FirstReturn(
-            returned.Ancestors()
+    private static bool IsFirstOfItsFunction(SyntaxNode statement) =>
+        statement == FirstReturn(
+            statement.Ancestors()
                 .First(node => IsFunction(node) || node is CompilationUnitSyntax)
         );
 

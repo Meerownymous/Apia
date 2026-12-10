@@ -21,7 +21,7 @@ public sealed class PostgresReadRoundTripTests
             connection.Length == 0,
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
-        var executed = new List<string>();
+        var statements = new List<string>();
         var memory = new PostgresMemory(
             DocumentStore.For(options =>
             {
@@ -31,7 +31,7 @@ public sealed class PostgresReadRoundTripTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
                 options.Logger(
-                    new RoundTripNotingLogger(executed)
+                    new RoundTripNotingLogger(statements)
                 );
             }),
             new EmptyWarps(),
@@ -41,15 +41,15 @@ public sealed class PostgresReadRoundTripTests
             new ExampleBlueprint()
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(post);
-        await seeding.Commit();
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
         var branch = memory.Branches()
             .Branch();
-        executed.Clear();
+        statements.Clear();
         await branch.Entity<Post>(post.PostId);
 
-        Assert.Single(executed);
+        Assert.Single(statements);
     }
 }

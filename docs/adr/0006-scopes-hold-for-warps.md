@@ -11,7 +11,7 @@ A scope holds for warps, replacing ADR-0001:
 - An aggregate whose warp reads a scoped entity other than its results answers through its own implementation inside that scope, since the scope tests entities one by one.
 - A projection whose warp reads a scoped entity answers through its own implementation inside that scope, since the scope tests entities and a projection computes a value.
 
-A warp says itself whether it holds within the scopes ([ADR-0018](0018-a-warp-says-within-which-scopes-it-holds.md)).
+A warp says itself whether it bypasses the scopes ([ADR-0018](0018-a-warp-says-which-scopes-it-bypasses.md)).
 
 ## Why
 

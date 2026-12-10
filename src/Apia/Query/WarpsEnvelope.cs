@@ -12,5 +12,5 @@ public abstract class WarpsEnvelope(IWarps inner) : IWarps
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall) => inner.Result<T>(query, recall);
 
-    public IWarps WarpsWithin(IScopes scopes) => inner.WarpsWithin(scopes);
+    public IWarps Within(IScopes scopes) => inner.Within(scopes);
 }

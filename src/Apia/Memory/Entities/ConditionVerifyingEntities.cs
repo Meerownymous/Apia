@@ -109,10 +109,10 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
             call.Object is ConstantExpression
                 && call.Method.DeclaringType is { } holder
                 && holder.GetInterfaces()
-                    .Any(Collected);
+                    .Any(IsCollection);
 
-        private static bool Collected(Type carried) =>
-            carried.IsGenericType && carried.GetGenericTypeDefinition() == typeof(ICollection<>);
+        private static bool IsCollection(Type shape) =>
+            shape.IsGenericType && shape.GetGenericTypeDefinition() == typeof(ICollection<>);
 
         /// <summary>The construct this piece is, named beside the C# the author wrote it as.</summary>
         private static string Construct(Expression piece) =>

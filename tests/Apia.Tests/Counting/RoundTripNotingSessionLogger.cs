@@ -5,17 +5,17 @@ using Npgsql;
 namespace Apia.Tests.Counting;
 
 /// <summary>The logger of one Marten session, noting every round trip, a command and a batch each as one.</summary>
-public sealed class RoundTripNotingSessionLogger(List<string> executed) : IMartenSessionLogger
+public sealed class RoundTripNotingSessionLogger(List<string> statements) : IMartenSessionLogger
 {
-    public void LogSuccess(NpgsqlCommand command) => executed.Add(command.CommandText);
+    public void LogSuccess(NpgsqlCommand command) => statements.Add(command.CommandText);
 
-    public void LogFailure(NpgsqlCommand command, Exception thrown) => executed.Add(command.CommandText);
+    public void LogFailure(NpgsqlCommand command, Exception exception) => statements.Add(command.CommandText);
 
-    public void LogSuccess(NpgsqlBatch batch) => executed.Add($"batch of {batch.BatchCommands.Count}");
+    public void LogSuccess(NpgsqlBatch batch) => statements.Add($"batch of {batch.BatchCommands.Count}");
 
-    public void LogFailure(NpgsqlBatch batch, Exception thrown) => executed.Add($"batch of {batch.BatchCommands.Count}");
+    public void LogFailure(NpgsqlBatch batch, Exception exception) => statements.Add($"batch of {batch.BatchCommands.Count}");
 
-    public void LogFailure(Exception thrown, string message) => executed.Add(message);
+    public void LogFailure(Exception exception, string message) => statements.Add(message);
 
     public void RecordSavedChanges(IDocumentSession session, IChangeSet commit)
     {

@@ -13,12 +13,12 @@ public sealed class IsInScope<T>(IScopes scopes)
             .Match(
                 scope =>
                     scope.Condition()
-                        .Match(stated => stated, _ => Unnarrowed()),
-                _ => Unnarrowed()
+                        .Match(stated => stated, _ => UnnarrowedStatement()),
+                _ => UnnarrowedStatement()
             )
     )
 {
-    private static Expression<Func<T, bool>> Unnarrowed() =>
+    private static Expression<Func<T, bool>> UnnarrowedStatement() =>
         new AlwaysTrue<T>()
             .Statement();
 }

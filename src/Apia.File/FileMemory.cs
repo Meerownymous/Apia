@@ -62,17 +62,17 @@ public sealed class FileMemory(
             new FileCommitLog(directory)
         );
         var readers = new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME);
-        var specialised = new OwnAndSpecialisedStores<IStagedFiles>(
+        var specialisedStores = new OwnAndSpecialisedStores<IStagedFiles>(
             new FileStores(directory, identities, staged, readers),
             new PublicationFinishingTargetedStores(stores, readers),
             staged
         );
         return new AsMemory(
             new AsRecall(
-                new AllStoredEntities(specialised)
+                new AllStoredEntities(specialisedStores)
             ),
             new StoreBranches(
-                specialised,
+                specialisedStores,
                 identities,
                 new TurnTakingCommit(
                     new DirectoryGuard(
@@ -82,7 +82,7 @@ public sealed class FileMemory(
                     ),
                     new FilePublishingCommit(
                         staged,
-                        new StoreCommit(specialised)
+                        new StoreCommit(specialisedStores)
                     )
                 )
             )

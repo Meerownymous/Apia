@@ -43,11 +43,11 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
 
     public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
     {
-        var wanted = ids.Distinct()
+        var wantedIds = ids.Distinct()
             .ToArray();
-        return wanted.Length == 0
+        return wantedIds.Length == 0
             ? new Dictionary<Guid, Guid>()
-            : await Stored(wanted);
+            : await Stored(wantedIds);
     }
 
     public IAsyncEnumerable<T> All() =>
@@ -58,13 +58,13 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         Narrowed(session.Query<T>(), conditions)
             .ToAsyncEnumerable();
 
-    public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
+    public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads)
     {
         var mapping = await Mapping();
         // Queued ahead of the writes, the question reads the versions they replace, and goes out in their batch.
-        if (new ReadIds(read).Count > 0)
+        if (new ReadIds(reads).Count > 0)
             session.QueueOperation(
-                new ReadVerifyingOperation(mapping, read)
+                new ReadVerifyingOperation(mapping, reads)
             );
         if (saved.Count >= MIN_BULK_SAVES)
             await QueueMany(mapping, saved);
@@ -170,10 +170,10 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
 
     /// <summary>The query narrowed by every condition.</summary>
     private static IQueryable<T> Narrowed(
-        IQueryable<T> queried,
+        IQueryable<T> entities,
         IEnumerable<Expression<Func<T, bool>>> conditions
     ) =>
-        conditions.Aggregate(queried, (narrowed, condition) => narrowed.Where(condition));
+        conditions.Aggregate(entities, (narrowed, condition) => narrowed.Where(condition));
 
     /// <summary>The version each id is stored at, for the session's tenant.</summary>
     private async Task<IReadOnlyDictionary<Guid, Guid>> Stored(Guid[] ids)

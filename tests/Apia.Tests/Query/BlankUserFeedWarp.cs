@@ -18,7 +18,7 @@ public sealed class BlankUserFeedWarp() : UserFeedQuery.WarpEnvelope(
             ))
             .ToAsyncEnumerable(),
     scopes =>
-        !scopes.Covers<User>()
-            && !scopes.Covers<Post>()
-            && !scopes.Covers<Comment>()
+        scopes.Covers<User>()
+            || scopes.Covers<Post>()
+            || scopes.Covers<Comment>()
 );

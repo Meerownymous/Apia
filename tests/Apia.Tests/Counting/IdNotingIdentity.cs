@@ -3,18 +3,18 @@ using Apia.Identity;
 namespace Apia.Tests.Counting;
 
 /// <summary>The given identity, noting every id it resolves.</summary>
-public sealed class IdNotingIdentity<T>(IIdentity<T> inner, List<Guid> resolved) : IdentityEnvelope<T>(
+public sealed class IdNotingIdentity<T>(IIdentity<T> inner, List<Guid> resolvedIds) : IdentityEnvelope<T>(
     entity =>
         Noted(
             inner.Of(entity),
-            resolved
+            resolvedIds
         )
 )
 {
     /// <summary>That id, once it stands among the resolved ones.</summary>
-    private static Guid Noted(Guid id, List<Guid> resolved)
+    private static Guid Noted(Guid id, List<Guid> resolvedIds)
     {
-        resolved.Add(id);
+        resolvedIds.Add(id);
         return id;
     }
 }

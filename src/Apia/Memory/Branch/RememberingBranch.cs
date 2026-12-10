@@ -49,9 +49,9 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
     /// <summary>The given entities, answering a repeated read by id with the entity it read before.</summary>
     private sealed class RememberingEntities<T>(IEntities<T> inner) : IEntities<T>
     {
-        private readonly ConcurrentDictionary<Guid, Task<OneOf<T, NotFound>>> read = new();
+        private readonly ConcurrentDictionary<Guid, Task<OneOf<T, NotFound>>> answers = new();
 
-        public Task<OneOf<T, NotFound>> Entity(Guid id) => read.GetOrAdd(id, inner.Entity);
+        public Task<OneOf<T, NotFound>> Entity(Guid id) => answers.GetOrAdd(id, inner.Entity);
 
         public IAsyncEnumerable<T> All() => inner.All();
 

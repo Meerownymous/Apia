@@ -146,8 +146,8 @@ unchanged on every backend.
 ## Warps
 
 The composition may give a backend a shorter way to a query's answer: a warp. A query keeps its values
-private and nests an envelope for its warps, which hands them over. A warp says within which scopes it holds
-([ADR-0018](docs/adr/0018-a-warp-says-within-which-scopes-it-holds.md)). A query without a warp runs its own
+private and nests an envelope for its warps, which hands them over. A warp says which scopes it bypasses
+([ADR-0018](docs/adr/0018-a-warp-says-which-scopes-it-bypasses.md)). A query without a warp runs its own
 implementation.
 
 ```csharp
@@ -158,11 +158,11 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
 
     public abstract class WarpEnvelope(
         Func<Guid, int, IRecall, ICondition<UserPostSummary>, IAsyncEnumerable<UserPostSummary>> answer,
-        Func<IScopes, bool> holds
+        Func<IScopes, bool> bypasses
     )
         : IAggregateWarp<UserFeedQuery, UserPostSummary>
     {
-        public bool HoldsWithin(IScopes scopes) => holds(scopes);
+        public bool Bypasses(IScopes scopes) => bypasses(scopes);
 
         public IAsyncEnumerable<UserPostSummary> Results(UserFeedQuery query, IRecall recall, ICondition<UserPostSummary> condition) =>
             answer(query.userId, query.limit, recall, condition);
@@ -171,7 +171,7 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
 
 public sealed class PostgresUserFeedWarp(IDocumentStore store) : UserFeedQuery.WarpEnvelope(
     (userId, limit, recall, condition) => ...,
-    scopes => !scopes.Covers<User>() && !scopes.Covers<Post>() && !scopes.Covers<Comment>()
+    scopes => scopes.Covers<User>() || scopes.Covers<Post>() || scopes.Covers<Comment>()
 );
 
 var warps = new EmptyWarps().With(new PostgresUserFeedWarp(documentStore));
@@ -184,7 +184,7 @@ the query answers itself.
 
 An application's tests compose its warps into `AnswerVerifyingWarps`, which answers every warped question by
 the query's own implementation as well and fails when the two answers differ or the warp
-holds within a scope that covers what it reads past its recall.
+bypasses a scope without saying so.
 
 ## Branches
 

@@ -43,7 +43,7 @@ public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> sto
     )
     {
         var writings = new RamStagedWritings();
-        var specialised = new OwnAndSpecialisedStores<IStagedWritings>(
+        var specialisedStores = new OwnAndSpecialisedStores<IStagedWritings>(
             new RamStores(identities, writings),
             stores,
             writings
@@ -51,19 +51,19 @@ public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> sto
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
         );
-        var inTurn = new TurnTakingStores(guard, specialised);
+        var turnTakingStores = new TurnTakingStores(guard, specialisedStores);
         return new AsMemory(
             new AsRecall(
-                new AllStoredEntities(inTurn)
+                new AllStoredEntities(turnTakingStores)
             ),
             new StoreBranches(
-                inTurn,
+                turnTakingStores,
                 identities,
                 new TurnTakingCommit(
                     guard,
                     new WritingPublishingCommit(
                         writings,
-                        new StoreCommit(specialised)
+                        new StoreCommit(specialisedStores)
                     )
                 )
             )

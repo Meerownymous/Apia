@@ -19,10 +19,10 @@ public sealed class TemporaryPostgresDatabaseTests
             $"{Environment.GetEnvironmentVariable(variable)};Pooling=false"
         );
         using var command = source.CreateCommand("select current_database()");
-        var reached = command.ExecuteScalar();
+        var databaseName = command.ExecuteScalar();
         database.Drop();
 
-        Assert.StartsWith("apia_run_", $"{reached}");
+        Assert.StartsWith("apia_run_", $"{databaseName}");
     }
 
     [SkippableFact]
@@ -34,12 +34,12 @@ public sealed class TemporaryPostgresDatabaseTests
         Environment.SetEnvironmentVariable(variable, connection);
         var database = new TemporaryPostgresDatabase(variable);
         database.Create();
-        var created = new NpgsqlConnectionStringBuilder(
+        var databaseName = new NpgsqlConnectionStringBuilder(
             Environment.GetEnvironmentVariable(variable)
         ).Database;
         database.Drop();
         using var source = NpgsqlDataSource.Create($"{connection};Pooling=false");
-        using var command = source.CreateCommand($"select count(*) from pg_database where datname = '{created}'");
+        using var command = source.CreateCommand($"select count(*) from pg_database where datname = '{databaseName}'");
 
         Assert.Equal(0L, command.ExecuteScalar());
     }

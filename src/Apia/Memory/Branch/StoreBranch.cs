@@ -23,9 +23,9 @@ public sealed class StoreBranch(
 )
     : IBranch
 {
-    private readonly IStores noting = new RevisionNotingStores(stores, revisions);
-    private readonly ConcurrentQueue<(IProjectionQuery<bool> Question, IStagings Beside)> asked = new();
-    private readonly Lazy<Guid> renewed = new(RandomRevisionId);
+    private readonly IStores revisionNotingStores = new RevisionNotingStores(stores, revisions);
+    private readonly ConcurrentQueue<(IProjectionQuery<bool> Question, IStagings Snapshot)> questions = new();
+    private readonly Lazy<Guid> revisionId = new(RandomRevisionId);
 
     /// <summary>The branch that stages its entities under the ids of these identities.</summary>
     public StoreBranch(IStores stores, IIdentities identities, IGuard guard, ICommit commit)
@@ -45,9 +45,9 @@ public sealed class StoreBranch(
             new AsRecall(
                 new AllStoredAndStagedEntities(stores, staged)
             ),
-            noting,
+            revisionNotingStores,
             staged,
-            (question, beside) => asked.Enqueue((question, beside))
+            (question, snapshot) => questions.Enqueue((question, snapshot))
         );
 
     public Task Save<T>(T entity)
@@ -73,7 +73,7 @@ public sealed class StoreBranch(
         var outcome = await Outcome(revisions);
         return await outcome.Match(
             committed => Task.FromResult<OneOf<Committed, Stale>>(committed),
-            stale => guard.Outcome(() => ConfirmedOutcome(stale, revisions))
+            stale => guard.Run(() => ConfirmedOutcome(stale, revisions))
         );
     }
 
@@ -81,14 +81,14 @@ public sealed class StoreBranch(
     private void Renew<T>() =>
         revisions.Staging<Revision<T>>()
             .Save(
-                new Revision<T>(renewed.Value)
+                new Revision<T>(revisionId.Value)
             );
 
     /// <summary>The outcome of what is staged, resting on these revisions, which it leaves unnamed.</summary>
-    private async Task<OneOf<Committed, Stale>> Outcome(IStagings rested)
+    private async Task<OneOf<Committed, Stale>> Outcome(IStagings revisionReads)
     {
-        var outcome = await commit.Outcome(
-            new JoinedStagings(staged, rested)
+        var outcome = await commit.Write(
+            new JoinedStagings(staged, revisionReads)
         );
         return outcome.Match<OneOf<Committed, Stale>>(
             committed =>
@@ -103,12 +103,12 @@ public sealed class StoreBranch(
     }
 
     /// <summary>The outcome resting on these revisions, confirmed where it is Stale.</summary>
-    private async Task<OneOf<Committed, Stale>> RepeatedOutcome(IStagings rested)
+    private async Task<OneOf<Committed, Stale>> RepeatedOutcome(IStagings revisionReads)
     {
-        var outcome = await Outcome(rested);
+        var outcome = await Outcome(revisionReads);
         return await outcome.Match(
             committed => Task.FromResult<OneOf<Committed, Stale>>(committed),
-            stale => ConfirmedOutcome(stale, rested)
+            stale => ConfirmedOutcome(stale, revisionReads)
         );
     }
 
@@ -116,53 +116,53 @@ public sealed class StoreBranch(
     /// The stale outcome with every changed answer named; where it names nothing, the outcome resting on the revisions
     /// of now.
     /// </summary>
-    private async Task<OneOf<Committed, Stale>> ConfirmedOutcome(Stale stale, IStagings rested)
+    private async Task<OneOf<Committed, Stale>> ConfirmedOutcome(Stale stale, IStagings revisionReads)
     {
-        var moved = await rested.Changes(stores)
+        var movedReads = await revisionReads.Changes(stores)
             .StaleReads();
-        var fresh = moved.Count == 0 ? rested : rested.Snapshot();
-        var changed = moved.Count == 0 ? [] : await ChangedAnswers(fresh);
+        var renewedReads = movedReads.Count == 0 ? revisionReads : revisionReads.Snapshot();
+        var changedAnswers = movedReads.Count == 0 ? [] : await ChangedAnswers(renewedReads);
         return await (
-            stale.Changes.Count + changed.Count > 0
-                ? StaleOutcome(stale, changed)
-                : RepeatedOutcome(fresh)
+            stale.Changes.Count + changedAnswers.Count > 0
+                ? StaleOutcome(stale, changedAnswers)
+                : RepeatedOutcome(renewedReads)
         );
     }
 
     /// <summary>The stale outcome, naming these answers as well and every read that moved beside them.</summary>
-    private async Task<OneOf<Committed, Stale>> StaleOutcome(Stale stale, IReadOnlyCollection<ChangedAnswer> changed) =>
-        changed.Count == 0
+    private async Task<OneOf<Committed, Stale>> StaleOutcome(Stale stale, IReadOnlyCollection<ChangedAnswer> changedAnswers) =>
+        changedAnswers.Count == 0
             ? stale
             : new Stale(
                 await staged.Changes(stores)
                     .StaleReads(),
-                changed
+                changedAnswers
             );
 
     /// <summary>The questions answered differently now, the revisions their answers rest on noted in these stagings.</summary>
-    private async Task<IReadOnlyCollection<ChangedAnswer>> ChangedAnswers(IStagings fresh)
+    private async Task<IReadOnlyCollection<ChangedAnswer>> ChangedAnswers(IStagings revisionReads)
     {
-        var changed = new List<ChangedAnswer>();
-        var current = new RevisionNotingStores(stores, fresh);
-        foreach (var (question, beside) in asked)
+        var changedAnswers = new List<ChangedAnswer>();
+        var currentStores = new RevisionNotingStores(stores, revisionReads);
+        foreach (var (question, snapshot) in questions)
         {
             var recall = new AsRecall(
-                new AllStoredAndStagedEntities(current, beside)
+                new AllStoredAndStagedEntities(currentStores, snapshot)
             );
             if (!await question.Result(recall))
-                changed.Add(
+                changedAnswers.Add(
                     new ChangedAnswer($"{question}")
                 );
         }
-        return changed;
+        return changedAnswers;
     }
 
     /// <summary>The changes of everything but revisions.</summary>
     private static IReadOnlyCollection<Changed> WithoutRevisions(IReadOnlyCollection<Changed> changes)
     {
-        var revised = new RevisionIds();
+        var revisionIds = new RevisionIds();
         return changes
-            .Where(change => !revised.Contains(change.Id))
+            .Where(change => !revisionIds.Contains(change.Id))
             .ToList();
     }
 

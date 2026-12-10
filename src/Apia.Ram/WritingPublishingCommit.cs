@@ -13,7 +13,7 @@ public sealed class WritingPublishingCommit(IStagedWritings writings, ICommit in
     {
         try
         {
-            var outcome = await inner.Outcome(stagings);
+            var outcome = await inner.Write(stagings);
             await outcome.Match(_ => writings.Publish(), _ => writings.Discard());
             return outcome;
         }

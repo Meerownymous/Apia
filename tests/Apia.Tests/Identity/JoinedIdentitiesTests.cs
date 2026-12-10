@@ -11,16 +11,16 @@ public sealed class JoinedIdentitiesTests
     [Fact]
     public void Identity_StatesEveryMemberChained()
     {
-        var chained = new EmptyIdentities()
+        var chainedIdentities = new EmptyIdentities()
             .With<User>(user => user.UserId)
             .With<Post>(post => post.PostId);
 
         Assert.Equal(
             ("user => user.UserId", "post => post.PostId"),
             (
-                chained.Identity<User>()
+                chainedIdentities.Identity<User>()
                     .Match(stated => stated.ToString(), _ => string.Empty),
-                chained.Identity<Post>()
+                chainedIdentities.Identity<Post>()
                     .Match(stated => stated.ToString(), _ => string.Empty)
             )
         );
@@ -46,16 +46,16 @@ public sealed class JoinedIdentitiesTests
     [Fact]
     public void Identity_AsksNoFurtherThanTheLatestPartKnowingTheEntity()
     {
-        var asked = new List<Type>();
+        var askedEntities = new List<Type>();
         new JoinedIdentities(
             new RequestNotingIdentities(
                 new EntityIdentities<User>(user => user.UserId),
-                asked
+                askedEntities
             ),
             new EntityIdentities<Post>(post => post.PostId)
         )
             .Identity<Post>();
 
-        Assert.Empty(asked);
+        Assert.Empty(askedEntities);
     }
 }

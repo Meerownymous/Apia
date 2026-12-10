@@ -16,7 +16,7 @@ public sealed class EmptyWarpsTests
     public void Results_AreNone_ForAnAggregate() =>
         Assert.True(
             new EmptyWarps()
-                .WarpsWithin(new EmptyScopes())
+                .Within(new EmptyScopes())
                 .Results(
                     new AllPostsQuery(),
                     new RamMemory(new ExampleBlueprint())
@@ -30,7 +30,7 @@ public sealed class EmptyWarpsTests
     public void Result_IsNone_ForAProjection() =>
         Assert.True(
             new EmptyWarps()
-                .WarpsWithin(new EmptyScopes())
+                .Within(new EmptyScopes())
                 .Result(
                     new PostCountQuery(Guid.NewGuid()),
                     new RamMemory(new ExampleBlueprint())

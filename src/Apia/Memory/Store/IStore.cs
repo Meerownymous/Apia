@@ -28,5 +28,5 @@ public interface IStore<T>
     /// reads has moved, nothing is written and <see cref="System.Data.DBConcurrencyException"/> is thrown, once the
     /// store writes.
     /// </summary>
-    Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read);
+    Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads);
 }

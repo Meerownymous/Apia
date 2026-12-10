@@ -12,7 +12,7 @@ public sealed class IdentitiesWith<TEntity>(IIdentities inner, IIdentity<TEntity
     private readonly Expression<Func<TEntity, Guid>> id = entity => identity.Of(entity);
 
     public OneOf<Expression<Func<T, Guid>>, None> Identity<T>() =>
-        id is Expression<Func<T, Guid>> stated
-            ? stated
+        id is Expression<Func<T, Guid>> statedId
+            ? statedId
             : inner.Identity<T>();
 }

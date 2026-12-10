@@ -10,7 +10,7 @@ namespace Apia.Query;
 /// </summary>
 public sealed class WarpsWithProjection<TQuery, TResult>(
     IWarps inner,
-    IProjectionWarp<TQuery, TResult> given
+    IProjectionWarp<TQuery, TResult> warp
 )
     : IWarps where TQuery : IProjectionQuery<TResult>
 {
@@ -18,15 +18,15 @@ public sealed class WarpsWithProjection<TQuery, TResult>(
         inner.Results(query, recall, condition);
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall) =>
-        query is TQuery asked && given.Result(asked, recall) is Task<T> result
+        query is TQuery ownQuery && warp.Result(ownQuery, recall) is Task<T> result
             ? OneOf<Task<T>, None>.FromT0(result)
             : inner.Result(query, recall);
 
-    public IWarps WarpsWithin(IScopes scopes) =>
-        given.HoldsWithin(scopes)
-            ? new WarpsWithProjection<TQuery, TResult>(
-                inner.WarpsWithin(scopes),
-                given
-            )
-            : inner.WarpsWithin(scopes);
+    public IWarps Within(IScopes scopes) =>
+        warp.Bypasses(scopes)
+            ? inner.Within(scopes)
+            : new WarpsWithProjection<TQuery, TResult>(
+                inner.Within(scopes),
+                warp
+            );
 }

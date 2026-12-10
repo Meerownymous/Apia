@@ -30,10 +30,10 @@ public sealed class PostgresCommit(
         var outcome = await new StoreCommit(
             new PostgresStores(session, identities, stores)
         )
-            .Outcome(staged);
+            .Write(staged);
         // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.
         return await outcome.Match(
-            committed => PublishedOutcome(session, transaction, committed),
+            committed => Publish(session, transaction, committed),
             stale => Task.FromResult<OneOf<Committed, Stale>>(stale)
         );
 
@@ -63,8 +63,8 @@ public sealed class PostgresCommit(
             await store.Storage.Database.EnsureStorageExistsAsync(document);
     }
 
-    /// <summary>Committed where the transaction goes through, Stale naming each moved read that refuses it.</summary>
-    private static async Task<OneOf<Committed, Stale>> PublishedOutcome(
+    /// <summary>Publishes the session: Committed where the transaction goes through, Stale naming each moved read that refuses it.</summary>
+    private static async Task<OneOf<Committed, Stale>> Publish(
         IDocumentSession session, DbTransaction transaction, Committed committed
     )
     {
@@ -74,12 +74,12 @@ public sealed class PostgresCommit(
             await session.SaveChangesAsync();
             outcome = committed;
         }
-        catch (Exception refused) when (MovedReads(refused)
+        catch (Exception exception) when (MovedReads(exception)
             .Any()
         )
         {
             outcome = new Stale(
-                MovedReads(refused)
+                MovedReads(exception)
                     .ToList()
             );
         }
@@ -88,15 +88,15 @@ public sealed class PostgresCommit(
     }
 
     /// <summary>The moved reads the exception and every exception it wraps name.</summary>
-    private static IEnumerable<Changed> MovedReads(Exception thrown) =>
-        (thrown.Data[typeof(Changed)] as IReadOnlyCollection<Changed> ?? Array.Empty<Changed>())
+    private static IEnumerable<Changed> MovedReads(Exception exception) =>
+        (exception.Data[typeof(Changed)] as IReadOnlyCollection<Changed> ?? Array.Empty<Changed>())
             .Concat(
-                WrappedExceptions(thrown)
+                WrappedExceptions(exception)
                     .SelectMany(MovedReads)
             );
 
-    private static IEnumerable<Exception> WrappedExceptions(Exception thrown) =>
-        thrown switch
+    private static IEnumerable<Exception> WrappedExceptions(Exception exception) =>
+        exception switch
         {
             AggregateException many => many.InnerExceptions,
             { InnerException: { } one } => new[] { one },

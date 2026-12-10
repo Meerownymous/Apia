@@ -14,5 +14,5 @@ public sealed class EmptyWarps : IWarps
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall) =>
         new None(query.GetType());
 
-    public IWarps WarpsWithin(IScopes scopes) => this;
+    public IWarps Within(IScopes scopes) => this;
 }

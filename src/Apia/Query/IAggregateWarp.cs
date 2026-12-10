@@ -8,10 +8,10 @@ namespace Apia.Query;
 public interface IAggregateWarp<in TQuery, T> where TQuery : IAggregateQuery<T>
 {
     /// <summary>
-    /// Whether none of the given scopes covers what it reads past its recall, such as what a statement of its own
+    /// Whether one of the given scopes covers what it reads past its recall, such as what a statement of its own
     /// selects from; its results are left out of this.
     /// </summary>
-    bool HoldsWithin(IScopes scopes);
+    bool Bypasses(IScopes scopes);
 
     /// <summary>The results of the given query, narrowed by the given condition before any limit.</summary>
     IAsyncEnumerable<T> Results(TQuery query, IRecall recall, ICondition<T> condition);

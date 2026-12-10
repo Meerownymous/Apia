@@ -251,11 +251,11 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        var wanted = Guid.NewGuid();
+        var wantedId = Guid.NewGuid();
         var branch = memory.Branches()
             .Branch();
         await branch.Save(
-            new Post(Guid.NewGuid(), wanted, "wanted", 7, DateTime.UnixEpoch)
+            new Post(Guid.NewGuid(), wantedId, "wanted", 7, DateTime.UnixEpoch)
         );
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "unwanted", 7, DateTime.UnixEpoch)
@@ -264,7 +264,7 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "wanted" },
-            await memory.Matching<Post>(post => new[] { wanted }
+            await memory.Matching<Post>(post => new[] { wantedId }
                 .Contains(post.AuthorId)
             )
                 .Select(post => post.Content)
@@ -409,11 +409,11 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        var shared = Guid.NewGuid();
+        var sharedId = Guid.NewGuid();
         var branch = memory.Branches()
             .Branch();
         await branch.Save(
-            new Post(shared, shared, "its own author", 0, DateTime.UnixEpoch)
+            new Post(sharedId, sharedId, "its own author", 0, DateTime.UnixEpoch)
         );
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone's", 0, DateTime.UnixEpoch)
@@ -461,7 +461,7 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        var wanted = new List<Guid> { author };
+        var wantedIds = new List<Guid> { author };
         var alsoWanted = new HashSet<Guid> { author };
         var branch = memory.Branches()
             .Branch();
@@ -476,7 +476,7 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             new[] { "wanted" },
             await memory.Matching<Post>(
-                post => wanted.Contains(post.AuthorId),
+                post => wantedIds.Contains(post.AuthorId),
                 post => alsoWanted.Contains(post.AuthorId)
             )
                 .Select(post => post.Content)

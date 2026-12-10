@@ -56,9 +56,9 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
     {
         try
         {
-            var earlier = await Replaced(blob, head);
+            var earlierLocation = await Replaced(blob, head);
             await inner.Save(head);
-            await contents.Remove(earlier);
+            await contents.Remove(earlierLocation);
         }
         catch
         {
@@ -70,9 +70,9 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
     /// <summary>Deletes the blob with this id.</summary>
     private async Task Drop(Guid id)
     {
-        var earlier = await Located(id);
+        var earlierLocation = await Located(id);
         await inner.Delete<BlobHead<TDetails>>(id);
-        await contents.Remove(earlier);
+        await contents.Remove(earlierLocation);
     }
 
     /// <summary>Writes the blob's raw data, and tells where the raw data it replaces lies.</summary>

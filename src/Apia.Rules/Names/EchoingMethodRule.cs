@@ -49,8 +49,8 @@ public sealed class EchoingMethodRule : DiagnosticAnalyzer
             : result;
 
     /// <summary>The name, an interface's without its I.</summary>
-    private static string Noun(ITypeSymbol named) =>
-        named.TypeKind == TypeKind.Interface && named.Name.StartsWith("I", StringComparison.Ordinal)
-            ? named.Name.Substring(1)
-            : named.Name;
+    private static string Noun(ITypeSymbol symbol) =>
+        symbol.TypeKind == TypeKind.Interface && symbol.Name.StartsWith("I", StringComparison.Ordinal)
+            ? symbol.Name.Substring(1)
+            : symbol.Name;
 }

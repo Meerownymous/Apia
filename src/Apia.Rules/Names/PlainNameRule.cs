@@ -70,16 +70,16 @@ public sealed class PlainNameRule : DiagnosticAnalyzer
     private static SyntaxToken Name(SyntaxNode declaration) =>
         declaration switch
         {
-            BaseTypeDeclarationSyntax declared => declared.Identifier,
-            EnumMemberDeclarationSyntax declared => declared.Identifier,
-            DelegateDeclarationSyntax declared => declared.Identifier,
-            MethodDeclarationSyntax declared => declared.Identifier,
-            LocalFunctionStatementSyntax declared => declared.Identifier,
-            PropertyDeclarationSyntax declared => declared.Identifier,
-            VariableDeclaratorSyntax declared => declared.Identifier,
-            SingleVariableDesignationSyntax declared => declared.Identifier,
-            ForEachStatementSyntax declared => declared.Identifier,
-            ParameterSyntax declared => declared.Identifier,
+            BaseTypeDeclarationSyntax syntax => syntax.Identifier,
+            EnumMemberDeclarationSyntax syntax => syntax.Identifier,
+            DelegateDeclarationSyntax syntax => syntax.Identifier,
+            MethodDeclarationSyntax syntax => syntax.Identifier,
+            LocalFunctionStatementSyntax syntax => syntax.Identifier,
+            PropertyDeclarationSyntax syntax => syntax.Identifier,
+            VariableDeclaratorSyntax syntax => syntax.Identifier,
+            SingleVariableDesignationSyntax syntax => syntax.Identifier,
+            ForEachStatementSyntax syntax => syntax.Identifier,
+            ParameterSyntax syntax => syntax.Identifier,
             _ => default
         };
 
@@ -89,7 +89,7 @@ public sealed class PlainNameRule : DiagnosticAnalyzer
         && (
             symbol.IsOverride
             || symbol.ContainingType.AllInterfaces
-                .SelectMany(declared => declared.GetMembers(symbol.Name))
+                .SelectMany(declaration => declaration.GetMembers(symbol.Name))
                 .Any(member =>
                     SymbolEqualityComparer.Default.Equals(
                         symbol.ContainingType.FindImplementationForInterfaceMember(member),

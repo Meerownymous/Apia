@@ -9,7 +9,7 @@ namespace Apia.Tests.Query;
 /// <summary>A warp of <see cref="AllPostsQuery"/> reading the whole store, narrowed by the condition.</summary>
 public sealed class StoreWideAllPostsWarp(IMemory store) : IAggregateWarp<AllPostsQuery, Post>
 {
-    public bool HoldsWithin(IScopes scopes) => true;
+    public bool Bypasses(IScopes scopes) => false;
 
     public IAsyncEnumerable<Post> Results(AllPostsQuery query, IRecall recall, ICondition<Post> condition) =>
         store.Matching<Post>(

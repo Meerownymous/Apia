@@ -18,13 +18,13 @@ public sealed class ScopedBranchTests
     [Fact]
     public async Task Delete_ReadsNothingMore_WhenTheBranchReadTheEntity()
     {
-        var asked = new List<IReadOnlyCollection<Guid>>();
+        var askedIds = new List<IReadOnlyCollection<Guid>>();
         var identities = new ExampleBlueprint()
             .Identities();
         var writings = new RamStagedWritings();
         var stores = new IdNotingStores(
             new RamStores(identities, writings),
-            asked
+            askedIds
         );
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
@@ -42,9 +42,9 @@ public sealed class ScopedBranchTests
         );
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch);
-        var seeding = branches.Branch();
-        await seeding.Save(post);
-        await seeding.Commit();
+        var seedingBranch = branches.Branch();
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
         var branch =
             new ScopedBranches(
                 branches,
@@ -55,10 +55,10 @@ public sealed class ScopedBranchTests
             )
                 .Branch();
         await branch.Entity<Post>(post.PostId);
-        asked.Clear();
+        askedIds.Clear();
         await branch.Delete<Post>(post.PostId);
 
-        Assert.Empty(asked);
+        Assert.Empty(askedIds);
     }
 
     [Fact]
@@ -66,10 +66,10 @@ public sealed class ScopedBranchTests
     {
         var memory = new RamMemory(new ExampleBlueprint());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch);
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(post);
-        await seeding.Commit();
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
         var branch =
             new ScopedMemory(
                 memory,

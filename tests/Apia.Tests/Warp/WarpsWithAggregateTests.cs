@@ -28,11 +28,11 @@ public sealed class WarpsWithAggregateTests
         );
 
     [Fact]
-    public void WarpsWithin_KeepAWarpThatHolds() =>
+    public void Within_KeepAWarpThatBypassesNone() =>
         Assert.True(
             new EmptyWarps()
                 .With(new BlankUserFeedWarp())
-                .WarpsWithin(new EmptyScopes())
+                .Within(new EmptyScopes())
                 .Results(
                     new UserFeedQuery(Guid.NewGuid(), 3),
                     new RamMemory(new ExampleBlueprint())
@@ -43,11 +43,11 @@ public sealed class WarpsWithAggregateTests
         );
 
     [Fact]
-    public void WarpsWithin_LeaveOutAWarpThatReadsWhatTheScopesCover() =>
+    public void Within_LeaveOutAWarpThatReadsWhatTheScopesCover() =>
         Assert.True(
             new EmptyWarps()
                 .With(new BlankUserFeedWarp())
-                .WarpsWithin(
+                .Within(
                     new EmptyScopes()
                         .With(
                             new AuthorScope(Guid.NewGuid())
@@ -63,7 +63,7 @@ public sealed class WarpsWithAggregateTests
         );
 
     [Fact]
-    public async Task WarpsWithin_KeepTheProjectionWarpTheyExtend() =>
+    public async Task Within_KeepTheProjectionWarpTheyExtend() =>
         Assert.Equal(
             41,
             await new EmptyWarps()
@@ -71,7 +71,7 @@ public sealed class WarpsWithAggregateTests
                     new GivenPostCountWarp(41)
                 )
                 .With(new BlankUserFeedWarp())
-                .WarpsWithin(new EmptyScopes())
+                .Within(new EmptyScopes())
                 .Result(
                     new PostCountQuery(Guid.NewGuid()),
                     new RamMemory(new ExampleBlueprint())

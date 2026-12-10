@@ -18,11 +18,11 @@ public sealed class ConcurrentBranchTests
         var posts = Enumerable.Range(1, 600)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
         foreach (var post in posts)
-            await seeding.Save(post);
-        await seeding.Commit();
+            await seedingBranch.Save(post);
+        await seedingBranch.Commit();
         var branch = memory.Branches()
             .Branch();
 
@@ -47,29 +47,29 @@ public sealed class ConcurrentBranchTests
         var posts = Enumerable.Range(1, 600)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
         foreach (var post in posts.Take(300))
-            await seeding.Save(post);
-        await seeding.Commit();
-        var late = memory.Branches()
+            await seedingBranch.Save(post);
+        await seedingBranch.Commit();
+        var lateBranch = memory.Branches()
             .Branch();
         await Task.WhenAll(
-            posts.Select(post => Task.Run(() => late.Entity<Post>(post.PostId)))
+            posts.Select(post => Task.Run(() => lateBranch.Entity<Post>(post.PostId)))
         );
-        var overtaking = memory.Branches()
+        var overtakingBranch = memory.Branches()
             .Branch();
         foreach (var post in posts)
-            await overtaking.Save(post with { Content = "overtaken" });
-        await overtaking.Commit();
-        await late.Save(
+            await overtakingBranch.Save(post with { Content = "overtaken" });
+        await overtakingBranch.Commit();
+        await lateBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "late", 0, DateTime.UnixEpoch)
         );
 
         Assert.Equal(
             posts.Select(post => post.PostId)
                 .Order(),
-            await late.Commit()
+            await lateBranch.Commit()
                 .Match(
                     _ => Array.Empty<Guid>(),
                     stale =>
@@ -116,19 +116,19 @@ public sealed class ConcurrentBranchTests
         var branch = memories.Memory(new EmptyWarps())
             .Branches()
             .Branch();
-        var counted = 0;
+        var count = 0;
         foreach (var index in Enumerable.Range(1, 50))
             await branch.Save(
                 new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
             );
         await foreach (var post in branch.All<Post>())
         {
-            counted++;
+            count++;
             await branch.Save(post with { PostId = Guid.NewGuid() });
             await branch.Entity<Post>(post.PostId);
         }
 
-        Assert.Equal(50, counted);
+        Assert.Equal(50, count);
     }
 
     [SkippableTheory]
@@ -139,11 +139,11 @@ public sealed class ConcurrentBranchTests
         var posts = Enumerable.Range(1, 600)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
         foreach (var post in posts)
-            await seeding.Save(post);
-        await seeding.Commit();
+            await seedingBranch.Save(post);
+        await seedingBranch.Commit();
         var branch = memory.Branches()
             .Branch();
         await Task.WhenAll(

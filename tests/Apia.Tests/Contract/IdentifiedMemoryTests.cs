@@ -83,21 +83,21 @@ public sealed class IdentifiedMemoryTests
             new EntityBlueprint<User>(user => user.UserId)
         );
         var ada = new User(Guid.NewGuid(), "Ada");
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(ada);
-        await seeding.Commit();
-        var reading = memory.Branches()
+        await seedingBranch.Save(ada);
+        await seedingBranch.Commit();
+        var readingBranch = memory.Branches()
             .Branch();
-        await reading.Entity<User>(ada.UserId);
-        var writing = memory.Branches()
+        await readingBranch.Entity<User>(ada.UserId);
+        var writingBranch = memory.Branches()
             .Branch();
-        await writing.Save(ada with { Username = "Grace" });
-        await writing.Commit();
-        await reading.Save(ada with { Username = "Ralph" });
+        await writingBranch.Save(ada with { Username = "Grace" });
+        await writingBranch.Commit();
+        await readingBranch.Save(ada with { Username = "Ralph" });
 
         Assert.True(
-            await reading.Commit()
+            await readingBranch.Commit()
                 .Match(_ => false, _ => true)
         );
     }

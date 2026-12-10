@@ -14,7 +14,7 @@ public sealed class FilePublishingCommit(IStagedFiles staged, ICommit inner)
         await staged.Resume();
         try
         {
-            var outcome = await inner.Outcome(stagings);
+            var outcome = await inner.Write(stagings);
             await outcome.Match(_ => staged.Publish(), _ => staged.Discard());
             return outcome;
         }

@@ -14,13 +14,13 @@ public sealed class PublicationFinishingStore<T>(IStagedFiles staged, IGuard gua
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
     {
         await staged.Resume();
-        return await guard.Outcome(() => inner.Entity(id));
+        return await guard.Run(() => inner.Entity(id));
     }
 
     public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
     {
         await staged.Resume();
-        return await guard.Outcome(() => inner.Versions(ids));
+        return await guard.Run(() => inner.Versions(ids));
     }
 
     public IAsyncEnumerable<T> All() => Begun(inner.All());
@@ -30,25 +30,25 @@ public sealed class PublicationFinishingStore<T>(IStagedFiles staged, IGuard gua
             inner.Matching(conditions)
         );
 
-    public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read)
+    public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads)
     {
         await staged.Resume();
-        await inner.Write(saved, removed, read);
+        await inner.Write(saved, removed, reads);
     }
 
     /// <summary>
     /// The stream, begun under the guard once the publication stands whole, and read on past its first entity after
     /// the guard is let go.
     /// </summary>
-    private async IAsyncEnumerable<T> Begun(IAsyncEnumerable<T> streamed)
+    private async IAsyncEnumerable<T> Begun(IAsyncEnumerable<T> entities)
     {
         await staged.Resume();
-        await using var reading = streamed.GetAsyncEnumerator();
-        var more = await guard.Outcome(async () => await reading.MoveNextAsync());
+        await using var enumerator = entities.GetAsyncEnumerator();
+        var more = await guard.Run(async () => await enumerator.MoveNextAsync());
         while (more)
         {
-            yield return reading.Current;
-            more = await reading.MoveNextAsync();
+            yield return enumerator.Current;
+            more = await enumerator.MoveNextAsync();
         }
     }
 }

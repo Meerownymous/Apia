@@ -9,12 +9,12 @@ namespace Apia.Postgres;
 /// every other.
 /// </summary>
 public sealed class PostgresStores(
-    IDocumentSession session, IIdentities identities, ITargetedStores<IDocumentSession> specialised
+    IDocumentSession session, IIdentities identities, ITargetedStores<IDocumentSession> specialisedStores
 )
     : IStores
 {
     public IStore<T> Store<T>() =>
-        specialised.Store<T>(session)
+        specialisedStores.Store<T>(session)
             .Match(
                 store => store,
                 _ =>

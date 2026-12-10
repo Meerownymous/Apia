@@ -15,38 +15,38 @@ public sealed class CommitVisibilityTests
         var memory = memories.Memory(new EmptyWarps());
         var userId = Guid.NewGuid();
         var postId = Guid.NewGuid();
-        var seeding = memory.Branches()
+        var seedingBranch = memory.Branches()
             .Branch();
-        await seeding.Save(
+        await seedingBranch.Save(
             new User(userId, "seeded")
         );
-        await seeding.Save(
+        await seedingBranch.Save(
             new Post(postId, userId, "seeded", 0, DateTime.UnixEpoch)
         );
-        await seeding.Commit();
-        var inverted = new List<bool>();
+        await seedingBranch.Commit();
+        var inversions = new List<bool>();
         foreach (var round in Enumerable.Range(0, 20))
         {
-            var written = $"round-{round}";
-            var writing = memory.Branches()
+            var name = $"round-{round}";
+            var writingBranch = memory.Branches()
                 .Branch();
-            await writing.Save(
-                new User(userId, written)
+            await writingBranch.Save(
+                new User(userId, name)
             );
-            await writing.Save(
-                new Post(postId, userId, written, round, DateTime.UnixEpoch)
+            await writingBranch.Save(
+                new Post(postId, userId, name, round, DateTime.UnixEpoch)
             );
-            var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             // Both sides are scheduled and waiting before the gate opens, so the reader runs beside
             // the commit.
-            var committing = Task.Run(async () =>
+            var commits = Task.Run(async () =>
             {
-                await released.Task;
-                return await writing.Commit();
+                await release.Task;
+                return await writingBranch.Commit();
             });
-            var reading = Task.Run(async () =>
+            var reads = Task.Run(async () =>
             {
-                await released.Task;
+                await release.Task;
                 var seen = false;
                 foreach (var look in Enumerable.Range(0, 100))
                     // The user is read first, so finding it written means the commit it belongs to has
@@ -54,16 +54,16 @@ public sealed class CommitVisibilityTests
                     // became visible one after another.
                     seen |=
                         await memory.Entity<User>(userId)
-                            .Match(found => found.Username == written, _ => false)
+                            .Match(found => found.Username == name, _ => false)
                         && await memory.Entity<Post>(postId)
-                            .Match(found => found.Content != written, _ => true);
+                            .Match(found => found.Content != name, _ => true);
                 return seen;
             });
-            released.SetResult();
-            await committing;
-            inverted.Add(await reading);
+            release.SetResult();
+            await commits;
+            inversions.Add(await reads);
         }
 
-        Assert.DoesNotContain(true, inverted);
+        Assert.DoesNotContain(true, inversions);
     }
 }

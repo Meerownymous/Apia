@@ -13,16 +13,16 @@ public sealed class BlobBranches<TDetails>(IContents contents, IIdentity<TDetail
         IContents contents,
         IIdentity<TDetails> identity,
         IMemory inner,
-        List<Guid> written,
-        List<Guid> unnamed
+        List<Guid> writtenLocations,
+        List<Guid> unnamedLocations
     ) =>
         new BlobBranch<TDetails>(
-            new LocationNotingContents(contents, written, unnamed),
+            new LocationNotingContents(contents, writtenLocations, unnamedLocations),
             identity,
             new RawDataRemovingBranch<TDetails>(
                 contents,
-                written,
-                unnamed,
+                writtenLocations,
+                unnamedLocations,
                 inner.Recall(),
                 inner.Branches()
                     .Branch()

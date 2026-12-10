@@ -5,16 +5,16 @@ using OneOf;
 namespace Apia.Memory.Scope;
 
 /// <summary>
-/// Those of the given warps that hold within the scopes, as far as the scopes can test what they return, each handed
+/// Those of the given warps that bypass none of the scopes, as far as the scopes can test what they return, each handed
 /// the condition of the scopes.
 /// </summary>
 public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
 {
-    private readonly Lazy<IWarps> holding = new(() => inner.WarpsWithin(scopes));
+    private readonly Lazy<IWarps> warpsWithin = new(() => inner.Within(scopes));
 
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, ICondition<T> condition) =>
         TestsResults<T>()
-            ? holding.Value.Results(
+            ? warpsWithin.Value.Results(
                 query,
                 recall,
                 new IsInScope<T>(scopes)
@@ -29,11 +29,11 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             : new None(query.GetType());
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall) =>
-        holding.Value.Result(query, recall);
+        warpsWithin.Value.Result(query, recall);
 
-    public IWarps WarpsWithin(IScopes further) =>
+    public IWarps Within(IScopes furtherScopes) =>
         new ScopedWarps(
-            inner.WarpsWithin(further),
+            inner.Within(furtherScopes),
             scopes
         );
 

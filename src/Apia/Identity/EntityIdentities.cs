@@ -12,8 +12,8 @@ public sealed class EntityIdentities<TEntity>(Expression<Func<TEntity, Guid>> me
     private readonly Lazy<Expression<Func<TEntity, Guid>>> id = new(() => OwnMember(member));
 
     public OneOf<Expression<Func<T, Guid>>, None> Identity<T>() =>
-        id.Value is Expression<Func<T, Guid>> stated
-            ? stated
+        id.Value is Expression<Func<T, Guid>> statedId
+            ? statedId
             : new None(typeof(T));
 
     /// <summary>The expression, where it reads a member of the entity itself.</summary>

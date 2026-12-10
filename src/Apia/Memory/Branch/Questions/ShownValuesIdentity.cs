@@ -35,13 +35,13 @@ public sealed class ShownValuesIdentity<T>()
     /// <summary>The values the result shows.</summary>
     private static byte[] ShownValues(object? result)
     {
-        var shown = new ArrayBufferWriter<byte>();
+        var shownValues = new ArrayBufferWriter<byte>();
         byte[] values;
         try
         {
-            using (var json = new Utf8JsonWriter(shown))
+            using (var json = new Utf8JsonWriter(shownValues))
                 WriteValue(json, result);
-            values = shown.WrittenSpan.ToArray();
+            values = shownValues.WrittenSpan.ToArray();
         }
         catch (Exception)
         {

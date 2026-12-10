@@ -52,14 +52,14 @@ public sealed class PublicMemberRule : DiagnosticAnalyzer
     /// <summary>The public members of a class or struct that its interfaces leave undefined.</summary>
     private static IEnumerable<ISymbol> Undefined(INamedTypeSymbol type)
     {
-        var defined = new HashSet<ISymbol>(
+        var definedMembers = new HashSet<ISymbol>(
             Defined(type),
             SymbolEqualityComparer.Default
         );
         return Authored(type)
             .Where(member =>
                 member.DeclaredAccessibility == Accessibility.Public && !member.IsImplicitlyDeclared && !member.IsOverride &&
-                !defined.Contains(member) && !IsExtension(member) && !IsTest(member)
+                !definedMembers.Contains(member) && !IsExtension(member) && !IsTest(member)
             );
     }
 

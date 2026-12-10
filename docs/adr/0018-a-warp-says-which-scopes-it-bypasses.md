@@ -2,24 +2,24 @@
 status: accepted
 ---
 
-# A warp says within which scopes it holds
+# A warp says which scopes it bypasses
 
 A query states its implementation alone, and what it reads is seen while it answers.
 
 A warp reaches the same answer by a shorter way, past the entities, where no scope sees what it reads. So a scope asks
-the warp: `HoldsWithin(IScopes scopes)` answers false where the scopes cover an entity the warp's own statement reads.
+the warp: `Bypasses(IScopes scopes)` answers true where the scopes cover an entity the warp's own statement reads.
 What it reads through its recall passes the scopes already, and an aggregate's results are tested one by one
 ([ADR-0006](0006-scopes-hold-for-warps.md)).
 
 ```csharp
-public bool HoldsWithin(IScopes scopes) => !scopes.Covers<Post>() && !scopes.Covers<Comment>();
+public bool Bypasses(IScopes scopes) => scopes.Covers<Post>() || scopes.Covers<Comment>();
 ```
 
-`IWarps.WarpsWithin(scopes)` gives those that hold, and a query without one among them answers by itself.
+`IWarps.Within(scopes)` gives those that bypass none of the scopes, and a query without one among them answers by itself.
 
 `AnswerVerifyingWarps` is a decorator for an application's tests. It answers every warped question by the query's own
 implementation as well and fails when the answers differ. For every entity the query reads past the warp's recall, it
-covers that entity with a scope, and fails where the warp still holds.
+covers that entity with a scope, and fails where the warp bypasses it without saying so.
 
 ## Why
 

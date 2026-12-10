@@ -62,7 +62,7 @@ public sealed class AccessibilityRule : DiagnosticAnalyzer
     /// <summary>Whether the symbol is a constructor declared in the head of its type, where an abstract class makes it protected.</summary>
     private static bool IsPrimaryConstructor(ISymbol symbol) =>
         symbol is IMethodSymbol { MethodKind: MethodKind.Constructor } constructor
-            && constructor.DeclaringSyntaxReferences.Any(declared => declared.GetSyntax() is TypeDeclarationSyntax);
+            && constructor.DeclaringSyntaxReferences.Any(reference => reference.GetSyntax() is TypeDeclarationSyntax);
 
     /// <summary>The first internal or protected accessibility of the symbol and its accessors, NotApplicable where none is.</summary>
     private static Accessibility Hidden(ISymbol symbol) =>

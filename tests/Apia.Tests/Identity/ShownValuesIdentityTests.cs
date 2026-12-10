@@ -14,11 +14,11 @@ public sealed class ShownValuesIdentityTests
     {
         var identity = new ShownValuesIdentity<IReadOnlyList<int>>();
         IReadOnlyList<int> result = [1, 2];
-        IReadOnlyList<int> other = [1, 2];
+        IReadOnlyList<int> otherValue = [1, 2];
 
         Assert.Equal(
             identity.Of(result),
-            identity.Of(other)
+            identity.Of(otherValue)
         );
     }
 
@@ -30,14 +30,14 @@ public sealed class ShownValuesIdentityTests
         [
             new Labelled(1, "sunrise")
         ];
-        IReadOnlyList<Picture> other =
+        IReadOnlyList<Picture> otherValue =
         [
             new Labelled(1, "sunset")
         ];
 
         Assert.NotEqual(
             identity.Of(result),
-            identity.Of(other)
+            identity.Of(otherValue)
         );
     }
 
@@ -48,13 +48,13 @@ public sealed class ShownValuesIdentityTests
         Framed result = new(
             new Labelled(1, "sunrise")
         );
-        Framed other = new(
+        Framed otherValue = new(
             new Labelled(1, "sunset")
         );
 
         Assert.NotEqual(
             identity.Of(result),
-            identity.Of(other)
+            identity.Of(otherValue)
         );
     }
 
@@ -64,12 +64,12 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<ILookup<int, int>>();
         ILookup<int, int> result = new[] { 1 }
             .ToLookup(_ => 1);
-        ILookup<int, int> other = new[] { 1 }
+        ILookup<int, int> otherValue = new[] { 1 }
             .ToLookup(_ => 2);
 
         Assert.NotEqual(
             identity.Of(result),
-            identity.Of(other)
+            identity.Of(otherValue)
         );
     }
 
@@ -78,11 +78,11 @@ public sealed class ShownValuesIdentityTests
     {
         var identity = new ShownValuesIdentity<IReadOnlyDictionary<string, int>>();
         IReadOnlyDictionary<string, int> result = new Dictionary<string, int> { ["a"] = 1 };
-        IReadOnlyDictionary<string, int> other = new Dictionary<string, int> { ["a"] = 2 };
+        IReadOnlyDictionary<string, int> otherValue = new Dictionary<string, int> { ["a"] = 2 };
 
         Assert.NotEqual(
             identity.Of(result),
-            identity.Of(other)
+            identity.Of(otherValue)
         );
     }
 
@@ -91,11 +91,11 @@ public sealed class ShownValuesIdentityTests
     {
         var identity = new ShownValuesIdentity<OneOf<int, string>>();
         OneOf<int, string> result = 1;
-        OneOf<int, string> other = 1;
+        OneOf<int, string> otherValue = 1;
 
         Assert.Equal(
             identity.Of(result),
-            identity.Of(other)
+            identity.Of(otherValue)
         );
     }
 
@@ -104,11 +104,11 @@ public sealed class ShownValuesIdentityTests
     {
         var identity = new ShownValuesIdentity<OneOf<int, string>>();
         OneOf<int, string> result = 1;
-        OneOf<int, string> other = "1";
+        OneOf<int, string> otherValue = "1";
 
         Assert.NotEqual(
             identity.Of(result),
-            identity.Of(other)
+            identity.Of(otherValue)
         );
     }
 
@@ -117,11 +117,11 @@ public sealed class ShownValuesIdentityTests
     {
         var identity = new ShownValuesIdentity<(int, string)>();
         (int, string) result = (1, "a");
-        (int, string) other = (1, "a");
+        (int, string) otherValue = (1, "a");
 
         Assert.Equal(
             identity.Of(result),
-            identity.Of(other)
+            identity.Of(otherValue)
         );
     }
 
@@ -130,11 +130,11 @@ public sealed class ShownValuesIdentityTests
     {
         var identity = new ShownValuesIdentity<(int, string)>();
         (int, string) result = (1, "a");
-        (int, string) other = (1, "b");
+        (int, string) otherValue = (1, "b");
 
         Assert.NotEqual(
             identity.Of(result),
-            identity.Of(other)
+            identity.Of(otherValue)
         );
     }
 

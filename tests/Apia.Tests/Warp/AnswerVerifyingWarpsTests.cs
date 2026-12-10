@@ -18,9 +18,9 @@ public sealed class AnswerVerifyingWarpsTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_AreTheWarps_WhenTheWarpAnswersAsItsQueryDoes(IFreshMemories memories)
     {
-        var written = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var createdAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var author = new User(Guid.NewGuid(), "Ada");
-        var post = new Post(Guid.NewGuid(), author.UserId, "verified", 3, written);
+        var post = new Post(Guid.NewGuid(), author.UserId, "verified", 3, createdAt);
         var memory = memories.Memory(
             new AnswerVerifyingWarps(
                 new EmptyWarps()
@@ -32,12 +32,12 @@ public sealed class AnswerVerifyingWarpsTests
         await branch.Save(author);
         await branch.Save(post);
         await branch.Save(
-            new Comment(Guid.NewGuid(), post.PostId, author.UserId, "and commented", written)
+            new Comment(Guid.NewGuid(), post.PostId, author.UserId, "and commented", createdAt)
         );
         await branch.Commit();
 
         Assert.Equal(
-            new UserPostSummary(post.PostId, author.Username, post.Content, post.LikeCount, 1, written),
+            new UserPostSummary(post.PostId, author.Username, post.Content, post.LikeCount, 1, createdAt),
             (
                 await memory.Aggregate(
                     new UserFeedQuery(author.UserId, 1)
@@ -170,8 +170,8 @@ public sealed class AnswerVerifyingWarpsTests
     [Fact]
     public async Task Projection_Result_FailsNamingTheEntityTheWarpLeavesOut() =>
         Assert.Equal(
-            "The warp of PostCountQuery holds within a scope of Apia.Tests.Entities.Post, which PostCountQuery reads. Have " +
-            "its HoldsWithin() deny every scope of what its own statement reads.",
+            "The warp of PostCountQuery bypasses a scope of Apia.Tests.Entities.Post, which PostCountQuery reads. Have " +
+            "its Bypasses() answer true for every scope of what its own statement reads.",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
@@ -192,8 +192,8 @@ public sealed class AnswerVerifyingWarpsTests
     [Fact]
     public async Task Projection_Result_FailsNamingTheEntityOfTheQueryItsQueryAsks_WhenTheWarpLeavesItOut() =>
         Assert.Equal(
-            "The warp of PostAndMeasurementCountQuery holds within a scope of Apia.Tests.Entities.Measurement, which " +
-            "PostAndMeasurementCountQuery reads. Have its HoldsWithin() deny every scope of what its own statement reads.",
+            "The warp of PostAndMeasurementCountQuery bypasses a scope of Apia.Tests.Entities.Measurement, which " +
+            "PostAndMeasurementCountQuery reads. Have its Bypasses() answer true for every scope of what its own statement reads.",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
@@ -243,7 +243,7 @@ public sealed class AnswerVerifyingWarpsTests
                         new EmptyWarps()
                             .With(new BlankUserFeedWarp())
                     )
-                        .WarpsWithin(new EmptyScopes()),
+                        .Within(new EmptyScopes()),
                     new ExampleBlueprint()
                 )
                     .Aggregate(
@@ -253,7 +253,7 @@ public sealed class AnswerVerifyingWarpsTests
         );
 
     [Fact]
-    public void WarpsWithin_LeaveOutAWarpThatReadsWhatTheScopesCover() =>
+    public void Within_LeaveOutAWarpThatReadsWhatTheScopesCover() =>
         Assert.True(
             new AnswerVerifyingWarps(
                 new EmptyWarps()
@@ -261,7 +261,7 @@ public sealed class AnswerVerifyingWarpsTests
                         new GivenPostCountWarp(0)
                     )
             )
-                .WarpsWithin(
+                .Within(
                     new EmptyScopes()
                         .With(
                             new AuthorScope(Guid.NewGuid())

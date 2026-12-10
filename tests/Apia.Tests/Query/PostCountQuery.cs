@@ -15,15 +15,15 @@ public sealed class PostCountQuery(Guid authorId) : ProjectionQueryEnvelope<int>
     private readonly Guid authorId = authorId;
 
     /// <summary>A warp of <see cref="PostCountQuery"/>, handed the author the query asks about.</summary>
-    public abstract class WarpEnvelope(Func<Guid, IRecall, Task<int>> answer, Func<IScopes, bool> holds)
+    public abstract class WarpEnvelope(Func<Guid, IRecall, Task<int>> answer, Func<IScopes, bool> bypasses)
         : IProjectionWarp<PostCountQuery, int>
     {
-        /// <summary>A warp that holds within every scope.</summary>
-        public WarpEnvelope(Func<Guid, IRecall, Task<int>> answer) : this(answer, _ => true)
+        /// <summary>A warp that bypasses no scope.</summary>
+        public WarpEnvelope(Func<Guid, IRecall, Task<int>> answer) : this(answer, _ => false)
         {
         }
 
-        public bool HoldsWithin(IScopes scopes) => holds(scopes);
+        public bool Bypasses(IScopes scopes) => bypasses(scopes);
 
         public Task<int> Result(PostCountQuery query, IRecall recall) => answer(query.authorId, recall);
     }

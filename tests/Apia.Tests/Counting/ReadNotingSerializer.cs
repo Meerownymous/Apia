@@ -5,7 +5,7 @@ using Weasel.Core;
 namespace Apia.Tests.Counting;
 
 /// <summary>The given serializer, noting every document it reads.</summary>
-public sealed class ReadNotingSerializer(ISerializer inner, List<Type> read) : ISerializer
+public sealed class ReadNotingSerializer(ISerializer inner, List<Type> readEntities) : ISerializer
 {
     public EnumStorage EnumStorage => inner.EnumStorage;
 
@@ -17,50 +17,50 @@ public sealed class ReadNotingSerializer(ISerializer inner, List<Type> read) : I
 
     public T FromJson<T>(Stream stream)
     {
-        read.Add(typeof(T));
+        readEntities.Add(typeof(T));
         return inner.FromJson<T>(stream);
     }
 
     public T FromJson<T>(DbDataReader reader, int index)
     {
-        read.Add(typeof(T));
+        readEntities.Add(typeof(T));
         return inner.FromJson<T>(reader, index);
     }
 
     public ValueTask<T> FromJsonAsync<T>(Stream stream, CancellationToken token = default)
     {
-        read.Add(typeof(T));
+        readEntities.Add(typeof(T));
         return inner.FromJsonAsync<T>(stream, token);
     }
 
     public ValueTask<T> FromJsonAsync<T>(DbDataReader reader, int index, CancellationToken token = default)
     {
-        read.Add(typeof(T));
+        readEntities.Add(typeof(T));
         return inner.FromJsonAsync<T>(reader, index, token);
     }
 
-    public object FromJson(Type asked, Stream stream)
+    public object FromJson(Type entity, Stream stream)
     {
-        read.Add(asked);
-        return inner.FromJson(asked, stream);
+        readEntities.Add(entity);
+        return inner.FromJson(entity, stream);
     }
 
-    public object FromJson(Type asked, DbDataReader reader, int index)
+    public object FromJson(Type entity, DbDataReader reader, int index)
     {
-        read.Add(asked);
-        return inner.FromJson(asked, reader, index);
+        readEntities.Add(entity);
+        return inner.FromJson(entity, reader, index);
     }
 
-    public ValueTask<object> FromJsonAsync(Type asked, Stream stream, CancellationToken token = default)
+    public ValueTask<object> FromJsonAsync(Type entity, Stream stream, CancellationToken token = default)
     {
-        read.Add(asked);
-        return inner.FromJsonAsync(asked, stream, token);
+        readEntities.Add(entity);
+        return inner.FromJsonAsync(entity, stream, token);
     }
 
-    public ValueTask<object> FromJsonAsync(Type asked, DbDataReader reader, int index, CancellationToken token = default)
+    public ValueTask<object> FromJsonAsync(Type entity, DbDataReader reader, int index, CancellationToken token = default)
     {
-        read.Add(asked);
-        return inner.FromJsonAsync(asked, reader, index, token);
+        readEntities.Add(entity);
+        return inner.FromJsonAsync(entity, reader, index, token);
     }
 
     public string ToCleanJson(object? document) => inner.ToCleanJson(document);
