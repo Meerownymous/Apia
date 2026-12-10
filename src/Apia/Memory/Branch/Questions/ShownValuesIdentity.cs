@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Collections;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Apia.Identity;
@@ -54,7 +55,7 @@ public sealed class ShownValuesIdentity<T> : IIdentity<T>
     /// <summary>Writes the values this one shows: a union the outcome it holds, a collection its elements, an object its members.</summary>
     private void WriteValue(Utf8JsonWriter json, object? value)
     {
-        if (value is null)
+        if (IsAbsent(value))
             json.WriteNullValue();
         else if (value is IOneOf union)
             WriteElements(json, new[] { union.Index, union.Value });
@@ -72,7 +73,7 @@ public sealed class ShownValuesIdentity<T> : IIdentity<T>
     {
         if (plainShapes.GetOrAdd(shape, IsPlain, jsonOptions.Value))
             JsonSerializer.Serialize(json, value, shape);
-        else if (shape.Kind == JsonTypeInfoKind.Object && shape.Properties.Any(member => member.Get is not null))
+        else if (shape.Kind == JsonTypeInfoKind.Object && shape.Properties.Any(HasGetter))
             WriteMembers(json, value, shape);
         else if (shape.Kind != JsonTypeInfoKind.Object && value is IEnumerable elements && !IsGrouping(shape.Type))
             WriteElements(json, elements);
@@ -103,6 +104,18 @@ public sealed class ShownValuesIdentity<T> : IIdentity<T>
         json.WriteEndArray();
     }
 
+    /// <summary>Whether a property of the given value holds none.</summary>
+    // System.Text.Json hands the value of a property that holds none as null.
+#pragma warning disable APIA1016
+    private static bool IsAbsent([NotNullWhen(false)] object? value) => value is null;
+#pragma warning restore APIA1016
+
+    /// <summary>Whether the property can be read.</summary>
+    // System.Text.Json marks a property without a getter by a null Get.
+#pragma warning disable APIA1016
+    private static bool HasGetter(JsonPropertyInfo member) => member.Get is not null;
+#pragma warning restore APIA1016
+
     /// <summary>Writes a value that equals none.</summary>
     private static void WriteFreshValue(Utf8JsonWriter json) =>
         json.WriteStringValue(
@@ -113,7 +126,7 @@ public sealed class ShownValuesIdentity<T> : IIdentity<T>
     private static bool IsPlain(JsonTypeInfo shape, JsonSerializerOptions options) =>
         shape.Kind == JsonTypeInfoKind.None
             || shape.Kind == JsonTypeInfoKind.Object
-                && shape.Properties.Any(member => member.Get is not null)
+                && shape.Properties.Any(HasGetter)
                 && shape.Properties.All(member => IsSingleValue(member.PropertyType, options));
 
     /// <summary>Whether such a value is written as one JSON value, whatever it holds.</summary>
