@@ -1,0 +1,190 @@
+using Apia.Blobs;
+using Apia.Memory.Branch.Commit;
+using Apia.Query;
+using Apia.Tests.Backend;
+using Apia.Tests.Entities;
+using Xunit;
+
+namespace Apia.Tests.Contract;
+
+/// <summary>What a branch of every backend promises to several tasks at once.</summary>
+public sealed class ConcurrentBranchTests
+{
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Entity_ReturnsEveryEntity_WhenReadAtOnce(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var posts = Enumerable.Range(1, 600)
+            .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+            .ToList();
+        var seeding = memory.Branches()
+            .Branch();
+        foreach (var post in posts)
+            await seeding.Save(post);
+        await seeding.Commit();
+        var branch = memory.Branches()
+            .Branch();
+
+        Assert.Equal(
+            posts,
+            await Task.WhenAll(
+                posts.Select(post =>
+                    Task.Run(() =>
+                        branch.Entity<Post>(post.PostId)
+                            .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                    )
+                )
+            )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStaleNamingEveryEntity_WhenReadAtOnceAndChangedSince(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var posts = Enumerable.Range(1, 600)
+            .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+            .ToList();
+        var seeding = memory.Branches()
+            .Branch();
+        foreach (var post in posts.Take(300))
+            await seeding.Save(post);
+        await seeding.Commit();
+        var late = memory.Branches()
+            .Branch();
+        await Task.WhenAll(
+            posts.Select(post => Task.Run(() => late.Entity<Post>(post.PostId)))
+        );
+        var overtaking = memory.Branches()
+            .Branch();
+        foreach (var post in posts)
+            await overtaking.Save(post with { Content = "overtaken" });
+        await overtaking.Commit();
+        await late.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "late", 0, DateTime.UnixEpoch)
+        );
+
+        Assert.Equal(
+            posts.Select(post => post.PostId)
+                .Order(),
+            await late.Commit()
+                .Match(
+                    _ => Array.Empty<Guid>(),
+                    stale =>
+                        stale.Changes
+                            .Select(changed => changed.Id)
+                            .Order()
+                            .ToArray()
+                )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_WritesEveryEntity_WhenSavedAndReadAtOnce(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var posts = Enumerable.Range(1, 600)
+            .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+            .ToList();
+        var branch = memory.Branches()
+            .Branch();
+        await Task.WhenAll(
+            posts.Select(post =>
+                Task.Run(async () =>
+                {
+                    await branch.Save(post);
+                    await branch.Entity<Post>(post.PostId);
+                })
+            )
+        );
+        await branch.Commit();
+
+        Assert.Equal(
+            posts.Count,
+            await memory.All<Post>()
+                .CountAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_All_StreamsEveryEntity_WhenTheBranchSavesMeanwhile(IFreshMemories memories)
+    {
+        var branch = memories.Memory(new EmptyWarps())
+            .Branches()
+            .Branch();
+        var counted = 0;
+        foreach (var index in Enumerable.Range(1, 50))
+            await branch.Save(
+                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
+            );
+        await foreach (var post in branch.All<Post>())
+        {
+            counted++;
+            await branch.Save(post with { PostId = Guid.NewGuid() });
+            await branch.Entity<Post>(post.PostId);
+        }
+
+        Assert.Equal(50, counted);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_RemovesEveryEntity_WhenDeletedAtOnce(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var posts = Enumerable.Range(1, 600)
+            .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+            .ToList();
+        var seeding = memory.Branches()
+            .Branch();
+        foreach (var post in posts)
+            await seeding.Save(post);
+        await seeding.Commit();
+        var branch = memory.Branches()
+            .Branch();
+        await Task.WhenAll(
+            posts.Select(post => Task.Run(() => branch.Delete<Post>(post.PostId)))
+        );
+        await branch.Commit();
+
+        Assert.Empty(
+            await memory.All<Post>()
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_WritesEveryBlob_WhenSavedAtOnce(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var branch = memory.Branches()
+            .Branch();
+        await Task.WhenAll(
+            Enumerable.Range(1, 100)
+                .Select(index =>
+                    Task.Run(() =>
+                        branch.Save(
+                            new AsBlob<Poster>(
+                                new Poster(Guid.NewGuid(), $"poster-{index}"),
+                                new GivenContent(
+                                    new MemoryStream([1, 2, 3])
+                                )
+                            )
+                        )
+                    )
+                )
+        );
+        await branch.Commit();
+
+        Assert.Equal(
+            100,
+            await memory.All<AsBlob<Poster>>()
+                .CountAsync()
+        );
+    }
+}

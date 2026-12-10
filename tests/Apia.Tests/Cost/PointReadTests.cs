@@ -13,10 +13,10 @@ namespace Apia.Tests.Cost;
 public sealed class PointReadTests
 {
     [Fact]
-    public async Task Vault_Entity_Answers_WhenAnotherEntitysStoredFormCannotBeParsed()
+    public async Task Entities_Entity_Answers_WhenAnotherEntitysStoredFormCannotBeParsed()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var memory = new FileMemory(directory, new ExampleBlueprints());
         var sought = new User(Guid.NewGuid(), "sought");
         var branch = memory.Branches()
             .Branch();
@@ -48,11 +48,11 @@ public sealed class PointReadTests
     [Theory]
     [InlineData(1)]
     [InlineData(1000)]
-    public async Task Vault_Entity_ParsesOneEntity_HoweverManyAreStoredUnderTheType(int stored)
+    public async Task Entities_Entity_ParsesOneEntity_HoweverManyAreStoredUnderTheType(int stored)
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var parsed = new List<int>();
-        var seeding = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps())
+        var seeding = new FileMemory(directory, new ExampleBlueprints())
             .Branches()
             .Branch();
         // Counted from one: an id of all zeroes identifies nothing and no backend stores one, which
@@ -67,7 +67,7 @@ public sealed class PointReadTests
         await seeding.Commit();
         // Composed by hand, so that what the file hands to a parse is counted where it happens.
         var store = new FileStore<User>(
-            new GivenIdentity<User>(new ExampleIdentities()),
+            new IdVerifyingIdentity<User>(new ExampleIdentities()),
             new DirectoryStagedFiles(
                 directory,
                 new DirectoryGuard(
@@ -78,9 +78,9 @@ public sealed class PointReadTests
                 new FileCommitLog(directory)
             ),
             new SharedDirectoryGuard(directory, ".apia.visible"),
-            new IndexedEntityFile<User>(
+            new IndexedEntityFiles<User>(
                 directory,
-                new RecordedEntityJson<User>(new EntityJson<User>(), parsed)
+                new BodySizeNotingEntityJson<User>(new SystemTextEntityJson<User>(), parsed)
             )
         );
         await store.Entity(

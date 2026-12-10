@@ -7,7 +7,7 @@ the alternatives for Apia's three backends.
 
 Each claim is cited inline. Claims I could not check against the primary source are marked
 **[unverified]**, along with what they rest on instead. "Apia today" statements come from the source in
-this worktree (`src/Apia/StoreBranch.cs`, `StagedVault.cs`, `StagedTypeChanges.cs`,
+this worktree (`src/Apia/StoreBranch.cs`, `StagedEntities.cs`, `StagedTypeChanges.cs`,
 `src/Apia.Postgres/PostgresBranch.cs`, `PostgresStore.cs`, `src/Apia.Ram/RamStore.cs`,
 `src/Apia.File/FileStore.cs`).
 
@@ -70,7 +70,7 @@ this worktree (`src/Apia/StoreBranch.cs`, `StagedVault.cs`, `StagedTypeChanges.c
   validating before commit. For phantoms, validation means "rescanning to check for new versions before
   commit" ([Larson et al., PVLDB 5(4) 2011, §1](https://vldb.org/pvldb/vol5/p298_per-akelarson_vldb2012.pdf)).
   Apia today meets read stability for `Entity(id)` reads, including reads that found nothing. It meets
-  neither obligation for `All()`, `Matching()` or queries (`StagedVault.cs`).
+  neither obligation for `All()`, `Matching()` or queries (`StagedEntities.cs`).
 - **Apia's TOCTOU gap is real in all three backends:**
   - `StoreBranch.Commit` calls `StaleReads` and then writes, with no lock between the two steps.
   - The Ram store is a `ConcurrentDictionary` with no commit-wide lock.
@@ -485,10 +485,10 @@ of both (§3.3). I found no named production system that does it, which is where
 ### 3.4 The branch's own staged writes (Apia-specific)
 
 - Queries run through the branch memory, so an answer includes the branch's own staged changes
-  (`StagedVault.Overlay`).
+  (`StagedEntities.Overlay`).
 - If the re-run at commit uses the overlay *as it is at commit*, then any branch that asks
   "count = 99" and then stages a booking re-gets 100 and goes Stale against itself. Every such branch
-  would fail. This matches the reasoning `StagedVault.Entity` already applies to a branch's own
+  would fail. This matches the reasoning `StagedEntities.Entity` already applies to a branch's own
   removals.
 - **Options:**
   - **(a)** Snapshot the staged state when the query is asked, and re-run against the current store
@@ -535,7 +535,7 @@ of both (§3.3). I found no named production system that does it, which is where
 - Hashing saves memory for large answers. It carries a negligible but non-zero chance that a collision
   hides a change. **[design assessment]**
 - **Memory:** remembering the answer to `All()` over a large type holds the whole type per branch. Hash
-  it, or prefer predicate validation for raw vault scans (§4.2).
+  it, or prefer predicate validation for raw scans of entities (§4.2).
 - **Stale payload:** `Stale` today names `Changed(type, id)`. A stale query has no id. `Stale` needs a
   second kind of entry that names the query, whose records print readably.
 
@@ -575,7 +575,7 @@ of both (§3.3). I found no named production system that does it, which is where
 There are two different readings, and both work, with different trade-offs.
 
 **(A) The whole branch runs in one SERIALIZABLE transaction.**
-- Every vault read, every query and every override runs on it, from first read to commit. SSI then
+- Every read of entities, every query and every override runs on it, from first read to commit. SSI then
   tracks the predicate reads itself through SIREAD index-range locks, including those of raw SQL
   overrides. Answer comparison and Apia's own version check become redundant
   ([Ports & Grittner 2012, §3, §5.2.1](https://vldb.org/pvldb/vol5/p1850_danrkports_vldb2012.pdf)).
@@ -585,7 +585,7 @@ There are two different readings, and both work, with different trade-offs.
 - **Costs:**
   - One open connection and transaction per live branch. PostgreSQL advises against long
     "idle in transaction" sessions (§13.2.3).
-  - A 40001 can surface on a read (§2.4), and an `IVault` read has no `Stale` outcome to return. Apia
+  - A 40001 can surface on a read (§2.4), and an `IEntities` read has no `Stale` outcome to return. Apia
     would have to remember the failure and return `Stale` at `Commit`. The read itself still needs some
     value to return, so this probably means throwing or changing the API.
   - `Stale` can no longer name what changed.
@@ -654,7 +654,7 @@ is unchanged. The query contract tightens: deterministic, comparable results.
     Abandoned branches (`IBranch` has no dispose) make "oldest active branch" unknowable, so the bound
     has to be by size or age.
 - **Overrides:** opaque. They must declare their conditions, or fall back to answer comparison.
-- **Default-implementation queries:** covered for free, because their vault reads are recorded
+- **Default-implementation queries:** covered for free, because their reads of entities are recorded
   underneath.
 - **Precision:** entity-level, so it produces more false positives than A on aggregates.
 - **Cost:** validation is proportional to concurrent writes, independent of data size (HyPer §2.3). It is

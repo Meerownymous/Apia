@@ -13,8 +13,8 @@ namespace Apia.Tests.Contract;
 public sealed class RacingCommitTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsOneCommitted_WhenBranchesRaceToWriteOneEntity(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsOneCommitted_WhenBranchesRaceToWriteOneEntity(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var committed = new List<int>();
@@ -57,8 +57,8 @@ public sealed class RacingCommitTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsOneCommitted_WhenBranchesRaceToCreateOneId(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsOneCommitted_WhenBranchesRaceToCreateOneId(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var committed = new List<int>();
@@ -96,8 +96,8 @@ public sealed class RacingCommitTests
         Assert.Equal(new[] { 1 }, committed.Distinct());
     }
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsEveryOneCommitted_WhenBranchesRaceToWriteDistinctEntities(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsEveryOneCommitted_WhenBranchesRaceToWriteDistinctEntities(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var committed = new List<int>();
@@ -134,9 +134,9 @@ public sealed class RacingCommitTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsEveryOneCommitted_WhenBranchesRaceToCreateDistinctIdsTheyReadAsAbsent(
-        ITheoryMemories memories
+        IFreshMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -176,9 +176,9 @@ public sealed class RacingCommitTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsEveryOneCommitted_WhenBranchesRaceToUpdateDistinctEntitiesTheyRead(
-        ITheoryMemories memories
+        IFreshMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -223,8 +223,8 @@ public sealed class RacingCommitTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsOneCommitted_WhenBranchesEachWriteWhatTheOtherRead(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsOneCommitted_WhenBranchesEachWriteWhatTheOtherRead(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var committed = new List<int>();
@@ -266,8 +266,8 @@ public sealed class RacingCommitTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_WritesNothing_WhenItReportsStale(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_WritesNothing_WhenItReportsStale(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var writtenWhileStale = new List<Guid>();
@@ -319,8 +319,8 @@ public sealed class RacingCommitTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsOneCommitted_WhenBranchesRaceForTheLastSeat(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsOneCommitted_WhenBranchesRaceForTheLastSeat(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var committed = new List<int>();

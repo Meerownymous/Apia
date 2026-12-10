@@ -1,4 +1,3 @@
-using Apia.Blobs;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Branch;
 using Apia.Memory.Store;
@@ -12,40 +11,33 @@ using Xunit;
 
 namespace Apia.Tests.Cost;
 
-/// <summary>What a commit's comparison costs, counted in questions asked of the store and queries asked again.</summary>
+/// <summary>What a commit's comparison costs, counted in ids asked of the store and queries asked again.</summary>
 public sealed class CommitComparisonTests
 {
     [Theory]
     [InlineData(1)]
     [InlineData(50)]
-    public async Task Commit_AsksTheStoreOnce_HoweverManyIdsTheBranchRead(int read)
+    public async Task Commit_AsksTheStoreNothing_WhenEveryReadStands(int read)
     {
         var asked = new List<IReadOnlyCollection<Guid>>();
         var identities = new ExampleIdentities();
-        var warps = new EmptyWarps();
         var writings = new RamStagedWritings();
-        var stores = new RecordedStores(
+        var stores = new IdNotingStores(
             new RamStores(identities, writings),
             asked
         );
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
         );
-        var queued = new QueuedStores(guard, stores);
+        var inTurn = new TurnTakingStores(guard, stores);
         var branches = new StoreBranches(
-            queued,
+            inTurn,
             identities,
-            warps,
-            new EmptyBlobs(),
-            new RamContents(),
-            new QueuedCommitStep(
+            new TurnTakingCommit(
                 guard,
-                new RamCommitStep(
+                new WritingPublishingCommit(
                     writings,
-                    new ComparedCommitStep(
-                        stores,
-                        new StoreCommitStep(stores)
-                    )
+                    new StoreCommit(stores)
                 )
             )
         );
@@ -63,13 +55,60 @@ public sealed class CommitComparisonTests
         asked.Clear();
         await branch.Commit();
 
+        Assert.Empty(asked);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(50)]
+    public async Task Commit_AsksTheStoreOnce_WhenAReadMoved(int read)
+    {
+        var asked = new List<IReadOnlyCollection<Guid>>();
+        var identities = new ExampleIdentities();
+        var writings = new RamStagedWritings();
+        var stores = new IdNotingStores(
+            new RamStores(identities, writings),
+            asked
+        );
+        var guard = new ProcessGuard(
+            new SemaphoreSlim(1, 1)
+        );
+        var inTurn = new TurnTakingStores(guard, stores);
+        var branches = new StoreBranches(
+            inTurn,
+            identities,
+            new TurnTakingCommit(
+                guard,
+                new WritingPublishingCommit(
+                    writings,
+                    new StoreCommit(stores)
+                )
+            )
+        );
+        var posts = Enumerable.Range(0, read)
+            .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+            .ToList();
+        var seeding = branches.Branch();
+        foreach (var post in posts)
+            await seeding.Save(post);
+        await seeding.Commit();
+        var branch = branches.Branch();
+        foreach (var post in posts)
+            await branch.Entity<Post>(post.PostId);
+        var overtaking = branches.Branch();
+        await overtaking.Save(posts[0] with { Content = "overtaken" });
+        await overtaking.Commit();
+        await branch.Save(posts[0] with { Content = "rewritten" });
+        asked.Clear();
+        await branch.Commit();
+
         Assert.Single(asked);
     }
 
     [Fact]
     public async Task Commit_LeavesAQuestionUnaskedAgain_WhenNoTypeItOpenedWasWrittenSince()
     {
-        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
+        var memory = new RamMemory(new ExampleBlueprints());
         var askings = new List<Guid>();
         var asking = memory.Branches()
             .Branch();
@@ -95,7 +134,7 @@ public sealed class CommitComparisonTests
     [Fact]
     public async Task Commit_AsksAQuestionAgain_WhenATypeItOpenedWasWrittenSince()
     {
-        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
+        var memory = new RamMemory(new ExampleBlueprints());
         var askings = new List<Guid>();
         var asking = memory.Branches()
             .Branch();

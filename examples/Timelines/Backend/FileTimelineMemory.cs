@@ -1,10 +1,16 @@
 using Apia.File;
 using Apia.Memory;
-using Apia.Query;
 
 namespace Timelines.Backend;
 
-/// <summary>The timelines kept in files under one directory.</summary>
+/// <summary>The timelines kept in files under one directory, their pictures in its <c>contents</c>.</summary>
 public sealed class FileTimelineMemory(string directory) : MemoryEnvelope(
-    new FileMemory(directory, new TimelineIdentities(), new EmptyWarps(), new TimelineBlobs())
+    new FileMemory(
+        directory,
+        new TimelineBlueprints(
+            new FileContents(
+                Path.Combine(directory, "contents")
+            )
+        )
+    )
 );

@@ -42,11 +42,10 @@ public sealed class TimelinePhotoPosting(IBranches branches, Func<DateTime> now,
     private static Post NewPost(Wish wish, Func<DateTime> now) =>
         new(Guid.NewGuid(), wish.TimelineId, wish.OwnerId, PostKind.Photo, wish.Caption, now());
 
-    /// <summary>The photo of the post, kept under the post's id.</summary>
+    /// <summary>The photo of the post.</summary>
     private static AsBlob<Photo> Photo(Post post, Wish wish, IContent picture) =>
         new(
-            post.PostId,
-            new Photo(wish.MediaType),
+            new Photo(post.PostId, wish.MediaType),
             picture
         );
 

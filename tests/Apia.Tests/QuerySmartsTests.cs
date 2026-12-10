@@ -12,7 +12,7 @@ public sealed class QuerySmartsTests
     [Fact]
     public async Task Aggregate_GivesWhatTheBranchHolds()
     {
-        var branch = new RamMemory(new ExampleIdentities(), new EmptyWarps())
+        var branch = new RamMemory(new ExampleBlueprints())
             .Branches()
             .Branch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "staged", 0, DateTime.UnixEpoch);
@@ -28,7 +28,7 @@ public sealed class QuerySmartsTests
     [Fact]
     public async Task Projection_CountsWhatTheBranchHolds()
     {
-        var branch = new RamMemory(new ExampleIdentities(), new EmptyWarps())
+        var branch = new RamMemory(new ExampleBlueprints())
             .Branches()
             .Branch();
         var author = Guid.NewGuid();
@@ -47,7 +47,7 @@ public sealed class QuerySmartsTests
     [Fact]
     public async Task Aggregate_GivesNothingOfAnEmptyMemory() =>
         Assert.Empty(
-            await new RamMemory(new ExampleIdentities(), new EmptyWarps())
+            await new RamMemory(new ExampleBlueprints())
                 .Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
@@ -56,7 +56,7 @@ public sealed class QuerySmartsTests
     public async Task Projection_CountsNothingInAnEmptyMemory() =>
         Assert.Equal(
             0,
-            await new RamMemory(new ExampleIdentities(), new EmptyWarps())
+            await new RamMemory(new ExampleBlueprints())
                 .Projection(
                     new PostCountQuery(Guid.NewGuid())
                 )

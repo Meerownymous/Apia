@@ -8,87 +8,83 @@ using OneOf;
 namespace Apia.Memory.Branch;
 
 /// <summary>
-/// A question a branch asked, named by the given changed answer should its answer differ, answered as the given
-/// fingerprint, with the types it opened and the commits recorded before it was asked; asked again beside the staged
-/// changes as they stood then.
+/// A question whose answer has the given fingerprint and rests on the given versions of the types it opened; asked
+/// again, it is asked beside the given stagings.
 /// </summary>
 public sealed class AskedQuestion(
     ChangedAnswer changed,
     Func<IRecall, Task<string>> fingerprint,
     string answer,
-    IStagings frozen,
-    IIdentities identities,
-    IWarps warps,
-    IReadOnlyCollection<TypeCommit> commits,
+    IStagings beside,
+    IReadOnlyCollection<TypeVersion> versions,
     IReadOnlyCollection<Type> opened
 )
     : IQuestion
 {
-    private readonly IIdentity<Type> named = new NamedTypeId();
+    private readonly IIdentity<Type> identity = new TypeNameIdentity();
     private readonly HashSet<Type> reopened = new();
-    private IReadOnlyCollection<TypeCommit> confirmed = commits;
+    private IReadOnlyCollection<TypeVersion> rested = versions;
 
-    public async Task<OneOf<Held, ChangedAnswer>> Confirmation(IStores stores, IReadOnlyCollection<TypeCommit> commits) =>
-        Holds(commits)
+    public async Task<OneOf<Held, ChangedAnswer>> Confirmation(IStores stores, IReadOnlyCollection<TypeVersion> versions) =>
+        Stands(versions)
             ? new Held(changed.Query)
-            : await Asked(stores, commits);
+            : await Repeated(stores, versions);
 
-    public OneOf<Held, ChangedAnswer> Standing(IReadOnlyCollection<TypeCommit> commits) =>
-        Holds(commits)
+    public OneOf<Held, ChangedAnswer> Standing(IReadOnlyCollection<TypeVersion> versions) =>
+        Stands(versions)
             ? new Held(changed.Query)
             : changed;
 
     public IReadOnlyCollection<Guid> Types() =>
         opened
             .Concat(reopened)
-            .Select(named.Of)
+            .Select(identity.Of)
             .ToHashSet();
 
-    /// <summary>The answer asked again over these stores, which confirms it at these commits where it answers the same.</summary>
-    private async Task<OneOf<Held, ChangedAnswer>> Asked(IStores stores, IReadOnlyCollection<TypeCommit> commits)
+    /// <summary>The question asked again over these stores, which rests on these versions where it is answered the same.</summary>
+    private async Task<OneOf<Held, ChangedAnswer>> Repeated(IStores stores, IReadOnlyCollection<TypeVersion> versions)
     {
         var observed = new ConcurrentBag<Type>();
         var same = await fingerprint(
-            Frozen(stores, observed)
+            Recall(stores, observed)
         ) == answer;
         if (same)
-            Confirm(observed, commits);
+            Rest(observed, versions);
         return same
             ? new Held(changed.Query)
             : changed;
     }
 
-    /// <summary>Confirms the answer at these commits, resting on these types as well.</summary>
-    private void Confirm(IEnumerable<Type> observed, IReadOnlyCollection<TypeCommit> commits)
+    /// <summary>Rests the answer on these versions, and on these types as well.</summary>
+    private void Rest(IEnumerable<Type> observed, IReadOnlyCollection<TypeVersion> versions)
     {
         reopened.UnionWith(observed);
-        confirmed = commits;
+        rested = versions;
     }
 
-    /// <summary>Whether the answer holds at these commits, which record every type it rests on as the confirmed ones did.</summary>
-    private bool Holds(IReadOnlyCollection<TypeCommit> current)
+    /// <summary>Whether every type the answer rests on stands at these versions as it did.</summary>
+    private bool Stands(IReadOnlyCollection<TypeVersion> current)
     {
-        var ids = Types();
-        return Of(current, ids)
+        var types = Types();
+        return Of(current, types)
             .SetEquals(
-                Of(confirmed, ids)
+                Of(rested, types)
             );
     }
 
-    /// <summary>The recall the question is asked again through: these stores beside the staged changes as they stood when it was first asked.</summary>
-    private IRecall Frozen(IStores stores, IProducerConsumerCollection<Type> observed) =>
-        new TypeObservingRecall(
+    /// <summary>What these stores hold beside the stagings, noting every type that is opened.</summary>
+    private IRecall Recall(IStores stores, IProducerConsumerCollection<Type> observed) =>
+        new TypeNotingRecall(
             new AsRecall(
-                new StagedVaults(stores, frozen, identities),
-                warps
+                new AllStoredAndStagedEntities(stores, beside)
             ),
-            warps,
+            new EmptyWarps(),
             observed
         );
 
-    /// <summary>The commits recorded for the types with these ids.</summary>
-    private static HashSet<TypeCommit> Of(IEnumerable<TypeCommit> commits, IReadOnlyCollection<Guid> ids) =>
-        commits
-            .Where(commit => ids.Contains(commit.Type))
+    /// <summary>The versions of the types with these ids.</summary>
+    private static HashSet<TypeVersion> Of(IEnumerable<TypeVersion> versions, IReadOnlyCollection<Guid> types) =>
+        versions
+            .Where(version => types.Contains(version.Type))
             .ToHashSet();
 }

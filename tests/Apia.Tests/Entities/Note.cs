@@ -1,4 +1,4 @@
 namespace Apia.Tests.Entities;
 
-/// <summary>An entity type deliberately left out of the example identities.</summary>
+/// <summary>A note, of a type that the example entity types leave out.</summary>
 public sealed record Note(Guid NoteId, string Text);

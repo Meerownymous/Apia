@@ -1,20 +1,15 @@
-using Apia.Blobs;
 using Apia.Identity;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
-using Apia.Query;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>The write entry of a memory over stores, every branch committing through one step and staging raw data in one contents.</summary>
+/// <summary>Branches over the given stores, each writing through the given commit.</summary>
 public sealed class StoreBranches(
     IStores stores,
     IIdentities identities,
-    IWarps warps,
-    IBlobs blobs,
-    IContents contents,
-    ICommitStep step
+    ICommit commit
 )
     : BranchesEnvelope(() =>
-        new StoreBranch(stores, identities, warps, blobs, contents, step)
+        new StoreBranch(stores, identities, commit)
     );

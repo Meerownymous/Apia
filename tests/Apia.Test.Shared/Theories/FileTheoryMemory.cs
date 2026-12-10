@@ -25,19 +25,15 @@ public sealed class FileTheoryMemory : TheoryMemoryEnvelope
     }
 
     private FileTheoryMemory(Lazy<string> directory)
-        : base(identities =>
-            new FileMemory(directory.Value, identities)
+        : base(types =>
+            new FileMemory(directory.Value, types)
         )
     {
     }
 
     private FileTheoryMemory(Lazy<string> directory, IWarps warps)
-        : base(identities =>
-            new FileMemory(
-                directory.Value,
-                new JoinedIdentities(identities),
-                warps
-            )
+        : base(types =>
+            new FileMemory(directory.Value, warps, types)
         )
     {
     }

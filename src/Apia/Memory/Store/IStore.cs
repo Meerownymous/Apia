@@ -3,13 +3,7 @@ using OneOf;
 
 namespace Apia.Memory.Store;
 
-/// <summary>
-/// The persistence of one entity type inside one backend, beneath the vault; a use case saves through a branch
-/// and reads through a vault, and a backend author implements this for a medium.
-/// A specialised store is a seam: a memory's composition gives it one entity type through
-/// <see cref="IStoresPerCommit{TCommit}"/>, and it writes only through what the memory's commit hands it, so a commit
-/// stays all or nothing.
-/// </summary>
+/// <summary>Stored entities of type T, each at a version.</summary>
 public interface IStore<T>
 {
     /// <summary>
@@ -17,10 +11,7 @@ public interface IStore<T>
     /// </summary>
     Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id);
 
-    /// <summary>
-    /// The stored version of each given id, by id, leaving out ids the store holds nothing for; ask for all ids
-    /// of a commit at once.
-    /// </summary>
+    /// <summary>The stored version of each given id, by id; an id that holds nothing is left out.</summary>
     Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids);
 
     /// <summary>Every stored entity of type T.</summary>
@@ -33,11 +24,9 @@ public interface IStore<T>
     IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 
     /// <summary>
-    /// Stores the given entities under fresh versions and removes the given ids as one all-or-nothing writing,
-    /// which stands on the given reads: a read that has moved refuses the writing with
-    /// <see cref="System.Data.DBConcurrencyException"/>, thrown here or when the memory's commit publishes it,
-    /// and nothing of it is written. The writing reaches the medium when the memory's commit publishes it; only
-    /// a commit step calls it.
+    /// Stores the given entities under fresh versions and removes the given ids, all or nothing, resting on the given
+    /// reads: where one has moved, nothing is written and <see cref="System.Data.DBConcurrencyException"/> is thrown.
+    /// A store that holds its writing back throws when that writing is published.
     /// </summary>
     Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads read);
 }

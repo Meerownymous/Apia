@@ -12,8 +12,8 @@ public sealed class ChangedAnswerTests
     public void ToString_NamesTheQueryAsItPrints()
     {
         Assert.Equal(
-            "ChangedAnswer { Query = AllEntities { EntityType = Post } }",
-            new ChangedAnswer($"{new AllEntities<Post>()}")
+            "ChangedAnswer { Query = AllEntitiesQuery { EntityType = Post } }",
+            new ChangedAnswer($"{new AllEntitiesQuery<Post>()}")
                 .ToString()
         );
     }

@@ -1,4 +1,4 @@
 namespace Timelines.UseCases.Photos;
 
-/// <summary>What a timeline keeps about the picture of a photo post: the media type its raw data is in.</summary>
-public sealed record Photo(string MediaType);
+/// <summary>The details of a picture: the post it belongs to, and the media type of its raw data.</summary>
+public sealed record Photo(Guid PostId, string MediaType);

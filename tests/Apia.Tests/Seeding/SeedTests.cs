@@ -15,16 +15,16 @@ public sealed class SeedTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Plant_SavesWhatBelongsToTheEntity(ITheoryMemory backend)
     {
-        var memory = new Blueprint(
-            new IdentityFor<User>(user => user.UserId),
-            new IdentityFor<Post>(post => post.PostId)
+        var memory = new JoinedBlueprints(
+            new Blueprint<User>(user => user.UserId),
+            new Blueprint<Post>(post => post.PostId)
         )
             .In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
         await new Seed<User>(
             ada,
-            new PostOfUser("Hello"),
-            new PostOfUser("Bye")
+            new BelongingPost("Hello"),
+            new BelongingPost("Bye")
         )
             .Plant(memory);
 

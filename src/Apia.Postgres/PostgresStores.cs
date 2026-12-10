@@ -1,22 +1,18 @@
-using Apia.Composition;
 using Apia.Identity;
-using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Marten;
 
 namespace Apia.Postgres;
 
 /// <summary>
-/// The stores of one Postgres session, all writing through its transaction: a specialised store where the
-/// memory was composed with one, Marten's document table for every other type, the commits of each type among them.
+/// The stores of one Marten session: the specialised store of a type that has one, Marten's document table for every
+/// other.
 /// </summary>
 public sealed class PostgresStores(
-    IDocumentSession session, IIdentities identities, IStoresPerCommit<IDocumentSession> specialised
+    IDocumentSession session, IIdentities identities, ITargetedStores<IDocumentSession> specialised
 )
     : IStores
 {
-    private readonly IIdentities known = identities.With(new TypeCommitId());
-
     public IStore<T> Store<T>() =>
         specialised.Store<T>(session)
             .Match(
@@ -24,7 +20,7 @@ public sealed class PostgresStores(
                 _ =>
                     new PostgresStore<T>(
                         session,
-                        new GivenIdentity<T>(known)
+                        new IdVerifyingIdentity<T>(identities)
                     )
             );
 }

@@ -32,7 +32,7 @@ The index alone stays flat as the type grows: 8 ms at 50 000 entities, 6 ms at 5
 
 - A commit comparing 50 ids takes 198 ms, from 2770 ms.
 - `All()` and full writes cost slightly more and stay linear.
-- `IndexedEntityFile` refuses a directory an earlier version wrote, `<Type>.json` beside no
+- `IndexedEntityFiles` refuses a directory an earlier version wrote, `<Type>.json` beside no
   `<Type>.entities`.
 - `PointReadTests` holds a point read to one parse.
 - [ADR-0019](0019-a-file-commit-appends-what-it-changed.md) moves the index into `<Type>.index` and the

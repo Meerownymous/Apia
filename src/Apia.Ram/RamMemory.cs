@@ -5,134 +5,68 @@ using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 using Apia.Query;
 
 namespace Apia.Ram;
 
-/// <summary>
-/// A memory in process for tests, prototypes and single-process state: a use case sees the behaviour it later
-/// gets on disk or in a database.
-/// </summary>
+/// <summary>A memory in the process, keeping entities as the very instances saved.</summary>
 /// <remarks>
-/// Entities stay in memory as the instances saved, so give the use case immutable entities. Commits run one at
-/// a time and a read sees the state before or after a commit. One entity type takes a specialised store at
-/// composition, the seam that replaces it without touching a use case; every store writes into the
-/// staged writings of the memory. Name the blob types it keeps through a constructor
-/// that takes <see cref="IBlobs"/>.
+/// Commits run one at a time, and a read sees the state before or after a commit. A type the given stores hold is
+/// kept in theirs. A type whose blueprint names a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
-public sealed class RamMemory : MemoryEnvelope
+public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> stores, params IBlueprints[] types)
+    : MemoryEnvelope(
+        new BlueprintMemory(
+            warps,
+            identities => Plain(identities, stores),
+            types
+        )
+    )
 {
     // Commits take turns, so one record for each type serves them all.
-    private const int Spread = 1;
+    private const int Records = 1;
 
-    /// <summary>A memory of the identified types, whose queries all answer by their own implementation, keeping no blobs.</summary>
-    public RamMemory(params IIdentities[] identities)
-        : this(
-            new JoinedIdentities(identities),
-            new EmptyWarps()
-        )
+    /// <summary>A memory of these types, whose queries all answer by their own implementation.</summary>
+    public RamMemory(params IBlueprints[] types)
+        : this(new EmptyWarps(), types)
     {
     }
 
-    /// <summary>A memory in which every entity type keeps the in-process store Ram gives it, keeping no blobs.</summary>
-    public RamMemory(IIdentities identities, IWarps warps)
-        : this(identities, warps, new EmptyBlobs(), new EmptyStores<IStagedWritings>())
+    /// <summary>A memory of these types, which answers queries through the given warps.</summary>
+    public RamMemory(IWarps warps, params IBlueprints[] types)
+        : this(warps, new EmptyTargetedStores<IStagedWritings>(), types)
     {
     }
 
-    /// <summary>A memory in which the given types keep a specialised store, made once in the writings a commit holds back until every store has taken its share.</summary>
-    public RamMemory(IIdentities identities, IWarps warps, IStoresPerCommit<IStagedWritings> stores)
-        : this(identities, warps, new EmptyBlobs(), stores)
-    {
-    }
-
-    /// <summary>A memory in which every entity type keeps the in-process store Ram gives it, keeping blobs of the given blob types.</summary>
-    public RamMemory(IIdentities identities, IWarps warps, IBlobs blobs)
-        : this(identities, warps, blobs, new EmptyStores<IStagedWritings>())
-    {
-    }
-
-    /// <summary>A memory keeping blobs of the given blob types, in which the given types keep a specialised store made once, staging into the memory's staged writings.</summary>
-    public RamMemory(IIdentities identities, IWarps warps, IBlobs blobs, IStoresPerCommit<IStagedWritings> stores)
-        : this(identities, warps, blobs, new RamContents(), stores)
-    {
-    }
-
-    /// <summary>
-    /// A memory keeping blobs of the given blob types with their raw data in the given contents, an object store as
-    /// well, in which the given types keep a specialised store made once, staging into the memory's staged writings.
-    /// </summary>
-    public RamMemory(
+    /// <summary>The memory without features and warps, its reads and commits taking turns.</summary>
+    private static IMemory Plain(
         IIdentities identities,
-        IWarps warps,
-        IBlobs blobs,
-        IContents contents,
-        IStoresPerCommit<IStagedWritings> stores
-    )
-        : base(() =>
-            Composed(
-                identities,
-                warps,
-                blobs,
-                contents,
-                stores
-            )
-        )
-    {
-    }
-
-    /// <summary>The memory over Ram, its stores queued behind one guard of the process.</summary>
-    private static IMemory Composed(
-        IIdentities identities,
-        IWarps warps,
-        IBlobs blobs,
-        IContents contents,
-        IStoresPerCommit<IStagedWritings> stores
+        ITargetedStores<IStagedWritings> stores
     )
     {
-        var identified = new BlobIdentities(blobs, identities);
         var writings = new RamStagedWritings();
-        var specialised = new SpecialisedStores<IStagedWritings>(
-            new RamStores(identified, writings),
+        var specialised = new OwnAndSpecialisedStores<IStagedWritings>(
+            new RamStores(identities, writings),
             stores,
             writings
         );
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
         );
-        var queued = new QueuedStores(guard, specialised);
+        var inTurn = new TurnTakingStores(guard, specialised);
         return new AsMemory(
             new AsRecall(
-                new BlobVaults(
-                    blobs,
-                    contents,
-                    new StoreVaults(queued)
-                ),
-                warps
+                new AllStoredEntities(inTurn)
             ),
             new StoreBranches(
-                queued,
-                identified,
-                warps,
-                blobs,
-                contents,
-                new QueuedCommitStep(
+                inTurn,
+                identities,
+                new TurnTakingCommit(
                     guard,
-                    new RamCommitStep(
+                    new WritingPublishingCommit(
                         writings,
-                        new QuestionVerifyingCommitStep(
-                            specialised,
-                            Spread,
-                            new ComparedCommitStep(
-                                specialised,
-                                new TypeRecordingCommitStep(
-                                    specialised,
-                                    Spread,
-                                    new StoreCommitStep(specialised)
-                                )
-                            )
-                        )
+                        new TypeVersioningCommit(specialised, Records)
                     )
                 )
             )

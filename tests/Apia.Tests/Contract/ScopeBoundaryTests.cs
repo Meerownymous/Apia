@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Apia.Composition;
 using Apia.Query;
 using Apia.Scope;
@@ -10,13 +9,13 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>A scoped memory is a complete boundary: behind a scope a query answers the same with and without a warp, on every backend; an unreachable backend shows as skipped.</summary>
+/// <summary>A scoped memory is a complete boundary on every backend: a query answers the same with and without a warp.</summary>
 public sealed class ScopeBoundaryTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_AreTheSame_WithAndWithoutAWarp_BehindAScopeStatingACondition(
-        ITheoryMemories memories
+        IFreshMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -32,25 +31,27 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new ConditionedAuthorScope()),
-                author
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(author)
+                    )
             )
                 .Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
                 .ToListAsync(),
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps()
                     .With(
-                        new StoreWideAllPosts(memory)
+                        new StoreWideAllPostsWarp(memory)
                     ),
-                new EmptyScopes<Guid>()
-                    .With(new ConditionedAuthorScope()),
-                author
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(author)
+                    )
             )
                 .Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
@@ -59,31 +60,32 @@ public sealed class ScopeBoundaryTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_LeaveOutEveryEntityTheScopeExcludes_WhenTheWarpAnswersWithOne(
-        ITheoryMemories memories
+        IFreshMemories memories
     ) =>
         Assert.Empty(
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory(
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps()
                     .With(
-                        new HandWrittenAllPosts(
+                        new GivenAllPostsWarp(
                             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
                         )
                     ),
-                new EmptyScopes<Guid>()
-                    .With(new ConditionedAuthorScope()),
-                Guid.NewGuid()
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(Guid.NewGuid())
+                    )
             )
                 .Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_AreTheSame_WithAndWithoutAWarp_WhenTheWarpNamesAScopedTypeItDoesNotReturn(
-        ITheoryMemories memories
+        IFreshMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -98,24 +100,26 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                reader
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(reader)
+                    )
             )
                 .Aggregate(
                     new UserFeedQuery(stranger.UserId, 20)
                 )
                 .CountAsync(),
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps()
-                    .With(new HandWrittenUserFeed()),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                reader
+                    .With(new BlankUserFeedWarp()),
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(reader)
+                    )
             )
                 .Aggregate(
                     new UserFeedQuery(stranger.UserId, 20)
@@ -125,9 +129,9 @@ public sealed class ScopeBoundaryTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Projection_Result_IsTheSame_WithAndWithoutAWarp_WhenTheWarpNamesAScopedType(
-        ITheoryMemories memories
+        IFreshMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -144,25 +148,27 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                reader
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(reader)
+                    )
             )
                 .Projection(
                     new PostCountQuery(stranger)
                 ),
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps()
                     .With(
-                        new HandWrittenPostCount(41)
+                        new GivenPostCountWarp(41)
                     ),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                reader
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(reader)
+                    )
             )
                 .Projection(
                     new PostCountQuery(stranger)
@@ -171,66 +177,67 @@ public sealed class ScopeBoundaryTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Projection_Result_ComesFromTheWarp_WhenTheWarpNamesNoScopedType(ITheoryMemories memories) =>
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Projection_Result_ComesFromTheWarp_WhenTheWarpNamesNoScopedType(IFreshMemories memories) =>
         Assert.Equal(
             41,
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory(
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps()
                     .With(
-                        new HandWrittenMeasurementCount(41)
+                        new GivenMeasurementCountWarp(41)
                     ),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                Guid.NewGuid()
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(Guid.NewGuid())
+                    )
             )
                 .Projection(new MeasurementCountQuery())
         );
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Aggregate_Warp_IsOfferedTheScopesCondition_WhenTheScopeStatesOne(ITheoryMemories memories)
-    {
-        var offered = new List<Expression<Func<Post, bool>>>();
-        await new ScopeMemory<Guid>(
-            memories.Memory(new EmptyWarps()),
-            new EmptyWarps()
-                .With(
-                    new ConditionRecordingAllPosts(offered)
-                ),
-            new EmptyScopes<Guid>()
-                .With(new ConditionedAuthorScope()),
-            Guid.NewGuid()
-        )
-            .Aggregate(new AllPostsQuery())
-            .ToListAsync();
-
-        Assert.False(
-            offered.Single()
-                .Compile()(
-                    new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
-                )
-        );
-    }
-
-    [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Branch_Recall_LeavesOutEveryEntityTheScopeExcludes_WhenTheWarpAnswersWithOne(
-        ITheoryMemories memories
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_Results_LeaveOutEveryEntityTheScopeExcludes_WhenTheWarpOfTheMemoryInsideAnswersWithOne(
+        IFreshMemories memories
     ) =>
         Assert.Empty(
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory(
+                memories.Memory(
+                    new EmptyWarps()
+                        .With(
+                            new GivenAllPostsWarp(
+                                new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch)
+                            )
+                        )
+                ),
+                new EmptyWarps(),
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(Guid.NewGuid())
+                    )
+            )
+                .Aggregate(new AllPostsQuery())
+                .ToListAsync()
+        );
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Branch_Recall_LeavesOutEveryEntityTheScopeExcludes_WhenTheWarpAnswersWithOne(
+        IFreshMemories memories
+    ) =>
+        Assert.Empty(
+            await new ScopedMemory(
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps()
                     .With(
-                        new HandWrittenAllPosts(
+                        new GivenAllPostsWarp(
                             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
                         )
                     ),
-                new EmptyScopes<Guid>()
-                    .With(new ConditionedAuthorScope()),
-                Guid.NewGuid()
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(Guid.NewGuid())
+                    )
             )
                 .Branches()
                 .Branch()
@@ -239,9 +246,9 @@ public sealed class ScopeBoundaryTests
         );
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_AreTheSame_WithAndWithoutALimitingWarp_BehindAScopeStatingNoCondition(
-        ITheoryMemories memories
+        IFreshMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -296,27 +303,29 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                reader
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(reader)
+                    )
             )
                 .Aggregate(
                     new LatestPostsQuery(2)
                 )
                 .Select(post => post.Content)
                 .ToListAsync(),
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps()
                     .With(
-                        new LimitFirstLatestPosts(memory)
+                        new LimitFirstLatestPostsWarp(memory)
                     ),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                reader
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(reader)
+                    )
             )
                 .Aggregate(
                     new LatestPostsQuery(2)
@@ -327,9 +336,9 @@ public sealed class ScopeBoundaryTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_AreTheSame_WithAndWithoutALimitingWarp_BehindAScopeStatingACondition(
-        ITheoryMemories memories
+        IFreshMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -384,27 +393,29 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new ConditionedAuthorScope()),
-                reader
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(reader)
+                    )
             )
                 .Aggregate(
                     new LatestPostsQuery(2)
                 )
                 .Select(post => post.Content)
                 .ToListAsync(),
-            await new ScopeMemory<Guid>(
+            await new ScopedMemory(
                 memory,
                 new EmptyWarps()
                     .With(
-                        new NarrowedLatestPosts(memory)
+                        new NarrowedLatestPostsWarp(memory)
                     ),
-                new EmptyScopes<Guid>()
-                    .With(new ConditionedAuthorScope()),
-                reader
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(reader)
+                    )
             )
                 .Aggregate(
                     new LatestPostsQuery(2)

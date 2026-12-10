@@ -32,7 +32,7 @@ public sealed class ReportedIds(DiagnosticAnalyzer rule, string snippet) : IEnum
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>The assemblies the test host runs on, xunit among them.</summary>
+    /// <summary>The assemblies this process runs on, xunit among them.</summary>
     private static IEnumerable<MetadataReference> References() =>
         ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
             .Split(Path.PathSeparator)

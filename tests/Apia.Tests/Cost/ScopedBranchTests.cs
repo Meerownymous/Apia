@@ -1,4 +1,3 @@
-using Apia.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
@@ -21,9 +20,8 @@ public sealed class ScopedBranchTests
     {
         var asked = new List<IReadOnlyCollection<Guid>>();
         var identities = new ExampleIdentities();
-        var warps = new EmptyWarps();
         var writings = new RamStagedWritings();
-        var stores = new RecordedStores(
+        var stores = new IdNotingStores(
             new RamStores(identities, writings),
             asked
         );
@@ -31,19 +29,13 @@ public sealed class ScopedBranchTests
             new SemaphoreSlim(1, 1)
         );
         var branches = new StoreBranches(
-            new QueuedStores(guard, stores),
+            new TurnTakingStores(guard, stores),
             identities,
-            warps,
-            new EmptyBlobs(),
-            new RamContents(),
-            new QueuedCommitStep(
+            new TurnTakingCommit(
                 guard,
-                new RamCommitStep(
+                new WritingPublishingCommit(
                     writings,
-                    new ComparedCommitStep(
-                        stores,
-                        new StoreCommitStep(stores)
-                    )
+                    new StoreCommit(stores)
                 )
             )
         );
@@ -53,12 +45,12 @@ public sealed class ScopedBranchTests
         await seeding.Save(post);
         await seeding.Commit();
         var branch =
-            new ScopeBranches<Guid>(
+            new ScopedBranches(
                 branches,
-                warps,
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                author
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(author)
+                    )
             )
                 .Branch();
         await branch.Entity<Post>(post.PostId);
@@ -71,19 +63,20 @@ public sealed class ScopedBranchTests
     [Fact]
     public async Task Delete_Throws_WhenTheBranchReadAnEntityOutsideTheScope()
     {
-        var memory = new RamMemory(new ExampleIdentities(), new EmptyWarps());
+        var memory = new RamMemory(new ExampleBlueprints());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch);
         var seeding = memory.Branches()
             .Branch();
         await seeding.Save(post);
         await seeding.Commit();
         var branch =
-            new ScopeMemory<Guid>(
+            new ScopedMemory(
                 memory,
                 new EmptyWarps(),
-                new EmptyScopes<Guid>()
-                    .With(new AuthorScope()),
-                Guid.NewGuid()
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(Guid.NewGuid())
+                    )
             )
                 .Branches()
                 .Branch();

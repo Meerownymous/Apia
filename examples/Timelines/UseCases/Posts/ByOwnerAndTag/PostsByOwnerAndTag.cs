@@ -17,5 +17,4 @@ public sealed class PostsByOwnerAndTag(IRecall recall) : UseCaseEnvelope<PostsBy
 {
     /// <summary>A person's wish to find all their posts carrying a label, wherever they put them.</summary>
     public sealed record Wish(Guid OwnerId, string Label);
-
 }

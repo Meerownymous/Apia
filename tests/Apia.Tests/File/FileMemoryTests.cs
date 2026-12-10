@@ -15,8 +15,7 @@ public sealed class FileMemoryTests
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
-            new ExampleIdentities(),
-            new EmptyWarps()
+            new ExampleBlueprints()
         );
         var branch = memory.Branches()
             .Branch();
@@ -28,12 +27,11 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_Entity_ReturnsTheEarlierEntity_WhenALaterWriteFailed()
+    public async Task Entities_Entity_ReturnsTheEarlierEntity_WhenALaterWriteFailed()
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
-            new ExampleIdentities(),
-            new EmptyWarps()
+            new ExampleBlueprints()
         );
         var measured = new Measurement(Guid.NewGuid(), 21.5);
         var earlier = memory.Branches()
@@ -55,12 +53,11 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_Entity_ReturnsNotFound_WhenTheCommitFailedOnALaterEntityType()
+    public async Task Entities_Entity_ReturnsNotFound_WhenTheCommitFailedOnALaterEntityType()
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
-            new ExampleIdentities(),
-            new EmptyWarps()
+            new ExampleBlueprints()
         );
         var user = new User(Guid.NewGuid(), "Ada");
         var branch = memory.Branches()
@@ -81,7 +78,7 @@ public sealed class FileMemoryTests
     public async Task Commit_LeavesTheStoredFormOfAnUntouchedEntityAsItWas()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var memory = new FileMemory(directory, new ExampleBlueprints());
         var touched = new User(Guid.NewGuid(), "touched");
         var seeding = memory.Branches()
             .Branch();
@@ -118,7 +115,7 @@ public sealed class FileMemoryTests
     public async Task Commit_LeavesTheStoredFormOfAnUntouchedEntityAsItWas_WhenTheTypeIsCompacted()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var memory = new FileMemory(directory, new ExampleBlueprints());
         var touched = new User(Guid.NewGuid(), "touched");
         var seeding = memory.Branches()
             .Branch();
@@ -166,7 +163,7 @@ public sealed class FileMemoryTests
     public async Task Commit_LeavesNoTraceOfADeletedEntity()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var memory = new FileMemory(directory, new ExampleBlueprints());
         var deleted = new User(Guid.NewGuid(), "a name to forget");
         var seeding = memory.Branches()
             .Branch();
@@ -197,7 +194,7 @@ public sealed class FileMemoryTests
     public async Task Commit_LeavesNoTraceOfTheEarlierStateOfAChangedEntity()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var memory = new FileMemory(directory, new ExampleBlueprints());
         var changed = new User(Guid.NewGuid(), "a name to forget");
         var seeding = memory.Branches()
             .Branch();
@@ -225,12 +222,11 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_Entity_ReturnsTheLatestEntity_WhenTheTypeIsCompacted()
+    public async Task Entities_Entity_ReturnsTheLatestEntity_WhenTheTypeIsCompacted()
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
-            new ExampleIdentities(),
-            new EmptyWarps()
+            new ExampleBlueprints()
         );
         var user = new User(Guid.NewGuid(), "first");
         foreach (var round in Enumerable.Range(0, 50))
@@ -252,12 +248,11 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_All_ReturnsEveryEntity_WhenACommitChangesTheIndexAtItsBlockBorders()
+    public async Task Entities_All_ReturnsEveryEntity_WhenACommitChangesTheIndexAtItsBlockBorders()
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
-            new ExampleIdentities(),
-            new EmptyWarps()
+            new ExampleBlueprints()
         );
         // Even ids in index order, ten thousand of them, so the index spans more than two blocks of 4096 lines
         // and an odd id falls between two neighbours.
@@ -315,12 +310,11 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_All_ReturnsEveryEntity_WhenTheLogIsMergedIntoTheIndexAtItsBlockBorders()
+    public async Task Entities_All_ReturnsEveryEntity_WhenTheLogIsMergedIntoTheIndexAtItsBlockBorders()
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
-            new ExampleIdentities(),
-            new EmptyWarps()
+            new ExampleBlueprints()
         );
         // Even ids in index order, ten thousand of them, so the index spans more than two blocks of 4096 lines
         // and an odd id falls between two neighbours.
@@ -393,12 +387,11 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_All_ReturnsEveryEntity_WhenACompactionChangesTheIndexAtItsBlockBorders()
+    public async Task Entities_All_ReturnsEveryEntity_WhenACompactionChangesTheIndexAtItsBlockBorders()
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
-            new ExampleIdentities(),
-            new EmptyWarps()
+            new ExampleBlueprints()
         );
         var users = Enumerable.Range(0, 10_000)
             .ToDictionary(index => Guid.ParseExact($"{2 * index + 2:x32}", "N"), index => $"short {index}");
@@ -474,10 +467,10 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_All_HandsOutTheFirstEntitiesBeforeReadingTheLast()
+    public async Task Entities_All_HandsOutTheFirstEntitiesBeforeReadingTheLast()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var memory = new FileMemory(directory, new ExampleBlueprints());
         var seeding = memory.Branches()
             .Branch();
         foreach (var (index, name) in new[] { (1, "first"), (2, "second"), (3, "third") })
@@ -515,8 +508,7 @@ public sealed class FileMemoryTests
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
-            new ExampleIdentities(),
-            new EmptyWarps()
+            new ExampleBlueprints()
         );
         var seeding = memory.Branches()
             .Branch();
@@ -551,12 +543,11 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_All_ReturnsTheStateItStarted_WhenACommitChangesAndDeletesDuringTheRead()
+    public async Task Entities_All_ReturnsTheStateItStarted_WhenACommitChangesAndDeletesDuringTheRead()
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
-            new ExampleIdentities(),
-            new EmptyWarps()
+            new ExampleBlueprints()
         );
         var seeded = Enumerable.Range(1, 10)
             .Select(index =>
@@ -598,7 +589,7 @@ public sealed class FileMemoryTests
     public async Task Commit_LeavesNoTraceOfADeletedEntity_OnceTheReadersOfItsStateHaveFinished()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var memory = new FileMemory(directory, new ExampleBlueprints());
         var deleted = new User(Guid.NewGuid(), "a name to forget");
         var seeding = memory.Branches()
             .Branch();
@@ -640,7 +631,7 @@ public sealed class FileMemoryTests
     public async Task Commit_LeavesNoTraceOfADeletedEntity_WhenAMemoryOverTheDirectoryStartsAfresh()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var memory = new FileMemory(directory, new ExampleBlueprints());
         var deleted = new User(Guid.NewGuid(), "a name to forget");
         var seeding = memory.Branches()
             .Branch();
@@ -661,7 +652,7 @@ public sealed class FileMemoryTests
             await deleting.Commit();
         }
         // A fresh memory knows nothing of the first one: the erasure it owes stands in the directory alone.
-        var next = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps())
+        var next = new FileMemory(directory, new ExampleBlueprints())
             .Branches()
             .Branch();
         await next.Save(
@@ -681,12 +672,11 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
-    public async Task Vault_All_ReturnsTheEntitiesOfTheCommitsAroundAFailedOne()
+    public async Task Entities_All_ReturnsTheEntitiesOfTheCommitsAroundAFailedOne()
     {
         var memory = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
-            new ExampleIdentities(),
-            new EmptyWarps()
+            new ExampleBlueprints()
         );
         var earlier = memory.Branches()
             .Branch();
@@ -727,7 +717,7 @@ public sealed class FileMemoryTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var user = new User(Guid.NewGuid(), "seeded");
-        var seeding = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps())
+        var seeding = new FileMemory(directory, new ExampleBlueprints())
             .Branches()
             .Branch();
         await seeding.Save(user);
@@ -737,7 +727,7 @@ public sealed class FileMemoryTests
         {
             var racing = Enumerable.Range(0, 4)
                 .Select(_ =>
-                    new FileMemory(directory, new ExampleIdentities(), new EmptyWarps())
+                    new FileMemory(directory, new ExampleBlueprints())
                         .Branches()
                         .Branch()
                 )
@@ -771,8 +761,8 @@ public sealed class FileMemoryTests
     public async Task Commit_IsReadByOtherMemories_WhenItsMemoryStoodIdleThroughTwoMerges()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var idle = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
-        var busy = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var idle = new FileMemory(directory, new ExampleBlueprints());
+        var busy = new FileMemory(directory, new ExampleBlueprints());
         var early = idle.Branches()
             .Branch();
         await early.Save(
@@ -798,18 +788,18 @@ public sealed class FileMemoryTests
 
         Assert.Equal(
             late,
-            await new FileMemory(directory, new ExampleIdentities(), new EmptyWarps())
+            await new FileMemory(directory, new ExampleBlueprints())
                 .Entity<User>(late.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
 
     [Fact]
-    public async Task Vault_Entity_ReturnsWhatAnotherMemoryCommitted_WhenItStoodIdleThroughTwoMerges()
+    public async Task Entities_Entity_ReturnsWhatAnotherMemoryCommitted_WhenItStoodIdleThroughTwoMerges()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var idle = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
-        var busy = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var idle = new FileMemory(directory, new ExampleBlueprints());
+        var busy = new FileMemory(directory, new ExampleBlueprints());
         var user = new User(Guid.NewGuid(), "early");
         var early = idle.Branches()
             .Branch();

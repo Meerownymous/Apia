@@ -1,10 +1,14 @@
 using Apia.Blobs;
+using Apia.Composition;
+using Apia.Memory;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Apia.Query;
+using Apia.Scope;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Query;
+using Apia.Tests.Scoping;
 using OneOf;
 using Xunit;
 
@@ -14,9 +18,9 @@ namespace Apia.Tests.Contract;
 public sealed class AnswerComparisonTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsStaleNamingTheQuery_WhenAnotherBranchChangedTheAnswerOfAProjection(
-        ITheoryMemories memories
+        IFreshMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -47,9 +51,9 @@ public sealed class AnswerComparisonTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsStaleNamingTheQuery_WhenAnotherBranchChangedTheAnswerOfAnAggregate(
-        ITheoryMemories memories
+        IFreshMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -86,9 +90,9 @@ public sealed class AnswerComparisonTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsStaleNamingTheRead_WhenAnotherBranchChangedAnEntityTheBranchReadAll(
-        ITheoryMemories memories
+        IFreshMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -110,7 +114,7 @@ public sealed class AnswerComparisonTests
         );
 
         Assert.Equal(
-            new[] { new ChangedAnswer("AllEntities { EntityType = User }") },
+            new[] { new ChangedAnswer("AllEntitiesQuery { EntityType = User }") },
             (await streaming.Commit())
                 .Match(
                     _ => throw new InvalidOperationException("Committed"),
@@ -120,9 +124,9 @@ public sealed class AnswerComparisonTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsStale_WhenAnotherBranchAddedAnEntityToATypeTheBranchReadAll(
-        ITheoryMemories memories
+        IFreshMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -147,9 +151,9 @@ public sealed class AnswerComparisonTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsStaleNamingTheRead_WhenAnotherBranchChangedWhatTheBranchReadMatching(
-        ITheoryMemories memories
+        IFreshMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -169,7 +173,7 @@ public sealed class AnswerComparisonTests
         );
 
         Assert.StartsWith(
-            "MatchingEntities { EntityType = Post, Conditions = [post => (post.AuthorId == ",
+            "MatchingEntitiesQuery { EntityType = Post, Conditions = [post => (post.AuthorId == ",
             (await asking.Commit())
                 .Match(
                     _ => throw new InvalidOperationException("Committed"),
@@ -179,8 +183,8 @@ public sealed class AnswerComparisonTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsCommitted_WhenTheBranchStagedAnEntityOfTheTypeItCounted(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsCommitted_WhenTheBranchStagedAnEntityOfTheTypeItCounted(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -200,9 +204,9 @@ public sealed class AnswerComparisonTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsCommitted_WhenTheCountedTypeWasWrittenElsewhereBesideTheBranchsOwnEntity(
-        ITheoryMemories memories
+        IFreshMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -229,8 +233,8 @@ public sealed class AnswerComparisonTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsCommitted_WhenAnotherBranchsWriteLeftTheAnswerAsItWas(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsCommitted_WhenAnotherBranchsWriteLeftTheAnswerAsItWas(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -256,8 +260,8 @@ public sealed class AnswerComparisonTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsCommitted_WhenTheAnswerChangedAndChangedBack(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsCommitted_WhenTheAnswerChangedAndChangedBack(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -286,8 +290,8 @@ public sealed class AnswerComparisonTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsCommitted_WhenAnAnswerHoldingACollectionStayedAsItWas(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsCommitted_WhenAnAnswerHoldingACollectionStayedAsItWas(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -322,8 +326,8 @@ public sealed class AnswerComparisonTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsCommitted_WhenTheBranchStreamedATypeAndNothingWroteItSince(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsCommitted_WhenTheBranchStreamedATypeAndNothingWroteItSince(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var seeding = memory.Branches()
@@ -353,8 +357,8 @@ public sealed class AnswerComparisonTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsStale_WhenAnotherBranchReplacedABlobOfAReadStream(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStale_WhenAnotherBranchReplacedABlobOfAReadStream(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -362,8 +366,7 @@ public sealed class AnswerComparisonTests
             .Branch();
         await seeding.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Night"),
+                new Poster(id, "Night"),
                 new GivenContent(new MemoryStream())
             )
         );
@@ -377,8 +380,7 @@ public sealed class AnswerComparisonTests
             .Branch();
         await meddling.Save(
             new AsBlob<Poster>(
-                id,
-                new Poster("Day"),
+                new Poster(id, "Day"),
                 new GivenContent(new MemoryStream())
             )
         );
@@ -394,8 +396,8 @@ public sealed class AnswerComparisonTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_Commits_WhenAnAnswerOfSeveralOutcomesStands(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_Commits_WhenAnAnswerOfSeveralOutcomesStands(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var sought = Guid.NewGuid();
@@ -421,8 +423,8 @@ public sealed class AnswerComparisonTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Commit_ReportsStale_WhenAnAnswerOfSeveralOutcomesChanged(ITheoryMemories memories)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStale_WhenAnAnswerOfSeveralOutcomesChanged(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var sought = Guid.NewGuid();
@@ -448,8 +450,8 @@ public sealed class AnswerComparisonTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Backends))]
-    public async Task Projection_Answers_WhenItsResultNamesAType(ITheoryMemories memories) =>
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Projection_Answers_WhenItsResultNamesAType(IFreshMemories memories) =>
         Assert.Equal(
             new None(typeof(Post)),
             await memories.Memory(new EmptyWarps())
@@ -463,4 +465,152 @@ public sealed class AnswerComparisonTests
                     )
                 )
         );
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsCommitted_WhenAnotherBranchWroteBesideTheScopeOfTheQuery(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var asking = new ScopedMemory(
+            memory,
+            new EmptyWarps(),
+            new EmptyScopes()
+                .With(
+                    new AuthorScope(author)
+                )
+        )
+            .Branches()
+            .Branch();
+        await asking
+            .Aggregate(new AllPostsQuery())
+            .ToListAsync();
+        var meddling = memory.Branches()
+            .Branch();
+        await meddling.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow)
+        );
+        await meddling.Commit();
+        await asking.Save(
+            new User(author, "Ada")
+        );
+
+        Assert.IsType<Committed>(
+            (await asking.Commit())
+                .Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStaleNamingTheQuery_WhenAnotherBranchWroteWithinTheScopeOfTheQuery(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var asking = new ScopedMemory(
+            memory,
+            new EmptyWarps(),
+            new EmptyScopes()
+                .With(
+                    new AuthorScope(author)
+                )
+        )
+            .Branches()
+            .Branch();
+        await asking
+            .Aggregate(new AllPostsQuery())
+            .ToListAsync();
+        var meddling = memory.Branches()
+            .Branch();
+        await meddling.Save(
+            new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
+        );
+        await meddling.Commit();
+        await asking.Save(
+            new User(author, "Ada")
+        );
+
+        Assert.Equal(
+            new[] { new ChangedAnswer($"{new AllPostsQuery()}") },
+            (await asking.Commit())
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Answers
+                )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStaleNamingEveryQuery_WhenSeveralTasksAskedAtOnce(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var authors = Enumerable.Range(0, 8)
+            .Select(_ => Guid.NewGuid())
+            .ToList();
+        var asking = memory.Branches()
+            .Branch();
+        await Task.WhenAll(
+            authors.Select(author =>
+                Task.Run(() =>
+                    asking.Projection(
+                        new PostCountQuery(author)
+                    )
+                )
+            )
+        );
+        var meddling = memory.Branches()
+            .Branch();
+        foreach (var author in authors)
+            await meddling.Save(
+                new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
+            );
+        await meddling.Commit();
+        await asking.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+
+        Assert.Equal(
+            authors.Count,
+            (await asking.Commit())
+                .Match(_ => 0, stale => stale.Answers.Count)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStaleNamingTheEntity_WhenAnAnswerChangedBesideIt(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var user = new User(Guid.NewGuid(), "Ada");
+        var asking = memory.Branches()
+            .Branch();
+        await asking.Entity<User>(user.UserId);
+        await asking.Projection(
+            new PostCountQuery(user.UserId)
+        );
+        var meddling = memory.Branches()
+            .Branch();
+        await meddling.Save(user);
+        await meddling.Save(
+            new Post(Guid.NewGuid(), user.UserId, "a thought", 0, DateTime.UtcNow)
+        );
+        await meddling.Commit();
+        await asking.Save(
+            new Measurement(Guid.NewGuid(), 1)
+        );
+
+        Assert.Equal(
+            new[] { new Changed(typeof(User), user.UserId) },
+            (await asking.Commit())
+                .Match(
+                    _ => Array.Empty<Changed>(),
+                    stale => stale.Changes
+                )
+        );
+    }
 }

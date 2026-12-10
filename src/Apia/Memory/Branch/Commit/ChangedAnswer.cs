@@ -1,4 +1,4 @@
 namespace Apia.Memory.Branch.Commit;
 
-/// <summary>A question a branch asked whose answer differs since, named by its query as the query prints, a record with its values.</summary>
+/// <summary>A question that is answered differently now, named by its query as the query prints.</summary>
 public sealed record ChangedAnswer(string Query);

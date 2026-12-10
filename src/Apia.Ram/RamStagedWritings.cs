@@ -1,10 +1,6 @@
-using Apia.Memory.Branch.Commit;
-
 namespace Apia.Ram;
 
-/// <summary>
-/// Writings held back in process; the memory's commits take turns, so one set of them serves every commit.
-/// </summary>
+/// <summary>Staged writings kept in the process, staged and published by one task at a time.</summary>
 public sealed class RamStagedWritings : IStagedWritings
 {
     private readonly List<IWriting> staged = new();
@@ -15,8 +11,8 @@ public sealed class RamStagedWritings : IStagedWritings
     {
         try
         {
-            await new ResolvedBranchChanges(staged.ToList())
-                .Write();
+            foreach (var writing in staged)
+                await writing.Write();
         }
         finally
         {

@@ -5,16 +5,13 @@ using OneOf;
 
 namespace Apia.Test.Shared.Seeding;
 
-/// <summary>Envelope for a scenario that carries a name of its own.</summary>
-public abstract class PlantableEnvelope : IPlantable
+/// <summary>A plantable that stages and plants as the one the given function makes, once, when first asked.</summary>
+public abstract class PlantableEnvelope(Func<IPlantable> inner) : IPlantable
 {
-    private readonly Lazy<IPlantable> inner;
+    private readonly Lazy<IPlantable> inner = new(inner);
 
     /// <summary>The plantable that stages and plants as the one given.</summary>
     public PlantableEnvelope(IPlantable inner) : this(() => inner) { }
-
-    /// <summary>The plantable that stages and plants as the one the given function makes, once, when it is first asked.</summary>
-    public PlantableEnvelope(Func<IPlantable> inner) => this.inner = new Lazy<IPlantable>(inner);
 
     public Task Stage(IBranch branch) => inner.Value.Stage(branch);
 

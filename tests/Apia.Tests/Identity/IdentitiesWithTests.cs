@@ -26,7 +26,7 @@ public sealed class IdentitiesWithTests
 
         Assert.Equal(
             post.PostId,
-            new GivenIdentity<Post>(
+            new IdVerifyingIdentity<Post>(
                 new EmptyIdentities()
                     .With(new PostIdentity())
             )

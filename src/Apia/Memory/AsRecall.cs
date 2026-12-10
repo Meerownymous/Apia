@@ -1,30 +1,20 @@
-using Apia.Memory.Vault;
+using Apia.Memory.Entities;
 using Apia.Query;
 
 namespace Apia.Memory;
 
 /// <summary>
-/// What a memory gives back over the given vaults and warps: a query answers through its warp or itself, and
-/// every condition is held to Apia's condition language.
+/// The recall of the given entities: a query answers by itself, and every condition is held to Apia's condition
+/// language.
 /// </summary>
-public sealed class AsRecall(IVaults vaults, IWarps warps) : IRecall
+public sealed class AsRecall(IAllEntities all) : IRecall
 {
-    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
-        warps.Results(query, this, new UnscopedConditions())
-            .Match(
-                results => results,
-                _ => query.Results(this)
-            );
+    public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => query.Results(this);
 
-    public Task<T> Projection<T>(IProjectionQuery<T> query) =>
-        warps.Result(query, this)
-            .Match(
-                result => result,
-                _ => query.Result(this)
-            );
+    public Task<T> Projection<T>(IProjectionQuery<T> query) => query.Result(this);
 
-    public IVault<T> Vault<T>() =>
-        new ValuedVault<T>(
-            new TranslatableVault<T>(vaults.Vault<T>())
+    public IEntities<T> Entities<T>() =>
+        new ConditionResolvingEntities<T>(
+            new ConditionVerifyingEntities<T>(all.Entities<T>())
         );
 }

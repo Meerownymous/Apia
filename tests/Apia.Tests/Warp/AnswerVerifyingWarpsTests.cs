@@ -1,0 +1,352 @@
+using Apia.Composition;
+using Apia.Memory.Entities;
+using Apia.Query;
+using Apia.Ram;
+using Apia.Scope;
+using Apia.Tests.Backend;
+using Apia.Tests.Entities;
+using Apia.Tests.Identity;
+using Apia.Tests.Query;
+using Apia.Tests.Scoping;
+using Xunit;
+
+namespace Apia.Tests.Warp;
+
+/// <summary>Warps checked against their queries' own implementations: a warped question fails when the answers differ or the query opens a type its warp leaves out.</summary>
+public sealed class AnswerVerifyingWarpsTests
+{
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_Results_AreTheWarps_WhenTheWarpAnswersAsItsQueryDoes(IFreshMemories memories)
+    {
+        var written = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var author = new User(Guid.NewGuid(), "Ada");
+        var post = new Post(Guid.NewGuid(), author.UserId, "verified", 3, written);
+        var memory = memories.Memory(
+            new AnswerVerifyingWarps(
+                new EmptyWarps()
+                    .With(new ConditionedUserFeedWarp())
+            )
+        );
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(author);
+        await branch.Save(post);
+        await branch.Save(
+            new Comment(Guid.NewGuid(), post.PostId, author.UserId, "and commented", written)
+        );
+        await branch.Commit();
+
+        Assert.Equal(
+            new UserPostSummary(post.PostId, author.Username, post.Content, post.LikeCount, 1, written),
+            (
+                await memory.Aggregate(
+                    new UserFeedQuery(author.UserId, 1)
+                )
+                    .ToListAsync()
+            )
+                .Single()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Projection_Result_IsTheWarps_WhenTheWarpAnswersAsItsQueryDoes(IFreshMemories memories)
+    {
+        var author = Guid.NewGuid();
+        var memory = memories.Memory(
+            new AnswerVerifyingWarps(
+                new EmptyWarps()
+                    .With(new ConditionedPostCountWarp())
+            )
+        );
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Post(Guid.NewGuid(), author, "counted", 0, DateTime.UtcNow)
+        );
+        await branch.Save(
+            new Post(Guid.NewGuid(), author, "counted too", 0, DateTime.UtcNow)
+        );
+        await branch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+        );
+        await branch.Commit();
+
+        Assert.Equal(
+            2,
+            await memory.Projection(
+                new PostCountQuery(author)
+            )
+        );
+    }
+
+    [Fact]
+    public async Task Aggregate_Results_AreTheWarps_WhenTheWarpAnswersInAnotherOrder()
+    {
+        var memory = new RamMemory(
+            new AnswerVerifyingWarps(
+                new EmptyWarps()
+                    .With(new ReversedAllPostsWarp())
+            ),
+            new ExampleBlueprints()
+        );
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UtcNow)
+        );
+        await branch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "second", 0, DateTime.UtcNow)
+        );
+        await branch.Commit();
+
+        Assert.Equal(
+            2,
+            (
+                await memory.Aggregate(new AllPostsQuery())
+                    .ToListAsync()
+            ).Count
+        );
+    }
+
+    [Fact]
+    public async Task Aggregate_Results_Fail_WhenTheWarpAnswersOtherwise() => await
+        Assert.ThrowsAsync<InvalidOperationException>(
+            async () =>
+                await new RamMemory(
+                    new AnswerVerifyingWarps(
+                        new EmptyWarps()
+                            .With(new BlankUserFeedWarp())
+                    ),
+                    new ExampleBlueprints()
+                )
+                    .Aggregate(
+                        new UserFeedQuery(Guid.NewGuid(), 3)
+                    )
+                    .ToListAsync()
+        );
+
+    [Fact]
+    public async Task Projection_Result_Fails_WhenTheWarpAnswersOtherwise() => await
+        Assert.ThrowsAsync<InvalidOperationException>(
+            async () =>
+                await new RamMemory(
+                    new AnswerVerifyingWarps(
+                        new EmptyWarps()
+                            .With(
+                                new GivenPostCountWarp(41)
+                            )
+                    ),
+                    new ExampleBlueprints()
+                )
+                    .Projection(
+                        new PostCountQuery(Guid.NewGuid())
+                    )
+        );
+
+    [Fact]
+    public async Task Projection_Result_FailsNamingTheQuery_WhenTheWarpAnswersOtherwise() =>
+        Assert.Equal(
+            "The warp of PostCountQuery answers 41 where PostCountQuery itself answers 0.",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(
+                    async () =>
+                        await new RamMemory(
+                            new AnswerVerifyingWarps(
+                                new EmptyWarps()
+                                    .With(
+                                        new GivenPostCountWarp(41)
+                                    )
+                            ),
+                            new ExampleBlueprints()
+                        )
+                            .Projection(
+                                new PostCountQuery(Guid.NewGuid())
+                            )
+                )
+            ).Message
+        );
+
+    [Fact]
+    public async Task Projection_Result_FailsNamingTheTypeTheWarpLeavesOut() =>
+        Assert.Equal(
+            "PostCountQuery reads Post, which its warp leaves out. Name typeof(Post) in the ReadTypes() of " +
+            "the warp of PostCountQuery, which lists every entity type the warp's own statement reads.",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(
+                    async () =>
+                        await new RamMemory(
+                            new AnswerVerifyingWarps(
+                                new EmptyWarps()
+                                    .With(new UnlistedPostCountWarp())
+                            ),
+                            new ExampleBlueprints()
+                        )
+                            .Projection(
+                                new PostCountQuery(Guid.NewGuid())
+                            )
+                )
+            ).Message
+        );
+
+    [Fact]
+    public async Task Projection_Result_FailsNamingTheTypeOfTheQueryItsQueryAsks_WhenTheWarpLeavesItOut() =>
+        Assert.Equal(
+            "PostAndMeasurementCountQuery reads Measurement, which its warp leaves out. Name typeof(Measurement) in " +
+            "the ReadTypes() of the warp of PostAndMeasurementCountQuery, which lists every entity type the warp's " +
+            "own statement reads.",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(
+                    async () =>
+                        await new RamMemory(
+                            new AnswerVerifyingWarps(
+                                new EmptyWarps()
+                                    .With(new HalfListedPostAndMeasurementCountWarp())
+                            ),
+                            new ExampleBlueprints()
+                        )
+                            .Projection(new PostAndMeasurementCountQuery())
+                )
+            ).Message
+        );
+
+    [Fact]
+    public void Results_AreNone_WhenNoWarpWasGiven() =>
+        Assert.True(
+            new AnswerVerifyingWarps(new EmptyWarps())
+                .Results(
+                    new AllPostsQuery(),
+                    new RamMemory(new ExampleBlueprints())
+                        .Recall(),
+                    new AlwaysTrue<Post>()
+                )
+                .Match(_ => false, _ => true)
+        );
+
+    [Fact]
+    public void Result_IsNone_WhenNoWarpWasGiven() =>
+        Assert.True(
+            new AnswerVerifyingWarps(new EmptyWarps())
+                .Result(
+                    new PostCountQuery(Guid.NewGuid()),
+                    new RamMemory(new ExampleBlueprints())
+                        .Recall()
+                )
+                .Match(_ => false, _ => true)
+        );
+
+    [Fact]
+    public void ReadTypes_AreTheWarps() =>
+        Assert.Equal(
+            new[] { typeof(User), typeof(Post), typeof(Comment) },
+            new AnswerVerifyingWarps(
+                new EmptyWarps()
+                    .With(new BlankUserFeedWarp())
+            )
+                .ReadTypes(
+                    new UserFeedQuery(Guid.NewGuid(), 3)
+                )
+                .Match(named => named, _ => Type.EmptyTypes)
+        );
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_Results_PassTheCheck_WhenTheScopeFiltersWhatTheWarpReadsPastIt(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var reader = Guid.NewGuid();
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                reader,
+                "mine",
+                0,
+                DateTime.UnixEpoch.AddDays(1)
+            )
+        );
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                "someone else's",
+                0,
+                DateTime.UnixEpoch.AddDays(2)
+            )
+        );
+        await branch.Commit();
+
+        Assert.Equal(
+            new[] { "mine" },
+            await new ScopedMemory(
+                memory,
+                new AnswerVerifyingWarps(
+                    new EmptyWarps()
+                        .With(
+                            new LimitFirstLatestPostsWarp(memory)
+                        )
+                ),
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(reader)
+                    )
+            )
+                .Aggregate(
+                    new LatestPostsQuery(10)
+                )
+                .Select(post => post.Content)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_Throws_WhenTheWarpLimitsBeforeTheScopeNarrows(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var reader = Guid.NewGuid();
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                reader,
+                "mine",
+                0,
+                DateTime.UnixEpoch.AddDays(1)
+            )
+        );
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                "someone else's",
+                0,
+                DateTime.UnixEpoch.AddDays(2)
+            )
+        );
+        await branch.Commit();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+            await new ScopedMemory(
+                memory,
+                new AnswerVerifyingWarps(
+                    new EmptyWarps()
+                        .With(
+                            new LimitFirstLatestPostsWarp(memory)
+                        )
+                ),
+                new EmptyScopes()
+                    .With(
+                        new ConditionedAuthorScope(reader)
+                    )
+            )
+                .Aggregate(
+                    new LatestPostsQuery(1)
+                )
+                .ToListAsync()
+        );
+    }
+}

@@ -36,12 +36,12 @@ public interface IMemory
 {
     IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query);
     Task<T>             Projection<T>(IProjectionQuery<T> query);
-    IVault<T>           Vault<T>();
+    IEntities<T>        Entities<T>();
     IBranch             Branch();
 }
 ```
 
-`Vault<T>()` reads the entities of one type, and `Entity<T>(id)`, `All<T>()` and `Matching<T>(…)` do so in one call. `Aggregate` and `Projection` ask a query — many results,
+`Entities<T>()` reads the entities of one type, and `Entity<T>(id)`, `All<T>()` and `Matching<T>(…)` do so in one call. `Aggregate` and `Projection` ask a query — many results,
 or exactly one computed result. `Branch()` opens a unit of work. There is no session object, no
 connection, no backend type in the signature, and nothing here is registered anywhere.
 
@@ -59,10 +59,10 @@ Those three lines run unchanged in process, on disk and against Postgres. The ou
 
 ---
 
-## Reading: The Vault
+## Reading: The Entities
 
 ```csharp
-public interface IVault<T>
+public interface IEntities<T>
 {
     Task<OneOf<T, NotFound>> Entity(Guid id);
     IAsyncEnumerable<T>      All();
@@ -103,7 +103,7 @@ public interface IAggregateQuery<T>  { IAsyncEnumerable<T> Results(IRecall recal
 public interface IProjectionQuery<T> { Task<T> Result(IRecall recall); }
 ```
 
-The implementation is written in C#, against the recall it is handed, using the vault:
+The implementation is written in C#, against the recall it is handed, using the entities of a type:
 
 ```csharp
 public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
@@ -179,15 +179,18 @@ public sealed class PostIdentity : IIdentity<Post>
     public Guid Of(Post entity) => entity.PostId;
 }
 
-var identities = new EmptyIdentities().With(new UserIdentity()).With(new PostIdentity()).With(new CommentIdentity());
+public sealed class FeedBlueprints() : BlueprintsEnvelope(
+    new Blueprint<User>(new UserIdentity()),
+    new Blueprint<Post>(new PostIdentity()),
+    new Blueprint<Comment>(new CommentIdentity()));
 
-var prototype  = new RamMemory(identities, new EmptyWarps());
-var onDisk     = new FileMemory("/var/lib/myapp", identities, new EmptyWarps());
+var prototype  = new RamMemory(new FeedBlueprints());
+var onDisk     = new FileMemory("/var/lib/myapp", new FeedBlueprints());
 var inPostgres = new PostgresMemory(
-    documentStore, identities, new EmptyWarps(), new ProcessGuard(new SemaphoreSlim(20, 20)));
+    documentStore, new EmptyWarps(), new ProcessGuard(new SemaphoreSlim(20, 20)), new FeedBlueprints());
 ```
 
-The same identities compose all three. Starting a project on `RamMemory` costs nothing, and moving it
+The same blueprints compose all three. Starting a project on `RamMemory` costs nothing, and moving it
 to disk or to Postgres is an edit in the composition. No use case changes, no query changes, no test
 changes.
 
@@ -204,7 +207,7 @@ most workloads, that is the right amount of machinery. When production says othe
 supplies a warp for that one query: the backend's own, shorter way to the same answer.
 
 ```csharp
-public sealed class PostgresUserFeed(IDocumentStore store) : UserFeedQuery.WarpEnvelope(
+public sealed class PostgresUserFeedWarp(IDocumentStore store) : UserFeedQuery.WarpEnvelope(
     // one statement, joined and grouped in the database, for the user and the limit the query hands over
     (userId, limit, recall, conditions) => ...,
     typeof(User), typeof(Post), typeof(Comment)
@@ -212,9 +215,9 @@ public sealed class PostgresUserFeed(IDocumentStore store) : UserFeedQuery.WarpE
 
 var memory = new PostgresMemory(
     documentStore,
-    identities,
-    new EmptyWarps().With(new PostgresUserFeed(documentStore)),
-    new ProcessGuard(new SemaphoreSlim(20, 20)));
+    new EmptyWarps().With(new PostgresUserFeedWarp(documentStore)),
+    new ProcessGuard(new SemaphoreSlim(20, 20)),
+    new FeedBlueprints());
 ```
 
 The use case still calls `memory.Aggregate(new UserFeedQuery(userId, 20))`. It never names the warp and
@@ -248,7 +251,7 @@ public interface IBranch
 }
 ```
 
-`Memory()` is what makes a branch usable from inside a use case. It hands back a memory whose vaults
+`Memory()` is what makes a branch usable from inside a use case. It hands back a memory whose entities
 answer from what the branch staged, layered over what is committed. Writing and then reading inside one
 unit of work returns what was written, and any query already written runs inside the branch with no
 change:
@@ -323,16 +326,16 @@ public sealed class ConditionedAuthorScope : IScope<Post, Guid>
         (Expression<Func<Post, bool>>)(post => post.AuthorId == authorId);
 }
 
-var scoped = new ScopeMemory<Guid>(
+var scoped = new ScopedMemory<Guid>(
     memory, new EmptyWarps(), new EmptyScopes<Guid>().With(new ConditionedAuthorScope()), signedInUserId);
 ```
 
 Every scope states all three rules. There are no default interface implementations in this library, so
 "anything you can see, you can change" is a sentence someone wrote out.
 
-`ScopeMemory` is an `IMemory`, so a use case takes it without knowing. An id outside the scope reads as
+`ScopedMemory` is an `IMemory`, so a use case takes it without knowing. An id outside the scope reads as
 `NotFound`, indistinguishable from a genuine miss. A query's own implementation reads through the
-vault, so the scope holds inside it. A branch taken from a scoped memory throws
+entities, so the scope holds inside it. A branch taken from a scoped memory throws
 `UnauthorizedAccessException` when a save or a removal is staged that the scope does not permit, and it
 reads the entity a removal names without the scope, because an entity the scope hides is exactly the one
 a removal must not reach.
@@ -355,9 +358,7 @@ Every use case can be exercised against `RamMemory`. No mocks, no containers, no
 [Fact]
 public async Task PostAppearsInFeed()
 {
-    var memory = new RamMemory(
-        new EmptyIdentities().With(new UserIdentity()).With(new PostIdentity()).With(new CommentIdentity()),
-        new EmptyWarps());
+    var memory = new RamMemory(new FeedBlueprints());
     var user = new User(Guid.NewGuid(), "alice");
     var branch = memory.Branch();
     await branch.Save(user);
@@ -412,7 +413,7 @@ Write use cases against `IMemory`. Write queries as objects that answer themselv
 warp for the one query that profiling actually names. The use cases do not change at any point in
 that sequence, because none of them ever knew where an entity was kept.
 
-The vocabulary — memory, vault, store, branch, commit, stale, aggregate, projection, warp, scope,
+The vocabulary — memory, entities, store, branch, commit, stale, aggregate, projection, warp, scope,
 filter — is in [CONTEXT.md](CONTEXT.md). The `UserFeedQuery` query and the two author scopes above are the
 ones the test project runs, under `tests/Apia.Tests/`, where the contract suite in
 `Contract/MemoryTests.cs` asks each of these promises on Ram, on File and on Postgres. The Postgres

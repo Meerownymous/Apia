@@ -15,11 +15,11 @@ Npgsql refuses a UTC `DateTime` against Marten's `timestamp without time zone`. 
 
 ## Consequences
 
-- `Vault_Matching_StreamsOnlyEntitiesSatisfyingTheCondition_WhenItNamesAnInstantInUtc` pins it on all
+- `Entities_Matching_StreamsOnlyEntitiesSatisfyingTheCondition_WhenItNamesAnInstantInUtc` pins it on all
   three backends.
 - A standalone time is evaluated once per read: `post.CreatedAt > DateTime.UtcNow` names one instant.
 - [ADR-0016](0016-a-condition-reaches-a-backend-as-members-and-values.md) widened this to every value
-  (`ValuedCondition`).
+  (`ValueResolvingCondition`).
 
 ## Considered Options
 

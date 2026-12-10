@@ -2,7 +2,7 @@ using Apia.Blobs;
 
 namespace Apia.File;
 
-/// <summary>The raw data of a memory's blobs, one file per location under the given directory, written and read in bounded chunks.</summary>
+/// <summary>Contents in one file per location under the given directory.</summary>
 public sealed class FileContents(string directory) : IContents
 {
     private const int Chunk = 81920;
@@ -10,19 +10,31 @@ public sealed class FileContents(string directory) : IContents
     public async Task Write(Guid location, Stream raw)
     {
         Directory.CreateDirectory(directory);
+        var chunk = new byte[Chunk];
+        var filled = await Filled(raw, chunk);
+        // Raw data of one chunk is written through to the drive, whose cache the next flush of any file empties.
+        // Longer raw data is flushed once, behind its last chunk.
+        var through = filled is > 0 and < Chunk;
         await using var file = new FileStream(
             Placed(location),
             FileMode.CreateNew,
             FileAccess.Write,
             FileShare.None,
-            Chunk,
-            useAsync: true
+            0,
+            through ? FileOptions.Asynchronous | FileOptions.WriteThrough : FileOptions.Asynchronous
         );
-        await Copy(raw, file);
-        file.Flush(flushToDisk: true);
+        while (filled > 0)
+        {
+            await file.WriteAsync(
+                chunk.AsMemory(0, filled)
+            );
+            filled = filled == Chunk ? await Filled(raw, chunk) : 0;
+        }
+        if (!through)
+            file.Flush(flushToDisk: true);
     }
 
-    public Task<Stream> Content(Guid location)
+    public Task<Stream> Stream(Guid location)
     {
         try
         {
@@ -72,14 +84,7 @@ public sealed class FileContents(string directory) : IContents
         }
     }
 
-    /// <summary>Copies the raw data in chunks of at most <see cref="Chunk"/> bytes.</summary>
-    private static async Task Copy(Stream raw, Stream target)
-    {
-        var chunk = new byte[Chunk];
-        int read;
-        while ((read = await raw.ReadAsync(chunk)) > 0)
-            await target.WriteAsync(
-                chunk.AsMemory(0, read)
-            );
-    }
+    /// <summary>How many bytes of the raw data fill the chunk, fewer only where the raw data ends.</summary>
+    private static ValueTask<int> Filled(Stream raw, byte[] chunk) =>
+        raw.ReadAtLeastAsync(chunk, Chunk, throwOnEndOfStream: false);
 }

@@ -31,14 +31,14 @@ public sealed class PostgresReadRoundTripTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
                 options.Logger(
-                    new RecordedCommands(executed)
+                    new RoundTripNotingLogger(executed)
                 );
             }),
-            new ExampleIdentities(),
             new EmptyWarps(),
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
-            )
+            ),
+            new ExampleBlueprints()
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         var seeding = memory.Branches()

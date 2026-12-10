@@ -1,14 +1,9 @@
 namespace Apia.Memory.Branch;
 
-/// <summary>Answers as the given <see cref="IBranches"/> does; a class that is a composition of one wears this envelope.</summary>
-public abstract class BranchesEnvelope : IBranches
+/// <summary>Branches that the given function makes.</summary>
+public abstract class BranchesEnvelope(Func<IBranch> inner) : IBranches
 {
-    private readonly Func<IBranch> inner;
-
-    /// <summary>Answers as the given lambda does.</summary>
-    public BranchesEnvelope(Func<IBranch> inner) => this.inner = inner;
-
-    /// <summary>Answers as the one given.</summary>
+    /// <summary>The branches that answer as the ones given.</summary>
     public BranchesEnvelope(IBranches inner) : this(inner.Branch) { }
 
     public IBranch Branch() => inner();

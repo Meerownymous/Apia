@@ -3,19 +3,14 @@ using OneOf;
 
 namespace Apia.Scope;
 
-/// <summary>Answers as the given <see cref="IScope{T, TFilter}"/> does; a class that is a composition of one wears this envelope.</summary>
-public abstract class ScopeEnvelope<T, TFilter> : IScope<T, TFilter>
+/// <summary>A scope that answers as the one given.</summary>
+public abstract class ScopeEnvelope<T>(IScope<T> inner) : IScope<T>
 {
-    private readonly IScope<T, TFilter> inner;
+    public bool Includes(T entity) => inner.Includes(entity);
 
-    /// <summary>Answers as the one given.</summary>
-    public ScopeEnvelope(IScope<T, TFilter> inner) => this.inner = inner;
+    public bool CanWrite(T entity) => inner.CanWrite(entity);
 
-    public bool Includes(T entity, TFilter filter) => inner.Includes(entity, filter);
+    public bool CanDelete(T entity) => inner.CanDelete(entity);
 
-    public bool CanWrite(T entity, TFilter filter) => inner.CanWrite(entity, filter);
-
-    public bool CanDelete(T entity, TFilter filter) => inner.CanDelete(entity, filter);
-
-    public OneOf<Expression<Func<T, bool>>, None> Condition(TFilter filter) => inner.Condition(filter);
+    public OneOf<Expression<Func<T, bool>>, None> Condition() => inner.Condition();
 }

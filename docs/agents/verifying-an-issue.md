@@ -46,7 +46,7 @@ reverted.
 
 ## 5. Record a decision that amends an ADR as its own ADR
 
-The commit step's mechanism contradicts guardrail 7 of ADR-0004, which promised conditional writes per
+The commit's mechanism contradicts guardrail 7 of ADR-0004, which promised conditional writes per
 entity. ADR-0009 states what replaced it, says what was measured, and amends the guardrail in place.
 
 A design that departs from an accepted ADR gets its own ADR and an amended line in the old one. Done

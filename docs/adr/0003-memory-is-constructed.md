@@ -1,6 +1,6 @@
 # Memory is constructed
 
-A memory is built in one step by its constructor from two immutable collections: the identities of the stored types and the backend overrides. The collections grow fluently through the decorators `IdentitiesWith`, `OverridesWithAggregate`, `OverridesWithProjection` and `ScopesWith`, each reached through a `With` extension on `IdentitySmarts`, `OverrideSmarts` or `ScopeSmarts`. Identities also come as a list, one `IdentityFor<T>` per type ([ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md)).
+A memory is built in one step by its constructor from two immutable collections: the identities of the stored types and the backend overrides. The collections grow fluently through the decorators `IdentitiesWith`, `OverridesWithAggregate`, `OverridesWithProjection` and `ScopesWith`, each reached through a `With` extension on `IdentitySmarts`, `OverrideSmarts` or `ScopeSmarts`. Identities also come as a list, one `IdentitiesOfType<T>` per type ([ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md)).
 
 ## Why
 

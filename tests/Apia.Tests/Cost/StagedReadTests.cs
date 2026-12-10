@@ -1,3 +1,4 @@
+using Apia.Composition;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Tests.Counting;
@@ -17,8 +18,9 @@ public sealed class StagedReadTests
     {
         var resolved = new List<Guid>();
         var branch = new RamMemory(
-            new RecordedIdentities(new ExampleIdentities(), resolved),
-            new EmptyWarps()
+            new Blueprint<Post>(
+                new IdNotingIdentity<Post>(new PostIdentity(), resolved)
+            )
         )
             .Branches()
             .Branch();
@@ -27,7 +29,6 @@ public sealed class StagedReadTests
             .ToList();
         foreach (var post in staged)
             await branch.Save(post);
-        resolved.Clear();
         foreach (var look in Enumerable.Range(0, read))
             await branch.Entity<Post>(Guid.NewGuid());
 

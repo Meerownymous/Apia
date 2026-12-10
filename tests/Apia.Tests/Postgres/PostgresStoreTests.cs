@@ -34,14 +34,14 @@ public sealed class PostgresStoreTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
                 options.Logger(
-                    new RecordedStatements(executed)
+                    new StatementNotingLogger(executed)
                 );
             }),
-            new ExampleIdentities(),
             new EmptyWarps(),
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
-            )
+            ),
+            new ExampleBlueprints()
         );
         var warming = memory.Branches()
             .Branch();
@@ -246,11 +246,11 @@ public sealed class PostgresStoreTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
             }),
-            new ExampleIdentities(),
             new EmptyWarps(),
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
-            )
+            ),
+            new ExampleBlueprints()
         );
         var warming = memory.Branches()
             .Branch();
@@ -294,11 +294,11 @@ public sealed class PostgresStoreTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
             }),
-            new ExampleIdentities(),
             new EmptyWarps(),
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
-            )
+            ),
+            new ExampleBlueprints()
         );
         var branch = memory.Branches()
             .Branch();
@@ -340,14 +340,14 @@ public sealed class PostgresStoreTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
                 options.Serializer(
-                    new RecordedSerializer(options.Serializer(), read)
+                    new TypeNotingSerializer(options.Serializer(), read)
                 );
             }),
-            new ExampleIdentities(),
             new EmptyWarps(),
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
-            )
+            ),
+            new ExampleBlueprints()
         );
         var branch = memory.Branches()
             .Branch();
@@ -382,14 +382,14 @@ public sealed class PostgresStoreTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
                 options.Serializer(
-                    new RecordedSerializer(options.Serializer(), read)
+                    new TypeNotingSerializer(options.Serializer(), read)
                 );
             }),
-            new ExampleIdentities(),
             new EmptyWarps(),
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
-            )
+            ),
+            new ExampleBlueprints()
         );
         var branch = memory.Branches()
             .Branch();
@@ -424,14 +424,14 @@ public sealed class PostgresStoreTests
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
                 options.Logger(
-                    new RecordedStatements(executed)
+                    new StatementNotingLogger(executed)
                 );
             }),
-            new ExampleIdentities(),
             new EmptyWarps(),
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
-            )
+            ),
+            new ExampleBlueprints()
         );
         var posts = Enumerable.Range(0, 1000)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))

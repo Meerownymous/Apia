@@ -10,10 +10,10 @@ namespace Apia.Tests.File;
 public sealed class FileReadTests
 {
     [Fact]
-    public async Task Vault_Entity_Answers_WhileAnotherHolderHasTheDirectorysCommitTurn()
+    public async Task Entities_Entity_Answers_WhileAnotherHolderHasTheDirectorysCommitTurn()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new FileMemory(directory, new ExampleIdentities(), new EmptyWarps());
+        var memory = new FileMemory(directory, new ExampleBlueprints());
         var user = new User(Guid.NewGuid(), "seeded");
         var seeding = memory.Branches()
             .Branch();
