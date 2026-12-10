@@ -20,9 +20,10 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
 
     public async Task Write(Guid location, Stream raw)
     {
-        await using var connection = await Opened();
         var buffer = new byte[Part];
+        // The first part is read ahead of the connection, so a slow upload of a small blob holds none.
         var filled = await Filled(raw, buffer);
+        await using var connection = await Opened();
         // Raw data of one part takes one insert; longer raw data streams through one copy statement.
         // Every raw data holds a first part, so empty raw data reads back apart from raw data that is gone.
         if (filled < Part)

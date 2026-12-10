@@ -62,6 +62,10 @@ itself and the details stay plain values every serializer carries.
   Stale and remove what they wrote, so no raw data is left behind.
 - Raw data is written while the replaced blob is read. A branch's first read goes ahead alone: on a new database
   it lays out the schema, which Marten and the contents would otherwise create at the same time.
+- The file backend writes raw data under 80 KiB through to the drive, and the flush of the commit empties the
+  drive's cache for all of it: 1000 blobs of 4 KiB take 0.14 s on macOS, where a flush for each took 4 s. This
+  holds where the raw data lies on the drive the memory commits to. Elsewhere on macOS a power failure may take
+  raw data the drive still caches.
 - A commit that throws may have gone through, so the branch reads what the blobs name by then and removes the
   rest; where it cannot read them, all of it stays.
 - Contents that fail to remove raw data leave it behind, and the commit's outcome stands.
