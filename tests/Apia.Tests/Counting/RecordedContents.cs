@@ -7,7 +7,8 @@ public sealed class RecordedContents(IContents inner, ICollection<Guid> written,
 {
     public async Task Write(Guid location, Stream raw)
     {
-        written.Add(location);
+        lock (written)
+            written.Add(location);
         await inner.Write(location, raw);
     }
 
@@ -15,8 +16,9 @@ public sealed class RecordedContents(IContents inner, ICollection<Guid> written,
 
     public async Task Remove(IReadOnlyCollection<Guid> locations)
     {
-        foreach (var location in locations)
-            removed.Add(location);
+        lock (removed)
+            foreach (var location in locations)
+                removed.Add(location);
         await inner.Remove(locations);
     }
 }

@@ -47,10 +47,16 @@ public sealed class BranchStaging<T>(IIdentity<T> identity) : IStaging<T>
     /// <summary>The id this entity is staged and stored under.</summary>
     private Guid Id(T entity) => identity.Of(entity);
 
-    /// <summary>The stored entity, its version noted for the commit to check.</summary>
+    /// <summary>
+    /// The stored entity, the version it was first read at noted for the commit to check, so a read that has moved
+    /// by the next reading still counts.
+    /// </summary>
     private T Noted(Versioned<T> stored)
     {
-        found[Id(stored.Entity)] = stored.Version;
+        found.TryAdd(
+            Id(stored.Entity),
+            stored.Version
+        );
         return stored.Entity;
     }
 

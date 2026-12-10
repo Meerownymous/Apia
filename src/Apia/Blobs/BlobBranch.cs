@@ -12,17 +12,14 @@ namespace Apia.Blobs;
 /// raw data.
 /// </summary>
 /// <remarks>
-/// The raw data a commit replaces is looked up in the committed state ahead of the commit. Two commits that replace
-/// the same blob at once leave the raw data of the first behind, where no blob names it.
+/// Saving or deleting a blob reads the one it replaces through the branch, so of two commits that replace one blob
+/// at once the later answers Stale and the raw data of the first stays named.
 /// </remarks>
-public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IRecall committed, IBranch inner) : IBranch
+public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IBranch inner) : IBranch
 {
-    /// <summary>How many blobs a commit looks up at once, so that many of them wait for few reads in a row.</summary>
-    private const int AtOnce = 8;
-
     private readonly List<Guid> written = new();
     private readonly Dictionary<Guid, Guid> kept = new();
-    private readonly HashSet<Guid> touched = new();
+    private readonly Dictionary<Guid, IReadOnlyCollection<Guid>> replaced = new();
 
     public IRecall Recall() => new BlobRecall<TDetails>(contents, warps, inner.Recall());
 
@@ -38,11 +35,10 @@ public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IReca
 
     public async Task<OneOf<Committed, Stale>> Commit()
     {
-        var replaced = await Outcome(Replaced);
-        var outcome = await Outcome(inner.Commit);
+        var outcome = await Outcome();
         // Removed once the outcome is known, so tidying up after a commit that went through never undoes it.
         await Tidy(
-            outcome.Match<IReadOnlyCollection<Guid>>(_ => Unnamed(replaced), _ => written)
+            outcome.Match<IReadOnlyCollection<Guid>>(_ => Unnamed(), _ => written)
         );
         return outcome.Match<OneOf<Committed, Stale>>(
             done =>
@@ -56,35 +52,60 @@ public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IReca
         );
     }
 
-    /// <summary>Writes the blob's raw data into the contents and saves its details, naming where the raw data lies.</summary>
+    /// <summary>
+    /// Saves the blob's details, naming where its raw data lies. The raw data is written while the blob it replaces
+    /// is read; a branch's first read goes ahead, since on a new database it lays out the schema the write needs.
+    /// </summary>
     private async Task Keep(AsBlob<TDetails> blob)
     {
         var location = Guid.NewGuid();
         // Noted before the write, so a write that fails part-way is removed with the rest.
         written.Add(location);
-        await using var raw = await blob.Stream();
-        await contents.Write(location, raw);
+        if (replaced.Count == 0)
+            await Replace(
+                blob.Id()
+            );
+        await Task.WhenAll(
+            Write(blob, location),
+            Replace(
+                blob.Id()
+            )
+        );
         await inner.Save(
             new BlobHead<TDetails>(blob.Id(), blob.Details(), location)
         );
         kept[blob.Id()] = location;
-        touched.Add(blob.Id());
     }
 
     /// <summary>Deletes the details of the blob with this id.</summary>
-    private Task Drop(Guid id)
+    private async Task Drop(Guid id)
     {
+        await Replace(id);
         kept.Remove(id);
-        touched.Add(id);
-        return inner.Delete<BlobHead<TDetails>>(id);
+        await inner.Delete<BlobHead<TDetails>>(id);
     }
 
-    /// <summary>The outcome of a step of the commit; a step that throws removes the raw data this branch wrote.</summary>
-    private async Task<TOutcome> Outcome<TOutcome>(Func<Task<TOutcome>> step)
+    /// <summary>Writes the blob's raw data into the contents under the location.</summary>
+    private async Task Write(AsBlob<TDetails> blob, Guid location)
+    {
+        await using var raw = await blob.Stream();
+        await contents.Write(location, raw);
+    }
+
+    /// <summary>Notes where the raw data lies that the branch replaces under this id, read once, before the branch stages anything under it.</summary>
+    private async Task Replace(Guid id)
+    {
+        if (!replaced.ContainsKey(id))
+            replaced[id] = await inner.Entity<BlobHead<TDetails>>(id)
+                .Match(head => new[] { head.Location }, _ => Array.Empty<Guid>());
+    }
+
+    /// <summary>The outcome of the commit; a commit that throws removes the raw data this branch wrote.</summary>
+    private async Task<OneOf<Committed, Stale>> Outcome()
     {
         try
         {
-            return await step();
+            return await inner.Commit();
         }
         catch
         {
@@ -102,35 +123,19 @@ public sealed class BlobBranch<TDetails>(IContents contents, IWarps warps, IReca
     {
         try
         {
-            await contents.Remove(unnamed);
+            if (unnamed.Count > 0)
+                await contents.Remove(unnamed);
         }
         catch (Exception)
         {
         }
     }
 
-    /// <summary>Where the raw data lies that this branch's commit replaces or deletes.</summary>
-    private async Task<IReadOnlyCollection<Guid>> Replaced()
-    {
-        var locations = new List<Guid>();
-        foreach (var ids in touched.Chunk(AtOnce))
-            foreach (var found in
-                await Task.WhenAll(
-                    ids.Select(Stored)
-                )
-            )
-                locations.AddRange(found);
-        return locations;
-    }
-
-    /// <summary>Where the raw data of the committed blob with this id lies, empty where none is committed.</summary>
-    private Task<Guid[]> Stored(Guid id) =>
-        committed.Entity<BlobHead<TDetails>>(id)
-            .Match(head => new[] { head.Location }, _ => Array.Empty<Guid>());
-
     /// <summary>Where the raw data lies that no blob names once the commit has gone through.</summary>
-    private IReadOnlyCollection<Guid> Unnamed(IReadOnlyCollection<Guid> replaced) =>
-        written.Concat(replaced)
+    private IReadOnlyCollection<Guid> Unnamed() =>
+        written.Concat(
+            replaced.Values.SelectMany(locations => locations)
+        )
             .Except(kept.Values)
             .ToList();
 

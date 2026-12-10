@@ -46,6 +46,8 @@ itself and the details stay plain values every serializer carries.
 - The blob types of a composition listed in an object each backend takes — it hands out a memory and
   identities, which `IMemory` and `IIdentities` hand out already, so it adds a type to learn and no name
   fits it.
+- The replaced blob looked up in the committed state as the commit begins — commits that replace one blob at once
+  all go through, and each leaves the raw data of the one before in the contents: 308 of 320 on Postgres.
 - Raw data addressed by id with no details — a scope would have nothing to decide by but the id.
 
 ## Consequences
@@ -55,7 +57,9 @@ itself and the details stay plain values every serializer carries.
 - Postgres keeps raw data in `apia_contents` of the memory's schema, one row per 64 KiB part.
 - Raw data a commit replaced is removed after the commit, so a reader still streaming it may find it gone
   and is told to read the blob again.
-- The raw data a commit replaces is looked up in the committed state ahead of the commit, by id and eight
-  blobs at once: a condition over the ids would read the whole type on Ram and File. Commits that replace the
-  same blob at once leave raw data in the contents, where no blob names it, up to one per commit but the last.
+- Saving or deleting a blob reads the blob it replaces through its branch, so the commit protects that read as
+  it protects every read by id. Of commits that replace one blob at once, one goes through and the others answer
+  Stale and remove what they wrote, so no raw data is left behind.
+- Raw data is written while the replaced blob is read. A branch's first read goes ahead alone: on a new database
+  it lays out the schema, which Marten and the contents would otherwise create at the same time.
 - Contents that fail to remove raw data leave it behind, and the commit's outcome stands.

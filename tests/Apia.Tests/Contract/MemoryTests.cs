@@ -15,6 +15,34 @@ public sealed class MemoryTests
 {
     [SkippableTheory]
     [ClassData(typeof(Backends))]
+    public async Task Branch_Commit_IsStale_WhenAnEntityItReadAgainMovedInBetween(ITheoryMemories memories)
+    {
+        var memory = memories.Memory(
+            new EmptyWarps()
+        );
+        var user = new User(Guid.NewGuid(), "Ada");
+        var seeding = memory.Branches()
+            .Branch();
+        await seeding.Save(user);
+        await seeding.Commit();
+        var late = memory.Branches()
+            .Branch();
+        await late.Entity<User>(user.UserId);
+        var overtaking = memory.Branches()
+            .Branch();
+        await overtaking.Save(user with { Username = "Ralph" });
+        await overtaking.Commit();
+        await late.Entity<User>(user.UserId);
+        await late.Save(user with { Username = "Grace" });
+
+        Assert.True(
+            await late.Commit()
+                .Match(_ => false, _ => true)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
     public async Task Entities_Entity_ReturnsTheEntity_WhenSavedAndCommitted(ITheoryMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());

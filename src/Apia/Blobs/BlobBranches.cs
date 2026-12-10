@@ -10,7 +10,6 @@ public sealed class BlobBranches<TDetails>(IContents contents, IWarps warps, IMe
         new BlobBranch<TDetails>(
             contents,
             warps,
-            inner.Recall(),
             inner.Branches()
                 .Branch()
         )
