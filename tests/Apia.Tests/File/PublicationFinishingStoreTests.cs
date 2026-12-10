@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Apia.Tests.File;
 
-/// <summary>A specialised store of the file backend, read while the memory's publication goes out.</summary>
+/// <summary>An added store of the file backend, read while the memory's publication goes out.</summary>
 public sealed class PublicationFinishingStoreTests
 {
     [Fact]
@@ -17,7 +17,7 @@ public sealed class PublicationFinishingStoreTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         // The gate opens once a commit has recorded the moves of its publication, which then waits for this
-        // read to let the readers' turn go; the specialised store reads on inside that turn.
+        // read to let the readers' turn go; the added store reads on inside that turn.
         var recording = Task.Run(async () =>
         {
             while (!System.IO.File.Exists(
@@ -28,7 +28,7 @@ public sealed class PublicationFinishingStoreTests
         var memory = new FileMemory(
             directory,
             new EmptyWarps(),
-            new EmptyChangeSetStores<IFileChangeSet>()
+            new EmptyChangeStagingStores<IFileChangeSet>()
                 .With(changeSet =>
                     new GatedStore<Post>(
                         recording,
@@ -74,7 +74,7 @@ public sealed class PublicationFinishingStoreTests
     }
 
     [Fact]
-    public async Task Branch_Commit_GoesOut_WhileAFullReadOfASpecialisedStoreStreams()
+    public async Task Branch_Commit_GoesOut_WhileAFullReadOfAnAddedStoreStreams()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var begun = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -82,7 +82,7 @@ public sealed class PublicationFinishingStoreTests
         var memory = new FileMemory(
             directory,
             new EmptyWarps(),
-            new EmptyChangeSetStores<IFileChangeSet>()
+            new EmptyChangeStagingStores<IFileChangeSet>()
                 .With(changeSet =>
                     new GatedStreamStore<Post>(
                         begun,

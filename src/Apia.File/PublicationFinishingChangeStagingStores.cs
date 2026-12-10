@@ -4,10 +4,10 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// The given stores, each read under the guard once an interrupted publication of the change set is finished; each is
-/// made with a change set whose Resume completes at once.
+/// The given change staging stores, each store read under the guard once an interrupted publication of its change set is
+/// finished, and made for a change set whose Resume completes at once.
 /// </summary>
-public sealed class PublicationFinishingChangeSetStores(IChangeSetStores<IFileChangeSet> inner, IGuard guard) : IChangeSetStores<IFileChangeSet>
+public sealed class PublicationFinishingChangeStagingStores(IChangeStagingStores<IFileChangeSet> inner, IGuard guard) : IChangeStagingStores<IFileChangeSet>
 {
     public OneOf<IStore<T>, None> Store<T>(IFileChangeSet changeSet) =>
         inner.Store<T>(

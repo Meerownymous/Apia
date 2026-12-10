@@ -32,6 +32,6 @@ A session costs 1 µs beside the 390 µs of a read, and a read allocates 1,2 KB 
 
 - `PostgresBranch`, `PostgresBranches`, `PostgresEntities` and `AllPostgresEntities` are gone.
 - `RetryingCommit` takes the stores it asks the reads of again.
-- A specialised store is made for each read in that read's session, inside a branch as outside one.
+- An added store is made for each read in that read's session, inside a branch as outside one.
 - The stores a branch reads refuse `Write`, since a writing belongs into the transaction of its commit.
   `SessionOpeningStoresTests` holds that.

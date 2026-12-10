@@ -7,11 +7,11 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>The given stores, noting the member that the identity of its entities names.</summary>
-public sealed class IdMemberNotingChangeSetStores(
-    IIdentities identities, IDictionary<Type, MemberInfo> members, IChangeSetStores<IDocumentSession> inner
+/// <summary>The given change staging stores, noting the member that the identity of each entity names.</summary>
+public sealed class IdMemberNotingChangeStagingStores(
+    IIdentities identities, IDictionary<Type, MemberInfo> members, IChangeStagingStores<IDocumentSession> inner
 )
-    : IChangeSetStores<IDocumentSession>
+    : IChangeStagingStores<IDocumentSession>
 {
     public OneOf<IStore<T>, None> Store<T>(IDocumentSession session)
     {

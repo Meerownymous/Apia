@@ -78,6 +78,11 @@ The changes of several **Stores**, staged together and written as one: the files
 (`IDocumentSession`).
 _Avoid_: Target, staged files, staged writings
 
+**Added store**:
+The **Store** an application adds for one **Entity**, staging in the **Change set** of its memory
+(`IChangeStagingStores`).
+_Avoid_: Specialised store, targeted store, change set store
+
 **Branch**:
 A unit of work and the way to write: reads through it see its staged changes, and a commit makes them
 real (`IBranches` hands them out).

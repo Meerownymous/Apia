@@ -68,7 +68,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
 
     public Task<LogState> LogState() => log.State();
 
-    /// <summary>Appends the staged changes to the log.</summary>
+    /// <summary>Appends the change set to the log.</summary>
     private async Task Append(LogState state)
     {
         await log.Append(
@@ -82,7 +82,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
         await Settle(await log.State());
     }
 
-    /// <summary>Merges the log and the staged changes into the indexes of their entities.</summary>
+    /// <summary>Merges the log and the change set into the indexes of their entities.</summary>
     private async Task Merge(LogState state)
     {
         var sequence = state.Sequence + 1;
@@ -129,8 +129,8 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
     }
 
     /// <summary>
-    /// The entities the log or the staged changes touch, by the directory and name they are kept under, each with what
-    /// changed: the bytes of what the log holds, read from the log, and over them the staged changes.
+    /// The entities the log or the change set touches, by the directory and name they are kept under, each with what
+    /// changed: the bytes of what the log holds, read from the log, and over them the change set.
     /// </summary>
     private async Task<IReadOnlyList<(EntityLog Log, IEnumerable<OneOf<EntitySave, EntityRemoval>> Changes)>> Merged(LogState state)
     {
@@ -486,14 +486,14 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
         }
     }
 
-    /// <summary>Lets go of everything staged.</summary>
+    /// <summary>Empties the change set.</summary>
     private void Clear()
     {
         changes.Clear();
         keptSteps.Clear();
     }
 
-    /// <summary>About how many bytes the staged changes take in a frame of the log.</summary>
+    /// <summary>About how many bytes the changes take in a frame of the log.</summary>
     private static long Size(IEnumerable<OneOf<EntitySave, EntityRemoval>> changes) =>
         changes.Sum(change => change.Match(saved => saved.Body.Length + 128L, _ => 128L));
 

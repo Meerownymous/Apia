@@ -111,7 +111,7 @@ connection string naming `Maximum Pool Size` or `Max Auto Prepare` sets its own
 A query that reads while it streams holds two connections, and the default pool carries 16 of those at once.
 Gather the stream first, or name a wider pool.
 
-Specialised stores and Marten settings of your own take a document store and a guard:
+Added stores and Marten settings of your own take a document store and a guard:
 
 ```csharp
 var inPostgres = new PostgresMemory(

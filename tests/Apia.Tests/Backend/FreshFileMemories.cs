@@ -16,7 +16,7 @@ public sealed class FreshFileMemories : IFreshMemories
         Composed(
             warps,
             Contents(),
-            new EmptyChangeSetStores<IFileChangeSet>()
+            new EmptyChangeStagingStores<IFileChangeSet>()
                 .With(_ => store)
         );
 
@@ -24,14 +24,14 @@ public sealed class FreshFileMemories : IFreshMemories
         Composed(
             warps,
             contents,
-            new EmptyChangeSetStores<IFileChangeSet>()
+            new EmptyChangeStagingStores<IFileChangeSet>()
         );
 
-    private static IMemory Composed(IWarps warps, IContents contents, IChangeSetStores<IFileChangeSet> changeSetStores) =>
+    private static IMemory Composed(IWarps warps, IContents contents, IChangeStagingStores<IFileChangeSet> changeStagingStores) =>
         new FileMemory(
             Fresh(),
             warps,
-            changeSetStores,
+            changeStagingStores,
             new ExampleBlueprint(contents)
         );
 

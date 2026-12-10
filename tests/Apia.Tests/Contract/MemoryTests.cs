@@ -412,12 +412,12 @@ public sealed class MemoryTests
             0,
             DateTime.UtcNow.AddMinutes(-1)
         );
-        var plainMemory = memories.Memory(new EmptyWarps());
+        var warplessMemory = memories.Memory(new EmptyWarps());
         var warpedMemory = memories.Memory(
             new EmptyWarps()
                 .With(new ConditionedUserFeedWarp())
         );
-        foreach (var memory in new[] { plainMemory, warpedMemory })
+        foreach (var memory in new[] { warplessMemory, warpedMemory })
         {
             var branch = memory.Branches()
                 .Branch();
@@ -435,7 +435,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             (
-                await plainMemory.Aggregate(
+                await warplessMemory.Aggregate(
                     new UserFeedQuery(author.UserId, 1)
                 )
                     .ToListAsync()
@@ -456,12 +456,12 @@ public sealed class MemoryTests
     public async Task Projection_Result_IsTheSame_WithAndWithoutAWarp(IFreshMemories memories)
     {
         var author = Guid.NewGuid();
-        var plainMemory = memories.Memory(new EmptyWarps());
+        var warplessMemory = memories.Memory(new EmptyWarps());
         var warpedMemory = memories.Memory(
             new EmptyWarps()
                 .With(new ConditionedPostCountWarp())
         );
-        foreach (var memory in new[] { plainMemory, warpedMemory })
+        foreach (var memory in new[] { warplessMemory, warpedMemory })
         {
             var branch = memory.Branches()
                 .Branch();
@@ -478,7 +478,7 @@ public sealed class MemoryTests
         }
 
         Assert.Equal(
-            await plainMemory.Projection(
+            await warplessMemory.Projection(
                 new PostCountQuery(author)
             ),
             await warpedMemory.Projection(

@@ -19,17 +19,17 @@ public sealed class FreshFileMemoriesWithPostStore : IFreshMemories
 
     public IMemory Memory(IWarps warps, IContents contents) => Composed(Fresh(), warps, contents, posts => posts);
 
-    /// <summary>A memory under the directory, its post store extended as given, keeping raw data in the given contents.</summary>
+    /// <summary>A memory under the directory, its added stores made of the post store, keeping raw data in the given contents.</summary>
     private static IMemory Composed(
         string directory,
         IWarps warps,
         IContents contents,
-        Func<IChangeSetStores<IFileChangeSet>, IChangeSetStores<IFileChangeSet>> storesAsExtendedStores
+        Func<IChangeStagingStores<IFileChangeSet>, IChangeStagingStores<IFileChangeSet>> postStoreAsAllStores
     ) =>
         new FileMemory(
             directory,
             warps,
-            storesAsExtendedStores(
+            postStoreAsAllStores(
                 PostStore(directory)
             ),
             new ExampleBlueprint(contents)
@@ -42,15 +42,15 @@ public sealed class FreshFileMemoriesWithPostStore : IFreshMemories
 
     private static string Fresh() => Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
 
-    private static IChangeSetStores<IFileChangeSet> PostStore(string directory) =>
+    private static IChangeStagingStores<IFileChangeSet> PostStore(string directory) =>
         WithPostStore(
             Path.Combine(directory, "posts"),
-            new EmptyChangeSetStores<IFileChangeSet>()
+            new EmptyChangeStagingStores<IFileChangeSet>()
         );
 
-    /// <summary>The given stores, extended by a file store of posts in their own folder, read beside each other.</summary>
-    private static IChangeSetStores<IFileChangeSet> WithPostStore(string folder, IChangeSetStores<IFileChangeSet> changeSetStores) =>
-        changeSetStores.With(changeSet =>
+    /// <summary>The given change staging stores, extended by a file store of posts in their own folder, read beside each other.</summary>
+    private static IChangeStagingStores<IFileChangeSet> WithPostStore(string folder, IChangeStagingStores<IFileChangeSet> changeStagingStores) =>
+        changeStagingStores.With(changeSet =>
             new FileStore<Post>(
                 new IdVerifyingIdentity<Post>(new ExampleIdentities()),
                 changeSet,

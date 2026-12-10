@@ -15,17 +15,17 @@ namespace Apia.File;
 /// Memories over one directory take turns. A commit is all or nothing whatever entities it writes, and on the disk once it is
 /// committed. What a commit replaced or deleted is overwritten. A read sees the state before or after a commit. A point
 /// read and a commit stay cheap as the entities grow in number, and All and Matching stream one state of them while
-/// commits go ahead. A directory an earlier version wrote throws InvalidOperationException. Entities a given store
-/// holds are kept in it, whose All and Matching take the state they stream by their first entity. A blueprint naming
-/// a <see cref="BlobFeature"/> keeps blobs.
+/// commits go ahead. A directory an earlier version wrote throws InvalidOperationException. Entities the change staging
+/// stores hold are kept there, whose All and Matching take the state they stream by their first entity. A blueprint
+/// naming a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
 public sealed class FileMemory(
-    string directory, IWarps warps, IChangeSetStores<IFileChangeSet> changeSetStores, params IBlueprint[] blueprints
+    string directory, IWarps warps, IChangeStagingStores<IFileChangeSet> changeStagingStores, params IBlueprint[] blueprints
 )
     : MemoryEnvelope(
         new BlueprintMemory(
             warps,
-            identities => PlainMemory(directory, identities, changeSetStores),
+            identities => StoreMemory(directory, identities, changeStagingStores),
             blueprints
         )
     )
@@ -41,15 +41,15 @@ public sealed class FileMemory(
 
     /// <summary>A memory of the blueprint under the directory, which answers queries through the given warps.</summary>
     public FileMemory(string directory, IWarps warps, params IBlueprint[] blueprints)
-        : this(directory, warps, new EmptyChangeSetStores<IFileChangeSet>(), blueprints)
+        : this(directory, warps, new EmptyChangeStagingStores<IFileChangeSet>(), blueprints)
     {
     }
 
-    /// <summary>The memory under the directory without features and warps.</summary>
-    private static IMemory PlainMemory(
+    /// <summary>The memory of the stores under the directory.</summary>
+    private static IMemory StoreMemory(
         string directory,
         IIdentities identities,
-        IChangeSetStores<IFileChangeSet> changeSetStores
+        IChangeStagingStores<IFileChangeSet> changeStagingStores
     )
     {
         var changeSet = new DirectoryFileChangeSet(
@@ -62,9 +62,9 @@ public sealed class FileMemory(
             new FileCommitLog(directory)
         );
         var readers = new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME);
-        var stores = new OwnAndChangeSetStores<IFileChangeSet>(
+        var stores = new OwnAndAddedStores<IFileChangeSet>(
             new FileStores(directory, identities, changeSet, readers),
-            new PublicationFinishingChangeSetStores(changeSetStores, readers),
+            new PublicationFinishingChangeStagingStores(changeStagingStores, readers),
             changeSet
         );
         return new AsMemory(

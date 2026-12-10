@@ -10,7 +10,7 @@ namespace Apia.Tests.Backend;
 public sealed class FreshPostgresMemoriesWithPostStore(string connection) : FreshMemoriesEnvelope(
     new FreshPostgresMemories(
         connection,
-        new EmptyChangeSetStores<IDocumentSession>()
+        new EmptyChangeStagingStores<IDocumentSession>()
             .With(session => new PostgresStore<Post>(session, new PostIdentity()))
     )
 );

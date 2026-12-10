@@ -31,7 +31,7 @@ memory asked for the warps twice, for the identity of `BlobHead<T>` and for one 
 
 - `IBlueprint` is one entity type, as an `EntityBlueprint<T>`, or several, as a `JoinedBlueprint`, and a class wearing `BlueprintEnvelope` lists
   those of an application for every backend.
-- Blueprints stand last, behind the warps and the specialised stores.
+- Blueprints stand last, behind the warps and the added stores.
 - The details of a blob hold its id, as every entity does: `new Poster(id, "Night")`, and `AsBlob<T>` takes the
   details and the content.
 - The contents of a feature lie wherever the composition puts them, each type's in its own place. The entities of

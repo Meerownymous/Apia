@@ -12,14 +12,14 @@ namespace Apia.Ram;
 
 /// <summary>A memory in the process, keeping entities as the very instances saved.</summary>
 /// <remarks>
-/// Commits run one at a time, and a read sees the state before or after a commit. Entities a given store holds are
-/// kept in it. A blueprint naming a <see cref="BlobFeature"/> keeps blobs.
+/// Commits run one at a time, and a read sees the state before or after a commit. Entities the change staging stores
+/// hold are kept there. A blueprint naming a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
-public sealed class RamMemory(IWarps warps, IChangeSetStores<IWritingChangeSet> changeSetStores, params IBlueprint[] blueprints)
+public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeSet> changeStagingStores, params IBlueprint[] blueprints)
     : MemoryEnvelope(
         new BlueprintMemory(
             warps,
-            identities => PlainMemory(identities, changeSetStores),
+            identities => StoreMemory(identities, changeStagingStores),
             blueprints
         )
     )
@@ -32,20 +32,20 @@ public sealed class RamMemory(IWarps warps, IChangeSetStores<IWritingChangeSet> 
 
     /// <summary>A memory of the blueprint, which answers queries through the given warps.</summary>
     public RamMemory(IWarps warps, params IBlueprint[] blueprints)
-        : this(warps, new EmptyChangeSetStores<IWritingChangeSet>(), blueprints)
+        : this(warps, new EmptyChangeStagingStores<IWritingChangeSet>(), blueprints)
     {
     }
 
-    /// <summary>The memory without features and warps, its reads and commits taking turns.</summary>
-    private static IMemory PlainMemory(
+    /// <summary>The memory of the stores in the process, its reads and commits taking turns.</summary>
+    private static IMemory StoreMemory(
         IIdentities identities,
-        IChangeSetStores<IWritingChangeSet> changeSetStores
+        IChangeStagingStores<IWritingChangeSet> changeStagingStores
     )
     {
         var changeSet = new RamWritingChangeSet();
-        var stores = new OwnAndChangeSetStores<IWritingChangeSet>(
+        var stores = new OwnAndAddedStores<IWritingChangeSet>(
             new RamStores(identities, changeSet),
-            changeSetStores,
+            changeStagingStores,
             changeSet
         );
         var guard = new ProcessGuard(

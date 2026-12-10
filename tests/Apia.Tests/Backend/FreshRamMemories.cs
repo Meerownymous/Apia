@@ -16,7 +16,7 @@ public sealed class FreshRamMemories : IFreshMemories
         Composed(
             warps,
             new RamContents(),
-            new EmptyChangeSetStores<IWritingChangeSet>()
+            new EmptyChangeStagingStores<IWritingChangeSet>()
                 .With(_ => store)
         );
 
@@ -24,13 +24,13 @@ public sealed class FreshRamMemories : IFreshMemories
         Composed(
             warps,
             contents,
-            new EmptyChangeSetStores<IWritingChangeSet>()
+            new EmptyChangeStagingStores<IWritingChangeSet>()
         );
 
-    private static IMemory Composed(IWarps warps, IContents contents, IChangeSetStores<IWritingChangeSet> changeSetStores) =>
+    private static IMemory Composed(IWarps warps, IContents contents, IChangeStagingStores<IWritingChangeSet> changeStagingStores) =>
         new RamMemory(
             warps,
-            changeSetStores,
+            changeStagingStores,
             new ExampleBlueprint(contents)
         );
 }

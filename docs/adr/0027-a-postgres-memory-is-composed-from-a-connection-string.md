@@ -33,7 +33,7 @@ The connection string gets, wherever it names no value of its own:
 | `Max Auto Prepare` | 32 ([ADR-0021](0021-a-postgres-store-streams-and-saves-many-entities-at-once.md)) |
 
 The commit turn is as wide as the pool. Marten keeps its own schema and creates and updates it as it does
-by default; a second argument ahead of the identities names another schema. Specialised stores and further
+by default; a second argument ahead of the identities names another schema. Added stores and further
 Marten settings stay with the constructor that takes a document store. Warps come with a connection string
 too ([ADR-0028](0028-a-blueprint-is-built-in-a-storage.md)).
 
@@ -78,7 +78,7 @@ held by a commit waiting for that table: of 64 first commits at once, 5 failed a
 and 40, with connection timeouts. `PostgresCommit` creates the tables before it takes its connection,
 and all 64 commit at every width from 2 to 40.
 
-This covers the types a memory keeps in its own document tables. A specialised store that writes a Marten
+This covers the types a memory keeps in its own document tables. An added store that writes a Marten
 document of its own creates that table inside the commit: compose its turn one narrower than the pool, or
 create the schema ahead.
 

@@ -24,15 +24,15 @@ public sealed class FreshRamMemoriesWithPostStore : IFreshMemories
 
     public IMemory Memory(IWarps warps, IContents contents) => Composed(warps, contents, PostStore());
 
-    private static IMemory Composed(IWarps warps, IContents contents, IChangeSetStores<IWritingChangeSet> changeSetStores) =>
+    private static IMemory Composed(IWarps warps, IContents contents, IChangeStagingStores<IWritingChangeSet> changeStagingStores) =>
         new RamMemory(
             warps,
-            changeSetStores,
+            changeStagingStores,
             new ExampleBlueprint(contents)
         );
 
-    private static IChangeSetStores<IWritingChangeSet> PostStore() =>
-        new EmptyChangeSetStores<IWritingChangeSet>()
+    private static IChangeStagingStores<IWritingChangeSet> PostStore() =>
+        new EmptyChangeStagingStores<IWritingChangeSet>()
             .With(changeSet =>
                 new RamStore<Post>(
                     new IdVerifyingIdentity<Post>(new ExampleIdentities()),

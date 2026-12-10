@@ -19,7 +19,7 @@ namespace Apia.Postgres;
 /// Composed from a connection string it brings its own settings and a connection pool of its own. Composed from a
 /// document store it keeps that store's settings, whose id members agree with the blueprints, and the guard sets how
 /// many commits run at once. Reads see committed state and run outside the guard. A commit is one transaction. Entities
-/// a given store holds are kept in it. A blueprint naming a <see cref="BlobFeature"/> keeps blobs.
+/// the change staging stores hold are kept there. A blueprint naming a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
 public sealed class PostgresMemory : MemoryEnvelope
 {
@@ -50,7 +50,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             new BlueprintMemory(
                 warps,
                 identities =>
-                    PlainMemory(
+                    StoreMemory(
                         Settings(connection),
                         schema,
                         identities,
@@ -64,25 +64,25 @@ public sealed class PostgresMemory : MemoryEnvelope
 
     /// <summary>A memory over the Marten store, each entity in a document table of its own.</summary>
     public PostgresMemory(IDocumentStore store, IWarps warps, IGuard commits, params IBlueprint[] blueprints)
-        : this(store, warps, commits, new EmptyChangeSetStores<IDocumentSession>(), blueprints)
+        : this(store, warps, commits, new EmptyChangeStagingStores<IDocumentSession>(), blueprints)
     {
     }
 
     /// <summary>
-    /// A memory over the Marten store, in which the given stores keep their entities, each made for a session and
-    /// queueing its writes there as Store, Delete and QueueSqlCommand do.
+    /// A memory over the Marten store, in which the given change staging stores keep their entities, each made for a
+    /// session, the change set of its writes, queued there as Store, Delete and QueueSqlCommand do.
     /// </summary>
     public PostgresMemory(
         IDocumentStore store,
         IWarps warps,
         IGuard commits,
-        IChangeSetStores<IDocumentSession> changeSetStores,
+        IChangeStagingStores<IDocumentSession> changeStagingStores,
         params IBlueprint[] blueprints
     )
         : base(
             new BlueprintMemory(
                 warps,
-                identities => PlainMemory(store, identities, commits, changeSetStores),
+                identities => StoreMemory(store, identities, commits, changeStagingStores),
                 blueprints
             )
         )
@@ -116,37 +116,37 @@ public sealed class PostgresMemory : MemoryEnvelope
         });
 
     /// <summary>
-    /// The memory over a Marten store of its own in the schema, without features and warps, its commits as wide as
-    /// the pool of the settings, its documents kept under the members noted for them.
+    /// The memory of the stores in a Marten store of its own in the schema, its commits as wide as the pool of the
+    /// settings, its documents kept under the members noted for them.
     /// </summary>
-    private static IMemory PlainMemory(
+    private static IMemory StoreMemory(
         NpgsqlConnectionStringBuilder settings,
         string schema,
         IIdentities identities,
         IDictionary<Type, MemberInfo> members
     ) =>
-        PlainMemory(
+        StoreMemory(
             Documents(settings.ConnectionString, schema, members),
             new MemberVerifyingIdentities(identities),
             new ProcessGuard(
                 new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)
             ),
-            new IdMemberNotingChangeSetStores(
+            new IdMemberNotingChangeStagingStores(
                 identities,
                 members,
-                new EmptyChangeSetStores<IDocumentSession>()
+                new EmptyChangeStagingStores<IDocumentSession>()
             )
         );
 
-    /// <summary>The memory over the Marten store without features and warps, its commits passing the given guard.</summary>
-    private static IMemory PlainMemory(
+    /// <summary>The memory of the stores in the Marten store, its commits passing the given guard.</summary>
+    private static IMemory StoreMemory(
         IDocumentStore store,
         IIdentities identities,
         IGuard commits,
-        IChangeSetStores<IDocumentSession> changeSetStores
+        IChangeStagingStores<IDocumentSession> changeStagingStores
     )
     {
-        var stores = new SessionOpeningStores(store, identities, changeSetStores);
+        var stores = new SessionOpeningStores(store, identities, changeStagingStores);
         return new AsMemory(
             new AsRecall(
                 new AllStoredEntities(stores)
@@ -158,7 +158,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                     stores,
                     new TurnTakingCommit(
                         commits,
-                        new PostgresCommit(store, identities, changeSetStores)
+                        new PostgresCommit(store, identities, changeStagingStores)
                     )
                 )
             )

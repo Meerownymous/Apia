@@ -62,7 +62,7 @@ public sealed class BlueprintMemoryTests
     }
 
     [Fact]
-    public void MakesThePlainMemoryOnce()
+    public void MakesAMemoryOfItsIdentitiesOnce()
     {
         var statedIdentities = new List<IIdentities>();
         var memory = new BlueprintMemory(
@@ -81,7 +81,7 @@ public sealed class BlueprintMemoryTests
     }
 
     [Fact]
-    public void MakesNoPlainMemory_BeforeItIsAsked()
+    public void MakesNoMemoryOfItsIdentities_BeforeItIsAsked()
     {
         var statedIdentities = new List<IIdentities>();
         var _ = new BlueprintMemory(

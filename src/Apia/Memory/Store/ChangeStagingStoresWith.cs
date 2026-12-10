@@ -2,12 +2,12 @@ using OneOf;
 
 namespace Apia.Memory.Store;
 
-/// <summary>The given stores, extended by the store of one more entity, made for each change set.</summary>
-public sealed class ChangeSetStoresWith<TChangeSet, TEntity>(
-    IChangeSetStores<TChangeSet> inner,
+/// <summary>The given change staging stores, extended by the store of one more entity, made for each change set.</summary>
+public sealed class ChangeStagingStoresWith<TChangeSet, TEntity>(
+    IChangeStagingStores<TChangeSet> inner,
     Func<TChangeSet, IStore<TEntity>> changeSetAsStore
 )
-    : IChangeSetStores<TChangeSet>
+    : IChangeStagingStores<TChangeSet>
 {
     public OneOf<IStore<T>, None> Store<T>(TChangeSet changeSet) =>
         typeof(T) == typeof(TEntity)

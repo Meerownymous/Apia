@@ -5,7 +5,7 @@ using OneOf;
 namespace Apia.Ram;
 
 /// <summary>
-/// The given commit, publishing the change set where it is Committed and discarding it where it is Stale or
+/// The given commit, publishing the given change set where it is Committed and discarding it where it is Stale or
 /// throws.
 /// </summary>
 public sealed class WritingPublishingCommit(IWritingChangeSet changeSet, ICommit inner)

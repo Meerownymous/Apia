@@ -55,10 +55,12 @@ build checks; a review holds the rest.
 
 - An object's name says what it is. `Handler`, `Producer` and `Factory` are avoided.
 - An interface is named for how it behaves, whoever uses it: `IGuard` gives each piece of work its turn.
-- A class is named for what is special about it: `StoreCommit` is an `ICommit`. It carries the noun of
-  its interface in the number the interface has, and a word of its own. `Blueprint<T>`, an `IBlueprints`, broke both
-  halves: the bare name says nothing special, and the one class had the plural's interface. It became
-  `EntityBlueprint<T>`, an `IBlueprint`.
+- A class is named for what is special about it, and the name says what that is. `SpecialisedStores` says only that
+  something is different, and a reader asks "specialised in what?"; `ChangeStagingStores` answers: they stage changes.
+  `Special`, `Custom`, `Plain` and `Default` leave the same question open.
+- A class carries the noun of its interface in the number the interface has, and a word of its own. `Blueprint<T>`, an
+  `IBlueprints`, broke both halves: the bare name says nothing special, and the one class had the plural's interface.
+  It became `EntityBlueprint<T>`, an `IBlueprint`.
 - The pillars of the library are pictures and carry its story: `Memory`, `Recall`, `Blueprint`, `Branch`, `Warp`. Each
   lends its picture to the names around it: a blueprint imprints, a warp bypasses. Every other word is meant literally.
 - A method and a function have their own shapes ([Methods and functions](#methods-and-functions)).
@@ -78,7 +80,7 @@ build checks; a review holds the rest.
   | Scopes, one for each entity type they cover. | Scopes, one for each entity they cover. |
 
   Names follow the same rule: what an `IBlueprint[]` hands over are `blueprints`, and a commit changed an `Entity`.
-- An adjective needs its noun, for a name read alone answers "what?": the method `Plain()` became `PlainMemory()`. A
+- An adjective needs its noun, for a name read alone answers "what?": the method `Plain()` became `StoreMemory()`. A
   participle takes its noun from the argument: `Imprinted(memory)`. This holds for parameters and locals too: `rested`
   became `revisionReads`. The standing adjectives ([Words](#words)) stand alone, and so does a `bool`, for it states a
   fact: `known`.
@@ -94,8 +96,10 @@ build checks; a review holds the rest.
 2. Read the names of every other implementer of the interface: `git grep -nE ": (IStore|StoreEnvelope)(<|\(|$)"`.
 3. End the name with the noun of the interface, in its number: an `IStore` ends in `Store`, an `IStores` in `Stores`.
    This noun belongs to the implementers, so a reader who meets it knows the members.
-4. Put in front what the others lack, in one of the [shapes](#shapes) and with the [words](#words) in use.
-5. Hold the name against the [questions](#questions-to-a-name).
+4. Put in front what the others lack, in one of the [shapes](#shapes) and with the [words](#words) in use. It is a
+   thing or a deed: `Store`, `ChangeStaging`.
+5. Ask every adjective back: in what, how, by whom? The name holds the answer.
+6. Hold the name against the [questions](#questions-to-a-name).
 
 The sentence "The given contents, noting the location of each write and each removal" is an `IContents`, and its
 noting sets it apart: `LocationNotingContents`.
@@ -161,6 +165,7 @@ domain and those to avoid; these are the words for what objects do. The first si
 | `stored` | written, and there for everyone |
 | `saved`, `removed` | handed over to be written, to be deleted |
 | `Noting` | writing down what passes, into what it is given |
+| `Staging` | laying changes ready to be written |
 | `Verifying` | letting pass what holds, and throwing at the rest |
 | `Resolving` | putting the value in place of what stands for it |
 | `TurnTaking` | running while it holds a turn of a guard |
@@ -176,6 +181,7 @@ Each question has turned a name down before.
 | --- | --- | --- |
 | Is it true wherever the object is used? | `BranchContents`, `ITestDatabase` | `LocationNotingContents`, `ITemporaryDatabase` |
 | Would it be false for every other implementer? | `CommitStep`, `Blob` | `StoreCommit`, `AsBlob` |
+| Does it say what sets the object apart? `Specialised` says only that something does. | `SpecialisedStores`, `PlainMemory()` | `ChangeStagingStores`, `StoreMemory()` |
 | Is every word meant literally, the [pillars](#names) aside? | `Vault`, `PatientCommitStep` | `Entities`, `RetryingCommit` |
 | Is the adjective true of its noun? Conditions are translatable, and entities are read. | `TranslatableEntities`, `IndelibleAuthorScope` | `ConditionVerifyingEntities`, `DeletionForbiddingAuthorScope` |
 | Does it say which kind of object it is? | `GivenPostCount`, `LabelsOfPost` | `GivenPostCountWarp`, `BelongingTags` |
@@ -184,7 +190,7 @@ Each question has turned a name down before.
 | Does it tell the object from what the object holds? | `EveryEntity`, a condition | `AlwaysTrue` |
 | Does it say what the object is, its making and mechanism left to the code? | `HandWrittenPostCount`, `EntitiesByType` | `GivenPostCountWarp`, `AllEntities` |
 | Does every word add something? | `FileEntityStore`, `RetryingCommitStep` | `FileStore`, `RetryingCommit` |
-| Does it answer "what?", read alone? | `plain`, `Plain()` | `identitiesAsMemory`, `PlainMemory()` |
+| Does it answer "what?", read alone? | `plain`, `Plain()` | `identitiesAsMemory`, `StoreMemory()` |
 | Does it answer what the signature leaves open? | `IMemory Memory(IMemory)` | `IMemory Imprinted(IMemory)` |
 | Does it hold for every case it could be handed? A single case becomes a parameter. | `NamedAda` | `GreetingUser`, which is given the user |
 
@@ -245,7 +251,7 @@ finished composition, so everything inside is made without it:
 new WarpedMemory(                // answers queries through the warps
     warps,
     blueprint.Memory(            // adds what the features of the entities bring
-        plain(blueprint.Identities())
+        identitiesAsMemory(blueprint.Identities())
     )
 )
 ```
@@ -505,7 +511,7 @@ await recall
   | --- | --- | --- |
   | `AllStoredAndStagedEntities` | The entities a branch's recall reads: each one's staging over what its store holds. | The entities of the given stores with the staged changes applied: a staged save replaces the stored entity, a staged removal leaves it out. |
   | `EmptyWarps` | Warps holding nothing yet: the start of every composition. | Warps that answer no query. |
-  | `IFileChangeSet.Discard` | Deletes every staged file; a failed commit calls it. | Deletes every staged file and leaves every target as it stands. |
+  | `IFileChangeSet.Discard` | Deletes the files of the change set; a failed commit calls it. | Deletes the files of the change set and leaves every other as it stands. |
 
 - A doc comment that places its object in a flow is forbidden: who uses it, what another object does with it, what comes
   before or after, and why it is needed there. The reason a step needs stands in the body, as a `//` at that step:

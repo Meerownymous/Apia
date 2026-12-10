@@ -8,10 +8,10 @@ public interface IFileChangeSet
     /// <summary>Stages these steps, in their order.</summary>
     void Stage(IEnumerable<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>> steps);
 
-    /// <summary>Makes everything staged visible at once and durable on the disk.</summary>
+    /// <summary>Makes the change set visible at once and durable on the disk.</summary>
     Task Publish();
 
-    /// <summary>Deletes every staged file and leaves every target as it stands.</summary>
+    /// <summary>Deletes the files of the change set and leaves every other as it stands.</summary>
     Task Discard();
 
     /// <summary>Finishes a publication that was interrupted.</summary>

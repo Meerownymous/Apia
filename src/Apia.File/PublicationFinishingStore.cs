@@ -5,8 +5,8 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// The given store, read under the guard once an interrupted publication of the change set is finished; All and
-/// Matching let the guard go at their first entity.
+/// The given store, read under the guard once an interrupted publication of the given change set is finished; All
+/// and Matching let the guard go at their first entity.
 /// </summary>
 /// <remarks>The given store takes the state it streams by its first entity, and resumes nothing itself.</remarks>
 public sealed class PublicationFinishingStore<T>(IFileChangeSet changeSet, IGuard guard, IStore<T> inner) : IStore<T>

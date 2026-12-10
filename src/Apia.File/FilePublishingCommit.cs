@@ -5,7 +5,7 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// The given commit, publishing the change set where it is Committed and discarding it where it is Stale or
+/// The given commit, publishing the given change set where it is Committed and discarding it where it is Stale or
 /// throws; a publication that was interrupted is finished first.
 /// </summary>
 public sealed class FilePublishingCommit(IFileChangeSet changeSet, ICommit inner)

@@ -35,11 +35,12 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - A name answers what the signature leaves open. Cover the name and read the rest: `IMemory ___(IMemory)` leaves open what becomes of the memory, so it is Imprinted. A signature that leaves nothing open takes the plain word of the domain: `IRecall Recall()`, `IBlueprint[] blueprints`. This holds for every name a change brings: classes, methods, parameters, locals, tests.
 - An object's name says what it IS. Handler, Producer and Factory are avoided.
 - An interface is named for how it behaves, whoever uses it: IGuard.
-- A class is named for what is special about it: StoreCommit over ICommit. It carries the noun of its interface in the number the interface has, and a word of its own: never `Blueprint` for an IBlueprints.
+- A class is named for what is special about it, and the name says what that is: ChangeStagingStores stage changes, where SpecialisedStores says only that something is different. Special, Custom, Plain and Default leave the same question open.
+- A class carries the noun of its interface in the number the interface has, and a word of its own: never `Blueprint` for an IBlueprints.
 - The pillars of the library are pictures and carry its story: Memory, Recall, Blueprint, Branch, Warp. Each lends its picture to the names around it: a blueprint imprints, a warp bypasses. Every other word is meant literally.
 - A method and a function have their own shapes (Methods and functions).
 - A private static method is named like an object, for what it represents: WithoutRevisions. Its doc comment describes that, the mechanism left to the code.
-- An adjective needs its noun, for a name read alone answers "what?": `Plain()` → `PlainMemory()`. A participle takes its noun from the argument: `Imprinted(memory)`. This holds for parameters and locals too: `rested` → `revisionReads`. The standing adjectives (Words) stand alone, and so does a bool, for it states a fact: `known`.
+- An adjective needs its noun, for a name read alone answers "what?": `Plain()` → `StoreMemory()`. A participle takes its noun from the argument: `Imprinted(memory)`. This holds for parameters and locals too: `rested` → `revisionReads`. The standing adjectives (Words) stand alone, and so does a bool, for it states a fact: `known`.
 - The analyzers APIA4001 and APIA4002 hold the build to the noun of the interface and the capitals of a constant. The rest is held by the questions below, ahead of the first build: a name that fails one is never shown.
 - A constant is written in capitals and named for the quantity or the thing it is, its unit included: MAX_LOG_BYTES, TURN_FILE_NAME. A number that stands for something is a constant, and one built from others spells the sum: LONG_DIGITS + 1.
 - A name leaves the word Type out, and so does every sentence about the domain: a doc comment, the glossary, a report. They speak of the entity, where the signature already says `<T>`: "The store of one entity" stands for "The store of entities of type T". What an `IBlueprint[]` hands over are `blueprints`. The analyzers APIA4003 and APIA4004 hold doc comments and names to it.
@@ -51,8 +52,9 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 1. Write the doc comment first, one sentence that describes the object by itself (Prose). The name is this sentence, shortened.
 2. Read the names of every other implementer: `git grep -nE ": (IStore|StoreEnvelope)(<|\(|$)"`.
 3. End the name with the noun of the interface, in its number: IStore → Store, IStores → Stores. The noun belongs to the implementers.
-4. Put in front what the others lack, in one of the shapes and with the words in use.
-5. Hold the name against the questions.
+4. Put in front what the others lack, in one of the shapes and with the words in use. It is a thing or a deed: Store, ChangeStaging.
+5. Ask every adjective back: in what, how, by whom? The name holds the answer.
+6. Hold the name against the questions.
 
 "The given contents, noting the location of each write and each removal" → IContents, noting → LocationNotingContents.
 
@@ -96,7 +98,7 @@ The analyzers APIA4005 and APIA4006 hold the build to XasY and to the participle
 
 ### Words
 
-A word has one meaning throughout, and a meaning has one word. `CONTEXT.md` holds the words of the domain and those to avoid. given: handed over in the constructor or the call. inner: the parameter a decorator decorates. staged: waiting to be written. stored: written, and there for everyone. saved, removed: handed over to be written, to be deleted. These six are the standing adjectives. Noting: writing down what passes, into what it is given. Verifying: letting pass what holds, throwing at the rest. Resolving: putting the value in place of what stands for it. TurnTaking: running while it holds a turn of a guard. Remembering: answering again with what it answered before. Forbidding: answering that it is not allowed. Belonging: planted along with the entity it belongs to.
+A word has one meaning throughout, and a meaning has one word. `CONTEXT.md` holds the words of the domain and those to avoid. given: handed over in the constructor or the call. inner: the parameter a decorator decorates. staged: waiting to be written. stored: written, and there for everyone. saved, removed: handed over to be written, to be deleted. These six are the standing adjectives. Noting: writing down what passes, into what it is given. Staging: laying changes ready to be written. Verifying: letting pass what holds, throwing at the rest. Resolving: putting the value in place of what stands for it. TurnTaking: running while it holds a turn of a guard. Remembering: answering again with what it answered before. Forbidding: answering that it is not allowed. Belonging: planted along with the entity it belongs to.
 
 ### Questions to a name
 
@@ -104,6 +106,7 @@ Each question has turned a name down before.
 
 - Is it true wherever the object is used? BranchContents → LocationNotingContents
 - Would it be false for every other implementer? CommitStep → StoreCommit
+- Does it say what sets the object apart? SpecialisedStores → ChangeStagingStores, PlainMemory → StoreMemory
 - Is every word meant literally, the pillars aside? Vault → Entities, PatientCommitStep → RetryingCommit
 - Is the adjective true of its noun? TranslatableEntities → ConditionVerifyingEntities
 - Does it say which kind of object it is? GivenPostCount → GivenPostCountWarp, LabelsOfPost → BelongingTags
