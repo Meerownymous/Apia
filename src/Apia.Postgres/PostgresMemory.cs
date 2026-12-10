@@ -33,19 +33,19 @@ public sealed class PostgresMemory : MemoryEnvelope
     /// A memory of these types in the database at the connection string, in Marten's default schema, which it
     /// creates and updates as Marten does.
     /// </summary>
-    public PostgresMemory(string connection, params IBlueprints[] types)
+    public PostgresMemory(string connection, params IBlueprint[] types)
         : this(connection, "public", types)
     {
     }
 
     /// <summary>The memory of the connection string and the types, keeping its tables in the given schema.</summary>
-    public PostgresMemory(string connection, string schema, params IBlueprints[] types)
+    public PostgresMemory(string connection, string schema, params IBlueprint[] types)
         : this(connection, schema, new EmptyWarps(), types)
     {
     }
 
     /// <summary>The memory of the connection string in the given schema, with the warps for its queries.</summary>
-    public PostgresMemory(string connection, string schema, IWarps warps, params IBlueprints[] types)
+    public PostgresMemory(string connection, string schema, IWarps warps, params IBlueprint[] types)
         : base(
             new BlueprintMemory(
                 warps,
@@ -63,7 +63,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     }
 
     /// <summary>A memory over the Marten store, each type in a document table of its own.</summary>
-    public PostgresMemory(IDocumentStore store, IWarps warps, IGuard commits, params IBlueprints[] types)
+    public PostgresMemory(IDocumentStore store, IWarps warps, IGuard commits, params IBlueprint[] types)
         : this(store, warps, commits, new EmptyTargetedStores<IDocumentSession>(), types)
     {
     }
@@ -77,7 +77,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         IWarps warps,
         IGuard commits,
         ITargetedStores<IDocumentSession> stores,
-        params IBlueprints[] types
+        params IBlueprint[] types
     )
         : base(
             new BlueprintMemory(

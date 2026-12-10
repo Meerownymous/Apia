@@ -80,7 +80,7 @@ noting sets it apart: `LocationNotingContents`.
 | is made of another object | noun of that object, noun | `StoreCommit`, `StoreBranch`, `BlueprintMemory` |
 | does something of its own in a call it passes on | what it acts on, verb in -ing, noun | `ConditionVerifyingEntities`, `TurnTakingStore`, `RetryingCommit` |
 | gives back what another one holds, selected or changed | participle, noun | `ScopedRecall`, `WarpedMemory`, `StoredEntities` |
-| is several as one | `Joined`, noun | `JoinedIdentities`, `JoinedBlueprints` |
+| is several as one | `Joined`, noun | `JoinedIdentities`, `JoinedBlueprint` |
 | is everything of a kind | `All` ahead of every other word | `AllStoredEntities`, `AllBlobEntities` |
 | is a collection extended by one | noun in its number, `With` | `IdentitiesWith`, `WarpsWithProjection`, `ScopesWith` |
 | is a collection of one type | noun in its number, `OfType` | `IdentitiesOfType` |
@@ -142,8 +142,8 @@ assembles it. Whoever knows `IMemory` then knows this whole composition:
 new ScopedMemory(                // shows what its owner may see
     new RamMemory(               // keeps the types of the shop, and the pictures of its posters
         warps,
-        new Blueprint<Order>(order => order.OrderId),
-        new Blueprint<Poster>(
+        new EntityBlueprint<Order>(order => order.OrderId),
+        new EntityBlueprint<Poster>(
             poster => poster.PosterId,
             new BlobFeature(contents)
         )

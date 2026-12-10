@@ -8,12 +8,12 @@ namespace Apia.Identity;
 /// </summary>
 public sealed class IdVerifyingIdentity<T>(IIdentities identities) : IdentityEnvelope<T>(entity =>
     Identified(
-        Compiled.GetValue(identities, static known => Read(known))(entity)
+        COMPILED_IDS.GetValue(identities, static known => Read(known))(entity)
     )
 )
 {
     /// <summary>The id of type T as the identities state it, compiled once and kept as long as they live.</summary>
-    private static readonly ConditionalWeakTable<IIdentities, Func<T, Guid>> Compiled = new();
+    private static readonly ConditionalWeakTable<IIdentities, Func<T, Guid>> COMPILED_IDS = new();
 
     /// <summary>The id of type T as those identities state it, as a function of the entity.</summary>
     private static Func<T, Guid> Read(IIdentities identities) =>
@@ -21,7 +21,7 @@ public sealed class IdVerifyingIdentity<T>(IIdentities identities) : IdentityEnv
             .Match(
                 stated => stated.Compile(),
                 _ => throw new InvalidOperationException(
-                    $"No identity was given for {typeof(T).Name}. Compose the memory with a Blueprint<{typeof(T).Name}>."
+                    $"No identity was given for {typeof(T).Name}. Compose the memory with an EntityBlueprint<{typeof(T).Name}>."
                 )
             );
 

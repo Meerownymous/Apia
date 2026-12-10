@@ -38,7 +38,7 @@ public sealed class PostgresReadRoundTripTests
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
             ),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         var seeding = memory.Branches()

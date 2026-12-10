@@ -33,6 +33,6 @@ public sealed class FreshRamMemories : IFreshMemories
         new RamMemory(
             warps,
             stores,
-            new ExampleBlueprints(contents)
+            new ExampleBlueprint(contents)
         );
 }

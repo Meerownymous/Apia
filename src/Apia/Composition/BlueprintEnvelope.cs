@@ -3,13 +3,13 @@ using Apia.Memory;
 
 namespace Apia.Composition;
 
-/// <summary>Blueprints that answer as the ones given.</summary>
-public abstract class BlueprintsEnvelope(IBlueprints inner) : IBlueprints
+/// <summary>A blueprint that answers as the one given.</summary>
+public abstract class BlueprintEnvelope(IBlueprint inner) : IBlueprint
 {
     /// <summary>The given blueprints as one.</summary>
-    public BlueprintsEnvelope(params IBlueprints[] inner)
+    public BlueprintEnvelope(params IBlueprint[] inner)
         : this(
-            new JoinedBlueprints(inner)
+            new JoinedBlueprint(inner)
         )
     {
     }

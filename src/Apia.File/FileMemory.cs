@@ -20,7 +20,7 @@ namespace Apia.File;
 /// blueprint names a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
 public sealed class FileMemory(
-    string directory, IWarps warps, ITargetedStores<IStagedFiles> stores, params IBlueprints[] types
+    string directory, IWarps warps, ITargetedStores<IStagedFiles> stores, params IBlueprint[] types
 )
     : MemoryEnvelope(
         new BlueprintMemory(
@@ -34,13 +34,13 @@ public sealed class FileMemory(
     private const string VISIBLE_FILE_NAME = ".apia.visible";
 
     /// <summary>A memory of these types under the directory, whose queries all answer by their own implementation.</summary>
-    public FileMemory(string directory, params IBlueprints[] types)
+    public FileMemory(string directory, params IBlueprint[] types)
         : this(directory, new EmptyWarps(), types)
     {
     }
 
     /// <summary>A memory of these types under the directory, which answers queries through the given warps.</summary>
-    public FileMemory(string directory, IWarps warps, params IBlueprints[] types)
+    public FileMemory(string directory, IWarps warps, params IBlueprint[] types)
         : this(directory, warps, new EmptyTargetedStores<IStagedFiles>(), types)
     {
     }

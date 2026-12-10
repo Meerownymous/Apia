@@ -57,24 +57,24 @@ var blobs = new BlobFeature(new FileContents("/var/lib/myapp/pictures"));
 
 var memory = new FileMemory(
     "/var/lib/myapp",
-    new Blueprint<User>(user => user.UserId),
-    new Blueprint<Post>(post => post.PostId),
-    new Blueprint<Poster>(poster => poster.PosterId, blobs));
+    new EntityBlueprint<User>(user => user.UserId),
+    new EntityBlueprint<Post>(post => post.PostId),
+    new EntityBlueprint<Poster>(poster => poster.PosterId, blobs));
 ```
 
-Every backend takes the same blueprints, and a class wearing `BlueprintsEnvelope` lists them once:
+Every backend takes the same blueprints, and a class wearing `BlueprintEnvelope` joins them into one:
 
 ```csharp
-public sealed class ShopBlueprints() : BlueprintsEnvelope(
-    new Blueprint<User>(user => user.UserId),
-    new Blueprint<Post>(post => post.PostId));
+public sealed class ShopBlueprint() : BlueprintEnvelope(
+    new EntityBlueprint<User>(user => user.UserId),
+    new EntityBlueprint<Post>(post => post.PostId));
 
-var prototype  = new RamMemory(new ShopBlueprints());
-var onDisk     = new FileMemory("/var/lib/myapp", new ShopBlueprints());
-var inPostgres = new PostgresMemory("Host=db;Database=app;Username=app;Password=…", new ShopBlueprints());
+var prototype  = new RamMemory(new ShopBlueprint());
+var onDisk     = new FileMemory("/var/lib/myapp", new ShopBlueprint());
+var inPostgres = new PostgresMemory("Host=db;Database=app;Username=app;Password=…", new ShopBlueprint());
 ```
 
-An id derived by hand implements `IIdentity<T>`, as in `new Blueprint<Like>(new LikeIdentity())`. Ram and File take
+An id derived by hand implements `IIdentity<T>`, as in `new EntityBlueprint<Like>(new LikeIdentity())`. Ram and File take
 it as it is; Postgres takes it with a document store of your own, below. Postgres reads the id member from the
 blueprint ([ADR-0031](docs/adr/0031-an-identity-reaches-a-backend-as-an-expression.md)).
 
@@ -118,7 +118,7 @@ var inPostgres = new PostgresMemory(
     documentStore,
     new EmptyWarps(),
     new ProcessGuard(new SemaphoreSlim(20, 20)),
-    new ShopBlueprints());
+    new ShopBlueprint());
 ```
 
 Configure that store so that its id members agree with the blueprints. The guard admits as many commits at
@@ -279,7 +279,7 @@ Use cases stay the same from one to the next. Ram keeps entities as the instance
 A use case under test takes a `RamMemory`:
 
 ```csharp
-var memory = new RamMemory(new Blueprint<User>(user => user.UserId));
+var memory = new RamMemory(new EntityBlueprint<User>(user => user.UserId));
 var branch = memory.Branches().Branch();
 await branch.Save(new User(userId, "alice"));
 await branch.Commit();

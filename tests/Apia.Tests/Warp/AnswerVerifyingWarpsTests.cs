@@ -89,7 +89,7 @@ public sealed class AnswerVerifyingWarpsTests
                 new EmptyWarps()
                     .With(new ReversedAllPostsWarp())
             ),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         );
         var branch = memory.Branches()
             .Branch();
@@ -119,7 +119,7 @@ public sealed class AnswerVerifyingWarpsTests
                         new EmptyWarps()
                             .With(new BlankUserFeedWarp())
                     ),
-                    new ExampleBlueprints()
+                    new ExampleBlueprint()
                 )
                     .Aggregate(
                         new UserFeedQuery(Guid.NewGuid(), 3)
@@ -138,7 +138,7 @@ public sealed class AnswerVerifyingWarpsTests
                                 new GivenPostCountWarp(41)
                             )
                     ),
-                    new ExampleBlueprints()
+                    new ExampleBlueprint()
                 )
                     .Projection(
                         new PostCountQuery(Guid.NewGuid())
@@ -159,7 +159,7 @@ public sealed class AnswerVerifyingWarpsTests
                                         new GivenPostCountWarp(41)
                                     )
                             ),
-                            new ExampleBlueprints()
+                            new ExampleBlueprint()
                         )
                             .Projection(
                                 new PostCountQuery(Guid.NewGuid())
@@ -181,7 +181,7 @@ public sealed class AnswerVerifyingWarpsTests
                                 new EmptyWarps()
                                     .With(new UnlistedPostCountWarp())
                             ),
-                            new ExampleBlueprints()
+                            new ExampleBlueprint()
                         )
                             .Projection(
                                 new PostCountQuery(Guid.NewGuid())
@@ -204,7 +204,7 @@ public sealed class AnswerVerifyingWarpsTests
                                 new EmptyWarps()
                                     .With(new HalfListedPostAndMeasurementCountWarp())
                             ),
-                            new ExampleBlueprints()
+                            new ExampleBlueprint()
                         )
                             .Projection(new PostAndMeasurementCountQuery())
                 )
@@ -217,7 +217,7 @@ public sealed class AnswerVerifyingWarpsTests
             new AnswerVerifyingWarps(new EmptyWarps())
                 .Results(
                     new AllPostsQuery(),
-                    new RamMemory(new ExampleBlueprints())
+                    new RamMemory(new ExampleBlueprint())
                         .Recall(),
                     new AlwaysTrue<Post>()
                 )
@@ -230,7 +230,7 @@ public sealed class AnswerVerifyingWarpsTests
             new AnswerVerifyingWarps(new EmptyWarps())
                 .Result(
                     new PostCountQuery(Guid.NewGuid()),
-                    new RamMemory(new ExampleBlueprints())
+                    new RamMemory(new ExampleBlueprint())
                         .Recall()
                 )
                 .Match(_ => false, _ => true)

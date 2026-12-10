@@ -18,7 +18,7 @@ public sealed class ScopedReadTests
     )
     {
         var author = Guid.NewGuid();
-        var memory = new RamMemory(new ExampleBlueprints());
+        var memory = new RamMemory(new ExampleBlueprint());
         var seeding = memory.Branches()
             .Branch();
         await seeding.Save(

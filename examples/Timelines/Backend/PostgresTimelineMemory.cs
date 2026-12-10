@@ -28,7 +28,7 @@ public sealed class PostgresTimelineMemory(string connection, string schema) : M
             new ProcessGuard(
                 new SemaphoreSlim(POOL_SIZE, POOL_SIZE)
             ),
-            new TimelineBlueprints(
+            new TimelineBlueprint(
                 new PostgresContents(documents)
             )
         );

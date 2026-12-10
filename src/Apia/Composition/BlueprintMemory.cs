@@ -9,7 +9,7 @@ namespace Apia.Composition;
 /// The memory the given function makes over the identities of the types, with the features of the types, answering
 /// queries through the given warps, which stand around everything else.
 /// </summary>
-public sealed class BlueprintMemory(IWarps warps, Func<IIdentities, IMemory> plain, IBlueprints types)
+public sealed class BlueprintMemory(IWarps warps, Func<IIdentities, IMemory> plain, IBlueprint types)
     : MemoryEnvelope(() =>
         new WarpedMemory(
             warps,
@@ -22,12 +22,12 @@ public sealed class BlueprintMemory(IWarps warps, Func<IIdentities, IMemory> pla
         )
     )
 {
-    /// <summary>The memory of the given blueprints together.</summary>
-    public BlueprintMemory(IWarps warps, Func<IIdentities, IMemory> plain, params IBlueprints[] types)
+    /// <summary>The memory of the given blueprints as one.</summary>
+    public BlueprintMemory(IWarps warps, Func<IIdentities, IMemory> plain, params IBlueprint[] types)
         : this(
             warps,
             plain,
-            new JoinedBlueprints(types)
+            new JoinedBlueprint(types)
         )
     {
     }

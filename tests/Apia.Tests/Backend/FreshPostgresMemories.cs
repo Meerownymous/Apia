@@ -67,7 +67,7 @@ public sealed class FreshPostgresMemories(string connection, int pool, ITargeted
                 new SemaphoreSlim(pool, pool)
             ),
             specialised,
-            new ExampleBlueprints(
+            new ExampleBlueprint(
                 contents(documents)
             )
         );

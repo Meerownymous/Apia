@@ -5,16 +5,16 @@ using Apia.Memory;
 namespace Apia.Composition;
 
 /// <summary>
-/// One entity type, its id and the features it has: <c>new Blueprint&lt;Poster&gt;(poster => poster.PosterId, new
+/// A blueprint of one entity type: <c>new EntityBlueprint&lt;Poster&gt;(poster => poster.PosterId, new
 /// BlobFeature(contents))</c>.
 /// </summary>
-public sealed class Blueprint<T> : IBlueprints
+public sealed class EntityBlueprint<T> : IBlueprint
 {
     private readonly IIdentities own;
     private readonly IReadOnlyCollection<IFeature> features;
 
     /// <summary>The type whose id the given member holds.</summary>
-    public Blueprint(Expression<Func<T, Guid>> id, params IFeature[] features)
+    public EntityBlueprint(Expression<Func<T, Guid>> id, params IFeature[] features)
         : this(
             new IdentitiesOfType<T>(id),
             features
@@ -23,7 +23,7 @@ public sealed class Blueprint<T> : IBlueprints
     }
 
     /// <summary>The type whose id the given identity derives.</summary>
-    public Blueprint(IIdentity<T> identity, params IFeature[] features)
+    public EntityBlueprint(IIdentity<T> identity, params IFeature[] features)
         : this(
             new IdentitiesWith<T>(new EmptyIdentities(), identity),
             features
@@ -31,7 +31,7 @@ public sealed class Blueprint<T> : IBlueprints
     {
     }
 
-    private Blueprint(IIdentities own, IReadOnlyCollection<IFeature> features)
+    private EntityBlueprint(IIdentities own, IReadOnlyCollection<IFeature> features)
     {
         this.own = own;
         this.features = features;

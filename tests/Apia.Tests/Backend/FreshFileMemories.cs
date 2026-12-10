@@ -33,7 +33,7 @@ public sealed class FreshFileMemories : IFreshMemories
             Fresh(),
             warps,
             stores,
-            new ExampleBlueprints(contents)
+            new ExampleBlueprint(contents)
         );
 
     private static IContents Contents() =>

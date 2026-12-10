@@ -10,7 +10,7 @@ using Xunit;
 namespace Apia.Tests.Identity;
 
 /// <summary>What a blueprint says about its type.</summary>
-public sealed class BlueprintTests
+public sealed class EntityBlueprintTests
 {
     [Fact]
     public void Identity_ReadsTheIdFromTheListedMember()
@@ -20,7 +20,7 @@ public sealed class BlueprintTests
         Assert.Equal(
             user.UserId,
             new IdVerifyingIdentity<User>(
-                new Blueprint<User>(each => each.UserId)
+                new EntityBlueprint<User>(each => each.UserId)
                     .Identities()
             )
                 .Of(user)
@@ -32,14 +32,14 @@ public sealed class BlueprintTests
     public async Task Memory_KeepsTheRawDataOfEachType_InTheContentsItsFeatureNames(ITheoryMemory backend)
     {
         var posters = new List<Guid>();
-        var memory = new JoinedBlueprints(
-            new Blueprint<Poster>(
+        var memory = new JoinedBlueprint(
+            new EntityBlueprint<Poster>(
                 poster => poster.PosterId,
                 new BlobFeature(
                     new WriteAndRemovalNotingContents(new RamContents(), posters, [])
                 )
             ),
-            new Blueprint<Scan>(
+            new EntityBlueprint<Scan>(
                 scan => scan.ScanId,
                 new BlobFeature(new RamContents())
             )
@@ -72,7 +72,7 @@ public sealed class BlueprintTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Memory_FindsABlob_UnderTheIdAHandWrittenIdentityDerives(ITheoryMemory backend)
     {
-        var memory = new Blueprint<Poster>(
+        var memory = new EntityBlueprint<Poster>(
             new AsIdentity<Poster>(poster => poster.PosterId),
             new BlobFeature(new RamContents())
         )

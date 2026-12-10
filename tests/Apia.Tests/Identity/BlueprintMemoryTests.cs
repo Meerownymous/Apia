@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>What the memory made of blueprints keeps, and through what it answers.</summary>
+/// <summary>What the memory made of a blueprint keeps, and through what it answers.</summary>
 public sealed class BlueprintMemoryTests
 {
     [Fact]
@@ -24,8 +24,8 @@ public sealed class BlueprintMemoryTests
                     .With(
                         new GivenAllPostsWarp(answer)
                     ),
-                _ => new RamMemory(new ExampleBlueprints()),
-                new Blueprint<Poster>(
+                _ => new RamMemory(new ExampleBlueprint()),
+                new EntityBlueprint<Poster>(
                     poster => poster.PosterId,
                     new BlobFeature(new RamContents())
                 )
@@ -44,10 +44,10 @@ public sealed class BlueprintMemoryTests
             identities =>
             {
                 stated.Add(identities);
-                return new RamMemory(new ExampleBlueprints());
+                return new RamMemory(new ExampleBlueprint());
             },
-            new Blueprint<User>(user => user.UserId),
-            new Blueprint<Post>(post => post.PostId)
+            new EntityBlueprint<User>(user => user.UserId),
+            new EntityBlueprint<Post>(post => post.PostId)
         )
             .Recall();
 
@@ -70,9 +70,9 @@ public sealed class BlueprintMemoryTests
             identities =>
             {
                 stated.Add(identities);
-                return new RamMemory(new ExampleBlueprints());
+                return new RamMemory(new ExampleBlueprint());
             },
-            new Blueprint<User>(user => user.UserId)
+            new EntityBlueprint<User>(user => user.UserId)
         );
         memory.Recall();
         memory.Branches();
@@ -89,9 +89,9 @@ public sealed class BlueprintMemoryTests
             identities =>
             {
                 stated.Add(identities);
-                return new RamMemory(new ExampleBlueprints());
+                return new RamMemory(new ExampleBlueprint());
             },
-            new Blueprint<User>(user => user.UserId)
+            new EntityBlueprint<User>(user => user.UserId)
         );
 
         Assert.Empty(stated);

@@ -16,7 +16,7 @@ inside.
 
 ## Consequences
 
-- `AsRecall` answers every query by the query itself. `IFeature`, `IBlueprints`, the blob types and the branches over
+- `AsRecall` answers every query by the query itself. `IFeature`, `IBlueprint`, the blob types and the branches over
   stores take no warps.
 - A `ScopedMemory` takes warps of its own and lays a `WarpedMemory` around what its scopes let through, the warps held
   to those scopes by `ScopedWarps` ([ADR-0006](0006-scopes-hold-for-warps.md)). Whether a warp or the query answers is

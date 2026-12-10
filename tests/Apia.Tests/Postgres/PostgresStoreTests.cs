@@ -41,7 +41,7 @@ public sealed class PostgresStoreTests
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
             ),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         );
         var warming = memory.Branches()
             .Branch();
@@ -250,7 +250,7 @@ public sealed class PostgresStoreTests
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
             ),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         );
         var warming = memory.Branches()
             .Branch();
@@ -298,7 +298,7 @@ public sealed class PostgresStoreTests
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
             ),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         );
         var branch = memory.Branches()
             .Branch();
@@ -347,7 +347,7 @@ public sealed class PostgresStoreTests
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
             ),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         );
         var branch = memory.Branches()
             .Branch();
@@ -389,7 +389,7 @@ public sealed class PostgresStoreTests
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
             ),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         );
         var branch = memory.Branches()
             .Branch();
@@ -431,7 +431,7 @@ public sealed class PostgresStoreTests
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
             ),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         );
         var posts = Enumerable.Range(0, 1000)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))

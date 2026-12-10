@@ -3,10 +3,10 @@ using Apia.Memory;
 
 namespace Apia.Composition;
 
-/// <summary>Entity types, each with its id and the features it has.</summary>
-public interface IBlueprints
+/// <summary>Entity types, each with its id and its features.</summary>
+public interface IBlueprint
 {
-    /// <summary>The identities of everything that is stored for these types.</summary>
+    /// <summary>The identities of everything that is stored of these types.</summary>
     IIdentities Identities();
 
     /// <summary>The given memory, offering the features of these types as well.</summary>

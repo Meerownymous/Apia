@@ -33,7 +33,7 @@ public sealed class FreshFileMemoriesWithPostStore : IFreshMemories
             extended(
                 PostStore(directory)
             ),
-            new ExampleBlueprints(contents)
+            new ExampleBlueprint(contents)
         );
 
     private static IContents Contents() =>

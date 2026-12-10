@@ -18,7 +18,7 @@ public sealed class TypeNotingRecallTests
     {
         var opened = new ConcurrentBag<Type>();
         new TypeNotingRecall(
-            new RamMemory(new ExampleBlueprints())
+            new RamMemory(new ExampleBlueprint())
                 .Recall(),
             new EmptyWarps(),
             opened
@@ -31,7 +31,7 @@ public sealed class TypeNotingRecallTests
     [Fact]
     public async Task Entities_ReadsTheRecallItWraps()
     {
-        var memory = new RamMemory(new ExampleBlueprints());
+        var memory = new RamMemory(new ExampleBlueprint());
         var branch = memory.Branches()
             .Branch();
         await branch.Save(
@@ -51,7 +51,7 @@ public sealed class TypeNotingRecallTests
     {
         var opened = new ConcurrentBag<Type>();
         await new TypeNotingRecall(
-            new RamMemory(new ExampleBlueprints())
+            new RamMemory(new ExampleBlueprint())
                 .Recall(),
             new EmptyWarps(),
             opened
@@ -67,7 +67,7 @@ public sealed class TypeNotingRecallTests
     {
         var opened = new ConcurrentBag<Type>();
         await new TypeNotingRecall(
-            new RamMemory(new ExampleBlueprints())
+            new RamMemory(new ExampleBlueprint())
                 .Recall(),
             new EmptyWarps(),
             opened
@@ -82,7 +82,7 @@ public sealed class TypeNotingRecallTests
     {
         var opened = new ConcurrentBag<Type>();
         await new TypeNotingRecall(
-            new RamMemory(new ExampleBlueprints())
+            new RamMemory(new ExampleBlueprint())
                 .Recall(),
             new EmptyWarps()
                 .With(
@@ -102,7 +102,7 @@ public sealed class TypeNotingRecallTests
         Assert.Equal(
             41,
             await new TypeNotingRecall(
-                new RamMemory(new ExampleBlueprints())
+                new RamMemory(new ExampleBlueprint())
                     .Recall(),
                 new EmptyWarps()
                     .With(
@@ -118,7 +118,7 @@ public sealed class TypeNotingRecallTests
     [Fact]
     public async Task Aggregate_NotesWhatTheWarpOpensThroughItsRecall()
     {
-        var memory = new RamMemory(new ExampleBlueprints());
+        var memory = new RamMemory(new ExampleBlueprint());
         var author = new User(Guid.NewGuid(), "Ada");
         var branch = memory.Branches()
             .Branch();

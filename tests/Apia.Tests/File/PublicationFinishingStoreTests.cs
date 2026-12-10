@@ -47,7 +47,7 @@ public sealed class PublicationFinishingStoreTests
                         )
                     )
                 ),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "read beside a publication", 0, DateTime.UnixEpoch);
         var seeding = memory.Branches()
@@ -102,7 +102,7 @@ public sealed class PublicationFinishingStoreTests
                         )
                     )
                 ),
-            new ExampleBlueprints()
+            new ExampleBlueprint()
         );
         var seeding = memory.Branches()
             .Branch();

@@ -18,7 +18,7 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var branch =
             new ScopedMemory(
-                new RamMemory(new ExampleBlueprints()),
+                new RamMemory(new ExampleBlueprint()),
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
@@ -43,7 +43,7 @@ public sealed class ScopeTests
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var branch =
             new ScopedMemory(
-                new RamMemory(new ExampleBlueprints()),
+                new RamMemory(new ExampleBlueprint()),
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
@@ -66,7 +66,7 @@ public sealed class ScopeTests
     {
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
-        var memory = new RamMemory(new ExampleBlueprints());
+        var memory = new RamMemory(new ExampleBlueprint());
         var seeding = memory.Branches()
             .Branch();
         await seeding.Save(post);
@@ -90,7 +90,7 @@ public sealed class ScopeTests
     public async Task Branch_Delete_Throws_WhenTheEntityIsOutsideTheScope()
     {
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
-        var memory = new RamMemory(new ExampleBlueprints());
+        var memory = new RamMemory(new ExampleBlueprint());
         var seeding = memory.Branches()
             .Branch();
         await seeding.Save(post);
@@ -117,7 +117,7 @@ public sealed class ScopeTests
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var branch =
             new ScopedMemory(
-                new RamMemory(new ExampleBlueprints()),
+                new RamMemory(new ExampleBlueprint()),
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
@@ -139,7 +139,7 @@ public sealed class ScopeTests
     public async Task Recall_All_StaysInsideEachScope_WhenTheScopesDecideByDifferentValues()
     {
         var author = Guid.NewGuid();
-        var memory = new RamMemory(new ExampleBlueprints());
+        var memory = new RamMemory(new ExampleBlueprint());
         var seeding = memory.Branches()
             .Branch();
         await seeding.Save(
@@ -186,7 +186,7 @@ public sealed class ScopeTests
     {
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
-        var memory = new RamMemory(new ExampleBlueprints());
+        var memory = new RamMemory(new ExampleBlueprint());
         var seeding = memory.Branches()
             .Branch();
         await seeding.Save(post);

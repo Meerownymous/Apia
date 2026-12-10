@@ -16,7 +16,7 @@ public sealed class PointReadTests
     public async Task Entities_Entity_Answers_WhenAnotherEntitysStoredFormCannotBeParsed()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new FileMemory(directory, new ExampleBlueprints());
+        var memory = new FileMemory(directory, new ExampleBlueprint());
         var sought = new User(Guid.NewGuid(), "sought");
         var branch = memory.Branches()
             .Branch();
@@ -52,7 +52,7 @@ public sealed class PointReadTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var parsed = new List<int>();
-        var seeding = new FileMemory(directory, new ExampleBlueprints())
+        var seeding = new FileMemory(directory, new ExampleBlueprint())
             .Branches()
             .Branch();
         // Counted from one: an id of all zeroes identifies nothing and no backend stores one, which

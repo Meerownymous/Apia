@@ -16,7 +16,7 @@ public sealed class ScenarioTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Plant_SavesTheSeedsOfEveryNestedScenario(ITheoryMemory backend)
     {
-        var memory = new Blueprint<User>(user => user.UserId)
+        var memory = new EntityBlueprint<User>(user => user.UserId)
             .In(backend);
         await new Scenario(
             new Scenario(
@@ -45,7 +45,7 @@ public sealed class ScenarioTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Plant_SavesTheLaterEntity_OfTwoUnderOneId(ITheoryMemory backend)
     {
-        var memory = new Blueprint<User>(user => user.UserId)
+        var memory = new EntityBlueprint<User>(user => user.UserId)
             .In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
         await new Scenario(
@@ -65,7 +65,7 @@ public sealed class ScenarioTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Plant_WritesNothing_WhenOneSeedCannotBeSaved(ITheoryMemory backend)
     {
-        var memory = new Blueprint<User>(user => user.UserId)
+        var memory = new EntityBlueprint<User>(user => user.UserId)
             .In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
         await Record.ExceptionAsync(
@@ -95,7 +95,7 @@ public sealed class ScenarioTests
                 )
             )
                 .Plant(
-                    new Blueprint<User>(user => user.UserId)
+                    new EntityBlueprint<User>(user => user.UserId)
                         .In(backend)
                 )
                 .Match(_ => true, _ => false)
@@ -105,7 +105,7 @@ public sealed class ScenarioTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Plant_AnswersStale_WhenAReadMadeWhileStagingWasOvertaken(ITheoryMemory backend)
     {
-        var memory = new Blueprint<User>(user => user.UserId)
+        var memory = new EntityBlueprint<User>(user => user.UserId)
             .In(backend);
 
         Assert.True(
@@ -122,7 +122,7 @@ public sealed class ScenarioTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Plant_WritesNothing_WhenItAnswersStale(ITheoryMemory backend)
     {
-        var memory = new Blueprint<User>(user => user.UserId)
+        var memory = new EntityBlueprint<User>(user => user.UserId)
             .In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
         await new OvertakenSeed(memory, ada)

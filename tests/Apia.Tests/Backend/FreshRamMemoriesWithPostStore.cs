@@ -30,7 +30,7 @@ public sealed class FreshRamMemoriesWithPostStore : IFreshMemories
         new RamMemory(
             warps,
             stores,
-            new ExampleBlueprints(contents)
+            new ExampleBlueprint(contents)
         );
 
     private static ITargetedStores<IStagedWritings> PostStore() =>

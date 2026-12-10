@@ -15,7 +15,7 @@ namespace Apia.Ram;
 /// Commits run one at a time, and a read sees the state before or after a commit. A type the given stores hold is
 /// kept in theirs. A type whose blueprint names a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
-public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> stores, params IBlueprints[] types)
+public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> stores, params IBlueprint[] types)
     : MemoryEnvelope(
         new BlueprintMemory(
             warps,
@@ -25,13 +25,13 @@ public sealed class RamMemory(IWarps warps, ITargetedStores<IStagedWritings> sto
     )
 {
     /// <summary>A memory of these types, whose queries all answer by their own implementation.</summary>
-    public RamMemory(params IBlueprints[] types)
+    public RamMemory(params IBlueprint[] types)
         : this(new EmptyWarps(), types)
     {
     }
 
     /// <summary>A memory of these types, which answers queries through the given warps.</summary>
-    public RamMemory(IWarps warps, params IBlueprints[] types)
+    public RamMemory(IWarps warps, params IBlueprint[] types)
         : this(warps, new EmptyTargetedStores<IStagedWritings>(), types)
     {
     }

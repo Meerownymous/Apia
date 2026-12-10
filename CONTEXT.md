@@ -17,8 +17,9 @@ referred to by id.
 _Avoid_: Attachment, streamable, asset, file, binary
 
 **Blueprint**:
-One **Entity** type of a **Memory**: its id and the **Features** it has (`Blueprint<T>`).
-_Avoid_: Mapping, schema, registration, model
+What a **Memory** is to hold: **Entity** types, each with its id and the **Features** it has (`IBlueprint`; one type is
+an `EntityBlueprint<T>`, several are a `JoinedBlueprint`). It is free of any **Backend**.
+_Avoid_: Mapping, schema, registration, model, setup, configuration
 
 **Feature**:
 What a **Memory** offers for an **Entity** type beyond storing it (`IFeature`; `BlobFeature`).
@@ -28,10 +29,6 @@ _Avoid_: Plugin, extension, capability
 The one object a bounded context's state goes through, handed out as a **Recall** or as **Branches**
 (`IMemory`; `RamMemory`, `FileMemory`, `PostgresMemory`).
 _Avoid_: Repository, context, store
-
-**Blueprint**:
-What a **Memory** is to hold, declared free of any **Backend**: the identities of its entity types.
-_Avoid_: Setup, configuration, schema
 
 **Theory memory**:
 A **Backend** at one location, such as a directory or a database schema, in which a test builds a **Blueprint**

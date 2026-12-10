@@ -13,7 +13,7 @@ public sealed class FileCommitLogTests
     public async Task Commit_LeavesTheIndexAsItStands_WhenItChangesOneEntity()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new FileMemory(directory, new ExampleBlueprints());
+        var memory = new FileMemory(directory, new ExampleBlueprint());
         var users = Enumerable.Range(0, 1000)
             .Select(index => new User(Guid.NewGuid(), $"seeded {index}"))
             .ToList();
@@ -43,7 +43,7 @@ public sealed class FileCommitLogTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var user = new User(Guid.NewGuid(), "committed");
-        var committing = new FileMemory(directory, new ExampleBlueprints())
+        var committing = new FileMemory(directory, new ExampleBlueprint())
             .Branches()
             .Branch();
         await committing.Save(user);
@@ -51,7 +51,7 @@ public sealed class FileCommitLogTests
         var log = Directory.EnumerateFiles(directory, ".apia.*.log")
             .Single();
         var whole = await System.IO.File.ReadAllBytesAsync(log);
-        var cut = new FileMemory(directory, new ExampleBlueprints())
+        var cut = new FileMemory(directory, new ExampleBlueprint())
             .Branches()
             .Branch();
         await cut.Save(user with { Username = "cut short" });
@@ -63,7 +63,7 @@ public sealed class FileCommitLogTests
 
         Assert.Equal(
             user,
-            await new FileMemory(directory, new ExampleBlueprints())
+            await new FileMemory(directory, new ExampleBlueprint())
                 .Entity<User>(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
@@ -74,7 +74,7 @@ public sealed class FileCommitLogTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var user = new User(Guid.NewGuid(), "committed");
-        var committing = new FileMemory(directory, new ExampleBlueprints())
+        var committing = new FileMemory(directory, new ExampleBlueprint())
             .Branches()
             .Branch();
         await committing.Save(user);
@@ -82,7 +82,7 @@ public sealed class FileCommitLogTests
         var log = Directory.EnumerateFiles(directory, ".apia.*.log")
             .Single();
         var whole = await System.IO.File.ReadAllBytesAsync(log);
-        var spoiled = new FileMemory(directory, new ExampleBlueprints())
+        var spoiled = new FileMemory(directory, new ExampleBlueprint())
             .Branches()
             .Branch();
         await spoiled.Save(user with { Username = "spoiled" });
@@ -103,7 +103,7 @@ public sealed class FileCommitLogTests
 
         Assert.Equal(
             user,
-            await new FileMemory(directory, new ExampleBlueprints())
+            await new FileMemory(directory, new ExampleBlueprint())
                 .Entity<User>(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
@@ -113,7 +113,7 @@ public sealed class FileCommitLogTests
     public async Task Entities_All_ReturnsTheCommitsAroundAFrameCutShort()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var before = new FileMemory(directory, new ExampleBlueprints())
+        var before = new FileMemory(directory, new ExampleBlueprint())
             .Branches()
             .Branch();
         await before.Save(
@@ -123,7 +123,7 @@ public sealed class FileCommitLogTests
         var log = Directory.EnumerateFiles(directory, ".apia.*.log")
             .Single();
         var whole = await System.IO.File.ReadAllBytesAsync(log);
-        var cut = new FileMemory(directory, new ExampleBlueprints())
+        var cut = new FileMemory(directory, new ExampleBlueprint())
             .Branches()
             .Branch();
         await cut.Save(
@@ -133,7 +133,7 @@ public sealed class FileCommitLogTests
         var written = await System.IO.File.ReadAllBytesAsync(log);
         await System.IO.File.WriteAllBytesAsync(log, [.. whole, .. written[whole.Length..(whole.Length + (written.Length - whole.Length) / 2)]]);
         // The next commit goes on from the last whole frame.
-        var after = new FileMemory(directory, new ExampleBlueprints())
+        var after = new FileMemory(directory, new ExampleBlueprint())
             .Branches()
             .Branch();
         await after.Save(
@@ -144,7 +144,7 @@ public sealed class FileCommitLogTests
         Assert.Equal(
             new[] { "after", "before" },
             (
-                await new FileMemory(directory, new ExampleBlueprints())
+                await new FileMemory(directory, new ExampleBlueprint())
                     .All<User>()
                     .ToListAsync()
             )
@@ -157,8 +157,8 @@ public sealed class FileCommitLogTests
     public async Task Entities_Entity_ReturnsTheLatestEntity_WhenAnotherMemoryOverTheDirectoryMergedTheLog()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var reading = new FileMemory(directory, new ExampleBlueprints());
-        var writing = new FileMemory(directory, new ExampleBlueprints());
+        var reading = new FileMemory(directory, new ExampleBlueprint());
+        var writing = new FileMemory(directory, new ExampleBlueprint());
         var user = new User(Guid.NewGuid(), "first");
         var seeding = writing.Branches()
             .Branch();
