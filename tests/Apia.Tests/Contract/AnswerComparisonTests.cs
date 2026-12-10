@@ -232,6 +232,42 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStaleNamingTheRead_WhenAWarpAnsweredTheQueryThroughItsRecall(IFreshMemories memories)
+    {
+        var memory = memories.Memory(
+            new EmptyWarps()
+                .With(
+                    new ConditionedPostCountWarp()
+                )
+        );
+        var author = Guid.NewGuid();
+        var askingBranch = memory.Branches()
+            .Branch();
+        await askingBranch.Projection(
+            new PostCountQuery(author)
+        );
+        var elsewhere = memory.Branches()
+            .Branch();
+        await elsewhere.Save(
+            new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
+        );
+        await elsewhere.Commit();
+        await askingBranch.Save(
+            new User(author, "Ada")
+        );
+
+        Assert.StartsWith(
+            "MatchingEntitiesQuery { Entity = Apia.Tests.Entities.Post, Conditions = [post => (post.AuthorId == ",
+            await askingBranch.Commit()
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Answers.Single().Query
+                )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsCommitted_WhenAnotherBranchsWriteLeftTheAnswerAsItWas(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());

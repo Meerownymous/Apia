@@ -3,6 +3,7 @@ using Apia.Memory.Branch.Commit;
 using Apia.Query;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
+using Apia.Tests.Query;
 using Xunit;
 
 namespace Apia.Tests.File;
@@ -822,5 +823,21 @@ public sealed class FileMemoryTests
             await idleMemory.Entity<User>(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
+    }
+
+    [Fact]
+    public async Task Recall_Projection_AsksTheQueryOnce()
+    {
+        var askings = new List<int>();
+        var memory = new FileMemory(
+            Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
+            new ExampleBlueprint()
+        );
+
+        await memory.Projection(
+            new TimesAskedQuery(askings)
+        );
+
+        Assert.Equal([1], askings);
     }
 }

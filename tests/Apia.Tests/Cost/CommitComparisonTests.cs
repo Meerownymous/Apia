@@ -128,9 +128,10 @@ public sealed class CommitComparisonTests
         await askingBranch.Save(
             new Measurement(Guid.NewGuid(), 1)
         );
+        askings.Clear();
         await askingBranch.Commit();
 
-        Assert.Single(askings);
+        Assert.Empty(askings);
     }
 
     [SkippableTheory]
@@ -153,8 +154,9 @@ public sealed class CommitComparisonTests
         await askingBranch.Save(
             new Measurement(Guid.NewGuid(), 1)
         );
+        askings.Clear();
         await askingBranch.Commit();
 
-        Assert.Equal(2, askings.Count);
+        Assert.Single(askings);
     }
 }

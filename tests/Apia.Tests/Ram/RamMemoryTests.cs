@@ -1,0 +1,383 @@
+using Apia.Memory.Blobs;
+using Apia.Query;
+using Apia.Ram;
+using Apia.Tests.Entities;
+using Apia.Tests.Identity;
+using Apia.Tests.Query;
+using Xunit;
+
+namespace Apia.Tests.Ram;
+
+/// <summary>A Ram memory asks every query twice, and throws where the two answers differ.</summary>
+public sealed class RamMemoryTests
+{
+    [Fact]
+    public async Task Recall_Projection_Throws_WhenTheQueryAnswersDifferentlyTheSecondTime()
+    {
+        var query = new TimesAskedQuery([]);
+        var memory = new RamMemory(new ExampleBlueprint());
+
+        Assert.Contains(
+            $"{query}",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                    memory.Projection(
+                        new TimesAskedQuery([])
+                    )
+                )
+            ).Message
+        );
+    }
+
+    [Fact]
+    public async Task Recall_Aggregate_Throws_WhenTheQueryAnswersDifferentlyTheSecondTime()
+    {
+        var query = new TimesAskedResultsQuery([]);
+        var memory = new RamMemory(new ExampleBlueprint());
+
+        Assert.Contains(
+            $"{query}",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                    await memory.Aggregate(
+                        new TimesAskedResultsQuery([])
+                    )
+                        .ToListAsync()
+                )
+            ).Message
+        );
+    }
+
+    [Fact]
+    public async Task BranchRecall_Projection_Throws_WhenTheQueryAnswersDifferentlyTheSecondTime()
+    {
+        var query = new TimesAskedQuery([]);
+        var branch = new RamMemory(new ExampleBlueprint())
+            .Branches()
+            .Branch();
+
+        Assert.Contains(
+            $"{query}",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                    branch.Projection(
+                        new TimesAskedQuery([])
+                    )
+                )
+            ).Message
+        );
+    }
+
+    [Fact]
+    public async Task BranchRecall_Aggregate_Throws_WhenTheQueryAnswersDifferentlyTheSecondTime()
+    {
+        var query = new TimesAskedResultsQuery([]);
+        var branch = new RamMemory(new ExampleBlueprint())
+            .Branches()
+            .Branch();
+
+        Assert.Contains(
+            $"{query}",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                    await branch.Aggregate(
+                        new TimesAskedResultsQuery([])
+                    )
+                        .ToListAsync()
+                )
+            ).Message
+        );
+    }
+
+    [Fact]
+    public async Task Recall_Projection_AsksTheWarpOnce_WhenAWarpAnswersTheQuery()
+    {
+        var askings = new List<int>();
+        var memory = new RamMemory(
+            new EmptyWarps()
+                .With(
+                    new TimesAskedPostCountWarp(askings)
+                ),
+            new ExampleBlueprint()
+        );
+
+        await memory.Projection(
+            new PostCountQuery(Guid.Empty)
+        );
+
+        Assert.Equal([1], askings);
+    }
+
+    [Fact]
+    public async Task Recall_Projection_Throws_WhenAQueryItAsksAnswersDifferentlyTheSecondTime()
+    {
+        var askings = new List<int>();
+        var memory = new RamMemory(new ExampleBlueprint());
+
+        Assert.Contains(
+            "AsProjectionQuery",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                    memory.Projection(
+                        new AsProjectionQuery<int>(recall =>
+                            recall.Projection(
+                                new TimesAskedQuery(askings)
+                            )
+                        )
+                    )
+                )
+            ).Message
+        );
+    }
+
+    [Fact]
+    public async Task Recall_Projection_Throws_WhenTheSecondAskThrows()
+    {
+        var query = new SecondAskFailingQuery([]);
+        var memory = new RamMemory(new ExampleBlueprint());
+
+        Assert.Contains(
+            $"{query}",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                    memory.Projection(
+                        new SecondAskFailingQuery([])
+                    )
+                )
+            ).Message
+        );
+    }
+
+    [Fact]
+    public async Task Recall_Projection_Throws_AsTheQueryDoes_WhenTheFirstAskThrows()
+    {
+        var memory = new RamMemory(new ExampleBlueprint());
+
+        Assert.Equal(
+            "first ask",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                    memory.Projection(
+                        new AsProjectionQuery<int>(_ => throw new InvalidOperationException("first ask"))
+                    )
+                )
+            ).Message
+        );
+    }
+
+    [Fact]
+    public async Task Recall_Projection_AnswersAsBefore_ForADeterministicQuery()
+    {
+        var author = Guid.NewGuid();
+        var memory = new RamMemory(new ExampleBlueprint());
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
+        );
+        await branch.Commit();
+
+        Assert.Equal(
+            1,
+            await memory.Projection(
+                new PostCountQuery(author)
+            )
+        );
+    }
+
+    [Fact]
+    public async Task Recall_Aggregate_AnswersAsBefore_ForADeterministicQuery()
+    {
+        var memory = new RamMemory(new ExampleBlueprint());
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow);
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(post);
+        await branch.Commit();
+
+        Assert.Equal(
+            [post],
+            await memory.Aggregate(new AllPostsQuery())
+                .ToListAsync()
+        );
+    }
+
+    [Fact]
+    public async Task Recall_Aggregate_AnswersAsBefore_ForAQueryThatMakesNewResultsEachTime()
+    {
+        var memory = new RamMemory(new ExampleBlueprint());
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow);
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(post);
+        await branch.Commit();
+
+        Assert.Equal(
+            [post],
+            await memory.Aggregate(
+                new AsAggregateQuery<Post>(recall =>
+                    recall.All<Post>()
+                        .Select(stored => stored with { })
+                )
+            )
+                .ToListAsync()
+        );
+    }
+
+    [Fact]
+    public async Task Recall_Aggregate_AnswersAsBefore_ForAQueryThatGivesItsResultsInAnotherOrderTheSecondTime()
+    {
+        var askings = new List<int>();
+        var memory = new RamMemory(new ExampleBlueprint());
+
+        Assert.Equal(
+            [1, 2],
+            await memory.Aggregate(
+                new AsAggregateQuery<int>(_ =>
+                {
+                    askings.Add(askings.Count + 1);
+                    return (askings.Count == 1 ? new[] { 1, 2 } : new[] { 2, 1 })
+                        .ToAsyncEnumerable();
+                })
+            )
+                .ToListAsync()
+        );
+    }
+
+    [Fact]
+    public async Task BranchRecall_Projection_AnswersWithTheStagedChanges_ForADeterministicQuery()
+    {
+        var author = Guid.NewGuid();
+        var branch = new RamMemory(new ExampleBlueprint())
+            .Branches()
+            .Branch();
+        await branch.Save(
+            new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
+        );
+
+        Assert.Equal(
+            1,
+            await branch.Projection(
+                new PostCountQuery(author)
+            )
+        );
+    }
+
+    [Fact]
+    public async Task Recall_Aggregate_AnswersTheBlobs_ForADeterministicQuery()
+    {
+        var memory = new RamMemory(new ExampleBlueprint());
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new AsBlob<Poster>(
+                new Poster(Guid.NewGuid(), "Night"),
+                new GivenContent(
+                    new MemoryStream([1])
+                )
+            )
+        );
+        await branch.Commit();
+
+        Assert.Single(
+            await memory.Aggregate(
+                new AsAggregateQuery<AsBlob<Poster>>(recall => recall.All<AsBlob<Poster>>())
+            )
+                .ToListAsync()
+        );
+    }
+
+    [Fact]
+    public async Task Recall_Projection_AsksEachQueryTwice()
+    {
+        var askings = new List<int>();
+        var memory = new RamMemory(new ExampleBlueprint());
+
+        await memory.Projection(
+            new AsProjectionQuery<int>(async recall =>
+            {
+                askings.Add(askings.Count + 1);
+                return await recall.All<Post>()
+                    .CountAsync();
+            })
+        );
+
+        Assert.Equal([1, 2], askings);
+    }
+
+    [Fact]
+    public async Task BranchRecall_Projection_AsksEachQueryTwice()
+    {
+        var askings = new List<int>();
+        var branch = new RamMemory(new ExampleBlueprint())
+            .Branches()
+            .Branch();
+
+        await branch.Projection(
+            new AsProjectionQuery<int>(async recall =>
+            {
+                askings.Add(askings.Count + 1);
+                return await recall.All<Post>()
+                    .CountAsync();
+            })
+        );
+
+        Assert.Equal([1, 2], askings);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(4)]
+    public async Task Recall_Projection_AsksANestedQueryTwice_HoweverDeepItIsNested(int depth)
+    {
+        var askings = new List<int>();
+        var memory = new RamMemory(new ExampleBlueprint());
+
+        await memory.Projection(
+            new NestedAskingQuery(depth, askings)
+        );
+
+        Assert.Equal([1, 2], askings);
+    }
+
+    [Fact]
+    public async Task Recall_Projection_AsksBothTimesOfTheSameEntities_WhenAnotherBranchCommitsBetweenTheAsks()
+    {
+        var author = Guid.NewGuid();
+        var askings = new List<int>();
+        var memory = new RamMemory(new ExampleBlueprint());
+        var meddling = Task.CompletedTask;
+
+        await memory.Projection(
+            new AskNoticingPostCountQuery(
+                author,
+                askings,
+                async asked =>
+                {
+                    if (asked == 1)
+                    {
+                        // The commit belongs to another piece of work, which the turn of this query must not carry along.
+                        using (ExecutionContext.SuppressFlow())
+                            meddling = Task.Run(async () =>
+                            {
+                                var meddlingBranch = memory.Branches()
+                                    .Branch();
+                                await meddlingBranch.Save(
+                                    new Post(Guid.NewGuid(), author, "meddling", 0, DateTime.UtcNow)
+                                );
+                                await meddlingBranch.Commit();
+                            });
+                        // A commit that could run now would be seen by the second ask.
+                        await Task.WhenAny(
+                            meddling,
+                            Task.Delay(300)
+                        );
+                    }
+                }
+            )
+        );
+        await meddling;
+
+        Assert.Equal([1, 2], askings);
+    }
+}

@@ -275,7 +275,7 @@ Use cases stay the same from one to the next. Ram keeps entities as the instance
 
 ## Testing
 
-A use case under test takes a `RamMemory`:
+A use case under test takes a `RamMemory`, which asks every query twice and throws, naming the query, where the two answers differ:
 
 ```csharp
 var memory = new RamMemory(new EntityBlueprint<User>(user => user.UserId));

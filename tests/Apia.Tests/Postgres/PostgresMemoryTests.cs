@@ -6,6 +6,7 @@ using Apia.Test.Shared.Theories;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
+using Apia.Tests.Query;
 using JasperFx;
 using Marten.Exceptions;
 using Marten;
@@ -499,5 +500,24 @@ public sealed class PostgresMemoryTests
             )
                 .Count(outcome => outcome.Match(_ => true, _ => false))
         );
+    }
+
+    [SkippableFact]
+    public async Task Recall_Projection_AsksTheQueryOnce()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var askings = new List<int>();
+        var memory = new PostgresMemory(
+            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"apia_{Guid.NewGuid():N}",
+            new ExampleBlueprint()
+        );
+
+        await memory.Projection(
+            new TimesAskedQuery(askings)
+        );
+
+        Assert.Equal([1], askings);
     }
 }
