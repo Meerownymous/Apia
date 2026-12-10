@@ -340,6 +340,12 @@ dotnet run --project examples/Timelines.Web
 That keeps the timelines in RAM. Add `-- --files <directory>` or `-- --postgres "<connection string>"` to
 keep them.
 
+[`examples/SocialNetwork`](examples/SocialNetwork) is a social network of three bounded contexts, each a folder with a
+memory of its own: `Membership`, where members register under usernames that stay unique, `SocialGraph`, where members
+follow each other, and `Content`, where they post, comment and like. A use case writes into one of the three, and the
+feed reads two. [`examples/SocialNetwork.Tests`](examples/SocialNetwork.Tests) runs every use case against RAM, File
+and Postgres.
+
 ## More
 
 The glossary is [CONTEXT.md](CONTEXT.md), the decisions are in [docs/adr](docs/adr). The projects are

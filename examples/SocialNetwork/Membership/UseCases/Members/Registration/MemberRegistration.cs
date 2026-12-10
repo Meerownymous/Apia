@@ -1,0 +1,52 @@
+using System.Text;
+using Apia;
+using Apia.Identity;
+using Apia.Memory.Branch;
+using Apia.Memory.Branch.Commit;
+using OneOf;
+using SocialNetwork.UseCases;
+
+namespace SocialNetwork.Membership.UseCases.Members.Registration;
+
+/// <summary>Makes a person a member under a username, where spellings in capitals and in surrounding blanks are one username.</summary>
+public sealed class MemberRegistration(IBranches membership)
+    : UseCaseEnvelope<MemberRegistration.Wish, OneOf<Member, Unacceptable, UsernameTaken>>(async (wish, answer) =>
+    {
+        var branch = membership.Branch();
+        var member = NewMember(wish);
+        var named = member.Username.Length > 0;
+        var free = await branch.Recall()
+            .Entity<Member>(member.MemberId)
+            .Match(_ => false, _ => true);
+        return await answer.Require(named, () => new Unacceptable("A member needs a username."))
+            .Require(free, () => new UsernameTaken(member.Username))
+            .Then(async () =>
+            {
+                await branch.Save(member);
+                // The branch read the username as free, so a stale commit met another registration of it.
+                return await branch.Commit() is { Value: Stale } ? new UsernameTaken(member.Username) : member;
+            });
+    })
+{
+    /// <summary>A person's wish to join the network under a username.</summary>
+    public sealed record Wish(string Username);
+
+    /// <summary>The member the wish asks for.</summary>
+    private static Member NewMember(Wish wish) =>
+        new(
+            new MemberIdentityFromUsername()
+                .Of(wish),
+            wish.Username.Trim()
+        );
+
+    /// <summary>The id of a member derived from the username: every spelling of one username has one id.</summary>
+    private sealed class MemberIdentityFromUsername() : IdentityEnvelope<Wish>(wish =>
+        new BytesIdentity()
+            .Of(
+                Encoding.UTF8.GetBytes(
+                    wish.Username.Trim()
+                        .ToLowerInvariant()
+                )
+            )
+    );
+}
