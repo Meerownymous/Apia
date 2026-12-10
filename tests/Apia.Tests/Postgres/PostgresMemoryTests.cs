@@ -1,6 +1,7 @@
 using Apia.Composition;
 using Apia.Identity;
 using Apia.Postgres;
+using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Marten.Exceptions;
@@ -136,15 +137,12 @@ public sealed class PostgresMemoryTests
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
-        var storage = new PostgresStorage(
-            $"{connection};Maximum Pool Size=4;Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            $"apia_{Guid.NewGuid():N}"
-        );
+        var backend = new PostgresTheoryMemory(connection);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         var seeding = new Blueprint(
             new IdentityFor<Post>(each => each.PostId)
         )
-            .In(storage)
+            .In(backend)
             .Branches()
             .Branch();
         await seeding.Save(post);
@@ -155,7 +153,7 @@ public sealed class PostgresMemoryTests
                 await new Blueprint(
                     new IdentityFor<Post>(each => each.PostId)
                 )
-                    .In(storage)
+                    .In(backend)
                     .Entity<Post>(post.PostId)
             )
                 .Match(_ => true, _ => false)
@@ -198,15 +196,12 @@ public sealed class PostgresMemoryTests
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
-        var storage = new PostgresStorage(
-            $"{connection};Maximum Pool Size=4;Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            $"apia_{Guid.NewGuid():N}"
-        );
+        var backend = new PostgresTheoryMemory(connection);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         var seeding = new Blueprint(
             new IdentityFor<Post>(each => each.PostId)
         )
-            .In(storage)
+            .In(backend)
             .Branches()
             .Branch();
         await seeding.Save(post);
@@ -214,7 +209,7 @@ public sealed class PostgresMemoryTests
         var memory = new Blueprint(
             new IdentityFor<Post>(each => each.PostId)
         )
-            .In(storage);
+            .In(backend);
         var removing = memory.Branches()
             .Branch();
         await removing.Delete<Post>(post.PostId);
@@ -233,15 +228,12 @@ public sealed class PostgresMemoryTests
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
-        var storage = new PostgresStorage(
-            $"{connection};Maximum Pool Size=4;Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            $"apia_{Guid.NewGuid():N}"
-        );
+        var backend = new PostgresTheoryMemory(connection);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         var seeding = new Blueprint(
             new IdentityFor<Post>(each => each.PostId)
         )
-            .In(storage)
+            .In(backend)
             .Branches()
             .Branch();
         await seeding.Save(post);
@@ -252,7 +244,7 @@ public sealed class PostgresMemoryTests
             var memory = new Blueprint(
                 new IdentityFor<Post>(each => each.PostId)
             )
-                .In(storage);
+                .In(backend);
             var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             var reads = Enumerable.Range(0, 4)
                 .Select(_ => Task.Run(async () =>

@@ -21,6 +21,9 @@
   article p { margin: .25rem 0 .5rem; overflow-wrap: anywhere; white-space: pre-wrap; }
   small { opacity: .7; }
   #posts { margin-top: .75rem; }
+  figure { margin: .25rem 0 .5rem; }
+  figure img { display: block; max-width: 100%; max-height: 24rem; border-radius: .4rem; }
+  figcaption { margin-top: .25rem; overflow-wrap: anywhere; }
   .tag { border: 1px solid var(--line); border-radius: 1rem; background: none; color: inherit; font-size: .85rem; }
   #problem { color: light-dark(#a40000, #ff9a9a); min-height: 1.45em; margin: .5rem 0 0; }
 </style>
@@ -57,6 +60,11 @@
       <input id="content" placeholder="What do you want to remember?" aria-label="Content">
       <button>Post</button>
     </form>
+    <form id="photo" hidden>
+      <input id="picture" type="file" accept="image/*" aria-label="Picture" required>
+      <input id="caption" placeholder="Caption" aria-label="Caption">
+      <button>Post photo</button>
+    </form>
     <div id="posts"></div>
   </section>
 </main>
@@ -74,10 +82,11 @@
   const base = () => `/people/${encodeURIComponent(state.person)}`;
 
   const call = async (method, path, body) => {
+    const picture = body instanceof Blob;
     const response = await fetch(base() + path, {
       method,
-      headers: body ? { "Content-Type": "application/json" } : {},
-      body: body ? JSON.stringify(body) : undefined
+      headers: picture ? { "Content-Type": body.type } : body ? { "Content-Type": "application/json" } : {},
+      body: picture ? body : body ? JSON.stringify(body) : undefined
     });
     if (response.ok) return response.status === 204 ? {} : response.json();
     const answer = await response.json().catch(() => ({}));
@@ -108,7 +117,7 @@
     const chosen = timelines.find(t => t.timelineId === state.timeline);
     byId("heading").textContent =
       state.label ? `Tagged “${state.label}”` : chosen ? chosen.title : "Create your first timeline";
-    byId("post").hidden = byId("forget").hidden = Boolean(state.label) || !chosen;
+    byId("post").hidden = byId("photo").hidden = byId("forget").hidden = Boolean(state.label) || !chosen;
     byId("forget").textContent = "Delete timeline";
     byId("posts").replaceChildren(
       ...posts.map(listed => card(listed, timelines)),
@@ -128,7 +137,11 @@
     const where = state.label ? timelines.find(t => t.timelineId === post.timelineId)?.title : "";
     const content = post.kind === "Link"
       ? element("a", { href: post.content, target: "_blank", rel: "noopener noreferrer" }, post.content)
-      : post.content;
+      : post.kind === "Photo"
+        ? element("figure", {},
+            element("img", { src: `${base()}/posts/${post.postId}/photo`, alt: post.content }),
+            element("figcaption", {}, post.content))
+        : post.content;
     const label = element("input", { placeholder: "Add tag" });
     label.setAttribute("aria-label", "Add tag");
     const tagging = element("form", {
@@ -139,7 +152,7 @@
     }, label, element("button", {}, "Tag"));
     return element("article", {},
       element("small", {}, [post.kind, new Date(post.postedAt).toLocaleString(), where].filter(Boolean).join(" · ")),
-      element("p", {}, content),
+      post.kind === "Photo" ? content : element("p", {}, content),
       element("div", { className: "row" },
         ...labels.map(name => element("button", {
           type: "button",
@@ -172,6 +185,11 @@
   submit("post", async () => {
     await call("POST", `/timelines/${state.timeline}/posts`, { kind: byId("kind").value, content: byId("content").value });
     byId("content").value = "";
+  });
+  submit("photo", async () => {
+    const caption = encodeURIComponent(byId("caption").value);
+    await call("POST", `/timelines/${state.timeline}/photos?caption=${caption}`, byId("picture").files[0]);
+    byId("photo").reset();
   });
   byId("forget").addEventListener("click", () => {
     if (byId("forget").textContent !== "Really delete?") {

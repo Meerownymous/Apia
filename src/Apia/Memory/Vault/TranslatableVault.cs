@@ -59,8 +59,8 @@ public sealed class TranslatableVault<T>(IVault<T> inner) : IVault<T>
         private static OneOf<string, None> Refused(IEnumerable<Expression> pieces) =>
             pieces.Aggregate<Expression, OneOf<string, None>>(
                 new None(typeof(string)),
-                (found, piece) => found.Match<OneOf<string, None>>(
-                    construct => construct,
+                (found, piece) => found.Match(
+                    _ => found,
                     _ => Refused(piece)
                 )
             );

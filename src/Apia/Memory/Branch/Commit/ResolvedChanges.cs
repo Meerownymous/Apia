@@ -9,10 +9,8 @@ public sealed class ResolvedChanges<T>(
     IReadOnlyCollection<Guid> removed,
     Reads read
 )
-    : IWriting
-{
-    public Task Write() =>
+    : WritingEnvelope(() =>
         saved.Count == 0 && removed.Count == 0 && new ReadIds(read).Count == 0
             ? Task.CompletedTask
-            : store.Write(saved, removed, read);
-}
+            : store.Write(saved, removed, read)
+    );

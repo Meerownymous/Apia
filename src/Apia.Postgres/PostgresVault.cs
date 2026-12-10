@@ -11,7 +11,7 @@ namespace Apia.Postgres;
 /// Read access to the entities of type T held by Postgres, through a session per read and the store the
 /// memory keeps T in, a specialised one included; conditions reach that store whole.
 /// </summary>
-public sealed class PostgresVault<T>(IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores)
+public sealed class PostgresVault<T>(IDocumentStore store, IIdentities identities, IStoresPerCommit<IDocumentSession> stores)
     : IVault<T>
 {
     public async Task<OneOf<T, NotFound>> Entity(Guid id)

@@ -1,6 +1,7 @@
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
+using Apia.Memory.Store;
 using Apia.Query;
 using OneOf;
 
@@ -10,6 +11,10 @@ namespace Apia.Scope;
 /// A unit of work that throws UnauthorizedAccessException for a save or removal the scope forbids and reads
 /// through a scoped recall.
 /// </summary>
+/// <remarks>
+/// A removal reads the entity it tests through the given branch; given a <see cref="RememberingBranch"/>, a use
+/// case that reads what it then removes pays one read for both.
+/// </remarks>
 public sealed class ScopedBranch<TFilter>(
     IBranch inner,
     IWarps warps,
@@ -18,7 +23,13 @@ public sealed class ScopedBranch<TFilter>(
 )
     : IBranch
 {
-    public IRecall Recall() => new ScopeRecall<TFilter>(inner.Recall(), warps, scopes, filter);
+    public IRecall Recall() =>
+        new ScopeRecall<TFilter>(
+            inner.Recall(),
+            warps,
+            scopes,
+            filter
+        );
 
     public Task Save<T>(T entity) =>
         scopes.Scope<T>()
@@ -43,16 +54,18 @@ public sealed class ScopedBranch<TFilter>(
 
     public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
 
-    private async Task Refuse<T>(IScope<T, TFilter> scope, Guid id) => await
-        inner.Entity<T>(id)
-            .Switch(
-                entity =>
-                {
-                    if (!scope.CanDelete(entity, filter))
-                        throw new UnauthorizedAccessException(
-                            $"Cannot delete {typeof(T).Name} {id}: the scope in force does not permit removing it."
-                        );
-                },
-                _ => { }
-            );
+    private async Task Refuse<T>(IScope<T, TFilter> scope, Guid id)
+    {
+        var stored = await inner.Entity<T>(id);
+        stored.Switch(
+            entity =>
+            {
+                if (!scope.CanDelete(entity, filter))
+                    throw new UnauthorizedAccessException(
+                        $"Cannot delete {typeof(T).Name} {id}: the scope in force does not permit removing it."
+                    );
+            },
+            _ => { }
+        );
+    }
 }

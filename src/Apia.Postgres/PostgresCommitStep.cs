@@ -16,13 +16,11 @@ namespace Apia.Postgres;
 /// <see cref="PatientCommitStep"/>.
 /// </summary>
 public sealed class PostgresCommitStep(
-    IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores
+    IDocumentStore store, IIdentities identities, IStoresPerCommit<IDocumentSession> stores
 )
-    : ICommitStep
-{
-    public async Task<OneOf<Committed, Stale>> Outcome(IStagings staged)
+    : CommitStepEnvelope(async staged =>
     {
-        await Furnish(staged);
+        await Furnish(store, identities, stores, staged);
         await using var connection = store.Storage.Database.CreateConnection();
         await connection.OpenAsync();
         // The transaction belongs to this step, so whatever Marten writes lands only when this step commits it.
@@ -39,13 +37,19 @@ public sealed class PostgresCommitStep(
             committed => Published(session, transaction, committed),
             stale => Task.FromResult<OneOf<Committed, Stale>>(stale)
         );
-    }
 
+    })
+{
     /// <summary>
     /// Creates the document tables the commit touches before it takes its connection: Marten creates a table on a
     /// connection of its own, and a pool as narrow as the turn has none left once every commit holds one.
     /// </summary>
-    private async Task Furnish(IStagings staged)
+    private static async Task Furnish(
+        IDocumentStore store,
+        IIdentities identities,
+        IStoresPerCommit<IDocumentSession> stores,
+        IStagings staged
+    )
     {
         var documents = new HashSet<Type>();
         await using var session = store.LightweightSession();
@@ -109,13 +113,13 @@ public sealed class PostgresCommitStep(
         };
 
     /// <summary>The given specialised stores, noting every type they leave to a Marten document table.</summary>
-    private sealed class StoresNotingDocumentTypes(IStoresIn<IDocumentSession> inner, ICollection<Type> documents)
-        : IStoresIn<IDocumentSession>
+    private sealed class StoresNotingDocumentTypes(IStoresPerCommit<IDocumentSession> inner, ICollection<Type> documents)
+        : IStoresPerCommit<IDocumentSession>
     {
         public OneOf<IStore<T>, None> Store<T>(IDocumentSession session) =>
             inner.Store<T>(session)
-                .Match<OneOf<IStore<T>, None>>(
-                    specialised => OneOf<IStore<T>, None>.FromT0(specialised),
+                .Match(
+                    OneOf<IStore<T>, None>.FromT0,
                     none =>
                     {
                         documents.Add(typeof(T));

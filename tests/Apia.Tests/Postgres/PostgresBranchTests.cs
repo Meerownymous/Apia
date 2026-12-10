@@ -1,6 +1,8 @@
+using Apia.Blobs;
 using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
+using Apia.Ram;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -33,6 +35,8 @@ public sealed class PostgresBranchTests
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
+            new EmptyBlobs(),
+            new RamContents(),
             new RecordedGuard(
                 new ProcessGuard(
                     new SemaphoreSlim(1, 1)
@@ -69,6 +73,8 @@ public sealed class PostgresBranchTests
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
+            new EmptyBlobs(),
+            new RamContents(),
             new RecordedGuard(
                 new ProcessGuard(
                     new SemaphoreSlim(2, 2)
@@ -112,6 +118,8 @@ public sealed class PostgresBranchTests
             }),
             new ExampleIdentities(),
             new EmptyWarps(),
+            new EmptyBlobs(),
+            new RamContents(),
             new ProcessGuard(
                 new SemaphoreSlim(2, 2)
             ),

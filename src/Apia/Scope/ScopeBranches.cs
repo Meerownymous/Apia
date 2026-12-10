@@ -10,7 +10,13 @@ public sealed class ScopeBranches<TFilter>(
     IScopes<TFilter> scopes,
     TFilter filter
 )
-    : IBranches
-{
-    public IBranch Branch() => new ScopedBranch<TFilter>(inner.Branch(), warps, scopes, filter);
-}
+    : BranchesEnvelope(() =>
+        new ScopedBranch<TFilter>(
+            new RememberingBranch(
+                inner.Branch()
+            ),
+            warps,
+            scopes,
+            filter
+        )
+    );

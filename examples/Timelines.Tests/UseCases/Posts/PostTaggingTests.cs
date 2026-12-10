@@ -1,12 +1,16 @@
-using Timelines.UseCases.Tags;
 using Apia;
-using Apia.Seeding;
-using Xunit;
+using Apia.Memory.Branch.Commit;
+using Apia.Test.Shared.Seeding;
+using OneOf;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
+using Timelines.UseCases;
+using Timelines.UseCases.Posts;
 using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Posts.Tagging;
+using Timelines.UseCases.Tags;
 using Timelines.UseCases.Timelines;
+using Xunit;
 
 namespace Timelines.Tests.UseCases.Posts;
 
@@ -114,7 +118,10 @@ public sealed class PostTaggingTests
             .Plant(memory);
 
         Assert.True(
-            await new PostTagging(memory.Branches())
+            await memory.OwnedUseCase(
+                wish => wish.OwnerId,
+                owned => new PostTagging(owned.Branches())
+            )
                 .Run(new(Guid.NewGuid(), postId, "stolen"))
                 .Match(_ => false, _ => true, _ => false, _ => false)
         );
@@ -173,7 +180,10 @@ public sealed class PostTaggingTests
             new PostOfTimeline(postId, "mine")
         )
             .Plant(memory);
-        await new PostTagging(memory.Branches())
+        await memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new PostTagging(owned.Branches())
+        )
             .Run(new(Guid.NewGuid(), postId, "city"));
 
         Assert.Empty(

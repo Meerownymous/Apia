@@ -1,13 +1,18 @@
-using Timelines.UseCases.Posts;
 using Apia;
-using Apia.Seeding;
-using Xunit;
+using Apia.Blobs;
+using Apia.Memory.Branch.Commit;
+using Apia.Test.Shared.Seeding;
+using OneOf;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
+using Timelines.UseCases;
+using Timelines.UseCases.Photos;
+using Timelines.UseCases.Posts;
 using Timelines.UseCases.Posts.ByOwnerAndTag;
 using Timelines.UseCases.Posts.Deletion;
 using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Timelines;
+using Xunit;
 
 namespace Timelines.Tests.UseCases.Posts;
 
@@ -65,6 +70,31 @@ public sealed class PostDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(Backends))]
+    public async Task Run_RemovesThePhotoOfThePost(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(
+            travel,
+            new PostOfTimeline(
+                postId,
+                "gone",
+                new PhotoOfPost(1, 2, 3)
+            )
+        )
+            .Plant(memory);
+        await new PostDeletion(memory.Branches())
+            .Run(new(travel.OwnerId, postId));
+
+        Assert.True(
+            await memory.Entity<AsBlob<Photo>>(postId)
+                .Match(_ => false, _ => true)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
     public async Task Run_KeepsTheOtherPostsAndTheirTags(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -110,7 +140,10 @@ public sealed class PostDeletionTests
             .Plant(memory);
 
         Assert.True(
-            await new PostDeletion(memory.Branches())
+            await memory.OwnedUseCase(
+                wish => wish.OwnerId,
+                owned => new PostDeletion(owned.Branches())
+            )
                 .Run(new(Guid.NewGuid(), postId))
                 .Match(_ => false, _ => true, _ => false)
         );
@@ -128,7 +161,10 @@ public sealed class PostDeletionTests
             new PostOfTimeline(postId, "mine")
         )
             .Plant(memory);
-        await new PostDeletion(memory.Branches())
+        await memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new PostDeletion(owned.Branches())
+        )
             .Run(new(Guid.NewGuid(), postId));
 
         Assert.Single(

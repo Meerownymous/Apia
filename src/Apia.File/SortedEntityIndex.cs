@@ -37,10 +37,6 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     // The head of a type with no index yet: no entities, the first generation's bodies.
     private static readonly IndexHead EmptyHead = new(0, 0, 0, 1);
 
-    private readonly string index = Path.Combine(directory, $"{type}.index");
-    private readonly string singleFile = Path.Combine(directory, $"{type}.entities");
-    private readonly string singleDocument = Path.Combine(directory, $"{type}.json");
-
     public async Task<IndexedPlaces> Places(IReadOnlyCollection<Guid> ids) =>
         Absent()
             ? new IndexedPlaces(EmptyHead.Generation, new Dictionary<Guid, StoredPlace>())
@@ -54,7 +50,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     /// <summary>Where the index says each of these ids lies.</summary>
     private async Task<IndexedPlaces> Located(IReadOnlyCollection<Guid> ids)
     {
-        await using var stream = Opened(index);
+        await using var stream = Opened(IndexFile());
         var head = await Heading(stream);
         return new IndexedPlaces(
             head.Generation,
@@ -65,7 +61,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     /// <summary>The entities of an index that is there, streamed from its files.</summary>
     private async Task<IndexedEntities> Streaming()
     {
-        var stream = Opened(index);
+        var stream = Opened(IndexFile());
         try
         {
             var head = await Heading(stream);
@@ -107,7 +103,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
         long waited
     )
     {
-        await using var old = Opened(index);
+        await using var old = Opened(IndexFile());
         var head = await Heading(old);
         // Rewrites leave the bytes they replaced behind; once those outweigh the live entities, the bodies
         // are copied afresh, byte for byte, which keeps the cost of a change constant on average.
@@ -139,23 +135,32 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
     /// <summary>Whether the type has no index here yet; files in an earlier backend's format throw.</summary>
     private bool Absent()
     {
-        var absent = !System.IO.File.Exists(index);
-        if (absent && System.IO.File.Exists(singleFile))
+        var absent = !System.IO.File.Exists(IndexFile());
+        if (absent && System.IO.File.Exists(SingleFile()))
             throw new InvalidOperationException(
-                $"{singleFile} holds the whole of {type}, index and entities, in one file, which is how "
+                $"{SingleFile()} holds the whole of {type}, index and entities, in one file, which is how "
                 + "an earlier version of this backend stored an entity type. This one keeps the index in "
-                + $"{Path.GetFileName(index)} and appends entities to {type}.<generation>.bodies, so that a "
+                + $"{Path.GetFileName(IndexFile())} and appends entities to {type}.<generation>.bodies, so that a "
                 + "commit writes only what it changed, and it leaves a file it cannot read where it stands."
             );
-        if (absent && System.IO.File.Exists(singleDocument))
+        if (absent && System.IO.File.Exists(SingleDocument()))
             throw new InvalidOperationException(
-                $"{singleDocument} holds the whole of {type} in one JSON document, which is how an "
+                $"{SingleDocument()} holds the whole of {type} in one JSON document, which is how an "
                 + "earlier version of this backend stored an entity type. This one keeps an index in "
-                + $"{Path.GetFileName(index)}, so that a read of one entity reads that entity's own bytes, "
+                + $"{Path.GetFileName(IndexFile())}, so that a read of one entity reads that entity's own bytes, "
                 + "and it leaves a document it cannot read where it stands."
             );
         return absent;
     }
+
+    /// <summary>The path of the type's index.</summary>
+    private string IndexFile() => Path.Combine(directory, $"{type}.index");
+
+    /// <summary>The path of the one file in which an earlier version kept the type's index and entities.</summary>
+    private string SingleFile() => Path.Combine(directory, $"{type}.entities");
+
+    /// <summary>The path of the one JSON document in which an earlier version kept the type.</summary>
+    private string SingleDocument() => Path.Combine(directory, $"{type}.json");
 
     /// <summary>An index opened for reading; a merge replaces it whole and never writes into it.</summary>
     private static FileStream Opened(string path) =>
@@ -736,7 +741,7 @@ public sealed class SortedEntityIndex(string directory, string type) : IEntityIn
                 Encoding.ASCII.GetBytes($"{count:D19} {live:D19} {sequence:D19} {bodies:D19}\n")
             );
             written.Flush(flushToDisk: true);
-            return new PendingMove(pending, index);
+            return new PendingMove(pending, IndexFile());
         }
         catch
         {

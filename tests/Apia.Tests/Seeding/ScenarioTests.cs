@@ -1,7 +1,8 @@
 using Apia.Composition;
 using Apia.Identity;
 using Apia.Memory;
-using Apia.Seeding;
+using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Theories;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Xunit;
@@ -12,13 +13,13 @@ namespace Apia.Tests.Seeding;
 public sealed class ScenarioTests
 {
     [SkippableTheory]
-    [ClassData(typeof(Storages))]
-    public async Task Plant_SavesTheSeedsOfEveryNestedScenario(IStorage storage)
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Plant_SavesTheSeedsOfEveryNestedScenario(ITheoryMemory backend)
     {
         var memory = new Blueprint(
             new IdentityFor<User>(user => user.UserId)
         )
-            .In(storage);
+            .In(backend);
         await new Scenario(
             new Scenario(
                 new Seed<User>(
@@ -43,13 +44,13 @@ public sealed class ScenarioTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Storages))]
-    public async Task Plant_SavesTheLaterEntity_OfTwoUnderOneId(IStorage storage)
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Plant_SavesTheLaterEntity_OfTwoUnderOneId(ITheoryMemory backend)
     {
         var memory = new Blueprint(
             new IdentityFor<User>(user => user.UserId)
         )
-            .In(storage);
+            .In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
         await new Scenario(
             new Seed<User>(ada),
@@ -65,13 +66,13 @@ public sealed class ScenarioTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Storages))]
-    public async Task Plant_WritesNothing_WhenOneSeedCannotBeSaved(IStorage storage)
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Plant_WritesNothing_WhenOneSeedCannotBeSaved(ITheoryMemory backend)
     {
         var memory = new Blueprint(
             new IdentityFor<User>(user => user.UserId)
         )
-            .In(storage);
+            .In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
         await Record.ExceptionAsync(
             () =>
@@ -91,8 +92,8 @@ public sealed class ScenarioTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Storages))]
-    public async Task Plant_AnswersCommitted(IStorage storage) =>
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Plant_AnswersCommitted(ITheoryMemory backend) =>
         Assert.True(
             await new Scenario(
                 new Seed<User>(
@@ -103,19 +104,19 @@ public sealed class ScenarioTests
                     new Blueprint(
                         new IdentityFor<User>(user => user.UserId)
                     )
-                        .In(storage)
+                        .In(backend)
                 )
                 .Match(_ => true, _ => false)
         );
 
     [SkippableTheory]
-    [ClassData(typeof(Storages))]
-    public async Task Plant_AnswersStale_WhenAReadMadeWhileStagingWasOvertaken(IStorage storage)
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Plant_AnswersStale_WhenAReadMadeWhileStagingWasOvertaken(ITheoryMemory backend)
     {
         var memory = new Blueprint(
             new IdentityFor<User>(user => user.UserId)
         )
-            .In(storage);
+            .In(backend);
 
         Assert.True(
             await new OvertakenSeed(
@@ -128,13 +129,13 @@ public sealed class ScenarioTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(Storages))]
-    public async Task Plant_WritesNothing_WhenItAnswersStale(IStorage storage)
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Plant_WritesNothing_WhenItAnswersStale(ITheoryMemory backend)
     {
         var memory = new Blueprint(
             new IdentityFor<User>(user => user.UserId)
         )
-            .In(storage);
+            .In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
         await new OvertakenSeed(memory, ada)
             .Plant(memory);

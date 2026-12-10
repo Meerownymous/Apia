@@ -6,7 +6,7 @@ using Marten;
 namespace Apia.Postgres;
 
 /// <summary>The vaults of a Postgres memory, one per entity type.</summary>
-public sealed class PostgresVaults(IDocumentStore store, IIdentities identities, IStoresIn<IDocumentSession> stores)
+public sealed class PostgresVaults(IDocumentStore store, IIdentities identities, IStoresPerCommit<IDocumentSession> stores)
     : IVaults
 {
     public IVault<T> Vault<T>() => new PostgresVault<T>(store, identities, stores);

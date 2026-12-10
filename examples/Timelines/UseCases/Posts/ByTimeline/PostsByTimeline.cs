@@ -1,3 +1,4 @@
+using Apia;
 using Apia.Memory;
 using OneOf;
 using Timelines.UseCases.Posts.SharedQueries;
@@ -9,9 +10,9 @@ namespace Timelines.UseCases.Posts.ByTimeline;
 public sealed class PostsByTimeline(IRecall recall)
     : UseCaseEnvelope<PostsByTimeline.Wish, OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(async wish =>
     {
-        var owns = await new TimelineOwnership(recall, wish.OwnerId)
-            .Includes(wish.TimelineId);
-        return !owns
+        var known = await recall.Entity<Timeline>(wish.TimelineId)
+            .Match(_ => true, _ => false);
+        return !known
             ? new NoSuchTimeline(wish.TimelineId)
             : await recall.Aggregate(
                 new PostsAndLabelsQuery(

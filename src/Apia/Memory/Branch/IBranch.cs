@@ -30,13 +30,16 @@ public interface IBranch
     /// <remarks>
     /// Save checks nothing itself. To change an entity another use case may change as well, read it by id
     /// through <c>Recall()</c> first. Keep a fact that many writers add to as an entity of its own (one per
-    /// like) so that the writers share no entity.
+    /// like) so that the writers share no entity. A <see cref="Blobs.AsBlob{T}"/>'s raw data is read here, in
+    /// bounded chunks, and lies where no reader finds it until the commit goes through; a commit that goes
+    /// stale or fails removes it again.
     /// </remarks>
     Task Save<T>(T entity);
 
     /// <summary>
     /// Stages the removal of the entity of type T with the given id; read it by id through <c>Recall()</c>
-    /// first where the removal depends on its state.
+    /// first where the removal depends on its state. A blob goes when it is deleted itself and stays when an
+    /// entity referring to it goes.
     /// </summary>
     Task Delete<T>(Guid id);
 

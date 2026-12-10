@@ -7,9 +7,8 @@ namespace Apia.Memory.Branch.Commit;
 /// A commit step that compares every read of the branch before the given step writes, and answers Stale without
 /// writing where one has moved; it suits a medium whose commits take turns, where no read moves in between.
 /// </summary>
-public sealed class ComparedCommitStep(IStores stores, ICommitStep inner) : ICommitStep
-{
-    public async Task<OneOf<Committed, Stale>> Outcome(IStagings staged)
+public sealed class ComparedCommitStep(IStores stores, ICommitStep inner)
+    : CommitStepEnvelope(async staged =>
     {
         var changes = new StagedBranchChanges(
             staged.Changes(stores)
@@ -19,5 +18,4 @@ public sealed class ComparedCommitStep(IStores stores, ICommitStep inner) : ICom
         changes.Resolution();
         var stale = await changes.StaleReads();
         return stale.Count > 0 ? new Stale(stale) : await inner.Outcome(staged);
-    }
-}
+    });

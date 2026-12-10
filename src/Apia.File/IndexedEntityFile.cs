@@ -17,8 +17,13 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     // The most bytes of adjoining entities one erasure overwrites.
     private const int LongestRun = 1 << 20;
 
-    private readonly string type = typeof(T).Name;
-    private readonly IEntityIndex index = new SortedEntityIndex(directory, typeof(T).Name);
+    private readonly Lazy<string> type = new(() => Named(typeof(T)));
+    private readonly Lazy<IEntityIndex> index = new(() =>
+        new SortedEntityIndex(
+            directory,
+            Named(typeof(T))
+        )
+    );
 
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id, LogState logged) => await
         (
@@ -43,7 +48,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     /// <summary>The entity as the index holds it under this id.</summary>
     private async Task<OneOf<Versioned<T>, NotFound>> Indexed(Guid id)
     {
-        var found = await index.Places([id]);
+        var found = await index.Value.Places([id]);
         return found.Places.TryGetValue(id, out var stored)
             ? new Versioned<T>(
                 json.Entity(
@@ -58,7 +63,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     {
         var entries = Logged(logged).Entries;
         var versions = (
-            await index.Places(
+            await index.Value.Places(
                 ids.Where(id => !entries.ContainsKey(id))
                     .ToList()
             )
@@ -72,13 +77,13 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     public async Task<IAsyncEnumerable<Versioned<T>>> Entities(LogState logged)
     {
         var entries = Logged(logged);
-        var based = await index.Entities();
+        var based = await index.Value.Entities();
         Directory.CreateDirectory(directory);
         // The marks tell a publication that this state is still read, the type's own and the log's; its bytes
         // stay as they are until the marks are let go. Opened for reading, they are locked on every file system
         // .NET locks at all.
         var marks = new List<IDisposable> { Mark(
-            Path.Combine(directory, $"{type}.{Math.Max(entries.Generation, based.Generation)}.reading")
+            Path.Combine(directory, $"{type.Value}.{Math.Max(entries.Generation, based.Generation)}.reading")
         ) };
         try
         {
@@ -110,7 +115,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
             .Select(entity =>
                 new SavedEntity(
                     directory,
-                    type,
+                    type.Value,
                     entity.Key,
                     entity.Value.Version,
                     json.Body(entity.Value.Entity)
@@ -121,7 +126,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         var ids = saved.Keys.Where(id => !removing.Contains(id))
             .Concat(removing)
             .ToList();
-        var based = await index.Places(
+        var based = await index.Value.Places(
             entries.Entries.Count == 0
                 ? ids
                 : ids.Where(id => !entries.Entries.ContainsKey(id))
@@ -129,7 +134,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         );
         var readers = new Readers(
             directory,
-            type,
+            type.Value,
             Math.Max(entries.Generation, based.Generation)
         );
         var steps = new List<OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(ids.Count + based.Places.Count + 1);
@@ -137,7 +142,7 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
             bodies.Select<SavedEntity, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(body => body)
         );
         steps.AddRange(
-            removing.Select<Guid, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(id => new RemovedEntity(directory, type, id))
+            removing.Select<Guid, OneOf<PendingMove, Erasure, Leftover, SavedEntity, RemovedEntity>>(id => new RemovedEntity(directory, type.Value, id))
         );
         // Only ids stored somewhere end bytes: the ones the index found, and the ones the log saved.
         steps.AddRange(
@@ -151,12 +156,18 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         );
         steps.Add(
             new Leftover(
-                Path.Combine(directory, $"{type}.{readers.Generation}.reading"),
+                Path.Combine(directory, $"{type.Value}.{readers.Generation}.reading"),
                 readers
             )
         );
         return steps;
     }
+
+    /// <summary>The type's name as its files carry it, a generic type's arguments spelled out so that two of its kinds keep files apart.</summary>
+    private static string Named(Type type) =>
+        type.IsGenericType
+            ? $"{type.Name[..type.Name.IndexOf('`')]}-{string.Join("-", type.GetGenericArguments().Select(Named))}"
+            : type.Name;
 
     /// <summary>
     /// An erasure over each run of these places lying one behind another, so that entities ended together are
@@ -190,11 +201,11 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
     /// <summary>What the log holds for this type, nothing where it holds nothing.</summary>
     private TypeLog Logged(LogState logged) =>
         logged.Types.TryGetValue(
-            Path.Combine(directory, type),
+            Path.Combine(directory, type.Value),
             out var entries
         )
             ? entries
-            : new TypeLog(directory, type, 0, ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty);
+            : new TypeLog(directory, type.Value, 0, ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty);
 
     /// <summary>Where the log holds the bytes of these ids, for the ids it saved.</summary>
     private static IEnumerable<StoredPlace> Logged(IReadOnlyCollection<Guid> ids, TypeLog entries) =>
@@ -291,6 +302,6 @@ public sealed class IndexedEntityFile<T>(string directory, IEntityJson<T> json)
         var read = await RandomAccess.ReadAsync(file, into, offset);
         return read > 0
             ? read
-            : throw new EndOfStreamException($"The files of {type} end before the bytes their index or log names.");
+            : throw new EndOfStreamException($"The files of {type.Value} end before the bytes their index or log names.");
     }
 }

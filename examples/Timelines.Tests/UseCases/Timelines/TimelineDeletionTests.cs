@@ -1,15 +1,20 @@
-using Timelines.UseCases.Posts;
 using Apia;
-using Apia.Seeding;
-using Xunit;
+using Apia.Blobs;
+using Apia.Memory.Branch.Commit;
+using Apia.Test.Shared.Seeding;
+using OneOf;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
+using Timelines.UseCases;
+using Timelines.UseCases.Photos;
+using Timelines.UseCases.Posts;
 using Timelines.UseCases.Posts.ByOwnerAndTag;
 using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Posts.Tagging;
 using Timelines.UseCases.Timelines;
 using Timelines.UseCases.Timelines.ByOwner;
 using Timelines.UseCases.Timelines.Deletion;
+using Xunit;
 
 namespace Timelines.Tests.UseCases.Timelines;
 
@@ -29,6 +34,31 @@ public sealed class TimelineDeletionTests
         Assert.Empty(
             await new TimelinesByOwner(memory.Recall())
                 .Run(new(travel.OwnerId))
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(Backends))]
+    public async Task Run_RemovesThePhotosOfThePostsInIt(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        await new Seed<Timeline>(
+            travel,
+            new PostOfTimeline(
+                postId,
+                "Vienna at night",
+                new PhotoOfPost(1, 2, 3)
+            )
+        )
+            .Plant(memory);
+        await new TimelineDeletion(memory.Branches())
+            .Run(new(travel.OwnerId, travel.TimelineId));
+
+        Assert.True(
+            await memory.Entity<AsBlob<Photo>>(postId)
+                .Match(_ => false, _ => true)
         );
     }
 
@@ -123,7 +153,10 @@ public sealed class TimelineDeletionTests
             .Plant(memory);
 
         Assert.True(
-            await new TimelineDeletion(memory.Branches())
+            await memory.OwnedUseCase(
+                wish => wish.OwnerId,
+                owned => new TimelineDeletion(owned.Branches())
+            )
                 .Run(new(Guid.NewGuid(), travel.TimelineId))
                 .Match(_ => false, _ => true, _ => false)
         );
@@ -137,7 +170,10 @@ public sealed class TimelineDeletionTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        await new TimelineDeletion(memory.Branches())
+        await memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new TimelineDeletion(owned.Branches())
+        )
             .Run(new(Guid.NewGuid(), travel.TimelineId));
 
         Assert.Single(
@@ -158,7 +194,10 @@ public sealed class TimelineDeletionTests
             new PostOfTimeline(postId, "mine")
         )
             .Plant(memory);
-        await new TimelineDeletion(memory.Branches())
+        await memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new TimelineDeletion(owned.Branches())
+        )
             .Run(new(Guid.NewGuid(), travel.TimelineId));
 
         Assert.Single(

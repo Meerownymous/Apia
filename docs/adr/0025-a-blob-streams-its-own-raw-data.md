@@ -1,0 +1,41 @@
+---
+status: accepted
+---
+
+# A blob streams its own raw data
+
+A blob type is `Blob<TDetails>`, an object behind `IBlob<TDetails>`: it answers its id and the details a use
+case keeps about the raw data, and it opens its raw data as a stream. A composition names its blob types by
+their details (`new EmptyBlobs().With<Poster>()`), and every backend takes them beside its identities.
+
+A store keeps a blob as two parts. Its head, `BlobHead<TDetails>`, holds the id, the details and the
+location of the raw data, and travels through the backend's ordinary store, versioned and committed like
+every entity. Its raw data lies in the backend's `IContents` under that location, written in bounded chunks
+as the branch saves the blob. The location becomes reachable when the head naming it commits, which makes
+the commit atomic outside the memory's transaction, as [ADR-0008](0008-four-seams-one-transaction.md)
+allows. A commit that goes stale or fails removes what its branch staged; a commit that goes through
+removes the raw data it left unnamed.
+
+## Why
+
+The raw data belongs to the blob, so the blob streams it: a use case asks `blob.Stream()` and holds one
+object. A serializer carries values only, so the head is a record of values, and Apia builds the blob from
+the head and the backend's contents on every read. With a blob type of the use case's own making, that
+would take reflection or a hand-written mapping per type; with `Blob<T>`, Apia constructs the object
+itself and the details stay plain values every serializer carries.
+
+## Considered Options
+
+- `Blob<T>` as a record carrying an `IContent` — a record that holds behaviour, which the design rules keep
+  to classes.
+- A record of the use case's own carrying a stream member, mapped by a class per blob type — a second
+  object to write per type, and a member no store can serialize.
+- Raw data addressed by id with no details — a scope would have nothing to decide by but the id.
+
+## Consequences
+
+- A scope over a blob type decides by `Includes` on the details and answers `None` for its condition,
+  since a blob type refuses every condition read.
+- Postgres keeps raw data in `apia_contents` of the memory's schema, one row per 64 KiB part.
+- Raw data a commit replaced is removed after the commit, so a reader still streaming it may find it gone
+  and is told to read the blob again.

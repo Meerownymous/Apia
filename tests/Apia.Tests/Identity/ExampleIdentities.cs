@@ -10,4 +10,5 @@ public sealed class ExampleIdentities() : IdentitiesEnvelope(
         .With(new PostIdentity())
         .With(new CommentIdentity())
         .With(new MeasurementIdentity())
+        .With(new ConcertIdentity())
 );
