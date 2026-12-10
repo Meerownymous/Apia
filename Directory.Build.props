@@ -5,10 +5,10 @@
       An unresolved one fails the build: a comment pointing at a type that no longer exists
       is how the source tree grew three descriptions of mechanisms that had already been deleted.
 
-      CS1591 (missing XML comment) stays off. The rule in claude.md is that documentation lives at the
-      interface level, and CS1591 cannot express that — switched on it would demand a comment on every
-      public member of every implementation too. So it guards nothing here, and the interface-level rule
-      is enforced by review.
+      CS1591 (missing XML comment) stays off. Documentation lives at the interface level, and CS1591 cannot
+      express that: switched on it would demand a comment on every public member of every implementation
+      too. APIA1014 and APIA1015 of Apia.Rules hold the build to the comment on every public type, interface
+      member and extension method.
     -->
     <PropertyGroup>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>

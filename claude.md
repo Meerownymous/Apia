@@ -22,6 +22,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 ### Interfaces
 
 - An interface stands alone, has one to five methods, each documented there and without a body, and declares no property.
+- A public type carries a doc comment, a test class excepted. So does an interface member and an extension method; a class member that implements an interface member is documented there.
 - The library keeps few interfaces, because a reader learns it through them. Two shapes with the same member stay one interface, and the classes carry the difference in their names: ProcessGuard and DirectoryGuard are both IGuard. Classes may be many.
 - `src/Apia` holds only interfaces that every backend shares. What one backend needs stays in its project.
 

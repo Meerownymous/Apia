@@ -34,6 +34,33 @@ public sealed class PublicMemberRuleTests
         );
 
     [Fact]
+    public void Rule_ReportsASetter() =>
+        Assert.Contains(
+            "APIA1010",
+            new ReportedIds(
+                new PublicMemberRule(),
+                "public sealed class Person { public string Name { get; set; } = \"Ada\"; }"
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsAPublicStaticMethod() =>
+        Assert.Contains(
+            "APIA1010",
+            new ReportedIds(new PublicMemberRule(), "public sealed class Person { public static string Greeting() => \"Hello\"; }")
+        );
+
+    [Fact]
+    public void Rule_ReportsAPublicStaticMethodBesideAnExtensionMethod() =>
+        Assert.Contains(
+            "APIA1010",
+            new ReportedIds(
+                new PublicMemberRule(),
+                "public static class WordSmarts { public static int Length(this string word) => 0; public static string Greeting() => \"Hello\"; }"
+            )
+        );
+
+    [Fact]
     public void Rule_ReportsAPropertyOfAnInterface() =>
         Assert.Contains(
             "APIA1010",

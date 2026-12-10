@@ -34,6 +34,8 @@ build checks; a review holds the rest.
 
 - An interface stands alone, has one to five methods, each documented there and without a body, and declares no
   property.
+- A public type carries a doc comment, a test class excepted: its name says what it holds to. So does an interface
+  member and an extension method. A class member that implements an interface member is documented there.
 - The library keeps few interfaces, because a reader learns it through them. Two shapes with the same member stay one
   interface, and the classes carry the difference in their names: `ProcessGuard` and `DirectoryGuard` are both `IGuard`.
 - `src/Apia` holds only interfaces that every backend shares. What one backend needs stays in its project.
@@ -565,6 +567,9 @@ await recall
 | APIA1010 | fails | A public member is one an interface defines, and an interface declares no property. |
 | APIA1011 | fails | A record holds values. |
 | APIA1012 | fails | A class has no static field; a `const` passes. |
+| APIA1013 | fails | An interface declares at most five methods. |
+| APIA1014 | fails | A public type carries a doc comment; a test class passes. |
+| APIA1015 | fails | A public interface member and a public extension method carry a doc comment; a class member that implements an interface member passes. |
 | APIA2001 | fails | A `)` stands level with the line that opened its pair. |
 | APIA2002 | warns | A broken chain gives every call behind its first step a line of its own. |
 | APIA2003 | warns | A broken conditional begins a line with `?` and with `:`. |
