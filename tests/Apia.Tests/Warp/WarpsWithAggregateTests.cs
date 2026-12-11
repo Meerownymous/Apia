@@ -28,55 +28,58 @@ public sealed class WarpsWithAggregateTests
         );
 
     [Fact]
-    public void Within_KeepAWarpThatBypassesNone() =>
-        Assert.True(
+    public void Bypasses_IsFalse_WhenTheScopesCoverNothingTheWarpReads() =>
+        Assert.False(
             new EmptyWarps()
                 .With(new BlankUserFeedWarp())
-                .Within(new EmptyScopes())
-                .Results(
+                .Bypasses(
                     new UserFeedQuery(Guid.NewGuid(), 3),
-                    new RamMemory(new ExampleBlueprint())
-                        .Recall(),
-                    new AlwaysTrue<UserPostSummary>()
+                    new EmptyScopes()
                 )
-                .Match(_ => true, _ => false)
         );
 
     [Fact]
-    public void Within_LeaveOutAWarpThatReadsWhatTheScopesCover() =>
+    public void Bypasses_IsTrue_WhenTheScopesCoverWhatTheWarpReads() =>
         Assert.True(
             new EmptyWarps()
                 .With(new BlankUserFeedWarp())
-                .Within(
+                .Bypasses(
+                    new UserFeedQuery(Guid.NewGuid(), 3),
                     new EmptyScopes()
                         .With(
                             new AuthorScope(Guid.NewGuid())
                         )
                 )
-                .Results(
-                    new UserFeedQuery(Guid.NewGuid(), 3),
-                    new RamMemory(new ExampleBlueprint())
-                        .Recall(),
-                    new AlwaysTrue<UserPostSummary>()
-                )
-                .Match(_ => false, _ => true)
         );
 
     [Fact]
-    public async Task Within_KeepTheProjectionWarpTheyExtend() =>
-        Assert.Equal(
-            41,
-            await new EmptyWarps()
+    public void Bypasses_IsFalse_ForAnotherAggregate() =>
+        Assert.False(
+            new EmptyWarps()
+                .With(new BlankUserFeedWarp())
+                .Bypasses(
+                    new AllPostsQuery(),
+                    new EmptyScopes()
+                        .With(
+                            new AuthorScope(Guid.NewGuid())
+                        )
+                )
+        );
+
+    [Fact]
+    public void Bypasses_IsTrue_WhenTheScopesCoverWhatTheProjectionWarpTheyExtendReads() =>
+        Assert.True(
+            new EmptyWarps()
                 .With(
                     new GivenPostCountWarp(41)
                 )
                 .With(new BlankUserFeedWarp())
-                .Within(new EmptyScopes())
-                .Result(
+                .Bypasses(
                     new PostCountQuery(Guid.NewGuid()),
-                    new RamMemory(new ExampleBlueprint())
-                        .Recall()
+                    new EmptyScopes()
+                        .With(
+                            new AuthorScope(Guid.NewGuid())
+                        )
                 )
-                .Match(result => result, _ => Task.FromResult(0))
         );
 }

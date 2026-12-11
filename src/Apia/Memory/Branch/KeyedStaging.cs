@@ -30,7 +30,9 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
         lock (saved)
         {
             saved.Remove(id);
-            removed.Add(id);
+            // An id of all zeroes identifies nothing.
+            if (id != Guid.Empty)
+                removed.Add(id);
         }
     }
 

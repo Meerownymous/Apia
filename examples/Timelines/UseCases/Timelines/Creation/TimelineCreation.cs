@@ -9,9 +9,11 @@ public sealed class TimelineCreation(IBranches branches)
     : UseCaseEnvelope<TimelineCreation.Wish, OneOf<Timeline, Unacceptable, Stale>>(async (wish, answer) =>
     {
         var branch = branches.Branch();
-        var titled = !string.IsNullOrWhiteSpace(wish.Title);
         var timeline = new Timeline(Guid.NewGuid(), wish.OwnerId, wish.Title);
-        return await answer.Require(titled, () => new Unacceptable("A timeline needs a title."))
+        return await answer.Require(
+            !string.IsNullOrWhiteSpace(wish.Title),
+            () => new Unacceptable("A timeline needs a title.")
+        )
             .Then(async () =>
             {
                 await branch.Save(timeline);

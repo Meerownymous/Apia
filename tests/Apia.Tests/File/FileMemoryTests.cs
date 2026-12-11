@@ -13,11 +13,11 @@ public sealed class FileMemoryTests
     [Fact]
     public async Task Commit_Throws_WhenAnEntityCannotBeSerialised()
     {
-        var memory = new FileMemory(
+        var branch = new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
             new ExampleBlueprint()
-        );
-        var branch = memory.Branches()
+        )
+            .Branches()
             .Branch();
         await branch.Save(
             new Measurement(Guid.NewGuid(), double.NaN)

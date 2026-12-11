@@ -135,10 +135,9 @@ public sealed class PostDeletionTests
     public async Task Run_AnswersNoSuchPost_WhenItBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
-            travel,
+            new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"),
             new BelongingPost(postId, "mine")
         )
             .Plant(memory);
@@ -158,10 +157,9 @@ public sealed class PostDeletionTests
     public async Task Run_KeepsThePost_WhenItBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
-            travel,
+            new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"),
             new BelongingPost(postId, "mine")
         )
             .Plant(memory);

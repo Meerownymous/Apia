@@ -285,7 +285,7 @@ public sealed class PostgresStoreTests
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
         var schema = $"apia_{Guid.NewGuid():N}";
-        var memory = new PostgresMemory(
+        var branch = new PostgresMemory(
             DocumentStore.For(options =>
             {
                 options.Connection(connection);
@@ -299,8 +299,8 @@ public sealed class PostgresStoreTests
                 new SemaphoreSlim(4, 4)
             ),
             new ExampleBlueprint()
-        );
-        var branch = memory.Branches()
+        )
+            .Branches()
             .Branch();
         foreach (var index in Enumerable.Range(0, 100))
             await branch.Save(

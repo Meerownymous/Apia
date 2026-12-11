@@ -109,10 +109,9 @@ public sealed class PostTaggingTests
     public async Task Run_AnswersNoSuchPost_WhenItBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
-            travel,
+            new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"),
             new BelongingPost(postId, "Mine")
         )
             .Plant(memory);
@@ -173,10 +172,9 @@ public sealed class PostTaggingTests
     public async Task Run_LeavesNoTag_WhenThePostBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
-            travel,
+            new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"),
             new BelongingPost(postId, "mine")
         )
             .Plant(memory);

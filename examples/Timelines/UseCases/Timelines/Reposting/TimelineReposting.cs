@@ -17,14 +17,22 @@ public sealed class TimelineReposting(IBranches branches, Func<DateTime> now)
             .Match(_ => true, _ => false);
         var foundPost = await branch.Recall()
             .Entity<Post>(wish.PostId);
-        var knownPost = foundPost.Match(_ => true, _ => false);
-        var kind = foundPost.Match(post => post.Kind, _ => PostKind.Text);
         var blobId = foundPost.Match(post => post.BlobId, _ => Guid.Empty);
-        var showsMedia = blobId != Guid.Empty;
-        var post = NewPost(wish, kind, blobId, now);
+        var post = NewPost(
+            wish,
+            foundPost.Match(found => found.Kind, _ => PostKind.Text),
+            blobId,
+            now
+        );
         return await answer.Require(knownTimeline, () => new NoSuchTimeline(wish.TimelineId))
-            .Require(knownPost, () => new NoSuchPost(wish.PostId))
-            .Require(showsMedia, () => new Unacceptable("Only a post that shows an image or a video can be posted again."))
+            .Require(
+                foundPost.Match(_ => true, _ => false),
+                () => new NoSuchPost(wish.PostId)
+            )
+            .Require(
+                blobId != Guid.Empty,
+                () => new Unacceptable("Only a post that shows an image or a video can be posted again.")
+            )
             .Then(async () =>
             {
                 // The commit stands on the read of the source post: deleting it, which takes its blob along when no

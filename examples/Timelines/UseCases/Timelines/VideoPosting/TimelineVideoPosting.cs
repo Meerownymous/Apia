@@ -17,11 +17,13 @@ public sealed class TimelineVideoPosting(IBranches branches, Func<DateTime> now,
         var known = await branch.Recall()
             .Entity<Timeline>(wish.TimelineId)
             .Match(_ => true, _ => false);
-        var acceptable = Acceptable(wish);
         var video = NewVideo(wish, footage);
         var post = NewPost(wish, video.Details().VideoId, now);
         return await answer.Require(known, () => new NoSuchTimeline(wish.TimelineId))
-            .Require(acceptable, () => Refusal(wish))
+            .Require(
+                Acceptable(wish),
+                () => Refusal(wish)
+            )
             .Then(async () =>
             {
                 await branch.Save(post);

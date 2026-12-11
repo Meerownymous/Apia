@@ -238,13 +238,13 @@ public sealed class AnswerVerifyingWarpsTests
     public async Task Aggregate_Results_Fail_WhenTheWarpAnswersOtherwiseWithinScopes() => await
         Assert.ThrowsAsync<InvalidOperationException>(
             async () =>
-                await new RamMemory(
+                await new ScopedMemory(
+                    new RamMemory(new ExampleBlueprint()),
                     new AnswerVerifyingWarps(
                         new EmptyWarps()
                             .With(new BlankUserFeedWarp())
-                    )
-                        .Within(new EmptyScopes()),
-                    new ExampleBlueprint()
+                    ),
+                    new EmptyScopes()
                 )
                     .Aggregate(
                         new UserFeedQuery(Guid.NewGuid(), 3)
@@ -253,7 +253,7 @@ public sealed class AnswerVerifyingWarpsTests
         );
 
     [Fact]
-    public void Within_LeaveOutAWarpThatReadsWhatTheScopesCover() =>
+    public void Bypasses_IsTrue_WhenTheScopesCoverWhatTheProjectionsWarpReads() =>
         Assert.True(
             new AnswerVerifyingWarps(
                 new EmptyWarps()
@@ -261,18 +261,29 @@ public sealed class AnswerVerifyingWarpsTests
                         new GivenPostCountWarp(0)
                     )
             )
-                .Within(
+                .Bypasses(
+                    new PostCountQuery(Guid.NewGuid()),
                     new EmptyScopes()
                         .With(
                             new AuthorScope(Guid.NewGuid())
                         )
                 )
-                .Result(
-                    new PostCountQuery(Guid.NewGuid()),
-                    new RamMemory(new ExampleBlueprint())
-                        .Recall()
+        );
+
+    [Fact]
+    public void Bypasses_IsTrue_WhenTheScopesCoverWhatTheAggregatesWarpReads() =>
+        Assert.True(
+            new AnswerVerifyingWarps(
+                new EmptyWarps()
+                    .With(new BlankUserFeedWarp())
+            )
+                .Bypasses(
+                    new UserFeedQuery(Guid.NewGuid(), 3),
+                    new EmptyScopes()
+                        .With(
+                            new AuthorScope(Guid.NewGuid())
+                        )
                 )
-                .Match(_ => false, _ => true)
         );
 
     [Fact]

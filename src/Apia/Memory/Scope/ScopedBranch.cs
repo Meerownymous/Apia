@@ -43,16 +43,16 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
 
     private async Task Refuse<T>(IScope<T> scope, Guid id)
     {
-        var stored = await inner.Entity<T>(id);
-        stored.Switch(
-            entity =>
-            {
-                if (!scope.CanDelete(entity))
-                    throw new UnauthorizedAccessException(
-                        $"Cannot delete {typeof(T).Name} {id}: the scope in force does not permit removing it."
-                    );
-            },
-            _ => { }
-        );
+        await inner.Entity<T>(id)
+            .Switch(
+                entity =>
+                {
+                    if (!scope.CanDelete(entity))
+                        throw new UnauthorizedAccessException(
+                            $"Cannot delete {typeof(T).Name} {id}: the scope in force does not permit removing it."
+                        );
+                },
+                _ => { }
+            );
     }
 }

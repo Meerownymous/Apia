@@ -259,9 +259,9 @@ public sealed class BlobTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task BranchRecall_Entity_StreamsTheStagedBytes_BeforeTheCommit(IFreshMemories memories)
     {
-        var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var branch = memory.Branches()
+        var branch = memories.Memory(new EmptyWarps())
+            .Branches()
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
@@ -529,28 +529,33 @@ public sealed class BlobTests
         await stale.Commit();
         var entity = await memory.Entity<Concert>(concert.ConcertId)
             .Match(_ => true, _ => false);
-        var blob = await memory.Entity<AsBlob<Poster>>(concert.PosterId)
-            .Match(_ => true, _ => false);
 
-        Assert.Equal((false, false), (entity, blob));
+        Assert.Equal(
+            (false, false),
+            (
+                entity,
+                await memory.Entity<AsBlob<Poster>>(concert.PosterId)
+                    .Match(_ => true, _ => false)
+            )
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Branch_Save_ReadsTheRawDataInBoundedChunks(IFreshMemories memories)
     {
-        var memory = memories.Memory(new EmptyWarps());
         var askedCounts = new List<int>();
-        var branch = memory.Branches()
-            .Branch();
-        await branch.Save(
-            new AsBlob<Poster>(
-                new Poster(Guid.NewGuid(), "Night"),
-                new GivenContent(
-                    new ReadSizeNotingStream(new byte[1_000_000], askedCounts)
+        await memories.Memory(new EmptyWarps())
+            .Branches()
+            .Branch()
+            .Save(
+                new AsBlob<Poster>(
+                    new Poster(Guid.NewGuid(), "Night"),
+                    new GivenContent(
+                        new ReadSizeNotingStream(new byte[1_000_000], askedCounts)
+                    )
                 )
-            )
-        );
+            );
 
         Assert.InRange(askedCounts.Max(), 1, 81920);
     }
@@ -706,11 +711,11 @@ public sealed class BlobTests
     {
         var writtenLocations = new List<Guid>();
         var given = new RamContents();
-        var memory = memories.Memory(
+        var branch = memories.Memory(
             new EmptyWarps(),
             new WriteAndRemovalNotingContents(given, writtenLocations, [])
-        );
-        var branch = memory.Branches()
+        )
+            .Branches()
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
@@ -1009,12 +1014,12 @@ public sealed class BlobTests
     {
         var writtenLocations = new List<Guid>();
         var removed = new List<Guid>();
-        var memory = new BlobMemory<Poster>(
+        var failingBranch = new BlobMemory<Poster>(
             new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed),
             new AsIdentity<Poster>(poster => poster.PosterId),
             memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>())
-        );
-        var failingBranch = memory.Branches()
+        )
+            .Branches()
             .Branch();
         await failingBranch.Save(
             new AsBlob<Poster>(
@@ -1105,12 +1110,12 @@ public sealed class BlobTests
     {
         var writtenLocations = new List<Guid>();
         var removed = new List<Guid>();
-        var memory = memories.Memory(
+        var id = Guid.NewGuid();
+        var branch = memories.Memory(
             new EmptyWarps(),
             new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed)
-        );
-        var id = Guid.NewGuid();
-        var branch = memory.Branches()
+        )
+            .Branches()
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
@@ -1139,12 +1144,12 @@ public sealed class BlobTests
     {
         var writtenLocations = new List<Guid>();
         var removed = new List<Guid>();
-        var memory = memories.Memory(
+        var id = Guid.NewGuid();
+        var branch = memories.Memory(
             new EmptyWarps(),
             new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed)
-        );
-        var id = Guid.NewGuid();
-        var branch = memory.Branches()
+        )
+            .Branches()
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
@@ -1206,9 +1211,9 @@ public sealed class BlobTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Branch_Commit_NamesTheBlob_AmongWhatItWrote(IFreshMemories memories)
     {
-        var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var branch = memory.Branches()
+        var branch = memories.Memory(new EmptyWarps())
+            .Branches()
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
@@ -1314,9 +1319,9 @@ public sealed class BlobTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task BranchProjection_FindsABlob_BeforeTheCommit(IFreshMemories memories)
     {
-        var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var branch = memory.Branches()
+        var branch = memories.Memory(new EmptyWarps())
+            .Branches()
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
@@ -1389,14 +1394,14 @@ public sealed class BlobTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Branch_Commit_IsCommitted_WhenRemovingRawDataAfterItFailed(IFreshMemories memories)
     {
-        var memory = memories.Memory(
+        var id = Guid.NewGuid();
+        var branch = memories.Memory(
             new EmptyWarps(),
             new FirstRemovalFailingContents(
                 new RamContents()
             )
-        );
-        var id = Guid.NewGuid();
-        var branch = memory.Branches()
+        )
+            .Branches()
             .Branch();
         await branch.Save(
             new AsBlob<Scan>(

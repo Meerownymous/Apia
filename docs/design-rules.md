@@ -382,8 +382,8 @@ public sealed class PostTagging(IBranches branches)
 - The request is a nested record named `Wish`.
 - A use case that writes states what it requires, with `Require` for each requirement, and then what it does, with
   `Then`, whose body saves or deletes, commits and answers. `UseCaseEnvelope` hands it the `IAnswer` for that.
-- A requirement is stated in the affirmative: `known`, `labelled`, `titled`, `acceptable`. One that takes a call is named
-  in a variable above the chain.
+- A requirement is stated in the affirmative: `known`, `Acceptable(wish)`. One that awaits is named in a variable above
+  the chain, since an expression carries one await.
 - The first requirement that fails answers with its refusal and the body of `Then` stays unrun, so the memory is as it
   was. A test holds each refusal to that.
 - A read that a decision rests on goes by id through the recall of the branch, so the commit protects it.
@@ -493,8 +493,10 @@ await new Seed<Timeline>(
 - A union is spelled once, where it is declared. Where `Match` cannot infer its result from its cases, a conditional
   takes its place and is typed by its target: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
 - Long blocks break into well-named private static methods, and control flow stays flat.
-- A variable is declared where it is used twice, or where it names a step of a flow. APIA3002 warns of every local used
-  in one place, and a local that names a step keeps its warning.
+- A local is declared where it is read twice, or where its value cannot stand where it is read: in a lambda, a loop, a
+  `try` or a `lock`, behind a step it would overtake, converted by its declared type, or awaited where another await
+  stands. A local declared only to say once what its value is goes, and its value stands where it is read: APIA3002
+  warns of it.
 - A lambda parameter that nothing reads is `_`, and a file states the usings it needs.
 
 ### Layout
@@ -592,7 +594,7 @@ await recall
 | APIA2004 | warns | A broken expression body begins below its `=>`, and `await` stands beside the arrow. |
 | APIA2005 | warns | A line holds one step. |
 | APIA3001 | warns | A method, accessor, local function or lambda holds one return statement. |
-| APIA3002 | warns | A local that a declaration gives a value is used in more than one place; where it names a step of a flow, the warning stays as a prompt to say so in the name. |
+| APIA3002 | warns | A local that a declaration gives a value and that is read once is written where it is read, wherever its value can stand there. |
 | APIA4001 | fails | A class carries a word of its own and the noun of its interface, in the interface's number; conditions, use cases and what an interface in -able describes pass. |
 | APIA4002 | fails | A `const` is written in capitals, and it alone. |
 | APIA4003 | fails | A doc comment speaks of the entity and leaves out the word type; a media type passes. |
