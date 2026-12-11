@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Query;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
@@ -340,6 +341,68 @@ public sealed class RacingCommitTests
                 .Range(0, 8)
                 .Select(_ =>
                     memory.Branches()
+                        .Branch()
+                )
+                .ToList();
+            foreach (var branch in racingBranches)
+            {
+                var postCount = await branch.Projection(
+                    new PostCountQuery(venue)
+                );
+                if (postCount < 3)
+                    await branch.Save(
+                        new Post(Guid.NewGuid(), venue, $"round-{round} seat 3", 0, DateTime.UtcNow)
+                    );
+            }
+            var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            // Held in a variable: the commits have to be scheduled and waiting
+            // before the gate opens, or they start one after another and never race at all.
+            var commits = racingBranches
+                .Select(branch => Task.Run(async () =>
+                {
+                    await release.Task;
+                    return await branch.Commit();
+                }))
+                .ToList();
+            release.SetResult();
+            commitCounts.Add(
+                (await Task.WhenAll(commits))
+                    .Count(outcome => outcome.Match(_ => true, _ => false))
+            );
+        }
+
+        Assert.Equal(new[] { 1 }, commitCounts.Distinct());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsOneCommitted_WhenBranchesRaceForTheLastSeatAWarpCounts(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var warpedMemory = new WarpedMemory(
+            new EmptyWarps()
+                .With(
+                    new StoreWidePostCountWarp(memory)
+                ),
+            memory
+        );
+        var commitCounts = new List<int>();
+        foreach (var round in Enumerable.Range(0, 20))
+        {
+            var venue = Guid.NewGuid();
+            var seedingBranch = memory.Branches()
+                .Branch();
+            await seedingBranch.Save(
+                new Post(Guid.NewGuid(), venue, $"round-{round} seat 1", 0, DateTime.UtcNow)
+            );
+            await seedingBranch.Save(
+                new Post(Guid.NewGuid(), venue, $"round-{round} seat 2", 0, DateTime.UtcNow)
+            );
+            await seedingBranch.Commit();
+            var racingBranches = Enumerable
+                .Range(0, 8)
+                .Select(_ =>
+                    warpedMemory.Branches()
                         .Branch()
                 )
                 .ToList();

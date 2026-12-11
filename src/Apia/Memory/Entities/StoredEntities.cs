@@ -8,7 +8,8 @@ namespace Apia.Memory.Entities;
 public sealed class StoredEntities<T>(IStore<T> store) : IEntities<T>
 {
     public async Task<OneOf<T, NotFound>> Entity(Guid id) =>
-        await store.Entity(id) is { Value: Versioned<T> stored } ? stored.Entity : new NotFound(id);
+        // An id of all zeroes identifies nothing.
+        id != Guid.Empty && await store.Entity(id) is { Value: Versioned<T> stored } ? stored.Entity : new NotFound(id);
 
     public IAsyncEnumerable<T> All() => store.All();
 

@@ -518,9 +518,9 @@ public sealed class MemoryTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Branch_Recall_ReadsItsOwnStagedSave(IFreshMemories memories)
     {
-        var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
-        var branch = memory.Branches()
+        var branch = memories.Memory(new EmptyWarps())
+            .Branches()
             .Branch();
         await branch.Save(user);
 
@@ -555,8 +555,8 @@ public sealed class MemoryTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Branch_Recall_ReadsItsOwnStagedSave_ThroughAQuery(IFreshMemories memories)
     {
-        var memory = memories.Memory(new EmptyWarps());
-        var branch = memory.Branches()
+        var branch = memories.Memory(new EmptyWarps())
+            .Branches()
             .Branch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "staged", 0, DateTime.UtcNow)
@@ -821,9 +821,9 @@ public sealed class MemoryTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsCommitted_WhenAnIdItReadAsAbsentIsStillAbsent(IFreshMemories memories)
     {
-        var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
-        var readingBranch = memory.Branches()
+        var readingBranch = memories.Memory(new EmptyWarps())
+            .Branches()
             .Branch();
         await readingBranch.Entity<User>(user.UserId);
         await readingBranch.Save(user);

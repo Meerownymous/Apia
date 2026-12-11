@@ -19,4 +19,5 @@ connection string configures Marten from the identities, and refuses the id ther
 
 - A use case saving under a default id, or one counted up from zero, fails on every backend.
 - `Branch_Save_Fails_WhenAnEntitysIdIdentifiesNothing` pins it on every backend.
+- A removal under an id of all zeroes removes nothing and is named by no commit.
 - An id is still whatever the type's identity reads off the entity. Apia assigns none.

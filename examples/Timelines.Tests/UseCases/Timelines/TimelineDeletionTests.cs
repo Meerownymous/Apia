@@ -68,11 +68,10 @@ public sealed class TimelineDeletionTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
             new BelongingPost(
-                postId,
+                Guid.NewGuid(),
                 "Vienna",
                 new BelongingTags("city")
             )
@@ -188,10 +187,9 @@ public sealed class TimelineDeletionTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new BelongingPost(postId, "mine")
+            new BelongingPost(Guid.NewGuid(), "mine")
         )
             .Plant(memory);
         await memory.OwnedUseCase(

@@ -145,7 +145,6 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
         {
             var arguments = call.Arguments.Select(Restated)
                 .ToList();
-            var named = arguments.Any(argument => argument.NamesEntity);
             // The BCL marks a static call with a null instance.
             return call.Object is { } instance
                 ? Rebuilt(
@@ -158,7 +157,7 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
                         call.Object,
                         Expressions(arguments)
                     ),
-                    named
+                    arguments.Any(argument => argument.NamesEntity)
                 );
         }
 

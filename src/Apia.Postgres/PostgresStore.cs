@@ -19,27 +19,9 @@ namespace Apia.Postgres;
 /// <remarks>The identity agrees with the id member Marten is configured with.</remarks>
 public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> identity) : IStore<T>
 {
-    public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
-    {
-        var mapping = await Mapping();
-        await using var rows = await session.ExecuteReaderAsync(
-            Asked(
-                $"select d.data, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d "
-                + $"where d.id = @id{Tenanted(mapping)}",
-                mapping,
-                id
-            )
-        );
-        return await rows.ReadAsync()
-            ? OneOf<Versioned<T>, NotFound>.FromT0(
-                new Versioned<T>(
-                    session.DocumentStore.Options.Serializer()
-                        .FromJson<T>(rows, 0),
-                    rows.GetGuid(1)
-                )
-            )
-            : new NotFound(id);
-    }
+    public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) =>
+        // An id of all zeroes identifies nothing.
+        id == Guid.Empty ? new NotFound(id) : await StoredEntity(id);
 
     public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
     {
@@ -178,6 +160,29 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         IEnumerable<Expression<Func<T, bool>>> conditions
     ) =>
         conditions.Aggregate(entities, (narrowed, condition) => narrowed.Where(condition));
+
+    /// <summary>The entity the database holds under the id.</summary>
+    private async Task<OneOf<Versioned<T>, NotFound>> StoredEntity(Guid id)
+    {
+        var mapping = await Mapping();
+        await using var rows = await session.ExecuteReaderAsync(
+            Asked(
+                $"select d.data, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d "
+                + $"where d.id = @id{Tenanted(mapping)}",
+                mapping,
+                id
+            )
+        );
+        return await rows.ReadAsync()
+            ? OneOf<Versioned<T>, NotFound>.FromT0(
+                new Versioned<T>(
+                    session.DocumentStore.Options.Serializer()
+                        .FromJson<T>(rows, 0),
+                    rows.GetGuid(1)
+                )
+            )
+            : new NotFound(id);
+    }
 
     /// <summary>The version each id is stored at, for the session's tenant.</summary>
     private async Task<IReadOnlyDictionary<Guid, Guid>> Stored(Guid[] ids)

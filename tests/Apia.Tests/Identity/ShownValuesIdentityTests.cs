@@ -45,16 +45,18 @@ public sealed class ShownValuesIdentityTests
     public void Of_Differs_WhereAnHeirInAMemberShowsAnotherValue()
     {
         var identity = new ShownValuesIdentity<Framed>();
-        Framed result = new(
-            new Labelled(1, "sunrise")
-        );
-        Framed otherValue = new(
-            new Labelled(1, "sunset")
-        );
 
         Assert.NotEqual(
-            identity.Of(result),
-            identity.Of(otherValue)
+            identity.Of(
+                new Framed(
+                    new Labelled(1, "sunrise")
+                )
+            ),
+            identity.Of(
+                new Framed(
+                    new Labelled(1, "sunset")
+                )
+            )
         );
     }
 
@@ -62,14 +64,16 @@ public sealed class ShownValuesIdentityTests
     public void Of_Differs_WhereTheSameElementsStandUnderOtherKeys()
     {
         var identity = new ShownValuesIdentity<ILookup<int, int>>();
-        ILookup<int, int> result = new[] { 1 }
-            .ToLookup(_ => 1);
-        ILookup<int, int> otherValue = new[] { 1 }
-            .ToLookup(_ => 2);
 
         Assert.NotEqual(
-            identity.Of(result),
-            identity.Of(otherValue)
+            identity.Of(
+                new[] { 1 }
+                    .ToLookup(_ => 1)
+            ),
+            identity.Of(
+                new[] { 1 }
+                    .ToLookup(_ => 2)
+            )
         );
     }
 
@@ -116,12 +120,10 @@ public sealed class ShownValuesIdentityTests
     public void Of_IsTheSame_ForTuplesOfTheSameValues()
     {
         var identity = new ShownValuesIdentity<(int, string)>();
-        (int, string) result = (1, "a");
-        (int, string) otherValue = (1, "a");
 
         Assert.Equal(
-            identity.Of(result),
-            identity.Of(otherValue)
+            identity.Of((1, "a")),
+            identity.Of((1, "a"))
         );
     }
 
@@ -129,12 +131,10 @@ public sealed class ShownValuesIdentityTests
     public void Of_Differs_ForTuplesOfOtherValues()
     {
         var identity = new ShownValuesIdentity<(int, string)>();
-        (int, string) result = (1, "a");
-        (int, string) otherValue = (1, "b");
 
         Assert.NotEqual(
-            identity.Of(result),
-            identity.Of(otherValue)
+            identity.Of((1, "a")),
+            identity.Of((1, "b"))
         );
     }
 

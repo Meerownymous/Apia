@@ -106,9 +106,10 @@ the use case decides what follows, and Apia never repeats a branch.
 An entity a branch read that another branch has written since, named by what it is and its id.
 
 **Question**:
-A **Query** that answers itself or a stream of **Entities**, asked through a **Branch** and remembered with its answer
-and the entities it opened, so the commit asks it again
-([ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md)).
+A **Query**, answered by itself or its **Warp**, or a stream of **Entities**, asked through a **Branch** and remembered
+with its answer and the entities it opened, so the commit asks it again
+([ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md),
+[ADR-0039](docs/adr/0039-a-query-its-warp-answers-is-a-question-too.md)).
 
 **Changed answer**:
 A **Question** whose answer differs at commit, named by its query as the query prints.
@@ -135,7 +136,8 @@ _Avoid_: View
 
 **Warp**:
 A backend-specific implementation of a **Query**, chosen at composition, reaching the same answer by a
-shorter way. Says which **Scopes** it bypasses; within those the **Query** answers itself.
+shorter way. Says which **Scopes** it bypasses; within those the **Query** answers itself. A **Query** it answers
+in a **Branch** is a **Question**.
 _Avoid_: Override, Boost, Speedup
 
 **Scope**:
