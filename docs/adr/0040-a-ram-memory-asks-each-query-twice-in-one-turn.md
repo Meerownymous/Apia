@@ -59,7 +59,10 @@ Measured on Ram, milliseconds a call at 50 000 posts, two or three runs each:
 - The decorator outside the warps — it measures like the form below them (table), and before ADR-0039 it noted a warp's answer as a question on Ram alone.
 - The decorator around `AsRecall` and the stores inside the memory — a query nested in a query asks twice at every level.
 - Two asks beside each other, with no turn held — a commit of another branch between them differs the answers of a
-  deterministic query.
+  deterministic query. A reader of a whole type beside a stream of commits threw within seconds.
+- Two asks beside each other, a counter of commits read before and after, and both asked again where it moved — one
+  commit lands every 30 µs under a stream of blind writes, an ask pair takes 6 ms, and the asks never settle. The held
+  turn lets a commit wait and guarantees that the reader finishes.
 - Asking again once more where the answers differ — a query that flips between two answers passes.
 - A second ask through the branch's own recall — the branch notes two questions where the use case asked one, and `Stale`
   names the query twice.
