@@ -829,14 +829,14 @@ public sealed class FileMemoryTests
     public async Task Recall_Projection_AsksTheQueryOnce()
     {
         var askings = new List<int>();
-        var memory = new FileMemory(
+
+        await new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
             new ExampleBlueprint()
-        );
-
-        await memory.Projection(
-            new TimesAskedQuery(askings)
-        );
+        )
+            .Projection(
+                new TimesAskedQuery(askings)
+            );
 
         Assert.Equal([1], askings);
     }

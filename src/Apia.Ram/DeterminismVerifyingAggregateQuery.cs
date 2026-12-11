@@ -2,6 +2,7 @@ using Apia.Memory.Store;
 using Apia.Memory.Branch.Questions;
 using Apia.Memory;
 using Apia.Query;
+using System.Runtime.CompilerServices;
 
 namespace Apia.Ram;
 
@@ -22,14 +23,19 @@ public sealed class DeterminismVerifyingAggregateQuery<T>(IGuard guard, IAggrega
     public override string ToString() => $"{query}";
 
     /// <summary>The query's results, asked twice the first time and once each time after.</summary>
-    private static Func<IRecall, IAsyncEnumerable<T>> RecallAsVerifiedResults(IGuard guard, IAggregateQuery<T> query)
-    {
-        var asked = 0;
-        return recall =>
-            Interlocked.Exchange(ref asked, 1) == 0
+    private static Func<IRecall, IAsyncEnumerable<T>> RecallAsVerifiedResults(IGuard guard, IAggregateQuery<T> query) =>
+        RecallAsResultsVerifiedOnce(guard, query, new StrongBox<int>());
+
+    /// <summary>The query's results, verified for the first ask that finds the given box empty.</summary>
+    private static Func<IRecall, IAsyncEnumerable<T>> RecallAsResultsVerifiedOnce(
+        IGuard guard,
+        IAggregateQuery<T> query,
+        StrongBox<int> asked
+    ) =>
+        recall =>
+            Interlocked.Exchange(ref asked.Value, 1) == 0
                 ? VerifiedResults(guard, query, recall)
                 : query.Results(recall);
-    }
 
     private static async IAsyncEnumerable<T> VerifiedResults(IGuard guard, IAggregateQuery<T> query, IRecall recall)
     {

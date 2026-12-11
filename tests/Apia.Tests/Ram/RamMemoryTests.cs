@@ -14,16 +14,14 @@ public sealed class RamMemoryTests
     [Fact]
     public async Task Recall_Projection_Throws_WhenTheQueryAnswersDifferentlyTheSecondTime()
     {
-        var query = new TimesAskedQuery([]);
-        var memory = new RamMemory(new ExampleBlueprint());
-
         Assert.Contains(
-            $"{query}",
+            $"{new TimesAskedQuery([])}",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                    memory.Projection(
-                        new TimesAskedQuery([])
-                    )
+                    new RamMemory(new ExampleBlueprint())
+                        .Projection(
+                            new TimesAskedQuery([])
+                        )
                 )
             ).Message
         );
@@ -32,16 +30,14 @@ public sealed class RamMemoryTests
     [Fact]
     public async Task Recall_Aggregate_Throws_WhenTheQueryAnswersDifferentlyTheSecondTime()
     {
-        var query = new TimesAskedResultsQuery([]);
-        var memory = new RamMemory(new ExampleBlueprint());
-
         Assert.Contains(
-            $"{query}",
+            $"{new TimesAskedResultsQuery([])}",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
-                    await memory.Aggregate(
-                        new TimesAskedResultsQuery([])
-                    )
+                    await new RamMemory(new ExampleBlueprint())
+                        .Aggregate(
+                            new TimesAskedResultsQuery([])
+                        )
                         .ToListAsync()
                 )
             ).Message
@@ -51,18 +47,16 @@ public sealed class RamMemoryTests
     [Fact]
     public async Task BranchRecall_Projection_Throws_WhenTheQueryAnswersDifferentlyTheSecondTime()
     {
-        var query = new TimesAskedQuery([]);
-        var branch = new RamMemory(new ExampleBlueprint())
-            .Branches()
-            .Branch();
-
         Assert.Contains(
-            $"{query}",
+            $"{new TimesAskedQuery([])}",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                    branch.Projection(
-                        new TimesAskedQuery([])
-                    )
+                    new RamMemory(new ExampleBlueprint())
+                        .Branches()
+                        .Branch()
+                        .Projection(
+                            new TimesAskedQuery([])
+                        )
                 )
             ).Message
         );
@@ -71,18 +65,16 @@ public sealed class RamMemoryTests
     [Fact]
     public async Task BranchRecall_Aggregate_Throws_WhenTheQueryAnswersDifferentlyTheSecondTime()
     {
-        var query = new TimesAskedResultsQuery([]);
-        var branch = new RamMemory(new ExampleBlueprint())
-            .Branches()
-            .Branch();
-
         Assert.Contains(
-            $"{query}",
+            $"{new TimesAskedResultsQuery([])}",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
-                    await branch.Aggregate(
-                        new TimesAskedResultsQuery([])
-                    )
+                    await new RamMemory(new ExampleBlueprint())
+                        .Branches()
+                        .Branch()
+                        .Aggregate(
+                            new TimesAskedResultsQuery([])
+                        )
                         .ToListAsync()
                 )
             ).Message
@@ -93,17 +85,17 @@ public sealed class RamMemoryTests
     public async Task Recall_Projection_AsksTheWarpOnce_WhenAWarpAnswersTheQuery()
     {
         var askings = new List<int>();
-        var memory = new RamMemory(
+
+        await new RamMemory(
             new EmptyWarps()
                 .With(
                     new TimesAskedPostCountWarp(askings)
                 ),
             new ExampleBlueprint()
-        );
-
-        await memory.Projection(
-            new PostCountQuery(Guid.Empty)
-        );
+        )
+            .Projection(
+                new PostCountQuery(Guid.Empty)
+            );
 
         Assert.Equal([1], askings);
     }
@@ -112,19 +104,19 @@ public sealed class RamMemoryTests
     public async Task Recall_Projection_Throws_WhenAQueryItAsksAnswersDifferentlyTheSecondTime()
     {
         var askings = new List<int>();
-        var memory = new RamMemory(new ExampleBlueprint());
 
         Assert.Contains(
             "AsProjectionQuery",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                    memory.Projection(
-                        new AsProjectionQuery<int>(recall =>
-                            recall.Projection(
-                                new TimesAskedQuery(askings)
+                    new RamMemory(new ExampleBlueprint())
+                        .Projection(
+                            new AsProjectionQuery<int>(recall =>
+                                recall.Projection(
+                                    new TimesAskedQuery(askings)
+                                )
                             )
                         )
-                    )
                 )
             ).Message
         );
@@ -133,16 +125,14 @@ public sealed class RamMemoryTests
     [Fact]
     public async Task Recall_Projection_Throws_WhenTheSecondAskThrows()
     {
-        var query = new SecondAskFailingQuery([]);
-        var memory = new RamMemory(new ExampleBlueprint());
-
         Assert.Contains(
-            $"{query}",
+            $"{new SecondAskFailingQuery([])}",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                    memory.Projection(
-                        new SecondAskFailingQuery([])
-                    )
+                    new RamMemory(new ExampleBlueprint())
+                        .Projection(
+                            new SecondAskFailingQuery([])
+                        )
                 )
             ).Message
         );
@@ -152,22 +142,22 @@ public sealed class RamMemoryTests
     public async Task Recall_Aggregate_Throws_WhenTheSecondAskThrows()
     {
         var askings = new List<int>();
-        var memory = new RamMemory(new ExampleBlueprint());
 
         Assert.Contains(
             "AsAggregateQuery",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
-                    await memory.Aggregate(
-                        new AsAggregateQuery<int>(_ =>
-                        {
-                            askings.Add(askings.Count + 1);
-                            return askings.Count == 1
-                                ? AsyncEnumerable.Repeat(1, 1)
-                                : AsyncEnumerable.Repeat(1, 1)
-                                    .Select<int, int>(_ => throw new InvalidOperationException("asked again"));
-                        })
-                    )
+                    await new RamMemory(new ExampleBlueprint())
+                        .Aggregate(
+                            new AsAggregateQuery<int>(_ =>
+                            {
+                                askings.Add(askings.Count + 1);
+                                return askings.Count == 1
+                                    ? AsyncEnumerable.Repeat(1, 1)
+                                    : AsyncEnumerable.Repeat(1, 1)
+                                        .Select<int, int>(_ => throw new InvalidOperationException("asked again"));
+                            })
+                        )
                         .ToListAsync()
                 )
             ).Message
@@ -178,18 +168,18 @@ public sealed class RamMemoryTests
     public async Task Recall_Projection_Throws_AsTheQueryDoes_WhenTheSecondAskIsCancelled()
     {
         var askings = new List<int>();
-        var memory = new RamMemory(new ExampleBlueprint());
 
         await Assert.ThrowsAsync<OperationCanceledException>(() =>
-            memory.Projection(
-                new AsProjectionQuery<int>(_ =>
-                {
-                    askings.Add(askings.Count + 1);
-                    return askings.Count == 1
-                        ? Task.FromResult(1)
-                        : Task.FromException<int>(new OperationCanceledException());
-                })
-            )
+            new RamMemory(new ExampleBlueprint())
+                .Projection(
+                    new AsProjectionQuery<int>(_ =>
+                    {
+                        askings.Add(askings.Count + 1);
+                        return askings.Count == 1
+                            ? Task.FromResult(1)
+                            : Task.FromException<int>(new OperationCanceledException());
+                    })
+                )
         );
     }
 
@@ -222,15 +212,14 @@ public sealed class RamMemoryTests
     [Fact]
     public async Task Recall_Projection_Throws_AsTheQueryDoes_WhenTheFirstAskThrows()
     {
-        var memory = new RamMemory(new ExampleBlueprint());
-
         Assert.Equal(
             "first ask",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                    memory.Projection(
-                        new AsProjectionQuery<int>(_ => throw new InvalidOperationException("first ask"))
-                    )
+                    new RamMemory(new ExampleBlueprint())
+                        .Projection(
+                            new AsProjectionQuery<int>(_ => throw new InvalidOperationException("first ask"))
+                        )
                 )
             ).Message
         );
@@ -299,18 +288,18 @@ public sealed class RamMemoryTests
     public async Task Recall_Aggregate_AnswersAsBefore_ForAQueryThatGivesItsResultsInAnotherOrderTheSecondTime()
     {
         var askings = new List<int>();
-        var memory = new RamMemory(new ExampleBlueprint());
 
         Assert.Equal(
             [1, 2],
-            await memory.Aggregate(
-                new AsAggregateQuery<int>(_ =>
-                {
-                    askings.Add(askings.Count + 1);
-                    return (askings.Count == 1 ? new[] { 1, 2 } : new[] { 2, 1 })
-                        .ToAsyncEnumerable();
-                })
-            )
+            await new RamMemory(new ExampleBlueprint())
+                .Aggregate(
+                    new AsAggregateQuery<int>(_ =>
+                    {
+                        askings.Add(askings.Count + 1);
+                        return (askings.Count == 1 ? new[] { 1, 2 } : new[] { 2, 1 })
+                            .ToAsyncEnumerable();
+                    })
+                )
                 .ToListAsync()
         );
     }
@@ -362,16 +351,16 @@ public sealed class RamMemoryTests
     public async Task Recall_Projection_AsksEachQueryTwice()
     {
         var askings = new List<int>();
-        var memory = new RamMemory(new ExampleBlueprint());
 
-        await memory.Projection(
-            new AsProjectionQuery<int>(async recall =>
-            {
-                askings.Add(askings.Count + 1);
-                return await recall.All<Post>()
-                    .CountAsync();
-            })
-        );
+        await new RamMemory(new ExampleBlueprint())
+            .Projection(
+                new AsProjectionQuery<int>(async recall =>
+                {
+                    askings.Add(askings.Count + 1);
+                    return await recall.All<Post>()
+                        .CountAsync();
+                })
+            );
 
         Assert.Equal([1, 2], askings);
     }
@@ -380,18 +369,18 @@ public sealed class RamMemoryTests
     public async Task BranchRecall_Projection_AsksEachQueryTwice()
     {
         var askings = new List<int>();
-        var branch = new RamMemory(new ExampleBlueprint())
-            .Branches()
-            .Branch();
 
-        await branch.Projection(
-            new AsProjectionQuery<int>(async recall =>
-            {
-                askings.Add(askings.Count + 1);
-                return await recall.All<Post>()
-                    .CountAsync();
-            })
-        );
+        await new RamMemory(new ExampleBlueprint())
+            .Branches()
+            .Branch()
+            .Projection(
+                new AsProjectionQuery<int>(async recall =>
+                {
+                    askings.Add(askings.Count + 1);
+                    return await recall.All<Post>()
+                        .CountAsync();
+                })
+            );
 
         Assert.Equal([1, 2], askings);
     }
@@ -402,11 +391,11 @@ public sealed class RamMemoryTests
     public async Task Recall_Projection_AsksANestedQueryTwice_HoweverDeepItIsNested(int depth)
     {
         var askings = new List<int>();
-        var memory = new RamMemory(new ExampleBlueprint());
 
-        await memory.Projection(
-            new NestedAskingQuery(depth, askings)
-        );
+        await new RamMemory(new ExampleBlueprint())
+            .Projection(
+                new NestedAskingQuery(depth, askings)
+            );
 
         Assert.Equal([1, 2], askings);
     }

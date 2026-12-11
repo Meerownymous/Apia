@@ -37,20 +37,19 @@ public sealed class TurnReusingGuardTests
             )
         );
         var order = new List<string>();
-        var release = new TaskCompletionSource();
-        var first = guard.Run(async () =>
-        {
-            await release.Task;
-            order.Add("first");
-            return 1;
-        });
-        var second = guard.Run(() =>
-        {
-            order.Add("second");
-            return Task.FromResult(2);
-        });
-        release.SetResult();
-        await Task.WhenAll(first, second);
+        await Task.WhenAll(
+            guard.Run(async () =>
+            {
+                await Task.Delay(200);
+                order.Add("first");
+                return 1;
+            }),
+            guard.Run(() =>
+            {
+                order.Add("second");
+                return Task.FromResult(2);
+            })
+        );
 
         Assert.Equal(["first", "second"], order);
     }

@@ -20,7 +20,16 @@ namespace Apia.Ram;
 /// </remarks>
 public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeSet> changeStagingStores, params IBlueprint[] blueprints)
     : MemoryEnvelope(() =>
-        DeterminismVerifiedMemory(warps, changeStagingStores, blueprints)
+        DeterminismVerifiedMemory(
+            warps,
+            changeStagingStores,
+            blueprints,
+            new TurnReusingGuard(
+                new ProcessGuard(
+                    new SemaphoreSlim(1, 1)
+                )
+            )
+        )
     )
 {
     /// <summary>A memory of the blueprint, whose queries all answer by their own implementation.</summary>
@@ -39,20 +48,14 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
     private static IMemory DeterminismVerifiedMemory(
         IWarps warps,
         IChangeStagingStores<IWritingChangeSet> changeStagingStores,
-        IBlueprint[] blueprints
-    )
-    {
-        var guard = new TurnReusingGuard(
-            new ProcessGuard(
-                new SemaphoreSlim(1, 1)
-            )
-        );
-        return new ImprintedMemory(
+        IBlueprint[] blueprints,
+        IGuard guard
+    ) =>
+        new ImprintedMemory(
             warps,
             identities => StoreMemory(identities, changeStagingStores, guard),
             blueprints
         );
-    }
 
     /// <summary>The memory of the stores in the process, its reads and commits taking turns of the given guard, its queries verified deterministic.</summary>
     private static IMemory StoreMemory(

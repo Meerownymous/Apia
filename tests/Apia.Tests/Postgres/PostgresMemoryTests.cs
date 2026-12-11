@@ -508,15 +508,15 @@ public sealed class PostgresMemoryTests
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var askings = new List<int>();
-        var memory = new PostgresMemory(
+
+        await new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
             new ExampleBlueprint()
-        );
-
-        await memory.Projection(
-            new TimesAskedQuery(askings)
-        );
+        )
+            .Projection(
+                new TimesAskedQuery(askings)
+            );
 
         Assert.Equal([1], askings);
     }
