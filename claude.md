@@ -22,12 +22,13 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 ### Interfaces
 
 - An interface stands alone, has one to five methods, each documented there and without a body, and declares no property.
+- A public type carries a doc comment, a test class excepted. So does an interface member and an extension method; a class member that implements an interface member is documented there.
 - The library keeps few interfaces, because a reader learns it through them. Two shapes with the same member stay one interface, and the classes carry the difference in their names: ProcessGuard and DirectoryGuard are both IGuard. Classes may be many.
 - `src/Apia` holds only interfaces that every backend shares. What one backend needs stays in its project.
 
 ### Null
 
-- No null. It stays at the border of a third-party API and is replaced there at once.
+- No null. It stays at the border of a third-party API and is replaced there at once. The border is marked by `#pragma warning disable APIA1016` around the one statement that touches it, and a comment above names the API.
 - An outcome is a `OneOf`: answer it with `Match` (never `IsT0`, `AsT0`), and let a value become one by implicit conversion.
 - No `where T : notnull`, unless a third-party API demands it.
 
@@ -196,7 +197,7 @@ Each question has turned a name down before.
 ## Tests
 
 - A test class is named after the class it tests, with Tests appended. A suite that drives an interface across every backend, or holds a surface to its promises, is named for what it holds to.
-- A test class holds tests only, and a test asserts once.
+- A test class holds tests only, and a test asserts once. A private static helper, a private type nested in the class and a private constant stand beside the tests. A helper that asserts counts as an assertion, and so does `Assert.Multiple`. An assertion whose value another assertion compares leads up to it: `Assert.Equal(message, Assert.Throws<…>(…).Message)` asserts once.
 - A new test fails against the old code, and the whole suite runs against a real Postgres.
 - A type made for tests stands by what it is: an entity in `Entities`, a query's result beside the query.
 
@@ -213,7 +214,7 @@ Each question has turned a name down before.
 - An expression carries one await. OutcomeSmarts chains what is still on its way: `await recall.Entity<Post>(id).Match(…)`.
 - A union is spelled once, where it is declared. Where Match cannot infer its result, a conditional takes its place: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
 - Long blocks break into well-named private static methods, and control flow stays flat.
-- A variable is declared where it is used twice, or where it names a step of a flow.
+- A variable is declared where it is used twice, or where it names a step of a flow. APIA3002 warns of every local used in one place, and a local that names a step keeps its warning.
 - A lambda parameter that nothing reads is `_`, and a file states the usings it needs.
 
 ### Layout
