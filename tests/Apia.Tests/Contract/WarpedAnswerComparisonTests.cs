@@ -286,4 +286,38 @@ public sealed class WarpedAnswerComparisonTests
                 .Value
         );
     }
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStale_WhenTheAnswerOfAWarpChangedAfterARemovalUnderAnIdOfAllZeroes(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var askingBranch = new WarpedMemory(
+            new EmptyWarps()
+                .With(
+                    new StoreWidePostCountWarp(memory)
+                ),
+            memory
+        )
+            .Branches()
+            .Branch();
+        await askingBranch.Delete<Post>(Guid.Empty);
+        await askingBranch.Projection(
+            new PostCountQuery(author)
+        );
+        var meddlingBranch = memory.Branches()
+            .Branch();
+        await meddlingBranch.Save(
+            new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
+        );
+        await meddlingBranch.Commit();
+        await askingBranch.Save(
+            new User(author, "Ada")
+        );
+
+        Assert.IsType<Stale>(
+            (await askingBranch.Commit())
+                .Value
+        );
+    }
 }
