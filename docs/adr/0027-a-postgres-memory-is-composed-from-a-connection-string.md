@@ -54,7 +54,9 @@ would save under one id and be looked up under another.
 Reads and removals of such an entity throw the same `InvalidOperationException`. An entity given no identity at
 all is refused on every backend, as a save, a removal and a read alike: `No identity was given for Follow. Compose
 the memory with an EntityBlueprint<Follow>.` A read of the wrong memory would otherwise answer as an empty one.
-`IdentityVerifyingStores` holds the reads of every backend to it.
+`IdentityVerifyingStores` holds the reads of every backend to it. A read of the id of all zeroes identifies nothing
+([ADR-0014](0014-an-id-of-all-zeroes-identifies-nothing.md)) and answers `NotFound` for every entity, so a warp may ask
+scopes for results that are no entities.
 
 A member identity reads a member of the entity itself. `With` refuses every other expression with
 `ArgumentException`, on every backend.
