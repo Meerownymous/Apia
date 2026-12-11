@@ -44,10 +44,9 @@ public sealed class PhotoByPostTests
     public async Task Run_AnswersNoSuchPhoto_WhenThePostBelongsToSomeoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         await new Seed<Timeline>(
-            travel,
+            new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"),
             new BelongingPost(
                 postId,
                 "Vienna at night",

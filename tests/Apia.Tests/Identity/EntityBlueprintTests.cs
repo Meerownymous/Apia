@@ -32,7 +32,7 @@ public sealed class EntityBlueprintTests
     public async Task Memory_KeepsTheRawDataOfEachBlob_InTheContentsItsFeatureNames(ITheoryMemory backend)
     {
         var posters = new List<Guid>();
-        var memory = new JoinedBlueprint(
+        var branch = new JoinedBlueprint(
             new EntityBlueprint<Poster>(
                 poster => poster.PosterId,
                 new BlobFeature(
@@ -44,8 +44,8 @@ public sealed class EntityBlueprintTests
                 new BlobFeature(new RamContents())
             )
         )
-            .In(backend);
-        var branch = memory.Branches()
+            .In(backend)
+            .Branches()
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(

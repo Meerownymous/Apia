@@ -64,18 +64,18 @@ public sealed class WarpTests
     public async Task Aggregate_Results_AnswerTheUserAndTheLimitTheQueryNamed()
     {
         var user = Guid.NewGuid();
-        var memory = new RamMemory(
-            new EmptyWarps()
-                .With(new BlankUserFeedWarp()),
-            new ExampleBlueprint()
-        );
 
         Assert.Equal(
             new[] { user.ToString(), user.ToString(), user.ToString() },
             (
-                await memory.Aggregate(
-                    new UserFeedQuery(user, 3)
+                await new RamMemory(
+                    new EmptyWarps()
+                        .With(new BlankUserFeedWarp()),
+                    new ExampleBlueprint()
                 )
+                    .Aggregate(
+                        new UserFeedQuery(user, 3)
+                    )
                     .ToListAsync()
             )
                 .Select(summary => summary.AuthorName)
@@ -83,23 +83,20 @@ public sealed class WarpTests
     }
 
     [Fact]
-    public async Task Projection_Result_ComesFromTheWarp_WhenOneWasGiven()
-    {
-        var memory = new RamMemory(
-            new EmptyWarps()
-                .With(
-                    new GivenPostCountWarp(41)
-                ),
-            new ExampleBlueprint()
-        );
-
+    public async Task Projection_Result_ComesFromTheWarp_WhenOneWasGiven() =>
         Assert.Equal(
             41,
-            await memory.Projection(
-                new PostCountQuery(Guid.NewGuid())
+            await new RamMemory(
+                new EmptyWarps()
+                    .With(
+                        new GivenPostCountWarp(41)
+                    ),
+                new ExampleBlueprint()
             )
+                .Projection(
+                    new PostCountQuery(Guid.NewGuid())
+                )
         );
-    }
 
     [Fact]
     public async Task Projection_Result_ComesFromTheWarp_WhenTheScopedMemoryWasGivenOne() =>

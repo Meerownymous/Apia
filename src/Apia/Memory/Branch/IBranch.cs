@@ -6,9 +6,9 @@ namespace Apia.Memory.Branch;
 /// <summary>A unit of work: saves and deletes are staged, its recall shows them, and one commit writes them all.</summary>
 /// <remarks>
 /// The commit answers Stale when an entity read by id through this branch has changed since, when an id read as empty
-/// has gained one, and when a query, All or Matching would be answered differently now, what was staged by the time
-/// it was asked counting along. What a warp reads past its recall leaves no such mark. A branch commits once. Several
-/// tasks may read, save and delete at once, and the commit follows when they are done.
+/// has gained one, and when All, Matching or a query, answered by itself or its warp, would be answered differently
+/// now, what was staged by the time it was asked counting along. A branch commits once. Several tasks may read, save and delete at
+/// once, and the commit follows when they are done.
 /// </remarks>
 public interface IBranch
 {

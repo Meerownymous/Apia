@@ -193,6 +193,10 @@ query whose warp reads a scoped entity past its recall answers through its own i
 condition it is handed before any limit; behind a scope that states no condition for its results,
 the query answers itself.
 
+A warp answers as its query does, and is deterministic. A query it answered in a branch is asked again where another
+commit wrote an entity the warp read through its recall or asks for in its `Bypasses`, so `Bypasses` asks for every
+entity the warp reads past its recall ([ADR-0039](docs/adr/0039-a-query-its-warp-answers-is-a-question-too.md)).
+
 An application's tests compose its warps into `AnswerVerifyingWarps`, which answers every warped question by
 the query's own implementation as well and fails when the two answers differ or the warp
 bypasses a scope without saying so.
@@ -221,7 +225,7 @@ await branch.Commit().Switch(
 ```
 
 A commit is `Stale` when an entity the branch read by id has changed since, an id it read as empty
-now holds one, or a stream through `All` or `Matching` or a query answering itself would now answer differently;
+now holds one, or a stream through `All` or `Matching` or a query, answered by itself or its warp, would now answer differently;
 `stale.Answers` names each such question by its query. The commit asks a question again only where another commit
 wrote an entity it opened, beside the branch's own changes as they stood when it asked, and a stale commit leaves the
 stores as they were ([ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md),

@@ -175,7 +175,7 @@ Each question has turned a name down before.
 - The body shows the whole flow, one line for each step that matters: what it reads, what it refuses, what it saves and where it commits. A well-named method carries the detail of a step.
 - The request is a nested record named `Wish`.
 - A use case that writes states what it requires, `answer.Require(known, () => new NoSuchPost(wish.PostId))` for each requirement, and then what it does, `.Then(…)`, whose body saves or deletes, commits and answers. `UseCaseEnvelope` hands it the `IAnswer`.
-- A requirement is stated in the affirmative, and one that takes a call is named in a variable above the chain.
+- A requirement is stated in the affirmative, and one that awaits is named in a variable above the chain: `known`.
 - The first requirement that fails answers with its refusal and `Then` stays unrun. A test holds each refusal to that.
 - A read that a decision rests on goes by id through the recall of the branch: `branch.Recall().Entity<Post>(wish.PostId)`. A read of another context's memory stands outside the protection of the commit; a decision rests on it where it stays true once it is true, and a `//` at the read says why it does.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScope` per entity names the owner.
@@ -214,7 +214,7 @@ Each question has turned a name down before.
 - An expression carries one await. OutcomeSmarts chains what is still on its way: `await recall.Entity<Post>(id).Match(…)`.
 - A union is spelled once, where it is declared. Where Match cannot infer its result, a conditional takes its place: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
 - Long blocks break into well-named private static methods, and control flow stays flat.
-- A variable is declared where it is used twice, or where it names a step of a flow. APIA3002 warns of every local used in one place, and a local that names a step keeps its warning.
+- A local is declared where it is read twice, or where its value cannot stand where it is read. A local declared only to say once what its value is goes, and its value stands where it is read: APIA3002 warns of it.
 - A lambda parameter that nothing reads is `_`, and a file states the usings it needs.
 
 ### Layout
