@@ -89,10 +89,9 @@ public sealed class PostsByOwnerAndTagTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var postId = Guid.NewGuid();
         await new Seed<Timeline>(
             travel,
-            new BelongingPost(postId, "untagged")
+            new BelongingPost(Guid.NewGuid(), "untagged")
         )
             .Plant(memory);
 

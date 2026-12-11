@@ -19,7 +19,7 @@ the branch already does for an entity protects a question as well:
   any entity. `Committed` and `Stale` leave revisions unnamed.
 - A memory **around another** hands a query on to the one inside, wrapped so that it answers from the outer recall:
   warps, scopes and blobs ([ADR-0037](0037-warps-stand-around-a-memory.md)) each do, so the branch beneath remembers
-  the query as one question.
+  the query as one question. A query its warp answers is one too ([ADR-0039](0039-a-query-its-warp-answers-is-a-question-too.md)).
 
 The branch does all of this, so a backend brings its stores and its commit and knows of neither question nor revision.
 
@@ -64,6 +64,8 @@ each entity keeps commits of other entities out of the way, so the commit needs 
   batch ([ADR-0022](0022-a-commit-writes-on-the-reads-it-stands-on.md)).
 - Postgres keeps a small document table more for each entity, and File a small index; a schema an application
   manages holds those tables.
+- A branch stages the revision it renews at its commit, so that a question asked after a save rests on the stored version
+  of all 64.
 - The questions of one branch rest on the revisions together: where one moved, all of them are asked again.
 - An aggregate's answer compares as a multiset of its elements, a projection's as its JSON in order: a projection
   holding a set whose order varies answers Stale.

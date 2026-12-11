@@ -18,12 +18,9 @@ a backend that asks twice shows it. Ram is the test backend and is cheap to ask 
 ## Decisions
 
 - **Below the warps.** The decorator stands around `AsMemory`, beneath the `WarpedMemory` that `ImprintedMemory` lays
-  around everything. A query reaches it only where no warp answered it, so a question is noted for the same queries as
-  on File and Postgres, and `Stale` names them alike. The first form stood outside the warps: a warp's answer was then
-  noted as a question on Ram alone, and a warp that read the recall made a commit stale on Ram where File and Postgres
-  named the read.
-- **A warp is asked once.** Asking a warp twice through a branch notes each read the warp makes twice, and `Stale` names
-  that question twice. `AnswerVerifyingWarps` holds a warp to the query's own answer.
+  around everything. `WarpedMemory` hands every query down, wrapped, whether a warp answers it or not, so a warp is asked
+  twice with its query and throws, naming the query, where its two answers differ. A warp is a question too (ADR-0039),
+  and its recall reads are noted for the question once.
 - **A query nested in a query is asked twice along with it.** The nested query is asked through the recall the outer
   one is handed, which stands below the decorator. The cost is twofold at any depth.
 - **One turn.** Both asks run inside one turn of the memory's guard, so a commit of another branch lands before the first
@@ -59,7 +56,7 @@ Measured on Ram, milliseconds a call at 50 000 posts, two or three runs each:
 
 ## Considered Options
 
-- The decorator outside the warps — a warp's answer is noted as a question on Ram alone.
+- The decorator outside the warps — it measures like the form below them (table), and before ADR-0039 it noted a warp's answer as a question on Ram alone.
 - The decorator around `AsRecall` and the stores inside the memory — a query nested in a query asks twice at every level.
 - Two asks beside each other, with no turn held — a commit of another branch between them differs the answers of a
   deterministic query.

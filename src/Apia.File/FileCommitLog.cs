@@ -191,8 +191,8 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     private static LogState Framed(LogState knownState, byte[] bytes, long offset)
     {
         var frames = Frames(bytes);
-        var countedFrames = frames.Count > 0 && !Holds(bytes, frames[^1]) ? frames.Take(frames.Count - 1) : frames;
-        return countedFrames.Aggregate(knownState, (state, frame) => Added(state, bytes, frame, offset));
+        return (frames.Count > 0 && !Holds(bytes, frames[^1]) ? frames.Take(frames.Count - 1) : frames)
+            .Aggregate(knownState, (state, frame) => Added(state, bytes, frame, offset));
     }
 
     /// <summary>Every frame these bytes hold whole, front to back, by where it starts, its sequence and length.</summary>

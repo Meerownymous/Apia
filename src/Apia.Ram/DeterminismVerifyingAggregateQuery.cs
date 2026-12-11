@@ -86,9 +86,8 @@ public sealed class DeterminismVerifyingAggregateQuery<T>(IGuard guard, IAggrega
         var firstFingerprint = await Fingerprint(first, recall);
         var secondFingerprint = await Fingerprint(second, recall);
         // An answer that shows no values gets a fresh fingerprint each time, so one that differs from itself says nothing.
-        var repeatedFingerprint = await Fingerprint(first, recall);
         return firstFingerprint == secondFingerprint
-            || firstFingerprint != repeatedFingerprint;
+            || firstFingerprint != await Fingerprint(first, recall);
     }
 
     /// <summary>The fingerprint of the results.</summary>

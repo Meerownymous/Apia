@@ -12,9 +12,9 @@ namespace Apia.Ram;
 
 /// <summary>A memory in the process, keeping entities as the very instances saved, and checking that every query is deterministic.</summary>
 /// <remarks>
-/// Every query that no warp answers is asked twice, and a query whose answers differ throws an InvalidOperationException
-/// naming it: a query is deterministic, and asked of the same entities it answers the same. A query that a warp answers
-/// is asked of the warp once. Commits run one at a time, and a read sees the state before or after a commit; the two
+/// Every query is asked twice, answered by a warp or not, and a query whose answers differ throws an
+/// InvalidOperationException naming it: a query is deterministic, and asked of the same entities it answers the same.
+/// Commits run one at a time, and a read sees the state before or after a commit; the two
 /// asks of a query see the same state.
 /// Entities the change staging stores hold are kept there. A blueprint naming a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
@@ -44,7 +44,7 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
     {
     }
 
-    /// <summary>The imprinted memory of the stores in the process, answering queries through the given warps, whose own answers are verified deterministic.</summary>
+    /// <summary>The imprinted memory of the stores in the process, answering queries through the given warps, every answer verified deterministic.</summary>
     private static IMemory DeterminismVerifiedMemory(
         IWarps warps,
         IChangeStagingStores<IWritingChangeSet> changeStagingStores,

@@ -82,22 +82,25 @@ public sealed class RamMemoryTests
     }
 
     [Fact]
-    public async Task Recall_Projection_AsksTheWarpOnce_WhenAWarpAnswersTheQuery()
+    public async Task Recall_Projection_Throws_WhenAWarpAnswersDifferentlyTheSecondTime()
     {
-        var askings = new List<int>();
-
-        await new RamMemory(
-            new EmptyWarps()
-                .With(
-                    new TimesAskedPostCountWarp(askings)
-                ),
-            new ExampleBlueprint()
-        )
-            .Projection(
-                new PostCountQuery(Guid.Empty)
-            );
-
-        Assert.Equal([1], askings);
+        Assert.Contains(
+            $"{new PostCountQuery(Guid.Empty)}",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                    new RamMemory(
+                        new EmptyWarps()
+                            .With(
+                                new TimesAskedPostCountWarp([])
+                            ),
+                        new ExampleBlueprint()
+                    )
+                        .Projection(
+                            new PostCountQuery(Guid.Empty)
+                        )
+                )
+            ).Message
+        );
     }
 
     [Fact]

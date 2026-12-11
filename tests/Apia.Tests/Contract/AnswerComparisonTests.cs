@@ -184,9 +184,9 @@ public sealed class AnswerComparisonTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsCommitted_WhenTheBranchStagedOneOfTheEntitiesItCounted(IFreshMemories memories)
     {
-        var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        var booking = memory.Branches()
+        var booking = memories.Memory(new EmptyWarps())
+            .Branches()
             .Branch();
         await booking.Projection(
             new PostCountQuery(author)
@@ -217,52 +217,16 @@ public sealed class AnswerComparisonTests
         await booking.Save(
             new Post(Guid.NewGuid(), author, "booked", 0, DateTime.UtcNow)
         );
-        var elsewhere = memory.Branches()
+        var otherBranch = memory.Branches()
             .Branch();
-        await elsewhere.Save(
+        await otherBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
         );
-        await elsewhere.Commit();
+        await otherBranch.Commit();
 
         Assert.True(
             await booking.Commit()
                 .Match(_ => true, _ => false)
-        );
-    }
-
-    [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStaleNamingTheRead_WhenAWarpAnsweredTheQueryThroughItsRecall(IFreshMemories memories)
-    {
-        var memory = memories.Memory(
-            new EmptyWarps()
-                .With(
-                    new ConditionedPostCountWarp()
-                )
-        );
-        var author = Guid.NewGuid();
-        var askingBranch = memory.Branches()
-            .Branch();
-        await askingBranch.Projection(
-            new PostCountQuery(author)
-        );
-        var elsewhere = memory.Branches()
-            .Branch();
-        await elsewhere.Save(
-            new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
-        );
-        await elsewhere.Commit();
-        await askingBranch.Save(
-            new User(author, "Ada")
-        );
-
-        Assert.StartsWith(
-            "MatchingEntitiesQuery { Entity = Apia.Tests.Entities.Post, Conditions = [post => (post.AuthorId == ",
-            await askingBranch.Commit()
-                .Match(
-                    _ => throw new InvalidOperationException("Committed"),
-                    stale => stale.Answers.Single().Query
-                )
         );
     }
 
@@ -277,12 +241,12 @@ public sealed class AnswerComparisonTests
         await askingBranch.Projection(
             new PostCountQuery(author)
         );
-        var elsewhere = memory.Branches()
+        var otherBranch = memory.Branches()
             .Branch();
-        await elsewhere.Save(
+        await otherBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
         );
-        await elsewhere.Commit();
+        await otherBranch.Commit();
         await askingBranch.Save(
             new User(author, "Ada")
         );
@@ -343,12 +307,12 @@ public sealed class AnswerComparisonTests
         await askingBranch.Projection(
             new AuthoredPostIdsQuery(author)
         );
-        var elsewhere = memory.Branches()
+        var otherBranch = memory.Branches()
             .Branch();
-        await elsewhere.Save(
+        await otherBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
         );
-        await elsewhere.Commit();
+        await otherBranch.Commit();
         await askingBranch.Save(
             new User(author, "Ada")
         );
@@ -374,12 +338,12 @@ public sealed class AnswerComparisonTests
             .Branch();
         await streamingBranch.All<User>()
             .ToListAsync();
-        var elsewhere = memory.Branches()
+        var otherBranch = memory.Branches()
             .Branch();
-        await elsewhere.Save(
+        await otherBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow)
         );
-        await elsewhere.Commit();
+        await otherBranch.Commit();
         await streamingBranch.Save(
             new User(Guid.NewGuid(), "Bart")
         );
@@ -732,5 +696,84 @@ public sealed class AnswerComparisonTests
             (await askingBranch.Commit())
                 .Value
         );
+    }
+    [Fact]
+    public async Task Commit_ReportsStale_WhenTheAnswerToAQueryAskedAfterASaveChanged()
+    {
+        var memory = new FreshRamMemories()
+            .Memory(new EmptyWarps());
+        var outcomes = new List<object>();
+        // Of 64 revisions each branch renews one at random, and in one round of 64 both renew the same.
+        foreach (var round in Enumerable.Range(0, 640))
+        {
+            var author = Guid.NewGuid();
+            var askingBranch = memory.Branches()
+                .Branch();
+            await askingBranch.Save(
+                new Post(Guid.NewGuid(), Guid.NewGuid(), $"round-{round}", 0, DateTime.UtcNow)
+            );
+            await askingBranch.Projection(
+                new PostCountQuery(author)
+            );
+            var meddlingBranch = memory.Branches()
+                .Branch();
+            await meddlingBranch.Save(
+                new Post(Guid.NewGuid(), author, $"round-{round}", 0, DateTime.UtcNow)
+            );
+            await meddlingBranch.Commit();
+            outcomes.Add(
+                (await askingBranch.Commit())
+                    .Value
+            );
+        }
+
+        Assert.All(outcomes, outcome => Assert.IsType<Stale>(outcome));
+    }
+
+    [Fact]
+    public async Task Commit_ReportsStale_WhenTheAnswerChangedWhileTheQueryWasAskedAgain()
+    {
+        var memory = new FreshRamMemories()
+            .Memory(new EmptyWarps());
+        var outcomes = new List<object>();
+        // Of 64 revisions each branch renews one at random, and in one round of 64 both renew the same.
+        foreach (var round in Enumerable.Range(0, 640))
+        {
+            var author = Guid.NewGuid();
+            var answerCount = 0;
+            var askingBranch = memory.Branches()
+                .Branch();
+            await askingBranch.Projection(
+                new AsProjectionQuery<int>(async recall =>
+                {
+                    var postCount = await new PostCountQuery(author)
+                        .Result(recall);
+                    var overtakingBranch = memory.Branches()
+                        .Branch();
+                    // Another branch's post, which is stored once the query has been asked again.
+                    if (++answerCount == 2)
+                        await overtakingBranch.Save(
+                            new Post(Guid.NewGuid(), author, $"round-{round}", 0, DateTime.UtcNow)
+                        );
+                    await overtakingBranch.Commit();
+                    return postCount;
+                })
+            );
+            await askingBranch.Save(
+                new Post(Guid.NewGuid(), Guid.NewGuid(), $"round-{round}", 0, DateTime.UtcNow)
+            );
+            var meddlingBranch = memory.Branches()
+                .Branch();
+            await meddlingBranch.Save(
+                new Post(Guid.NewGuid(), Guid.NewGuid(), $"round-{round}", 0, DateTime.UtcNow)
+            );
+            await meddlingBranch.Commit();
+            outcomes.Add(
+                (await askingBranch.Commit())
+                    .Value
+            );
+        }
+
+        Assert.All(outcomes, outcome => Assert.IsType<Stale>(outcome));
     }
 }

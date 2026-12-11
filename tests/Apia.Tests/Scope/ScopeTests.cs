@@ -39,7 +39,6 @@ public sealed class ScopeTests
     public async Task Branch_Save_Stages_WhenTheScopePermitsTheWrite()
     {
         var author = Guid.NewGuid();
-        var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var branch =
             new ScopedMemory(
                 new RamMemory(new ExampleBlueprint()),
@@ -51,7 +50,9 @@ public sealed class ScopeTests
             )
                 .Branches()
                 .Branch();
-        await branch.Save(post);
+        await branch.Save(
+            new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)
+        );
         await branch.Commit();
 
         Assert.Single(
@@ -113,7 +114,6 @@ public sealed class ScopeTests
     public async Task Branch_Save_Stages_WhenTheScopeRefusesOnlyTheRemoval()
     {
         var author = Guid.NewGuid();
-        var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var branch =
             new ScopedMemory(
                 new RamMemory(new ExampleBlueprint()),
@@ -125,7 +125,9 @@ public sealed class ScopeTests
             )
                 .Branches()
                 .Branch();
-        await branch.Save(post);
+        await branch.Save(
+            new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)
+        );
         await branch.Commit();
 
         Assert.Single(
