@@ -101,13 +101,13 @@ public sealed class PostgresMemoryTests
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
-        var memory = new PostgresMemory(
+        var ada = new User(Guid.NewGuid(), "Ada");
+        var branch = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             new EntityBlueprint<User>(user => user.UserId),
             new EntityBlueprint<Post>(post => post.PostId)
-        );
-        var ada = new User(Guid.NewGuid(), "Ada");
-        var branch = memory.Branches()
+        )
+            .Branches()
             .Branch();
         await branch.Save(ada);
         await branch.Commit();

@@ -184,9 +184,9 @@ public sealed class AnswerComparisonTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsCommitted_WhenTheBranchStagedOneOfTheEntitiesItCounted(IFreshMemories memories)
     {
-        var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        var booking = memory.Branches()
+        var booking = memories.Memory(new EmptyWarps())
+            .Branches()
             .Branch();
         await booking.Projection(
             new PostCountQuery(author)

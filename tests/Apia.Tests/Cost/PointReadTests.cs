@@ -66,7 +66,7 @@ public sealed class PointReadTests
             );
         await seedingBranch.Commit();
         // Composed by hand, so that what the file hands to a parse is counted where it happens.
-        var store = new FileStore<User>(
+        await new FileStore<User>(
             new IdVerifyingIdentity<User>(new ExampleIdentities()),
             new DirectoryFileChangeSet(
                 directory,
@@ -82,10 +82,10 @@ public sealed class PointReadTests
                 directory,
                 new BodySizeNotingEntityJson<User>(new SystemTextEntityJson<User>(), bodySizes)
             )
-        );
-        await store.Entity(
-            Guid.ParseExact($"{stored:x32}", "N")
-        );
+        )
+            .Entity(
+                Guid.ParseExact($"{stored:x32}", "N")
+            );
 
         Assert.Single(bodySizes);
     }

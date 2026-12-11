@@ -267,12 +267,12 @@ public sealed class WarpedAnswerComparisonTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsCommitted_WhenAWarpAnsweredWithResultsThatAreNoEntities(IFreshMemories memories)
     {
-        var memory = memories.Memory(
+        var user = new User(Guid.NewGuid(), "Ada");
+        var askingBranch = memories.Memory(
             new EmptyWarps()
                 .With(new BlankUserFeedWarp())
-        );
-        var user = new User(Guid.NewGuid(), "Ada");
-        var askingBranch = memory.Branches()
+        )
+            .Branches()
             .Branch();
         await askingBranch
             .Aggregate(

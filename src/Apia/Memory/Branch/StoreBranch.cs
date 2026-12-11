@@ -95,19 +95,19 @@ public sealed class StoreBranch(
     {
         foreach (var renewal in renewals.Values)
             renewal(revisionReads);
-        var outcome = await commit.Write(
+        return await commit.Write(
             new JoinedStagings(staged, revisionReads)
-        );
-        return outcome.Match<OneOf<Committed, Stale>>(
-            committed =>
-                new Committed(
-                    WithoutRevisions(committed.Changes)
-                ),
-            stale =>
-                new Stale(
-                    WithoutRevisions(stale.Changes)
-                )
-        );
+        )
+            .Match<Committed, Stale, OneOf<Committed, Stale>>(
+                committed =>
+                    new Committed(
+                        WithoutRevisions(committed.Changes)
+                    ),
+                stale =>
+                    new Stale(
+                        WithoutRevisions(stale.Changes)
+                    )
+            );
     }
 
     /// <summary>The outcome resting on these revisions, confirmed where it is Stale.</summary>
@@ -154,10 +154,11 @@ public sealed class StoreBranch(
         var currentStores = new RevisionNotingStores(stores, identities, revisionReads);
         foreach (var (question, snapshot) in questions)
         {
-            var recall = new AsRecall(
-                new AllStoredAndStagedEntities(currentStores, snapshot)
-            );
-            if (!await question.Result(recall))
+            if (!await question.Result(
+                new AsRecall(
+                    new AllStoredAndStagedEntities(currentStores, snapshot)
+                )
+            ))
                 changedAnswers.Add(
                     new ChangedAnswer($"{question}")
                 );
