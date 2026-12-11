@@ -29,14 +29,13 @@ public sealed class TimelineRepostingTests
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
-        var travel = new Timeline(Guid.NewGuid(), person, "Travel");
         var reading = new Timeline(Guid.NewGuid(), person, "Reading");
         var postId = Guid.NewGuid();
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
             new Seed<Timeline>(
-                travel,
+                new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
             new Seed<Timeline>(reading)
@@ -65,14 +64,13 @@ public sealed class TimelineRepostingTests
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
-        var travel = new Timeline(Guid.NewGuid(), person, "Travel");
         var reading = new Timeline(Guid.NewGuid(), person, "Reading");
         var postId = Guid.NewGuid();
         var videoId = Guid.NewGuid();
         await new Scenario(
             new Mp4Video(videoId, person, 1, 2, 3),
             new Seed<Timeline>(
-                travel,
+                new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingVideoPost(postId, videoId, "Vienna at night")
             ),
             new Seed<Timeline>(reading)
@@ -101,14 +99,13 @@ public sealed class TimelineRepostingTests
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
-        var travel = new Timeline(Guid.NewGuid(), person, "Travel");
         var reading = new Timeline(Guid.NewGuid(), person, "Reading");
         var postId = Guid.NewGuid();
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
             new Seed<Timeline>(
-                travel,
+                new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
             new Seed<Timeline>(reading)
@@ -138,14 +135,13 @@ public sealed class TimelineRepostingTests
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
-        var travel = new Timeline(Guid.NewGuid(), person, "Travel");
         var postId = Guid.NewGuid();
         var imageId = Guid.NewGuid();
         var stranger = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
             new Seed<Timeline>(
-                travel,
+                new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
             new Seed<Timeline>(
@@ -178,14 +174,13 @@ public sealed class TimelineRepostingTests
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
-        var travel = new Timeline(Guid.NewGuid(), person, "Travel");
         var strangers = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Reading");
         var postId = Guid.NewGuid();
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
             new Seed<Timeline>(
-                travel,
+                new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
             new Seed<Timeline>(strangers)
@@ -214,12 +209,11 @@ public sealed class TimelineRepostingTests
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
-        var travel = new Timeline(Guid.NewGuid(), person, "Travel");
         var reading = new Timeline(Guid.NewGuid(), person, "Reading");
         var postId = Guid.NewGuid();
         await new Scenario(
             new Seed<Timeline>(
-                travel,
+                new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingPost(postId, "just words")
             ),
             new Seed<Timeline>(reading)
@@ -242,14 +236,13 @@ public sealed class TimelineRepostingTests
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
-        var travel = new Timeline(Guid.NewGuid(), person, "Travel");
         var reading = new Timeline(Guid.NewGuid(), person, "Reading");
         var postId = Guid.NewGuid();
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
             new Seed<Timeline>(
-                travel,
+                new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
             new Seed<Timeline>(reading)
@@ -277,14 +270,13 @@ public sealed class TimelineRepostingTests
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
-        var travel = new Timeline(Guid.NewGuid(), person, "Travel");
         var reading = new Timeline(Guid.NewGuid(), person, "Reading");
         var postId = Guid.NewGuid();
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
             new Seed<Timeline>(
-                travel,
+                new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
             new Seed<Timeline>(reading)
@@ -313,14 +305,13 @@ public sealed class TimelineRepostingTests
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
-        var travel = new Timeline(Guid.NewGuid(), person, "Travel");
         var reading = new Timeline(Guid.NewGuid(), person, "Reading");
         var postId = Guid.NewGuid();
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
             new Seed<Timeline>(
-                travel,
+                new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
             new Seed<Timeline>(reading)

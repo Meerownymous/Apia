@@ -93,13 +93,12 @@ public sealed class OwnedUseCaseTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var postId = Guid.NewGuid();
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, travel.OwnerId, 1, 2, 3),
             new Seed<Timeline>(
                 travel,
-                new BelongingImagePost(postId, imageId, "Vienna at night")
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
             )
         )
             .Plant(memory);
@@ -125,13 +124,12 @@ public sealed class OwnedUseCaseTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var postId = Guid.NewGuid();
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, travel.OwnerId, 1, 2, 3),
             new Seed<Timeline>(
                 travel,
-                new BelongingImagePost(postId, imageId, "Vienna at night")
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
             )
         )
             .Plant(memory);
@@ -157,13 +155,12 @@ public sealed class OwnedUseCaseTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var postId = Guid.NewGuid();
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, travel.OwnerId, 1, 2, 3),
             new Seed<Timeline>(
                 travel,
-                new BelongingImagePost(postId, imageId, "Vienna at night")
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
             )
         )
             .Plant(memory);
@@ -192,13 +189,12 @@ public sealed class OwnedUseCaseTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var postId = Guid.NewGuid();
         var videoId = Guid.NewGuid();
         await new Scenario(
             new Mp4Video(videoId, travel.OwnerId, 1, 2, 3),
             new Seed<Timeline>(
                 travel,
-                new BelongingVideoPost(postId, videoId, "Vienna at night")
+                new BelongingVideoPost(Guid.NewGuid(), videoId, "Vienna at night")
             )
         )
             .Plant(memory);

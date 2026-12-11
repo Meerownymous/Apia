@@ -183,20 +183,17 @@ public sealed class PostDeletionTests
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
-        var travel = new Timeline(Guid.NewGuid(), person, "Travel");
-        var reading = new Timeline(Guid.NewGuid(), person, "Reading");
         var travelPostId = Guid.NewGuid();
-        var readingPostId = Guid.NewGuid();
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
             new Seed<Timeline>(
-                travel,
+                new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(travelPostId, imageId, "Vienna at night")
             ),
             new Seed<Timeline>(
-                reading,
-                new BelongingImagePost(readingPostId, imageId, "Again")
+                new Timeline(Guid.NewGuid(), person, "Reading"),
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Again")
             )
         )
             .Plant(memory);
@@ -215,19 +212,17 @@ public sealed class PostDeletionTests
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
-        var travel = new Timeline(Guid.NewGuid(), person, "Travel");
-        var reading = new Timeline(Guid.NewGuid(), person, "Reading");
         var travelPostId = Guid.NewGuid();
         var readingPostId = Guid.NewGuid();
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
             new Seed<Timeline>(
-                travel,
+                new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(travelPostId, imageId, "Vienna at night")
             ),
             new Seed<Timeline>(
-                reading,
+                new Timeline(Guid.NewGuid(), person, "Reading"),
                 new BelongingImagePost(readingPostId, imageId, "Again")
             )
         )
@@ -274,14 +269,13 @@ public sealed class PostDeletionTests
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
-        var travel = new Timeline(Guid.NewGuid(), person, "Travel");
         var reading = new Timeline(Guid.NewGuid(), person, "Reading");
         var postId = Guid.NewGuid();
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
             new Seed<Timeline>(
-                travel,
+                new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
             new Seed<Timeline>(reading)
@@ -311,14 +305,13 @@ public sealed class PostDeletionTests
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
-        var travel = new Timeline(Guid.NewGuid(), person, "Travel");
         var reading = new Timeline(Guid.NewGuid(), person, "Reading");
         var postId = Guid.NewGuid();
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
             new Seed<Timeline>(
-                travel,
+                new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
             new Seed<Timeline>(reading)
