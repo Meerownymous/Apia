@@ -9,8 +9,9 @@ namespace Apia.Postgres;
 
 /// <summary>
 /// Contents in a table of the store's schema, one row per bounded part. Raw data is copied in with one statement and
-/// streamed back part by part, so no more than a few parts are held in process at once; an open stream holds a
-/// connection until it is read to its end or disposed.
+/// streamed back part by part, so no more than a few parts are held in process at once. A stream states its length and
+/// seeks to any offset by reading again from the part it lies in; it holds a connection from its first read until it
+/// is read to its end, sought or disposed.
 /// </summary>
 public sealed class PostgresContents(IDocumentStore store) : IContents
 {
@@ -36,19 +37,11 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
             await Copy(connection, location, raw, buffer);
     }
 
-    public async Task<Stream> Stream(Guid location)
-    {
-        var connection = await Opened();
-        try
-        {
-            return await Streamed(connection, location);
-        }
-        catch
-        {
-            await connection.DisposeAsync();
-            throw;
-        }
-    }
+    public async Task<Stream> Stream(Guid location) =>
+        new SeekableRawDataStream(
+            await Length(location),
+            part => Streamed(location, part)
+        );
 
     public async Task Remove(IReadOnlyCollection<Guid> locations)
     {
@@ -67,19 +60,44 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
         }
     }
 
-    /// <summary>The raw data under the location, as a stream that owns the connection.</summary>
-    private async Task<Stream> Streamed(NpgsqlConnection connection, Guid location)
+    /// <summary>The number of bytes of the raw data under the location.</summary>
+    private async Task<long> Length(Guid location)
     {
-        var query = new NpgsqlCommand($"select data from {Table()} where id = @id order by part", connection);
+        await using var connection = await Opened();
+        var query = new NpgsqlCommand($"select sum(octet_length(data))::bigint from {Table()} where id = @id", connection);
         query.Parameters.AddWithValue("id", location);
+        return await query.ExecuteScalarAsync() is long length ? length : throw MissingRawData(location);
+    }
+
+    /// <summary>The raw data under the location from the given part on, as a stream that owns its connection.</summary>
+    private async Task<Stream> Streamed(Guid location, int part)
+    {
+        var connection = await Opened();
+        try
+        {
+            return await Pumped(connection, location, part);
+        }
+        catch
+        {
+            await connection.DisposeAsync();
+            throw;
+        }
+    }
+
+    /// <summary>The raw data from the given part on, pumped through a pipe by the rows that read it.</summary>
+    private async Task<Stream> Pumped(NpgsqlConnection connection, Guid location, int part)
+    {
+        var query = new NpgsqlCommand(
+            $"select data from {Table()} where id = @id and part >= @part order by part",
+            connection
+        );
+        query.Parameters.AddWithValue("id", location);
+        query.Parameters.AddWithValue("part", part);
         var rows = await query.ExecuteReaderAsync(CommandBehavior.SequentialAccess);
         if (!await rows.ReadAsync())
         {
             await rows.DisposeAsync();
-            throw new InvalidOperationException(
-                $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
-                + "since that blob was read. Read the blob again."
-            );
+            throw MissingRawData(location);
         }
         var pipe = new Pipe(
             new PipeOptions(pauseWriterThreshold: 4 * PART_BYTES, resumeWriterThreshold: 2 * PART_BYTES)
@@ -87,6 +105,13 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
         _ = Pump(connection, rows, pipe.Writer);
         return pipe.Reader.AsStream();
     }
+
+    /// <summary>The refusal that no raw data lies under the location.</summary>
+    private static InvalidOperationException MissingRawData(Guid location) =>
+        new(
+            $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
+            + "since that blob was read. Read the blob again."
+        );
 
     /// <summary>The table of the raw data, in the schema of the store.</summary>
     private string Table() => $"{store.Options.DatabaseSchemaName}.apia_contents";
@@ -215,6 +240,92 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
         {
             await rows.DisposeAsync();
             await connection.DisposeAsync();
+        }
+    }
+
+    /// <summary>
+    /// Raw data of the given length, read from the parts that the given function opens. A seek to another offset
+    /// opens the part that offset lies in and passes over the bytes before it.
+    /// </summary>
+    private sealed class SeekableRawDataStream(long length, Func<int, Task<Stream>> partAsStream) : Stream
+    {
+        private long position;
+        private long readerPosition = -1;
+        private Stream reader = Null;
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => true;
+
+        public override bool CanWrite => false;
+
+        public override long Length => length;
+
+        public override long Position
+        {
+            get => position;
+            set => position = value;
+        }
+
+        public override void Flush()
+        {
+        }
+
+        public override long Seek(long offset, SeekOrigin origin)
+        {
+            position = origin switch
+            {
+                SeekOrigin.Begin => offset,
+                SeekOrigin.Current => position + offset,
+                _ => length + offset
+            };
+            return position;
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) =>
+            ReadAsync(
+                buffer.AsMemory(offset, count)
+            )
+                .AsTask()
+                .GetAwaiter()
+                .GetResult();
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellation = default)
+        {
+            var readBytes = 0;
+            if (position < length)
+            {
+                await Aligned(cancellation);
+                readBytes = await reader.ReadAsync(buffer, cancellation);
+                position += readBytes;
+                readerPosition += readBytes;
+            }
+            return readBytes;
+        }
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+                reader.Dispose();
+            base.Dispose(disposing);
+        }
+
+        /// <summary>The reader, opened at the part of the position and read up to the position, where it lies elsewhere.</summary>
+        private async Task Aligned(CancellationToken cancellation)
+        {
+            if (readerPosition != position)
+            {
+                await reader.DisposeAsync();
+                var part = (int)(position / PART_BYTES);
+                reader = await partAsStream(part);
+                readerPosition = (long)part * PART_BYTES;
+                await reader.ReadExactlyAsync(new byte[position - readerPosition], cancellation);
+                readerPosition = position;
+            }
         }
     }
 }

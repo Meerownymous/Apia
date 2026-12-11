@@ -324,6 +324,42 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Open_ServesTheRangeOfTheFootageAsked(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        var raw = Enumerable.Range(0, 200_000)
+            .Select(index => (byte)(index % 251))
+            .ToArray();
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        )
+            .Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var posting = await client.PostAsync(
+            $"/people/ada/timelines/{timelineId}/videos?caption=Vienna",
+            new ByteArrayContent(raw) { Headers = { ContentType = new("video/mp4") } }
+        );
+        var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
+        var asking = new HttpRequestMessage(
+            HttpMethod.Get,
+            $"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/video"
+        )
+        {
+            Headers = { Range = new(70_000, 79_999) }
+        };
+        var response = await client.SendAsync(asking);
+        var footage = await response.Content.ReadAsByteArrayAsync();
+        await site.Close();
+
+        Assert.Equal(raw[70_000..80_000], footage);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Open_ServesTheFootageInItsMediaType(IFreshMemories memories)
     {
         var memory = memories.Memory();

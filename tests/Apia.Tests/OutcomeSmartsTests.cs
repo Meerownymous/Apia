@@ -1,3 +1,4 @@
+using OneOf;
 using Xunit;
 
 namespace Apia.Tests;
@@ -37,4 +38,12 @@ public sealed class OutcomeSmartsTests
 
         Assert.Empty(steps);
     }
+
+    [Fact]
+    public async Task Match_AnswersTheFifthCase_OfAnOutcomeOfFive() =>
+        Assert.Equal(
+            "fifth",
+            await Task.FromResult<OneOf<int, string, bool, double, char>>('x')
+                .Match(_ => "first", _ => "second", _ => "third", _ => "fourth", _ => "fifth")
+        );
 }

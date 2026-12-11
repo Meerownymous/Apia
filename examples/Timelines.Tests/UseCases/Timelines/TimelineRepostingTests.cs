@@ -227,13 +227,11 @@ public sealed class TimelineRepostingTests
             .Plant(memory);
 
         Assert.True(
-            (
-                await new TimelineReposting(
-                    memory.Branches(),
-                    () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-                )
-                    .Run(new(person, reading.TimelineId, postId, "Again"))
+            await new TimelineReposting(
+                memory.Branches(),
+                () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
             )
+                .Run(new(person, reading.TimelineId, postId, "Again"))
                 .Match(_ => false, _ => false, _ => false, _ => true, _ => false)
         );
     }
@@ -259,18 +257,16 @@ public sealed class TimelineRepostingTests
             .Plant(memory);
 
         Assert.True(
-            (
-                await new TimelineReposting(
-                    new CommitRacingBranches(
-                        memory.Branches(),
-                        () =>
-                            new PostDeletion(memory.Branches())
-                                .Run(new(person, postId))
-                    ),
-                    () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-                )
-                    .Run(new(person, reading.TimelineId, postId, "Again"))
+            await new TimelineReposting(
+                new CommitRacingBranches(
+                    memory.Branches(),
+                    () =>
+                        new PostDeletion(memory.Branches())
+                            .Run(new(person, postId))
+                ),
+                () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
             )
+                .Run(new(person, reading.TimelineId, postId, "Again"))
                 .Match(_ => false, _ => false, _ => false, _ => false, _ => true)
         );
     }
@@ -332,18 +328,16 @@ public sealed class TimelineRepostingTests
             .Plant(memory);
 
         Assert.True(
-            (
-                await new TimelineReposting(
-                    new CommitRacingBranches(
-                        memory.Branches(),
-                        () =>
-                            new TimelineDeletion(memory.Branches())
-                                .Run(new(person, reading.TimelineId))
-                    ),
-                    () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-                )
-                    .Run(new(person, reading.TimelineId, postId, "Again"))
+            await new TimelineReposting(
+                new CommitRacingBranches(
+                    memory.Branches(),
+                    () =>
+                        new TimelineDeletion(memory.Branches())
+                            .Run(new(person, reading.TimelineId))
+                ),
+                () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
             )
+                .Run(new(person, reading.TimelineId, postId, "Again"))
                 .Match(_ => false, _ => false, _ => false, _ => false, _ => true)
         );
     }

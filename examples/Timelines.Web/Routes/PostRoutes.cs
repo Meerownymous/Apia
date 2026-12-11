@@ -84,12 +84,10 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
                 )
             )
             .Match(
-                image => Results.Stream(
-                    body => Copy(image, body),
-                    image.Details().MediaType
-                ),
-                _ => Results.NotFound()
-            );
+                image => Streamed(image, image.Details().MediaType),
+                _ => Task.FromResult<IResult>(Results.NotFound())
+            )
+            .Unwrap();
 
     /// <summary>The footage of the post's video, streamed out of the memory in its own media type.</summary>
     private static Task<IResult> VideoShown(IMemory memory, string person, Guid postId) =>
@@ -104,29 +102,25 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
                 )
             )
             .Match(
-                video => Results.Stream(
-                    body => Copy(video, body),
-                    video.Details().MediaType
-                ),
-                _ => Results.NotFound()
-            );
+                video => Streamed(video, video.Details().MediaType),
+                _ => Task.FromResult<IResult>(Results.NotFound())
+            )
+            .Unwrap();
 
     /// <summary>The post that shows what the given post shows, in the timeline the request names.</summary>
-    private static async Task<IResult> Reposted(IMemory memory, Func<DateTime> now, string person, Guid postId, NewRepost repost) =>
-        (
-            await memory.OwnedUseCase(
-                wish => wish.OwnerId,
-                owned => new TimelineReposting(owned.Branches(), now)
-            )
-                .Run(
-                    new(
-                        Id(person),
-                        repost.TimelineId,
-                        postId,
-                        repost.Caption
-                    )
-                )
+    private static Task<IResult> Reposted(IMemory memory, Func<DateTime> now, string person, Guid postId, NewRepost repost) =>
+        memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new TimelineReposting(owned.Branches(), now)
         )
+            .Run(
+                new(
+                    Id(person),
+                    repost.TimelineId,
+                    postId,
+                    repost.Caption
+                )
+            )
             .Match(
                 posted => Results.Ok(posted),
                 _ => Results.NotFound(),
@@ -158,12 +152,13 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
                 new Visitor(person)
             );
 
-    /// <summary>Copies the raw data of the blob into the body of the response.</summary>
-    private static async Task Copy<TDetails>(IBlob<TDetails> blob, Stream body)
-    {
-        await using var raw = await blob.Stream();
-        await raw.CopyToAsync(body);
-    }
+    /// <summary>The raw data of the blob as the response, in the given media type and ranges as the request asks.</summary>
+    private static async Task<IResult> Streamed<TDetails>(IBlob<TDetails> blob, string mediaType) =>
+        Results.Stream(
+            await blob.Stream(),
+            mediaType,
+            enableRangeProcessing: true
+        );
 
     /// <summary>The label to put on a post.</summary>
     private sealed record NewTag(string Label);

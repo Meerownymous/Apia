@@ -49,6 +49,94 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Entity_StreamsWithTheLengthOfTheRawData_WhenCommitted(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var raw = Enumerable.Range(0, 300_000)
+            .Select(index => (byte)(index * 7 % 251))
+            .ToArray();
+        var id = Guid.NewGuid();
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new AsBlob<Poster>(
+                new Poster(id, "Night"),
+                new GivenContent(
+                    new MemoryStream(raw)
+                )
+            )
+        );
+        await branch.Commit();
+        var blob = await memory.Entity<AsBlob<Poster>>(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var stream = await blob.Stream();
+
+        Assert.Equal(raw.Length, stream.Length);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Entity_StreamsFromTheOffsetSoughtTo_WhenCommitted(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var raw = Enumerable.Range(0, 300_000)
+            .Select(index => (byte)(index * 7 % 251))
+            .ToArray();
+        var id = Guid.NewGuid();
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new AsBlob<Poster>(
+                new Poster(id, "Night"),
+                new GivenContent(
+                    new MemoryStream(raw)
+                )
+            )
+        );
+        await branch.Commit();
+        var blob = await memory.Entity<AsBlob<Poster>>(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var stream = await blob.Stream();
+        using var copy = new MemoryStream();
+        stream.Seek(131_077, SeekOrigin.Begin);
+        await stream.CopyToAsync(copy);
+
+        Assert.Equal(raw[131_077..], copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Entity_StreamsAgainFromTheStart_WhenSoughtBackAfterReadingToTheEnd(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var raw = Enumerable.Range(0, 300_000)
+            .Select(index => (byte)(index * 7 % 251))
+            .ToArray();
+        var id = Guid.NewGuid();
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new AsBlob<Poster>(
+                new Poster(id, "Night"),
+                new GivenContent(
+                    new MemoryStream(raw)
+                )
+            )
+        );
+        await branch.Commit();
+        var blob = await memory.Entity<AsBlob<Poster>>(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var stream = await blob.Stream();
+        await stream.CopyToAsync(Stream.Null);
+        using var copy = new MemoryStream();
+        stream.Seek(0, SeekOrigin.Begin);
+        await stream.CopyToAsync(copy);
+
+        Assert.Equal(raw, copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Entities_Entity_StreamsNoBytes_WhenEmptyRawDataWasCommitted(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
