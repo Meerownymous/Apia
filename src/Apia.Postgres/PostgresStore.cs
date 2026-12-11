@@ -66,15 +66,14 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             session.QueueOperation(
                 new ReadVerifyingOperation(mapping, reads)
             );
-        if (saved.Count >= MIN_BULK_SAVES)
-            await QueueMany(mapping, saved);
-        else
-            StoreEach(saved);
         // A removal in bulk alone stays within the subclass of a document hierarchy.
-        if (removed.Count >= MIN_BULK_REMOVALS || removed.Count > 0 && mapping.DocumentType != typeof(T))
+        var removesInBulk = removed.Count >= MIN_BULK_REMOVALS || removed.Count > 0 && mapping.DocumentType != typeof(T);
+        var savesInBulk = saved.Count >= MIN_BULK_SAVES;
+        if (savesInBulk)
+            await QueueMany(mapping, saved);
+        if (removesInBulk)
             QueueRemoval(removed.ToArray());
-        else
-            RemoveEach(removed);
+        QueueEach(savesInBulk ? [] : saved, removesInBulk ? [] : removed);
     }
 
     /// <summary>The least number of saves that go out in bulk.</summary>
@@ -101,22 +100,23 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         if (await TakesDocumentAlone(mapping))
             QueueUpserts(mapping, saved);
         else
-            StoreEach(saved);
+            QueueEach(saved, []);
         session.QueueSqlCommand("set local enable_seqscan to default");
     }
 
-    /// <summary>Stores each entity in the session.</summary>
-    private void StoreEach(IEnumerable<T> saved)
+    /// <summary>
+    /// Stores each entity in the session and deletes each id, in the order of their ids: of two commits that write the
+    /// same rows in one order, the later one waits for the earlier.
+    /// </summary>
+    private void QueueEach(IEnumerable<T> saved, IEnumerable<Guid> removed)
     {
-        foreach (var entity in saved)
-            session.Store(entity);
-    }
-
-    /// <summary>Deletes each id in the session.</summary>
-    private void RemoveEach(IEnumerable<Guid> removed)
-    {
-        foreach (var id in removed)
-            session.Delete<T>(id);
+        var changes = saved
+            .Select(entity => (Id: identity.Of(entity), Queue: (Action)(() => session.Store(entity))))
+            .Concat(
+                removed.Select(id => (Id: id, Queue: (Action)(() => session.Delete<T>(id))))
+            );
+        foreach (var change in changes.OrderBy(change => change.Id))
+            change.Queue();
     }
 
     /// <summary>
@@ -128,7 +128,10 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// <summary>Queues the saves, many to a statement.</summary>
     private void QueueUpserts(IDocumentType mapping, IReadOnlyCollection<T> saved)
     {
-        foreach (var chunk in saved.Chunk(MAX_SAVES_PER_STATEMENT))
+        foreach (var chunk in
+            saved.OrderBy(identity.Of)
+                .Chunk(MAX_SAVES_PER_STATEMENT)
+        )
             session.QueueOperation(
                 new ChunkUpsertOperation(
                     mapping,

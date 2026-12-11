@@ -30,7 +30,10 @@ public sealed class AllocationDeletionTests
             new BelongingAllocation(allocationId, monday, friday, 100)
         )
             .Plant(memory);
-        await new AllocationDeletion(memory.Branches())
+        await memory.ScopedUseCase(
+            wish => wish.ManagerId,
+            (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Branches(), scopes)
+        )
             .Run(new(managerId, allocationId));
 
         Assert.Empty(
@@ -57,7 +60,7 @@ public sealed class AllocationDeletionTests
             .Plant(memory);
         await memory.ScopedUseCase(
             wish => wish.ManagerId,
-            scopedMemory => new AllocationDeletion(scopedMemory.Branches())
+            (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Branches(), scopes)
         )
             .Run(new(managerId, allocationId));
 
@@ -74,7 +77,10 @@ public sealed class AllocationDeletionTests
         var memory = memories.Memory();
         Assert.IsType<NoSuchAllocation>(
             (
-                await new AllocationDeletion(memory.Branches())
+                await memory.ScopedUseCase(
+                    wish => wish.ManagerId,
+                    (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Branches(), scopes)
+                )
                     .Run(new(Guid.NewGuid(), Guid.NewGuid()))
             ).Value
         );
@@ -106,7 +112,10 @@ public sealed class AllocationDeletionTests
 
         Assert.IsType<NotInTeam>(
             (
-                await new AllocationDeletion(memory.Branches())
+                await memory.ScopedUseCase(
+                    wish => wish.ManagerId,
+                    (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Branches(), scopes)
+                )
                     .Run(new(managerId, allocationId))
             ).Value
         );
@@ -135,7 +144,10 @@ public sealed class AllocationDeletionTests
             )
         )
             .Plant(memory);
-        await new AllocationDeletion(memory.Branches())
+        await memory.ScopedUseCase(
+            wish => wish.ManagerId,
+            (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Branches(), scopes)
+        )
             .Run(new(managerId, allocationId));
 
         Assert.Single(
@@ -163,16 +175,21 @@ public sealed class AllocationDeletionTests
 
         Assert.IsType<StalePlan>(
             (
-                await new AllocationDeletion(
-                    new CommitDelayingBranches(
-                        memory.Branches(),
-                        () =>
-                            new Seed<Employee>(
-                                ada,
-                                new BelongingAllocation(allocationId, monday, friday, 50)
-                            )
-                                .Plant(memory)
-                    )
+                await memory.ScopedUseCase(
+                    wish => wish.ManagerId,
+                    (scopedMemory, scopes) =>
+                        new AllocationDeletion(
+                            new CommitDelayingBranches(
+                                scopedMemory.Branches(),
+                                () =>
+                                    new Seed<Employee>(
+                                        ada,
+                                        new BelongingAllocation(allocationId, monday, friday, 50)
+                                    )
+                                        .Plant(memory)
+                            ),
+                            scopes
+                        )
                 )
                     .Run(new(managerId, allocationId))
             ).Value
@@ -195,16 +212,21 @@ public sealed class AllocationDeletionTests
             new BelongingAllocation(allocationId, monday, friday, 100)
         )
             .Plant(memory);
-        await new AllocationDeletion(
-            new CommitDelayingBranches(
-                memory.Branches(),
-                () =>
-                    new Seed<Employee>(
-                        ada,
-                        new BelongingAllocation(allocationId, monday, friday, 50)
-                    )
-                        .Plant(memory)
-            )
+        await memory.ScopedUseCase(
+            wish => wish.ManagerId,
+            (scopedMemory, scopes) =>
+                new AllocationDeletion(
+                    new CommitDelayingBranches(
+                        scopedMemory.Branches(),
+                        () =>
+                            new Seed<Employee>(
+                                ada,
+                                new BelongingAllocation(allocationId, monday, friday, 50)
+                            )
+                                .Plant(memory)
+                    ),
+                    scopes
+                )
         )
             .Run(new(managerId, allocationId));
 
@@ -236,15 +258,20 @@ public sealed class AllocationDeletionTests
 
         Assert.IsType<StalePlan>(
             (
-                await new AllocationDeletion(
-                    new CommitDelayingBranches(
-                        memory.Branches(),
-                        () =>
-                            new Seed<Team>(
-                                new Team(teamId, managerId, "Development", [])
-                            )
-                                .Plant(memory)
-                    )
+                await memory.ScopedUseCase(
+                    wish => wish.ManagerId,
+                    (scopedMemory, scopes) =>
+                        new AllocationDeletion(
+                            new CommitDelayingBranches(
+                                scopedMemory.Branches(),
+                                () =>
+                                    new Seed<Team>(
+                                        new Team(teamId, managerId, "Development", [])
+                                    )
+                                        .Plant(memory)
+                            ),
+                            scopes
+                        )
                 )
                     .Run(new(managerId, allocationId))
             ).Value

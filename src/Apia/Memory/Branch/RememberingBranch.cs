@@ -27,6 +27,8 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
         return inner.Delete<T>(id);
     }
 
+    public Guid Id<T>(T entity) => inner.Id(entity);
+
     public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
 
     /// <summary>The given recall, its entities answering a repeated read by id with the entity it read before.</summary>

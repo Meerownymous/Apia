@@ -420,4 +420,61 @@ public sealed class RacingCommitTests
 
         Assert.Equal(new[] { 2 }, commitCounts.Distinct());
     }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsEveryOneCommitted_WhenBranchesRaceToDeleteTheManyEntitiesTheOtherSaves(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var commitCounts = new List<int>();
+        var firstUsers = Enumerable.Range(0, 200)
+            .Select(number => new User(Guid.NewGuid(), $"first-{number}"))
+            .ToList();
+        var secondUsers = Enumerable.Range(0, 200)
+            .Select(number => new User(Guid.NewGuid(), $"second-{number}"))
+            .ToList();
+        foreach (var _ in Enumerable.Range(0, 3))
+        {
+            var seedingBranch = memory.Branches()
+                .Branch();
+            foreach (var user in firstUsers.Concat(secondUsers))
+                await seedingBranch.Save(user);
+            await seedingBranch.Commit();
+            var racingBranches = Enumerable.Range(0, 2)
+                .Select(_ =>
+                    memory.Branches()
+                        .Branch()
+                )
+                .ToList();
+            foreach (var user in firstUsers)
+            {
+                await racingBranches[0].Save(user);
+                await racingBranches[1].Delete<User>(user.UserId);
+            }
+            foreach (var user in secondUsers)
+            {
+                await racingBranches[0].Delete<User>(user.UserId);
+                await racingBranches[1].Save(user);
+            }
+            var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            // Held in a variable: the commits have to be scheduled and waiting
+            // before the gate opens, or they start one after another and never race at all.
+            var commits = racingBranches
+                .Select(branch => Task.Run(async () =>
+                {
+                    await release.Task;
+                    return await branch.Commit();
+                }))
+                .ToList();
+            release.SetResult();
+            commitCounts.Add(
+                (await Task.WhenAll(commits))
+                    .Count(outcome => outcome.Match(_ => true, _ => false))
+            );
+        }
+
+        Assert.Equal(new[] { 2 }, commitCounts.Distinct());
+    }
 }

@@ -9,7 +9,7 @@ public interface IStagings
     /// <summary>The staging of one entity.</summary>
     IStaging<T> Staging<T>();
 
-    /// <summary>What every staging holds, as one write into the given stores.</summary>
+    /// <summary>What every staging holds, as one write into the given stores, in an order of entities that is always the same.</summary>
     IStagedChanges Changes(IStores stores);
 
     /// <summary>The saves and removals of every staging as they stand now, in stagings of their own that rest on no read.</summary>

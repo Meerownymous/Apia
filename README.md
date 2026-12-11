@@ -196,6 +196,7 @@ public interface IBranch
     IRecall Recall();
     Task Save<T>(T entity);
     Task Delete<T>(Guid id);
+    Guid Id<T>(T entity);
     Task<OneOf<Committed, Stale>> Commit();
 }
 ```
@@ -211,12 +212,14 @@ await branch.Commit().Switch(
 
 A commit is `Stale` when an entity the branch read by id has changed since, an id it read as empty
 now holds one, or a stream through `All` or `Matching` or a query answering itself would now answer differently;
-`stale.Answers` names each such question by its query. The commit asks a question again only where another commit
-wrote an entity it opened, beside the branch's own changes as they stood when it asked, and a stale commit leaves the
-stores as they were ([ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md),
-[ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md)). A query is deterministic: one that reads a
-clock or a random number answers Stale whenever it is asked again. Two answers are the same where they show the same
-values, so an answer that shows none, such as a query's blob, answers Stale once another commit wrote its entities.
+`stale.Answers` names each such question by its query, and `stale.AnswerChanged(query)` tells whether it is this one.
+The commit asks a question again only where another commit wrote an entity it opened, beside the branch's own changes
+as they stood when it asked, and a stale commit leaves the stores as they were
+([ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md),
+[ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md)). A query is deterministic: one that
+reads a clock or a random number answers Stale whenever it is asked again. Two answers are the same where they show
+the same values, so an answer that shows none, such as a query's blob, answers Stale once another commit wrote its
+entities.
 
 Every commit is all or nothing. Two branches racing over one entity, or deciding on one answer, end as one
 `Committed` and one `Stale` ([ADR-0009](docs/adr/0009-the-one-commit-step-is-the-mediums-own.md)).
@@ -253,7 +256,7 @@ public sealed class ConditionedAuthorScope(Guid authorId) : IScope<Post>
 }
 
 var scoped = new ScopedMemory(
-    memory, new EmptyWarps(), new EmptyScopes().With(new ConditionedAuthorScope(signedInUserId)));
+    memory, new EmptyWarps(), new ChangeForbiddingScopes().With(new ConditionedAuthorScope(signedInUserId)));
 ```
 
 Make one `ScopedMemory` per signed-in user over the shared memory, holding every rule. Where an entity answers to two
@@ -261,7 +264,15 @@ rules, such as tenant and author, one scope states both.
 
 `Condition` hands the rule to the backend as an expression, or answers `None`. An id outside the scope reads as
 `NotFound`. A branch throws `UnauthorizedAccessException` when it stages a save or delete the scope
-denies.
+denies, and a save is held to the entity it replaces as well. `scopes.CanWrite(post)` and `scopes.CanDelete(post)` ask
+ahead.
+
+The scopes start from what holds for every entity without one of its own: with `ChangeForbiddingScopes` everyone sees it
+and nobody changes it, with `EmptyScopes` everyone sees and changes it.
+
+A scope may decide by what the memory holds, such as the teams of a manager. Ask that of a branch and lay the scopes
+around the same branch, through `AsBranches`; its commit is `Stale` where the answer changes
+(`examples/ResourcePlanning/UseCases/ScopedUseCase.cs`).
 
 ## Backends
 

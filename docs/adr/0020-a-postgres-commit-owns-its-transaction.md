@@ -31,8 +31,12 @@ stored by commits that answered Stale.
 - `RetryingCommit` counts `40001`, `40P01` and `23505` as refusals.
 - Marten repeats a batch that failed with a deadlock inside the aborted transaction, and throws the `25P02`
   that comes of it. `DeadlockTransformOperation` goes out in every commit's batch and hands the deadlock
-  on as a `DBConcurrencyException`, which Marten lets pass. Two commits writing the same entities in opposite
-  orders threw without it, in every run of `RacingCommitTests`. A commit takes 1,05 ms with it and 1,03 without.
+  on as a `DBConcurrencyException`, which Marten lets pass. Two commits, each deleting the many
+  entities the other saves, threw without it, as `RacingCommitTests` holds. A commit takes 1,05 ms with it and 1,03 without.
+- Commits write in one order: kinds of entities by name, and within one its rows by id, saves and deletions mixed.
+  Two that meet on the same rows wait for each other. In different orders they locked each other out, and Postgres takes a
+  second to notice that; `PostgresWriteOrderTests` holds it. Many saves or many deletions go out as a statement
+  each, and there the two may still lock each other out, and one tries again.
 - A commit whose batch fails lets its connection forget every statement it has prepared. Npgsql counts a
   statement as prepared whose batch failed between two rows, and the next commit on that connection then
   threw `26000`, which the racing managers of `examples/ResourcePlanning.Tests` found.

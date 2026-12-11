@@ -129,12 +129,13 @@ public sealed class RacingAllocationTests
     {
         var outcome = await memory.ScopedUseCase(
             given => given.ManagerId,
-            scopedMemory =>
+            (scopedMemory, scopes) =>
                 new AllocationCreation(
                     new CommitDelayingBranches(
                         scopedMemory.Branches(),
                         workAhead
-                    )
+                    ),
+                    scopes
                 )
         )
             .Run(wish);

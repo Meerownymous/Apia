@@ -1,12 +1,10 @@
 using Apia;
 using Apia.Memory;
+using Apia.Memory.Branch;
 using Apia.Memory.Scope;
 using Apia.Query;
 using ResourcePlanning.UseCases.Allocations;
 using ResourcePlanning.UseCases.Employees;
-using ResourcePlanning.UseCases.Projects;
-using ResourcePlanning.UseCases.Teams;
-using ResourcePlanning.UseCases.Teams.SharedQueries;
 
 namespace ResourcePlanning.UseCases;
 
@@ -14,52 +12,57 @@ namespace ResourcePlanning.UseCases;
 /// A use case that runs in the memory of the employee who wishes it: a manager sees the whole department and changes
 /// the allocations of their teams, and everyone else sees their own allocations and changes none.
 /// </summary>
+/// <remarks>It runs on one branch, whose commit is Stale where the teams of the employee change meanwhile.</remarks>
 public sealed class ScopedUseCase<TWish, TOutcome>(
     IMemory memory,
     Func<TWish, Guid> wishAsEmployeeId,
-    Func<IMemory, IUseCase<TWish, TOutcome>> memoryAsUseCase
+    Func<IMemory, IScopes, IUseCase<TWish, TOutcome>> useCase
 )
     : UseCaseEnvelope<TWish, TOutcome>(async wish =>
     {
-        var employeeId = wishAsEmployeeId(wish);
-        var teams = await memory.Aggregate(
-            new TeamsByManagerQuery(employeeId)
-        )
-            .ToListAsync();
-        var scopes = teams.Count > 0
-            ? ManagerScopes(teams)
-            : EmployeeScopes(employeeId);
-        return await memoryAsUseCase(
+        var branch = memory.Branches()
+            .Branch();
+        var scopes = await EmployeeScopes(
+            branch,
+            wishAsEmployeeId(wish)
+        );
+        return await useCase(
             new ScopedMemory(
-                memory,
+                new AsMemory(
+                    memory.Recall(),
+                    new AsBranches(branch)
+                ),
                 new EmptyWarps(),
                 scopes
-            )
+            ),
+            scopes
         )
             .Run(wish);
     })
 {
-    /// <summary>The whole department visible, the allocations of the teams changeable.</summary>
-    private static IScopes ManagerScopes(IReadOnlyCollection<Team> teams) =>
-        TeamAndProjectScopes()
-            .With(new ChangeForbiddingScope<Employee>())
-            .With(
-                new ManagerScope(teams)
-            );
+    /// <summary>The scopes of the employee, which are a manager's where a team is theirs.</summary>
+    private static async Task<IScopes> EmployeeScopes(IBranch branch, Guid employeeId)
+    {
+        // Asked of the branch the use case commits, which protects the answer.
+        var teams = await branch.Aggregate(
+            new TeamsByManagerQuery(employeeId)
+        )
+            .ToListAsync();
+        return teams.Count > 0
+            ? new ChangeForbiddingScopes()
+                .With(
+                    new ManagerScope(teams)
+                )
+            : OwnAllocationScopes(employeeId);
+    }
 
-    /// <summary>The employee and their allocations visible, and nothing changeable.</summary>
-    private static IScopes EmployeeScopes(Guid employeeId) =>
-        TeamAndProjectScopes()
+    /// <summary>The employee and their allocations, apart from teams and projects the only ones visible, and nothing changeable.</summary>
+    private static IScopes OwnAllocationScopes(Guid employeeId) =>
+        new ChangeForbiddingScopes()
             .With(
                 new EmployeeScope<Employee>(employee => employee.EmployeeId, employeeId)
             )
             .With(
                 new EmployeeScope<Allocation>(allocation => allocation.EmployeeId, employeeId)
             );
-
-    /// <summary>Teams and projects, visible for everyone and changeable for nobody.</summary>
-    private static IScopes TeamAndProjectScopes() =>
-        new EmptyScopes()
-            .With(new ChangeForbiddingScope<Team>())
-            .With(new ChangeForbiddingScope<Project>());
 }
