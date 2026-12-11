@@ -1,12 +1,14 @@
 using System.Collections.Concurrent;
+using Apia.Identity;
 using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch.Revisions;
 
 /// <summary>
-/// The given stores, noting every revision of the entities they read, as read in the given stagings.
+/// The given stores, noting every revision of the entities they read, as read in the given stagings; an entity
+/// without an identity has no revision.
 /// </summary>
-public sealed class RevisionNotingStores(IStores inner, IStagings stagings) : IStores
+public sealed class RevisionNotingStores(IStores inner, IIdentities identities, IStagings stagings) : IStores
 {
     private readonly ConcurrentDictionary<Type, object> notingStores = new();
 
@@ -14,9 +16,14 @@ public sealed class RevisionNotingStores(IStores inner, IStagings stagings) : IS
         (IStore<T>)notingStores.GetOrAdd(typeof(T), static (_, stores) => stores.NotingStore<T>(), this);
 
     private IStore<T> NotingStore<T>() =>
-        new RevisionNotingStore<T>(
-            inner.Store<T>(),
-            inner.Store<Revision<T>>(),
-            stagings.Staging<Revision<T>>()
-        );
+        identities.Identity<Revision<T>>()
+            .Match<IStore<T>>(
+                _ =>
+                    new RevisionNotingStore<T>(
+                        inner.Store<T>(),
+                        inner.Store<Revision<T>>(),
+                        stagings.Staging<Revision<T>>()
+                    ),
+                _ => inner.Store<T>()
+            );
 }

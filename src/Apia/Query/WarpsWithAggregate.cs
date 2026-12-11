@@ -24,11 +24,9 @@ public sealed class WarpsWithAggregate<TQuery, TResult>(
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall) =>
         inner.Result(query, recall);
 
-    public IWarps Within(IScopes scopes) =>
-        warp.Bypasses(scopes)
-            ? inner.Within(scopes)
-            : new WarpsWithAggregate<TQuery, TResult>(
-                inner.Within(scopes),
-                warp
-            );
+    public bool Bypasses<T>(IAggregateQuery<T> query, IScopes scopes) =>
+        query is TQuery && warp.Bypasses(scopes) || inner.Bypasses(query, scopes);
+
+    public bool Bypasses<T>(IProjectionQuery<T> query, IScopes scopes) =>
+        inner.Bypasses(query, scopes);
 }

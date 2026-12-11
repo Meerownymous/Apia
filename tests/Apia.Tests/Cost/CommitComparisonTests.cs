@@ -31,9 +31,8 @@ public sealed class CommitComparisonTests
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
         );
-        var inTurn = new TurnTakingStores(guard, stores);
         var branches = new StoreBranches(
-            inTurn,
+            new TurnTakingStores(guard, stores),
             identities,
             new TurnTakingCommit(
                 guard,
@@ -76,9 +75,8 @@ public sealed class CommitComparisonTests
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
         );
-        var inTurn = new TurnTakingStores(guard, stores);
         var branches = new StoreBranches(
-            inTurn,
+            new TurnTakingStores(guard, stores),
             identities,
             new TurnTakingCommit(
                 guard,

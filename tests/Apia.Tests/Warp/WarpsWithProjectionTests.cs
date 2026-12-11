@@ -1,4 +1,3 @@
-using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
@@ -28,63 +27,67 @@ public sealed class WarpsWithProjectionTests
         );
 
     [Fact]
-    public async Task Within_KeepAWarpThatBypassesNone() =>
-        Assert.Equal(
-            41,
-            await new EmptyWarps()
+    public void Bypasses_IsFalse_WhenTheScopesCoverNothingTheWarpReads() =>
+        Assert.False(
+            new EmptyWarps()
                 .With(
                     new GivenMeasurementCountWarp(41)
                 )
-                .Within(
+                .Bypasses(
+                    new MeasurementCountQuery(),
                     new EmptyScopes()
                         .With(
                             new AuthorScope(Guid.NewGuid())
                         )
                 )
-                .Result(
-                    new MeasurementCountQuery(),
-                    new RamMemory(new ExampleBlueprint())
-                        .Recall()
-                )
-                .Match(result => result, _ => Task.FromResult(0))
         );
 
     [Fact]
-    public void Within_LeaveOutAWarpThatReadsWhatTheScopesCover() =>
+    public void Bypasses_IsTrue_WhenTheScopesCoverWhatTheWarpReads() =>
         Assert.True(
             new EmptyWarps()
                 .With(
                     new GivenPostCountWarp(41)
                 )
-                .Within(
+                .Bypasses(
+                    new PostCountQuery(Guid.NewGuid()),
                     new EmptyScopes()
                         .With(
                             new AuthorScope(Guid.NewGuid())
                         )
                 )
-                .Result(
-                    new PostCountQuery(Guid.NewGuid()),
-                    new RamMemory(new ExampleBlueprint())
-                        .Recall()
-                )
-                .Match(_ => false, _ => true)
         );
 
     [Fact]
-    public void Within_KeepTheAggregateWarpTheyExtend() =>
+    public void Bypasses_IsFalse_ForAnotherProjection() =>
+        Assert.False(
+            new EmptyWarps()
+                .With(
+                    new GivenPostCountWarp(41)
+                )
+                .Bypasses(
+                    new MeasurementCountQuery(),
+                    new EmptyScopes()
+                        .With(
+                            new AuthorScope(Guid.NewGuid())
+                        )
+                )
+        );
+
+    [Fact]
+    public void Bypasses_IsTrue_WhenTheScopesCoverWhatTheAggregateWarpTheyExtendReads() =>
         Assert.True(
             new EmptyWarps()
                 .With(new BlankUserFeedWarp())
                 .With(
                     new GivenPostCountWarp(41)
                 )
-                .Within(new EmptyScopes())
-                .Results(
+                .Bypasses(
                     new UserFeedQuery(Guid.NewGuid(), 3),
-                    new RamMemory(new ExampleBlueprint())
-                        .Recall(),
-                    new AlwaysTrue<UserPostSummary>()
+                    new EmptyScopes()
+                        .With(
+                            new AuthorScope(Guid.NewGuid())
+                        )
                 )
-                .Match(_ => true, _ => false)
         );
 }

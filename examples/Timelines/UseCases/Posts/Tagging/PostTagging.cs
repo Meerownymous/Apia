@@ -18,10 +18,12 @@ public sealed class PostTagging(IBranches branches)
         var known = await branch.Recall()
             .Entity<Post>(wish.PostId)
             .Match(_ => true, _ => false);
-        var labelled = !string.IsNullOrWhiteSpace(wish.Label);
         var tag = NewTag(wish);
         return await answer.Require(known, () => new NoSuchPost(wish.PostId))
-            .Require(labelled, () => new Unacceptable("A tag needs a label."))
+            .Require(
+                !string.IsNullOrWhiteSpace(wish.Label),
+                () => new Unacceptable("A tag needs a label.")
+            )
             .Then(async () =>
             {
                 await branch.Save(tag);

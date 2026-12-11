@@ -42,8 +42,9 @@ public sealed class TimelinesByOwnerTests
     public async Task Run_LeavesOutTheTimelinesOfOtherPeople(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new Seed<Timeline>(
+            new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel")
+        )
             .Plant(memory);
 
         Assert.Empty(

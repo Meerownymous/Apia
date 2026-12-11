@@ -55,10 +55,9 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             );
     }
 
-    public IWarps Within(IScopes scopes) =>
-        new AnswerVerifyingWarps(
-            inner.Within(scopes)
-        );
+    public bool Bypasses<T>(IAggregateQuery<T> query, IScopes scopes) => inner.Bypasses(query, scopes);
+
+    public bool Bypasses<T>(IProjectionQuery<T> query, IScopes scopes) => inner.Bypasses(query, scopes);
 
     /// <summary>The warp's results, streamed once the query's own implementation has answered the same.</summary>
     private async IAsyncEnumerable<T> Verified<T>(
@@ -82,11 +81,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             // A scope tests the results themselves, one by one.
             PastRecall(openedEntities, recalledEntities)
                 .Where(entity => entity.Key != $"{typeof(T)}")
-                .Where(entity =>
-                    inner.Within(entity.Value)
-                        .Results(query, recall, new AlwaysTrue<T>())
-                        .Match(_ => true, _ => false)
-                )
+                .Where(entity => !inner.Bypasses(query, entity.Value))
         );
         foreach (var result in answer)
             yield return result;
@@ -111,11 +106,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
                 )
             ),
             PastRecall(openedEntities, recalledEntities)
-                .Where(entity =>
-                    inner.Within(entity.Value)
-                        .Result(query, recall)
-                        .Match(_ => true, _ => false)
-                )
+                .Where(entity => !inner.Bypasses(query, entity.Value))
         );
         return answer;
     }

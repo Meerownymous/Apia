@@ -17,7 +17,7 @@ Protecting reads by id alone let two branches each count 99 bookings for 100 sea
 3. **Canonical comparison**: answers compare by canonical serialisation or its hash, order-independent unless the query sets an order. Queries are deterministic. Amended by [ADR-0038](0038-a-type-version-is-written-with-the-commit.md).
 4. **Only affected queries**: each entity type has a commit counter; a question is asked again when a type its query opened was written since. Amended by [ADR-0038](0038-a-type-version-is-written-with-the-commit.md).
 5. **Stale names the query**.
-6. **Postgres warps** asked again run inside the commit transaction.
+6. **Postgres warps** asked again run inside the commit transaction. Amended by [ADR-0039](0039-a-query-its-warp-answers-is-a-question-too.md).
 7. **Locks follow reads**: query decisions lock their declared types, in a fixed order. Reads by id and fresh ids take no lock. Amended by [ADR-0009](0009-the-one-commit-step-is-the-mediums-own.md) and [ADR-0038](0038-a-type-version-is-written-with-the-commit.md).
 8. **Two stages**: questions are asked again before the lock; inside it, commit counters are compared. Amended by [ADR-0038](0038-a-type-version-is-written-with-the-commit.md).
 
