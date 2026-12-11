@@ -1,19 +1,20 @@
 using Apia.Memory;
-using SocialNetwork.Backend;
+using Apia.Postgres;
+using Apia.Query;
 using SocialNetwork.SocialGraph.UseCases.Follows;
 
 namespace SocialNetwork.SocialGraph.Backend;
 
 /// <summary>Who follows whom, kept in a Postgres schema.</summary>
 public sealed class PostgresSocialGraphMemory(string connection, string schema) : MemoryEnvelope(
-    new MappedPostgresMemory(
+    new PostgresMemory(
         connection,
         schema,
-        new SocialGraphBlueprint(),
-        options =>
-            options.Schema.For<Follow>()
-                .Identity(follow => follow.FollowId)
-                .Index(follow => follow.FollowerId)
-                .Index(follow => follow.FollowedId)
+        new EmptyWarps(),
+        [
+            new MemberIndexingPolicy<Follow>(follow => follow.FollowerId),
+            new MemberIndexingPolicy<Follow>(follow => follow.FollowedId)
+        ],
+        new SocialGraphBlueprint()
     )
 );

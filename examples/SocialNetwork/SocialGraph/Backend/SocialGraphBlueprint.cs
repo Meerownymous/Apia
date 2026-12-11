@@ -5,5 +5,5 @@ namespace SocialNetwork.SocialGraph.Backend;
 
 /// <summary>A blueprint of follows.</summary>
 public sealed class SocialGraphBlueprint() : BlueprintEnvelope(
-    new EntityBlueprint<Follow>(new FollowIdentity())
+    new EntityBlueprint<Follow>(follow => follow.FollowId)
 );

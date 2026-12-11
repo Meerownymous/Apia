@@ -33,8 +33,10 @@ The connection string gets, wherever it names no value of its own:
 | `Max Auto Prepare` | 32 ([ADR-0021](0021-a-postgres-store-streams-and-saves-many-entities-at-once.md)) |
 
 The commit turn is as wide as the pool. Marten keeps its own schema and creates and updates it as it does
-by default; a second argument ahead of the identities names another schema. Added stores and further
-Marten settings stay with the constructor that takes a document store. Warps come with a connection string
+by default; a second argument ahead of the identities names another schema. Policies of Marten's document tables
+follow the warps: `new MemberIndexingPolicy<Like>(like => like.PostId)` indexes a member that conditions ask by.
+Over 50 000 posts of 5 000 authors, `Matching` on the author takes 0,34 ms with the index and 11,5 ms without.
+Added stores and further Marten settings stay with the constructor that takes a document store. Warps come with a connection string
 too ([ADR-0028](0028-a-blueprint-is-built-in-a-storage.md)).
 
 ## Why
@@ -49,9 +51,10 @@ refuses a commit saving such a type with `InvalidOperationException`; Ram and Fi
 document under one of its members, so under Marten's own convention an identity reading another member
 would save under one id and be looked up under another.
 
-Reads and removals of such a type, and of a type given no identity at all, fall to Marten's convention:
-where it finds no `Id`, they throw `InvalidDocumentException`, where Ram and File answer `NotFound` and
-`Committed`.
+Reads and removals of such an entity throw the same `InvalidOperationException`. An entity given no identity at
+all is refused on every backend, as a save, a removal and a read alike: `No identity was given for Follow. Compose
+the memory with an EntityBlueprint<Follow>.` A read of the wrong memory would otherwise answer as an empty one.
+`IdentityVerifyingStores` holds the reads of every backend to it.
 
 A member identity reads a member of the entity itself. `With` refuses every other expression with
 `ArgumentException`, on every backend.
@@ -90,7 +93,8 @@ create the schema ahead.
 - A caller who names a `Maximum Pool Size` sets the turn with it.
 - Each memory holds a pool of its own for the life of the process. A stock server's 100 connections serve four of them.
 - Behind a pooler that keeps no prepared statements, the connection string says `Max Auto Prepare=0`.
-- `PostgresMemoryTests` names how a type without an id member answers.
+- `PostgresMemoryTests` names how an entity without an id member answers, and `IdentifiedMemoryTests` how one
+  without an identity does, on every backend.
 - `PostgresMemoryTests` holds that first commits go through a turn as wide as the pool. It fails against
   f5b40cd.
 - `IdentifiedMemoryTests` holds the short compositions to the same answers on every backend.

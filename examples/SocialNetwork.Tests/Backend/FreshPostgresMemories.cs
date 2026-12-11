@@ -9,24 +9,24 @@ public sealed class FreshPostgresMemories(string connection)
     : FreshMemoriesEnvelope(
         () =>
             new PostgresMembershipMemory(
-                IdleLimited(connection),
+                Narrowed(connection),
                 FreshSchema()
             ),
         () =>
             new PostgresSocialGraphMemory(
-                IdleLimited(connection),
+                Narrowed(connection),
                 FreshSchema()
             ),
         () =>
             new PostgresDiscussionMemory(
-                IdleLimited(connection),
+                Narrowed(connection),
                 FreshSchema()
             )
     )
 {
-    /// <summary>The connection string, whose idle connections close after a second.</summary>
-    private static string IdleLimited(string connection) =>
-        $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1";
+    /// <summary>The connection string with a pool of twelve, whose idle connections close after a second.</summary>
+    private static string Narrowed(string connection) =>
+        $"{connection};Maximum Pool Size=12;Connection Idle Lifetime=1;Connection Pruning Interval=1";
 
     /// <summary>The name of a new schema.</summary>
     private static string FreshSchema() => $"social_network_{Guid.NewGuid():N}";

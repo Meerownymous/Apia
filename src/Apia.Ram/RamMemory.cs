@@ -51,13 +51,16 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
         );
-        var turnTakingStores = new TurnTakingStores(guard, stores);
+        var verifyingStores = new IdentityVerifyingStores(
+            identities,
+            new TurnTakingStores(guard, stores)
+        );
         return new AsMemory(
             new AsRecall(
-                new AllStoredEntities(turnTakingStores)
+                new AllStoredEntities(verifyingStores)
             ),
             new StoreBranches(
-                turnTakingStores,
+                verifyingStores,
                 identities,
                 new TurnTakingCommit(
                     guard,

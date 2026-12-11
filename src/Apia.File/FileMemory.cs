@@ -67,12 +67,13 @@ public sealed class FileMemory(
             new PublicationFinishingChangeStagingStores(changeStagingStores, readers),
             changeSet
         );
+        var verifyingStores = new IdentityVerifyingStores(identities, stores);
         return new AsMemory(
             new AsRecall(
-                new AllStoredEntities(stores)
+                new AllStoredEntities(verifyingStores)
             ),
             new StoreBranches(
-                stores,
+                verifyingStores,
                 identities,
                 new TurnTakingCommit(
                     new DirectoryGuard(

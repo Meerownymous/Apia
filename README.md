@@ -104,6 +104,17 @@ and File.
 tables in Marten's default schema, and takes another schema as a second argument ahead of the blueprints. Make
 one per process.
 
+A member that conditions ask by wants an index once its entities are many. The composition names it:
+
+```csharp
+var inPostgres = new PostgresMemory(
+    connection,
+    "shop",
+    new EmptyWarps(),
+    [new MemberIndexingPolicy<Post>(post => post.AuthorId)],
+    new ShopBlueprint());
+```
+
 It runs on a pool of 20 connections with as many commits at once, and keeps 32 statements prepared. A
 connection string naming `Maximum Pool Size` or `Max Auto Prepare` sets its own
 ([ADR-0027](docs/adr/0027-a-postgres-memory-is-composed-from-a-connection-string.md)).
@@ -223,7 +234,9 @@ Every commit is all or nothing. Two branches racing over one entity, or deciding
 
 ## Modelling
 
-- **A decision** rests on entities read by id through the branch, which the commit protects.
+- **A decision** rests on entities read by id through the branch, which the commit protects. What is read from another
+  memory, such as another bounded context's, stands outside that protection and may have changed by the commit: rest a
+  decision on it where it stays true once it is true, or keep what the decision needs in the branch's own memory.
 - **A rule that must hold**, such as seats left or a unique name, gets an entity of its own that every writer reads by
   id and saves: the concert with its booked seats, the claim on the name. Racing writers meet on it.
 - **A fact that exists once** derives its id from its natural key: a like from the user and the post, a username from
@@ -234,7 +247,10 @@ Every commit is all or nothing. Two branches racing over one entity, or deciding
   changed. A branch commits once.
 - **A blob** stands on its own: entities refer to it by id, and it goes when it is deleted itself. What you search by
   stands in an entity that refers to it.
-- **A bounded context** has one memory, composed once. An entity that belongs in another system belongs in another bounded
+- **A text** is kept by every backend where it holds no NUL and no half of a surrogate pair; a save or a condition with
+  any other throws InvalidOperationException.
+- **A bounded context** has one memory, composed once, whose blueprints name all its entities: reading one that they
+  leave out throws InvalidOperationException, on every backend. An entity that belongs in another system belongs in another bounded
   context with a memory of its own.
 
 ## Scopes

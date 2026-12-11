@@ -12,6 +12,6 @@ public interface IRecall
     /// <summary>The result of the given projection query.</summary>
     Task<T> Projection<T>(IProjectionQuery<T> query);
 
-    /// <summary>The entities.</summary>
+    /// <summary>The entities; those without an identity throw InvalidOperationException.</summary>
     IEntities<T> Entities<T>();
 }

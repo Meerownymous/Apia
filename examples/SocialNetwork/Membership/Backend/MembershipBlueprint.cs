@@ -5,5 +5,5 @@ namespace SocialNetwork.Membership.Backend;
 
 /// <summary>A blueprint of members.</summary>
 public sealed class MembershipBlueprint() : BlueprintEnvelope(
-    new EntityBlueprint<Member>(new MemberIdentity())
+    new EntityBlueprint<Member>(member => member.MemberId)
 );

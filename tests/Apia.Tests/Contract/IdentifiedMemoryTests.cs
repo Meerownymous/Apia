@@ -125,4 +125,79 @@ public sealed class IdentifiedMemoryTests
             ).Message
         );
     }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Entities_Entity_Fails_ForAnEntityNoIdentityWasGivenFor(ITheoryMemory memories)
+    {
+        var memory = memories.Memory(
+            new EntityBlueprint<User>(user => user.UserId)
+        );
+
+        Assert.Contains(
+            "No identity was given for Note",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(async () => await memory.Entity<Note>(Guid.NewGuid()))
+            ).Message
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Entities_Matching_Fails_ForAnEntityNoIdentityWasGivenFor(ITheoryMemory memories)
+    {
+        var memory = memories.Memory(
+            new EntityBlueprint<User>(user => user.UserId)
+        );
+
+        Assert.Contains(
+            "No identity was given for Note",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(async () => await
+                    memory.Matching<Note>(note => note.Text == "hello")
+                        .ToListAsync()
+                )
+            ).Message
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Branch_Entity_Fails_ForAnEntityNoIdentityWasGivenFor(ITheoryMemory memories)
+    {
+        var memory = memories.Memory(
+            new EntityBlueprint<User>(user => user.UserId)
+        );
+
+        Assert.Contains(
+            "No identity was given for Note",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(async () => await
+                    memory.Branches()
+                        .Branch()
+                        .Entity<Note>(Guid.NewGuid())
+                )
+            ).Message
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Branch_Delete_Fails_ForAnEntityNoIdentityWasGivenFor(ITheoryMemory memories)
+    {
+        var memory = memories.Memory(
+            new EntityBlueprint<User>(user => user.UserId)
+        );
+
+        Assert.Contains(
+            "No identity was given for Note",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(async () => await
+                    memory.Branches()
+                        .Branch()
+                        .Delete<Note>(Guid.NewGuid())
+                )
+            ).Message
+        );
+    }
 }

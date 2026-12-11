@@ -46,6 +46,21 @@ public sealed class PostgresMemory : MemoryEnvelope
 
     /// <summary>The memory of the connection string in the given schema, with the warps for its queries.</summary>
     public PostgresMemory(string connection, string schema, IWarps warps, params IBlueprint[] blueprints)
+        : this(connection, schema, warps, [], blueprints)
+    {
+    }
+
+    /// <summary>
+    /// The memory of the connection string in the given schema, whose document tables follow the policies, such as a
+    /// <see cref="MemberIndexingPolicy{T}"/>.
+    /// </summary>
+    public PostgresMemory(
+        string connection,
+        string schema,
+        IWarps warps,
+        IReadOnlyCollection<IDocumentPolicy> policies,
+        params IBlueprint[] blueprints
+    )
         : base(
             new ImprintedMemory(
                 warps,
@@ -54,6 +69,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                         Settings(connection),
                         schema,
                         identities,
+                        policies,
                         new ConcurrentDictionary<Type, MemberInfo>()
                     ),
                 blueprints
@@ -101,9 +117,14 @@ public sealed class PostgresMemory : MemoryEnvelope
     }
 
     /// <summary>
-    /// A Marten store over the schema, which keeps its documents under the members noted for them.
+    /// A Marten store over the schema, which keeps its documents under the members noted for them and by the policies.
     /// </summary>
-    private static IDocumentStore Documents(string connection, string schema, IDictionary<Type, MemberInfo> members) =>
+    private static IDocumentStore Documents(
+        string connection,
+        string schema,
+        IReadOnlyCollection<IDocumentPolicy> policies,
+        IDictionary<Type, MemberInfo> members
+    ) =>
         DocumentStore.For(options =>
         {
             options.Connection(connection);
@@ -113,20 +134,23 @@ public sealed class PostgresMemory : MemoryEnvelope
                 if (members.TryGetValue(mapping.DocumentType, out var member))
                     mapping.IdMember = member;
             });
+            foreach (var policy in policies)
+                options.Policies.OnDocuments(policy);
         });
 
     /// <summary>
     /// The memory of the stores in a Marten store of its own in the schema, its commits as wide as the pool of the
-    /// settings, its documents kept under the members noted for them.
+    /// settings, its documents kept under the members noted for them and by the policies.
     /// </summary>
     private static IMemory StoreMemory(
         NpgsqlConnectionStringBuilder settings,
         string schema,
         IIdentities identities,
+        IReadOnlyCollection<IDocumentPolicy> policies,
         IDictionary<Type, MemberInfo> members
     ) =>
         StoreMemory(
-            Documents(settings.ConnectionString, schema, members),
+            Documents(settings.ConnectionString, schema, policies, members),
             new MemberVerifyingIdentities(identities),
             new ProcessGuard(
                 new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)
@@ -146,7 +170,10 @@ public sealed class PostgresMemory : MemoryEnvelope
         IChangeStagingStores<IDocumentSession> changeStagingStores
     )
     {
-        var stores = new SessionOpeningStores(store, identities, changeStagingStores);
+        var stores = new IdentityVerifyingStores(
+            identities,
+            new SessionOpeningStores(store, identities, changeStagingStores)
+        );
         return new AsMemory(
             new AsRecall(
                 new AllStoredEntities(stores)

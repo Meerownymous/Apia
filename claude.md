@@ -176,7 +176,7 @@ Each question has turned a name down before.
 - A use case that writes states what it requires, `answer.Require(known, () => new NoSuchPost(wish.PostId))` for each requirement, and then what it does, `.Then(…)`, whose body saves or deletes, commits and answers. `UseCaseEnvelope` hands it the `IAnswer`.
 - A requirement is stated in the affirmative, and one that takes a call is named in a variable above the chain.
 - The first requirement that fails answers with its refusal and `Then` stays unrun. A test holds each refusal to that.
-- A read that a decision rests on goes by id through the recall of the branch: `branch.Recall().Entity<Post>(wish.PostId)`.
+- A read that a decision rests on goes by id through the recall of the branch: `branch.Recall().Entity<Post>(wish.PostId)`. A read of another context's memory stands outside the protection of the commit; a decision rests on it where it stays true once it is true, and a `//` at the read says why it does.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScope` per entity names the owner.
 - An application declares two interfaces of its own, `IUseCase` and `IAnswer`. A step that several use cases take is a private method in each.
 
