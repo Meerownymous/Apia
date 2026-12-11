@@ -187,13 +187,17 @@ public sealed class FollowCreationTests
         var followCounts = new List<int>();
         foreach (var _ in Enumerable.Range(0, ROUNDS))
         {
-            var wish = new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId);
-            var outcomes = await creations.Run(
-                Enumerable.Repeat(wish, RACERS)
-                    .ToList()
-            );
             followCounts.Add(
-                outcomes.Count(outcome => outcome.Match(_ => true, _ => false, _ => false, _ => false))
+                (
+                    await creations.Run(
+                        Enumerable.Repeat(
+                            new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId),
+                            RACERS
+                        )
+                            .ToList()
+                    )
+                )
+                    .Count(outcome => outcome.Match(_ => true, _ => false, _ => false, _ => false))
             );
         }
 
@@ -214,13 +218,15 @@ public sealed class FollowCreationTests
         var followCounts = new List<int>();
         foreach (var _ in Enumerable.Range(0, ROUNDS))
         {
-            var outcomes = await creations.Run(
-                Enumerable.Range(0, RACERS)
-                    .Select(_ => new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId))
-                    .ToList()
-            );
             followCounts.Add(
-                outcomes.Count(outcome => outcome.Match(_ => true, _ => false, _ => false, _ => false))
+                (
+                    await creations.Run(
+                        Enumerable.Range(0, RACERS)
+                            .Select(_ => new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId))
+                            .ToList()
+                    )
+                )
+                    .Count(outcome => outcome.Match(_ => true, _ => false, _ => false, _ => false))
             );
         }
 

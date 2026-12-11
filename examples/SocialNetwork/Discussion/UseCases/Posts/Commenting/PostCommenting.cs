@@ -15,10 +15,12 @@ public sealed class PostCommenting(IBranches discussion, Func<DateTime> now)
         var known = await branch.Recall()
             .Entity<Post>(wish.PostId)
             .Match(_ => true, _ => false);
-        var worded = !string.IsNullOrWhiteSpace(wish.Text);
         var comment = NewComment(wish, now);
         return await answer.Require(known, () => new NoSuchPost(wish.PostId))
-            .Require(worded, () => new Unacceptable("A comment needs a text."))
+            .Require(
+                !string.IsNullOrWhiteSpace(wish.Text),
+                () => new Unacceptable("A comment needs a text.")
+            )
             .Then(async () =>
             {
                 await branch.Save(comment);

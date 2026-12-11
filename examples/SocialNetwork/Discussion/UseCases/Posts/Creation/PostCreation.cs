@@ -10,9 +10,11 @@ public sealed class PostCreation(IBranches discussion, Func<DateTime> now)
     : UseCaseEnvelope<PostCreation.Wish, OneOf<Post, Unacceptable, Stale>>(async (wish, answer) =>
     {
         var branch = discussion.Branch();
-        var worded = !string.IsNullOrWhiteSpace(wish.Text);
         var post = NewPost(wish, now);
-        return await answer.Require(worded, () => new Unacceptable("A post needs a text."))
+        return await answer.Require(
+            !string.IsNullOrWhiteSpace(wish.Text),
+            () => new Unacceptable("A post needs a text.")
+        )
             .Then(async () =>
             {
                 await branch.Save(post);

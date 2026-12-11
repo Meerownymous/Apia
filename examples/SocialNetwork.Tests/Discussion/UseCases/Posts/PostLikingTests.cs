@@ -138,13 +138,17 @@ public sealed class PostLikingTests
         var likeCounts = new List<int>();
         foreach (var _ in Enumerable.Range(0, ROUNDS))
         {
-            var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
-            var outcomes = await likings.Run(
-                Enumerable.Repeat(wish, RACERS)
-                    .ToList()
-            );
             likeCounts.Add(
-                outcomes.Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
+                (
+                    await likings.Run(
+                        Enumerable.Repeat(
+                            new PostLiking.Wish(Guid.NewGuid(), postId),
+                            RACERS
+                        )
+                            .ToList()
+                    )
+                )
+                    .Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
             );
         }
 
@@ -164,13 +168,15 @@ public sealed class PostLikingTests
         var likeCounts = new List<int>();
         foreach (var _ in Enumerable.Range(0, ROUNDS))
         {
-            var outcomes = await likings.Run(
-                Enumerable.Range(0, RACERS)
-                    .Select(_ => new PostLiking.Wish(Guid.NewGuid(), postId))
-                    .ToList()
-            );
             likeCounts.Add(
-                outcomes.Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
+                (
+                    await likings.Run(
+                        Enumerable.Range(0, RACERS)
+                            .Select(_ => new PostLiking.Wish(Guid.NewGuid(), postId))
+                            .ToList()
+                    )
+                )
+                    .Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
             );
         }
 

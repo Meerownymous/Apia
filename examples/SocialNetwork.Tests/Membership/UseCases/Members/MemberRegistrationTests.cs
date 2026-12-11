@@ -192,13 +192,17 @@ public sealed class MemberRegistrationTests
         var memberCounts = new List<int>();
         foreach (var round in Enumerable.Range(0, ROUNDS))
         {
-            var wish = new MemberRegistration.Wish($"ada-{round}");
-            var outcomes = await registrations.Run(
-                Enumerable.Repeat(wish, RACERS)
-                    .ToList()
-            );
             memberCounts.Add(
-                outcomes.Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
+                (
+                    await registrations.Run(
+                        Enumerable.Repeat(
+                            new MemberRegistration.Wish($"ada-{round}"),
+                            RACERS
+                        )
+                            .ToList()
+                    )
+                )
+                    .Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
             );
         }
 
@@ -215,13 +219,17 @@ public sealed class MemberRegistrationTests
         var refusalCounts = new List<int>();
         foreach (var round in Enumerable.Range(0, ROUNDS))
         {
-            var wish = new MemberRegistration.Wish($"ada-{round}");
-            var outcomes = await registrations.Run(
-                Enumerable.Repeat(wish, RACERS)
-                    .ToList()
-            );
             refusalCounts.Add(
-                outcomes.Count(outcome => outcome.Match(_ => false, _ => false, _ => true))
+                (
+                    await registrations.Run(
+                        Enumerable.Repeat(
+                            new MemberRegistration.Wish($"ada-{round}"),
+                            RACERS
+                        )
+                            .ToList()
+                    )
+                )
+                    .Count(outcome => outcome.Match(_ => false, _ => false, _ => true))
             );
         }
 
@@ -238,16 +246,18 @@ public sealed class MemberRegistrationTests
         var memberCounts = new List<int>();
         foreach (var round in Enumerable.Range(0, ROUNDS))
         {
-            var outcomes = await registrations.Run(
-                [
-                    new($"ada-{round}"),
-                    new($"ADA-{round}"),
-                    new($" Ada-{round}"),
-                    new($"aDa-{round} ")
-                ]
-            );
             memberCounts.Add(
-                outcomes.Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
+                (
+                    await registrations.Run(
+                        [
+                            new($"ada-{round}"),
+                            new($"ADA-{round}"),
+                            new($" Ada-{round}"),
+                            new($"aDa-{round} ")
+                        ]
+                    )
+                )
+                    .Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
             );
         }
 
@@ -264,16 +274,18 @@ public sealed class MemberRegistrationTests
         var answeredUsernames = new List<string>();
         foreach (var round in Enumerable.Range(0, ROUNDS))
         {
-            var outcomes = await registrations.Run(
-                [
-                    new($"ada-{round}"),
-                    new($"ADA-{round}"),
-                    new($" Ada-{round}"),
-                    new($"aDa-{round} ")
-                ]
-            );
             answeredUsernames.AddRange(
-                outcomes.SelectMany(outcome => outcome.Match<string[]>(member => [member.Username], _ => [], _ => []))
+                (
+                    await registrations.Run(
+                        [
+                            new($"ada-{round}"),
+                            new($"ADA-{round}"),
+                            new($" Ada-{round}"),
+                            new($"aDa-{round} ")
+                        ]
+                    )
+                )
+                    .SelectMany(outcome => outcome.Match<string[]>(member => [member.Username], _ => [], _ => []))
             );
         }
 
@@ -296,13 +308,15 @@ public sealed class MemberRegistrationTests
         var memberCounts = new List<int>();
         foreach (var round in Enumerable.Range(0, ROUNDS))
         {
-            var outcomes = await registrations.Run(
-                Enumerable.Range(0, RACERS)
-                    .Select(racer => new MemberRegistration.Wish($"ada-{round}-{racer}"))
-                    .ToList()
-            );
             memberCounts.Add(
-                outcomes.Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
+                (
+                    await registrations.Run(
+                        Enumerable.Range(0, RACERS)
+                            .Select(racer => new MemberRegistration.Wish($"ada-{round}-{racer}"))
+                            .ToList()
+                    )
+                )
+                    .Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
             );
         }
 
