@@ -59,7 +59,7 @@ public sealed class PublicMemberRule : DiagnosticAnalyzer
         return Authored(type)
             .Where(member =>
                 member.DeclaredAccessibility == Accessibility.Public && !member.IsImplicitlyDeclared && !member.IsOverride &&
-                !definedMembers.Contains(member) && !IsExtension(member) && !IsTest(member)
+                !definedMembers.Contains(member) && !IsExtension(member) && !member.IsTest()
             );
     }
 
@@ -79,13 +79,4 @@ public sealed class PublicMemberRule : DiagnosticAnalyzer
                 );
 
     private static bool IsExtension(ISymbol member) => member is IMethodSymbol { IsExtensionMethod: true };
-
-    private static bool IsTest(ISymbol member) =>
-        member.GetAttributes()
-            .Select(attribute => attribute.AttributeClass)
-            .OfType<INamedTypeSymbol>()
-            .Any(attribute =>
-                new Lineage(attribute)
-                    .Any(ancestor => ancestor.ToDisplayString() == "Xunit.FactAttribute")
-            );
 }
