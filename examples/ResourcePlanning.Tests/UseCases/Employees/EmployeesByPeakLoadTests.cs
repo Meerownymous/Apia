@@ -15,18 +15,16 @@ public sealed class EmployeesByPeakLoadTests
     public async Task Run_ListsTheEmployeeWithTheHighestLoadFirst(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var ada = new Employee(Guid.NewGuid(), "Ada");
-        var grace = new Employee(Guid.NewGuid(), "Grace");
         var managerId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
             new Seed<Employee>(
-                ada,
+                new Employee(Guid.NewGuid(), "Ada"),
                 new BelongingAllocation(monday, friday, 20)
             ),
             new Seed<Employee>(
-                grace,
+                new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId),
                 new BelongingAllocation(monday, friday, 30)
             )
@@ -51,15 +49,15 @@ public sealed class EmployeesByPeakLoadTests
     public async Task Run_ListsAnEmployeeWithoutAllocations(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var ada = new Employee(Guid.NewGuid(), "Ada");
-        var grace = new Employee(Guid.NewGuid(), "Grace");
         var managerId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(ada),
             new Seed<Employee>(
-                grace,
+                new Employee(Guid.NewGuid(), "Ada")
+            ),
+            new Seed<Employee>(
+                new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId),
                 new BelongingAllocation(monday, friday, 30)
             )
@@ -84,18 +82,16 @@ public sealed class EmployeesByPeakLoadTests
     public async Task Run_ListsEmployeesOfTheSameLoadByName(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var ada = new Employee(Guid.NewGuid(), "Ada");
-        var grace = new Employee(Guid.NewGuid(), "Grace");
         var managerId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
             new Seed<Employee>(
-                ada,
+                new Employee(Guid.NewGuid(), "Ada"),
                 new BelongingAllocation(monday, friday, 30)
             ),
             new Seed<Employee>(
-                grace,
+                new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId),
                 new BelongingAllocation(monday, friday, 30)
             )
@@ -121,8 +117,6 @@ public sealed class EmployeesByPeakLoadTests
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
-        var grace = new Employee(Guid.NewGuid(), "Grace");
-        var managerId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
@@ -131,8 +125,8 @@ public sealed class EmployeesByPeakLoadTests
                 new BelongingAllocation(monday, friday, 60)
             ),
             new Seed<Employee>(
-                grace,
-                new BelongingTeam(managerId),
+                new Employee(Guid.NewGuid(), "Grace"),
+                new BelongingTeam(Guid.NewGuid()),
                 new BelongingAllocation(monday, friday, 30)
             )
         )
@@ -187,7 +181,6 @@ public sealed class EmployeesByPeakLoadTests
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var monday = new DateOnly(2026, 3, 2);
         var wednesday = monday.AddDays(2);
-        var friday = monday.AddDays(4);
         await new Seed<Employee>(
             ada,
             new BelongingAllocation(monday, wednesday, 30)
@@ -198,7 +191,13 @@ public sealed class EmployeesByPeakLoadTests
             30,
             (
                 await new EmployeesByPeakLoad(memory.Recall())
-                    .Run(new(ada.EmployeeId, wednesday, friday))
+                    .Run(
+                        new(
+                            ada.EmployeeId,
+                            wednesday,
+                            monday.AddDays(4)
+                        )
+                    )
             )
                 .Single()
                 .PeakLoad
@@ -214,10 +213,13 @@ public sealed class EmployeesByPeakLoadTests
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var monday = new DateOnly(2026, 3, 2);
         var wednesday = monday.AddDays(2);
-        var friday = monday.AddDays(4);
         await new Seed<Employee>(
             ada,
-            new BelongingAllocation(wednesday, friday, 30)
+            new BelongingAllocation(
+                wednesday,
+                monday.AddDays(4),
+                30
+            )
         )
             .Plant(memory);
 
@@ -240,15 +242,20 @@ public sealed class EmployeesByPeakLoadTests
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var monday = new DateOnly(2026, 3, 2);
-        var tuesday = monday.AddDays(1);
         var wednesday = monday.AddDays(2);
-        var thursday = monday.AddDays(3);
-        var friday = monday.AddDays(4);
         await new Seed<Employee>(
             ada,
-            new BelongingAllocation(monday, tuesday, 90),
+            new BelongingAllocation(
+                monday,
+                monday.AddDays(1),
+                90
+            ),
             new BelongingAllocation(wednesday, wednesday, 10),
-            new BelongingAllocation(thursday, friday, 80)
+            new BelongingAllocation(
+                monday.AddDays(3),
+                monday.AddDays(4),
+                80
+            )
         )
             .Plant(memory);
 

@@ -17,11 +17,10 @@ public sealed class ScopedUseCaseTests
     public async Task Run_RefusesAManagerToPlanAnotherTeam(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var ada = new Employee(Guid.NewGuid(), "Ada");
         var managerId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         await new Seed<Employee>(
-            ada,
+            new Employee(Guid.NewGuid(), "Ada"),
             new BelongingTeam(managerId)
         )
             .Plant(memory);
@@ -51,11 +50,10 @@ public sealed class ScopedUseCaseTests
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
-        var managerId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         await new Seed<Employee>(
             ada,
-            new BelongingTeam(managerId)
+            new BelongingTeam(Guid.NewGuid())
         )
             .Plant(memory);
 
@@ -83,10 +81,9 @@ public sealed class ScopedUseCaseTests
     public async Task Run_RefusesAManagerToExtendTheirTeam(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var ada = new Employee(Guid.NewGuid(), "Ada");
         var managerId = Guid.NewGuid();
         await new Seed<Employee>(
-            ada,
+            new Employee(Guid.NewGuid(), "Ada"),
             new BelongingTeam(managerId)
         )
             .Plant(memory);
@@ -116,10 +113,9 @@ public sealed class ScopedUseCaseTests
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
-        var managerId = Guid.NewGuid();
         await new Seed<Employee>(
             ada,
-            new BelongingTeam(managerId)
+            new BelongingTeam(Guid.NewGuid())
         )
             .Plant(memory);
 
@@ -147,15 +143,13 @@ public sealed class ScopedUseCaseTests
     public async Task Run_RefusesAManagerToDeleteAnAllocationOfAnotherTeam(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var ada = new Employee(Guid.NewGuid(), "Ada");
-        var managerId = Guid.NewGuid();
         var otherManagerId = Guid.NewGuid();
         var allocationId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         await new Scenario(
             new Seed<Employee>(
-                ada,
-                new BelongingTeam(managerId),
+                new Employee(Guid.NewGuid(), "Ada"),
+                new BelongingTeam(Guid.NewGuid()),
                 new BelongingAllocation(allocationId, monday, monday, 100)
             ),
             new Seed<Employee>(
@@ -187,11 +181,10 @@ public sealed class ScopedUseCaseTests
     public async Task Run_RefusesAManagerToDeleteTheirTeam(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var ada = new Employee(Guid.NewGuid(), "Ada");
         var managerId = Guid.NewGuid();
         var teamId = Guid.NewGuid();
         await new Seed<Employee>(
-            ada,
+            new Employee(Guid.NewGuid(), "Ada"),
             new BelongingTeam(teamId, managerId)
         )
             .Plant(memory);
@@ -219,12 +212,11 @@ public sealed class ScopedUseCaseTests
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
-        var managerId = Guid.NewGuid();
         var allocationId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         await new Seed<Employee>(
             ada,
-            new BelongingTeam(managerId),
+            new BelongingTeam(Guid.NewGuid()),
             new BelongingAllocation(allocationId, monday, monday, 100)
         )
             .Plant(memory);
@@ -251,11 +243,10 @@ public sealed class ScopedUseCaseTests
     public async Task Run_HidesTheAllocationOfAColleague_ReadById(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var ada = new Employee(Guid.NewGuid(), "Ada");
         var allocationId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         await new Seed<Employee>(
-            ada,
+            new Employee(Guid.NewGuid(), "Ada"),
             new BelongingAllocation(allocationId, monday, monday, 100)
         )
             .Plant(memory);

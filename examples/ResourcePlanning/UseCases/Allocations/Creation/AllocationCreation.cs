@@ -50,15 +50,14 @@ public sealed class AllocationCreation(IBranches branches, IScopes scopes)
         wish.FirstDay <= wish.LastDay && wish.CapacityPercent is > 0 and <= FULL_CAPACITY_PERCENT;
 
     /// <summary>What is planned on the employee's fullest day of the period, the wish added, in percent of their capacity.</summary>
-    private static async Task<int> PeakPercent(IBranch branch, Wish wish)
-    {
-        var peakLoad = await branch
-            .Aggregate(
-                new PeakLoadsByEmployeesQuery([wish.EmployeeId], wish.FirstDay, wish.LastDay)
-            )
-            .SingleAsync();
-        return peakLoad.CapacityPercent + wish.CapacityPercent;
-    }
+    private static async Task<int> PeakPercent(IBranch branch, Wish wish) =>
+        (
+            await branch
+                .Aggregate(
+                    new PeakLoadsByEmployeesQuery([wish.EmployeeId], wish.FirstDay, wish.LastDay)
+                )
+                .SingleAsync()
+        ).CapacityPercent + wish.CapacityPercent;
 
     /// <summary>The allocation the wish asks for.</summary>
     private static Allocation NewAllocation(Wish wish) =>

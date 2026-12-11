@@ -157,11 +157,13 @@ public sealed class PostgresWriteOrderTests
         foreach (var _ in Enumerable.Range(0, COMMIT_PAIRS))
         {
             await Committed(memory, seeding);
-            var outcomes = await Task.WhenAll(
-                Task.Run(() => Committed(memory, firstStaging)),
-                Task.Run(() => Committed(memory, secondStaging))
-            );
-            committedCount += outcomes.Count(committed => committed);
+            committedCount += (
+                await Task.WhenAll(
+                    Task.Run(() => Committed(memory, firstStaging)),
+                    Task.Run(() => Committed(memory, secondStaging))
+                )
+            )
+                .Count(committed => committed);
         }
         return committedCount;
     }

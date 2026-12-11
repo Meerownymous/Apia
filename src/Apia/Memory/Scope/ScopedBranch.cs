@@ -64,9 +64,10 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
     /// <summary>Throws where the scope forbids removing the entity with this id.</summary>
     private async Task VerifyRemoval<T>(IScope<T> scope, Guid id)
     {
-        var permitted = await inner.Entity<T>(id)
-            .Match(removed => scope.CanDelete(removed), _ => true);
-        if (!permitted)
+        if (
+            !await inner.Entity<T>(id)
+                .Match(removed => scope.CanDelete(removed), _ => true)
+        )
             throw new UnauthorizedAccessException(
                 $"Cannot delete {typeof(T).Name} {id}: the scope in force does not permit removing it."
             );

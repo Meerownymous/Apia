@@ -43,8 +43,6 @@ public sealed class AllocationsByEmployeeTests
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
-        var grace = new Employee(Guid.NewGuid(), "Grace");
-        var managerId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
@@ -53,8 +51,8 @@ public sealed class AllocationsByEmployeeTests
                 new BelongingAllocation(monday, friday, 60)
             ),
             new Seed<Employee>(
-                grace,
-                new BelongingTeam(managerId),
+                new Employee(Guid.NewGuid(), "Grace"),
+                new BelongingTeam(Guid.NewGuid()),
                 new BelongingAllocation(monday, friday, 30)
             )
         )
@@ -80,7 +78,6 @@ public sealed class AllocationsByEmployeeTests
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var grace = new Employee(Guid.NewGuid(), "Grace");
-        var managerId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
@@ -90,7 +87,7 @@ public sealed class AllocationsByEmployeeTests
             ),
             new Seed<Employee>(
                 grace,
-                new BelongingTeam(managerId),
+                new BelongingTeam(Guid.NewGuid()),
                 new BelongingAllocation(monday, friday, 30)
             )
         )
@@ -115,7 +112,6 @@ public sealed class AllocationsByEmployeeTests
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
-        var grace = new Employee(Guid.NewGuid(), "Grace");
         var managerId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
@@ -125,7 +121,7 @@ public sealed class AllocationsByEmployeeTests
                 new BelongingAllocation(monday, friday, 60)
             ),
             new Seed<Employee>(
-                grace,
+                new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId),
                 new BelongingAllocation(monday, friday, 30)
             )

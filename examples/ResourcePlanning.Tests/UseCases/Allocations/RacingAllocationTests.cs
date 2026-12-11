@@ -94,8 +94,14 @@ public sealed class RacingAllocationTests
     private static AllocationCreation.Wish RacingWish(Guid managerId, Employee employee, Project project)
     {
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
-        return new AllocationCreation.Wish(managerId, employee.EmployeeId, project.ProjectId, monday, friday, 60);
+        return new AllocationCreation.Wish(
+            managerId,
+            employee.EmployeeId,
+            project.ProjectId,
+            monday,
+            monday.AddDays(4),
+            60
+        );
     }
 
     /// <summary>How many of the wishes came true, all of them decided before the first one commits.</summary>
@@ -115,30 +121,36 @@ public sealed class RacingAllocationTests
                 }
             )))
             .ToList();
-        var longestWait = TimeSpan.FromSeconds(30);
-        var decided = await Task.Run(() => decisions.Wait(longestWait));
+        // Every wish is decided before the gate opens.
+        var decided = await Task.Run(() =>
+            decisions.Wait(
+                TimeSpan.FromSeconds(30)
+            )
+        );
         release.SetResult();
-        var outcomes = await Task.WhenAll(racingUseCases);
         return decided
-            ? outcomes.Count(cameTrue => cameTrue)
+            ? (
+                await Task.WhenAll(racingUseCases)
+            )
+                .Count(cameTrue => cameTrue)
             : throw new TimeoutException("A racing wish was refused before its commit.");
     }
 
     /// <summary>Whether the wish comes true, its commit delayed by the given work.</summary>
-    private static async Task<bool> ComesTrue(IMemory memory, AllocationCreation.Wish wish, Func<Task> workAhead)
-    {
-        var outcome = await memory.ScopedUseCase(
-            given => given.ManagerId,
-            (scopedMemory, scopes) =>
-                new AllocationCreation(
-                    new CommitDelayingBranches(
-                        scopedMemory.Branches(),
-                        workAhead
-                    ),
-                    scopes
-                )
+    private static async Task<bool> ComesTrue(IMemory memory, AllocationCreation.Wish wish, Func<Task> workAhead) =>
+        (
+            await memory.ScopedUseCase(
+                given => given.ManagerId,
+                (scopedMemory, scopes) =>
+                    new AllocationCreation(
+                        new CommitDelayingBranches(
+                            scopedMemory.Branches(),
+                            workAhead
+                        ),
+                        scopes
+                    )
+            )
+                .Run(wish)
         )
-            .Run(wish);
-        return outcome.Match(_ => true, _ => false, _ => false, _ => false, _ => false, _ => false);
-    }
+            .Match(_ => true, _ => false, _ => false, _ => false, _ => false, _ => false);
 }

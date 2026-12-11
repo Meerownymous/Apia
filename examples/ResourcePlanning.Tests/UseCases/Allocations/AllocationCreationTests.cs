@@ -103,14 +103,15 @@ public sealed class AllocationCreationTests
         var managerId = Guid.NewGuid();
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
-        var wednesday = monday.AddDays(2);
-        var thursday = monday.AddDays(3);
-        var friday = monday.AddDays(4);
         await new PlannableEmployee(
             ada,
             managerId,
             relaunch,
-            new BelongingAllocation(monday, wednesday, 100)
+            new BelongingAllocation(
+                monday,
+                monday.AddDays(2),
+                100
+            )
         )
             .Plant(memory);
 
@@ -120,7 +121,16 @@ public sealed class AllocationCreationTests
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
                 )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, thursday, friday, 100))
+                    .Run(
+                        new(
+                            managerId,
+                            ada.EmployeeId,
+                            relaunch.ProjectId,
+                            monday.AddDays(3),
+                            monday.AddDays(4),
+                            100
+                        )
+                    )
             ).Value
         );
     }
@@ -134,14 +144,15 @@ public sealed class AllocationCreationTests
         var managerId = Guid.NewGuid();
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
-        var wednesday = monday.AddDays(2);
-        var thursday = monday.AddDays(3);
-        var friday = monday.AddDays(4);
         await new PlannableEmployee(
             ada,
             managerId,
             relaunch,
-            new BelongingAllocation(thursday, friday, 100)
+            new BelongingAllocation(
+                monday.AddDays(3),
+                monday.AddDays(4),
+                100
+            )
         )
             .Plant(memory);
 
@@ -151,7 +162,16 @@ public sealed class AllocationCreationTests
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
                 )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, wednesday, 100))
+                    .Run(
+                        new(
+                            managerId,
+                            ada.EmployeeId,
+                            relaunch.ProjectId,
+                            monday,
+                            monday.AddDays(2),
+                            100
+                        )
+                    )
             ).Value
         );
     }
@@ -165,15 +185,21 @@ public sealed class AllocationCreationTests
         var managerId = Guid.NewGuid();
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
-        var wednesday = monday.AddDays(2);
-        var thursday = monday.AddDays(3);
         var friday = monday.AddDays(4);
         await new PlannableEmployee(
             ada,
             managerId,
             relaunch,
-            new BelongingAllocation(monday, wednesday, 60),
-            new BelongingAllocation(thursday, friday, 60)
+            new BelongingAllocation(
+                monday,
+                monday.AddDays(2),
+                60
+            ),
+            new BelongingAllocation(
+                monday.AddDays(3),
+                friday,
+                60
+            )
         )
             .Plant(memory);
 
@@ -227,12 +253,15 @@ public sealed class AllocationCreationTests
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
         var wednesday = monday.AddDays(2);
-        var friday = monday.AddDays(4);
         await new PlannableEmployee(
             ada,
             managerId,
             relaunch,
-            new BelongingAllocation(wednesday, friday, 60)
+            new BelongingAllocation(
+                wednesday,
+                monday.AddDays(4),
+                60
+            )
         )
             .Plant(memory);
 
@@ -257,7 +286,6 @@ public sealed class AllocationCreationTests
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
         var wednesday = monday.AddDays(2);
-        var friday = monday.AddDays(4);
         await new PlannableEmployee(
             ada,
             managerId,
@@ -272,7 +300,16 @@ public sealed class AllocationCreationTests
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
                 )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, wednesday, friday, 60))
+                    .Run(
+                        new(
+                            managerId,
+                            ada.EmployeeId,
+                            relaunch.ProjectId,
+                            wednesday,
+                            monday.AddDays(4),
+                            60
+                        )
+                    )
             ).Value
         );
     }
@@ -318,12 +355,15 @@ public sealed class AllocationCreationTests
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
         var wednesday = monday.AddDays(2);
-        var friday = monday.AddDays(4);
         await new PlannableEmployee(
             ada,
             managerId,
             relaunch,
-            new BelongingAllocation(monday, friday, 60)
+            new BelongingAllocation(
+                monday,
+                monday.AddDays(4),
+                60
+            )
         )
             .Plant(memory);
 
@@ -348,7 +388,6 @@ public sealed class AllocationCreationTests
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
         var wednesday = monday.AddDays(2);
-        var friday = monday.AddDays(4);
         await new PlannableEmployee(
             ada,
             managerId,
@@ -363,7 +402,16 @@ public sealed class AllocationCreationTests
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
                 )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 60))
+                    .Run(
+                        new(
+                            managerId,
+                            ada.EmployeeId,
+                            relaunch.ProjectId,
+                            monday,
+                            monday.AddDays(4),
+                            60
+                        )
+                    )
             ).Value
         );
     }
@@ -474,7 +522,6 @@ public sealed class AllocationCreationTests
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var managerId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
         await new Scenario(
             new Seed<Employee>(
                 ada,
@@ -489,7 +536,16 @@ public sealed class AllocationCreationTests
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
                 )
-                    .Run(new(managerId, ada.EmployeeId, Guid.NewGuid(), monday, friday, 60))
+                    .Run(
+                        new(
+                            managerId,
+                            ada.EmployeeId,
+                            Guid.NewGuid(),
+                            monday,
+                            monday.AddDays(4),
+                            60
+                        )
+                    )
             ).Value
         );
     }
@@ -502,7 +558,6 @@ public sealed class AllocationCreationTests
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var managerId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
         await new Scenario(
             new Seed<Employee>(
                 ada,
@@ -514,7 +569,16 @@ public sealed class AllocationCreationTests
             wish => wish.ManagerId,
             (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
         )
-            .Run(new(managerId, ada.EmployeeId, Guid.NewGuid(), monday, friday, 60));
+            .Run(
+                new(
+                    managerId,
+                    ada.EmployeeId,
+                    Guid.NewGuid(),
+                    monday,
+                    monday.AddDays(4),
+                    60
+                )
+            );
 
         Assert.Empty(
             await memory.All<Allocation>()
@@ -529,15 +593,13 @@ public sealed class AllocationCreationTests
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var managerId = Guid.NewGuid();
-        var otherManagerId = Guid.NewGuid();
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
         await new Scenario(
             new Seed<Project>(relaunch),
             new Seed<Employee>(
                 ada,
-                new BelongingTeam(otherManagerId)
+                new BelongingTeam(Guid.NewGuid())
             ),
             new Seed<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
@@ -552,7 +614,16 @@ public sealed class AllocationCreationTests
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
                 )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 60))
+                    .Run(
+                        new(
+                            managerId,
+                            ada.EmployeeId,
+                            relaunch.ProjectId,
+                            monday,
+                            monday.AddDays(4),
+                            60
+                        )
+                    )
             ).Value
         );
     }
@@ -564,15 +635,13 @@ public sealed class AllocationCreationTests
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var managerId = Guid.NewGuid();
-        var otherManagerId = Guid.NewGuid();
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
         await new Scenario(
             new Seed<Project>(relaunch),
             new Seed<Employee>(
                 ada,
-                new BelongingTeam(otherManagerId)
+                new BelongingTeam(Guid.NewGuid())
             ),
             new Seed<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
@@ -584,7 +653,16 @@ public sealed class AllocationCreationTests
             wish => wish.ManagerId,
             (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
         )
-            .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 60));
+            .Run(
+                new(
+                    managerId,
+                    ada.EmployeeId,
+                    relaunch.ProjectId,
+                    monday,
+                    monday.AddDays(4),
+                    60
+                )
+            );
 
         Assert.Empty(
             await memory.All<Allocation>()
@@ -598,11 +676,9 @@ public sealed class AllocationCreationTests
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
-        var managerId = Guid.NewGuid();
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
-        await new PlannableEmployee(ada, managerId, relaunch)
+        await new PlannableEmployee(ada, Guid.NewGuid(), relaunch)
             .Plant(memory);
 
         Assert.IsType<NotInTeam>(
@@ -611,7 +687,16 @@ public sealed class AllocationCreationTests
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
                 )
-                    .Run(new(ada.EmployeeId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 60))
+                    .Run(
+                        new(
+                            ada.EmployeeId,
+                            ada.EmployeeId,
+                            relaunch.ProjectId,
+                            monday,
+                            monday.AddDays(4),
+                            60
+                        )
+                    )
             ).Value
         );
     }
@@ -625,7 +710,6 @@ public sealed class AllocationCreationTests
         var managerId = Guid.NewGuid();
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
         await new PlannableEmployee(ada, managerId, relaunch)
             .Plant(memory);
 
@@ -635,7 +719,16 @@ public sealed class AllocationCreationTests
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
                 )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, friday, monday, 60))
+                    .Run(
+                        new(
+                            managerId,
+                            ada.EmployeeId,
+                            relaunch.ProjectId,
+                            monday.AddDays(4),
+                            monday,
+                            60
+                        )
+                    )
             ).Value
         );
     }
@@ -649,7 +742,6 @@ public sealed class AllocationCreationTests
         var managerId = Guid.NewGuid();
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
         await new PlannableEmployee(ada, managerId, relaunch)
             .Plant(memory);
 
@@ -659,7 +751,16 @@ public sealed class AllocationCreationTests
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
                 )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 0))
+                    .Run(
+                        new(
+                            managerId,
+                            ada.EmployeeId,
+                            relaunch.ProjectId,
+                            monday,
+                            monday.AddDays(4),
+                            0
+                        )
+                    )
             ).Value
         );
     }
@@ -673,7 +774,6 @@ public sealed class AllocationCreationTests
         var managerId = Guid.NewGuid();
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
         await new PlannableEmployee(ada, managerId, relaunch)
             .Plant(memory);
 
@@ -683,7 +783,16 @@ public sealed class AllocationCreationTests
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
                 )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, -60))
+                    .Run(
+                        new(
+                            managerId,
+                            ada.EmployeeId,
+                            relaunch.ProjectId,
+                            monday,
+                            monday.AddDays(4),
+                            -60
+                        )
+                    )
             ).Value
         );
     }
@@ -697,7 +806,6 @@ public sealed class AllocationCreationTests
         var managerId = Guid.NewGuid();
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
         await new PlannableEmployee(ada, managerId, relaunch)
             .Plant(memory);
 
@@ -707,7 +815,16 @@ public sealed class AllocationCreationTests
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
                 )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 101))
+                    .Run(
+                        new(
+                            managerId,
+                            ada.EmployeeId,
+                            relaunch.ProjectId,
+                            monday,
+                            monday.AddDays(4),
+                            101
+                        )
+                    )
             ).Value
         );
     }
@@ -721,14 +838,22 @@ public sealed class AllocationCreationTests
         var managerId = Guid.NewGuid();
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
         await new PlannableEmployee(ada, managerId, relaunch)
             .Plant(memory);
         await memory.ScopedUseCase(
             wish => wish.ManagerId,
             (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
         )
-            .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, -60));
+            .Run(
+                new(
+                    managerId,
+                    ada.EmployeeId,
+                    relaunch.ProjectId,
+                    monday,
+                    monday.AddDays(4),
+                    -60
+                )
+            );
 
         Assert.Empty(
             await memory.All<Allocation>()
@@ -857,7 +982,6 @@ public sealed class AllocationCreationTests
         var teamId = Guid.NewGuid();
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
         await new Scenario(
             new Seed<Project>(relaunch),
             new Seed<Employee>(
@@ -884,7 +1008,16 @@ public sealed class AllocationCreationTests
                             scopes
                         )
                 )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
+                    .Run(
+                        new(
+                            managerId,
+                            ada.EmployeeId,
+                            relaunch.ProjectId,
+                            monday,
+                            monday.AddDays(4),
+                            30
+                        )
+                    )
             ).Value
         );
     }
@@ -899,7 +1032,6 @@ public sealed class AllocationCreationTests
         var teamId = Guid.NewGuid();
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
         await new Scenario(
             new Seed<Project>(relaunch),
             new Seed<Employee>(
@@ -926,7 +1058,16 @@ public sealed class AllocationCreationTests
                             scopes
                         )
                 )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
+                    .Run(
+                        new(
+                            managerId,
+                            ada.EmployeeId,
+                            relaunch.ProjectId,
+                            monday,
+                            monday.AddDays(4),
+                            30
+                        )
+                    )
             ).Value
         );
     }
@@ -977,7 +1118,6 @@ public sealed class AllocationCreationTests
         var teamId = Guid.NewGuid();
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
         await new Scenario(
             new Seed<Project>(relaunch),
             new Seed<Employee>(ada),
@@ -1002,7 +1142,16 @@ public sealed class AllocationCreationTests
                                 .Run(wish);
                         })
                 )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
+                    .Run(
+                        new(
+                            managerId,
+                            ada.EmployeeId,
+                            relaunch.ProjectId,
+                            monday,
+                            monday.AddDays(4),
+                            30
+                        )
+                    )
             ).Value
         );
     }

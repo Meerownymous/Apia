@@ -110,12 +110,13 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// </summary>
     private void QueueEach(IEnumerable<T> saved, IEnumerable<Guid> removed)
     {
-        var changes = saved
-            .Select(entity => (Id: identity.Of(entity), Queue: (Action)(() => session.Store(entity))))
-            .Concat(
-                removed.Select(id => (Id: id, Queue: (Action)(() => session.Delete<T>(id))))
-            );
-        foreach (var change in changes.OrderBy(change => change.Id))
+        foreach (var change in
+            saved.Select(entity => (Id: identity.Of(entity), Queue: (Action)(() => session.Store(entity))))
+                .Concat(
+                    removed.Select(id => (Id: id, Queue: (Action)(() => session.Delete<T>(id))))
+                )
+                .OrderBy(change => change.Id)
+        )
             change.Queue();
     }
 

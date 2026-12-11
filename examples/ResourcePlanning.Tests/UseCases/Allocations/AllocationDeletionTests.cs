@@ -19,15 +19,18 @@ public sealed class AllocationDeletionTests
     public async Task Run_RemovesTheAllocation(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var ada = new Employee(Guid.NewGuid(), "Ada");
         var managerId = Guid.NewGuid();
         var allocationId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
         await new Seed<Employee>(
-            ada,
+            new Employee(Guid.NewGuid(), "Ada"),
             new BelongingTeam(managerId),
-            new BelongingAllocation(allocationId, monday, friday, 100)
+            new BelongingAllocation(
+                allocationId,
+                monday,
+                monday.AddDays(4),
+                100
+            )
         )
             .Plant(memory);
         await memory.ScopedUseCase(
@@ -47,15 +50,18 @@ public sealed class AllocationDeletionTests
     public async Task Run_RemovesTheAllocation_AsTheManagerSeesTheDepartment(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var ada = new Employee(Guid.NewGuid(), "Ada");
         var managerId = Guid.NewGuid();
         var allocationId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
         await new Seed<Employee>(
-            ada,
+            new Employee(Guid.NewGuid(), "Ada"),
             new BelongingTeam(managerId),
-            new BelongingAllocation(allocationId, monday, friday, 100)
+            new BelongingAllocation(
+                allocationId,
+                monday,
+                monday.AddDays(4),
+                100
+            )
         )
             .Plant(memory);
         await memory.ScopedUseCase(
@@ -74,13 +80,13 @@ public sealed class AllocationDeletionTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersNoSuchAllocation_WhenTheAllocationIsUnknown(IFreshMemories memories)
     {
-        var memory = memories.Memory();
         Assert.IsType<NoSuchAllocation>(
             (
-                await memory.ScopedUseCase(
-                    wish => wish.ManagerId,
-                    (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Branches(), scopes)
-                )
+                await memories.Memory()
+                    .ScopedUseCase(
+                        wish => wish.ManagerId,
+                        (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Branches(), scopes)
+                    )
                     .Run(new(Guid.NewGuid(), Guid.NewGuid()))
             ).Value
         );
@@ -91,17 +97,19 @@ public sealed class AllocationDeletionTests
     public async Task Run_AnswersNotInTeam_WhenTheEmployeeIsInTheTeamOfAnotherManager(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var ada = new Employee(Guid.NewGuid(), "Ada");
         var managerId = Guid.NewGuid();
-        var otherManagerId = Guid.NewGuid();
         var allocationId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
         await new Scenario(
             new Seed<Employee>(
-                ada,
-                new BelongingTeam(otherManagerId),
-                new BelongingAllocation(allocationId, monday, friday, 100)
+                new Employee(Guid.NewGuid(), "Ada"),
+                new BelongingTeam(Guid.NewGuid()),
+                new BelongingAllocation(
+                    allocationId,
+                    monday,
+                    monday.AddDays(4),
+                    100
+                )
             ),
             new Seed<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
@@ -126,17 +134,19 @@ public sealed class AllocationDeletionTests
     public async Task Run_KeepsTheAllocation_WhenTheEmployeeIsInTheTeamOfAnotherManager(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var ada = new Employee(Guid.NewGuid(), "Ada");
         var managerId = Guid.NewGuid();
-        var otherManagerId = Guid.NewGuid();
         var allocationId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
         await new Scenario(
             new Seed<Employee>(
-                ada,
-                new BelongingTeam(otherManagerId),
-                new BelongingAllocation(allocationId, monday, friday, 100)
+                new Employee(Guid.NewGuid(), "Ada"),
+                new BelongingTeam(Guid.NewGuid()),
+                new BelongingAllocation(
+                    allocationId,
+                    monday,
+                    monday.AddDays(4),
+                    100
+                )
             ),
             new Seed<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
@@ -243,16 +253,19 @@ public sealed class AllocationDeletionTests
     public async Task Run_AnswersStalePlan_WhenTheEmployeeLeavesTheTeamMeanwhile(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var ada = new Employee(Guid.NewGuid(), "Ada");
         var managerId = Guid.NewGuid();
         var teamId = Guid.NewGuid();
         var allocationId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
-        var friday = monday.AddDays(4);
         await new Seed<Employee>(
-            ada,
+            new Employee(Guid.NewGuid(), "Ada"),
             new BelongingTeam(teamId, managerId),
-            new BelongingAllocation(allocationId, monday, friday, 100)
+            new BelongingAllocation(
+                allocationId,
+                monday,
+                monday.AddDays(4),
+                100
+            )
         )
             .Plant(memory);
 
