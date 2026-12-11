@@ -11,7 +11,7 @@ namespace Apia.Ram;
 /// <remarks>
 /// The answers are compared as JSON in order. An answer that shows no values, such as a blob, passes. A query that
 /// throws the first time throws as it does; one that throws the second time throws an InvalidOperationException naming
-/// the query. Each ask after the first is the query's own.
+/// the query, unless it was cancelled. Each ask after the first is the query's own.
 /// </remarks>
 public sealed class DeterminismVerifyingProjectionQuery<T>(IGuard guard, IProjectionQuery<T> query)
     : ProjectionQueryEnvelope<T>(

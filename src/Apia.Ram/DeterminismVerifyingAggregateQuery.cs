@@ -12,7 +12,7 @@ namespace Apia.Ram;
 /// <remarks>
 /// The answers are compared as a multiset of the results. An answer that shows no values, such as a blob, passes. A
 /// query that throws the first time throws as it does; one that throws the second time throws an
-/// InvalidOperationException naming the query. Each ask after the first is the query's own.
+/// InvalidOperationException naming the query, unless it was cancelled. Each ask after the first is the query's own.
 /// </remarks>
 public sealed class DeterminismVerifyingAggregateQuery<T>(IGuard guard, IAggregateQuery<T> query)
     : AggregateQueryEnvelope<T>(
@@ -42,7 +42,7 @@ public sealed class DeterminismVerifyingAggregateQuery<T>(IGuard guard, IAggrega
             yield return result;
     }
 
-    /// <summary>The results of the query asked twice, the second ask answered by an exception where it throws.</summary>
+    /// <summary>The results of the query asked twice, the second ask answered by an exception where it throws, a cancellation excepted.</summary>
     private static async Task<(List<T> First, List<T> Second)> TwoAnswers(IAggregateQuery<T> query, IRecall recall)
     {
         var first = await query.Results(recall)
@@ -53,7 +53,7 @@ public sealed class DeterminismVerifyingAggregateQuery<T>(IGuard guard, IAggrega
             second = await query.Results(recall)
                 .ToListAsync();
         }
-        catch (Exception failure)
+        catch (Exception failure) when (failure is not OperationCanceledException)
         {
             throw new InvalidOperationException(
                 SecondAskThrowingMessage(query),

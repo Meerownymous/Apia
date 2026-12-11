@@ -149,6 +149,77 @@ public sealed class RamMemoryTests
     }
 
     [Fact]
+    public async Task Recall_Aggregate_Throws_WhenTheSecondAskThrows()
+    {
+        var askings = new List<int>();
+        var memory = new RamMemory(new ExampleBlueprint());
+
+        Assert.Contains(
+            "AsAggregateQuery",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                    await memory.Aggregate(
+                        new AsAggregateQuery<int>(_ =>
+                        {
+                            askings.Add(askings.Count + 1);
+                            return askings.Count == 1
+                                ? AsyncEnumerable.Repeat(1, 1)
+                                : AsyncEnumerable.Repeat(1, 1)
+                                    .Select<int, int>(_ => throw new InvalidOperationException("asked again"));
+                        })
+                    )
+                        .ToListAsync()
+                )
+            ).Message
+        );
+    }
+
+    [Fact]
+    public async Task Recall_Projection_Throws_AsTheQueryDoes_WhenTheSecondAskIsCancelled()
+    {
+        var askings = new List<int>();
+        var memory = new RamMemory(new ExampleBlueprint());
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            memory.Projection(
+                new AsProjectionQuery<int>(_ =>
+                {
+                    askings.Add(askings.Count + 1);
+                    return askings.Count == 1
+                        ? Task.FromResult(1)
+                        : Task.FromException<int>(new OperationCanceledException());
+                })
+            )
+        );
+    }
+
+    [Fact]
+    public async Task BranchRecall_Projection_AsksBothTimesOfTheSameStagedChanges_WhenTheBranchStagesAnotherSaveBetweenTheAsks()
+    {
+        var author = Guid.NewGuid();
+        var askings = new List<int>();
+        var branch = new RamMemory(new ExampleBlueprint())
+            .Branches()
+            .Branch();
+
+        await branch.Projection(
+            new AskNoticingPostCountQuery(
+                author,
+                askings,
+                async asked =>
+                {
+                    if (asked == 1)
+                        await branch.Save(
+                            new Post(Guid.NewGuid(), author, "staged meanwhile", 0, DateTime.UtcNow)
+                        );
+                }
+            )
+        );
+
+        Assert.Equal([1, 2], askings);
+    }
+
+    [Fact]
     public async Task Recall_Projection_Throws_AsTheQueryDoes_WhenTheFirstAskThrows()
     {
         var memory = new RamMemory(new ExampleBlueprint());

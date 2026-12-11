@@ -54,4 +54,40 @@ public sealed class TurnReusingGuardTests
 
         Assert.Equal(["first", "second"], order);
     }
+
+    [Fact]
+    public async Task Run_TakesATurn_ForWorkThatOutlivesTheTurnItWasStartedIn()
+    {
+        var guard = new TurnReusingGuard(
+            new ProcessGuard(
+                new SemaphoreSlim(1, 1)
+            )
+        );
+        var order = new List<string>();
+        var afterTurn = new TaskCompletionSource();
+        var leftover = Task.CompletedTask;
+        await guard.Run(() =>
+        {
+            leftover = Task.Run(async () =>
+            {
+                await afterTurn.Task;
+                await guard.Run(() =>
+                {
+                    order.Add("leftover");
+                    return Task.FromResult(1);
+                });
+            });
+            return Task.FromResult(0);
+        });
+        await guard.Run(async () =>
+        {
+            afterTurn.SetResult();
+            await Task.Delay(200);
+            order.Add("second");
+            return 2;
+        });
+        await leftover;
+
+        Assert.Equal(["second", "leftover"], order);
+    }
 }

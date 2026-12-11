@@ -38,7 +38,7 @@ a backend that asks twice shows it. Ram is the test backend and is cheap to ask 
   whatever JSON refuses) differs from itself, and where the first answer's fingerprint differs from its own second
   computation nothing can be said, so the query passes. One such element lets the whole answer pass.
 - **A query that throws.** A throw on the first ask is the query's own. A throw on the second ask, after an answer, is
-  an `InvalidOperationException` naming the query, with the throw inside.
+  an `InvalidOperationException` naming the query, with the throw inside; a cancellation passes as it is.
 - **Reads of entities are no queries.** `Entity`, `All` and `Matching` of a recall are not asked twice.
 
 ## Consequences
@@ -46,7 +46,7 @@ a backend that asks twice shows it. Ram is the test backend and is cheap to ask 
 - A query is held to its remarks on `IAggregateQuery` and `IProjectionQuery` in every test on Ram.
 - A query that counts its asks sees two on Ram and one on File and Postgres.
 - A query holds the one turn of the memory for both asks, and commits of other branches wait for them.
-- A task that a query starts runs on the turn of the query for as long as it runs, even after the query has ended.
+- A task that a query starts runs on the turn of the query while the turn lasts, and takes a turn of its own once the turn has ended.
 - A projection result that holds one mutable instance and changes it passes where the instance is the same.
 
 Measured on Ram, milliseconds a call at 50 000 posts, two or three runs each:

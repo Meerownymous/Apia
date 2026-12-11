@@ -7,18 +7,31 @@ namespace Apia.Ram;
 /// </summary>
 /// <remarks>
 /// Work counts as started within a turn where it inherits the execution context of the work holding it, a task the work
-/// starts included, and such a task runs on the turn for as long as it runs, whether or not the turn has ended.
+/// starts included. Such a task runs on the turn while the turn lasts, and takes a turn of the given guard once the
+/// turn has ended.
 /// </remarks>
 public sealed class TurnReusingGuard(IGuard inner) : IGuard
 {
-    private readonly AsyncLocal<bool> holding = new();
+    private readonly AsyncLocal<CancellationTokenSource> heldTurn = new();
 
     public Task<TOutcome> Run<TOutcome>(Func<Task<TOutcome>> work) =>
-        holding.Value
+        heldTurn.Value is { IsCancellationRequested: false }
             ? work()
-            : inner.Run(async () =>
-            {
-                holding.Value = true;
-                return await work();
-            });
+            : inner.Run(() => RunHolding(work));
+
+    /// <summary>The work, run while this flow of work holds a turn that ends with it.</summary>
+    private async Task<TOutcome> RunHolding<TOutcome>(Func<Task<TOutcome>> work)
+    {
+        using var turn = new CancellationTokenSource();
+        heldTurn.Value = turn;
+        try
+        {
+            return await work();
+        }
+        finally
+        {
+            // Cancelling marks the turn as ended, for every task that carries it along.
+            await turn.CancelAsync();
+        }
+    }
 }
