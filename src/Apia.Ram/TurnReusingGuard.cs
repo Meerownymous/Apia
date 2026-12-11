@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Apia.Memory.Store;
 
 namespace Apia.Ram;
@@ -12,17 +13,17 @@ namespace Apia.Ram;
 /// </remarks>
 public sealed class TurnReusingGuard(IGuard inner) : IGuard
 {
-    private readonly AsyncLocal<CancellationTokenSource> heldTurn = new();
+    private readonly AsyncLocal<StrongBox<bool>> heldTurn = new();
 
     public Task<TOutcome> Run<TOutcome>(Func<Task<TOutcome>> work) =>
-        heldTurn.Value is { IsCancellationRequested: false }
+        heldTurn.Value is { Value: true }
             ? work()
-            : inner.Run(() => RunHolding(work));
+            : inner.Run(() => RunMarkingHeldTurn(work));
 
     /// <summary>The work, run while this flow of work holds a turn that ends with it.</summary>
-    private async Task<TOutcome> RunHolding<TOutcome>(Func<Task<TOutcome>> work)
+    private async Task<TOutcome> RunMarkingHeldTurn<TOutcome>(Func<Task<TOutcome>> work)
     {
-        using var turn = new CancellationTokenSource();
+        var turn = new StrongBox<bool>(true);
         heldTurn.Value = turn;
         try
         {
@@ -30,8 +31,8 @@ public sealed class TurnReusingGuard(IGuard inner) : IGuard
         }
         finally
         {
-            // Cancelling marks the turn as ended, for every task that carries it along.
-            await turn.CancelAsync();
+            // The mark is shared by every task that carries it along, so ending it ends the turn for all of them.
+            turn.Value = false;
         }
     }
 }

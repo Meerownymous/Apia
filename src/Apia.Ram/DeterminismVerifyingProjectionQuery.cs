@@ -15,26 +15,23 @@ namespace Apia.Ram;
 /// </remarks>
 public sealed class DeterminismVerifyingProjectionQuery<T>(IGuard guard, IProjectionQuery<T> query)
     : ProjectionQueryEnvelope<T>(
-        RecallAsVerifiedResult(guard, query)
+        RecallAsFirstAskVerifiedResult(guard, query)
     )
 {
     public override string ToString() => $"{query}";
 
     /// <summary>The query's result, found as the one result of a query that is verified.</summary>
-    private static Func<IRecall, Task<T>> RecallAsVerifiedResult(IGuard guard, IProjectionQuery<T> query) =>
-        RecallAsOnlyResult(
-            new DeterminismVerifyingAggregateQuery<T>(
-                guard,
-                new SingleResultQuery(query)
-            )
+    private static Func<IRecall, Task<T>> RecallAsFirstAskVerifiedResult(IGuard guard, IProjectionQuery<T> query)
+    {
+        var verifying = new DeterminismVerifyingAggregateQuery<T>(
+            guard,
+            new SingleResultQuery(query)
         );
-
-    /// <summary>The only result of the query.</summary>
-    private static Func<IRecall, Task<T>> RecallAsOnlyResult(IAggregateQuery<T> query) =>
-        recall =>
-            query.Results(recall)
+        return recall =>
+            verifying.Results(recall)
                 .SingleAsync()
                 .AsTask();
+    }
 
     /// <summary>The result of the given query as the one result of an aggregate query; it prints as the given one does.</summary>
     private sealed class SingleResultQuery(IProjectionQuery<T> query)

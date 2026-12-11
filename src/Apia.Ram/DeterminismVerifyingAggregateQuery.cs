@@ -2,7 +2,6 @@ using Apia.Memory.Store;
 using Apia.Memory.Branch.Questions;
 using Apia.Memory;
 using Apia.Query;
-using System.Runtime.CompilerServices;
 
 namespace Apia.Ram;
 
@@ -17,30 +16,25 @@ namespace Apia.Ram;
 /// </remarks>
 public sealed class DeterminismVerifyingAggregateQuery<T>(IGuard guard, IAggregateQuery<T> query)
     : AggregateQueryEnvelope<T>(
-        RecallAsVerifiedResults(guard, query)
+        RecallAsFirstAskVerifiedResults(guard, query)
     )
 {
     public override string ToString() => $"{query}";
 
     /// <summary>The query's results, asked twice the first time and once each time after.</summary>
-    private static Func<IRecall, IAsyncEnumerable<T>> RecallAsVerifiedResults(IGuard guard, IAggregateQuery<T> query) =>
-        RecallAsResultsVerifiedOnce(guard, query, new StrongBox<int>());
-
-    /// <summary>The query's results, verified for the first ask that finds the given box empty.</summary>
-    private static Func<IRecall, IAsyncEnumerable<T>> RecallAsResultsVerifiedOnce(
-        IGuard guard,
-        IAggregateQuery<T> query,
-        StrongBox<int> asked
-    ) =>
-        recall =>
-            Interlocked.Exchange(ref asked.Value, 1) == 0
+    private static Func<IRecall, IAsyncEnumerable<T>> RecallAsFirstAskVerifiedResults(IGuard guard, IAggregateQuery<T> query)
+    {
+        var asked = 0;
+        return recall =>
+            Interlocked.Exchange(ref asked, 1) == 0
                 ? VerifiedResults(guard, query, recall)
                 : query.Results(recall);
+    }
 
     private static async IAsyncEnumerable<T> VerifiedResults(IGuard guard, IAggregateQuery<T> query, IRecall recall)
     {
         var (first, second) = await guard.Run(() => TwoAnswers(query, recall));
-        if (!await ShowSameValues(first, second, recall))
+        if (!await AnswersAgree(first, second, recall))
             throw new InvalidOperationException(
                 DifferingAnswersMessage(query)
             );
@@ -70,9 +64,9 @@ public sealed class DeterminismVerifyingAggregateQuery<T>(IGuard guard, IAggrega
     }
 
     /// <summary>Whether both answers show the same values, or the first shows none.</summary>
-    private static async Task<bool> ShowSameValues(List<T> first, List<T> second, IRecall recall) =>
+    private static async Task<bool> AnswersAgree(List<T> first, List<T> second, IRecall recall) =>
         AreSameInstances(first, second)
-            || await ShowSameFingerprints(first, second, recall);
+            || await FingerprintsAgree(first, second, recall);
 
     /// <summary>Whether both answers hold the very instances, in the same order.</summary>
     private static bool AreSameInstances(List<T> first, List<T> second) =>
@@ -81,7 +75,8 @@ public sealed class DeterminismVerifyingAggregateQuery<T>(IGuard guard, IAggrega
                 .Zip(second)
                 .All(pair => ReferenceEquals(pair.First, pair.Second));
 
-    private static async Task<bool> ShowSameFingerprints(List<T> first, List<T> second, IRecall recall)
+    /// <summary>Whether the fingerprints of both answers are equal, or the first differs from its own repeat, as an answer that shows no values does.</summary>
+    private static async Task<bool> FingerprintsAgree(List<T> first, List<T> second, IRecall recall)
     {
         var firstFingerprint = await Fingerprint(first, recall);
         var secondFingerprint = await Fingerprint(second, recall);
@@ -90,7 +85,7 @@ public sealed class DeterminismVerifyingAggregateQuery<T>(IGuard guard, IAggrega
             || firstFingerprint != await Fingerprint(first, recall);
     }
 
-    /// <summary>The fingerprint of the results.</summary>
+    /// <summary>The fingerprint of the results, the same in whatever order they come.</summary>
     private static Task<UInt128> Fingerprint(List<T> results, IRecall recall) =>
         new AggregateFingerprintQuery<T>(
             new AsAggregateQuery<T>(_ => results.ToAsyncEnumerable())

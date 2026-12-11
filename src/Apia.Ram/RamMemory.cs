@@ -13,14 +13,13 @@ namespace Apia.Ram;
 /// <summary>A memory in the process, keeping entities as the very instances saved, and checking that every query is deterministic.</summary>
 /// <remarks>
 /// Every query is asked twice, answered by a warp or not, and a query whose answers differ throws an
-/// InvalidOperationException naming it: a query is deterministic, and asked of the same entities it answers the same.
-/// Commits run one at a time, and a read sees the state before or after a commit; the two
-/// asks of a query see the same state.
-/// Entities the change staging stores hold are kept there. A blueprint naming a <see cref="BlobFeature"/> keeps blobs.
+/// InvalidOperationException naming it. Commits run one at a time, and a read sees the state before or after a commit;
+/// the two asks of a query see the same state. Entities the change staging stores hold are kept there. Blobs are kept
+/// where a given blueprint names a <see cref="BlobFeature"/>.
 /// </remarks>
 public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeSet> changeStagingStores, params IBlueprint[] blueprints)
     : MemoryEnvelope(() =>
-        DeterminismVerifiedMemory(
+        ImprintedStoreMemory(
             warps,
             changeStagingStores,
             blueprints,
@@ -32,20 +31,20 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
         )
     )
 {
-    /// <summary>A memory of the blueprint, whose queries all answer by their own implementation.</summary>
+    /// <summary>A memory of the blueprints, whose queries all answer by their own implementation.</summary>
     public RamMemory(params IBlueprint[] blueprints)
         : this(new EmptyWarps(), blueprints)
     {
     }
 
-    /// <summary>A memory of the blueprint, which answers queries through the given warps.</summary>
+    /// <summary>A memory of the blueprints, which answers queries through the given warps.</summary>
     public RamMemory(IWarps warps, params IBlueprint[] blueprints)
         : this(warps, new EmptyChangeStagingStores<IWritingChangeSet>(), blueprints)
     {
     }
 
-    /// <summary>The imprinted memory of the stores in the process, answering queries through the given warps, every answer verified deterministic.</summary>
-    private static IMemory DeterminismVerifiedMemory(
+    /// <summary>The imprinted memory of the stores in the process, answering queries through the given warps.</summary>
+    private static IMemory ImprintedStoreMemory(
         IWarps warps,
         IChangeStagingStores<IWritingChangeSet> changeStagingStores,
         IBlueprint[] blueprints,
@@ -53,12 +52,12 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
     ) =>
         new ImprintedMemory(
             warps,
-            identities => StoreMemory(identities, changeStagingStores, guard),
+            identities => DeterminismVerifyingStoreMemory(identities, changeStagingStores, guard),
             blueprints
         );
 
     /// <summary>The memory of the stores in the process, its reads and commits taking turns of the given guard, its queries verified deterministic.</summary>
-    private static IMemory StoreMemory(
+    private static IMemory DeterminismVerifyingStoreMemory(
         IIdentities identities,
         IChangeStagingStores<IWritingChangeSet> changeStagingStores,
         IGuard guard

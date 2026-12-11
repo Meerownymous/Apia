@@ -129,12 +129,12 @@ public sealed class RamMemoryTests
     public async Task Recall_Projection_Throws_WhenTheSecondAskThrows()
     {
         Assert.Contains(
-            $"{new SecondAskFailingQuery([])}",
+            $"{new AskedAgainFailingQuery([])}",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(() =>
                     new RamMemory(new ExampleBlueprint())
                         .Projection(
-                            new SecondAskFailingQuery([])
+                            new AskedAgainFailingQuery([])
                         )
                 )
             ).Message
@@ -196,7 +196,7 @@ public sealed class RamMemoryTests
             .Branch();
 
         await branch.Projection(
-            new AskNoticingPostCountQuery(
+            new AskReportingPostCountQuery(
                 author,
                 askings,
                 async asked =>
@@ -327,7 +327,7 @@ public sealed class RamMemoryTests
     }
 
     [Fact]
-    public async Task Recall_Aggregate_AnswersTheBlobs_ForADeterministicQuery()
+    public async Task Recall_Aggregate_AnswersAsBefore_ForAnAnswerThatShowsNoValues()
     {
         var memory = new RamMemory(new ExampleBlueprint());
         var branch = memory.Branches()
@@ -412,7 +412,7 @@ public sealed class RamMemoryTests
         var meddling = Task.CompletedTask;
 
         await memory.Projection(
-            new AskNoticingPostCountQuery(
+            new AskReportingPostCountQuery(
                 author,
                 askings,
                 async asked =>
