@@ -1,5 +1,6 @@
 using Apia.Memory;
 using Apia.Memory.Scope;
+using OneOf;
 
 namespace ResourcePlanning.UseCases;
 
@@ -27,4 +28,9 @@ public static class UseCaseSmarts
         Func<IMemory, IScopes, IUseCase<TWish, TOutcome>> useCase
     ) =>
         new ScopedUseCase<TWish, TOutcome>(memory, wishAsEmployeeId, useCase);
+
+    /// <summary>The use case, run once more where it answers StalePlan.</summary>
+    public static IUseCase<TWish, TOutcome> ReplanningOnStale<TWish, TOutcome>(this IUseCase<TWish, TOutcome> useCase)
+        where TOutcome : IOneOf =>
+        new ReplanningUseCase<TWish, TOutcome>(useCase);
 }
