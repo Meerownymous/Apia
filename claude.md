@@ -210,7 +210,7 @@ Each question has turned a name down before.
 
 ### Flow
 
-- A method, an accessor, a local function and a lambda hold one return statement. A conditional, a switch expression or a Match chooses the value, one line for each case; where a try, a loop or a catch finds it, a local carries it to the return.
+- A method, an accessor, a local function and a lambda hold one return statement. A conditional, a switch expression or a Match chooses the value, one line for each case; where a try, a loop or a catch finds it, a local carries it to the return. An iterator yields where its elements come from, in as many places as it streams from: joining two streams in one `yield return` made a stream for each element and cost a tenth more (docs/adr/0041).
 - An expression carries one await. OutcomeSmarts chains what is still on its way: `await recall.Entity<Post>(id).Match(…)`.
 - A union is spelled once, where it is declared. Where Match cannot infer its result, a conditional takes its place: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
 - Long blocks break into well-named private static methods, and control flow stays flat.

@@ -61,7 +61,8 @@ A place beneath the **Memory** where a part is replaced by a specialised one: th
 _Avoid_: Theme, hook, plug-in point
 
 **Entities**:
-Read access to what a **Memory** keeps of one **Entity**; the store keeps them, the entities ask it.
+Read access to what a **Memory** keeps of one **Entity**; the store keeps them, the entities ask it. A read of
+several answers them ascending by id, on every backend alike.
 _Avoid_: Vault, repository
 
 **Condition**:
