@@ -14,7 +14,7 @@ using Xunit;
 
 namespace ResourcePlanning.Tests.UseCases;
 
-public sealed class ReplanningUseCaseTests
+public sealed class RetryingUseCaseTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
@@ -47,7 +47,7 @@ public sealed class ReplanningUseCaseTests
                             scopes
                         )
                 )
-                    .ReplanningOnStale()
+                    .RetryingOnStale()
                     .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
             ).Value
         );
@@ -81,7 +81,7 @@ public sealed class ReplanningUseCaseTests
                     scopes
                 )
         )
-            .ReplanningOnStale()
+            .RetryingOnStale()
             .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30));
 
         Assert.Equal(
@@ -129,7 +129,7 @@ public sealed class ReplanningUseCaseTests
                             scopes
                         )
                 )
-                    .ReplanningOnStale()
+                    .RetryingOnStale()
                     .Run(
                         new(
                             managerId,
@@ -175,7 +175,7 @@ public sealed class ReplanningUseCaseTests
                             scopes
                         )
                 )
-                    .ReplanningOnStale()
+                    .RetryingOnStale()
                     .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
             ).Value
         );
@@ -213,7 +213,7 @@ public sealed class ReplanningUseCaseTests
                     scopes
                 )
         )
-            .ReplanningOnStale()
+            .RetryingOnStale()
             .Run(new(managerId, allocationId));
 
         Assert.Empty(
@@ -260,7 +260,7 @@ public sealed class ReplanningUseCaseTests
                             scopes
                         )
                 )
-                    .ReplanningOnStale()
+                    .RetryingOnStale()
                     .Run(new(managerId, allocationId))
             ).Value
         );

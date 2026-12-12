@@ -394,7 +394,7 @@ public sealed class PostTagging(IBranches branches)
   several use cases take is a private method in each.
 - A use case whose commit goes stale runs once more, decided afresh on a fresh branch with fresh scopes, and answers
   as that run does; a second stale commit answers the refusal. A decorator around the whole run does it, so the body
-  stays one flow: `memory.ScopedUseCase(…).ReplanningOnStale()` in `examples/ResourcePlanning`.
+  stays one flow: `memory.ScopedUseCase(…).RetryingOnStale()` in `examples/ResourcePlanning`.
 
 ### Reading
 
