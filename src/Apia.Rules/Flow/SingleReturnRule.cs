@@ -7,10 +7,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Apia.Rules.Flow;
 
-/// <summary>
-/// Warns of each return statement a method, accessor, local function or lambda holds beyond its first, a yield return
-/// counted as one.
-/// </summary>
+/// <summary>Warns of each return statement a method, accessor, local function or lambda holds beyond its first.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SingleReturnRule : DiagnosticAnalyzer
 {
@@ -29,7 +26,7 @@ public sealed class SingleReturnRule : DiagnosticAnalyzer
     {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
-        context.RegisterSyntaxNodeAction(Analyze, SyntaxKind.ReturnStatement, SyntaxKind.YieldReturnStatement);
+        context.RegisterSyntaxNodeAction(Analyze, SyntaxKind.ReturnStatement);
     }
 
     private void Analyze(SyntaxNodeAnalysisContext context)
@@ -48,10 +45,8 @@ public sealed class SingleReturnRule : DiagnosticAnalyzer
 
     private static SyntaxNode FirstReturn(SyntaxNode function) =>
         function.DescendantNodes(node => node == function || !IsFunction(node))
-            .First(IsReturn);
-
-    private static bool IsReturn(SyntaxNode node) =>
-        node.IsKind(SyntaxKind.ReturnStatement) || node.IsKind(SyntaxKind.YieldReturnStatement);
+            .OfType<ReturnStatementSyntax>()
+            .First();
 
     private static bool IsFunction(SyntaxNode node) =>
         node is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or LocalFunctionStatementSyntax or

@@ -121,20 +121,21 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
         private async IAsyncEnumerable<T> Overlay(IAsyncEnumerable<T> stored, Func<T, bool> satisfied)
         {
             var (saves, removals) = staging.StandingChanges();
-            // The stored entities come ascending by id, and a staged save stands for the stored entity of its id.
-            await foreach (var entity in
-                stored.Joined(
-                    staging.Id,
-                    removals.Union(saves.Keys)
-                        .ToHashSet(),
-                    new Queue<T>(
-                        saves.Where(save => satisfied(save.Value))
-                            .OrderBy(save => save.Key)
-                            .Select(save => save.Value)
-                    )
-                )
-            )
-                yield return entity;
+            var staged = new Queue<KeyValuePair<Guid, T>>(
+                saves.Where(save => satisfied(save.Value))
+                    .OrderBy(save => save.Key)
+            );
+            // The stored entities come ascending by id, and each staged save joins them at the place of its id.
+            await foreach (var entity in stored)
+            {
+                var id = staging.Id(entity);
+                while (staged.TryPeek(out var next) && next.Key <= id)
+                    yield return staged.Dequeue().Value;
+                if (!removals.Contains(id) && !saves.ContainsKey(id))
+                    yield return entity;
+            }
+            foreach (var save in staged)
+                yield return save.Value;
         }
     }
 
