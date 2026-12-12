@@ -216,6 +216,8 @@ Each question has turned a name down before.
 - Long blocks break into well-named private static methods, and control flow stays flat.
 - A local is declared where it is read twice, or where its value cannot stand where it is read. A local declared only to say once what its value is goes, and its value stands where it is read: APIA3002 warns of it.
 - A lambda parameter that nothing reads is `_`, and a file states the usings it needs.
+- An arm of a `Match` that answers `true` is named for its case, for it is the fact asked about:
+  `.Match(_ => false, stale => true)`.
 
 ### Layout
 
