@@ -33,10 +33,14 @@ stored by commits that answered Stale.
   that comes of it. `DeadlockTransformOperation` goes out in every commit's batch and hands the deadlock
   on as a `DBConcurrencyException`, which Marten lets pass. Two commits, each deleting the many
   entities the other saves, threw without it, as `RacingCommitTests` holds. A commit takes 1,05 ms with it and 1,03 without.
-- Commits write in one order: kinds of entities by name, and within one its rows by id, saves and deletions mixed.
-  Two that meet on the same rows wait for each other. In different orders they locked each other out, and Postgres takes a
-  second to notice that; `PostgresWriteOrderTests` holds it. Many saves or many deletions go out as a statement
-  each, and there the two may still lock each other out, and one tries again.
+- Commits write in one order: kinds of entities by name, and within one its rows by id in the order Postgres sorts
+  `uuid` in, saves and deletions mixed. Where many saves or many deletions go out as a statement each, the commit first
+  locks every stored row it writes, in that order, with `select … order by id for update`. Two commits that meet on the
+  same rows wait for each other, and Postgres detects no deadlock between them; `PostgresWriteOrderTests` reads
+  `pg_stat_database.deadlocks` of a database of its own to hold it. In different orders they locked each other out,
+  and Postgres took a second to notice: each saving the 200 entities the other deletes, ten pairs of commits met nine
+  deadlocks. Ordering the rows alone still met ten, since a deletion by `id = any(…)` locks in an order of its own. The
+  lock ahead, read through the key, leaves a commit of 1000 saves and 500 deletions at 12–15 ms, where it took 10–16 ms.
 - A commit whose batch fails lets its connection forget every statement it has prepared. Npgsql counts a
   statement as prepared whose batch failed between two rows, and the next commit on that connection then
   threw `26000`, which the racing managers of `examples/ResourcePlanning.Tests` found.
