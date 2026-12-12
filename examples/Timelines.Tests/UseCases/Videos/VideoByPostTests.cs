@@ -35,7 +35,10 @@ public sealed class VideoByPostTests
             videoId,
             await new VideoByPost(memory.Recall())
                 .Run(new(travel.OwnerId, postId))
-                .Match(found => found.Details().VideoId, _ => Guid.Empty)
+                .Match(
+                    found => found.Details().VideoId,
+                    _ => throw new InvalidOperationException("NotShown")
+                )
         );
     }
 

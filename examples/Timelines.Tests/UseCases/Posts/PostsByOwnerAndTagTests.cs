@@ -45,7 +45,7 @@ public sealed class PostsByOwnerAndTagTests
                 await new PostsByOwnerAndTag(memory.Recall())
                     .Run(new(person, "vienna"))
             )
-                .Select(listed => listed.Post.Content)
+                .Select(listed => listed.Post.Text)
         );
     }
 
@@ -79,7 +79,7 @@ public sealed class PostsByOwnerAndTagTests
                 await new PostsByOwnerAndTag(memory.Recall())
                     .Run(new(person, "x"))
             )
-                .Select(listed => listed.Post.Content)
+                .Select(listed => listed.Post.Text)
         );
     }
 

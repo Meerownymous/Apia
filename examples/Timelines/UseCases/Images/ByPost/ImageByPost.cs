@@ -6,13 +6,19 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Images.ByPost;
 
-/// <summary>The image that a post shows, as a blob.</summary>
+/// <summary>The first image that a post shows, as a blob.</summary>
 public sealed class ImageByPost(IRecall recall)
     : UseCaseEnvelope<ImageByPost.Wish, OneOf<AsBlob<Image>, NoSuchImage>>(async wish =>
     {
-        var imageId = await recall.Entity<Post>(wish.PostId)
-            .Match(post => post.BlobId, _ => Guid.Empty);
-        return await recall.Entity<AsBlob<Image>>(imageId) is { Value: AsBlob<Image> image }
+        var imageIds = await recall.Entity<Post>(wish.PostId)
+            .Match(
+                post =>
+                    post.Contents.Where(content => content.Kind == ContentKind.Image)
+                        .Select(content => content.BlobId)
+                        .ToArray(),
+                _ => []
+            );
+        return imageIds is [var imageId, ..] && await recall.Entity<AsBlob<Image>>(imageId) is { Value: AsBlob<Image> image }
             ? image
             : new NoSuchImage(wish.PostId);
     })

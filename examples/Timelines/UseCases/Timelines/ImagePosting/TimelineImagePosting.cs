@@ -41,7 +41,15 @@ public sealed class TimelineImagePosting(IBranches branches, Func<DateTime> now,
 
     /// <summary>The post the wish asks for, showing the image and posted at this moment.</summary>
     private static Post NewPost(Wish wish, Guid imageId, Func<DateTime> now) =>
-        new(Guid.NewGuid(), wish.TimelineId, wish.OwnerId, PostKind.Image, wish.Caption, imageId, now());
+        new(
+            Guid.NewGuid(),
+            wish.TimelineId,
+            wish.OwnerId,
+            PostKind.Text,
+            wish.Caption,
+            now(),
+            new PostContent(ContentKind.Image, imageId)
+        );
 
     /// <summary>The image of the wish, its picture the given one.</summary>
     private static AsBlob<Image> NewImage(Wish wish, IContent picture) =>

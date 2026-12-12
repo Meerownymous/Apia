@@ -135,25 +135,26 @@
 
   const card = ({ post, labels }, timelines) => {
     const where = state.label ? timelines.find(t => t.timelineId === post.timelineId)?.title : "";
-    const shown = post.kind === "Image" || post.kind === "Video";
+    const [first] = post.contents;
+    const shown = Boolean(first);
     const content = post.kind === "Link"
-      ? element("a", { href: post.content, target: "_blank", rel: "noopener noreferrer" }, post.content)
-      : post.kind === "Image"
+      ? element("a", { href: post.text, target: "_blank", rel: "noopener noreferrer" }, post.text)
+      : first?.kind === "Image"
         ? element("figure", {},
-            element("img", { src: `${base()}/posts/${post.postId}/image`, alt: post.content }),
-            element("figcaption", {}, post.content))
-        : post.kind === "Video"
+            element("img", { src: `${base()}/posts/${post.postId}/image`, alt: post.text }),
+            element("figcaption", {}, post.text))
+        : first?.kind === "Video"
           ? element("figure", {},
               element("video", { src: `${base()}/posts/${post.postId}/video`, controls: true, preload: "metadata" }),
-              element("figcaption", {}, post.content))
-          : post.content;
+              element("figcaption", {}, post.text))
+          : post.text;
     const elsewhere = timelines.filter(t => t.timelineId !== post.timelineId);
     const target = element("select", {}, ...elsewhere.map(t => element("option", { value: t.timelineId }, t.title)));
     target.setAttribute("aria-label", "Timeline to show it in");
     const reposting = element("form", {
       onsubmit: event => {
         event.preventDefault();
-        attempt(() => call("POST", `/posts/${post.postId}/reposts`, { timelineId: target.value, caption: post.content }));
+        attempt(() => call("POST", `/posts/${post.postId}/reposts`, { timelineId: target.value, caption: post.text }));
       }
     }, target, element("button", {}, "Show there"));
     const label = element("input", { placeholder: "Add tag" });
@@ -165,7 +166,7 @@
       }
     }, label, element("button", {}, "Tag"));
     return element("article", {},
-      element("small", {}, [post.kind, new Date(post.postedAt).toLocaleString(), where].filter(Boolean).join(" · ")),
+      element("small", {}, [first?.kind ?? post.kind, new Date(post.postedAt).toLocaleString(), where].filter(Boolean).join(" · ")),
       shown ? content : element("p", {}, content),
       element("div", { className: "row" },
         ...labels.map(name => element("button", {
@@ -198,7 +199,7 @@
     byId("title").value = "";
   });
   submit("post", async () => {
-    await call("POST", `/timelines/${state.timeline}/posts`, { kind: byId("kind").value, content: byId("content").value });
+    await call("POST", `/timelines/${state.timeline}/posts`, { kind: byId("kind").value, text: byId("content").value });
     byId("content").value = "";
   });
   submit("media", async () => {

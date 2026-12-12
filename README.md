@@ -34,7 +34,8 @@ public interface IEntities<T>
 
 `Entity` answers `OneOf<T, NotFound>`, unpacked with `Match`. `Matching` streams the entities that meet
 every condition. A condition is made of entity members, values, comparisons, `&&`, `||`, `!`, string
-`Contains`/`StartsWith`/`EndsWith` and `Contains` over a collection
+`Contains`/`StartsWith`/`EndsWith`, `Contains` over a collection, and `Any` over a member array asking such a
+`Contains` of an item's `Guid` or `string`
 ([ADR-0016](docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md)): compute the rest before the read,
 or give the query a warp. `All` reads every entity, so ask a query for anything large.
 

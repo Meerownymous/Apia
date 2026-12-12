@@ -41,7 +41,15 @@ public sealed class TimelineVideoPosting(IBranches branches, Func<DateTime> now,
 
     /// <summary>The post the wish asks for, showing the video and posted at this moment.</summary>
     private static Post NewPost(Wish wish, Guid videoId, Func<DateTime> now) =>
-        new(Guid.NewGuid(), wish.TimelineId, wish.OwnerId, PostKind.Video, wish.Caption, videoId, now());
+        new(
+            Guid.NewGuid(),
+            wish.TimelineId,
+            wish.OwnerId,
+            PostKind.Text,
+            wish.Caption,
+            now(),
+            new PostContent(ContentKind.Video, videoId)
+        );
 
     /// <summary>The video of the wish, its footage the given one.</summary>
     private static AsBlob<Video> NewVideo(Wish wish, IContent footage) =>

@@ -419,12 +419,12 @@ UseCases/
 │   ├── Video, VideoIdentity, NoSuchVideo
 │   └── ByPost/             VideoByPost
 ├── Posts/
-│   ├── Post, PostKind, PostIdentity, NoSuchPost
+│   ├── Post, PostKind, PostContent, ContentKind, PostIdentity, NoSuchPost
 │   ├── ByOwnerAndTag/      PostsByOwnerAndTag, PostsByOwnerAndTagQuery
 │   ├── ByTimeline/         PostsByTimeline
 │   ├── Deletion/           PostDeletion
 │   ├── Tagging/            PostTagging
-│   └── SharedQueries/      PostsAndLabelsQuery, PostAndLabels, PostsByTimelineQuery, UnshownBlobsQuery, UnshownBlob
+│   └── SharedQueries/      PostsAndLabelsQuery, PostAndLabels, PostsByTimelineQuery, UnshownContentsQuery
 ├── Timelines/
 │   ├── Timeline, TimelineIdentity, NoSuchTimeline
 │   ├── ByOwner/            TimelinesByOwner

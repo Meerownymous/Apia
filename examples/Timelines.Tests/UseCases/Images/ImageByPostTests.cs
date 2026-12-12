@@ -35,7 +35,10 @@ public sealed class ImageByPostTests
             imageId,
             await new ImageByPost(memory.Recall())
                 .Run(new(travel.OwnerId, postId))
-                .Match(found => found.Details().ImageId, _ => Guid.Empty)
+                .Match(
+                    found => found.Details().ImageId,
+                    _ => throw new InvalidOperationException("NotShown")
+                )
         );
     }
 

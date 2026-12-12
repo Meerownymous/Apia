@@ -39,7 +39,12 @@ public sealed class TimelineVideoPostingTests
             )
         )
             .Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/mp4"))
-            .Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
+            .Match(
+                post => post.PostId,
+                _ => throw new InvalidOperationException("NotPosted"),
+                _ => throw new InvalidOperationException("NotPosted"),
+                _ => throw new InvalidOperationException("NotPosted")
+            );
         var video = await new VideoByPost(memory.Recall())
             .Run(new(travel.OwnerId, postId))
             .Match(found => found, _ => throw new InvalidOperationException("NoSuchVideo"));
@@ -66,7 +71,12 @@ public sealed class TimelineVideoPostingTests
             )
         )
             .Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/webm"))
-            .Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
+            .Match(
+                post => post.PostId,
+                _ => throw new InvalidOperationException("NotPosted"),
+                _ => throw new InvalidOperationException("NotPosted"),
+                _ => throw new InvalidOperationException("NotPosted")
+            );
 
         Assert.Equal(
             "video/webm",
@@ -94,13 +104,13 @@ public sealed class TimelineVideoPostingTests
             .Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/mp4"));
 
         Assert.Equal(
-            (PostKind.Video, "Vienna at night, filmed"),
+            (ContentKind.Video, "Vienna at night, filmed"),
             await memory.Aggregate(
                 new PostsAndLabelsQuery(
                     new PostsByTimelineQuery(travel.TimelineId)
                 )
             )
-                .Select(listed => (listed.Post.Kind, listed.Post.Content))
+                .Select(listed => (listed.Post.Contents.Single().Kind, listed.Post.Text))
                 .SingleAsync()
         );
     }

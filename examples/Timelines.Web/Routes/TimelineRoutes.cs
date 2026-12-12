@@ -99,7 +99,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
                     Id(person),
                     timelineId,
                     post.Kind,
-                    post.Content
+                    post.Text
                 )
             )
             .Match(
@@ -187,6 +187,6 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
     /// <summary>The title of a timeline to start.</summary>
     private sealed record NewTimeline(string Title);
 
-    /// <summary>The kind and the content of a post to make.</summary>
-    private sealed record NewPost(PostKind Kind, string Content);
+    /// <summary>The kind and the words of a post to make.</summary>
+    private sealed record NewPost(PostKind Kind, string Text);
 }

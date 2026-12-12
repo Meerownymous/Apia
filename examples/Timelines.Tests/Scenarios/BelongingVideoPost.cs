@@ -12,10 +12,10 @@ public sealed class BelongingVideoPost(Guid postId, Guid videoId, string caption
                 postId,
                 timeline.TimelineId,
                 timeline.OwnerId,
-                PostKind.Video,
+                PostKind.Text,
                 caption,
-                videoId,
-                new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc)
+                new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
+                new PostContent(ContentKind.Video, videoId)
             ),
             belongings
         )

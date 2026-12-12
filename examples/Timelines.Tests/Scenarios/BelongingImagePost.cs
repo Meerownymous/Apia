@@ -12,10 +12,10 @@ public sealed class BelongingImagePost(Guid postId, Guid imageId, string caption
                 postId,
                 timeline.TimelineId,
                 timeline.OwnerId,
-                PostKind.Image,
+                PostKind.Text,
                 caption,
-                imageId,
-                new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc)
+                new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
+                new PostContent(ContentKind.Image, imageId)
             ),
             belongings
         )

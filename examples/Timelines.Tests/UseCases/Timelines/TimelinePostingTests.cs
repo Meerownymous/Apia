@@ -32,7 +32,7 @@ public sealed class TimelinePostingTests
                     new PostsByTimelineQuery(travel.TimelineId)
                 )
             )
-                .Select(listed => (listed.Post.Kind, listed.Post.Content))
+                .Select(listed => (listed.Post.Kind, listed.Post.Text))
                 .SingleAsync()
         );
     }
@@ -55,7 +55,7 @@ public sealed class TimelinePostingTests
                     new PostsByTimelineQuery(travel.TimelineId)
                 )
             )
-                .Select(listed => (listed.Post.Kind, listed.Post.Content))
+                .Select(listed => (listed.Post.Kind, listed.Post.Text))
                 .SingleAsync()
         );
     }
@@ -78,7 +78,7 @@ public sealed class TimelinePostingTests
                     new PostsByTimelineQuery(travel.TimelineId)
                 )
             )
-                .Select(listed => (listed.Post.Kind, listed.Post.Content))
+                .Select(listed => (listed.Post.Kind, listed.Post.Text))
                 .SingleAsync()
         );
     }
@@ -104,22 +104,6 @@ public sealed class TimelinePostingTests
                 )
                     .SingleAsync()
             ).Post.PostedAt
-        );
-    }
-
-    [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenAnImageComesWithoutItsPicture(IFreshMemories memories)
-    {
-        var memory = memories.Memory();
-        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
-            .Plant(memory);
-
-        Assert.True(
-            await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
-                .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Image, "Vienna at night"))
-                .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 

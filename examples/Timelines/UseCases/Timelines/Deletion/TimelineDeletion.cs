@@ -64,19 +64,19 @@ public sealed class TimelineDeletion(IBranches branches)
             await branch.Delete<Tag>(tag.TagId);
     }
 
-    /// <summary>Deletes the image or video of each given post that no post of the branch shows.</summary>
+    /// <summary>Deletes the images and videos of the given posts that no post of the branch shows.</summary>
     private static async Task DeleteUnshownBlobs(IBranch branch, IReadOnlyCollection<Post> posts)
     {
         // The posts are deleted already, so the query finds the posts that stay.
-        await foreach (var blob in
+        await foreach (var content in
             branch.Aggregate(
-                new UnshownBlobsQuery(posts)
+                new UnshownContentsQuery(posts)
             )
         )
             await (
-                blob.Kind == PostKind.Image
-                    ? branch.Delete<AsBlob<Image>>(blob.BlobId)
-                    : branch.Delete<AsBlob<Video>>(blob.BlobId)
+                content.Kind == ContentKind.Image
+                    ? branch.Delete<AsBlob<Image>>(content.BlobId)
+                    : branch.Delete<AsBlob<Video>>(content.BlobId)
             );
     }
 }

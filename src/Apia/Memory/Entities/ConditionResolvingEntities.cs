@@ -98,11 +98,21 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
                 false
             );
 
-        /// <summary>That value with its time zone dropped where it is a DateTime, and as it is otherwise.</summary>
+        /// <summary>That value with the time zone dropped from every DateTime it is or holds, and as it is otherwise.</summary>
         private static object? Clocked(object? evaluated) =>
-            evaluated is DateTime instant
-                ? DateTime.SpecifyKind(instant, DateTimeKind.Unspecified)
-                : evaluated;
+            evaluated switch
+            {
+                DateTime instant => Unzoned(instant),
+                DateTime[] instants => instants.Select(Unzoned)
+                    .ToArray(),
+                List<DateTime> instants => instants.ConvertAll(Unzoned),
+                HashSet<DateTime> instants => instants.Select(Unzoned)
+                    .ToHashSet(),
+                _ => evaluated
+            };
+
+        /// <summary>The clock time of the instant, without a zone.</summary>
+        private static DateTime Unzoned(DateTime instant) => DateTime.SpecifyKind(instant, DateTimeKind.Unspecified);
 
         private static Piece Rebuilt(UnaryExpression unary)
         {

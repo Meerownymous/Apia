@@ -12,7 +12,7 @@ using Timelines.UseCases.Videos;
 
 namespace Timelines.UseCases.Posts.Deletion;
 
-/// <summary>Deletes a post of the person together with its tags, and the image or video it shows when no other post shows it.</summary>
+/// <summary>Deletes a post of the person together with its tags, and the images and videos it shows that no other post shows.</summary>
 public sealed class PostDeletion(IBranches branches)
     : UseCaseEnvelope<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(async (wish, answer) =>
     {
@@ -47,19 +47,19 @@ public sealed class PostDeletion(IBranches branches)
             await branch.Delete<Tag>(tag.TagId);
     }
 
-    /// <summary>Deletes the image or video of each given post that no post of the branch shows.</summary>
+    /// <summary>Deletes the images and videos of the given posts that no post of the branch shows.</summary>
     private static async Task DeleteUnshownBlobs(IBranch branch, IReadOnlyCollection<Post> forgottenPosts)
     {
         // The posts are deleted already, so the query finds the posts that stay.
-        await foreach (var blob in
+        await foreach (var content in
             branch.Aggregate(
-                new UnshownBlobsQuery(forgottenPosts)
+                new UnshownContentsQuery(forgottenPosts)
             )
         )
             await (
-                blob.Kind == PostKind.Image
-                    ? branch.Delete<AsBlob<Image>>(blob.BlobId)
-                    : branch.Delete<AsBlob<Video>>(blob.BlobId)
+                content.Kind == ContentKind.Image
+                    ? branch.Delete<AsBlob<Image>>(content.BlobId)
+                    : branch.Delete<AsBlob<Video>>(content.BlobId)
             );
     }
 }

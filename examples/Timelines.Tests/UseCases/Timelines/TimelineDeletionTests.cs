@@ -141,7 +141,7 @@ public sealed class TimelineDeletionTests
                     new PostsByTimelineQuery(keptTimeline.TimelineId)
                 )
             )
-                .Select(listed => listed.Post.Content)
+                .Select(listed => listed.Post.Text)
                 .ToListAsync()
         );
     }

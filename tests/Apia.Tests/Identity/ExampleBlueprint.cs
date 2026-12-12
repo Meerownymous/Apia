@@ -12,6 +12,7 @@ public sealed class ExampleBlueprint(IContents contents) : BlueprintEnvelope(
     new EntityBlueprint<Comment>(new CommentIdentity()),
     new EntityBlueprint<Measurement>(new MeasurementIdentity()),
     new EntityBlueprint<Concert>(new ConcertIdentity()),
+    new EntityBlueprint<Album>(new AlbumIdentity()),
     new EntityBlueprint<Poster>(
         poster => poster.PosterId,
         new BlobFeature(contents)

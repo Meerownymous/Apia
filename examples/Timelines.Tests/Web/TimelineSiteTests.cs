@@ -89,7 +89,7 @@ public sealed class TimelineSiteTests
         using var client = new HttpClient { BaseAddress = site.Address() };
         await client.PostAsJsonAsync(
             $"/people/ada/timelines/{timelineId}/posts",
-            new { kind = "Link", content = "https://example.org/book" }
+            new { kind = "Link", text = "https://example.org/book" }
         );
         var posts = await client.GetFromJsonAsync<JsonElement>($"/people/ada/timelines/{timelineId}/posts");
         await site.Close();
@@ -99,7 +99,7 @@ public sealed class TimelineSiteTests
             posts.EnumerateArray()
                 .Select(p =>
                     p.GetProperty("post")
-                        .GetProperty("content")
+                        .GetProperty("text")
                         .GetString()
                 )
         );
@@ -158,7 +158,7 @@ public sealed class TimelineSiteTests
             posts.EnumerateArray()
                 .Select(p =>
                     p.GetProperty("post")
-                        .GetProperty("content")
+                        .GetProperty("text")
                         .GetString()
                 )
         );
@@ -632,7 +632,7 @@ public sealed class TimelineSiteTests
         using var client = new HttpClient { BaseAddress = site.Address() };
         var response = await client.PostAsJsonAsync(
             $"/people/bob/timelines/{timelineId}/posts",
-            new { kind = "Text", content = "mine now" }
+            new { kind = "Text", text = "mine now" }
         );
         await site.Close();
 

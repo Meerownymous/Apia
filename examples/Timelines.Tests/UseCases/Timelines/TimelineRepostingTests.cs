@@ -48,13 +48,22 @@ public sealed class TimelineRepostingTests
             )
                 .Run(new(person, reading.TimelineId, postId, "Again"))
         )
-            .Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
+            .Match(
+                post => post.PostId,
+                _ => throw new InvalidOperationException("NotPosted"),
+                _ => throw new InvalidOperationException("NotPosted"),
+                _ => throw new InvalidOperationException("NotPosted"),
+                _ => throw new InvalidOperationException("NotPosted")
+            );
 
         Assert.Equal(
             imageId,
             await new ImageByPost(memory.Recall())
                 .Run(new(person, repostId))
-                .Match(found => found.Details().ImageId, _ => Guid.Empty)
+                .Match(
+                    found => found.Details().ImageId,
+                    _ => throw new InvalidOperationException("NotShown")
+                )
         );
     }
 
@@ -83,13 +92,22 @@ public sealed class TimelineRepostingTests
             )
                 .Run(new(person, reading.TimelineId, postId, "Again"))
         )
-            .Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
+            .Match(
+                post => post.PostId,
+                _ => throw new InvalidOperationException("NotPosted"),
+                _ => throw new InvalidOperationException("NotPosted"),
+                _ => throw new InvalidOperationException("NotPosted"),
+                _ => throw new InvalidOperationException("NotPosted")
+            );
 
         Assert.Equal(
             videoId,
             await new VideoByPost(memory.Recall())
                 .Run(new(person, repostId))
-                .Match(found => found.Details().VideoId, _ => Guid.Empty)
+                .Match(
+                    found => found.Details().VideoId,
+                    _ => throw new InvalidOperationException("NotShown")
+                )
         );
     }
 
@@ -124,7 +142,7 @@ public sealed class TimelineRepostingTests
                     new PostsByTimelineQuery(reading.TimelineId)
                 )
             )
-                .Select(listed => listed.Post.Content)
+                .Select(listed => listed.Post.Text)
                 .ToListAsync()
         );
     }
@@ -330,6 +348,51 @@ public sealed class TimelineRepostingTests
             )
                 .Run(new(person, reading.TimelineId, postId, "Again"))
                 .Match(_ => false, _ => false, _ => false, _ => false, stale => true)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_ShowsEveryContentOfThePostInTheOtherTimeline(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var person = Guid.NewGuid();
+        var reading = new Timeline(Guid.NewGuid(), person, "Reading");
+        var postId = Guid.NewGuid();
+        var image = new PostContent(ContentKind.Image, Guid.NewGuid());
+        var video = new PostContent(ContentKind.Video, Guid.NewGuid());
+        await new Scenario(
+            new JpegImage(image.BlobId, person, 1, 2, 3),
+            new Mp4Video(video.BlobId, person, 1, 2, 3),
+            new Seed<Timeline>(
+                new Timeline(Guid.NewGuid(), person, "Travel"),
+                new BelongingShowingPost(postId, "Vienna at night", image, video)
+            ),
+            new Seed<Timeline>(reading)
+        )
+            .Plant(memory);
+        var repostId = (
+            await new TimelineReposting(
+                memory.Branches(),
+                () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
+            )
+                .Run(new(person, reading.TimelineId, postId, "Again"))
+        )
+            .Match(
+                post => post.PostId,
+                _ => throw new InvalidOperationException("NotPosted"),
+                _ => throw new InvalidOperationException("NotPosted"),
+                _ => throw new InvalidOperationException("NotPosted"),
+                _ => throw new InvalidOperationException("NotPosted")
+            );
+
+        Assert.Equal(
+            [image, video],
+            await memory.Entity<Post>(repostId)
+                .Match(
+                    post => post.Contents,
+                    _ => []
+                )
         );
     }
 }

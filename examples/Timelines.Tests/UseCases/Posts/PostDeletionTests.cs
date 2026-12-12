@@ -126,7 +126,7 @@ public sealed class PostDeletionTests
                 await new PostsByOwnerAndTag(memory.Recall())
                     .Run(new(travel.OwnerId, "city"))
             )
-                .Select(listed => listed.Post.Content)
+                .Select(listed => listed.Post.Text)
         );
     }
 
@@ -331,6 +331,44 @@ public sealed class PostDeletionTests
         Assert.True(
             await memory.Entity<AsBlob<Image>>(imageId)
                 .Match(blob => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_RemovesEveryContentOfThePost(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var person = Guid.NewGuid();
+        var postId = Guid.NewGuid();
+        var imageId = Guid.NewGuid();
+        var videoId = Guid.NewGuid();
+        await new Scenario(
+            new JpegImage(imageId, person, 1, 2, 3),
+            new Mp4Video(videoId, person, 1, 2, 3),
+            new Seed<Timeline>(
+                new Timeline(Guid.NewGuid(), person, "Travel"),
+                new BelongingShowingPost(
+                    postId,
+                    "Vienna at night",
+                    new PostContent(ContentKind.Image, imageId),
+                    new PostContent(ContentKind.Video, videoId)
+                )
+            )
+        )
+            .Plant(memory);
+        await new PostDeletion(memory.Branches())
+            .Run(new(person, postId));
+        var imageGone = await memory.Entity<AsBlob<Image>>(imageId)
+            .Match(_ => false, notFound => true);
+
+        Assert.Equal(
+            (true, true),
+            (
+                imageGone,
+                await memory.Entity<AsBlob<Video>>(videoId)
+                    .Match(_ => false, notFound => true)
+            )
         );
     }
 }
