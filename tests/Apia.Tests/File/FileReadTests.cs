@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.File;
 using Apia.Query;
 using Apia.Tests.Entities;
@@ -13,7 +14,9 @@ public sealed class FileReadTests
     public async Task Entities_Entity_Answers_WhileAnotherHolderHasTheDirectorysCommitTurn()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new FileMemory(directory, new ExampleBlueprint());
+        var memory = new DeterminismVerifyingMemory(
+            new FileMemory(directory, new ExampleBlueprint())
+        );
         var user = new User(Guid.NewGuid(), "seeded");
         var seedingBranch = memory.Branches()
             .Branch();

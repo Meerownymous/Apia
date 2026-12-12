@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using Apia.Query;
@@ -19,7 +20,9 @@ public sealed class EmptyWarpsTests
             new EmptyWarps()
                 .Results(
                     new AllPostsQuery(),
-                    new RamMemory(new ExampleBlueprint())
+                    new DeterminismVerifyingMemory(
+                        new RamMemory(new ExampleBlueprint())
+                    )
                         .Recall(),
                     new AlwaysTrue<Post>()
                 )
@@ -32,7 +35,9 @@ public sealed class EmptyWarpsTests
             new EmptyWarps()
                 .Result(
                     new PostCountQuery(Guid.NewGuid()),
-                    new RamMemory(new ExampleBlueprint())
+                    new DeterminismVerifyingMemory(
+                        new RamMemory(new ExampleBlueprint())
+                    )
                         .Recall()
                 )
                 .Match(_ => false, _ => true)

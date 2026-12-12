@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
@@ -20,7 +21,9 @@ public sealed class WarpsWithProjectionTests
                 )
                 .Result(
                     new MeasurementCountQuery(),
-                    new RamMemory(new ExampleBlueprint())
+                    new DeterminismVerifyingMemory(
+                        new RamMemory(new ExampleBlueprint())
+                    )
                         .Recall()
                 )
                 .Match(_ => false, _ => true)

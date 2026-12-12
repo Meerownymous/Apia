@@ -13,7 +13,9 @@ namespace Apia.Ram;
 /// <summary>A memory in the process, keeping entities as the very instances saved.</summary>
 /// <remarks>
 /// Commits run one at a time, and a read sees the state before or after a commit. Entities the change staging stores
-/// hold are kept there. A blueprint naming a <see cref="BlobFeature"/> keeps blobs.
+/// hold are kept there. A blueprint naming a <see cref="BlobFeature"/> keeps blobs. A <see cref="DeterminismVerifyingMemory"/>
+/// around it asks every query twice and throws, naming the query, where the two answers differ: a query that differs by
+/// itself sends commits stale on a backend with other writers, which Ram alone does not show.
 /// </remarks>
 public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeSet> changeStagingStores, params IBlueprint[] blueprints)
     : MemoryEnvelope(

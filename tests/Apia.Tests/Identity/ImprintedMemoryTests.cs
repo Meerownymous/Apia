@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Identity;
 using Apia.Memory.Blobs;
 using Apia.Memory.Blueprint;
@@ -24,7 +25,10 @@ public sealed class ImprintedMemoryTests
                     .With(
                         new GivenAllPostsWarp(answer)
                     ),
-                _ => new RamMemory(new ExampleBlueprint()),
+                _ =>
+                    new DeterminismVerifyingMemory(
+                        new RamMemory(new ExampleBlueprint())
+                    ),
                 new EntityBlueprint<Poster>(
                     poster => poster.PosterId,
                     new BlobFeature(new RamContents())
@@ -44,7 +48,9 @@ public sealed class ImprintedMemoryTests
             identities =>
             {
                 statedIdentities.Add(identities);
-                return new RamMemory(new ExampleBlueprint());
+                return new DeterminismVerifyingMemory(
+                    new RamMemory(new ExampleBlueprint())
+                );
             },
             new EntityBlueprint<User>(user => user.UserId),
             new EntityBlueprint<Post>(post => post.PostId)
@@ -70,7 +76,9 @@ public sealed class ImprintedMemoryTests
             identities =>
             {
                 statedIdentities.Add(identities);
-                return new RamMemory(new ExampleBlueprint());
+                return new DeterminismVerifyingMemory(
+                    new RamMemory(new ExampleBlueprint())
+                );
             },
             new EntityBlueprint<User>(user => user.UserId)
         );
@@ -89,7 +97,9 @@ public sealed class ImprintedMemoryTests
             identities =>
             {
                 statedIdentities.Add(identities);
-                return new RamMemory(new ExampleBlueprint());
+                return new DeterminismVerifyingMemory(
+                    new RamMemory(new ExampleBlueprint())
+                );
             },
             new EntityBlueprint<User>(user => user.UserId)
         );

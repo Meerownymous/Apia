@@ -6,5 +6,7 @@ namespace Timelines.Tests.Backend;
 /// <summary>The timelines in process.</summary>
 public sealed class FreshRamMemories()
     : FreshMemoriesEnvelope(() =>
-        new RamTimelineMemory()
+        new DeterminismVerifyingMemory(
+            new RamTimelineMemory()
+        )
     );

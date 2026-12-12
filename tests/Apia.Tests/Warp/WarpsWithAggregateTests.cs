@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using Apia.Query;
@@ -20,7 +21,9 @@ public sealed class WarpsWithAggregateTests
                 .With(new BlankUserFeedWarp())
                 .Results(
                     new AllPostsQuery(),
-                    new RamMemory(new ExampleBlueprint())
+                    new DeterminismVerifyingMemory(
+                        new RamMemory(new ExampleBlueprint())
+                    )
                         .Recall(),
                     new AlwaysTrue<Post>()
                 )

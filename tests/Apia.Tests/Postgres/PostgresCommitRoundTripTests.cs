@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
@@ -25,23 +26,25 @@ public sealed class PostgresCommitRoundTripTests
         foreach (var readCount in new[] { 1, 50 })
         {
             var statements = new List<string>();
-            var memory = new PostgresMemory(
-                DocumentStore.For(options =>
-                {
-                    options.Connection(connection);
-                    options.AutoCreateSchemaObjects = AutoCreate.All;
-                    options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                    options.Schema.For<Post>()
-                        .Identity(post => post.PostId);
-                    options.Logger(
-                        new RoundTripNotingLogger(statements)
-                    );
-                }),
-                new EmptyWarps(),
-                new ProcessGuard(
-                    new SemaphoreSlim(4, 4)
-                ),
-                new ExampleBlueprint()
+            var memory = new DeterminismVerifyingMemory(
+                new PostgresMemory(
+                    DocumentStore.For(options =>
+                    {
+                        options.Connection(connection);
+                        options.AutoCreateSchemaObjects = AutoCreate.All;
+                        options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
+                        options.Schema.For<Post>()
+                            .Identity(post => post.PostId);
+                        options.Logger(
+                            new RoundTripNotingLogger(statements)
+                        );
+                    }),
+                    new EmptyWarps(),
+                    new ProcessGuard(
+                        new SemaphoreSlim(4, 4)
+                    ),
+                    new ExampleBlueprint()
+                )
             );
             var posts = Enumerable.Range(0, readCount)
                 .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
@@ -73,23 +76,25 @@ public sealed class PostgresCommitRoundTripTests
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
         var statements = new List<string>();
-        var memory = new PostgresMemory(
-            DocumentStore.For(options =>
-            {
-                options.Connection(connection);
-                options.AutoCreateSchemaObjects = AutoCreate.All;
-                options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<Post>()
-                    .Identity(post => post.PostId);
-                options.Logger(
-                    new RoundTripNotingLogger(statements)
-                );
-            }),
-            new EmptyWarps(),
-            new ProcessGuard(
-                new SemaphoreSlim(4, 4)
-            ),
-            new ExampleBlueprint()
+        var memory = new DeterminismVerifyingMemory(
+            new PostgresMemory(
+                DocumentStore.For(options =>
+                {
+                    options.Connection(connection);
+                    options.AutoCreateSchemaObjects = AutoCreate.All;
+                    options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
+                    options.Schema.For<Post>()
+                        .Identity(post => post.PostId);
+                    options.Logger(
+                        new RoundTripNotingLogger(statements)
+                    );
+                }),
+                new EmptyWarps(),
+                new ProcessGuard(
+                    new SemaphoreSlim(4, 4)
+                ),
+                new ExampleBlueprint()
+            )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var seedingBranch = memory.Branches()
@@ -115,25 +120,27 @@ public sealed class PostgresCommitRoundTripTests
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
         var statements = new List<string>();
-        var memory = new PostgresMemory(
-            DocumentStore.For(options =>
-            {
-                options.Connection(connection);
-                options.AutoCreateSchemaObjects = AutoCreate.All;
-                options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<Post>()
-                    .Identity(post => post.PostId);
-                options.Schema.For<Comment>()
-                    .Identity(comment => comment.CommentId);
-                options.Logger(
-                    new RoundTripNotingLogger(statements)
-                );
-            }),
-            new EmptyWarps(),
-            new ProcessGuard(
-                new SemaphoreSlim(4, 4)
-            ),
-            new ExampleBlueprint()
+        var memory = new DeterminismVerifyingMemory(
+            new PostgresMemory(
+                DocumentStore.For(options =>
+                {
+                    options.Connection(connection);
+                    options.AutoCreateSchemaObjects = AutoCreate.All;
+                    options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
+                    options.Schema.For<Post>()
+                        .Identity(post => post.PostId);
+                    options.Schema.For<Comment>()
+                        .Identity(comment => comment.CommentId);
+                    options.Logger(
+                        new RoundTripNotingLogger(statements)
+                    );
+                }),
+                new EmptyWarps(),
+                new ProcessGuard(
+                    new SemaphoreSlim(4, 4)
+                ),
+                new ExampleBlueprint()
+            )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var seedingBranch = memory.Branches()
@@ -164,25 +171,27 @@ public sealed class PostgresCommitRoundTripTests
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
         var statements = new List<string>();
-        var memory = new PostgresMemory(
-            DocumentStore.For(options =>
-            {
-                options.Connection(connection);
-                options.AutoCreateSchemaObjects = AutoCreate.All;
-                options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<Post>()
-                    .Identity(post => post.PostId);
-                options.Schema.For<Comment>()
-                    .Identity(comment => comment.CommentId);
-                options.Logger(
-                    new RoundTripNotingLogger(statements)
-                );
-            }),
-            new EmptyWarps(),
-            new ProcessGuard(
-                new SemaphoreSlim(4, 4)
-            ),
-            new ExampleBlueprint()
+        var memory = new DeterminismVerifyingMemory(
+            new PostgresMemory(
+                DocumentStore.For(options =>
+                {
+                    options.Connection(connection);
+                    options.AutoCreateSchemaObjects = AutoCreate.All;
+                    options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
+                    options.Schema.For<Post>()
+                        .Identity(post => post.PostId);
+                    options.Schema.For<Comment>()
+                        .Identity(comment => comment.CommentId);
+                    options.Logger(
+                        new RoundTripNotingLogger(statements)
+                    );
+                }),
+                new EmptyWarps(),
+                new ProcessGuard(
+                    new SemaphoreSlim(4, 4)
+                ),
+                new ExampleBlueprint()
+            )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var comment = new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "first", DateTime.UnixEpoch);
@@ -212,23 +221,25 @@ public sealed class PostgresCommitRoundTripTests
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
         var statements = new List<string>();
-        var memory = new PostgresMemory(
-            DocumentStore.For(options =>
-            {
-                options.Connection(connection);
-                options.AutoCreateSchemaObjects = AutoCreate.All;
-                options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<Post>()
-                    .Identity(post => post.PostId);
-                options.Logger(
-                    new RoundTripNotingLogger(statements)
-                );
-            }),
-            new EmptyWarps(),
-            new ProcessGuard(
-                new SemaphoreSlim(4, 4)
-            ),
-            new ExampleBlueprint()
+        var memory = new DeterminismVerifyingMemory(
+            new PostgresMemory(
+                DocumentStore.For(options =>
+                {
+                    options.Connection(connection);
+                    options.AutoCreateSchemaObjects = AutoCreate.All;
+                    options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
+                    options.Schema.For<Post>()
+                        .Identity(post => post.PostId);
+                    options.Logger(
+                        new RoundTripNotingLogger(statements)
+                    );
+                }),
+                new EmptyWarps(),
+                new ProcessGuard(
+                    new SemaphoreSlim(4, 4)
+                ),
+                new ExampleBlueprint()
+            )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var seedingBranch = memory.Branches()
