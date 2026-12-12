@@ -10,12 +10,13 @@ using Apia.Query;
 
 namespace Apia.Ram;
 
-/// <summary>A memory in the process, keeping entities as the very instances saved, and checking that every query is deterministic.</summary>
+/// <summary>A memory in the process, keeping entities as the very instances saved, and checking that queries are deterministic.</summary>
 /// <remarks>
-/// Every query is asked twice, answered by a warp or not, and a query whose answers differ throws an
-/// InvalidOperationException naming it. Commits run one at a time, and a read sees the state before or after a commit;
-/// the two asks of a query see the same state. Entities the change staging stores hold are kept there. Blobs are kept
-/// where a given blueprint names a <see cref="BlobFeature"/>.
+/// The first query of each kind is asked twice, answered by a warp or not, and a query whose answers differ throws an
+/// InvalidOperationException naming it. A query is of the kind it prints as, so queries that print alike are of one
+/// kind, and a kind whose query threw is new again. Commits run one at a time, and a read sees the state before or after
+/// a commit; the two asks of a query see the same state. Entities the change staging stores hold are kept there. Blobs
+/// are kept where a given blueprint names a <see cref="BlobFeature"/>.
 /// </remarks>
 public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeSet> changeStagingStores, params IBlueprint[] blueprints)
     : MemoryEnvelope(() =>
@@ -27,7 +28,8 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
                 new ProcessGuard(
                     new SemaphoreSlim(1, 1)
                 )
-            )
+            ),
+            new RamQueryKinds()
         )
     )
 {
@@ -48,19 +50,21 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
         IWarps warps,
         IChangeStagingStores<IWritingChangeSet> changeStagingStores,
         IBlueprint[] blueprints,
-        IGuard guard
+        IGuard guard,
+        IQueryKinds kinds
     ) =>
         new ImprintedMemory(
             warps,
-            identities => DeterminismVerifyingStoreMemory(identities, changeStagingStores, guard),
+            identities => DeterminismVerifyingStoreMemory(identities, changeStagingStores, guard, kinds),
             blueprints
         );
 
-    /// <summary>The memory of the stores in the process, its reads and commits taking turns of the given guard, its queries verified deterministic.</summary>
+    /// <summary>The memory of the stores in the process, its reads and commits taking turns of the given guard, the first query of each of the given kinds verified deterministic.</summary>
     private static IMemory DeterminismVerifyingStoreMemory(
         IIdentities identities,
         IChangeStagingStores<IWritingChangeSet> changeStagingStores,
-        IGuard guard
+        IGuard guard,
+        IQueryKinds kinds
     )
     {
         var changeSet = new RamWritingChangeSet();
@@ -72,6 +76,7 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
         var turnTakingStores = new TurnTakingStores(guard, stores);
         return new DeterminismVerifyingMemory(
             guard,
+            kinds,
             new AsMemory(
                 new AsRecall(
                     new AllStoredEntities(turnTakingStores)

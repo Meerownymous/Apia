@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Apia.Tests.Ram;
 
-/// <summary>A Ram memory asks every query twice, and throws where the two answers differ.</summary>
+/// <summary>A Ram memory asks the first query of each kind twice, and throws where the two answers differ.</summary>
 public sealed class RamMemoryTests
 {
     [Fact]
@@ -351,7 +351,7 @@ public sealed class RamMemoryTests
     }
 
     [Fact]
-    public async Task Recall_Projection_AsksEachQueryTwice()
+    public async Task Recall_Projection_AsksTheFirstQueryOfAKindTwice()
     {
         var askings = new List<int>();
 
@@ -369,7 +369,7 @@ public sealed class RamMemoryTests
     }
 
     [Fact]
-    public async Task BranchRecall_Projection_AsksEachQueryTwice()
+    public async Task BranchRecall_Projection_AsksTheFirstQueryOfAKindTwice()
     {
         var askings = new List<int>();
 
@@ -443,4 +443,61 @@ public sealed class RamMemoryTests
 
         Assert.Equal([1, 2], askings);
     }
+
+    [Fact]
+    public async Task Recall_Projection_AsksTheSecondQueryOfAKindOnce()
+    {
+        var askings = new List<int>();
+        var memory = new RamMemory(new ExampleBlueprint());
+        await memory.Projection(
+            CountingQuery(askings)
+        );
+
+        await memory.Projection(
+            CountingQuery(askings)
+        );
+
+        Assert.Equal([1, 2, 3], askings);
+    }
+
+    [Fact]
+    public async Task Recall_Projection_AsksEachKindTwice()
+    {
+        var askings = new List<int>();
+        var memory = new RamMemory(new ExampleBlueprint());
+        await memory.Projection(
+            CountingQuery(askings)
+        );
+
+        await memory.Projection(
+            new AskReportingPostCountQuery(Guid.NewGuid(), askings, _ => Task.CompletedTask)
+        );
+
+        Assert.Equal([1, 2, 3, 4], askings);
+    }
+
+    [Fact]
+    public async Task Recall_Projection_Throws_EachTimeItIsAsked_WhenTheQueryAnswersDifferentlyTheSecondTime()
+    {
+        var memory = new RamMemory(new ExampleBlueprint());
+        await Record.ExceptionAsync(() =>
+            memory.Projection(
+                new TimesAskedQuery([])
+            )
+        );
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            memory.Projection(
+                new TimesAskedQuery([])
+            )
+        );
+    }
+
+    private static AsProjectionQuery<int> CountingQuery(List<int> askings) =>
+        new(async recall =>
+        {
+            askings.Add(askings.Count + 1);
+            return await recall.All<Post>()
+                .CountAsync();
+        });
 }
