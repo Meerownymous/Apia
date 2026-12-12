@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.File;
 using Apia.Memory.Store;
 using Apia.Query;
@@ -17,7 +18,9 @@ public sealed class IndexedEntityFilesTests
             .Select(index => new User(Guid.NewGuid(), $"user-{index}"))
             .ToList();
         // More than the log holds changed, so the commit is merged and the bodies lie one behind another.
-        var seedingBranch = new FileMemory(directory, new ExampleBlueprint())
+        var seedingBranch = new DeterminismVerifyingMemory(
+            new FileMemory(directory, new ExampleBlueprint())
+        )
             .Branches()
             .Branch();
         foreach (var user in users)

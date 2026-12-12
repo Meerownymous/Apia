@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using Apia.Query;
@@ -83,12 +84,14 @@ public sealed class AnswerVerifyingWarpsTests
     [Fact]
     public async Task Aggregate_Results_AreTheWarps_WhenTheWarpAnswersInAnotherOrder()
     {
-        var memory = new RamMemory(
-            new AnswerVerifyingWarps(
-                new EmptyWarps()
-                    .With(new ReversedAllPostsWarp())
-            ),
-            new ExampleBlueprint()
+        var memory = new DeterminismVerifyingMemory(
+            new RamMemory(
+                new AnswerVerifyingWarps(
+                    new EmptyWarps()
+                        .With(new ReversedAllPostsWarp())
+                ),
+                new ExampleBlueprint()
+            )
         );
         var branch = memory.Branches()
             .Branch();
@@ -113,12 +116,14 @@ public sealed class AnswerVerifyingWarpsTests
     public async Task Aggregate_Results_Fail_WhenTheWarpAnswersOtherwise() => await
         Assert.ThrowsAsync<InvalidOperationException>(
             async () =>
-                await new RamMemory(
-                    new AnswerVerifyingWarps(
-                        new EmptyWarps()
-                            .With(new BlankUserFeedWarp())
-                    ),
-                    new ExampleBlueprint()
+                await new DeterminismVerifyingMemory(
+                    new RamMemory(
+                        new AnswerVerifyingWarps(
+                            new EmptyWarps()
+                                .With(new BlankUserFeedWarp())
+                        ),
+                        new ExampleBlueprint()
+                    )
                 )
                     .Aggregate(
                         new UserFeedQuery(Guid.NewGuid(), 3)
@@ -130,14 +135,16 @@ public sealed class AnswerVerifyingWarpsTests
     public async Task Projection_Result_Fails_WhenTheWarpAnswersOtherwise() => await
         Assert.ThrowsAsync<InvalidOperationException>(
             async () =>
-                await new RamMemory(
-                    new AnswerVerifyingWarps(
-                        new EmptyWarps()
-                            .With(
-                                new GivenPostCountWarp(41)
-                            )
-                    ),
-                    new ExampleBlueprint()
+                await new DeterminismVerifyingMemory(
+                    new RamMemory(
+                        new AnswerVerifyingWarps(
+                            new EmptyWarps()
+                                .With(
+                                    new GivenPostCountWarp(41)
+                                )
+                        ),
+                        new ExampleBlueprint()
+                    )
                 )
                     .Projection(
                         new PostCountQuery(Guid.NewGuid())
@@ -151,14 +158,16 @@ public sealed class AnswerVerifyingWarpsTests
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
-                        await new RamMemory(
-                            new AnswerVerifyingWarps(
-                                new EmptyWarps()
-                                    .With(
-                                        new GivenPostCountWarp(41)
-                                    )
-                            ),
-                            new ExampleBlueprint()
+                        await new DeterminismVerifyingMemory(
+                            new RamMemory(
+                                new AnswerVerifyingWarps(
+                                    new EmptyWarps()
+                                        .With(
+                                            new GivenPostCountWarp(41)
+                                        )
+                                ),
+                                new ExampleBlueprint()
+                            )
                         )
                             .Projection(
                                 new PostCountQuery(Guid.NewGuid())
@@ -175,12 +184,14 @@ public sealed class AnswerVerifyingWarpsTests
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
-                        await new RamMemory(
-                            new AnswerVerifyingWarps(
-                                new EmptyWarps()
-                                    .With(new LeakingPostCountWarp())
-                            ),
-                            new ExampleBlueprint()
+                        await new DeterminismVerifyingMemory(
+                            new RamMemory(
+                                new AnswerVerifyingWarps(
+                                    new EmptyWarps()
+                                        .With(new LeakingPostCountWarp())
+                                ),
+                                new ExampleBlueprint()
+                            )
                         )
                             .Projection(
                                 new PostCountQuery(Guid.NewGuid())
@@ -197,12 +208,14 @@ public sealed class AnswerVerifyingWarpsTests
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
-                        await new RamMemory(
-                            new AnswerVerifyingWarps(
-                                new EmptyWarps()
-                                    .With(new LeakingPostAndMeasurementCountWarp())
-                            ),
-                            new ExampleBlueprint()
+                        await new DeterminismVerifyingMemory(
+                            new RamMemory(
+                                new AnswerVerifyingWarps(
+                                    new EmptyWarps()
+                                        .With(new LeakingPostAndMeasurementCountWarp())
+                                ),
+                                new ExampleBlueprint()
+                            )
                         )
                             .Projection(new PostAndMeasurementCountQuery())
                 )
@@ -215,7 +228,9 @@ public sealed class AnswerVerifyingWarpsTests
             new AnswerVerifyingWarps(new EmptyWarps())
                 .Results(
                     new AllPostsQuery(),
-                    new RamMemory(new ExampleBlueprint())
+                    new DeterminismVerifyingMemory(
+                        new RamMemory(new ExampleBlueprint())
+                    )
                         .Recall(),
                     new AlwaysTrue<Post>()
                 )
@@ -228,7 +243,9 @@ public sealed class AnswerVerifyingWarpsTests
             new AnswerVerifyingWarps(new EmptyWarps())
                 .Result(
                     new PostCountQuery(Guid.NewGuid()),
-                    new RamMemory(new ExampleBlueprint())
+                    new DeterminismVerifyingMemory(
+                        new RamMemory(new ExampleBlueprint())
+                    )
                         .Recall()
                 )
                 .Match(_ => false, _ => true)
@@ -239,7 +256,9 @@ public sealed class AnswerVerifyingWarpsTests
         Assert.ThrowsAsync<InvalidOperationException>(
             async () =>
                 await new ScopedMemory(
-                    new RamMemory(new ExampleBlueprint()),
+                    new DeterminismVerifyingMemory(
+                        new RamMemory(new ExampleBlueprint())
+                    ),
                     new AnswerVerifyingWarps(
                         new EmptyWarps()
                             .With(new BlankUserFeedWarp())
@@ -290,14 +309,16 @@ public sealed class AnswerVerifyingWarpsTests
     public async Task Projection_Result_IsTheWarps_WhenTheWarpDeniesEveryScopeOfWhatItsQueryReads() =>
         Assert.Equal(
             0,
-            await new RamMemory(
-                new AnswerVerifyingWarps(
-                    new EmptyWarps()
-                        .With(
-                            new GivenPostCountWarp(0)
-                        )
-                ),
-                new ExampleBlueprint()
+            await new DeterminismVerifyingMemory(
+                new RamMemory(
+                    new AnswerVerifyingWarps(
+                        new EmptyWarps()
+                            .With(
+                                new GivenPostCountWarp(0)
+                            )
+                    ),
+                    new ExampleBlueprint()
+                )
             )
                 .Projection(
                     new PostCountQuery(Guid.NewGuid())

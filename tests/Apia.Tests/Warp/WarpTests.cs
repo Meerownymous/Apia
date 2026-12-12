@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
@@ -16,12 +17,14 @@ public sealed class WarpTests
     public async Task Aggregate_Results_ComeFromTheWarp_WhenOneWasGiven()
     {
         var answer = new Post(Guid.NewGuid(), Guid.NewGuid(), "from the backend", 0, DateTime.UtcNow);
-        var memory = new RamMemory(
-            new EmptyWarps()
-                .With(
-                    new GivenAllPostsWarp(answer)
-                ),
-            new ExampleBlueprint()
+        var memory = new DeterminismVerifyingMemory(
+            new RamMemory(
+                new EmptyWarps()
+                    .With(
+                        new GivenAllPostsWarp(answer)
+                    ),
+                new ExampleBlueprint()
+            )
         );
         var branch = memory.Branches()
             .Branch();
@@ -43,7 +46,9 @@ public sealed class WarpTests
     [Fact]
     public async Task Aggregate_Results_ComeFromTheQuery_WhenNoWarpWasGiven()
     {
-        var memory = new RamMemory(new ExampleBlueprint());
+        var memory = new DeterminismVerifyingMemory(
+            new RamMemory(new ExampleBlueprint())
+        );
         var stored = new Post(Guid.NewGuid(), Guid.NewGuid(), "from the store", 0, DateTime.UtcNow);
         var branch = memory.Branches()
             .Branch();
@@ -68,10 +73,12 @@ public sealed class WarpTests
         Assert.Equal(
             new[] { user.ToString(), user.ToString(), user.ToString() },
             (
-                await new RamMemory(
-                    new EmptyWarps()
-                        .With(new BlankUserFeedWarp()),
-                    new ExampleBlueprint()
+                await new DeterminismVerifyingMemory(
+                    new RamMemory(
+                        new EmptyWarps()
+                            .With(new BlankUserFeedWarp()),
+                        new ExampleBlueprint()
+                    )
                 )
                     .Aggregate(
                         new UserFeedQuery(user, 3)
@@ -86,12 +93,14 @@ public sealed class WarpTests
     public async Task Projection_Result_ComesFromTheWarp_WhenOneWasGiven() =>
         Assert.Equal(
             41,
-            await new RamMemory(
-                new EmptyWarps()
-                    .With(
-                        new GivenPostCountWarp(41)
-                    ),
-                new ExampleBlueprint()
+            await new DeterminismVerifyingMemory(
+                new RamMemory(
+                    new EmptyWarps()
+                        .With(
+                            new GivenPostCountWarp(41)
+                        ),
+                    new ExampleBlueprint()
+                )
             )
                 .Projection(
                     new PostCountQuery(Guid.NewGuid())
@@ -103,7 +112,9 @@ public sealed class WarpTests
         Assert.Equal(
             41,
             await new ScopedMemory(
-                new RamMemory(new ExampleBlueprint()),
+                new DeterminismVerifyingMemory(
+                    new RamMemory(new ExampleBlueprint())
+                ),
                 new EmptyWarps()
                     .With(
                         new GivenMeasurementCountWarp(41)
@@ -121,12 +132,14 @@ public sealed class WarpTests
         Assert.Equal(
             0,
             await new ScopedMemory(
-                new RamMemory(
-                    new EmptyWarps()
-                        .With(
-                            new GivenPostCountWarp(41)
-                        ),
-                    new ExampleBlueprint()
+                new DeterminismVerifyingMemory(
+                    new RamMemory(
+                        new EmptyWarps()
+                            .With(
+                                new GivenPostCountWarp(41)
+                            ),
+                        new ExampleBlueprint()
+                    )
                 ),
                 new EmptyWarps(),
                 new EmptyScopes()

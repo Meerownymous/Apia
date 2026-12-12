@@ -1,3 +1,4 @@
+using Apia.Memory;
 using System.Text;
 using Apia.File;
 using Apia.Identity;
@@ -16,7 +17,9 @@ public sealed class PointReadTests
     public async Task Entities_Entity_Answers_WhenAnotherEntitysStoredFormCannotBeParsed()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new FileMemory(directory, new ExampleBlueprint());
+        var memory = new DeterminismVerifyingMemory(
+            new FileMemory(directory, new ExampleBlueprint())
+        );
         var sought = new User(Guid.NewGuid(), "sought");
         var branch = memory.Branches()
             .Branch();
@@ -52,7 +55,9 @@ public sealed class PointReadTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var bodySizes = new List<int>();
-        var seedingBranch = new FileMemory(directory, new ExampleBlueprint())
+        var seedingBranch = new DeterminismVerifyingMemory(
+            new FileMemory(directory, new ExampleBlueprint())
+        )
             .Branches()
             .Branch();
         // Counted from one: an id of all zeroes identifies nothing and no backend stores one, which

@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
@@ -64,7 +65,9 @@ public sealed class ScopedBranchTests
     [Fact]
     public async Task Delete_Throws_WhenTheBranchReadAnEntityOutsideTheScope()
     {
-        var memory = new RamMemory(new ExampleBlueprint());
+        var memory = new DeterminismVerifyingMemory(
+            new RamMemory(new ExampleBlueprint())
+        );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch);
         var seedingBranch = memory.Branches()
             .Branch();

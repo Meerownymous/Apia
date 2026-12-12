@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Memory.Blueprint;
 using Apia.Ram;
 using Apia.Tests.Counting;
@@ -16,9 +17,11 @@ public sealed class StagedReadTests
     public async Task Branch_ResolvesEachStagedEntityOnce_HoweverManyIdsItReads(int read)
     {
         var resolvedIds = new List<Guid>();
-        var branch = new RamMemory(
-            new EntityBlueprint<Post>(
-                new IdNotingIdentity<Post>(new PostIdentity(), resolvedIds)
+        var branch = new DeterminismVerifyingMemory(
+            new RamMemory(
+                new EntityBlueprint<Post>(
+                    new IdNotingIdentity<Post>(new PostIdentity(), resolvedIds)
+                )
             )
         )
             .Branches()

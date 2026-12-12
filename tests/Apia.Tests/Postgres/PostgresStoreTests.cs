@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
@@ -25,23 +26,25 @@ public sealed class PostgresStoreTests
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
         var statements = new List<string>();
-        var memory = new PostgresMemory(
-            DocumentStore.For(options =>
-            {
-                options.Connection(connection);
-                options.AutoCreateSchemaObjects = AutoCreate.All;
-                options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<Post>()
-                    .Identity(post => post.PostId);
-                options.Logger(
-                    new StatementNotingLogger(statements)
-                );
-            }),
-            new EmptyWarps(),
-            new ProcessGuard(
-                new SemaphoreSlim(4, 4)
-            ),
-            new ExampleBlueprint()
+        var memory = new DeterminismVerifyingMemory(
+            new PostgresMemory(
+                DocumentStore.For(options =>
+                {
+                    options.Connection(connection);
+                    options.AutoCreateSchemaObjects = AutoCreate.All;
+                    options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
+                    options.Schema.For<Post>()
+                        .Identity(post => post.PostId);
+                    options.Logger(
+                        new StatementNotingLogger(statements)
+                    );
+                }),
+                new EmptyWarps(),
+                new ProcessGuard(
+                    new SemaphoreSlim(4, 4)
+                ),
+                new ExampleBlueprint()
+            )
         );
         var warmingBranch = memory.Branches()
             .Branch();
@@ -237,20 +240,22 @@ public sealed class PostgresStoreTests
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
         var schema = $"apia_{Guid.NewGuid():N}";
-        var memory = new PostgresMemory(
-            DocumentStore.For(options =>
-            {
-                options.Connection(connection);
-                options.AutoCreateSchemaObjects = AutoCreate.All;
-                options.DatabaseSchemaName = schema;
-                options.Schema.For<Post>()
-                    .Identity(post => post.PostId);
-            }),
-            new EmptyWarps(),
-            new ProcessGuard(
-                new SemaphoreSlim(4, 4)
-            ),
-            new ExampleBlueprint()
+        var memory = new DeterminismVerifyingMemory(
+            new PostgresMemory(
+                DocumentStore.For(options =>
+                {
+                    options.Connection(connection);
+                    options.AutoCreateSchemaObjects = AutoCreate.All;
+                    options.DatabaseSchemaName = schema;
+                    options.Schema.For<Post>()
+                        .Identity(post => post.PostId);
+                }),
+                new EmptyWarps(),
+                new ProcessGuard(
+                    new SemaphoreSlim(4, 4)
+                ),
+                new ExampleBlueprint()
+            )
         );
         var warmingBranch = memory.Branches()
             .Branch();
@@ -285,20 +290,22 @@ public sealed class PostgresStoreTests
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
         var schema = $"apia_{Guid.NewGuid():N}";
-        var branch = new PostgresMemory(
-            DocumentStore.For(options =>
-            {
-                options.Connection(connection);
-                options.AutoCreateSchemaObjects = AutoCreate.All;
-                options.DatabaseSchemaName = schema;
-                options.Schema.For<Post>()
-                    .Identity(post => post.PostId);
-            }),
-            new EmptyWarps(),
-            new ProcessGuard(
-                new SemaphoreSlim(4, 4)
-            ),
-            new ExampleBlueprint()
+        var branch = new DeterminismVerifyingMemory(
+            new PostgresMemory(
+                DocumentStore.For(options =>
+                {
+                    options.Connection(connection);
+                    options.AutoCreateSchemaObjects = AutoCreate.All;
+                    options.DatabaseSchemaName = schema;
+                    options.Schema.For<Post>()
+                        .Identity(post => post.PostId);
+                }),
+                new EmptyWarps(),
+                new ProcessGuard(
+                    new SemaphoreSlim(4, 4)
+                ),
+                new ExampleBlueprint()
+            )
         )
             .Branches()
             .Branch();
@@ -331,23 +338,25 @@ public sealed class PostgresStoreTests
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
         var readEntities = new List<Type>();
-        var memory = new PostgresMemory(
-            DocumentStore.For(options =>
-            {
-                options.Connection(connection);
-                options.AutoCreateSchemaObjects = AutoCreate.All;
-                options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<Post>()
-                    .Identity(post => post.PostId);
-                options.Serializer(
-                    new ReadNotingSerializer(options.Serializer(), readEntities)
-                );
-            }),
-            new EmptyWarps(),
-            new ProcessGuard(
-                new SemaphoreSlim(4, 4)
-            ),
-            new ExampleBlueprint()
+        var memory = new DeterminismVerifyingMemory(
+            new PostgresMemory(
+                DocumentStore.For(options =>
+                {
+                    options.Connection(connection);
+                    options.AutoCreateSchemaObjects = AutoCreate.All;
+                    options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
+                    options.Schema.For<Post>()
+                        .Identity(post => post.PostId);
+                    options.Serializer(
+                        new ReadNotingSerializer(options.Serializer(), readEntities)
+                    );
+                }),
+                new EmptyWarps(),
+                new ProcessGuard(
+                    new SemaphoreSlim(4, 4)
+                ),
+                new ExampleBlueprint()
+            )
         );
         var branch = memory.Branches()
             .Branch();
@@ -373,23 +382,25 @@ public sealed class PostgresStoreTests
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
         var readEntities = new List<Type>();
-        var memory = new PostgresMemory(
-            DocumentStore.For(options =>
-            {
-                options.Connection(connection);
-                options.AutoCreateSchemaObjects = AutoCreate.All;
-                options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<Post>()
-                    .Identity(post => post.PostId);
-                options.Serializer(
-                    new ReadNotingSerializer(options.Serializer(), readEntities)
-                );
-            }),
-            new EmptyWarps(),
-            new ProcessGuard(
-                new SemaphoreSlim(4, 4)
-            ),
-            new ExampleBlueprint()
+        var memory = new DeterminismVerifyingMemory(
+            new PostgresMemory(
+                DocumentStore.For(options =>
+                {
+                    options.Connection(connection);
+                    options.AutoCreateSchemaObjects = AutoCreate.All;
+                    options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
+                    options.Schema.For<Post>()
+                        .Identity(post => post.PostId);
+                    options.Serializer(
+                        new ReadNotingSerializer(options.Serializer(), readEntities)
+                    );
+                }),
+                new EmptyWarps(),
+                new ProcessGuard(
+                    new SemaphoreSlim(4, 4)
+                ),
+                new ExampleBlueprint()
+            )
         );
         var branch = memory.Branches()
             .Branch();
@@ -415,23 +426,25 @@ public sealed class PostgresStoreTests
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
         var statements = new List<string>();
-        var memory = new PostgresMemory(
-            DocumentStore.For(options =>
-            {
-                options.Connection(connection);
-                options.AutoCreateSchemaObjects = AutoCreate.All;
-                options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
-                options.Schema.For<Post>()
-                    .Identity(post => post.PostId);
-                options.Logger(
-                    new StatementNotingLogger(statements)
-                );
-            }),
-            new EmptyWarps(),
-            new ProcessGuard(
-                new SemaphoreSlim(4, 4)
-            ),
-            new ExampleBlueprint()
+        var memory = new DeterminismVerifyingMemory(
+            new PostgresMemory(
+                DocumentStore.For(options =>
+                {
+                    options.Connection(connection);
+                    options.AutoCreateSchemaObjects = AutoCreate.All;
+                    options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
+                    options.Schema.For<Post>()
+                        .Identity(post => post.PostId);
+                    options.Logger(
+                        new StatementNotingLogger(statements)
+                    );
+                }),
+                new EmptyWarps(),
+                new ProcessGuard(
+                    new SemaphoreSlim(4, 4)
+                ),
+                new ExampleBlueprint()
+            )
         );
         var posts = Enumerable.Range(0, 1000)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))

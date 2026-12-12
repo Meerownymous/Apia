@@ -7,8 +7,9 @@ status: accepted
 A `DeterminismVerifyingMemory` stands around a memory, asks each query of it twice, compares the two answers as a commit
 does ([ADR-0038](0038-a-decision-rests-on-the-revisions-of-its-entities.md)) and throws an `InvalidOperationException`
 naming the query where they differ and nothing was written beside the asks. A memory without it asks each query once, on
-every backend. A test puts it around a memory of any backend, and `Apia.Tests`, `Apia.Test.Shared` and `Timelines.Tests`
-do so in their fixtures ([ADR-0005](0005-every-backend-behaves-the-same.md)).
+every backend. A test puts it around a memory of any backend, and `Apia.Tests` and `Timelines.Tests` do so around every
+memory they build, their fixtures and those of `Apia.Test.Shared` included
+([ADR-0005](0005-every-backend-behaves-the-same.md)). The tests that count the asks of a memory build it plain.
 
 ```csharp
 new DeterminismVerifyingMemory(
