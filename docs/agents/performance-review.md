@@ -102,8 +102,9 @@ These are harness mistakes and no findings:
 5. **Warm-up**: the first commit on Postgres builds the schema, the first on File creates the directory.
    Discard one round per case. Marten creates the table at the first write: that commit takes 170–640 ms,
    every later one of 40 entities 2,5–3 ms. The duration xunit reports for a test holds that first commit, so
-   a Postgres test looks two to three times slower than on File where its rounds run as fast; compare the
-   rounds after the first, as `RacingCommitTests` in #137 showed.
+   a Postgres test looks two to three times slower than on File where its rounds run as fast. A measurement
+   holds the speed in operation, where the table stands: it compares the rounds after the first, as
+   `RacingCommitTests` in #137 showed, and the duration of a test decides nothing.
 6. **Turn width** ([ADR-0017](../adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)):
    `FreshPostgresMemories` sets the turn to the pool, 12. Postgres numbers at concurrency 64 measure that turn;
    a collapse there is held to the ADR-0017 bound.
