@@ -36,7 +36,9 @@ public interface IEntities<T>
 every condition. A condition is made of entity members, values, comparisons, `&&`, `||`, `!`, string
 `Contains`/`StartsWith`/`EndsWith` and `Contains` over a collection
 ([ADR-0016](docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md)): compute the rest before the read,
-or give the query a warp. `All` reads every entity, so ask a query for anything large.
+or give the query a warp. `All` reads every entity, so ask a query for anything large. Both stream ascending by id
+on every backend ([ADR-0041](docs/adr/0041-a-read-streams-entities-in-the-order-of-their-ids.md)); a list shown in another order
+is sorted by the use case.
 
 `recall.Entity<User>(id)`, `recall.All<User>()` and `recall.Matching<User>(user => …)` read through the entities
 in one call, and a branch and a memory take the same three. This is the preferred way to read.

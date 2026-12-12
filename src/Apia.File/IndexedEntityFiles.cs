@@ -228,8 +228,8 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
         System.IO.File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
     /// <summary>
-    /// Every entity of a state: what the index names and the log leaves alone, then what the log saved, in
-    /// index order; the marks and the log are let go of at the end of the stream.
+    /// Every entity of a state in index order: what the index names and the log leaves alone, merged with what the log
+    /// saved; the marks and the log are let go of at the end of the stream.
     /// </summary>
     private async IAsyncEnumerable<Versioned<T>> Streamed(
         IAsyncEnumerable<StoredEntity> indexedEntities,
@@ -241,19 +241,23 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
         try
         {
             var loggedIds = entries.Entries.Keys.ToHashSet();
+            using var saved = Saved(entries)
+                .GetEnumerator();
+            var savedLeft = saved.MoveNext();
             await foreach (var stored in indexedEntities)
-                if (!loggedIds.Contains(stored.Id))
-                    yield return new Versioned<T>(
-                        json.Entity(stored.Body),
-                        stored.Version
-                    );
-            foreach (var place in Saved(entries))
+            {
+                if (loggedIds.Contains(stored.Id))
+                    continue;
+                // An entity the log saved under a lower id goes first, so the stream stays in index order.
+                for (; savedLeft && saved.Current.Key.CompareTo(stored.Id) < 0; savedLeft = saved.MoveNext())
+                    yield return await SavedEntity(saved.Current.Value, log);
                 yield return new Versioned<T>(
-                    json.Entity(
-                        await log.Match(held => Bytes(held, place), _ => Bytes(place))
-                    ),
-                    place.Version
+                    json.Entity(stored.Body),
+                    stored.Version
                 );
+            }
+            for (; savedLeft; savedLeft = saved.MoveNext())
+                yield return await SavedEntity(saved.Current.Value, log);
         }
         finally
         {
@@ -263,11 +267,25 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
         }
     }
 
-    /// <summary>The places of the entities the log saved, in index order.</summary>
-    private static IEnumerable<StoredPlace> Saved(EntityLog entries) =>
+    /// <summary>The places of the entities the log saved, under their ids, in index order.</summary>
+    private static IEnumerable<KeyValuePair<Guid, StoredPlace>> Saved(EntityLog entries) =>
         entries.Entries
             .OrderBy(entry => entry.Key.ToString("N"), StringComparer.Ordinal)
-            .SelectMany(entry => entry.Value.Match(place => new[] { place }, _ => Array.Empty<StoredPlace>()));
+            .SelectMany(entry =>
+                entry.Value.Match(
+                    place => new[] { KeyValuePair.Create(entry.Key, place) },
+                    _ => Array.Empty<KeyValuePair<Guid, StoredPlace>>()
+                )
+            );
+
+    /// <summary>The entity the log saved at a place, read through the held log where there is one.</summary>
+    private async Task<Versioned<T>> SavedEntity(StoredPlace place, OneOf<SafeFileHandle, None> log) =>
+        new(
+            json.Entity(
+                await log.Match(held => Bytes(held, place), _ => Bytes(place))
+            ),
+            place.Version
+        );
 
     /// <summary>The bytes lying at a place.</summary>
     private async Task<byte[]> Bytes(StoredPlace place)
