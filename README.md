@@ -74,9 +74,30 @@ var onDisk     = new FileMemory("/var/lib/myapp", new ShopBlueprint());
 var inPostgres = new PostgresMemory("Host=db;Database=app;Username=app;Password=…", new ShopBlueprint());
 ```
 
-An id derived by hand implements `IIdentity<T>`, as in `new EntityBlueprint<Like>(new LikeIdentity())`. Ram and File take
-it as it is; Postgres takes it with a document store of your own, below. Postgres reads the id member from the
-blueprint ([ADR-0031](docs/adr/0031-an-identity-reaches-a-backend-as-an-expression.md)).
+An identity written as a class wears `IdentityEnvelope<T>` and names the member that holds the id:
+`public sealed class LikeIdentity() : IdentityEnvelope<Like>(like => like.LikeId)`. An id computed by hand is an
+`AsIdentity<T>`, as in `new EntityBlueprint<Like>(new AsIdentity<Like>(like => Computed(like)))`. Ram and File take it as
+it is; Postgres takes it with a document store of your own, below. Postgres reads the id member from the blueprint
+([ADR-0031](docs/adr/0031-an-identity-reaches-a-backend-as-an-expression.md)).
+
+### Indexes
+
+Index every member a condition narrows by. The blueprint names the indexes of an entity beside its id, a member or
+several together as an anonymous object, in the order of their columns:
+
+```csharp
+new EntityBlueprint<Follow>(
+    follow => follow.FollowId,
+    new EntityIndexes<Follow>(
+        follow => follow.FollowedId,
+        follow => new { follow.FollowerId, follow.FollowedId }));
+```
+
+A memory answers the same with an index or without it, and faster with it. Postgres lays each index out in its
+table. Ram and File find the entities of an `==` or a `Contains` over an array or a list on the first member of an
+index without reading the others; File finds the values of a member once for each state of its files and reads them
+afresh after its log was taken in. An index that is no member of the entity throws `ArgumentException`
+([ADR-0042](docs/adr/0042-an-index-stands-in-the-blueprint-beside-the-id.md)).
 
 ### Blobs
 
@@ -104,6 +125,8 @@ and File.
 tables in Marten's default schema, and takes another schema as a second argument ahead of the blueprints. Make
 one per process.
 
+It lays out the indexes the blueprints name.
+
 It runs on a pool of 20 connections with as many commits at once, and keeps 32 statements prepared. A
 connection string naming `Maximum Pool Size` or `Max Auto Prepare` sets its own
 ([ADR-0027](docs/adr/0027-a-postgres-memory-is-composed-from-a-connection-string.md)).
@@ -121,7 +144,8 @@ var inPostgres = new PostgresMemory(
     new ShopBlueprint());
 ```
 
-Configure that store so that its id members agree with the blueprints. The guard admits as many commits at
+Configure that store so that its id members agree with the blueprints, and lay out its indexes there; the indexes
+of the blueprints serve the memory of a connection string. The guard admits as many commits at
 once as its connection pool carries, and fewer where commits of one entity race
 ([ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)). Give its connection
 string `Max Auto Prepare=32`, which made point reads 14 % faster and commits 6 % faster
@@ -228,6 +252,12 @@ Every commit is all or nothing. Two branches racing over one entity, or deciding
 ## Modelling
 
 - **A decision** rests on entities read by id through the branch, which the commit protects.
+- **A decision on another bounded context** reads a snapshot of that context's memory, which the commit of this
+  context's branch leaves unchecked. A decision that must hold takes its fact into its own context: the fact becomes an
+  entity of this context's memory, read by id through the branch, and the boundary between the contexts is drawn where
+  the decision needs it. A decision that a later correction may undo rests on the snapshot, and a use case corrects it
+  once the fact changes: a member who leaves loses their follows. How the other context learns of the change is
+  [#74](https://github.com/Meerownymous/Apia/issues/74).
 - **A rule that must hold**, such as seats left or a unique name, gets an entity of its own that every writer reads by
   id and saves: the concert with its booked seats, the claim on the name. Racing writers meet on it.
 - **A fact that exists once** derives its id from its natural key: a like from the user and the post, a username from
@@ -238,7 +268,10 @@ Every commit is all or nothing. Two branches racing over one entity, or deciding
   changed. A branch commits once.
 - **A blob** stands on its own: entities refer to it by id, and it goes when it is deleted itself. What you search by
   stands in an entity that refers to it.
-- **A bounded context** has one memory, composed once. An entity that belongs in another system belongs in another bounded
+- **A text** is kept by every backend where it holds no NUL and no half of a surrogate pair; a save or a condition with
+  any other throws InvalidOperationException.
+- **A bounded context** has one memory, composed once, whose blueprints name all its entities: reading one that they
+  leave out throws InvalidOperationException, on every backend. An entity that belongs in another system belongs in another bounded
   context with a memory of its own.
 
 ## Scopes
@@ -343,6 +376,12 @@ dotnet run --project examples/Timelines.Web
 
 That keeps the timelines in RAM. Add `-- --files <directory>` or `-- --postgres "<connection string>"` to
 keep them.
+
+[`examples/SocialNetwork`](examples/SocialNetwork) is a social network of three bounded contexts, each a folder with a
+memory of its own: `Membership`, where members register under usernames that stay unique, `SocialGraph`, where members
+follow each other, and `Discussion`, where they post, comment and like. A use case writes into one of the three, and the
+feed reads two. [`examples/SocialNetwork.Tests`](examples/SocialNetwork.Tests) runs every use case against RAM, File
+and Postgres.
 
 ## More
 

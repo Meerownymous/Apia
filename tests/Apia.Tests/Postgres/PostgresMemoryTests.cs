@@ -1,3 +1,5 @@
+using Apia.Identity;
+using Apia.Indexes;
 using Apia.Memory.Blueprint;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
@@ -10,7 +12,6 @@ using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Query;
 using JasperFx;
-using Marten.Exceptions;
 using Marten;
 using Npgsql;
 using Xunit;
@@ -28,7 +29,9 @@ public sealed class PostgresMemoryTests
         var branch = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
-            new EntityBlueprint<Post>(new PostIdentity())
+            new EntityBlueprint<Post>(
+                new AsIdentity<Post>(post => post.PostId)
+            )
         )
             .Branches()
             .Branch();
@@ -48,52 +51,130 @@ public sealed class PostgresMemoryTests
     }
 
     [SkippableFact]
-    public async Task Entities_Entity_Fails_ForAnEntityNoIdentityNamesAndMartenFindsNoIdIn()
+    public async Task Entities_Entity_Fails_ForAnIdentityNamingNoMember()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
 
-        await Assert.ThrowsAsync<InvalidDocumentException>(
-            () =>
-                new PostgresMemory(
-                    $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
-                    $"apia_{Guid.NewGuid():N}"
-                )
-                    .Entity<Note>(Guid.NewGuid())
-        );
-    }
-
-    [SkippableFact]
-    public async Task Entities_Entity_Fails_ForAHandWrittenIdentityWhereMartenFindsNoId()
-    {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
-
-        await Assert.ThrowsAsync<InvalidDocumentException>(
+        await Assert.ThrowsAsync<InvalidOperationException>(
             () =>
                 new PostgresMemory(
                     $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
                     $"apia_{Guid.NewGuid():N}",
-                    new EntityBlueprint<Post>(new PostIdentity())
+                    new EntityBlueprint<Post>(
+                        new AsIdentity<Post>(post => post.PostId)
+                    )
                 )
                     .Entity<Post>(Guid.NewGuid())
         );
     }
 
     [SkippableFact]
-    public async Task Branch_Commit_Fails_ForARemovalOfAnEntityGivenNoIdentity()
+    public async Task Branch_Delete_Fails_ForAnIdentityNamingNoMember()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var branch = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            $"apia_{Guid.NewGuid():N}"
+            $"apia_{Guid.NewGuid():N}",
+            new EntityBlueprint<Post>(
+                new AsIdentity<Post>(post => post.PostId)
+            )
         )
             .Branches()
             .Branch();
-        await branch.Delete<Note>(Guid.NewGuid());
 
-        await Assert.ThrowsAsync<InvalidDocumentException>(() => branch.Commit());
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await branch.Delete<Post>(Guid.NewGuid()));
+    }
+
+    [SkippableFact]
+    public async Task Entities_Entity_Finds_AnEntityWhoseIdentityClassNamesAMember()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var memory = new PostgresMemory(
+            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"apia_{Guid.NewGuid():N}",
+            new EntityBlueprint<Post>(new PostIdentity())
+        );
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(post);
+        await branch.Commit();
+
+        Assert.True(
+            (
+                await memory.Entity<Post>(post.PostId)
+            )
+                .Match(_ => true, _ => false)
+        );
+    }
+
+    [SkippableFact]
+    public async Task Branch_Commit_IndexesTheMembers_WhereTheBlueprintNamesThem()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var branch = new PostgresMemory(
+            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            schema,
+            new EntityBlueprint<User>(user => user.UserId),
+            new EntityBlueprint<Post>(
+                post => post.PostId,
+                new EntityIndexes<Post>(
+                    post => post.AuthorId,
+                    post => new { post.AuthorId, post.CreatedAt }
+                )
+            )
+        )
+            .Branches()
+            .Branch();
+        await branch.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+        await branch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UtcNow)
+        );
+        await branch.Commit();
+        await using var database = NpgsqlDataSource.Create(connection);
+        await using var command = database.CreateCommand(
+            $"select count(*) from pg_indexes where schemaname = '{schema}' and indexdef like '%''AuthorId''%'"
+        );
+
+        Assert.Equal(2L, await command.ExecuteScalarAsync());
+    }
+
+    [SkippableFact]
+    public async Task Entities_Matching_ReadsTheIndex_ForAConditionOnAnIndexedMember()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var branch = new PostgresMemory(
+            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            schema,
+            new EntityBlueprint<Post>(
+                post => post.PostId,
+                new EntityIndexes<Post>(post => post.AuthorId)
+            )
+        )
+            .Branches()
+            .Branch();
+        await branch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UtcNow)
+        );
+        await branch.Commit();
+
+        Assert.Contains(
+            "Index Scan",
+            await Plan(
+                connection,
+                schema,
+                Guid.NewGuid()
+            )
+        );
     }
 
     [SkippableFact]
@@ -117,23 +198,6 @@ public sealed class PostgresMemoryTests
         );
 
         Assert.Equal(1L, await command.ExecuteScalarAsync());
-    }
-
-    [SkippableFact]
-    public async Task Branch_Commit_Fails_ForARemovalWhereMartenFindsNoId()
-    {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
-        var branch = new PostgresMemory(
-            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            $"apia_{Guid.NewGuid():N}",
-            new EntityBlueprint<Post>(new PostIdentity())
-        )
-            .Branches()
-            .Branch();
-        await branch.Delete<Post>(Guid.NewGuid());
-
-        await Assert.ThrowsAsync<InvalidDocumentException>(() => branch.Commit());
     }
 
     [SkippableFact]
@@ -547,5 +611,39 @@ public sealed class PostgresMemoryTests
                     stale => stale.Answers
                 )
         );
+    }
+
+    /// <summary>
+    /// The plan Postgres makes for the statement Marten sends for the posts of the author, with a scan of the whole
+    /// table ruled out where any other way is open.
+    /// </summary>
+    private static async Task<string> Plan(string connection, string schema, Guid authorId)
+    {
+        using var documents = DocumentStore.For(options =>
+        {
+            options.Connection(connection);
+            options.DatabaseSchemaName = schema;
+            options.AutoCreateSchemaObjects = AutoCreate.None;
+            options.Schema.For<Post>()
+                .Identity(post => post.PostId);
+        });
+        await using var session = documents.QuerySession();
+        var statement = session.Query<Post>()
+            .Where(post => post.AuthorId == authorId)
+            .ToCommand();
+        await using var database = NpgsqlDataSource.Create(connection);
+        await using var opened = await database.OpenConnectionAsync();
+        await using (var scanRuling = new NpgsqlCommand("set enable_seqscan = off", opened))
+            await scanRuling.ExecuteNonQueryAsync();
+        await using var explaining = new NpgsqlCommand($"explain {statement.CommandText}", opened);
+        foreach (NpgsqlParameter parameter in statement.Parameters)
+            explaining.Parameters.Add(parameter.Clone());
+        var lines = new List<string>();
+        await using (var reader = await explaining.ExecuteReaderAsync())
+            while (await reader.ReadAsync())
+                lines.Add(
+                    reader.GetString(0)
+                );
+        return string.Join("\n", lines);
     }
 }

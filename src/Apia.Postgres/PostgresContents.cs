@@ -8,15 +8,41 @@ using NpgsqlTypes;
 namespace Apia.Postgres;
 
 /// <summary>
-/// Contents in a table of the store's schema, one row per bounded part. Raw data is copied in with one statement and
-/// streamed back part by part, so no more than a few parts are held in process at once; an open stream holds a
-/// connection until it is read to its end or disposed.
+/// Contents in a table of the given schema, reached through the connections the given function opens, one row per
+/// bounded part. Raw data is copied in with one statement and streamed back part by part, so no more than a few parts
+/// are held in process at once; an open stream holds a connection until it is read to its end or disposed.
 /// </summary>
-public sealed class PostgresContents(IDocumentStore store) : IContents
+public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<string> schema) : IContents
 {
     private const int PART_BYTES = 64 * 1024;
     private readonly SemaphoreSlim creation = new(1, 1);
     private bool created;
+
+    /// <summary>The contents in the schema of the Marten store, through its connections.</summary>
+    public PostgresContents(IDocumentStore store)
+        : this(
+            () => store.Storage.Database.CreateConnection(),
+            () => store.Options.DatabaseSchemaName
+        )
+    {
+    }
+
+    /// <summary>The contents in the given schema of the database at the connection string, through a pool of their own.</summary>
+    public PostgresContents(string connection, string schema)
+        : this(
+            new Lazy<NpgsqlDataSource>(() => NpgsqlDataSource.Create(connection)),
+            schema
+        )
+    {
+    }
+
+    private PostgresContents(Lazy<NpgsqlDataSource> database, string schema)
+        : this(
+            () => database.Value.CreateConnection(),
+            () => schema
+        )
+    {
+    }
 
     public async Task Write(Guid location, Stream raw)
     {
@@ -88,16 +114,16 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
         return pipe.Reader.AsStream();
     }
 
-    /// <summary>The table of the raw data, in the schema of the store.</summary>
-    private string Table() => $"{store.Options.DatabaseSchemaName}.apia_contents";
+    /// <summary>The table of the raw data, in the given schema.</summary>
+    private string Table() => $"{schema()}.apia_contents";
 
-    /// <summary>A connection of the store's database, the table created first where it is missing.</summary>
+    /// <summary>An open connection, the table created first where it is missing.</summary>
     private async Task<NpgsqlConnection> Opened()
     {
-        var connection = store.Storage.Database.CreateConnection();
-        await connection.OpenAsync();
-        await Ensure(connection);
-        return connection;
+        var opened = connection();
+        await opened.OpenAsync();
+        await Ensure(opened);
+        return opened;
     }
 
     private async Task Ensure(NpgsqlConnection connection)
@@ -128,7 +154,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
         try
         {
             await new NpgsqlCommand(
-                $"create schema if not exists {store.Options.DatabaseSchemaName}; "
+                $"create schema if not exists {schema()}; "
                 + $"create table if not exists {Table()} "
                 + "(id uuid not null, part integer not null, data bytea not null, primary key (id, part))",
                 connection

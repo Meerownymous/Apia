@@ -1,0 +1,185 @@
+using Apia;
+using Apia.Test.Shared.Seeding;
+using SocialNetwork.Discussion.UseCases.Likes;
+using SocialNetwork.Discussion.UseCases.Posts.Liking;
+using SocialNetwork.Tests.Backend;
+using SocialNetwork.Tests.Branches;
+using SocialNetwork.Tests.Racing;
+using SocialNetwork.Tests.Scenarios;
+using Xunit;
+
+namespace SocialNetwork.Tests.Discussion.UseCases.Posts;
+
+public sealed class PostLikingTests
+{
+    private const int ROUNDS = 20;
+    private const int RACERS = 8;
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AddsTheLikeOfTheMemberToThePost(IFreshMemories memories)
+    {
+        var discussion = memories.Discussion();
+        var postId = Guid.NewGuid();
+        var graceId = Guid.NewGuid();
+        await new GreetingPost(postId)
+            .Plant(discussion);
+        await new PostLiking(discussion.Branches())
+            .Run(new(graceId, postId));
+
+        Assert.Equal(
+            [(graceId, postId)],
+            await discussion.All<Like>()
+                .Select(like => (like.MemberId, like.PostId))
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AnswersAlreadyLiked_FromReadsByIdAlone(IFreshMemories memories)
+    {
+        var discussion = memories.Discussion();
+        var postId = Guid.NewGuid();
+        await new GreetingPost(postId)
+            .Plant(discussion);
+        var liking = new PostLiking(
+            new QuestionForbiddingBranches(
+                discussion.Branches()
+            )
+        );
+        var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
+        await liking.Run(wish);
+
+        Assert.True(
+            await liking.Run(wish)
+                .Match(_ => false, _ => false, _ => true)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_KeepsOneLike_WhenTheMemberLikesThePostAgain(IFreshMemories memories)
+    {
+        var discussion = memories.Discussion();
+        var postId = Guid.NewGuid();
+        await new GreetingPost(postId)
+            .Plant(discussion);
+        var liking = new PostLiking(discussion.Branches());
+        var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
+        await liking.Run(wish);
+        await liking.Run(wish);
+
+        Assert.Equal(
+            1,
+            await discussion.All<Like>()
+                .CountAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AnswersTheLike_WhenTheMemberLikesAnotherPost(IFreshMemories memories)
+    {
+        var discussion = memories.Discussion();
+        var postId = Guid.NewGuid();
+        var otherPostId = Guid.NewGuid();
+        await new Scenario(
+            new GreetingPost(postId),
+            new GreetingPost(otherPostId)
+        )
+            .Plant(discussion);
+        var graceId = Guid.NewGuid();
+        var liking = new PostLiking(discussion.Branches());
+        await liking.Run(new(graceId, postId));
+
+        Assert.True(
+            await liking.Run(new(graceId, otherPostId))
+                .Match(_ => true, _ => false, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AnswersNoSuchPost_WhenThereIsNone(IFreshMemories memories) =>
+        Assert.True(
+            await new PostLiking(
+                memories.Discussion()
+                    .Branches()
+            )
+                .Run(new(Guid.NewGuid(), Guid.NewGuid()))
+                .Match(_ => false, _ => true, _ => false)
+        );
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_LeavesNoLike_WhenThereIsNoPost(IFreshMemories memories)
+    {
+        var discussion = memories.Discussion();
+        await new PostLiking(discussion.Branches())
+            .Run(new(Guid.NewGuid(), Guid.NewGuid()));
+
+        Assert.Empty(
+            await discussion.All<Like>()
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AnswersOneLike_WhenOneMemberRacesToLikeAPost(IFreshMemories memories)
+    {
+        var discussion = memories.Discussion();
+        var postId = Guid.NewGuid();
+        await new GreetingPost(postId)
+            .Plant(discussion);
+        var likings = discussion.Branches()
+            .RacingUseCase(branches => new PostLiking(branches));
+        var likeCounts = new List<int>();
+        foreach (var _ in Enumerable.Range(0, ROUNDS))
+        {
+            likeCounts.Add(
+                (
+                    await likings.Run(
+                        Enumerable.Repeat(
+                            new PostLiking.Wish(Guid.NewGuid(), postId),
+                            RACERS
+                        )
+                            .ToList()
+                    )
+                )
+                    .Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
+            );
+        }
+
+        Assert.Equal([1], likeCounts.Distinct());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AnswersEveryLike_WhenManyLikeAPostAtOnce(IFreshMemories memories)
+    {
+        var discussion = memories.Discussion();
+        var postId = Guid.NewGuid();
+        await new GreetingPost(postId)
+            .Plant(discussion);
+        var likings = discussion.Branches()
+            .RacingUseCase(branches => new PostLiking(branches));
+        var likeCounts = new List<int>();
+        foreach (var _ in Enumerable.Range(0, ROUNDS))
+        {
+            likeCounts.Add(
+                (
+                    await likings.Run(
+                        Enumerable.Range(0, RACERS)
+                            .Select(_ => new PostLiking.Wish(Guid.NewGuid(), postId))
+                            .ToList()
+                    )
+                )
+                    .Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
+            );
+        }
+
+        Assert.Equal([RACERS], likeCounts.Distinct());
+    }
+}

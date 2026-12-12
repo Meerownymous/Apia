@@ -91,7 +91,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
         {
             foreach (var (entity, changes) in await Merged(state))
                 mergedSteps.AddRange(
-                    await new SortedEntityIndex(entity.Directory, entity.Name)
+                    await new SortedIdIndex(entity.Directory, entity.Name)
                         .MergeSteps(changes, sequence, entity.Sequence)
                 );
             mergedSteps.Add(

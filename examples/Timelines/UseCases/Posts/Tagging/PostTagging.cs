@@ -45,10 +45,12 @@ public sealed class PostTagging(IBranches branches)
         );
 
     /// <summary>The id of a tag derived from its post and label: the same label on the same post has one id.</summary>
-    private sealed class TagIdentityFromPostAndLabel() : IdentityEnvelope<Wish>(wish =>
-        new Guid(
-            MD5.HashData(
-                Encoding.UTF8.GetBytes($"{wish.PostId:N}/{wish.Label}")
+    private sealed class TagIdentityFromPostAndLabel() : IdentityEnvelope<Wish>(
+        new AsIdentity<Wish>(wish =>
+            new Guid(
+                MD5.HashData(
+                    Encoding.UTF8.GetBytes($"{wish.PostId:N}/{wish.Label}")
+                )
             )
         )
     );

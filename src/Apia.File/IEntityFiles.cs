@@ -1,4 +1,5 @@
 using OneOf;
+using Apia.Indexes;
 using Apia.Memory.Store;
 
 namespace Apia.File;
@@ -18,6 +19,12 @@ public interface IEntityFiles<T>
     /// ends.
     /// </summary>
     Task<IAsyncEnumerable<Versioned<T>>> Entities(LogState logState);
+
+    /// <summary>
+    /// The entities the files hold, as the log leaves them, whose member holds one of the values asked of it, at the
+    /// version each is stored at; the ids by value of the member are found once for each state of the files' index of ids.
+    /// </summary>
+    Task<IReadOnlyCollection<Versioned<T>>> Holding(MemberValues asked, LogState logState);
 
     /// <summary>
     /// The steps that make the files hold these saved entities and lose these removed ids, with the erasures and

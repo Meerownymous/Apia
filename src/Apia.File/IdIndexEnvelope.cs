@@ -2,8 +2,8 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>An entity index that answers as the one given.</summary>
-public abstract class EntityIndexEnvelope(IEntityIndex inner) : IEntityIndex
+/// <summary>An index of ids that answers as the one given.</summary>
+public abstract class IdIndexEnvelope(IIdIndex inner) : IIdIndex
 {
     public Task<IndexedPlaces> Places(IReadOnlyCollection<Guid> ids) => inner.Places(ids);
 

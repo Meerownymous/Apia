@@ -17,13 +17,18 @@ referred to by id.
 _Avoid_: Attachment, streamable, asset, file, binary
 
 **Blueprint**:
-What a **Memory** is to hold: **Entities**, each with its id and the **Features** it has (`IBlueprint`; one entity is
+What a **Memory** is to hold: **Entities**, each with its id, its **Indexes** and the **Features** it has (`IBlueprint`; one entity is
 an `EntityBlueprint<T>`, several are a `JoinedBlueprint`), and imprinted onto one. It is free of any **Backend**.
 _Avoid_: Mapping, schema, registration, model, setup, configuration
 
 **Feature**:
 What a **Memory** offers for an **Entity** beyond storing it (`IFeature`; `BlobFeature`).
 _Avoid_: Plugin, extension, capability
+
+**Index**:
+One member of an **Entity**, or several together, by which a **Memory** finds the entities carrying given values;
+the id is one. It changes only how fast a **Memory** answers.
+_Avoid_: Lookup, key
 
 **Memory**:
 The one object a bounded context's state goes through, handed out as a **Recall** or as **Branches**
@@ -104,6 +109,16 @@ the use case decides what follows, and Apia never repeats a branch.
 
 **Changed**:
 An entity a branch read that another branch has written since, named by what it is and its id.
+
+**Snapshot**:
+What a read of another bounded context's **Memory** answers: true when it is read, and left unchecked by the **Commit**
+of this context's **Branch**.
+_Avoid_: Cache, copy, view
+
+**Correction**:
+A use case that undoes a decision once a fact it rested on changed in another bounded context: a member who leaves
+loses their follows.
+_Avoid_: Compensation, rollback, cleanup
 
 **Question**:
 A **Query**, answered by itself or its **Warp**, or a stream of **Entities**, asked through a **Branch** and remembered

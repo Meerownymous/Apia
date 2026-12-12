@@ -47,6 +47,7 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
         private static OneOf<string, None> Refused(Expression piece) =>
             piece switch
             {
+                ConstantExpression constant when !HoldsStorableTexts(constant.Value) => "a text with a NUL or half of a surrogate pair",
                 ConstantExpression => new None(typeof(string)),
                 MemberExpression { Expression: ParameterExpression } => new None(typeof(string)),
                 UnaryExpression unary when Holds(unary) => Refused(unary.Operand),
@@ -56,6 +57,15 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
                         Pieces(call)
                     ),
                 _ => Construct(piece),
+            };
+
+        /// <summary>Whether every text of the value is storable, as it is where the value holds none.</summary>
+        private static bool HoldsStorableTexts(object? value) =>
+            value switch
+            {
+                string text => text.IsStorable(),
+                IEnumerable<string> texts => texts.All(HoldsStorableTexts),
+                _ => true
             };
 
         /// <summary>The first construct these pieces hold outside the language.</summary>

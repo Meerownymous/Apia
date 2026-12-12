@@ -15,7 +15,7 @@ public interface IEntities<T>
 
     /// <summary>
     /// Every entity satisfying all given conditions; every one when none is given. A condition is written
-    /// in Apia's condition language (entity members, values, comparisons, &amp;&amp;, || and !, string
+    /// in Apia's condition language (entity members, values with storable texts, comparisons, &amp;&amp;, || and !, string
     /// Contains/StartsWith/EndsWith with values, Contains over a collection of values), and any other construct
     /// throws with a message naming it. See docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md. A
     /// read of a <see cref="Blobs.AsBlob{T}"/> throws as well.
