@@ -144,7 +144,7 @@ public sealed class AnswerComparisonTests
 
         Assert.True(
             await streamingBranch.Commit()
-                .Match(_ => false, _ => true)
+                .Match(_ => false, stale => true)
         );
     }
 
@@ -197,7 +197,7 @@ public sealed class AnswerComparisonTests
 
         Assert.True(
             await booking.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -226,7 +226,7 @@ public sealed class AnswerComparisonTests
 
         Assert.True(
             await booking.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -253,7 +253,7 @@ public sealed class AnswerComparisonTests
 
         Assert.True(
             await askingBranch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -283,7 +283,7 @@ public sealed class AnswerComparisonTests
 
         Assert.True(
             await askingBranch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -319,7 +319,7 @@ public sealed class AnswerComparisonTests
 
         Assert.True(
             await askingBranch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -350,7 +350,7 @@ public sealed class AnswerComparisonTests
 
         Assert.True(
             await streamingBranch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 

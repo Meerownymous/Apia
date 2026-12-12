@@ -360,7 +360,7 @@ public sealed class PostTagging(IBranches branches)
         var branch = branches.Branch();
         var known = await branch.Recall()
             .Entity<Post>(wish.PostId)
-            .Match(_ => true, _ => false);
+            .Match(post => true, _ => false);
         var labelled = !string.IsNullOrWhiteSpace(wish.Label);
         var tag = NewTag(wish);
         return await answer.Require(known, () => new NoSuchPost(wish.PostId))
@@ -409,25 +409,31 @@ UseCases/
 ├── IUseCase, UseCaseEnvelope, AsUseCase                the shape of a use case
 ├── IAnswer, AnswerEnvelope, UnrefusedAnswer, RefusedAnswer
 │                                                       what a use case requires before it acts
-├── OwnedUseCase, UseCaseSmarts, OwnerScope             a use case in the memory of the person who wishes it
+├── OwnedUseCase, UseCaseSmarts, OwnerScope, BlobOwnerScope
+│                                                       a use case in the memory of the person who wishes it
 ├── Deleted, Unacceptable                               outcomes that every entity shares
-├── Photos/
-│   ├── Photo, PhotoIdentity, NoSuchPhoto
-│   └── ByPost/             PhotoByPost
+├── Images/
+│   ├── Image, ImageIdentity, NoSuchImage
+│   └── ByPost/             ImageByPost
+├── Videos/
+│   ├── Video, VideoIdentity, NoSuchVideo
+│   └── ByPost/             VideoByPost
 ├── Posts/
-│   ├── Post, PostKind, PostIdentity, NoSuchPost
+│   ├── Post, PostKind, PostContent, ContentKind, PostIdentity, NoSuchPost
 │   ├── ByOwnerAndTag/      PostsByOwnerAndTag, PostsByOwnerAndTagQuery
 │   ├── ByTimeline/         PostsByTimeline
 │   ├── Deletion/           PostDeletion
 │   ├── Tagging/            PostTagging
-│   └── SharedQueries/      PostsAndLabelsQuery, PostAndLabels, PostsByTimelineQuery
+│   └── SharedQueries/      PostsAndLabelsQuery, PostAndLabels, PostsByTimelineQuery, UnshownContentsQuery
 ├── Timelines/
 │   ├── Timeline, TimelineIdentity, NoSuchTimeline
 │   ├── ByOwner/            TimelinesByOwner
 │   ├── Creation/           TimelineCreation
 │   ├── Deletion/           TimelineDeletion
-│   ├── PhotoPosting/       TimelinePhotoPosting
-│   └── Posting/            TimelinePosting
+│   ├── ImagePosting/       TimelineImagePosting
+│   ├── Posting/            TimelinePosting
+│   ├── Reposting/          TimelineReposting
+│   └── VideoPosting/       TimelineVideoPosting
 └── Tags/
     ├── Tag, TagIdentity
     └── SharedQueries/      TagsByPostsQuery
@@ -492,6 +498,8 @@ await new Seed<Timeline>(
   stands. A local declared only to say once what its value is goes, and its value stands where it is read: APIA3002
   warns of it.
 - A lambda parameter that nothing reads is `_`, and a file states the usings it needs.
+- An arm of a `Match` that answers `true` is named for its case, for it is the fact asked about:
+  `.Match(_ => false, stale => true)`.
 
 ### Layout
 

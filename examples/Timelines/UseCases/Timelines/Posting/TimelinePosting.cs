@@ -14,7 +14,7 @@ public sealed class TimelinePosting(IBranches branches, Func<DateTime> now)
         var branch = branches.Branch();
         var known = await branch.Recall()
             .Entity<Timeline>(wish.TimelineId)
-            .Match(_ => true, _ => false);
+            .Match(timeline => true, _ => false);
         var post = NewPost(wish, now);
         return await answer.Require(known, () => new NoSuchTimeline(wish.TimelineId))
             .Require(
@@ -29,26 +29,20 @@ public sealed class TimelinePosting(IBranches branches, Func<DateTime> now)
     })
 {
     /// <summary>A person's wish to remember a place, a link or a text in one of their timelines.</summary>
-    public sealed record Wish(Guid OwnerId, Guid TimelineId, PostKind Kind, string Content);
+    public sealed record Wish(Guid OwnerId, Guid TimelineId, PostKind Kind, string Text);
 
-    /// <summary>Why the content of the wish cannot be remembered.</summary>
+    /// <summary>Why the words of the wish cannot be remembered.</summary>
     private static Unacceptable Refusal(Wish wish) =>
-        new($"A {wish.Kind} cannot be remembered from \"{wish.Content}\".");
+        new($"A {wish.Kind} cannot be remembered from \"{wish.Text}\".");
 
-    /// <summary>The post the wish asks for, posted at this moment.</summary>
+    /// <summary>The post the wish asks for, showing nothing and posted at this moment.</summary>
     private static Post NewPost(Wish wish, Func<DateTime> now) =>
-        new(Guid.NewGuid(), wish.TimelineId, wish.OwnerId, wish.Kind, wish.Content, now());
+        new(Guid.NewGuid(), wish.TimelineId, wish.OwnerId, wish.Kind, wish.Text, now());
 
-    /// <summary>
-    /// Whether the content is what the kind remembers: a web address for a link, some words for a place or a text. A
-    /// photo, which comes with a picture, is refused.
-    /// </summary>
+    /// <summary>Whether the words are what the kind remembers: a web address for a link, some words for a place or a text.</summary>
     private static bool Acceptable(Wish wish) =>
-        wish.Kind switch
-        {
-            PostKind.Link => Uri.TryCreate(wish.Content, UriKind.Absolute, out var address)
-                && address.Scheme is "http" or "https",
-            PostKind.Photo => false,
-            _ => !string.IsNullOrWhiteSpace(wish.Content)
-        };
+        wish.Kind == PostKind.Link
+            ? Uri.TryCreate(wish.Text, UriKind.Absolute, out var address)
+                && address.Scheme is "http" or "https"
+            : !string.IsNullOrWhiteSpace(wish.Text);
 }

@@ -1,12 +1,15 @@
 using Apia;
+using Apia.Memory;
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Commit;
 using Apia.Test.Shared.Seeding;
 using OneOf;
 using Timelines.Tests.Backend;
+using Timelines.Tests.Races;
 using Timelines.Tests.Scenarios;
 using Timelines.UseCases;
-using Timelines.UseCases.Photos;
+using Timelines.UseCases.Images;
+using Timelines.UseCases.Images.ByPost;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Posts.ByOwnerAndTag;
 using Timelines.UseCases.Posts.SharedQueries;
@@ -14,6 +17,8 @@ using Timelines.UseCases.Posts.Tagging;
 using Timelines.UseCases.Timelines;
 using Timelines.UseCases.Timelines.ByOwner;
 using Timelines.UseCases.Timelines.Deletion;
+using Timelines.UseCases.Timelines.Reposting;
+using Timelines.UseCases.Videos;
 using Xunit;
 
 namespace Timelines.Tests.UseCases.Timelines;
@@ -39,17 +44,16 @@ public sealed class TimelineDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemovesThePhotosOfThePostsInIt(IFreshMemories memories)
+    public async Task Run_RemovesTheImagesOfThePostsInIt(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
-            travel,
-            new BelongingPost(
-                postId,
-                "Vienna at night",
-                new BelongingPhoto(1, 2, 3)
+        var imageId = Guid.NewGuid();
+        await new Scenario(
+            new JpegImage(imageId, travel.OwnerId, 1, 2, 3),
+            new Seed<Timeline>(
+                travel,
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
             )
         )
             .Plant(memory);
@@ -57,8 +61,8 @@ public sealed class TimelineDeletionTests
             .Run(new(travel.OwnerId, travel.TimelineId));
 
         Assert.True(
-            await memory.Entity<AsBlob<Photo>>(postId)
-                .Match(_ => false, _ => true)
+            await memory.Entity<AsBlob<Image>>(imageId)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -104,7 +108,7 @@ public sealed class TimelineDeletionTests
         Assert.True(
             await new PostTagging(memory.Branches())
                 .Run(new(travel.OwnerId, postId, "city"))
-                .Match(_ => false, _ => true, _ => false, _ => false)
+                .Match(_ => false, noSuchPost => true, _ => false, _ => false)
         );
     }
 
@@ -137,7 +141,7 @@ public sealed class TimelineDeletionTests
                     new PostsByTimelineQuery(keptTimeline.TimelineId)
                 )
             )
-                .Select(listed => listed.Post.Content)
+                .Select(listed => listed.Post.Text)
                 .ToListAsync()
         );
     }
@@ -157,7 +161,7 @@ public sealed class TimelineDeletionTests
                 owned => new TimelineDeletion(owned.Branches())
             )
                 .Run(new(Guid.NewGuid(), travel.TimelineId))
-                .Match(_ => false, _ => true, _ => false)
+                .Match(_ => false, noSuchTimeline => true, _ => false)
         );
     }
 
@@ -201,6 +205,188 @@ public sealed class TimelineDeletionTests
         Assert.Single(
             await memory.All<Post>()
                 .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_KeepsTheImageShownInAnotherTimeline(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var person = Guid.NewGuid();
+        var travel = new Timeline(Guid.NewGuid(), person, "Travel");
+        var imageId = Guid.NewGuid();
+        await new Scenario(
+            new JpegImage(imageId, person, 1, 2, 3),
+            new Seed<Timeline>(
+                travel,
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
+            ),
+            new Seed<Timeline>(
+                new Timeline(Guid.NewGuid(), person, "Reading"),
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Again")
+            )
+        )
+            .Plant(memory);
+        await new TimelineDeletion(memory.Branches())
+            .Run(new(person, travel.TimelineId));
+
+        Assert.True(
+            await memory.Entity<AsBlob<Image>>(imageId)
+                .Match(blob => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_KeepsThePostShowingTheImageInAnotherTimeline(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var person = Guid.NewGuid();
+        var travel = new Timeline(Guid.NewGuid(), person, "Travel");
+        var readingPostId = Guid.NewGuid();
+        var imageId = Guid.NewGuid();
+        await new Scenario(
+            new JpegImage(imageId, person, 1, 2, 3),
+            new Seed<Timeline>(
+                travel,
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
+            ),
+            new Seed<Timeline>(
+                new Timeline(Guid.NewGuid(), person, "Reading"),
+                new BelongingImagePost(readingPostId, imageId, "Again")
+            )
+        )
+            .Plant(memory);
+        await new TimelineDeletion(memory.Branches())
+            .Run(new(person, travel.TimelineId));
+
+        Assert.True(
+            await new ImageByPost(memory.Recall())
+                .Run(new(person, readingPostId))
+                .Match(blob => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_RemovesTheImage_WhenSeveralPostsOfTheTimelineShowIt(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var imageId = Guid.NewGuid();
+        await new Scenario(
+            new JpegImage(imageId, travel.OwnerId, 1, 2, 3),
+            new Seed<Timeline>(
+                travel,
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night"),
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Again")
+            )
+        )
+            .Plant(memory);
+        await new TimelineDeletion(memory.Branches())
+            .Run(new(travel.OwnerId, travel.TimelineId));
+
+        Assert.True(
+            await memory.Entity<AsBlob<Image>>(imageId)
+                .Match(_ => false, notFound => true)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_RemovesTheVideosOfThePostsInIt(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var videoId = Guid.NewGuid();
+        await new Scenario(
+            new Mp4Video(videoId, travel.OwnerId, 1, 2, 3),
+            new Seed<Timeline>(
+                travel,
+                new BelongingVideoPost(Guid.NewGuid(), videoId, "Vienna at night")
+            )
+        )
+            .Plant(memory);
+        await new TimelineDeletion(memory.Branches())
+            .Run(new(travel.OwnerId, travel.TimelineId));
+
+        Assert.True(
+            await memory.Entity<AsBlob<Video>>(videoId)
+                .Match(_ => false, notFound => true)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AnswersStale_WhenAnotherTimelineShowsTheImageAtTheSameMoment(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var person = Guid.NewGuid();
+        var travel = new Timeline(Guid.NewGuid(), person, "Travel");
+        var reading = new Timeline(Guid.NewGuid(), person, "Reading");
+        var postId = Guid.NewGuid();
+        var imageId = Guid.NewGuid();
+        await new Scenario(
+            new JpegImage(imageId, person, 1, 2, 3),
+            new Seed<Timeline>(
+                travel,
+                new BelongingImagePost(postId, imageId, "Vienna at night")
+            ),
+            new Seed<Timeline>(reading)
+        )
+            .Plant(memory);
+
+        Assert.True(
+            await new TimelineDeletion(
+                new CommitRacingBranches(
+                    memory.Branches(),
+                    () =>
+                        new TimelineReposting(
+                            memory.Branches(),
+                            () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
+                        )
+                            .Run(new(person, reading.TimelineId, postId, "Again"))
+                )
+            )
+                .Run(new(person, travel.TimelineId))
+                .Match(_ => false, _ => false, stale => true)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AnswersStale_WhenTheOtherTimelineShowingTheImageIsDeletedAtTheSameMoment(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var person = Guid.NewGuid();
+        var travel = new Timeline(Guid.NewGuid(), person, "Travel");
+        var reading = new Timeline(Guid.NewGuid(), person, "Reading");
+        var imageId = Guid.NewGuid();
+        await new Scenario(
+            new JpegImage(imageId, person, 1, 2, 3),
+            new Seed<Timeline>(
+                travel,
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
+            ),
+            new Seed<Timeline>(
+                reading,
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna again")
+            )
+        )
+            .Plant(memory);
+
+        Assert.True(
+            await new TimelineDeletion(
+                new CommitRacingBranches(
+                    memory.Branches(),
+                    () =>
+                        new TimelineDeletion(memory.Branches())
+                            .Run(new(person, reading.TimelineId))
+                )
+            )
+                .Run(new(person, travel.TimelineId))
+                .Match(_ => false, _ => false, stale => true)
         );
     }
 }

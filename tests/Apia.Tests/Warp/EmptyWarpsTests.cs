@@ -26,7 +26,7 @@ public sealed class EmptyWarpsTests
                         .Recall(),
                     new AlwaysTrue<Post>()
                 )
-                .Match(_ => false, _ => true)
+                .Match(_ => false, none => true)
         );
 
     [Fact]
@@ -40,7 +40,7 @@ public sealed class EmptyWarpsTests
                     )
                         .Recall()
                 )
-                .Match(_ => false, _ => true)
+                .Match(_ => false, none => true)
         );
 
     [Fact]

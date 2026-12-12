@@ -234,7 +234,7 @@ public sealed class AnswerVerifyingWarpsTests
                         .Recall(),
                     new AlwaysTrue<Post>()
                 )
-                .Match(_ => false, _ => true)
+                .Match(_ => false, none => true)
         );
 
     [Fact]
@@ -248,7 +248,7 @@ public sealed class AnswerVerifyingWarpsTests
                     )
                         .Recall()
                 )
-                .Match(_ => false, _ => true)
+                .Match(_ => false, none => true)
         );
 
     [Fact]

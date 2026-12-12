@@ -26,7 +26,7 @@ public sealed class WarpsWithProjectionTests
                     )
                         .Recall()
                 )
-                .Match(_ => false, _ => true)
+                .Match(_ => false, none => true)
         );
 
     [Fact]

@@ -40,7 +40,7 @@ public sealed class PostsByTimelineTests
             ["third", "second", "first"],
             await new PostsByTimeline(memory.Recall())
                 .Run(new(travel.OwnerId, travel.TimelineId))
-                .Match(listed => listed.Select(entry => entry.Post.Content), _ => [])
+                .Match(listed => listed.Select(entry => entry.Post.Text), _ => [])
         );
     }
 
@@ -84,7 +84,7 @@ public sealed class PostsByTimelineTests
             ["Vienna"],
             await new PostsByTimeline(memory.Recall())
                 .Run(new(travel.OwnerId, travel.TimelineId))
-                .Match(listed => listed.Select(entry => entry.Post.Content), _ => [])
+                .Match(listed => listed.Select(entry => entry.Post.Text), _ => [])
         );
     }
 
@@ -103,7 +103,7 @@ public sealed class PostsByTimelineTests
                 owned => new PostsByTimeline(owned.Recall())
             )
                 .Run(new(Guid.NewGuid(), travel.TimelineId))
-                .Match(_ => false, _ => true)
+                .Match(_ => false, noSuchTimeline => true)
         );
     }
 }

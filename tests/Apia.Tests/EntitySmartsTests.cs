@@ -73,7 +73,7 @@ public sealed class EntitySmartsTests
                 new RamMemory(new ExampleBlueprint())
             )
                 .Entity<Post>(Guid.NewGuid())
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
 
     [Fact]

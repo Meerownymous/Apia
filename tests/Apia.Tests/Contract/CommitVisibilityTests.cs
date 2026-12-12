@@ -56,7 +56,7 @@ public sealed class CommitVisibilityTests
                         await memory.Entity<User>(userId)
                             .Match(found => found.Username == name, _ => false)
                         && await memory.Entity<Post>(postId)
-                            .Match(found => found.Content != name, _ => true);
+                            .Match(found => found.Content != name, notFound => true);
                 return seen;
             });
             release.SetResult();

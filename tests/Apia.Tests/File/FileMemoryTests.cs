@@ -78,7 +78,7 @@ public sealed class FileMemoryTests
 
         Assert.True(
             await memory.Entity<User>(user.UserId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -792,7 +792,7 @@ public sealed class FileMemoryTests
             release.SetResult();
             commitCounts.Add(
                 (await Task.WhenAll(commits))
-                    .Count(outcome => outcome.Match(_ => true, _ => false))
+                    .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
 

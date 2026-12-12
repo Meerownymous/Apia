@@ -36,7 +36,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await lateBranch.Commit()
-                .Match(_ => false, _ => true)
+                .Match(_ => false, stale => true)
         );
     }
 
@@ -70,7 +70,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await memory.Entity<User>(user.UserId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -131,7 +131,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await memory.Entity<User>(user.UserId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -547,7 +547,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await deletingBranch.Entity<User>(user.UserId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -663,7 +663,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await readingBranch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -830,7 +830,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await readingBranch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -851,7 +851,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await deletingBranch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -903,7 +903,7 @@ public sealed class MemoryTests
                     )
             )
                 .Entity<Post>(post.PostId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -1171,7 +1171,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await memory.Entity<User>(user.UserId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -1493,7 +1493,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await removingBranch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 

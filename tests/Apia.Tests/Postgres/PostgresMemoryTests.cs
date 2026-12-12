@@ -168,7 +168,7 @@ public sealed class PostgresMemoryTests
                     .In(backend)
                     .Entity<Post>(post.PostId)
             )
-                .Match(_ => true, _ => false)
+                .Match(post => true, _ => false)
         );
     }
 
@@ -229,7 +229,7 @@ public sealed class PostgresMemoryTests
             (
                 await memory.Entity<Post>(post.PostId)
             )
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -314,7 +314,7 @@ public sealed class PostgresMemoryTests
                         })
                 )
             )
-                .Count(outcome => outcome.Match(_ => true, _ => false))
+                .Count(outcome => outcome.Match(committed => true, _ => false))
         );
     }
 
@@ -526,7 +526,7 @@ public sealed class PostgresMemoryTests
                         })
                 )
             )
-                .Count(outcome => outcome.Match(_ => true, _ => false))
+                .Count(outcome => outcome.Match(committed => true, _ => false))
         );
     }
 

@@ -23,7 +23,7 @@ public sealed class RamTheoryMemoryTests
         Assert.True(
             await blueprint.In(backend)
                 .Entity<User>(ada.UserId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 }
