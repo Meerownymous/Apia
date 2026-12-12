@@ -53,6 +53,6 @@ public sealed class CommentsByPostTests
                 new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes())
                     .Recall()
             ).Run(new(Guid.NewGuid()))
-                .Match(_ => false, _ => true)
+                .Match(_ => false, noSuchPost => true)
         );
 }

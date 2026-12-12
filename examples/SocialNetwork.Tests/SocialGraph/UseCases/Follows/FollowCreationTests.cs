@@ -58,7 +58,7 @@ public sealed class FollowCreationTests
 
         Assert.True(
             await creation.Run(wish)
-                .Match(_ => false, _ => false, _ => false, _ => true)
+                .Match(_ => false, _ => false, _ => false, alreadyFollowed => true)
         );
     }
 
@@ -67,19 +67,21 @@ public sealed class FollowCreationTests
     public async Task Run_AnswersTheFollow_WhenTheFollowedMemberFollowsBack(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var socialGraph = new ScopedMemory(memory, new EmptyWarps(), new SocialGraphScopes());
         var ada = new Member(Guid.NewGuid(), "ada");
         var grace = new Member(Guid.NewGuid(), "grace");
         await new Scenario(
             new Seed<Member>(ada),
             new Seed<Member>(grace)
         ).Plant(memory);
-        var creation = new FollowCreation(socialGraph.Branches());
+        var creation = new FollowCreation(
+            new ScopedMemory(memory, new EmptyWarps(), new SocialGraphScopes())
+                .Branches()
+        );
         await creation.Run(new(ada.MemberId, grace.MemberId));
 
         Assert.True(
             await creation.Run(new(grace.MemberId, ada.MemberId))
-                .Match(_ => true, _ => false, _ => false, _ => false)
+                .Match(follow => true, _ => false, _ => false, _ => false)
         );
     }
 
@@ -91,7 +93,7 @@ public sealed class FollowCreationTests
                 new ScopedMemory(memories.Memory(), new EmptyWarps(), new SocialGraphScopes())
                     .Branches()
             ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
-                .Match(_ => false, _ => true, _ => false, _ => false)
+                .Match(_ => false, noSuchMember => true, _ => false, _ => false)
         );
 
     [SkippableTheory]
@@ -122,7 +124,7 @@ public sealed class FollowCreationTests
                 new ScopedMemory(memory, new EmptyWarps(), new SocialGraphScopes())
                     .Branches()
             ).Run(new(ada.MemberId, ada.MemberId))
-                .Match(_ => false, _ => false, _ => true, _ => false)
+                .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -187,7 +189,7 @@ public sealed class FollowCreationTests
                             RACERS
                         ).ToList()
                     )
-                ).Count(outcome => outcome.Match(_ => true, _ => false, _ => false, _ => false))
+                ).Count(outcome => outcome.Match(follow => true, _ => false, _ => false, _ => false))
             );
         }
 
@@ -215,7 +217,7 @@ public sealed class FollowCreationTests
                             .Select(_ => new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId))
                             .ToList()
                     )
-                ).Count(outcome => outcome.Match(_ => true, _ => false, _ => false, _ => false))
+                ).Count(outcome => outcome.Match(follow => true, _ => false, _ => false, _ => false))
             );
         }
 

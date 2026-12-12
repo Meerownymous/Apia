@@ -42,7 +42,7 @@ public sealed class PostCommentingTests
                     .Branches(),
                 () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
             ).Run(new(Guid.NewGuid(), Guid.NewGuid(), "Welcome"))
-                .Match(_ => false, _ => true, _ => false, _ => false)
+                .Match(_ => false, noSuchPost => true, _ => false, _ => false)
         );
 
     [SkippableTheory]
@@ -50,8 +50,7 @@ public sealed class PostCommentingTests
     public async Task Run_LeavesNoComment_WhenThereIsNoPost(IFreshMemories memories)
     {
         var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
-        var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
-        await new PostCommenting(discussion.Branches(), () => noon)
+        await new PostCommenting(discussion.Branches(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))
             .Run(new(Guid.NewGuid(), Guid.NewGuid(), "Welcome"));
 
         Assert.Empty(
@@ -65,15 +64,14 @@ public sealed class PostCommentingTests
     public async Task Run_IsUnacceptable_WhenTheTextIsBlank(IFreshMemories memories)
     {
         var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
-        var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(discussion);
 
         Assert.True(
-            await new PostCommenting(discussion.Branches(), () => noon)
+            await new PostCommenting(discussion.Branches(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))
                 .Run(new(Guid.NewGuid(), postId, " "))
-                .Match(_ => false, _ => false, _ => true, _ => false)
+                .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -82,11 +80,10 @@ public sealed class PostCommentingTests
     public async Task Run_LeavesNoComment_WhenTheTextIsBlank(IFreshMemories memories)
     {
         var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
-        var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(discussion);
-        await new PostCommenting(discussion.Branches(), () => noon)
+        await new PostCommenting(discussion.Branches(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))
             .Run(new(Guid.NewGuid(), postId, " "));
 
         Assert.Empty(

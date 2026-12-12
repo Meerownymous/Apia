@@ -14,11 +14,10 @@ public sealed class MemberRegistration(IBranches membership)
     {
         var branch = membership.Branch();
         var member = NewMember(wish);
-        var named = member.Username.Length > 0;
         var free = await branch.Recall()
             .Entity<Member>(member.MemberId)
-            .Match(_ => false, _ => true);
-        return await answer.Require(named, () => new Unacceptable("A member needs a username."))
+            .Match(_ => false, notFound => true);
+        return await answer.Require(member.Username.Length > 0, () => new Unacceptable("A member needs a username."))
             .Require(free, () => new UsernameTaken(member.Username))
             .Then(async () =>
             {

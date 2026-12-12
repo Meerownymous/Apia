@@ -56,7 +56,7 @@ public sealed class PostLikingTests
 
         Assert.True(
             await liking.Run(wish)
-                .Match(_ => false, _ => false, _ => true)
+                .Match(_ => false, _ => false, alreadyLiked => true)
         );
     }
 
@@ -97,7 +97,7 @@ public sealed class PostLikingTests
 
         Assert.True(
             await liking.Run(new(graceId, otherPostId))
-                .Match(_ => true, _ => false, _ => false)
+                .Match(like => true, _ => false, _ => false)
         );
     }
 
@@ -109,7 +109,7 @@ public sealed class PostLikingTests
                 new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes())
                     .Branches()
             ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
-                .Match(_ => false, _ => true, _ => false)
+                .Match(_ => false, noSuchPost => true, _ => false)
         );
 
     [SkippableTheory]
@@ -147,7 +147,7 @@ public sealed class PostLikingTests
                             RACERS
                         ).ToList()
                     )
-                ).Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
+                ).Count(outcome => outcome.Match(like => true, _ => false, _ => false))
             );
         }
 
@@ -174,7 +174,7 @@ public sealed class PostLikingTests
                             .Select(_ => new PostLiking.Wish(Guid.NewGuid(), postId))
                             .ToList()
                     )
-                ).Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
+                ).Count(outcome => outcome.Match(like => true, _ => false, _ => false))
             );
         }
 

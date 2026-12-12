@@ -11,7 +11,7 @@ public sealed class CommentsByPost(IRecall discussion)
     : UseCaseEnvelope<CommentsByPost.Wish, OneOf<IReadOnlyList<Comment>, NoSuchPost>>(async wish =>
     {
         var known = await discussion.Entity<Post>(wish.PostId)
-            .Match(_ => true, _ => false);
+            .Match(post => true, _ => false);
         return !known
             ? new NoSuchPost(wish.PostId)
             : await discussion.Matching<Comment>(comment => comment.PostId == wish.PostId)

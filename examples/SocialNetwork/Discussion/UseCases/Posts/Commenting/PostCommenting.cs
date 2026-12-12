@@ -14,7 +14,7 @@ public sealed class PostCommenting(IBranches discussion, Func<DateTime> now)
         var branch = discussion.Branch();
         var known = await branch.Recall()
             .Entity<Post>(wish.PostId)
-            .Match(_ => true, _ => false);
+            .Match(post => true, _ => false);
         var comment = NewComment(wish, now);
         return await answer.Require(known, () => new NoSuchPost(wish.PostId))
             .Require(

@@ -14,5 +14,5 @@ public sealed class ReadOnlyScope<T>() : IScope<T>
 
     public bool CanDelete(T entity) => false;
 
-    public OneOf<Expression<Func<T, bool>>, None> Condition() => (Expression<Func<T, bool>>)(_ => true);
+    public OneOf<Expression<Func<T, bool>>, None> Condition() => (Expression<Func<T, bool>>)(entity => true);
 }

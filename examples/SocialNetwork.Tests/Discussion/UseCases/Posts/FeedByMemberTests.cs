@@ -18,9 +18,6 @@ public sealed class FeedByMemberTests
     public async Task Run_ListsThePostsOfEveryoneTheMemberFollows_NewestFirst(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var oldest = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
-        var between = new DateTime(2026, 1, 2, 12, 0, 0, DateTimeKind.Utc);
-        var newest = new DateTime(2026, 1, 3, 12, 0, 0, DateTimeKind.Utc);
         var adaId = Guid.NewGuid();
         var graceId = Guid.NewGuid();
         var linusId = Guid.NewGuid();
@@ -29,9 +26,30 @@ public sealed class FeedByMemberTests
             new Seed<Follow>(new(Guid.NewGuid(), adaId, linusId))
         ).Plant(memory);
         await new Scenario(
-            new Seed<Post>(new(Guid.NewGuid(), graceId, "oldest", oldest)),
-            new Seed<Post>(new(Guid.NewGuid(), graceId, "newest", newest)),
-            new Seed<Post>(new(Guid.NewGuid(), linusId, "between", between))
+            new Seed<Post>(
+                new(
+                    Guid.NewGuid(),
+                    graceId,
+                    "oldest",
+                    new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+                )
+            ),
+            new Seed<Post>(
+                new(
+                    Guid.NewGuid(),
+                    graceId,
+                    "newest",
+                    new DateTime(2026, 1, 3, 12, 0, 0, DateTimeKind.Utc)
+                )
+            ),
+            new Seed<Post>(
+                new(
+                    Guid.NewGuid(),
+                    linusId,
+                    "between",
+                    new DateTime(2026, 1, 2, 12, 0, 0, DateTimeKind.Utc)
+                )
+            )
         ).Plant(memory);
 
         Assert.Equal(

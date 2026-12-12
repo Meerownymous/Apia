@@ -109,7 +109,7 @@ public sealed class PostgresMemoryTests
         Assert.True(
             (
                 await memory.Entity<Post>(post.PostId)
-            ).Match(_ => true, _ => false)
+            ).Match(stored => true, _ => false)
         );
     }
 

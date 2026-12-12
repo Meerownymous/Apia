@@ -16,10 +16,10 @@ public sealed class PostLiking(IBranches discussion)
         var like = NewLike(wish);
         var known = await branch.Recall()
             .Entity<Post>(wish.PostId)
-            .Match(_ => true, _ => false);
+            .Match(post => true, _ => false);
         var unliked = await branch.Recall()
             .Entity<Like>(like.LikeId)
-            .Match(_ => false, _ => true);
+            .Match(_ => false, notFound => true);
         return await answer.Require(known, () => new NoSuchPost(wish.PostId))
             .Require(unliked, () => new AlreadyLiked(wish.PostId))
             .Then(async () =>

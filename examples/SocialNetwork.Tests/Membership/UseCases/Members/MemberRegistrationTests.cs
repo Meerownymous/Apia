@@ -42,7 +42,7 @@ public sealed class MemberRegistrationTests
 
         Assert.True(
             await membership.Entity<Member>(memberId)
-                .Match(_ => true, _ => false)
+                .Match(member => true, _ => false)
         );
     }
 
@@ -74,7 +74,7 @@ public sealed class MemberRegistrationTests
 
         Assert.True(
             await registration.Run(new("ada"))
-                .Match(_ => false, _ => false, _ => true)
+                .Match(_ => false, _ => false, usernameTaken => true)
         );
     }
 
@@ -90,7 +90,7 @@ public sealed class MemberRegistrationTests
 
         Assert.True(
             await registration.Run(new("ADA"))
-                .Match(_ => false, _ => false, _ => true)
+                .Match(_ => false, _ => false, usernameTaken => true)
         );
     }
 
@@ -106,7 +106,7 @@ public sealed class MemberRegistrationTests
 
         Assert.True(
             await registration.Run(new("ΝΊΚΟΣ"))
-                .Match(_ => false, _ => false, _ => true)
+                .Match(_ => false, _ => false, usernameTaken => true)
         );
     }
 
@@ -122,7 +122,7 @@ public sealed class MemberRegistrationTests
 
         Assert.True(
             await registration.Run(new(" ada\t"))
-                .Match(_ => false, _ => false, _ => true)
+                .Match(_ => false, _ => false, usernameTaken => true)
         );
     }
 
@@ -155,7 +155,7 @@ public sealed class MemberRegistrationTests
 
         Assert.True(
             await registration.Run(new("a da"))
-                .Match(_ => true, _ => false, _ => false)
+                .Match(member => true, _ => false, _ => false)
         );
     }
 
@@ -167,7 +167,7 @@ public sealed class MemberRegistrationTests
                 new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
                     .Branches()
             ).Run(new(" "))
-                .Match(_ => false, _ => true, _ => false)
+                .Match(_ => false, unacceptable => true, _ => false)
         );
 
     [SkippableTheory]
@@ -202,7 +202,7 @@ public sealed class MemberRegistrationTests
                             RACERS
                         ).ToList()
                     )
-                ).Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
+                ).Count(outcome => outcome.Match(member => true, _ => false, _ => false))
             );
         }
 
@@ -227,7 +227,7 @@ public sealed class MemberRegistrationTests
                             RACERS
                         ).ToList()
                     )
-                ).Count(outcome => outcome.Match(_ => false, _ => false, _ => true))
+                ).Count(outcome => outcome.Match(_ => false, _ => false, usernameTaken => true))
             );
         }
 
@@ -254,7 +254,7 @@ public sealed class MemberRegistrationTests
                             new($"aDa-{round} ")
                         ]
                     )
-                ).Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
+                ).Count(outcome => outcome.Match(member => true, _ => false, _ => false))
             );
         }
 
@@ -311,7 +311,7 @@ public sealed class MemberRegistrationTests
                             .Select(racer => new MemberRegistration.Wish($"ada-{round}-{racer}"))
                             .ToList()
                     )
-                ).Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
+                ).Count(outcome => outcome.Match(member => true, _ => false, _ => false))
             );
         }
 
