@@ -22,6 +22,9 @@ connection and throughput collapses.
 - A turn wider than the pool collapses. The README names the bound. The best width depends on the workload.
 - Reads stay outside the turn ([ADR-0012](0012-a-read-waits-for-a-publication.md)).
 - `PostgresMemoryTests` holds that a turn of two runs at most two transactions at once.
+- A `ProcessGuard` binds one process. A `DatabaseGuard` binds every process over one database to one width.
+- Each turn held on the database is a session lock of Postgres. A process that stops gives its turns back.
+- A commit pays two round trips for the turn on the database, and a connection beside the pool.
 
 ## Rejected
 
@@ -37,3 +40,13 @@ Pool of 40, 64 units of work:
 | 64, unbounded | 23,9 |
 | 40, the pool | 1 672 |
 | 20, half the pool | 1 808 |
+
+`DatabaseGuard` beside `ProcessGuard`, Release, after bundled commits (ADR-0069): pool of 20, width 20, commits of one
+new entity, median of three runs of 3 s.
+Two memories have a pool of 10 each and share the width of 20. A second:
+
+| Commits at once | `ProcessGuard` | `DatabaseGuard`, one memory | `DatabaseGuard`, two memories |
+| --- | --- | --- | --- |
+| 1 | 2 743 | 1 144 | 1 148 |
+| 8 | 9 401 | 4 040 | 3 942 |
+| 64 | 12 589 | 5 406 | 4 110 |

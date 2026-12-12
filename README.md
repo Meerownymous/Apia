@@ -777,6 +777,28 @@ A branch reads and commits on the primary, so a decision rests on current data. 
 stores, and the primary creates every table for the replica. We make each warp of the primary's store, for a commit
 asks its queries again ([ADR-0061](docs/adr/0061-a-postgres-memory-reads-on-a-replica.md)).
 
+We do not want more commits at once than our database carries, if several processes write to it. Each process hands
+its memory a `DatabaseGuard` of the same name:
+
+```csharp
+var inPostgres = new PostgresMemory(
+    documentStore,
+    new EmptyWarps(),
+    // Twenty commits at most run at once, in all processes.
+    new DatabaseGuard(
+        NpgsqlDataSource.Create(connection),
+        // Every process takes the turn of this name.
+        "commits",
+        20
+    ),
+    new ShopBlueprint()
+);
+```
+
+A process that stops gives its turn back. A commit pays two round trips for the turn, so we commit a third to
+43 % as fast as with a `ProcessGuard`
+([ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)).
+
 Pool sizes and settings: [ADR-0027](docs/adr/0027-a-postgres-memory-is-composed-from-a-connection-string.md),
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md).
 
