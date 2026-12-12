@@ -198,6 +198,8 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
                 return id;
             });
 
+        public Guid Id<T>(T entity) => inner.Id(entity);
+
         public Task<OneOf<Committed, Stale>> Commit() => writes.Run(() => CommitNamingAskedAnswers(inner));
 
         /// <summary>The commit of the branch, a changed answer named for every other one the branch noted.</summary>

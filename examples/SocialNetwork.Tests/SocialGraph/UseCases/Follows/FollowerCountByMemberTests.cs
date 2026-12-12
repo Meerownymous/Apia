@@ -1,5 +1,6 @@
 using Apia.Memory.Scope;
 using Apia.Query;
+using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
 using SocialNetwork.SocialGraph;
 using SocialNetwork.SocialGraph.UseCases.Follows;

@@ -24,7 +24,9 @@ public sealed class ScopeTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new ReadOnlyAuthorScope(author)
+                        new ChangeForbiddingScope<Post>(
+                            new AuthorScope(author)
+                        )
                     )
             ).Branches()
                 .Branch();
@@ -82,7 +84,9 @@ public sealed class ScopeTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new ReadOnlyAuthorScope(author)
+                        new ChangeForbiddingScope<Post>(
+                            new AuthorScope(author)
+                        )
                     )
             ).Branches()
                 .Branch();

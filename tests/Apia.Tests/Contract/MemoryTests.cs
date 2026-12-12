@@ -1238,7 +1238,7 @@ public sealed class MemoryTests
                     new EmptyWarps(),
                     new EmptyScopes()
                         .With(
-                            new ConditionedAuthorScope(author)
+                            new OwnerScope<Post>(post => post.AuthorId, author)
                         )
                 ).All<Post>()
                     .ToListAsync()

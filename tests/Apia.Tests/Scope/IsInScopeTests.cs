@@ -14,7 +14,7 @@ public sealed class IsInScopeTests
             new IsInScope<Post>(
                 new EmptyScopes()
                     .With(
-                        new ConditionedAuthorScope(Guid.NewGuid())
+                        new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
                     )
             ).Statement()
                 .Compile()(
@@ -42,7 +42,7 @@ public sealed class IsInScopeTests
             new IsInScope<User>(
                 new EmptyScopes()
                     .With(
-                        new ConditionedAuthorScope(Guid.NewGuid())
+                        new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
                     )
             ).Statement()
                 .Compile()(

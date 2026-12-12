@@ -1,6 +1,7 @@
 using Apia;
 using Apia.Memory.Scope;
 using Apia.Query;
+using Apia.Test.Shared.Backends;
 using SocialNetwork.Membership;
 using SocialNetwork.Membership.UseCases.Members;
 using SocialNetwork.Membership.UseCases.Members.Registration;

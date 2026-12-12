@@ -15,5 +15,7 @@ public abstract class BranchEnvelope(IBranch inner, Func<Task<OneOf<Committed, S
 
     public Task Delete<T>(Guid id) => inner.Delete<T>(id);
 
+    public Guid Id<T>(T entity) => inner.Id(entity);
+
     public Task<OneOf<Committed, Stale>> Commit() => commit();
 }

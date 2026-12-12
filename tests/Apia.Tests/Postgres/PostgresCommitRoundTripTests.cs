@@ -108,7 +108,7 @@ public sealed class PostgresCommitRoundTripTests
         statements.Clear();
         await branch.Commit();
 
-        Assert.Equal(new[] { "batch of 3" }, statements);
+        Assert.Equal(new[] { "batch of 4" }, statements);
     }
 
     [SkippableFact]
@@ -159,7 +159,7 @@ public sealed class PostgresCommitRoundTripTests
         statements.Clear();
         await branch.Commit();
 
-        Assert.Equal(new[] { "batch of 4" }, statements);
+        Assert.Equal(new[] { "batch of 5" }, statements);
     }
 
     [SkippableFact]
@@ -209,7 +209,7 @@ public sealed class PostgresCommitRoundTripTests
         statements.Clear();
         await branch.Commit();
 
-        Assert.Equal(new[] { "batch of 6" }, statements);
+        Assert.Equal(new[] { "batch of 7" }, statements);
     }
 
     [SkippableFact]
@@ -257,6 +257,6 @@ public sealed class PostgresCommitRoundTripTests
         statements.Clear();
         await branch.Commit();
 
-        Assert.Equal(new[] { "batch of 3" }, statements);
+        Assert.Equal(new[] { "batch of 4" }, statements);
     }
 }

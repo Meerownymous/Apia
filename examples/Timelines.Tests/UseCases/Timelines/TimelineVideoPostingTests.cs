@@ -2,10 +2,10 @@ using Apia;
 using Apia.Memory;
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Commit;
+using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
 using OneOf;
 using Timelines.Tests.Backend;
-using Timelines.Tests.Races;
 using Timelines.UseCases;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Posts.SharedQueries;
@@ -168,13 +168,13 @@ public sealed class TimelineVideoPostingTests
         await new TimelineVideoPosting(
             memory.Branches(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
-            new WorkPrecededContent(
-                () =>
-                    new TimelineDeletion(memory.Branches())
-                        .Run(new(travel.OwnerId, travel.TimelineId)),
+            new StreamDelayingContent(
                 new GivenContent(
                     new MemoryStream([1, 2, 3])
-                )
+                ),
+                () =>
+                    new TimelineDeletion(memory.Branches())
+                        .Run(new(travel.OwnerId, travel.TimelineId))
             )
         ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/mp4"));
 
