@@ -55,11 +55,21 @@ public sealed class SingleReturnRuleTests
         );
 
     [Fact]
-    public void Rule_PassesYieldedElements() =>
-        Assert.Empty(
+    public void Rule_ReportsASecondYieldReturn() =>
+        Assert.Contains(
+            "APIA3001",
             new ReportedIds(
                 new SingleReturnRule(),
                 "public class Two { public System.Collections.Generic.IEnumerable<int> Ones() { yield return 1; yield return 1; } }"
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesOneYieldReturnInALoop() =>
+        Assert.Empty(
+            new ReportedIds(
+                new SingleReturnRule(),
+                "public class Two { public System.Collections.Generic.IEnumerable<int> Ones() { for (var n = 0; n < 2; n++) yield return 1; } }"
             )
         );
 

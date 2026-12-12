@@ -41,12 +41,13 @@ public sealed class ChainLinks(ExpressionSyntax end) : IEnumerable<(SyntaxToken 
     }
 
     /// <summary>The expression and each one it is built on, down to the start of the chain.</summary>
-    private static IEnumerable<ExpressionSyntax> Parts(ExpressionSyntax part)
-    {
-        for (; IsStep(part); part = Under(part))
-            yield return part;
-        yield return part;
-    }
+    private static IEnumerable<ExpressionSyntax> Parts(ExpressionSyntax part) =>
+        IsStep(part)
+            ? Parts(
+                Under(part)
+            )
+                .Prepend(part)
+            : [part];
 
     /// <summary>Whether the start only names something, so that the first call joins it on its line.</summary>
     private static bool IsName(ExpressionSyntax start) =>

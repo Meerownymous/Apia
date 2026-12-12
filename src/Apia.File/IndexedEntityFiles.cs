@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Microsoft.Win32.SafeHandles;
 using OneOf;
+using Apia.Memory.Entities;
 using Apia.Memory.Store;
 
 namespace Apia.File;
@@ -240,24 +241,18 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
     {
         try
         {
-            var loggedIds = entries.Entries.Keys.ToHashSet();
-            using var saved = Saved(entries)
-                .GetEnumerator();
-            var savedLeft = saved.MoveNext();
-            await foreach (var stored in indexedEntities)
-            {
-                if (loggedIds.Contains(stored.Id))
-                    continue;
-                // An entity the log saved under a lower id goes first, so the stream stays in index order.
-                for (; savedLeft && saved.Current.Key.CompareTo(stored.Id) < 0; savedLeft = saved.MoveNext())
-                    yield return await SavedEntity(saved.Current.Value, log);
+            // The log's entities are read ahead of the index's, and stand for the indexed entities of their ids.
+            await foreach (var stored in
+                indexedEntities.Joined(
+                    entity => entity.Id,
+                    entries.Entries.Keys.ToHashSet(),
+                    await LoggedEntities(entries, log)
+                )
+            )
                 yield return new Versioned<T>(
                     json.Entity(stored.Body),
                     stored.Version
                 );
-            }
-            for (; savedLeft; savedLeft = saved.MoveNext())
-                yield return await SavedEntity(saved.Current.Value, log);
         }
         finally
         {
@@ -278,14 +273,20 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
                 )
             );
 
-    /// <summary>The entity the log saved at a place, read through the held log where there is one.</summary>
-    private async Task<Versioned<T>> SavedEntity(StoredPlace place, OneOf<SafeFileHandle, None> log) =>
-        new(
-            json.Entity(
-                await log.Match(held => Bytes(held, place), _ => Bytes(place))
-            ),
-            place.Version
-        );
+    /// <summary>The entities the log saved, in index order.</summary>
+    private async Task<Queue<StoredEntity>> LoggedEntities(EntityLog entries, OneOf<SafeFileHandle, None> log)
+    {
+        var logged = new Queue<StoredEntity>();
+        foreach (var place in Saved(entries))
+            logged.Enqueue(
+                new StoredEntity(
+                    place.Key,
+                    place.Value.Version,
+                    await log.Match(held => Bytes(held, place.Value), _ => Bytes(place.Value))
+                )
+            );
+        return logged;
+    }
 
     /// <summary>The bytes lying at a place.</summary>
     private async Task<byte[]> Bytes(StoredPlace place)

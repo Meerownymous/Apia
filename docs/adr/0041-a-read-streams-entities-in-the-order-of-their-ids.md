@@ -8,10 +8,11 @@ status: accepted
 order of a Postgres `uuid` and of `Guid.CompareTo`, and the order a File index keeps.
 
 - Ram sorts the entities it holds at each read, after the conditions have narrowed them.
-- File merges the entities its log saved into the stream of its index, which is sorted already.
+- File reads the entities its log saved ahead, and joins them into the stream of its index, which is sorted already.
 - Postgres asks with `order by id`.
-- A branch merges each staged save into the stored entities at the place of its id. Every layer above the store hands
+- A branch joins each staged save into the stored entities at the place of its id. Every layer above the store hands
   the stream on as it comes.
+- `JoinedStream` does the joining for File and the branch, in one loop with one `yield return`.
 
 ## Why
 
@@ -37,6 +38,19 @@ Medians of five reads, milliseconds, two runs each, 200 000 posts and 150 more i
 
 At 50 000 posts Postgres reads `All` in 86–87 ms against 88–89. Ram first sorted with `OrderBy` before narrowing:
 `All` took 115 ms and `Matching` 67 ms at 200 000; sorting the ids as one array, after the conditions, halved it.
+
+One `yield return` per iterator ([APIA3001](../design-rules.md#flow)) shaped the join. Measured on a busier machine
+against the first shape, which yielded in three places:
+
+| 200 000 posts | Three places | `JoinedStream` | Each entity through `SelectMany` |
+| --- | --- | --- | --- |
+| Ram `All` | 74–75 | 73–76 | 72–74 |
+| File `All` | 207–208 | 229–232 | 304 |
+| File branch `All` | 461–509 | 546–549 | 702–746 |
+| Postgres branch `All` | 532–589 | 592–611 | 679–704 |
+
+`SelectMany` made a stream of its own for every entity. `JoinedStream` reads each entity's id through a given function,
+which spares File and the branch a `Select` ahead of the join.
 
 ## Consequences
 

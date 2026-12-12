@@ -481,7 +481,8 @@ await new Seed<Timeline>(
 
 - A method, an accessor, a local function and a lambda hold one return statement. A conditional, a switch expression or
   a `Match` chooses the value, one line for each case. Where a `try`, a loop or a `catch` finds it, a local carries it
-  to the return.
+  to the return. A `yield return` counts as one: an iterator yields in one place, and composes what it streams ahead of
+  it, as `KeyedStaging` merges its staged saves into the stored entities with `SelectMany` and `Concat`.
 - An expression carries one await. `OutcomeSmarts` chains and matches what is still on its way:
   `await recall.Entity<Post>(id).Match(post => post.OwnerId == ownerId, _ => false)`.
 - A union is spelled once, where it is declared. Where `Match` cannot infer its result from its cases, a conditional
@@ -587,7 +588,7 @@ await recall
 | APIA2003 | warns | A broken conditional begins a line with `?` and with `:`. |
 | APIA2004 | warns | A broken expression body begins below its `=>`, and `await` stands beside the arrow. |
 | APIA2005 | warns | A line holds one step. |
-| APIA3001 | warns | A method, accessor, local function or lambda holds one return statement. |
+| APIA3001 | warns | A method, accessor, local function or lambda holds one return statement, a `yield return` counted as one. |
 | APIA3002 | warns | A local that a declaration gives a value and that is read once is written where it is read, wherever its value can stand there. |
 | APIA4001 | fails | A class carries a word of its own and the noun of its interface, in the interface's number; conditions, use cases and what an interface in -able describes pass. |
 | APIA4002 | fails | A `const` is written in capitals, and it alone. |
