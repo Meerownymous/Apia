@@ -18,4 +18,14 @@ public static class IdentitySmarts
             identities,
             new EntityIdentities<T>(member)
         );
+
+    /// <summary>The id of an entity; InvalidOperationException naming the entity where these identities know none.</summary>
+    public static EntityId<T> KnownIdentity<T>(this IIdentities identities) =>
+        identities.Identity<T>()
+            .Match(
+                id => id,
+                _ => throw new InvalidOperationException(
+                    $"No identity was given for {typeof(T).Name}. Compose the memory with an EntityBlueprint<{typeof(T).Name}>."
+                )
+            );
 }

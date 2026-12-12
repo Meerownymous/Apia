@@ -61,11 +61,10 @@ public sealed class StoreBranch(
 
     public Task Delete<T>(Guid id)
     {
+        identities.KnownIdentity<T>();
         staged.Staging<T>()
             .Delete(id);
-        // An entity without an identity is never stored, and so has no revision to renew.
-        identities.Identity<Revision<T>>()
-            .Switch(_ => Renew<T>(), _ => { });
+        Renew<T>();
         return Task.CompletedTask;
     }
 

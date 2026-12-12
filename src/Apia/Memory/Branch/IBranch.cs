@@ -17,12 +17,15 @@ public interface IBranch
 
     /// <summary>Stages the given entity under the id its identity gives, in place of any entity of that id.</summary>
     /// <remarks>
-    /// An id of all zeroes and an entity without an identity throw InvalidOperationException. The raw data of an <see
-    /// cref="Blobs.AsBlob{T}"/> is read in bounded chunks.
+    /// An id of all zeroes, an entity without an identity, and a text that holds a NUL or half of a surrogate pair
+    /// throw InvalidOperationException. The raw data of an <see cref="Blobs.AsBlob{T}"/> is read in bounded chunks.
     /// </remarks>
     Task Save<T>(T entity);
 
-    /// <summary>Stages the removal of the entity with the given id.</summary>
+    /// <summary>
+    /// Stages the removal of the entity with the given id; an entity without an identity throws
+    /// InvalidOperationException.
+    /// </summary>
     Task Delete<T>(Guid id);
 
     /// <summary>

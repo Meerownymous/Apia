@@ -1,6 +1,6 @@
 # Apia
 
-Apia implements the **External Memory Pattern**: all state of a bounded context goes through one
+Apia implements the **External Memory Pattern**: all state of an application goes through one
 **Memory**, and use cases model only the domain. Every **Backend** behaves the same, so an application
 starts in RAM, moves to files and a database by recomposing, and replaces parts at **Seams** as it grows.
 One memory, one transaction.
@@ -17,7 +17,7 @@ referred to by id.
 _Avoid_: Attachment, streamable, asset, file, binary
 
 **Blueprint**:
-What a **Memory** is to hold: **Entities**, each with its id and the **Features** it has (`IBlueprint`; one entity is
+What a **Memory** is to hold: **Entities**, each with its id, its **Indexes** and the **Features** it has (`IBlueprint`; one entity is
 an `EntityBlueprint<T>`, several are a `JoinedBlueprint`), and imprinted onto one. It is free of any **Backend**.
 _Avoid_: Mapping, schema, registration, model, setup, configuration
 
@@ -25,8 +25,13 @@ _Avoid_: Mapping, schema, registration, model, setup, configuration
 What a **Memory** offers for an **Entity** beyond storing it (`IFeature`; `BlobFeature`).
 _Avoid_: Plugin, extension, capability
 
+**Index**:
+One member of an **Entity**, or several together, by which a **Memory** finds the entities carrying given values;
+the id is one. It changes only how fast a **Memory** answers.
+_Avoid_: Lookup, key
+
 **Memory**:
-The one object a bounded context's state goes through, handed out as a **Recall** or as **Branches**
+The one object an application's state goes through, handed out as a **Recall** or as **Branches**
 (`IMemory`; `RamMemory`, `FileMemory`, `PostgresMemory`).
 _Avoid_: Repository, context, store
 
@@ -105,6 +110,11 @@ the use case decides what follows, and Apia never repeats a branch.
 
 **Changed**:
 An entity a branch read that another branch has written since, named by what it is and its id.
+
+**Context**:
+A bounded context: a **Scope** over the one **Memory** under which use cases save and remove their own entities and
+read every other one (`ContextScopes`).
+_Avoid_: Module, subdomain, separate memory
 
 **Question**:
 A **Query**, answered by itself or its **Warp**, or a stream of **Entities**, asked through a **Branch** and remembered

@@ -247,14 +247,14 @@ new ScopedMemory(                // shows what its owner may see
 Forwarding lives in an `XEnvelope` base class. The class that wears it says what it is.
 
 ```csharp
-public abstract class IdentityEnvelope<TEntity>(Func<TEntity, Guid> entityAsId) : IIdentity<TEntity>
+public abstract class ConditionEnvelope<T>(Func<Expression<Func<T, bool>>> inner) : ICondition<T>
 {
-    public IdentityEnvelope(IIdentity<TEntity> inner) : this(inner.Of) { }
+    public ConditionEnvelope(ICondition<T> inner) : this(inner.Statement) { }
 
-    public Guid Of(TEntity entity) => entityAsId(entity);
+    public Expression<Func<T, bool>> Statement() => inner();
 }
 
-public sealed class PostIdentity() : IdentityEnvelope<Post>(entity => entity.PostId);
+public sealed class IsLiked() : ConditionEnvelope<Post>(() => post => post.LikeCount > 0);
 ```
 
 - Every interface has its envelope beside it: `IStore` has `StoreEnvelope`, `IRoutes` has `RoutesEnvelope`.
@@ -386,7 +386,12 @@ public sealed class PostTagging(IBranches branches)
   the chain, since an expression carries one await.
 - The first requirement that fails answers with its refusal and the body of `Then` stays unrun, so the memory is as it
   was. A test holds each refusal to that.
-- A read that a decision rests on goes by id through the recall of the branch, so the commit protects it.
+- A read that a decision rests on goes by id through the recall of the branch, so the commit protects it. A read of
+  another context's entity goes the same way, for an application keeps one memory and a bounded context is a scope over
+  it (README, Modelling): `examples/SocialNetwork/SocialGraph/UseCases/Follows/Creation/FollowCreation.cs`.
+- A bounded context is a `ScopedMemory` whose scopes let its use cases save and remove their own entities and read
+  every other one: `examples/SocialNetwork/UseCases/ContextScopes.cs`. An entity kept in another system gets a store
+  of its own in the one memory.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it, so whatever another person owns reads
   as missing. One `OwnerScope` per entity names the owner:
   `new OwnerScope<Post>(post => post.OwnerId, ownerId)`.
