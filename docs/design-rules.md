@@ -247,14 +247,14 @@ new ScopedMemory(                // shows what its owner may see
 Forwarding lives in an `XEnvelope` base class. The class that wears it says what it is.
 
 ```csharp
-public abstract class IdentityEnvelope<TEntity>(Func<TEntity, Guid> entityAsId) : IIdentity<TEntity>
+public abstract class ConditionEnvelope<T>(Func<Expression<Func<T, bool>>> inner) : ICondition<T>
 {
-    public IdentityEnvelope(IIdentity<TEntity> inner) : this(inner.Of) { }
+    public ConditionEnvelope(ICondition<T> inner) : this(inner.Statement) { }
 
-    public Guid Of(TEntity entity) => entityAsId(entity);
+    public Expression<Func<T, bool>> Statement() => inner();
 }
 
-public sealed class PostIdentity() : IdentityEnvelope<Post>(entity => entity.PostId);
+public sealed class IsLiked() : ConditionEnvelope<Post>(() => post => post.LikeCount > 0);
 ```
 
 - Every interface has its envelope beside it: `IStore` has `StoreEnvelope`, `IRoutes` has `RoutesEnvelope`.

@@ -2,8 +2,8 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>An index of entities and the bodies it names, laid out on disk.</summary>
-public interface IEntityIndex
+/// <summary>An index of the ids of entities and the bodies it names, laid out on disk.</summary>
+public interface IIdIndex
 {
     /// <summary>Where each of these ids lies, for the ids the index names, and the generation of its state.</summary>
     Task<IndexedPlaces> Places(IReadOnlyCollection<Guid> ids);

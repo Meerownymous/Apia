@@ -9,13 +9,25 @@ namespace Apia.Tests.Identity;
 public sealed class IdentitiesWithTests
 {
     [Fact]
-    public void Identity_StatesNoMember_WhenAHandWrittenIdentityTakesItsPlace() =>
+    public void Identity_StatesNoMember_WhenAComputingIdentityTakesItsPlace() =>
         Assert.False(
             new EmptyIdentities()
                 .With<Post>(post => post.AuthorId)
-                .With(new PostIdentity())
+                .With(
+                    new AsIdentity<Post>(post => post.PostId)
+                )
                 .Identity<Post>()
                 .Match(stated => stated.Expression.Body is MemberExpression, _ => true)
+        );
+
+    [Fact]
+    public void Identity_StatesTheMember_OfAnIdentityClassNamingOne() =>
+        Assert.Equal(
+            "PostId",
+            new EmptyIdentities()
+                .With(new PostIdentity())
+                .Identity<Post>()
+                .Match(stated => ((MemberExpression)stated.Expression.Body).Member.Name, _ => string.Empty)
         );
 
     [Fact]

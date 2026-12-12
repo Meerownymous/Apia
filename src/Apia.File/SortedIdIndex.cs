@@ -9,13 +9,13 @@ using Apia.Memory.Store;
 namespace Apia.File;
 
 /// <summary>
-/// An index of entities, sorted by id and of a fixed width, which finds one id in the same short time however many
+/// An index of the ids of entities, sorted and of a fixed width, which finds one id in the same short time however many
 /// entities it names, and the bodies it names; a directory holding the entities in the format of an earlier version throws
 /// InvalidOperationException.
 /// </summary>
 /// <param name="directory">The directory the files lie in.</param>
 /// <param name="entity">The name of the entity, which its files start with.</param>
-public sealed class SortedEntityIndex(string directory, string entity) : IEntityIndex
+public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
 {
     // The digits of the widest long, of the widest int and of an id.
     private const int LONG_DIGITS = 19;

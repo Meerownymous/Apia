@@ -47,8 +47,10 @@ public sealed class FollowCreation(IRecall membership, IBranches socialGraph)
         );
 
     /// <summary>The identity of a follow, one for each follower and followed, in that order.</summary>
-    private sealed class FollowIdentityFromFollowerAndFollowed() : IdentityEnvelope<Wish>(wish =>
-        new BytesIdentity()
-            .Of([..wish.FollowerId.ToByteArray(), ..wish.FollowedId.ToByteArray()])
+    private sealed class FollowIdentityFromFollowerAndFollowed() : IdentityEnvelope<Wish>(
+        new AsIdentity<Wish>(wish =>
+            new BytesIdentity()
+                .Of([..wish.FollowerId.ToByteArray(), ..wish.FollowedId.ToByteArray()])
+        )
     );
 }

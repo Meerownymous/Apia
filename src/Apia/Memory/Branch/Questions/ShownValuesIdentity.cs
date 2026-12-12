@@ -2,6 +2,7 @@ using System.Buffers;
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq.Expressions;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Apia.Identity;
@@ -23,6 +24,8 @@ public sealed class ShownValuesIdentity<T> : IIdentity<T>
             .Of(
                 ShownValues(entity)
             );
+
+    public Expression<Func<T, Guid>> Statement() => entity => Of(entity);
 
     /// <summary>The options of JSON, fields counting beside properties.</summary>
     private static JsonSerializerOptions JsonOptions()

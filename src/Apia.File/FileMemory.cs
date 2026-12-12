@@ -1,4 +1,5 @@
 using Apia.Identity;
+using Apia.Indexes;
 using Apia.Memory.Blobs;
 using Apia.Memory.Blueprint;
 using Apia.Memory.Branch.Commit;
@@ -25,7 +26,7 @@ public sealed class FileMemory(
     : MemoryEnvelope(
         new ImprintedMemory(
             warps,
-            identities => StoreMemory(directory, identities, changeStagingStores),
+            (identities, indexes) => StoreMemory(directory, identities, indexes, changeStagingStores),
             blueprints
         )
     )
@@ -49,6 +50,7 @@ public sealed class FileMemory(
     private static IMemory StoreMemory(
         string directory,
         IIdentities identities,
+        IIndexes indexes,
         IChangeStagingStores<IFileChangeSet> changeStagingStores
     )
     {
@@ -63,7 +65,7 @@ public sealed class FileMemory(
         );
         var readers = new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME);
         var stores = new OwnAndAddedStores<IFileChangeSet>(
-            new FileStores(directory, identities, changeSet, readers),
+            new FileStores(directory, identities, indexes, changeSet, readers),
             new PublicationFinishingChangeStagingStores(changeStagingStores, readers),
             changeSet
         );

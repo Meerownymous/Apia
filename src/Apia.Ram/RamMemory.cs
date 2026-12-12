@@ -1,4 +1,5 @@
 using Apia.Identity;
+using Apia.Indexes;
 using Apia.Memory.Blobs;
 using Apia.Memory.Blueprint;
 using Apia.Memory.Branch.Commit;
@@ -19,7 +20,7 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
     : MemoryEnvelope(
         new ImprintedMemory(
             warps,
-            identities => StoreMemory(identities, changeStagingStores),
+            (identities, indexes) => StoreMemory(identities, indexes, changeStagingStores),
             blueprints
         )
     )
@@ -39,12 +40,13 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
     /// <summary>The memory of the stores in the process, its reads and commits taking turns.</summary>
     private static IMemory StoreMemory(
         IIdentities identities,
+        IIndexes indexes,
         IChangeStagingStores<IWritingChangeSet> changeStagingStores
     )
     {
         var changeSet = new RamWritingChangeSet();
         var stores = new OwnAndAddedStores<IWritingChangeSet>(
-            new RamStores(identities, changeSet),
+            new RamStores(identities, indexes, changeSet),
             changeStagingStores,
             changeSet
         );

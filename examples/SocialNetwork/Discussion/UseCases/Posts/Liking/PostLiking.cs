@@ -43,8 +43,10 @@ public sealed class PostLiking(IBranches discussion)
         );
 
     /// <summary>The identity of a like, one for each member and post.</summary>
-    private sealed class LikeIdentityFromMemberAndPost() : IdentityEnvelope<Wish>(wish =>
-        new BytesIdentity()
-            .Of([..wish.MemberId.ToByteArray(), ..wish.PostId.ToByteArray()])
+    private sealed class LikeIdentityFromMemberAndPost() : IdentityEnvelope<Wish>(
+        new AsIdentity<Wish>(wish =>
+            new BytesIdentity()
+                .Of([..wish.MemberId.ToByteArray(), ..wish.PostId.ToByteArray()])
+        )
     );
 }

@@ -1,0 +1,87 @@
+using System.Collections;
+using System.Linq.Expressions;
+using System.Reflection;
+using Apia.Memory.Store;
+
+namespace Apia.Indexes;
+
+/// <summary>
+/// The values each of the given conditions asks the first member of one of the given indexes for, by == or by Contains
+/// over an array or a list, in the order the conditions ask; a part joined by || or under ! asks none, and neither does a
+/// member whose values equal otherwise than by Equals.
+/// </summary>
+public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnumerable<Expression<Func<T, bool>>> conditions)
+    : ReadOnlyCollectionEnvelope<MemberValues>(() =>
+        conditions.SelectMany(condition =>
+            Asked(
+                condition.Body,
+                indexes.Select(index => index.Members[0])
+                    .ToHashSet()
+            )
+        )
+            .ToList()
+    )
+{
+    /// <summary>The values each part of the condition joined by &amp;&amp; asks one of the members for.</summary>
+    private static IEnumerable<MemberValues> Asked(Expression condition, IReadOnlySet<MemberInfo> members) =>
+        condition switch
+        {
+            BinaryExpression { NodeType: ExpressionType.AndAlso } both => Asked(both.Left, members)
+                .Concat(
+                    Asked(both.Right, members)
+                ),
+            BinaryExpression { NodeType: ExpressionType.Equal, Left: ConstantExpression value } equality =>
+                Asked(equality.Right, new[] { value.Value }, members),
+            BinaryExpression { NodeType: ExpressionType.Equal, Right: ConstantExpression value } equality =>
+                Asked(equality.Left, new[] { value.Value }, members),
+            MethodCallExpression { Method.Name: "Contains", Method.IsStatic: false, Object: ConstantExpression { Value: IEnumerable values }, Arguments: [var member] } =>
+                Asked(member, values, members),
+            MethodCallExpression { Method.Name: "Contains", Method.IsStatic: true, Arguments: [ConstantExpression { Value: IEnumerable values }, var member] } =>
+                Asked(member, values, members),
+            _ => []
+        };
+
+    /// <summary>
+    /// The values asked of the member, where it is one of the members, its values equal by Equals as by ==, and the values
+    /// are an array or a list of its own kind; none otherwise.
+    /// </summary>
+    private static IEnumerable<MemberValues> Asked(Expression member, IEnumerable values, IReadOnlySet<MemberInfo> members) =>
+        member is MemberExpression { Expression: ParameterExpression } own && members.Contains(own.Member) && IsPlainValue(own.Type) && AreOwnValues(values, own.Type)
+            ? [
+                new MemberValues(
+                    own.Member,
+                    values.Cast<object>()
+                        .ToList()
+                )
+            ]
+            : [];
+
+    /// <summary>
+    /// Whether the values are an array or a list, whose Contains compares by Equals, each a value the given kind holds.
+    /// </summary>
+    private static bool AreOwnValues(IEnumerable values, Type kind) =>
+        (values is Array || IsList(values.GetType()))
+            && values.Cast<object>()
+                .All(value => value is { } present && present.GetType() == Underlying(kind));
+
+    /// <summary>Whether the kind is a list.</summary>
+    private static bool IsList(Type kind) => kind.IsGenericType && kind.GetGenericTypeDefinition() == typeof(List<>);
+
+    /// <summary>Whether values of the kind equal by Equals exactly where they equal by ==.</summary>
+    private static bool IsPlainValue(Type given) =>
+        Underlying(given)
+            .IsPrimitive
+            || Underlying(given)
+                .IsEnum
+            || new[]
+            {
+                typeof(string), typeof(Guid), typeof(decimal), typeof(DateTime), typeof(DateTimeOffset), typeof(TimeSpan),
+                typeof(DateOnly), typeof(TimeOnly)
+            }
+                .Contains(
+                    Underlying(given)
+                );
+
+    /// <summary>The kind a nullable one holds, or the kind itself.</summary>
+    private static Type Underlying(Type given) => Nullable.GetUnderlyingType(given) ?? given;
+}

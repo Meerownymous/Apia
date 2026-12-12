@@ -1,4 +1,5 @@
 using Apia.Identity;
+using Apia.Indexes;
 using Apia.Memory.Blobs;
 using Apia.Memory.Blueprint;
 using Apia.Query;
@@ -24,7 +25,7 @@ public sealed class ImprintedMemoryTests
                     .With(
                         new GivenAllPostsWarp(answer)
                     ),
-                _ => new RamMemory(new ExampleBlueprint()),
+                (_, _) => new RamMemory(new ExampleBlueprint()),
                 new EntityBlueprint<Poster>(
                     poster => poster.PosterId,
                     new BlobFeature(new RamContents())
@@ -41,7 +42,7 @@ public sealed class ImprintedMemoryTests
         var statedIdentities = new List<IIdentities>();
         new ImprintedMemory(
             new EmptyWarps(),
-            identities =>
+            (identities, _) =>
             {
                 statedIdentities.Add(identities);
                 return new RamMemory(new ExampleBlueprint());
@@ -62,12 +63,48 @@ public sealed class ImprintedMemoryTests
     }
 
     [Fact]
+    public void Recall_StatesTheIndexesOfEveryBlueprint()
+    {
+        var statedIndexes = new List<IIndexes>();
+        new ImprintedMemory(
+            new EmptyWarps(),
+            (_, indexes) =>
+            {
+                statedIndexes.Add(indexes);
+                return new RamMemory(new ExampleBlueprint());
+            },
+            new EntityBlueprint<User>(
+                user => user.UserId,
+                new EntityIndexes<User>(user => user.Username)
+            ),
+            new EntityBlueprint<Post>(
+                post => post.PostId,
+                new EntityIndexes<Post>(post => new { post.AuthorId, post.CreatedAt })
+            )
+        )
+            .Recall();
+
+        Assert.Equal(
+            ["Username", "AuthorId", "CreatedAt"],
+            statedIndexes.Single()
+                .Of<User>()
+                .SelectMany(index => index.Members)
+                .Concat(
+                    statedIndexes.Single()
+                        .Of<Post>()
+                        .SelectMany(index => index.Members)
+                )
+                .Select(member => member.Name)
+        );
+    }
+
+    [Fact]
     public void MakesAMemoryOfItsIdentitiesOnce()
     {
         var statedIdentities = new List<IIdentities>();
         var memory = new ImprintedMemory(
             new EmptyWarps(),
-            identities =>
+            (identities, _) =>
             {
                 statedIdentities.Add(identities);
                 return new RamMemory(new ExampleBlueprint());
@@ -86,7 +123,7 @@ public sealed class ImprintedMemoryTests
         var statedIdentities = new List<IIdentities>();
         var _ = new ImprintedMemory(
             new EmptyWarps(),
-            identities =>
+            (identities, _) =>
             {
                 statedIdentities.Add(identities);
                 return new RamMemory(new ExampleBlueprint());

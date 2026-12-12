@@ -1,7 +1,5 @@
 using Apia.Memory;
 using Apia.Postgres;
-using Apia.Query;
-using SocialNetwork.SocialGraph.UseCases.Follows;
 
 namespace SocialNetwork.SocialGraph.Backend;
 
@@ -10,11 +8,6 @@ public sealed class PostgresSocialGraphMemory(string connection, string schema) 
     new PostgresMemory(
         connection,
         schema,
-        new EmptyWarps(),
-        [
-            new MemberIndexingPolicy<Follow>(follow => follow.FollowerId),
-            new MemberIndexingPolicy<Follow>(follow => follow.FollowedId)
-        ],
         new SocialGraphBlueprint()
     )
 );

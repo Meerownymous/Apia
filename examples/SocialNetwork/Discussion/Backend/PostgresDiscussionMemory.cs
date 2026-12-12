@@ -1,9 +1,5 @@
 using Apia.Memory;
 using Apia.Postgres;
-using Apia.Query;
-using SocialNetwork.Discussion.UseCases.Comments;
-using SocialNetwork.Discussion.UseCases.Likes;
-using SocialNetwork.Discussion.UseCases.Posts;
 
 namespace SocialNetwork.Discussion.Backend;
 
@@ -12,12 +8,6 @@ public sealed class PostgresDiscussionMemory(string connection, string schema) :
     new PostgresMemory(
         connection,
         schema,
-        new EmptyWarps(),
-        [
-            new MemberIndexingPolicy<Post>(post => post.AuthorId),
-            new MemberIndexingPolicy<Comment>(comment => comment.PostId),
-            new MemberIndexingPolicy<Like>(like => like.PostId)
-        ],
         new DiscussionBlueprint()
     )
 );

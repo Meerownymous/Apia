@@ -40,13 +40,15 @@ public sealed class MemberRegistration(IBranches membership)
         );
 
     /// <summary>The identity of a member, one for each username, whatever its capitals and surrounding blanks.</summary>
-    private sealed class MemberIdentityFromUsername() : IdentityEnvelope<Wish>(wish =>
-        new BytesIdentity()
-            .Of(
-                Encoding.UTF8.GetBytes(
-                    wish.Username.Trim()
-                        .ToUpperInvariant()
+    private sealed class MemberIdentityFromUsername() : IdentityEnvelope<Wish>(
+        new AsIdentity<Wish>(wish =>
+            new BytesIdentity()
+                .Of(
+                    Encoding.UTF8.GetBytes(
+                        wish.Username.Trim()
+                            .ToUpperInvariant()
+                    )
                 )
-            )
+        )
     );
 }

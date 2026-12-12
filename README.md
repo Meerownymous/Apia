@@ -74,9 +74,30 @@ var onDisk     = new FileMemory("/var/lib/myapp", new ShopBlueprint());
 var inPostgres = new PostgresMemory("Host=db;Database=app;Username=app;Password=…", new ShopBlueprint());
 ```
 
-An id derived by hand implements `IIdentity<T>`, as in `new EntityBlueprint<Like>(new LikeIdentity())`. Ram and File take
-it as it is; Postgres takes it with a document store of your own, below. Postgres reads the id member from the
-blueprint ([ADR-0031](docs/adr/0031-an-identity-reaches-a-backend-as-an-expression.md)).
+An identity written as a class wears `IdentityEnvelope<T>` and names the member that holds the id:
+`public sealed class LikeIdentity() : IdentityEnvelope<Like>(like => like.LikeId)`. An id computed by hand is an
+`AsIdentity<T>`, as in `new EntityBlueprint<Like>(new AsIdentity<Like>(like => Computed(like)))`. Ram and File take it as
+it is; Postgres takes it with a document store of your own, below. Postgres reads the id member from the blueprint
+([ADR-0031](docs/adr/0031-an-identity-reaches-a-backend-as-an-expression.md)).
+
+### Indexes
+
+Index every member a condition narrows by. The blueprint names the indexes of an entity beside its id, a member or
+several together as an anonymous object, in the order of their columns:
+
+```csharp
+new EntityBlueprint<Follow>(
+    follow => follow.FollowId,
+    new EntityIndexes<Follow>(
+        follow => follow.FollowedId,
+        follow => new { follow.FollowerId, follow.FollowedId }));
+```
+
+A memory answers the same with an index or without it, and faster with it. Postgres lays each index out in its
+table. Ram and File find the entities of an `==` or a `Contains` over an array or a list on the first member of an
+index without reading the others; File finds the values of a member once for each state of its files and reads them
+afresh after its log was taken in. An index that is no member of the entity throws `ArgumentException`
+([ADR-0042](docs/adr/0042-an-index-stands-in-the-blueprint-beside-the-id.md)).
 
 ### Blobs
 
@@ -104,16 +125,7 @@ and File.
 tables in Marten's default schema, and takes another schema as a second argument ahead of the blueprints. Make
 one per process.
 
-A member that conditions ask by wants an index once its entities are many. The composition names it:
-
-```csharp
-var inPostgres = new PostgresMemory(
-    connection,
-    "shop",
-    new EmptyWarps(),
-    [new MemberIndexingPolicy<Post>(post => post.AuthorId)],
-    new ShopBlueprint());
-```
+It lays out the indexes the blueprints name.
 
 It runs on a pool of 20 connections with as many commits at once, and keeps 32 statements prepared. A
 connection string naming `Maximum Pool Size` or `Max Auto Prepare` sets its own
@@ -132,7 +144,8 @@ var inPostgres = new PostgresMemory(
     new ShopBlueprint());
 ```
 
-Configure that store so that its id members agree with the blueprints. The guard admits as many commits at
+Configure that store so that its id members agree with the blueprints, and lay out its indexes there; the indexes
+of the blueprints serve the memory of a connection string. The guard admits as many commits at
 once as its connection pool carries, and fewer where commits of one entity race
 ([ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)). Give its connection
 string `Max Auto Prepare=32`, which made point reads 14 % faster and commits 6 % faster

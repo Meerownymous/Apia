@@ -36,6 +36,8 @@ The commit turn is as wide as the pool. Marten keeps its own schema and creates 
 by default; a second argument ahead of the identities names another schema. Policies of Marten's document tables
 follow the warps: `new MemberIndexingPolicy<Like>(like => like.PostId)` indexes a member that conditions ask by.
 Over 50 000 posts of 5 000 authors, `Matching` on the author takes 0,34 ms with the index and 11,5 ms without.
+[ADR-0042](0042-an-index-stands-in-the-blueprint-beside-the-id.md) moves the index into the blueprint, and the
+policies go.
 Added stores and further Marten settings stay with the constructor that takes a document store. Warps come with a connection string
 too ([ADR-0028](0028-a-blueprint-is-built-in-a-storage.md)).
 
