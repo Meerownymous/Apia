@@ -12,6 +12,9 @@ namespace Apia.Tests.Contract;
 /// <summary>What a memory of every backend promises.</summary>
 public sealed class MemoryTests
 {
+    // The most changes a file log takes before a commit merges them into the index.
+    private const int MAX_FILE_LOG_CHANGES = 256;
+
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Branch_Commit_IsStale_WhenAnEntityItReadAgainMovedInBetween(IFreshMemories memories)
@@ -36,7 +39,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await lateBranch.Commit()
-                .Match(_ => false, _ => true)
+                .Match(_ => false, stale => true)
         );
     }
 
@@ -70,7 +73,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await memory.Entity<User>(user.UserId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -131,7 +134,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await memory.Entity<User>(user.UserId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -201,8 +204,121 @@ public sealed class MemoryTests
             (
                 await memory.Matching<Post>(post => post.LikeCount > 3)
                     .ToListAsync()
-            )
-                .Single().Content
+            ).Single().Content
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_All_StreamsEntitiesInTheOrderOfTheirIds(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var ids = AscendingIds(8);
+        var branch = memory.Branches()
+            .Branch();
+        foreach (var id in Enumerable.Reverse(ids))
+            await branch.Save(
+                new User(id, $"user-{id:N}")
+            );
+        await branch.Commit();
+
+        Assert.Equal(
+            ids,
+            await memory.All<User>()
+                .Select(user => user.UserId)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_All_StreamsEntitiesInTheOrderOfTheirIds_WhenCommittedApart(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var earlierIds = AscendingIds(MAX_FILE_LOG_CHANGES + 1);
+        var laterIds = AscendingIds(8);
+        // More than a file log holds go first, so the later entities lie in the log and the earlier ones in the index.
+        foreach (var ids in new[] { earlierIds, laterIds })
+        {
+            var branch = memory.Branches()
+                .Branch();
+            foreach (var id in Enumerable.Reverse(ids))
+                await branch.Save(
+                    new User(id, $"user-{id:N}")
+                );
+            await branch.Commit();
+        }
+
+        Assert.Equal(
+            Ascending(
+                earlierIds.Concat(laterIds)
+            ),
+            await memory.All<User>()
+                .Select(user => user.UserId)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Matching_StreamsEntitiesInTheOrderOfTheirIds(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var ids = AscendingIds(8);
+        var likedIds = ids.Where((_, index) => index % 2 == 0)
+            .ToList();
+        var branch = memory.Branches()
+            .Branch();
+        foreach (var id in Enumerable.Reverse(ids))
+            await branch.Save(
+                new Post(
+                    id,
+                    Guid.NewGuid(),
+                    $"post-{id:N}",
+                    likedIds.Contains(id) ? 7 : 0,
+                    DateTime.UtcNow
+                )
+            );
+        await branch.Commit();
+
+        Assert.Equal(
+            likedIds,
+            await memory.Matching<Post>(post => post.LikeCount > 3)
+                .Select(post => post.PostId)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Branch_All_StreamsStoredAndStagedEntitiesInTheOrderOfTheirIds(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var ids = AscendingIds(12);
+        var storedIds = ids.Where((_, index) => index % 3 != 1)
+            .ToList();
+        var seedingBranch = memory.Branches()
+            .Branch();
+        foreach (var id in Enumerable.Reverse(storedIds))
+            await seedingBranch.Save(
+                new User(id, $"user-{id:N}")
+            );
+        await seedingBranch.Commit();
+        var stagingBranch = memory.Branches()
+            .Branch();
+        foreach (var id in
+            ids.Except(storedIds)
+                .Reverse()
+        )
+            await stagingBranch.Save(
+                new User(id, $"user-{id:N}")
+            );
+
+        Assert.Equal(
+            ids,
+            await stagingBranch.All<User>()
+                .Select(user => user.UserId)
+                .ToListAsync()
         );
     }
 
@@ -227,10 +343,8 @@ public sealed class MemoryTests
             (
                 await memory.Aggregate(
                     new UserFeedQuery(author.UserId, 20)
-                )
-                    .ToListAsync()
-            )
-                .Single()
+                ).ToListAsync()
+            ).Single()
         );
     }
 
@@ -251,8 +365,7 @@ public sealed class MemoryTests
         Assert.Empty(
             await memory.Aggregate(
                 new UserFeedQuery(author.UserId, 20)
-            )
-                .ToListAsync()
+            ).ToListAsync()
         );
     }
 
@@ -272,8 +385,7 @@ public sealed class MemoryTests
         Assert.Empty(
             await memory.Aggregate(
                 new UserFeedQuery(unstoredAuthor, 20)
-            )
-                .ToListAsync()
+            ).ToListAsync()
         );
     }
 
@@ -326,8 +438,7 @@ public sealed class MemoryTests
             (
                 await memory.Aggregate(
                     new UserFeedQuery(author.UserId, 3)
-                )
-                    .ToListAsync()
+                ).ToListAsync()
             ).Count
         );
     }
@@ -345,13 +456,11 @@ public sealed class MemoryTests
                                 new Post(Guid.NewGuid(), Guid.NewGuid(), "from the warp", 0, DateTime.UnixEpoch)
                             )
                         )
-                )
-                    .Branches()
+                ).Branches()
                     .Branch()
                     .Aggregate(new AllPostsQuery())
                     .ToListAsync()
-            )
-                .Single()
+            ).Single()
                 .Content
         );
 
@@ -365,8 +474,7 @@ public sealed class MemoryTests
                     .With(
                         new GivenPostCountWarp(41)
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch()
                 .Projection(
                     new PostCountQuery(Guid.NewGuid())
@@ -437,17 +545,13 @@ public sealed class MemoryTests
             (
                 await warplessMemory.Aggregate(
                     new UserFeedQuery(author.UserId, 1)
-                )
-                    .ToListAsync()
-            )
-                .Single(),
+                ).ToListAsync()
+            ).Single(),
             (
                 await warpedMemory.Aggregate(
                     new UserFeedQuery(author.UserId, 1)
-                )
-                    .ToListAsync()
-            )
-                .Single()
+                ).ToListAsync()
+            ).Single()
         );
     }
 
@@ -547,7 +651,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await deletingBranch.Entity<User>(user.UserId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -615,10 +719,8 @@ public sealed class MemoryTests
             (
                 await branch.Aggregate(
                     new UserFeedQuery(author.UserId, 1)
-                )
-                    .ToListAsync()
-            )
-                .Single()
+                ).ToListAsync()
+            ).Single()
         );
     }
 
@@ -663,7 +765,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await readingBranch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -830,7 +932,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await readingBranch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -851,7 +953,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await deletingBranch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -901,9 +1003,8 @@ public sealed class MemoryTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            )
-                .Entity<Post>(post.PostId)
-                .Match(_ => false, _ => true)
+            ).Entity<Post>(post.PostId)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -936,11 +1037,9 @@ public sealed class MemoryTests
                         .With(
                             new AuthorScope(author)
                         )
-                )
-                    .All<Post>()
+                ).All<Post>()
                     .ToListAsync()
-            )
-                .Count
+            ).Count
         );
     }
 
@@ -970,11 +1069,9 @@ public sealed class MemoryTests
                         .With(
                             new AuthorScope(author)
                         )
-                )
-                    .Aggregate(new AllPostsQuery())
+                ).Aggregate(new AllPostsQuery())
                     .ToListAsync()
-            )
-                .Single().Content
+            ).Single().Content
         );
     }
 
@@ -1004,11 +1101,9 @@ public sealed class MemoryTests
                     .With(
                         new AuthorScope(reader)
                     )
-            )
-                .Aggregate(
-                    new UserFeedQuery(stranger.UserId, 20)
-                )
-                .ToListAsync()
+            ).Aggregate(
+                new UserFeedQuery(stranger.UserId, 20)
+            ).ToListAsync()
         );
     }
 
@@ -1035,8 +1130,7 @@ public sealed class MemoryTests
                     .With(
                         new AuthorScope(author)
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch();
         await branch.Save(
             new Post(Guid.NewGuid(), author, "mine, staged", 0, DateTime.UtcNow)
@@ -1047,8 +1141,7 @@ public sealed class MemoryTests
             (
                 await branch.Aggregate(new AllPostsQuery())
                     .ToListAsync()
-            )
-                .Select(post => post.Content)
+            ).Select(post => post.Content)
                 .Order()
         );
     }
@@ -1078,8 +1171,7 @@ public sealed class MemoryTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch()
                 .Projection(
                     new PostCountQuery(stranger)
@@ -1116,10 +1208,9 @@ public sealed class MemoryTests
                     .With(
                         new AuthorScope(author)
                     )
+            ).Projection(
+                new PostCountQuery(stranger)
             )
-                .Projection(
-                    new PostCountQuery(stranger)
-                )
         );
     }
 
@@ -1149,11 +1240,9 @@ public sealed class MemoryTests
                         .With(
                             new ConditionedAuthorScope(author)
                         )
-                )
-                    .All<Post>()
+                ).All<Post>()
                     .ToListAsync()
-            )
-                .Single().Content
+            ).Single().Content
         );
     }
 
@@ -1171,7 +1260,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await memory.Entity<User>(user.UserId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -1248,8 +1337,7 @@ public sealed class MemoryTests
             (
                 await memory.Matching<Post>(post => post.CreatedAt > cutoff)
                     .ToListAsync()
-            )
-                .Single().Content
+            ).Single().Content
         );
     }
     [SkippableTheory]
@@ -1271,8 +1359,7 @@ public sealed class MemoryTests
             (
                 await memory.All<Post>()
                     .ToListAsync()
-            )
-                .OrderBy(post => post.PostId)
+            ).OrderBy(post => post.PostId)
         );
     }
 
@@ -1364,8 +1451,7 @@ public sealed class MemoryTests
                     .CountAsync(),
                 (
                     await memory.Entity<Comment>(comment.CommentId)
-                )
-                    .Match(found => found.Text, _ => throw new InvalidOperationException("NotFound"))
+                ).Match(found => found.Text, _ => throw new InvalidOperationException("NotFound"))
             )
         );
     }
@@ -1465,8 +1551,7 @@ public sealed class MemoryTests
             (
                 await memory.All<Post>()
                     .ToListAsync()
-            )
-                .OrderBy(post => post.PostId)
+            ).OrderBy(post => post.PostId)
         );
     }
 
@@ -1493,7 +1578,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await removingBranch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -1562,4 +1647,50 @@ public sealed class MemoryTests
             ).Count
         );
     }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Recall_Projection_Throws_WhenTheQueryAnswersDifferentlyTheSecondTime(IFreshMemories memories)
+    {
+        Assert.Contains(
+            $"{new TimesAskedQuery([])}",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                    memories.Memory(new EmptyWarps())
+                        .Projection(
+                            new TimesAskedQuery([])
+                        )
+                )
+            ).Message
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Recall_Aggregate_Throws_WhenTheQueryAnswersDifferentlyTheSecondTime(IFreshMemories memories)
+    {
+        Assert.Contains(
+            $"{new TimesAskedResultsQuery([])}",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                    await memories.Memory(new EmptyWarps())
+                        .Aggregate(
+                            new TimesAskedResultsQuery([])
+                        ).ToListAsync()
+                )
+            ).Message
+        );
+    }
+
+    /// <summary>As many fresh ids, ascending as their 32 hexadecimal digits compare.</summary>
+    private static List<Guid> AscendingIds(int count) =>
+        Ascending(
+            Enumerable.Range(0, count)
+                .Select(_ => Guid.NewGuid())
+        );
+
+    /// <summary>The ids, ascending as their 32 hexadecimal digits compare.</summary>
+    private static List<Guid> Ascending(IEnumerable<Guid> ids) =>
+        ids.OrderBy(id => id.ToString("N"), StringComparer.Ordinal)
+            .ToList();
 }

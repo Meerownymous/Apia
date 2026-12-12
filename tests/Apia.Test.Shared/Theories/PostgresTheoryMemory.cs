@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Postgres;
 using Apia.Query;
 
@@ -27,10 +28,12 @@ public sealed class PostgresTheoryMemory : TheoryMemoryEnvelope
 
     private PostgresTheoryMemory(string connection, Lazy<string> schema)
         : base(blueprints =>
-            new PostgresMemory(
-                Pooled(connection),
-                schema.Value,
-                blueprints
+            new DeterminismVerifyingMemory(
+                new PostgresMemory(
+                    Pooled(connection),
+                    schema.Value,
+                    blueprints
+                )
             )
         )
     {
@@ -38,11 +41,13 @@ public sealed class PostgresTheoryMemory : TheoryMemoryEnvelope
 
     private PostgresTheoryMemory(string connection, Lazy<string> schema, IWarps warps)
         : base(blueprints =>
-            new PostgresMemory(
-                Pooled(connection),
-                schema.Value,
-                warps,
-                blueprints
+            new DeterminismVerifyingMemory(
+                new PostgresMemory(
+                    Pooled(connection),
+                    schema.Value,
+                    warps,
+                    blueprints
+                )
             )
         )
     {

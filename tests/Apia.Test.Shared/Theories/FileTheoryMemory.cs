@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.File;
 using Apia.Query;
 
@@ -25,14 +26,18 @@ public sealed class FileTheoryMemory : TheoryMemoryEnvelope
 
     private FileTheoryMemory(Lazy<string> directory)
         : base(blueprints =>
-            new FileMemory(directory.Value, blueprints)
+            new DeterminismVerifyingMemory(
+                new FileMemory(directory.Value, blueprints)
+            )
         )
     {
     }
 
     private FileTheoryMemory(Lazy<string> directory, IWarps warps)
         : base(blueprints =>
-            new FileMemory(directory.Value, warps, blueprints)
+            new DeterminismVerifyingMemory(
+                new FileMemory(directory.Value, warps, blueprints)
+            )
         )
     {
     }

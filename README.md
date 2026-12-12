@@ -34,9 +34,12 @@ public interface IEntities<T>
 
 `Entity` answers `OneOf<T, NotFound>`, unpacked with `Match`. `Matching` streams the entities that meet
 every condition. A condition is made of entity members, values, comparisons, `&&`, `||`, `!`, string
-`Contains`/`StartsWith`/`EndsWith` and `Contains` over a collection
+`Contains`/`StartsWith`/`EndsWith`, `Contains` over a collection, and `Any` over a member array asking such a
+`Contains` of an item's `Guid` or `string`
 ([ADR-0016](docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md)): compute the rest before the read,
-or give the query a warp. `All` reads every entity, so ask a query for anything large.
+or give the query a warp. `All` reads every entity, so ask a query for anything large. Both stream ascending by id
+on every backend ([ADR-0041](docs/adr/0041-a-read-streams-entities-in-the-order-of-their-ids.md)); a list shown in another order
+is sorted by the use case.
 
 `recall.Entity<User>(id)`, `recall.All<User>()` and `recall.Matching<User>(user => …)` read through the entities
 in one call, and a branch and a memory take the same three. This is the preferred way to read.
@@ -97,7 +100,7 @@ A memory answers the same with an index or without it, and faster with it. Postg
 table. Ram and File find the entities of an `==` or a `Contains` over an array or a list on the first member of an
 index without reading the others; File finds the values of a member once for each state of its files and reads them
 afresh after its log was taken in. An index that is no member of the entity throws `ArgumentException`
-([ADR-0042](docs/adr/0042-an-index-stands-in-the-blueprint-beside-the-id.md)).
+([ADR-0043](docs/adr/0043-an-index-stands-in-the-blueprint-beside-the-id.md)).
 
 ### Blobs
 
@@ -331,10 +334,13 @@ Use cases stay the same from one to the next. Ram keeps entities as the instance
 
 ## Testing
 
-A use case under test takes a `RamMemory`:
+A use case under test takes a `RamMemory`. A `DeterminismVerifyingMemory` around it asks every query twice and throws,
+naming the query, where the two answers differ; it works around the memory of every backend:
 
 ```csharp
-var memory = new RamMemory(new EntityBlueprint<User>(user => user.UserId));
+var memory = new DeterminismVerifyingMemory(
+    new RamMemory(
+        new EntityBlueprint<User>(user => user.UserId)));
 var branch = memory.Branches().Branch();
 await branch.Save(new User(userId, "alice"));
 await branch.Commit();

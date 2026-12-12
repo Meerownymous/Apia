@@ -49,6 +49,94 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Entity_StreamsWithTheLengthOfTheRawData_WhenCommitted(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var raw = Enumerable.Range(0, 300_000)
+            .Select(index => (byte)(index * 7 % 251))
+            .ToArray();
+        var id = Guid.NewGuid();
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new AsBlob<Poster>(
+                new Poster(id, "Night"),
+                new GivenContent(
+                    new MemoryStream(raw)
+                )
+            )
+        );
+        await branch.Commit();
+        var blob = await memory.Entity<AsBlob<Poster>>(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var stream = await blob.Stream();
+
+        Assert.Equal(raw.Length, stream.Length);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Entity_StreamsFromTheOffsetSoughtTo_WhenCommitted(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var raw = Enumerable.Range(0, 300_000)
+            .Select(index => (byte)(index * 7 % 251))
+            .ToArray();
+        var id = Guid.NewGuid();
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new AsBlob<Poster>(
+                new Poster(id, "Night"),
+                new GivenContent(
+                    new MemoryStream(raw)
+                )
+            )
+        );
+        await branch.Commit();
+        var blob = await memory.Entity<AsBlob<Poster>>(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var stream = await blob.Stream();
+        using var copy = new MemoryStream();
+        stream.Seek(131_077, SeekOrigin.Begin);
+        await stream.CopyToAsync(copy);
+
+        Assert.Equal(raw[131_077..], copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Entity_StreamsAgainFromTheStart_WhenSoughtBackAfterReadingToTheEnd(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var raw = Enumerable.Range(0, 300_000)
+            .Select(index => (byte)(index * 7 % 251))
+            .ToArray();
+        var id = Guid.NewGuid();
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new AsBlob<Poster>(
+                new Poster(id, "Night"),
+                new GivenContent(
+                    new MemoryStream(raw)
+                )
+            )
+        );
+        await branch.Commit();
+        var blob = await memory.Entity<AsBlob<Poster>>(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var stream = await blob.Stream();
+        await stream.CopyToAsync(Stream.Null);
+        using var copy = new MemoryStream();
+        stream.Seek(0, SeekOrigin.Begin);
+        await stream.CopyToAsync(copy);
+
+        Assert.Equal(raw, copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Entities_Entity_StreamsNoBytes_WhenEmptyRawDataWasCommitted(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -278,7 +366,7 @@ public sealed class BlobTests
 
         Assert.True(
             await memory.Entity<AsBlob<Poster>>(id)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -312,7 +400,7 @@ public sealed class BlobTests
 
         Assert.True(
             await memory.Entity<AsBlob<Poster>>(id)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -339,7 +427,7 @@ public sealed class BlobTests
 
         Assert.True(
             await memory.Entity<AsBlob<Poster>>(id)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -380,7 +468,7 @@ public sealed class BlobTests
 
         Assert.True(
             await stale.Commit()
-                .Match(_ => false, _ => true)
+                .Match(_ => false, stale => true)
         );
     }
 
@@ -407,7 +495,7 @@ public sealed class BlobTests
 
         Assert.True(
             await memory.Entity<AsBlob<Poster>>(poster)
-                .Match(_ => true, _ => false)
+                .Match(blob => true, _ => false)
         );
     }
 
@@ -440,14 +528,14 @@ public sealed class BlobTests
         );
         await stale.Commit();
         var entity = await memory.Entity<Concert>(concert.ConcertId)
-            .Match(_ => true, _ => false);
+            .Match(concert => true, _ => false);
 
         Assert.Equal(
             (false, false),
             (
                 entity,
                 await memory.Entity<AsBlob<Poster>>(concert.PosterId)
-                    .Match(_ => true, _ => false)
+                    .Match(blob => true, _ => false)
             )
         );
     }
@@ -521,7 +609,7 @@ public sealed class BlobTests
 
         Assert.True(
             await memory.Entity<AsBlob<Poster>>(concert.PosterId)
-                .Match(_ => true, _ => false)
+                .Match(blob => true, _ => false)
         );
     }
 
@@ -549,7 +637,7 @@ public sealed class BlobTests
 
         Assert.True(
             await memory.Entity<AsBlob<Poster>>(id)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -579,9 +667,8 @@ public sealed class BlobTests
                     .With(
                         new ScanOwnerScope(Guid.NewGuid())
                     )
-            )
-                .Entity<AsBlob<Scan>>(id)
-                .Match(_ => false, _ => true)
+            ).Entity<AsBlob<Scan>>(id)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -611,9 +698,8 @@ public sealed class BlobTests
                     .With(
                         new ScanOwnerScope(Guid.NewGuid())
                     )
-            )
-                .Entity<AsBlob<Poster>>(id)
-                .Match(_ => true, _ => false)
+            ).Entity<AsBlob<Poster>>(id)
+                .Match(blob => true, _ => false)
         );
     }
 
@@ -626,8 +712,7 @@ public sealed class BlobTests
         var branch = memories.Memory(
             new EmptyWarps(),
             new WriteAndRemovalNotingContents(given, writtenLocations, [])
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
@@ -768,7 +853,7 @@ public sealed class BlobTests
 
         Assert.True(
             await lateBranch.Commit()
-                .Match(_ => false, _ => true)
+                .Match(_ => false, stale => true)
         );
     }
 
@@ -808,7 +893,7 @@ public sealed class BlobTests
 
         Assert.True(
             await lateBranch.Commit()
-                .Match(_ => false, _ => true)
+                .Match(_ => false, stale => true)
         );
     }
 
@@ -930,8 +1015,7 @@ public sealed class BlobTests
             new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed),
             new AsIdentity<Poster>(poster => poster.PosterId),
             memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>())
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await failingBranch.Save(
             new AsBlob<Poster>(
@@ -1026,8 +1110,7 @@ public sealed class BlobTests
         var branch = memories.Memory(
             new EmptyWarps(),
             new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed)
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
@@ -1060,8 +1143,7 @@ public sealed class BlobTests
         var branch = memories.Memory(
             new EmptyWarps(),
             new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed)
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
@@ -1219,9 +1301,9 @@ public sealed class BlobTests
             await memory.Projection(
                 new AsProjectionQuery<bool>(async recall =>
                     await recall.Entity<AsBlob<Poster>>(id)
-                        .Match(_ => true, _ => false)
+                        .Match(blob => true, _ => false)
                     && await recall.Entity<AsBlob<Scan>>(id)
-                        .Match(_ => true, _ => false)
+                        .Match(blob => true, _ => false)
                 )
             )
         );
@@ -1248,7 +1330,7 @@ public sealed class BlobTests
             await branch.Projection(
                 new AsProjectionQuery<bool>(async recall =>
                     await recall.Entity<AsBlob<Poster>>(id)
-                        .Match(_ => true, _ => false)
+                        .Match(blob => true, _ => false)
                 )
             )
         );
@@ -1312,8 +1394,7 @@ public sealed class BlobTests
             new FirstRemovalFailingContents(
                 new RamContents()
             )
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await branch.Save(
             new AsBlob<Scan>(
@@ -1343,7 +1424,7 @@ public sealed class BlobTests
 
         Assert.True(
             await branch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -1388,8 +1469,7 @@ public sealed class BlobTests
                     .With(
                         new ScanOwnerScope(Guid.NewGuid())
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
@@ -1429,8 +1509,7 @@ public sealed class BlobTests
                     .With(
                         new ScanOwnerScope(Guid.NewGuid())
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<AsBlob<Scan>>(id));

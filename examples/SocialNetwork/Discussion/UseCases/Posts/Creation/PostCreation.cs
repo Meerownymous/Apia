@@ -14,12 +14,11 @@ public sealed class PostCreation(IBranches discussion, Func<DateTime> now)
         return await answer.Require(
             !string.IsNullOrWhiteSpace(wish.Text),
             () => new Unacceptable("A post needs a text.")
-        )
-            .Then(async () =>
-            {
-                await branch.Save(post);
-                return await branch.Commit() is { Value: Stale stale } ? stale : post;
-            });
+        ).Then(async () =>
+        {
+            await branch.Save(post);
+            return await branch.Commit() is { Value: Stale stale } ? stale : post;
+        });
     })
 {
     /// <summary>A member's wish to post a text.</summary>

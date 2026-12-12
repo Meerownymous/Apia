@@ -32,8 +32,7 @@ public sealed class CommentsByPostTests
                 Guid.NewGuid(),
                 new BelongingComment("elsewhere", noon)
             )
-        )
-            .Plant(discussion);
+        ).Plant(discussion);
 
         Assert.Equal(
             ["first", "second"],
@@ -50,8 +49,7 @@ public sealed class CommentsByPostTests
             await new CommentsByPost(
                 memories.Discussion()
                     .Recall()
-            )
-                .Run(new(Guid.NewGuid()))
+            ).Run(new(Guid.NewGuid()))
                 .Match(_ => false, _ => true)
         );
 }

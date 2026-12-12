@@ -24,8 +24,7 @@ public sealed class IndexedValuesTests
                 [
                     Resolved(post => post.AuthorId == author)
                 ]
-            )
-                .Single()
+            ).Single()
                 .Values
         );
     }
@@ -43,8 +42,7 @@ public sealed class IndexedValuesTests
                 [
                     Resolved(post => authors.Contains(post.AuthorId))
                 ]
-            )
-                .Single()
+            ).Single()
                 .Values
         );
     }
@@ -59,8 +57,7 @@ public sealed class IndexedValuesTests
                 [
                     Resolved(post => post.LikeCount > 2 && post.Content == "hello")
                 ]
-            )
-                .Single()
+            ).Single()
                 .Values
         );
 
@@ -122,8 +119,7 @@ public sealed class IndexedValuesTests
         var noted = new List<Expression<Func<Post, bool>>>();
         new ConditionResolvingEntities<Post>(
             new ConditionNotingEntities(noted)
-        )
-            .Matching(condition);
+        ).Matching(condition);
         return noted.Single();
     }
 

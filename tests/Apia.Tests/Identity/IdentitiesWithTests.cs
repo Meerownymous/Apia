@@ -15,9 +15,8 @@ public sealed class IdentitiesWithTests
                 .With<Post>(post => post.AuthorId)
                 .With(
                     new AsIdentity<Post>(post => post.PostId)
-                )
-                .Identity<Post>()
-                .Match(stated => stated.Expression.Body is MemberExpression, _ => true)
+                ).Identity<Post>()
+                .Match(stated => stated.Expression.Body is MemberExpression, none => true)
         );
 
     [Fact]
@@ -40,8 +39,7 @@ public sealed class IdentitiesWithTests
             new IdVerifyingIdentity<Post>(
                 new EmptyIdentities()
                     .With(new PostIdentity())
-            )
-                .Of(post)
+            ).Of(post)
         );
     }
 }

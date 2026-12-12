@@ -13,7 +13,6 @@ public sealed class BelongingLikes(int count)
                     new Seed<Like>(
                         new Like(Guid.NewGuid(), Guid.NewGuid(), post.PostId)
                     )
-                )
-                .ToArray<IPlantable>()
+                ).ToArray<IPlantable>()
         )
     );

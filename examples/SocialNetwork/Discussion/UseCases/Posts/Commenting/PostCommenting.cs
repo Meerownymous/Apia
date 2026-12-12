@@ -20,8 +20,7 @@ public sealed class PostCommenting(IBranches discussion, Func<DateTime> now)
             .Require(
                 !string.IsNullOrWhiteSpace(wish.Text),
                 () => new Unacceptable("A comment needs a text.")
-            )
-            .Then(async () =>
+            ).Then(async () =>
             {
                 await branch.Save(comment);
                 return await branch.Commit() is { Value: Stale stale } ? stale : comment;

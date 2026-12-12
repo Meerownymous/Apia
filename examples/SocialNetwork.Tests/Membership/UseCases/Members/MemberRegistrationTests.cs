@@ -163,8 +163,7 @@ public sealed class MemberRegistrationTests
             await new MemberRegistration(
                 memories.Membership()
                     .Branches()
-            )
-                .Run(new(" "))
+            ).Run(new(" "))
                 .Match(_ => false, _ => true, _ => false)
         );
 
@@ -198,11 +197,9 @@ public sealed class MemberRegistrationTests
                         Enumerable.Repeat(
                             new MemberRegistration.Wish($"ada-{round}"),
                             RACERS
-                        )
-                            .ToList()
+                        ).ToList()
                     )
-                )
-                    .Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
+                ).Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
             );
         }
 
@@ -225,11 +222,9 @@ public sealed class MemberRegistrationTests
                         Enumerable.Repeat(
                             new MemberRegistration.Wish($"ada-{round}"),
                             RACERS
-                        )
-                            .ToList()
+                        ).ToList()
                     )
-                )
-                    .Count(outcome => outcome.Match(_ => false, _ => false, _ => true))
+                ).Count(outcome => outcome.Match(_ => false, _ => false, _ => true))
             );
         }
 
@@ -256,8 +251,7 @@ public sealed class MemberRegistrationTests
                             new($"aDa-{round} ")
                         ]
                     )
-                )
-                    .Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
+                ).Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
             );
         }
 
@@ -284,8 +278,7 @@ public sealed class MemberRegistrationTests
                             new($"aDa-{round} ")
                         ]
                     )
-                )
-                    .SelectMany(outcome => outcome.Match<string[]>(member => [member.Username], _ => [], _ => []))
+                ).SelectMany(outcome => outcome.Match<string[]>(member => [member.Username], _ => [], _ => []))
             );
         }
 
@@ -315,8 +308,7 @@ public sealed class MemberRegistrationTests
                             .Select(racer => new MemberRegistration.Wish($"ada-{round}-{racer}"))
                             .ToList()
                     )
-                )
-                    .Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
+                ).Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
             );
         }
 

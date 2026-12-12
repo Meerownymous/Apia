@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using Apia.Query;
@@ -20,11 +21,11 @@ public sealed class WarpsWithAggregateTests
                 .With(new BlankUserFeedWarp())
                 .Results(
                     new AllPostsQuery(),
-                    new RamMemory(new ExampleBlueprint())
-                        .Recall(),
+                    new DeterminismVerifyingMemory(
+                        new RamMemory(new ExampleBlueprint())
+                    ).Recall(),
                     new AlwaysTrue<Post>()
-                )
-                .Match(_ => false, _ => true)
+                ).Match(_ => false, none => true)
         );
 
     [Fact]
@@ -72,8 +73,7 @@ public sealed class WarpsWithAggregateTests
             new EmptyWarps()
                 .With(
                     new GivenPostCountWarp(41)
-                )
-                .With(new BlankUserFeedWarp())
+                ).With(new BlankUserFeedWarp())
                 .Bypasses(
                     new PostCountQuery(Guid.NewGuid()),
                     new EmptyScopes()

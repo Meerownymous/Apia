@@ -23,8 +23,7 @@ public sealed class LikeCountByPostTests
                 Guid.NewGuid(),
                 new BelongingLikes(2)
             )
-        )
-            .Plant(discussion);
+        ).Plant(discussion);
 
         Assert.Equal(
             3,

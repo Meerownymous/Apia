@@ -126,9 +126,10 @@ public sealed class CommitComparisonTests
         await askingBranch.Save(
             new Measurement(Guid.NewGuid(), 1)
         );
+        askings.Clear();
         await askingBranch.Commit();
 
-        Assert.Single(askings);
+        Assert.Empty(askings);
     }
 
     [SkippableTheory]
@@ -151,8 +152,10 @@ public sealed class CommitComparisonTests
         await askingBranch.Save(
             new Measurement(Guid.NewGuid(), 1)
         );
+        askings.Clear();
         await askingBranch.Commit();
 
+        // The verifying memory asked twice, so the branch noted two questions and asks both again.
         Assert.Equal(2, askings.Count);
     }
 }

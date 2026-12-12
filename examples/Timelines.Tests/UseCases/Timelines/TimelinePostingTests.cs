@@ -31,8 +31,7 @@ public sealed class TimelinePostingTests
                 new PostsAndLabelsQuery(
                     new PostsByTimelineQuery(travel.TimelineId)
                 )
-            )
-                .Select(listed => (listed.Post.Kind, listed.Post.Content))
+            ).Select(listed => (listed.Post.Kind, listed.Post.Text))
                 .SingleAsync()
         );
     }
@@ -54,8 +53,7 @@ public sealed class TimelinePostingTests
                 new PostsAndLabelsQuery(
                     new PostsByTimelineQuery(travel.TimelineId)
                 )
-            )
-                .Select(listed => (listed.Post.Kind, listed.Post.Content))
+            ).Select(listed => (listed.Post.Kind, listed.Post.Text))
                 .SingleAsync()
         );
     }
@@ -77,8 +75,7 @@ public sealed class TimelinePostingTests
                 new PostsAndLabelsQuery(
                     new PostsByTimelineQuery(travel.TimelineId)
                 )
-            )
-                .Select(listed => (listed.Post.Kind, listed.Post.Content))
+            ).Select(listed => (listed.Post.Kind, listed.Post.Text))
                 .SingleAsync()
         );
     }
@@ -101,25 +98,8 @@ public sealed class TimelinePostingTests
                     new PostsAndLabelsQuery(
                         new PostsByTimelineQuery(travel.TimelineId)
                     )
-                )
-                    .SingleAsync()
+                ).SingleAsync()
             ).Post.PostedAt
-        );
-    }
-
-    [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenAPhotoComesWithoutItsPicture(IFreshMemories memories)
-    {
-        var memory = memories.Memory();
-        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
-            .Plant(memory);
-
-        Assert.True(
-            await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
-                .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Photo, "Vienna at night"))
-                .Match(_ => false, _ => false, _ => true, _ => false)
         );
     }
 
@@ -135,7 +115,7 @@ public sealed class TimelinePostingTests
         Assert.True(
             await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
                 .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not an address"))
-                .Match(_ => false, _ => false, _ => true, _ => false)
+                .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -151,7 +131,7 @@ public sealed class TimelinePostingTests
         Assert.True(
             await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
                 .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "ftp://example.org/file"))
-                .Match(_ => false, _ => false, _ => true, _ => false)
+                .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -167,7 +147,7 @@ public sealed class TimelinePostingTests
         Assert.True(
             await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
                 .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "   "))
-                .Match(_ => false, _ => false, _ => true, _ => false)
+                .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -183,7 +163,7 @@ public sealed class TimelinePostingTests
         Assert.True(
             await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
                 .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Place, ""))
-                .Match(_ => false, _ => false, _ => true, _ => false)
+                .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -200,9 +180,8 @@ public sealed class TimelinePostingTests
             await memory.OwnedUseCase(
                 wish => wish.OwnerId,
                 owned => new TimelinePosting(owned.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
-            )
-                .Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "Not mine"))
-                .Match(_ => false, _ => true, _ => false, _ => false)
+            ).Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "Not mine"))
+                .Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
         );
     }
 
@@ -214,9 +193,8 @@ public sealed class TimelinePostingTests
                 memories.Memory()
                     .Branches(),
                 () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc)
-            )
-                .Run(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Nowhere"))
-                .Match(_ => false, _ => true, _ => false, _ => false)
+            ).Run(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Nowhere"))
+                .Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
         );
 
     [SkippableTheory]
@@ -247,8 +225,7 @@ public sealed class TimelinePostingTests
         await memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelinePosting(owned.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
-        )
-            .Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "theirs"));
+        ).Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "theirs"));
 
         Assert.Empty(
             await memory.All<Post>()

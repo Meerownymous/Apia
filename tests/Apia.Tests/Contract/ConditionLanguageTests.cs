@@ -266,8 +266,7 @@ public sealed class ConditionLanguageTests
             new[] { "wanted" },
             await memory.Matching<Post>(post => new[] { wantedId }
                 .Contains(post.AuthorId)
-            )
-                .Select(post => post.Content)
+            ).Select(post => post.Content)
                 .ToListAsync()
         );
     }
@@ -281,9 +280,9 @@ public sealed class ConditionLanguageTests
             "A condition on Post uses MemberAccess in post.Content.Length, which Apia's condition language " +
             "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
-            "reads of a string, and a containment test over a collection of values. Narrow by what " +
-            "the language holds and work the rest out over what the read returns, or give the query " +
-            "a warp.",
+            "reads of a string, a containment test over a collection of values, and Any over a member " +
+            "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
+            "and work the rest out over what the read returns, or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
@@ -298,9 +297,9 @@ public sealed class ConditionLanguageTests
             "A condition on Post uses Add in (post.LikeCount + 1), which Apia's condition language " +
             "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
-            "reads of a string, and a containment test over a collection of values. Narrow by what " +
-            "the language holds and work the rest out over what the read returns, or give the query " +
-            "a warp.",
+            "reads of a string, a containment test over a collection of values, and Any over a member " +
+            "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
+            "and work the rest out over what the read returns, or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
@@ -317,9 +316,9 @@ public sealed class ConditionLanguageTests
             "A condition on Post uses String.ToUpper in post.Content.ToUpper(), which Apia's condition language " +
             "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
-            "reads of a string, and a containment test over a collection of values. Narrow by what " +
-            "the language holds and work the rest out over what the read returns, or give the query " +
-            "a warp.",
+            "reads of a string, a containment test over a collection of values, and Any over a member " +
+            "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
+            "and work the rest out over what the read returns, or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
@@ -337,17 +336,16 @@ public sealed class ConditionLanguageTests
             "(content == post.Content)), which Apia's condition language " +
             "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
-            "reads of a string, and a containment test over a collection of values. Narrow by what " +
-            "the language holds and work the rest out over what the read returns, or give the query " +
-            "a warp.",
+            "reads of a string, a containment test over a collection of values, and Any over a member " +
+            "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
+            "and work the rest out over what the read returns, or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
                         .Matching<Post>(post => new[] { "liked" }
                             .Any(content => content == post.Content)
                         )
-            )
-                .Message
+            ).Message
         );
 
     [SkippableTheory]
@@ -359,9 +357,9 @@ public sealed class ConditionLanguageTests
             "A condition on Post uses String.ToUpper in post.Content.ToUpper(), which Apia's condition language " +
             "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
-            "reads of a string, and a containment test over a collection of values. Narrow by what " +
-            "the language holds and work the rest out over what the read returns, or give the query " +
-            "a warp.",
+            "reads of a string, a containment test over a collection of values, and Any over a member " +
+            "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
+            "and work the rest out over what the read returns, or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
                 () =>
                     new ScopedMemory(
@@ -371,8 +369,7 @@ public sealed class ConditionLanguageTests
                             .With(
                                 new MethodCallingAuthorScope(Guid.NewGuid())
                             )
-                    )
-                        .All<Post>()
+                    ).All<Post>()
             ).Message
         );
 
@@ -441,15 +438,14 @@ public sealed class ConditionLanguageTests
             "(named != 00000000-0000-0000-0000-000000000000)), which Apia's condition language " +
             "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
-            "reads of a string, and a containment test over a collection of values. Narrow by what " +
-            "the language holds and work the rest out over what the read returns, or give the query " +
-            "a warp.",
+            "reads of a string, a containment test over a collection of values, and Any over a member " +
+            "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
+            "and work the rest out over what the read returns, or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
                         .Matching<Post>(post => post.AuthorId == authors.First(named => named != Guid.Empty))
-            )
-                .Message
+            ).Message
         );
     }
 
@@ -478,8 +474,7 @@ public sealed class ConditionLanguageTests
             await memory.Matching<Post>(
                 post => wantedIds.Contains(post.AuthorId),
                 post => alsoWanted.Contains(post.AuthorId)
-            )
-                .Select(post => post.Content)
+            ).Select(post => post.Content)
                 .ToListAsync()
         );
     }
@@ -494,14 +489,196 @@ public sealed class ConditionLanguageTests
             "which Apia's condition language " +
             "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
-            "reads of a string, and a containment test over a collection of values. Narrow by what " +
-            "the language holds and work the rest out over what the read returns, or give the query " +
-            "a warp.",
+            "reads of a string, a containment test over a collection of values, and Any over a member " +
+            "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
+            "and work the rest out over what the read returns, or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
                         .Matching<Post>(post => post.Content.StartsWith("li", StringComparison.Ordinal))
-            )
-                .Message
+            ).Message
         );
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Matching_StreamsTheEntitiesWithAnItemTheIdsName_WhenTheConditionAsksAny(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var trackId = Guid.NewGuid();
+        var wantedIds = new HashSet<Guid> { trackId };
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Album(
+                Guid.NewGuid(),
+                "wanted",
+                [
+                    new Track(Guid.NewGuid(), "Dusk"),
+                    new Track(trackId, "Dawn")
+                ],
+                DayOfWeek.Friday
+            )
+        );
+        await branch.Save(
+            new Album(
+                Guid.NewGuid(),
+                "unwanted",
+                [
+                    new Track(Guid.NewGuid(), "Dawn")
+                ],
+                DayOfWeek.Friday
+            )
+        );
+        await branch.Commit();
+
+        Assert.Equal(
+            ["wanted"],
+            await memory.Matching<Album>(album => album.Tracks.Any(track => wantedIds.Contains(track.TrackId)))
+                .Select(album => album.Title)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Matching_StreamsTheEntitiesWithoutAnItemTheStringsName_WhenTheConditionNegatesAny(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var names = new[] { "Dawn" };
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Album(
+                Guid.NewGuid(),
+                "holding",
+                [
+                    new Track(Guid.NewGuid(), "Dawn")
+                ],
+                DayOfWeek.Friday
+            )
+        );
+        await branch.Save(
+            new Album(Guid.NewGuid(), "empty", [], DayOfWeek.Friday)
+        );
+        await branch.Commit();
+
+        Assert.Equal(
+            ["empty"],
+            await memory.Matching<Album>(album => !album.Tracks.Any(track => names.Contains(track.Name)))
+                .Select(album => album.Title)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public void Entities_Matching_NamesTheConstruct_WhenAnyAsksAComparisonOfTheItem(
+        IFreshMemories memories
+    ) =>
+        Assert.StartsWith(
+            "A condition on Album uses Enumerable.Any in album.Tracks.Any(",
+            Assert.Throws<InvalidOperationException>(
+                () =>
+                    memories.Memory(new EmptyWarps())
+                        .Matching<Album>(album => album.Tracks.Any(track => track.Name == "Dawn"))
+            ).Message
+        );
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public void Entities_Matching_NamesTheConstruct_WhenAnyAsksForAMemberOfTheEntityItself(
+        IFreshMemories memories
+    ) =>
+        Assert.StartsWith(
+            "A condition on Album uses Enumerable.Any in album.Tracks.Any(",
+            Assert.Throws<InvalidOperationException>(
+                () =>
+                    memories.Memory(new EmptyWarps())
+                        .Matching<Album>(album => album.Tracks.Any(_ => new[] { "Dawn" }
+                            .Contains(album.Title)
+                        ))
+            ).Message
+        );
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Matching_StreamsTheEntitiesACollectionNames_WhenItHoldsValuesOfAnEnum(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var days = new HashSet<DayOfWeek> { DayOfWeek.Friday, DayOfWeek.Sunday };
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Album(Guid.NewGuid(), "friday", [], DayOfWeek.Friday)
+        );
+        await branch.Save(
+            new Album(Guid.NewGuid(), "monday", [], DayOfWeek.Monday)
+        );
+        await branch.Commit();
+
+        Assert.Equal(
+            ["friday"],
+            await memory.Matching<Album>(album => days.Contains(album.Released))
+                .Select(album => album.Title)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Matching_StreamsTheEntitiesACollectionNames_WhenItHoldsTimesInUtc(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var instant = new DateTime(2026, 5, 1, 12, 0, 0, DateTimeKind.Utc);
+        var instants = new HashSet<DateTime> { instant };
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "then", 0, instant)
+        );
+        await branch.Save(
+            new Post(
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                "later",
+                0,
+                instant.AddDays(1)
+            )
+        );
+        await branch.Commit();
+
+        Assert.Equal(
+            ["then"],
+            await memory.Matching<Post>(post => instants.Contains(post.CreatedAt))
+                .Select(post => post.Content)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Matching_StreamsNothing_WhenTheCollectionOfAnEnumIsEmpty(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var days = new HashSet<DayOfWeek>();
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Album(Guid.NewGuid(), "friday", [], DayOfWeek.Friday)
+        );
+        await branch.Commit();
+
+        Assert.Empty(
+            await memory.Matching<Album>(album => days.Contains(album.Released))
+                .ToListAsync()
+        );
+    }
 }

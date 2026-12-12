@@ -15,8 +15,7 @@ public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, objec
             new EntityIndex<TEntity>(
                 Members(index)
             )
-        )
-            .ToList()
+        ).ToList()
     );
 
     public IReadOnlyList<EntityIndex<T>> Of<T>() =>

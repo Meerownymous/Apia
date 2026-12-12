@@ -87,8 +87,7 @@ public sealed class PostLikingTests
         await new Scenario(
             new GreetingPost(postId),
             new GreetingPost(otherPostId)
-        )
-            .Plant(discussion);
+        ).Plant(discussion);
         var graceId = Guid.NewGuid();
         var liking = new PostLiking(discussion.Branches());
         await liking.Run(new(graceId, postId));
@@ -106,8 +105,7 @@ public sealed class PostLikingTests
             await new PostLiking(
                 memories.Discussion()
                     .Branches()
-            )
-                .Run(new(Guid.NewGuid(), Guid.NewGuid()))
+            ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
                 .Match(_ => false, _ => true, _ => false)
         );
 
@@ -144,11 +142,9 @@ public sealed class PostLikingTests
                         Enumerable.Repeat(
                             new PostLiking.Wish(Guid.NewGuid(), postId),
                             RACERS
-                        )
-                            .ToList()
+                        ).ToList()
                     )
-                )
-                    .Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
+                ).Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
             );
         }
 
@@ -175,8 +171,7 @@ public sealed class PostLikingTests
                             .Select(_ => new PostLiking.Wish(Guid.NewGuid(), postId))
                             .ToList()
                     )
-                )
-                    .Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
+                ).Count(outcome => outcome.Match(_ => true, _ => false, _ => false))
             );
         }
 

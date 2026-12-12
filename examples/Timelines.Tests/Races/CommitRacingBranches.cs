@@ -1,0 +1,22 @@
+using Apia.Memory;
+using Apia.Memory.Branch;
+using Apia.Memory.Branch.Commit;
+using OneOf;
+
+namespace Timelines.Tests.Races;
+
+/// <summary>The given branches, each of which lets the given rival work finish just before it commits.</summary>
+public sealed class CommitRacingBranches(IBranches inner, Func<Task> rival)
+    : BranchesEnvelope(() => new CommitRacingBranch(inner.Branch(), rival))
+{
+    /// <summary>The given branch, which runs the rival work to its end before it commits.</summary>
+    private sealed class CommitRacingBranch(IBranch inner, Func<Task> rival)
+        : BranchEnvelope(
+            inner,
+            async () =>
+            {
+                await rival();
+                return await inner.Commit();
+            }
+        );
+}

@@ -7,8 +7,7 @@ public sealed class ProjectionFingerprintQuery<T>(IProjectionQuery<T> query)
     : ProjectionQueryEnvelope<UInt128>(recall =>
         new AggregateFingerprintQuery<T>(
             new AsAggregateQuery<T>(_ => Single(query, recall))
-        )
-            .Result(recall)
+        ).Result(recall)
     )
 {
     public override string ToString() => $"{query}";

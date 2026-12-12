@@ -52,8 +52,7 @@ public sealed class PostCreationTests
                 memories.Discussion()
                     .Branches(),
                 () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
-            )
-                .Run(new(Guid.NewGuid(), " "))
+            ).Run(new(Guid.NewGuid(), " "))
                 .Match(_ => false, _ => true, _ => false)
         );
 

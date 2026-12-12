@@ -77,8 +77,7 @@ public sealed class IndexedMemoryTests
                     post => post.PostId,
                     new EntityIndexes<Post>(post => post.Content.Length)
                 )
-            )
-                .Matching<Post>(post => post.LikeCount == 1)
+            ).Matching<Post>(post => post.LikeCount == 1)
                 .ToListAsync()
         );
 
@@ -94,8 +93,7 @@ public sealed class IndexedMemoryTests
                     index % 5,
                     DateTime.UnixEpoch
                 )
-            )
-            .ToList();
+            ).ToList();
         var branch = memory.Branches()
             .Branch();
         foreach (var post in posts)

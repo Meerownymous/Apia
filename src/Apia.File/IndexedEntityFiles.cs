@@ -109,7 +109,7 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
     {
         var entries = Logged(logState);
         var known = await Known(asked.Member, entries);
-        var held = new List<Versioned<T>>();
+        var held = new List<KeyValuePair<Guid, Versioned<T>>>();
         // Each file of bodies is opened once for all the places in it.
         foreach (var file in
             (
@@ -118,33 +118,41 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
                         .Where(id => !entries.Entries.ContainsKey(id))
                         .ToList()
                 )
-            ).Places.Values
-                .GroupBy(place => place.File)
+            ).Places
+                .GroupBy(place => place.Value.File)
         )
         {
             using var opened = Handle(file.Key);
             foreach (var place in file)
                 held.Add(
-                    new Versioned<T>(
-                        json.Entity(
-                            await Bytes(opened, place)
-                        ),
-                        place.Version
+                    KeyValuePair.Create(
+                        place.Key,
+                        new Versioned<T>(
+                            json.Entity(
+                                await Bytes(opened, place.Value)
+                            ),
+                            place.Value.Version
+                        )
                     )
                 );
         }
         // What the log saved is read entity by entity, as the index of the member holds none of it.
-        foreach (var place in Saved(entries))
+        foreach (var saved in Saved(entries))
         {
             var entity = json.Entity(
-                await Bytes(place)
+                await Bytes(saved.Value)
             );
             if (known.EntityAsValue(entity) is { } value && asked.Values.Contains(value))
                 held.Add(
-                    new Versioned<T>(entity, place.Version)
+                    KeyValuePair.Create(
+                        saved.Key,
+                        new Versioned<T>(entity, saved.Value.Version)
+                    )
                 );
         }
-        return held;
+        return held.OrderBy(entity => entity.Key.ToString("N"), StringComparer.Ordinal)
+            .Select(entity => entity.Value)
+            .ToList();
     }
 
     /// <summary>
@@ -172,8 +180,7 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
                 typeof(object)
             ),
             entity
-        )
-            .Compile();
+        ).Compile();
         var ids = new Dictionary<object, List<Guid>>();
         var bodies = await idIndex.Value.Entities();
         await foreach (var stored in bodies.Entities)
@@ -217,8 +224,7 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
                     entity.Value.Version,
                     json.Body(entity.Value.Entity)
                 )
-            )
-            .ToList();
+            ).ToList();
         var entries = Logged(logState);
         var ids = saved.Keys.Where(id => !removedIds.Contains(id))
             .Concat(removedIds)
@@ -248,8 +254,7 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
                     Logged(ids, entries)
                 ),
                 readers
-            )
-                .Select<Erasure, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(erasure => erasure)
+            ).Select<Erasure, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(erasure => erasure)
         );
         steps.Add(
             new Leftover(
@@ -328,8 +333,8 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
         System.IO.File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
     /// <summary>
-    /// Every entity of a state: what the index names and the log leaves alone, then what the log saved, in
-    /// index order; the marks and the log are let go of at the end of the stream.
+    /// Every entity of a state in index order: what the index names and the log leaves alone, merged with what the log
+    /// saved; the marks and the log are let go of at the end of the stream.
     /// </summary>
     private async IAsyncEnumerable<Versioned<T>> Streamed(
         IAsyncEnumerable<StoredEntity> indexedEntities,
@@ -341,19 +346,23 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
         try
         {
             var loggedIds = entries.Entries.Keys.ToHashSet();
+            var saved = new Queue<KeyValuePair<Guid, StoredPlace>>(
+                Saved(entries)
+            );
             await foreach (var stored in indexedEntities)
-                if (!loggedIds.Contains(stored.Id))
-                    yield return new Versioned<T>(
-                        json.Entity(stored.Body),
-                        stored.Version
-                    );
-            foreach (var place in Saved(entries))
+            {
+                if (loggedIds.Contains(stored.Id))
+                    continue;
+                // An entity the log saved under a lower id goes first, so the stream stays in index order.
+                while (saved.TryPeek(out var next) && next.Key < stored.Id)
+                    yield return await SavedEntity(saved.Dequeue().Value, log);
                 yield return new Versioned<T>(
-                    json.Entity(
-                        await log.Match(held => Bytes(held, place), _ => Bytes(place))
-                    ),
-                    place.Version
+                    json.Entity(stored.Body),
+                    stored.Version
                 );
+            }
+            foreach (var place in saved)
+                yield return await SavedEntity(place.Value, log);
         }
         finally
         {
@@ -363,11 +372,25 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
         }
     }
 
-    /// <summary>The places of the entities the log saved, in index order.</summary>
-    private static IEnumerable<StoredPlace> Saved(EntityLog entries) =>
+    /// <summary>The places of the entities the log saved, under their ids, in index order.</summary>
+    private static IEnumerable<KeyValuePair<Guid, StoredPlace>> Saved(EntityLog entries) =>
         entries.Entries
             .OrderBy(entry => entry.Key.ToString("N"), StringComparer.Ordinal)
-            .SelectMany(entry => entry.Value.Match(place => new[] { place }, _ => Array.Empty<StoredPlace>()));
+            .SelectMany(entry =>
+                entry.Value.Match(
+                    place => new[] { KeyValuePair.Create(entry.Key, place) },
+                    _ => Array.Empty<KeyValuePair<Guid, StoredPlace>>()
+                )
+            );
+
+    /// <summary>The entity the log saved at a place, read through the held log where there is one.</summary>
+    private async Task<Versioned<T>> SavedEntity(StoredPlace place, OneOf<SafeFileHandle, None> log) =>
+        new(
+            json.Entity(
+                await log.Match(held => Bytes(held, place), _ => Bytes(place))
+            ),
+            place.Version
+        );
 
     /// <summary>The bytes lying at a place.</summary>
     private async Task<byte[]> Bytes(StoredPlace place)

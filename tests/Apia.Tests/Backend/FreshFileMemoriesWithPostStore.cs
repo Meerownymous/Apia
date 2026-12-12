@@ -26,13 +26,15 @@ public sealed class FreshFileMemoriesWithPostStore : IFreshMemories
         IContents contents,
         Func<IChangeStagingStores<IFileChangeSet>, IChangeStagingStores<IFileChangeSet>> postStoreAsAllStores
     ) =>
-        new FileMemory(
-            directory,
-            warps,
-            postStoreAsAllStores(
-                PostStore(directory)
-            ),
-            new ExampleBlueprint(contents)
+        new DeterminismVerifyingMemory(
+            new FileMemory(
+                directory,
+                warps,
+                postStoreAsAllStores(
+                    PostStore(directory)
+                ),
+                new ExampleBlueprint(contents)
+            )
         );
 
     private static IContents Contents() =>

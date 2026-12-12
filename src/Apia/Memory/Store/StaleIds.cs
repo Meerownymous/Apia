@@ -14,8 +14,7 @@ public sealed class StaleIds(Reads reads, IReadOnlyDictionary<Guid, Guid> stored
             .Select(read => read.Key)
             .Concat(
                 reads.Absent.Where(stored.ContainsKey)
-            )
-            .Distinct()
+            ).Distinct()
             .GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();

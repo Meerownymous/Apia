@@ -137,8 +137,7 @@ public sealed class DirectoryFileChangeSetTests
                         new SemaphoreSlim(1, 1)
                     ),
                     new FileCommitLog(directory)
-                )
-                    .Resume()
+                ).Resume()
             );
         }
         finally

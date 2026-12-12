@@ -181,4 +181,27 @@ public sealed class ChainLineRuleTests
                 """
             )
         );
+
+    [Fact]
+    public void Rule_PassesACallBehindAClosingLine() =>
+        Assert.Empty(
+            new ReportedIds(
+                new ChainLineRule(),
+                """
+                using System.Linq;
+
+                public class Sum
+                {
+                    public int Value(int[] numbers)
+                    {
+                        return numbers
+                            .Where(
+                                n => n > 0
+                            ).Distinct()
+                            .Count();
+                    }
+                }
+                """
+            )
+        );
 }

@@ -17,8 +17,7 @@ public sealed class FollowerCountByMemberTests
         await new Scenario(
             new Seed<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), adaId)),
             new Seed<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), adaId))
-        )
-            .Plant(socialGraph);
+        ).Plant(socialGraph);
 
         Assert.Equal(
             2,

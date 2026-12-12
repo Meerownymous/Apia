@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Memory.Scope;
@@ -18,7 +19,9 @@ public sealed class ScopedReadTests
     )
     {
         var author = Guid.NewGuid();
-        var memory = new RamMemory(new ExampleBlueprint());
+        var memory = new DeterminismVerifyingMemory(
+            new RamMemory(new ExampleBlueprint())
+        );
         var seedingBranch = memory.Branches()
             .Branch();
         await seedingBranch.Save(
@@ -38,8 +41,7 @@ public sealed class ScopedReadTests
                 memory.Recall()
                     .Entities<Post>(),
                 authorIdAsScope(author)
-            )
-                .Matching(post => post.LikeCount > 3)
+            ).Matching(post => post.LikeCount > 3)
                 .Select(post => post.Content)
                 .ToListAsync()
         );

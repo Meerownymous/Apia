@@ -1,6 +1,6 @@
+using Apia.Memory;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Apia.Memory;
 using Timelines.Backend;
 using Timelines.Web.Routes;
 
@@ -59,7 +59,7 @@ public sealed class TimelineSite(IMemory memory, Func<DateTime> now, string url)
         application.UseStaticFiles();
         new TimelineRoutes(memory, now)
             .Map(application);
-        new PostRoutes(memory)
+        new PostRoutes(memory, now)
             .Map(application);
         return application;
     }

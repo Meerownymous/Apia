@@ -26,8 +26,7 @@ public sealed class PostTaggingTests
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Café Central")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await new PostTagging(memory.Branches())
             .Run(new(travel.OwnerId, postId, "coffee"));
 
@@ -38,8 +37,7 @@ public sealed class PostTaggingTests
                     new PostsAndLabelsQuery(
                         new PostsByTimelineQuery(travel.TimelineId)
                     )
-                )
-                    .SingleAsync()
+                ).SingleAsync()
             ).Labels
         );
     }
@@ -54,8 +52,7 @@ public sealed class PostTaggingTests
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Café Central")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await new PostTagging(memory.Branches())
             .Run(new(travel.OwnerId, postId, "vienna"));
         await new PostTagging(memory.Branches())
@@ -68,8 +65,7 @@ public sealed class PostTaggingTests
                     new PostsAndLabelsQuery(
                         new PostsByTimelineQuery(travel.TimelineId)
                     )
-                )
-                    .SingleAsync()
+                ).SingleAsync()
             ).Labels
         );
     }
@@ -84,8 +80,7 @@ public sealed class PostTaggingTests
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Café Central")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await new PostTagging(memory.Branches())
             .Run(new(travel.OwnerId, postId, "coffee"));
         await new PostTagging(memory.Branches())
@@ -98,8 +93,7 @@ public sealed class PostTaggingTests
                     new PostsAndLabelsQuery(
                         new PostsByTimelineQuery(travel.TimelineId)
                     )
-                )
-                    .SingleAsync()
+                ).SingleAsync()
             ).Labels
         );
     }
@@ -113,16 +107,14 @@ public sealed class PostTaggingTests
         await new Seed<Timeline>(
             new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"),
             new BelongingPost(postId, "Mine")
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.True(
             await memory.OwnedUseCase(
                 wish => wish.OwnerId,
                 owned => new PostTagging(owned.Branches())
-            )
-                .Run(new(Guid.NewGuid(), postId, "stolen"))
-                .Match(_ => false, _ => true, _ => false, _ => false)
+            ).Run(new(Guid.NewGuid(), postId, "stolen"))
+                .Match(_ => false, noSuchPost => true, _ => false, _ => false)
         );
     }
 
@@ -136,13 +128,12 @@ public sealed class PostTaggingTests
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Mine")
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.True(
             await new PostTagging(memory.Branches())
                 .Run(new(travel.OwnerId, postId, " "))
-                .Match(_ => false, _ => false, _ => true, _ => false)
+                .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -156,8 +147,7 @@ public sealed class PostTaggingTests
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "mine")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await new PostTagging(memory.Branches())
             .Run(new(travel.OwnerId, postId, " "));
 
@@ -176,13 +166,11 @@ public sealed class PostTaggingTests
         await new Seed<Timeline>(
             new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"),
             new BelongingPost(postId, "mine")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new PostTagging(owned.Branches())
-        )
-            .Run(new(Guid.NewGuid(), postId, "city"));
+        ).Run(new(Guid.NewGuid(), postId, "city"));
 
         Assert.Empty(
             await memory.All<Tag>()

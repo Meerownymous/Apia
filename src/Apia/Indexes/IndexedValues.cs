@@ -18,8 +18,7 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
                 indexes.Select(index => index.Members[0])
                     .ToHashSet()
             )
-        )
-            .ToList()
+        ).ToList()
     )
 {
     /// <summary>The values each part of the condition joined by &amp;&amp; asks one of the members for.</summary>
@@ -77,10 +76,9 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
             {
                 typeof(string), typeof(Guid), typeof(decimal), typeof(DateTime), typeof(DateTimeOffset), typeof(TimeSpan),
                 typeof(DateOnly), typeof(TimeOnly)
-            }
-                .Contains(
-                    Underlying(given)
-                );
+            }.Contains(
+                Underlying(given)
+            );
 
     /// <summary>The kind a nullable one holds, or the kind itself.</summary>
     private static Type Underlying(Type given) => Nullable.GetUnderlyingType(given) ?? given;

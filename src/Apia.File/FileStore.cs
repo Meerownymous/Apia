@@ -57,15 +57,13 @@ public sealed class FileStore<T>(
                         true
                     )
                 )
-            )
-            .Append(() =>
+            ).Append(() =>
                 Narrowed(
                     All(),
                     conditions,
                     false
                 )
-            )
-            .First()();
+            ).First()();
 
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads)
     {

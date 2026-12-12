@@ -22,8 +22,7 @@ public sealed class EntityBlueprintTests
             new IdVerifyingIdentity<User>(
                 new EntityBlueprint<User>(each => each.UserId)
                     .Identities()
-            )
-                .Of(user)
+            ).Of(user)
         );
     }
 
@@ -43,8 +42,7 @@ public sealed class EntityBlueprintTests
                 scan => scan.ScanId,
                 new BlobFeature(new RamContents())
             )
-        )
-            .In(backend)
+        ).In(backend)
             .Branches()
             .Branch();
         await branch.Save(
@@ -75,8 +73,7 @@ public sealed class EntityBlueprintTests
         var memory = new EntityBlueprint<Poster>(
             new AsIdentity<Poster>(poster => poster.PosterId),
             new BlobFeature(new RamContents())
-        )
-            .In(backend);
+        ).In(backend);
         var night = new Poster(Guid.NewGuid(), "Night");
         var branch = memory.Branches()
             .Branch();

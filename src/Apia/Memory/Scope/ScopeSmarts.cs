@@ -13,5 +13,5 @@ public static class ScopeSmarts
     /// <summary>Whether one of these scopes covers the entity.</summary>
     public static bool Covers<T>(this IScopes scopes) =>
         scopes.Scope<T>()
-            .Match(_ => true, _ => false);
+            .Match(scope => true, _ => false);
 }

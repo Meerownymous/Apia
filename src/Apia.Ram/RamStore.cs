@@ -38,31 +38,35 @@ public sealed class RamStore<T>(IIdentity<T> identity, IReadOnlyList<EntityIndex
             StoredVersions(ids)
         );
 
+    // A read starts from one snapshot of the entities, which a commit beside it leaves as it is.
     public IAsyncEnumerable<T> All() =>
-        entities.Values.Select(stored => stored.Entity)
-            .ToAsyncEnumerable();
+        Ascending(
+            entities.ToArray()
+        ).ToAsyncEnumerable();
 
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
         new IndexedValues<T>(indexes, conditions)
             .Select(asked =>
                 (Func<IEnumerable<T>>)(() =>
-                    Narrowed(
-                        StoredEntities(
-                            Ids(asked)
-                        ),
-                        conditions,
-                        true
+                    Ascending(
+                        Narrowed(
+                            StoredEntities(
+                                Ids(asked)
+                            ),
+                            conditions,
+                            true
+                        )
                     )
                 )
-            )
-            .Append(() =>
-                Narrowed(
-                    entities.Values.Select(stored => stored.Entity),
-                    conditions,
-                    false
+            ).Append(() =>
+                Ascending(
+                    Narrowed(
+                        entities.ToArray(),
+                        conditions,
+                        false
+                    )
                 )
-            )
-            .First()()
+            ).First()()
             .ToAsyncEnumerable();
 
     public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads) =>
@@ -71,15 +75,14 @@ public sealed class RamStore<T>(IIdentity<T> identity, IReadOnlyList<EntityIndex
             StoredVersions(
                 new ReadIds(reads)
             )
-        )
-            .Any()
-                ? Task.FromException(
-                    new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.")
-                )
-                : Staged(
-                    IdentifiedEntities(saved),
-                    removed.ToList()
-                );
+        ).Any()
+            ? Task.FromException(
+                new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.")
+            )
+            : Staged(
+                IdentifiedEntities(saved),
+                removed.ToList()
+            );
 
     private IReadOnlyDictionary<Guid, Guid> StoredVersions(IReadOnlyCollection<Guid> ids) =>
         ids.Distinct()
@@ -104,28 +107,52 @@ public sealed class RamStore<T>(IIdentity<T> identity, IReadOnlyList<EntityIndex
                 identity.Of(entity),
                 entity
             )
-        )
-            .ToList();
+        ).ToList();
 
     /// <summary>
-    /// The entities meeting every condition, each interpreted where the entities are few and compiled where they are
-    /// many.
+    /// The stored entities meeting every condition, each interpreted where the entities are few and compiled where they
+    /// are many.
     /// </summary>
     // Interpreting a condition spares the compiling, which costs more than reading the few entities an index names.
-    private static IEnumerable<T> Narrowed(IEnumerable<T> entities, IEnumerable<Expression<Func<T, bool>>> conditions, bool few) =>
+    private static IEnumerable<KeyValuePair<Guid, Versioned<T>>> Narrowed(
+        IEnumerable<KeyValuePair<Guid, Versioned<T>>> stored,
+        IEnumerable<Expression<Func<T, bool>>> conditions,
+        bool few
+    ) =>
         conditions.Aggregate(
-            entities,
+            stored,
             (narrowed, condition) =>
-                narrowed.Where(
+                Narrowed(
+                    narrowed,
                     condition.Compile(few)
                 )
         );
 
-    private IEnumerable<T> StoredEntities(IEnumerable<Guid> ids)
+    /// <summary>The stored entities that satisfy the condition.</summary>
+    private static IEnumerable<KeyValuePair<Guid, Versioned<T>>> Narrowed(
+        IEnumerable<KeyValuePair<Guid, Versioned<T>>> stored,
+        Func<T, bool> satisfied
+    ) =>
+        stored.Where(entity => satisfied(entity.Value.Entity));
+
+    /// <summary>The given stored entities, ascending by id.</summary>
+    private static IEnumerable<T> Ascending(IEnumerable<KeyValuePair<Guid, Versioned<T>>> stored)
+    {
+        var sorted = stored.ToArray();
+        Array.Sort(
+            Array.ConvertAll(sorted, entity => entity.Key),
+            sorted
+        );
+        foreach (var entity in sorted)
+            yield return entity.Value.Entity;
+    }
+
+    /// <summary>The stored entities under the given ids.</summary>
+    private IEnumerable<KeyValuePair<Guid, Versioned<T>>> StoredEntities(IEnumerable<Guid> ids)
     {
         foreach (var id in ids.Distinct())
             if (entities.TryGetValue(id, out var stored))
-                yield return stored.Entity;
+                yield return new KeyValuePair<Guid, Versioned<T>>(id, stored);
     }
 
     /// <summary>The ids of the entities whose member holds one of the values asked of it.</summary>
@@ -149,8 +176,7 @@ public sealed class RamStore<T>(IIdentity<T> identity, IReadOnlyList<EntityIndex
             Expression.Lambda<Func<T, object?>>(
                 Expression.Convert(read, typeof(object)),
                 entity
-            )
-                .Compile(),
+            ).Compile(),
             new ConcurrentDictionary<object, ConcurrentDictionary<Guid, bool>>()
         );
 

@@ -59,8 +59,7 @@ public sealed class EntityBlueprint<T> : IBlueprint
             features.Select(feature => feature.Identities<T>())
                 .Prepend(
                     identities.With<Revision<T>>(revision => revision.Id)
-                )
-                .ToArray()
+                ).ToArray()
         );
 
     public IIndexes Indexes() => indexes;

@@ -9,7 +9,7 @@ public sealed class JoinedIdentities(params IIdentities[] given) : IIdentities
     {
         // The latest part knowing the entity answers, allocating nothing.
         OneOf<EntityId<T>, None> answer = new None(typeof(T));
-        for (var index = given.Length - 1; index >= 0 && answer.Match(static _ => false, static _ => true); index--)
+        for (var index = given.Length - 1; index >= 0 && answer.Match(static _ => false, static none => true); index--)
             answer = given[index].Identity<T>();
         return answer;
     }

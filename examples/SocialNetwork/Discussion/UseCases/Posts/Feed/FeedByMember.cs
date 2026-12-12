@@ -12,8 +12,7 @@ public sealed class FeedByMember(IRecall socialGraph, IRecall discussion)
         var followedIds = await FollowedIds(socialGraph, wish.MemberId);
         return await discussion.Aggregate(
             new PostsByAuthorsQuery(followedIds)
-        )
-            .ToListAsync();
+        ).ToListAsync();
     })
 {
     /// <summary>A member's wish to read what the members they follow have posted.</summary>

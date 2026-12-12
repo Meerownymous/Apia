@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Identity;
 using Apia.Indexes;
 using Apia.Memory.Blobs;
@@ -25,13 +26,15 @@ public sealed class ImprintedMemoryTests
                     .With(
                         new GivenAllPostsWarp(answer)
                     ),
-                (_, _) => new RamMemory(new ExampleBlueprint()),
+                (_, _) =>
+                    new DeterminismVerifyingMemory(
+                        new RamMemory(new ExampleBlueprint())
+                    ),
                 new EntityBlueprint<Poster>(
                     poster => poster.PosterId,
                     new BlobFeature(new RamContents())
                 )
-            )
-                .Aggregate(new AllPostsQuery())
+            ).Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
     }
@@ -45,20 +48,21 @@ public sealed class ImprintedMemoryTests
             (identities, _) =>
             {
                 statedIdentities.Add(identities);
-                return new RamMemory(new ExampleBlueprint());
+                return new DeterminismVerifyingMemory(
+                    new RamMemory(new ExampleBlueprint())
+                );
             },
             new EntityBlueprint<User>(user => user.UserId),
             new EntityBlueprint<Post>(post => post.PostId)
-        )
-            .Recall();
+        ).Recall();
 
         Assert.True(
             statedIdentities.Single()
                 .Identity<User>()
-                .Match(_ => true, _ => false)
+                .Match(entityId => true, _ => false)
                     && statedIdentities.Single()
                         .Identity<Post>()
-                        .Match(_ => true, _ => false)
+                        .Match(entityId => true, _ => false)
         );
     }
 
@@ -71,7 +75,9 @@ public sealed class ImprintedMemoryTests
             (_, indexes) =>
             {
                 statedIndexes.Add(indexes);
-                return new RamMemory(new ExampleBlueprint());
+                return new DeterminismVerifyingMemory(
+                    new RamMemory(new ExampleBlueprint())
+                );
             },
             new EntityBlueprint<User>(
                 user => user.UserId,
@@ -81,8 +87,7 @@ public sealed class ImprintedMemoryTests
                 post => post.PostId,
                 new EntityIndexes<Post>(post => new { post.AuthorId, post.CreatedAt })
             )
-        )
-            .Recall();
+        ).Recall();
 
         Assert.Equal(
             ["Username", "AuthorId", "CreatedAt"],
@@ -93,8 +98,7 @@ public sealed class ImprintedMemoryTests
                     statedIndexes.Single()
                         .Of<Post>()
                         .SelectMany(index => index.Members)
-                )
-                .Select(member => member.Name)
+                ).Select(member => member.Name)
         );
     }
 
@@ -107,7 +111,9 @@ public sealed class ImprintedMemoryTests
             (identities, _) =>
             {
                 statedIdentities.Add(identities);
-                return new RamMemory(new ExampleBlueprint());
+                return new DeterminismVerifyingMemory(
+                    new RamMemory(new ExampleBlueprint())
+                );
             },
             new EntityBlueprint<User>(user => user.UserId)
         );
@@ -126,7 +132,9 @@ public sealed class ImprintedMemoryTests
             (identities, _) =>
             {
                 statedIdentities.Add(identities);
-                return new RamMemory(new ExampleBlueprint());
+                return new DeterminismVerifyingMemory(
+                    new RamMemory(new ExampleBlueprint())
+                );
             },
             new EntityBlueprint<User>(user => user.UserId)
         );

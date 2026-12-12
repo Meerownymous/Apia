@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
@@ -17,14 +18,15 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var branch =
             new ScopedMemory(
-                new RamMemory(new ExampleBlueprint()),
+                new DeterminismVerifyingMemory(
+                    new RamMemory(new ExampleBlueprint())
+                ),
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
                         new ReadOnlyAuthorScope(author)
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
@@ -41,14 +43,15 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var branch =
             new ScopedMemory(
-                new RamMemory(new ExampleBlueprint()),
+                new DeterminismVerifyingMemory(
+                    new RamMemory(new ExampleBlueprint())
+                ),
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
                         new AuthorScope(author)
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch();
         await branch.Save(
             new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)
@@ -66,7 +69,9 @@ public sealed class ScopeTests
     {
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
-        var memory = new RamMemory(new ExampleBlueprint());
+        var memory = new DeterminismVerifyingMemory(
+            new RamMemory(new ExampleBlueprint())
+        );
         var seedingBranch = memory.Branches()
             .Branch();
         await seedingBranch.Save(post);
@@ -79,8 +84,7 @@ public sealed class ScopeTests
                     .With(
                         new ReadOnlyAuthorScope(author)
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<Post>(post.PostId));
@@ -90,7 +94,9 @@ public sealed class ScopeTests
     public async Task Branch_Delete_Throws_WhenTheEntityIsOutsideTheScope()
     {
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
-        var memory = new RamMemory(new ExampleBlueprint());
+        var memory = new DeterminismVerifyingMemory(
+            new RamMemory(new ExampleBlueprint())
+        );
         var seedingBranch = memory.Branches()
             .Branch();
         await seedingBranch.Save(post);
@@ -103,8 +109,7 @@ public sealed class ScopeTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<Post>(post.PostId));
@@ -116,14 +121,15 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var branch =
             new ScopedMemory(
-                new RamMemory(new ExampleBlueprint()),
+                new DeterminismVerifyingMemory(
+                    new RamMemory(new ExampleBlueprint())
+                ),
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
                         new DeletionForbiddingAuthorScope(author)
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch();
         await branch.Save(
             new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)
@@ -140,7 +146,9 @@ public sealed class ScopeTests
     public async Task Recall_All_StaysInsideEachScope_WhenTheScopesDecideByDifferentValues()
     {
         var author = Guid.NewGuid();
-        var memory = new RamMemory(new ExampleBlueprint());
+        var memory = new DeterminismVerifyingMemory(
+            new RamMemory(new ExampleBlueprint())
+        );
         var seedingBranch = memory.Branches()
             .Branch();
         await seedingBranch.Save(
@@ -163,12 +171,10 @@ public sealed class ScopeTests
                 new EmptyScopes()
                     .With(
                         new AuthorScope(author)
-                    )
-                    .With(
+                    ).With(
                         new UsernameScope("Ralph")
                     )
-            )
-                .Recall();
+            ).Recall();
 
         Assert.Equal(
             new[] { "mine", "Ralph" },
@@ -177,8 +183,7 @@ public sealed class ScopeTests
                 .Concat(
                     recall.All<User>()
                         .Select(user => user.Username)
-                )
-                .ToListAsync()
+                ).ToListAsync()
         );
     }
 
@@ -187,7 +192,9 @@ public sealed class ScopeTests
     {
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
-        var memory = new RamMemory(new ExampleBlueprint());
+        var memory = new DeterminismVerifyingMemory(
+            new RamMemory(new ExampleBlueprint())
+        );
         var seedingBranch = memory.Branches()
             .Branch();
         await seedingBranch.Save(post);
@@ -200,8 +207,7 @@ public sealed class ScopeTests
                     .With(
                         new DeletionForbiddingAuthorScope(author)
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<Post>(post.PostId));

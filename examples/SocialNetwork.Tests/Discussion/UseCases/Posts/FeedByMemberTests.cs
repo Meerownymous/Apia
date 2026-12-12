@@ -25,22 +25,19 @@ public sealed class FeedByMemberTests
         await new Scenario(
             new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
             new Seed<Follow>(new(Guid.NewGuid(), adaId, linusId))
-        )
-            .Plant(socialGraph);
+        ).Plant(socialGraph);
         await new Scenario(
             new Seed<Post>(new(Guid.NewGuid(), graceId, "oldest", oldest)),
             new Seed<Post>(new(Guid.NewGuid(), graceId, "newest", newest)),
             new Seed<Post>(new(Guid.NewGuid(), linusId, "between", between))
-        )
-            .Plant(discussion);
+        ).Plant(discussion);
 
         Assert.Equal(
             ["newest", "between", "oldest"],
             (
                 await new FeedByMember(socialGraph.Recall(), discussion.Recall())
                     .Run(new(adaId))
-            )
-                .Select(post => post.Text)
+            ).Select(post => post.Text)
         );
     }
 
@@ -56,14 +53,12 @@ public sealed class FeedByMemberTests
         await new Scenario(
             new Seed<Follow>(new(Guid.NewGuid(), adaId, Guid.NewGuid())),
             new Seed<Follow>(new(Guid.NewGuid(), followerId, adaId))
-        )
-            .Plant(socialGraph);
+        ).Plant(socialGraph);
         await new Scenario(
             new Seed<Post>(new(Guid.NewGuid(), adaId, "by the member", noon)),
             new Seed<Post>(new(Guid.NewGuid(), followerId, "by a follower", noon)),
             new Seed<Post>(new(Guid.NewGuid(), Guid.NewGuid(), "by a stranger", noon))
-        )
-            .Plant(discussion);
+        ).Plant(discussion);
 
         Assert.Empty(
             await new FeedByMember(socialGraph.Recall(), discussion.Recall())
@@ -84,8 +79,7 @@ public sealed class FeedByMemberTests
                 memories.SocialGraph()
                     .Recall(),
                 discussion.Recall()
-            )
-                .Run(new(Guid.NewGuid()))
+            ).Run(new(Guid.NewGuid()))
         );
     }
 }

@@ -71,8 +71,7 @@ public sealed class FollowCreationTests
         await new Scenario(
             new Seed<Member>(ada),
             new Seed<Member>(grace)
-        )
-            .Plant(membership);
+        ).Plant(membership);
         var creation = new FollowCreation(membership.Recall(), socialGraph.Branches());
         await creation.Run(new(ada.MemberId, grace.MemberId));
 
@@ -91,8 +90,7 @@ public sealed class FollowCreationTests
                     .Recall(),
                 memories.SocialGraph()
                     .Branches()
-            )
-                .Run(new(Guid.NewGuid(), Guid.NewGuid()))
+            ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
                 .Match(_ => false, _ => true, _ => false, _ => false)
         );
 
@@ -105,8 +103,7 @@ public sealed class FollowCreationTests
             memories.Membership()
                 .Recall(),
             socialGraph.Branches()
-        )
-            .Run(new(Guid.NewGuid(), Guid.NewGuid()));
+        ).Run(new(Guid.NewGuid(), Guid.NewGuid()));
 
         Assert.Empty(
             await socialGraph.All<Follow>()
@@ -128,8 +125,7 @@ public sealed class FollowCreationTests
                 membership.Recall(),
                 memories.SocialGraph()
                     .Branches()
-            )
-                .Run(new(ada.MemberId, ada.MemberId))
+            ).Run(new(ada.MemberId, ada.MemberId))
                 .Match(_ => false, _ => false, _ => true, _ => false)
         );
     }
@@ -193,11 +189,9 @@ public sealed class FollowCreationTests
                         Enumerable.Repeat(
                             new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId),
                             RACERS
-                        )
-                            .ToList()
+                        ).ToList()
                     )
-                )
-                    .Count(outcome => outcome.Match(_ => true, _ => false, _ => false, _ => false))
+                ).Count(outcome => outcome.Match(_ => true, _ => false, _ => false, _ => false))
             );
         }
 
@@ -225,8 +219,7 @@ public sealed class FollowCreationTests
                             .Select(_ => new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId))
                             .ToList()
                     )
-                )
-                    .Count(outcome => outcome.Match(_ => true, _ => false, _ => false, _ => false))
+                ).Count(outcome => outcome.Match(_ => true, _ => false, _ => false, _ => false))
             );
         }
 

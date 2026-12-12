@@ -22,7 +22,8 @@ public interface IEntityFiles<T>
 
     /// <summary>
     /// The entities the files hold, as the log leaves them, whose member holds one of the values asked of it, at the
-    /// version each is stored at; the ids by value of the member are found once for each state of the files' index of ids.
+    /// version each is stored at, ascending by id; the ids by value of the member are found once for each state of the
+    /// files' index of ids.
     /// </summary>
     Task<IReadOnlyCollection<Versioned<T>>> Holding(MemberValues asked, LogState logState);
 

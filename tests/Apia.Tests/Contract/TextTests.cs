@@ -16,8 +16,7 @@ public sealed class TextTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<Note>(note => note.NoteId)
-        )
-            .Branches()
+        ).Branches()
             .Branch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
@@ -33,8 +32,7 @@ public sealed class TextTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<Note>(note => note.NoteId)
-        )
-            .Branches()
+        ).Branches()
             .Branch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
@@ -50,8 +48,7 @@ public sealed class TextTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<Note>(note => note.NoteId)
-        )
-            .Branches()
+        ).Branches()
             .Branch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
@@ -67,8 +64,7 @@ public sealed class TextTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<Sign>(sign => sign.SignId)
-        )
-            .Branches()
+        ).Branches()
             .Branch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
@@ -84,8 +80,7 @@ public sealed class TextTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<Sign>(sign => sign.SignId)
-        )
-            .Branches()
+        ).Branches()
             .Branch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
@@ -104,8 +99,7 @@ public sealed class TextTests
                 note => note.NoteId,
                 new BlobFeature(new RamContents())
             )
-        )
-            .Branches()
+        ).Branches()
             .Branch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
@@ -124,8 +118,7 @@ public sealed class TextTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<Note>(note => note.NoteId)
-        )
-            .Branches()
+        ).Branches()
             .Branch();
 
         Assert.Contains(
