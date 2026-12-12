@@ -33,8 +33,7 @@ public sealed class ImprintedMemoryTests
                     poster => poster.PosterId,
                     new BlobFeature(new RamContents())
                 )
-            )
-                .Aggregate(new AllPostsQuery())
+            ).Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
     }
@@ -54,8 +53,7 @@ public sealed class ImprintedMemoryTests
             },
             new EntityBlueprint<User>(user => user.UserId),
             new EntityBlueprint<Post>(post => post.PostId)
-        )
-            .Recall();
+        ).Recall();
 
         Assert.True(
             statedIdentities.Single()

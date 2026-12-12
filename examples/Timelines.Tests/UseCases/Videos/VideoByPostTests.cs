@@ -28,8 +28,7 @@ public sealed class VideoByPostTests
                 travel,
                 new BelongingVideoPost(postId, videoId, "Vienna at night")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.Equal(
             videoId,
@@ -56,15 +55,13 @@ public sealed class VideoByPostTests
                 travel,
                 new BelongingVideoPost(postId, videoId, "Vienna at night")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.True(
             await memory.OwnedUseCase(
                 wish => wish.OwnerId,
                 owned => new VideoByPost(owned.Recall())
-            )
-                .Run(new(Guid.NewGuid(), postId))
+            ).Run(new(Guid.NewGuid(), postId))
                 .Match(_ => false, noSuchVideo => true)
         );
     }
@@ -79,8 +76,7 @@ public sealed class VideoByPostTests
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "just words")
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.True(
             await new VideoByPost(memory.Recall())

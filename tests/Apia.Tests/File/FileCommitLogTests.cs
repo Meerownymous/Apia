@@ -48,8 +48,7 @@ public sealed class FileCommitLogTests
         var user = new User(Guid.NewGuid(), "committed");
         var committingBranch = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await committingBranch.Save(user);
         await committingBranch.Commit();
@@ -58,8 +57,7 @@ public sealed class FileCommitLogTests
         var wholeBytes = await System.IO.File.ReadAllBytesAsync(log);
         var cut = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await cut.Save(user with { Username = "cut short" });
         await cut.Commit();
@@ -72,8 +70,7 @@ public sealed class FileCommitLogTests
             user,
             await new DeterminismVerifyingMemory(
                 new FileMemory(directory, new ExampleBlueprint())
-            )
-                .Entity<User>(user.UserId)
+            ).Entity<User>(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -85,8 +82,7 @@ public sealed class FileCommitLogTests
         var user = new User(Guid.NewGuid(), "committed");
         var committingBranch = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await committingBranch.Save(user);
         await committingBranch.Commit();
@@ -95,8 +91,7 @@ public sealed class FileCommitLogTests
         var wholeBytes = await System.IO.File.ReadAllBytesAsync(log);
         var spoiledBranch = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await spoiledBranch.Save(user with { Username = "spoiled" });
         await spoiledBranch.Commit();
@@ -118,8 +113,7 @@ public sealed class FileCommitLogTests
             user,
             await new DeterminismVerifyingMemory(
                 new FileMemory(directory, new ExampleBlueprint())
-            )
-                .Entity<User>(user.UserId)
+            ).Entity<User>(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -130,8 +124,7 @@ public sealed class FileCommitLogTests
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var before = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await before.Save(
             new User(Guid.NewGuid(), "before")
@@ -142,8 +135,7 @@ public sealed class FileCommitLogTests
         var wholeBytes = await System.IO.File.ReadAllBytesAsync(log);
         var cut = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await cut.Save(
             new User(Guid.NewGuid(), "cut short")
@@ -154,8 +146,7 @@ public sealed class FileCommitLogTests
         // The next commit goes on from the last whole frame.
         var after = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await after.Save(
             new User(Guid.NewGuid(), "after")
@@ -167,11 +158,9 @@ public sealed class FileCommitLogTests
             (
                 await new DeterminismVerifyingMemory(
                     new FileMemory(directory, new ExampleBlueprint())
-                )
-                    .All<User>()
+                ).All<User>()
                     .ToListAsync()
-            )
-                .Select(user => user.Username)
+            ).Select(user => user.Username)
                 .Order()
         );
     }

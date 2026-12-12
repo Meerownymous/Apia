@@ -22,14 +22,12 @@ public sealed class ScopedMatchingTests
             new ConditionNotingEntities<Post>(
                 new DeterminismVerifyingMemory(
                     new RamMemory(new ExampleBlueprint())
-                )
-                    .Recall()
+                ).Recall()
                     .Entities<Post>(),
                 askedConditions
             ),
             new ConditionedAuthorScope(Guid.NewGuid())
-        )
-            .Matching(post => post.LikeCount > 3);
+        ).Matching(post => post.LikeCount > 3);
 
         Assert.Equal(2, askedConditions.Single().Count);
     }

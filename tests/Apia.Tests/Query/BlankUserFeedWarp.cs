@@ -15,8 +15,7 @@ public sealed class BlankUserFeedWarp() : UserFeedQuery.WarpEnvelope(
                 LikeCount: 0,
                 CommentCount: 0,
                 CreatedAt: DateTime.UnixEpoch
-            ))
-            .ToAsyncEnumerable(),
+            )).ToAsyncEnumerable(),
     scopes =>
         scopes.Covers<User>()
             || scopes.Covers<Post>()

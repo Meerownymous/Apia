@@ -204,8 +204,7 @@ public sealed class MemoryTests
             (
                 await memory.Matching<Post>(post => post.LikeCount > 3)
                     .ToListAsync()
-            )
-                .Single().Content
+            ).Single().Content
         );
     }
 
@@ -344,10 +343,8 @@ public sealed class MemoryTests
             (
                 await memory.Aggregate(
                     new UserFeedQuery(author.UserId, 20)
-                )
-                    .ToListAsync()
-            )
-                .Single()
+                ).ToListAsync()
+            ).Single()
         );
     }
 
@@ -368,8 +365,7 @@ public sealed class MemoryTests
         Assert.Empty(
             await memory.Aggregate(
                 new UserFeedQuery(author.UserId, 20)
-            )
-                .ToListAsync()
+            ).ToListAsync()
         );
     }
 
@@ -389,8 +385,7 @@ public sealed class MemoryTests
         Assert.Empty(
             await memory.Aggregate(
                 new UserFeedQuery(unstoredAuthor, 20)
-            )
-                .ToListAsync()
+            ).ToListAsync()
         );
     }
 
@@ -443,8 +438,7 @@ public sealed class MemoryTests
             (
                 await memory.Aggregate(
                     new UserFeedQuery(author.UserId, 3)
-                )
-                    .ToListAsync()
+                ).ToListAsync()
             ).Count
         );
     }
@@ -462,13 +456,11 @@ public sealed class MemoryTests
                                 new Post(Guid.NewGuid(), Guid.NewGuid(), "from the warp", 0, DateTime.UnixEpoch)
                             )
                         )
-                )
-                    .Branches()
+                ).Branches()
                     .Branch()
                     .Aggregate(new AllPostsQuery())
                     .ToListAsync()
-            )
-                .Single()
+            ).Single()
                 .Content
         );
 
@@ -482,8 +474,7 @@ public sealed class MemoryTests
                     .With(
                         new GivenPostCountWarp(41)
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch()
                 .Projection(
                     new PostCountQuery(Guid.NewGuid())
@@ -554,17 +545,13 @@ public sealed class MemoryTests
             (
                 await warplessMemory.Aggregate(
                     new UserFeedQuery(author.UserId, 1)
-                )
-                    .ToListAsync()
-            )
-                .Single(),
+                ).ToListAsync()
+            ).Single(),
             (
                 await warpedMemory.Aggregate(
                     new UserFeedQuery(author.UserId, 1)
-                )
-                    .ToListAsync()
-            )
-                .Single()
+                ).ToListAsync()
+            ).Single()
         );
     }
 
@@ -732,10 +719,8 @@ public sealed class MemoryTests
             (
                 await branch.Aggregate(
                     new UserFeedQuery(author.UserId, 1)
-                )
-                    .ToListAsync()
-            )
-                .Single()
+                ).ToListAsync()
+            ).Single()
         );
     }
 
@@ -1018,8 +1003,7 @@ public sealed class MemoryTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            )
-                .Entity<Post>(post.PostId)
+            ).Entity<Post>(post.PostId)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -1053,11 +1037,9 @@ public sealed class MemoryTests
                         .With(
                             new AuthorScope(author)
                         )
-                )
-                    .All<Post>()
+                ).All<Post>()
                     .ToListAsync()
-            )
-                .Count
+            ).Count
         );
     }
 
@@ -1087,11 +1069,9 @@ public sealed class MemoryTests
                         .With(
                             new AuthorScope(author)
                         )
-                )
-                    .Aggregate(new AllPostsQuery())
+                ).Aggregate(new AllPostsQuery())
                     .ToListAsync()
-            )
-                .Single().Content
+            ).Single().Content
         );
     }
 
@@ -1121,11 +1101,9 @@ public sealed class MemoryTests
                     .With(
                         new AuthorScope(reader)
                     )
-            )
-                .Aggregate(
-                    new UserFeedQuery(stranger.UserId, 20)
-                )
-                .ToListAsync()
+            ).Aggregate(
+                new UserFeedQuery(stranger.UserId, 20)
+            ).ToListAsync()
         );
     }
 
@@ -1152,8 +1130,7 @@ public sealed class MemoryTests
                     .With(
                         new AuthorScope(author)
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch();
         await branch.Save(
             new Post(Guid.NewGuid(), author, "mine, staged", 0, DateTime.UtcNow)
@@ -1164,8 +1141,7 @@ public sealed class MemoryTests
             (
                 await branch.Aggregate(new AllPostsQuery())
                     .ToListAsync()
-            )
-                .Select(post => post.Content)
+            ).Select(post => post.Content)
                 .Order()
         );
     }
@@ -1195,8 +1171,7 @@ public sealed class MemoryTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch()
                 .Projection(
                     new PostCountQuery(stranger)
@@ -1233,10 +1208,9 @@ public sealed class MemoryTests
                     .With(
                         new AuthorScope(author)
                     )
+            ).Projection(
+                new PostCountQuery(stranger)
             )
-                .Projection(
-                    new PostCountQuery(stranger)
-                )
         );
     }
 
@@ -1266,11 +1240,9 @@ public sealed class MemoryTests
                         .With(
                             new ConditionedAuthorScope(author)
                         )
-                )
-                    .All<Post>()
+                ).All<Post>()
                     .ToListAsync()
-            )
-                .Single().Content
+            ).Single().Content
         );
     }
 
@@ -1365,8 +1337,7 @@ public sealed class MemoryTests
             (
                 await memory.Matching<Post>(post => post.CreatedAt > cutoff)
                     .ToListAsync()
-            )
-                .Single().Content
+            ).Single().Content
         );
     }
     [SkippableTheory]
@@ -1388,8 +1359,7 @@ public sealed class MemoryTests
             (
                 await memory.All<Post>()
                     .ToListAsync()
-            )
-                .OrderBy(post => post.PostId)
+            ).OrderBy(post => post.PostId)
         );
     }
 
@@ -1481,8 +1451,7 @@ public sealed class MemoryTests
                     .CountAsync(),
                 (
                     await memory.Entity<Comment>(comment.CommentId)
-                )
-                    .Match(found => found.Text, _ => throw new InvalidOperationException("NotFound"))
+                ).Match(found => found.Text, _ => throw new InvalidOperationException("NotFound"))
             )
         );
     }
@@ -1582,8 +1551,7 @@ public sealed class MemoryTests
             (
                 await memory.All<Post>()
                     .ToListAsync()
-            )
-                .OrderBy(post => post.PostId)
+            ).OrderBy(post => post.PostId)
         );
     }
 
@@ -1708,8 +1676,7 @@ public sealed class MemoryTests
                     await memories.Memory(new EmptyWarps())
                         .Aggregate(
                             new TimesAskedResultsQuery([])
-                        )
-                        .ToListAsync()
+                        ).ToListAsync()
                 )
             ).Message
         );

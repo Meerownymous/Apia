@@ -266,8 +266,7 @@ public sealed class ConditionLanguageTests
             new[] { "wanted" },
             await memory.Matching<Post>(post => new[] { wantedId }
                 .Contains(post.AuthorId)
-            )
-                .Select(post => post.Content)
+            ).Select(post => post.Content)
                 .ToListAsync()
         );
     }
@@ -346,8 +345,7 @@ public sealed class ConditionLanguageTests
                         .Matching<Post>(post => new[] { "liked" }
                             .Any(content => content == post.Content)
                         )
-            )
-                .Message
+            ).Message
         );
 
     [SkippableTheory]
@@ -371,8 +369,7 @@ public sealed class ConditionLanguageTests
                             .With(
                                 new MethodCallingAuthorScope(Guid.NewGuid())
                             )
-                    )
-                        .All<Post>()
+                    ).All<Post>()
             ).Message
         );
 
@@ -448,8 +445,7 @@ public sealed class ConditionLanguageTests
                 () =>
                     memories.Memory(new EmptyWarps())
                         .Matching<Post>(post => post.AuthorId == authors.First(named => named != Guid.Empty))
-            )
-                .Message
+            ).Message
         );
     }
 
@@ -478,8 +474,7 @@ public sealed class ConditionLanguageTests
             await memory.Matching<Post>(
                 post => wantedIds.Contains(post.AuthorId),
                 post => alsoWanted.Contains(post.AuthorId)
-            )
-                .Select(post => post.Content)
+            ).Select(post => post.Content)
                 .ToListAsync()
         );
     }
@@ -501,8 +496,7 @@ public sealed class ConditionLanguageTests
                 () =>
                     memories.Memory(new EmptyWarps())
                         .Matching<Post>(post => post.Content.StartsWith("li", StringComparison.Ordinal))
-            )
-                .Message
+            ).Message
         );
 
     [SkippableTheory]
@@ -591,8 +585,7 @@ public sealed class ConditionLanguageTests
                 () =>
                     memories.Memory(new EmptyWarps())
                         .Matching<Album>(album => album.Tracks.Any(track => track.Name == "Dawn"))
-            )
-                .Message
+            ).Message
         );
 
     [SkippableTheory]
@@ -608,8 +601,7 @@ public sealed class ConditionLanguageTests
                         .Matching<Album>(album => album.Tracks.Any(_ => new[] { "Dawn" }
                             .Contains(album.Title)
                         ))
-            )
-                .Message
+            ).Message
         );
 
     [SkippableTheory]

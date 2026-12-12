@@ -49,65 +49,58 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelinesByOwner(owned.Recall())
-        )
-            .Run(
-                new(
-                    Id(person)
-                )
-            );
+        ).Run(
+            new(
+                Id(person)
+            )
+        );
 
     private static Task<IResult> Started(IMemory memory, string person, NewTimeline timeline) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelineCreation(owned.Branches())
-        )
-            .Run(
-                new(
-                    Id(person),
-                    timeline.Title
-                )
+        ).Run(
+            new(
+                Id(person),
+                timeline.Title
             )
-            .Match(
-                started => Results.Ok(started),
-                unacceptable => Results.BadRequest(unacceptable),
-                _ => Results.Conflict()
-            );
+        ).Match(
+            started => Results.Ok(started),
+            unacceptable => Results.BadRequest(unacceptable),
+            _ => Results.Conflict()
+        );
 
     private static Task<IResult> Listed(IMemory memory, string person, Guid timelineId) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new PostsByTimeline(owned.Recall())
-        )
-            .Run(
-                new(
-                    Id(person),
-                    timelineId
-                )
+        ).Run(
+            new(
+                Id(person),
+                timelineId
             )
-            .Match(
-                posts => Results.Ok(posts),
-                _ => Results.NotFound()
-            );
+        ).Match(
+            posts => Results.Ok(posts),
+            _ => Results.NotFound()
+        );
 
     private static Task<IResult> Posted(IMemory memory, Func<DateTime> now, string person, Guid timelineId, NewPost post) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelinePosting(owned.Branches(), now)
-        )
-            .Run(
-                new(
-                    Id(person),
-                    timelineId,
-                    post.Kind,
-                    post.Text
-                )
+        ).Run(
+            new(
+                Id(person),
+                timelineId,
+                post.Kind,
+                post.Text
             )
-            .Match(
-                posted => Results.Ok(posted),
-                _ => Results.NotFound(),
-                unacceptable => Results.BadRequest(unacceptable),
-                _ => Results.Conflict()
-            );
+        ).Match(
+            posted => Results.Ok(posted),
+            _ => Results.NotFound(),
+            unacceptable => Results.BadRequest(unacceptable),
+            _ => Results.Conflict()
+        );
 
     /// <summary>The image whose picture is the request's body, streamed into the memory as it arrives.</summary>
     private static Task<IResult> ImagePosted(IMemory memory, Func<DateTime> now, string person, Guid timelineId, string caption, HttpRequest request) =>
@@ -119,21 +112,19 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
                     now,
                     new GivenContent(request.Body)
                 )
-        )
-            .Run(
-                new(
-                    Id(person),
-                    timelineId,
-                    caption,
-                    request.ContentType ?? string.Empty
-                )
+        ).Run(
+            new(
+                Id(person),
+                timelineId,
+                caption,
+                request.ContentType ?? string.Empty
             )
-            .Match(
-                posted => Results.Ok(posted),
-                _ => Results.NotFound(),
-                unacceptable => Results.BadRequest(unacceptable),
-                _ => Results.Conflict()
-            );
+        ).Match(
+            posted => Results.Ok(posted),
+            _ => Results.NotFound(),
+            unacceptable => Results.BadRequest(unacceptable),
+            _ => Results.Conflict()
+        );
 
     /// <summary>The video whose footage is the request's body, streamed into the memory as it arrives.</summary>
     private static Task<IResult> VideoPosted(IMemory memory, Func<DateTime> now, string person, Guid timelineId, string caption, HttpRequest request) =>
@@ -145,38 +136,34 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
                     now,
                     new GivenContent(request.Body)
                 )
-        )
-            .Run(
-                new(
-                    Id(person),
-                    timelineId,
-                    caption,
-                    request.ContentType ?? string.Empty
-                )
+        ).Run(
+            new(
+                Id(person),
+                timelineId,
+                caption,
+                request.ContentType ?? string.Empty
             )
-            .Match(
-                posted => Results.Ok(posted),
-                _ => Results.NotFound(),
-                unacceptable => Results.BadRequest(unacceptable),
-                _ => Results.Conflict()
-            );
+        ).Match(
+            posted => Results.Ok(posted),
+            _ => Results.NotFound(),
+            unacceptable => Results.BadRequest(unacceptable),
+            _ => Results.Conflict()
+        );
 
     private static Task<IResult> Forgotten(IMemory memory, string person, Guid timelineId) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelineDeletion(owned.Branches())
-        )
-            .Run(
-                new(
-                    Id(person),
-                    timelineId
-                )
+        ).Run(
+            new(
+                Id(person),
+                timelineId
             )
-            .Match(
-                _ => Results.NoContent(),
-                _ => Results.NotFound(),
-                _ => Results.Conflict()
-            );
+        ).Match(
+            _ => Results.NoContent(),
+            _ => Results.NotFound(),
+            _ => Results.Conflict()
+        );
 
     private static Guid Id(string person) =>
         new VisitorIdentity()

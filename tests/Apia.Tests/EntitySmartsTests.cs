@@ -14,8 +14,7 @@ public sealed class EntitySmartsTests
     {
         var branch = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "staged", 0, DateTime.UnixEpoch);
         await branch.Save(post);
@@ -32,8 +31,7 @@ public sealed class EntitySmartsTests
     {
         var branch = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "staged", 0, DateTime.UnixEpoch);
         await branch.Save(post);
@@ -50,8 +48,7 @@ public sealed class EntitySmartsTests
     {
         var branch = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "met", 0, DateTime.UnixEpoch);
         await branch.Save(post);
@@ -71,8 +68,7 @@ public sealed class EntitySmartsTests
         Assert.True(
             await new DeterminismVerifyingMemory(
                 new RamMemory(new ExampleBlueprint())
-            )
-                .Entity<Post>(Guid.NewGuid())
+            ).Entity<Post>(Guid.NewGuid())
                 .Match(_ => false, notFound => true)
         );
 
@@ -81,8 +77,7 @@ public sealed class EntitySmartsTests
         Assert.Empty(
             await new DeterminismVerifyingMemory(
                 new RamMemory(new ExampleBlueprint())
-            )
-                .All<Post>()
+            ).All<Post>()
                 .ToListAsync()
         );
 
@@ -91,8 +86,7 @@ public sealed class EntitySmartsTests
         Assert.Empty(
             await new DeterminismVerifyingMemory(
                 new RamMemory(new ExampleBlueprint())
-            )
-                .Matching<Post>(post => post.LikeCount == 0)
+            ).Matching<Post>(post => post.LikeCount == 0)
                 .ToListAsync()
         );
 

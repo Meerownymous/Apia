@@ -667,8 +667,7 @@ public sealed class BlobTests
                     .With(
                         new ScanOwnerScope(Guid.NewGuid())
                     )
-            )
-                .Entity<AsBlob<Scan>>(id)
+            ).Entity<AsBlob<Scan>>(id)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -699,8 +698,7 @@ public sealed class BlobTests
                     .With(
                         new ScanOwnerScope(Guid.NewGuid())
                     )
-            )
-                .Entity<AsBlob<Poster>>(id)
+            ).Entity<AsBlob<Poster>>(id)
                 .Match(blob => true, _ => false)
         );
     }
@@ -714,8 +712,7 @@ public sealed class BlobTests
         var branch = memories.Memory(
             new EmptyWarps(),
             new WriteAndRemovalNotingContents(given, writtenLocations, [])
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
@@ -1018,8 +1015,7 @@ public sealed class BlobTests
             new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed),
             new AsIdentity<Poster>(poster => poster.PosterId),
             memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>())
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await failingBranch.Save(
             new AsBlob<Poster>(
@@ -1114,8 +1110,7 @@ public sealed class BlobTests
         var branch = memories.Memory(
             new EmptyWarps(),
             new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed)
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
@@ -1148,8 +1143,7 @@ public sealed class BlobTests
         var branch = memories.Memory(
             new EmptyWarps(),
             new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed)
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await branch.Save(
             new AsBlob<Poster>(
@@ -1400,8 +1394,7 @@ public sealed class BlobTests
             new FirstRemovalFailingContents(
                 new RamContents()
             )
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await branch.Save(
             new AsBlob<Scan>(
@@ -1476,8 +1469,7 @@ public sealed class BlobTests
                     .With(
                         new ScanOwnerScope(Guid.NewGuid())
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
@@ -1517,8 +1509,7 @@ public sealed class BlobTests
                     .With(
                         new ScanOwnerScope(Guid.NewGuid())
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<AsBlob<Scan>>(id));

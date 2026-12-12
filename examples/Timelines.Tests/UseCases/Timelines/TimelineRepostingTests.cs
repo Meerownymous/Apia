@@ -39,22 +39,19 @@ public sealed class TimelineRepostingTests
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
             new Seed<Timeline>(reading)
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var repostId = (
             await new TimelineReposting(
                 memory.Branches(),
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-            )
-                .Run(new(person, reading.TimelineId, postId, "Again"))
-        )
-            .Match(
-                post => post.PostId,
-                _ => throw new InvalidOperationException("NotPosted"),
-                _ => throw new InvalidOperationException("NotPosted"),
-                _ => throw new InvalidOperationException("NotPosted"),
-                _ => throw new InvalidOperationException("NotPosted")
-            );
+            ).Run(new(person, reading.TimelineId, postId, "Again"))
+        ).Match(
+            post => post.PostId,
+            _ => throw new InvalidOperationException("NotPosted"),
+            _ => throw new InvalidOperationException("NotPosted"),
+            _ => throw new InvalidOperationException("NotPosted"),
+            _ => throw new InvalidOperationException("NotPosted")
+        );
 
         Assert.Equal(
             imageId,
@@ -83,22 +80,19 @@ public sealed class TimelineRepostingTests
                 new BelongingVideoPost(postId, videoId, "Vienna at night")
             ),
             new Seed<Timeline>(reading)
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var repostId = (
             await new TimelineReposting(
                 memory.Branches(),
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-            )
-                .Run(new(person, reading.TimelineId, postId, "Again"))
-        )
-            .Match(
-                post => post.PostId,
-                _ => throw new InvalidOperationException("NotPosted"),
-                _ => throw new InvalidOperationException("NotPosted"),
-                _ => throw new InvalidOperationException("NotPosted"),
-                _ => throw new InvalidOperationException("NotPosted")
-            );
+            ).Run(new(person, reading.TimelineId, postId, "Again"))
+        ).Match(
+            post => post.PostId,
+            _ => throw new InvalidOperationException("NotPosted"),
+            _ => throw new InvalidOperationException("NotPosted"),
+            _ => throw new InvalidOperationException("NotPosted"),
+            _ => throw new InvalidOperationException("NotPosted")
+        );
 
         Assert.Equal(
             videoId,
@@ -127,13 +121,11 @@ public sealed class TimelineRepostingTests
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
             new Seed<Timeline>(reading)
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await new TimelineReposting(
             memory.Branches(),
             () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-        )
-            .Run(new(person, reading.TimelineId, postId, "Again"));
+        ).Run(new(person, reading.TimelineId, postId, "Again"));
 
         Assert.Equal(
             ["Again"],
@@ -141,8 +133,7 @@ public sealed class TimelineRepostingTests
                 new PostsAndLabelsQuery(
                     new PostsByTimelineQuery(reading.TimelineId)
                 )
-            )
-                .Select(listed => listed.Post.Text)
+            ).Select(listed => listed.Post.Text)
                 .ToListAsync()
         );
     }
@@ -165,8 +156,7 @@ public sealed class TimelineRepostingTests
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), stranger, "Reading")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var strangerTimeline = await memory.All<Timeline>()
             .SingleAsync(timeline => timeline.OwnerId == stranger);
 
@@ -179,10 +169,8 @@ public sealed class TimelineRepostingTests
                             owned.Branches(),
                             () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
                         )
-                )
-                    .Run(new(stranger, strangerTimeline.TimelineId, postId, "Mine now"))
-            )
-                .Match(_ => false, _ => false, noSuchPost => true, _ => false, _ => false)
+                ).Run(new(stranger, strangerTimeline.TimelineId, postId, "Mine now"))
+            ).Match(_ => false, _ => false, noSuchPost => true, _ => false, _ => false)
         );
     }
 
@@ -202,8 +190,7 @@ public sealed class TimelineRepostingTests
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
             new Seed<Timeline>(strangers)
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.True(
             (
@@ -214,10 +201,8 @@ public sealed class TimelineRepostingTests
                             owned.Branches(),
                             () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
                         )
-                )
-                    .Run(new(person, strangers.TimelineId, postId, "Planted"))
-            )
-                .Match(_ => false, noSuchTimeline => true, _ => false, _ => false, _ => false)
+                ).Run(new(person, strangers.TimelineId, postId, "Planted"))
+            ).Match(_ => false, noSuchTimeline => true, _ => false, _ => false, _ => false)
         );
     }
 
@@ -235,15 +220,13 @@ public sealed class TimelineRepostingTests
                 new BelongingPost(postId, "just words")
             ),
             new Seed<Timeline>(reading)
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.True(
             await new TimelineReposting(
                 memory.Branches(),
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-            )
-                .Run(new(person, reading.TimelineId, postId, "Again"))
+            ).Run(new(person, reading.TimelineId, postId, "Again"))
                 .Match(_ => false, _ => false, _ => false, unacceptable => true, _ => false)
         );
     }
@@ -264,8 +247,7 @@ public sealed class TimelineRepostingTests
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
             new Seed<Timeline>(reading)
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.True(
             await new TimelineReposting(
@@ -276,8 +258,7 @@ public sealed class TimelineRepostingTests
                             .Run(new(person, postId))
                 ),
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-            )
-                .Run(new(person, reading.TimelineId, postId, "Again"))
+            ).Run(new(person, reading.TimelineId, postId, "Again"))
                 .Match(_ => false, _ => false, _ => false, _ => false, stale => true)
         );
     }
@@ -298,8 +279,7 @@ public sealed class TimelineRepostingTests
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
             new Seed<Timeline>(reading)
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await new TimelineReposting(
             new CommitRacingBranches(
                 memory.Branches(),
@@ -308,8 +288,7 @@ public sealed class TimelineRepostingTests
                         .Run(new(person, postId))
             ),
             () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-        )
-            .Run(new(person, reading.TimelineId, postId, "Again"));
+        ).Run(new(person, reading.TimelineId, postId, "Again"));
 
         Assert.Empty(
             await memory.All<Post>()
@@ -333,8 +312,7 @@ public sealed class TimelineRepostingTests
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
             new Seed<Timeline>(reading)
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.True(
             await new TimelineReposting(
@@ -345,8 +323,7 @@ public sealed class TimelineRepostingTests
                             .Run(new(person, reading.TimelineId))
                 ),
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-            )
-                .Run(new(person, reading.TimelineId, postId, "Again"))
+            ).Run(new(person, reading.TimelineId, postId, "Again"))
                 .Match(_ => false, _ => false, _ => false, _ => false, stale => true)
         );
     }
@@ -369,22 +346,19 @@ public sealed class TimelineRepostingTests
                 new BelongingShowingPost(postId, "Vienna at night", image, video)
             ),
             new Seed<Timeline>(reading)
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var repostId = (
             await new TimelineReposting(
                 memory.Branches(),
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-            )
-                .Run(new(person, reading.TimelineId, postId, "Again"))
-        )
-            .Match(
-                post => post.PostId,
-                _ => throw new InvalidOperationException("NotPosted"),
-                _ => throw new InvalidOperationException("NotPosted"),
-                _ => throw new InvalidOperationException("NotPosted"),
-                _ => throw new InvalidOperationException("NotPosted")
-            );
+            ).Run(new(person, reading.TimelineId, postId, "Again"))
+        ).Match(
+            post => post.PostId,
+            _ => throw new InvalidOperationException("NotPosted"),
+            _ => throw new InvalidOperationException("NotPosted"),
+            _ => throw new InvalidOperationException("NotPosted"),
+            _ => throw new InvalidOperationException("NotPosted")
+        );
 
         Assert.Equal(
             [image, video],

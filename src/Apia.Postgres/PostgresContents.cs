@@ -157,8 +157,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
                 + $"create table if not exists {Table()} "
                 + "(id uuid not null, part integer not null, data bytea not null, primary key (id, part))",
                 connection
-            )
-                .ExecuteNonQueryAsync();
+            ).ExecuteNonQueryAsync();
         }
         catch (PostgresException exception) when (
             exception.SqlState is PostgresErrorCodes.UniqueViolation
@@ -285,8 +284,7 @@ public sealed class PostgresContents(IDocumentStore store) : IContents
         public override int Read(byte[] buffer, int offset, int count) =>
             ReadAsync(
                 buffer.AsMemory(offset, count)
-            )
-                .AsTask()
+            ).AsTask()
                 .GetAwaiter()
                 .GetResult();
 

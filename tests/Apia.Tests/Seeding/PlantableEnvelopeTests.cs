@@ -14,8 +14,7 @@ public sealed class PlantableEnvelopeTests
         var memory = new JoinedBlueprint(
             new EntityBlueprint<User>(user => user.UserId),
             new EntityBlueprint<Post>(post => post.PostId)
-        )
-            .In(backend);
+        ).In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
         await new GreetingUser(ada)
             .Plant(memory);
@@ -34,16 +33,14 @@ public sealed class PlantableEnvelopeTests
         var memory = new JoinedBlueprint(
             new EntityBlueprint<User>(user => user.UserId),
             new EntityBlueprint<Post>(post => post.PostId)
-        )
-            .In(backend);
+        ).In(backend);
         var userId = Guid.NewGuid();
         await new GreetingUser(
             new User(userId, "Ada")
-        )
-            .Stage(
-                memory.Branches()
-                    .Branch()
-            );
+        ).Stage(
+            memory.Branches()
+                .Branch()
+        );
 
         Assert.True(
             await memory.Entity<User>(userId)

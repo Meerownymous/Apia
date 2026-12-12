@@ -31,8 +31,7 @@ public sealed class PostgresMemoryTests
                 $"apia_{Guid.NewGuid():N}",
                 new EntityBlueprint<Post>(new PostIdentity())
             )
-        )
-            .Branches()
+        ).Branches()
             .Branch();
 
         Assert.Contains(
@@ -62,8 +61,7 @@ public sealed class PostgresMemoryTests
                         $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
                         $"apia_{Guid.NewGuid():N}"
                     )
-                )
-                    .Entity<Note>(Guid.NewGuid())
+                ).Entity<Note>(Guid.NewGuid())
         );
     }
 
@@ -81,8 +79,7 @@ public sealed class PostgresMemoryTests
                         $"apia_{Guid.NewGuid():N}",
                         new EntityBlueprint<Post>(new PostIdentity())
                     )
-                )
-                    .Entity<Post>(Guid.NewGuid())
+                ).Entity<Post>(Guid.NewGuid())
         );
     }
 
@@ -96,8 +93,7 @@ public sealed class PostgresMemoryTests
                 $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
                 $"apia_{Guid.NewGuid():N}"
             )
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await branch.Delete<Note>(Guid.NewGuid());
 
@@ -116,8 +112,7 @@ public sealed class PostgresMemoryTests
                 new EntityBlueprint<User>(user => user.UserId),
                 new EntityBlueprint<Post>(post => post.PostId)
             )
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await branch.Save(ada);
         await branch.Commit();
@@ -140,8 +135,7 @@ public sealed class PostgresMemoryTests
                 $"apia_{Guid.NewGuid():N}",
                 new EntityBlueprint<Post>(new PostIdentity())
             )
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await branch.Delete<Post>(Guid.NewGuid());
 
@@ -167,8 +161,7 @@ public sealed class PostgresMemoryTests
                 await new EntityBlueprint<Post>(each => each.PostId)
                     .In(backend)
                     .Entity<Post>(post.PostId)
-            )
-                .Match(post => true, _ => false)
+            ).Match(post => true, _ => false)
         );
     }
 
@@ -228,8 +221,7 @@ public sealed class PostgresMemoryTests
         Assert.True(
             (
                 await memory.Entity<Post>(post.PostId)
-            )
-                .Match(_ => false, notFound => true)
+            ).Match(_ => false, notFound => true)
         );
     }
 
@@ -258,10 +250,8 @@ public sealed class PostgresMemoryTests
                     await gate.Task;
                     return (
                         await memory.Entity<Post>(post.PostId)
-                    )
-                        .Match(_ => 1, _ => 0);
-                }))
-                .ToList();
+                    ).Match(_ => 1, _ => 0);
+                })).ToList();
             gate.SetResult();
             count += (await Task.WhenAll(reads))
                 .Sum();
@@ -313,8 +303,7 @@ public sealed class PostgresMemoryTests
                             return await branch.Commit();
                         })
                 )
-            )
-                .Count(outcome => outcome.Match(committed => true, _ => false))
+            ).Count(outcome => outcome.Match(committed => true, _ => false))
         );
     }
 
@@ -386,8 +375,7 @@ public sealed class PostgresMemoryTests
             .Select(_ =>
                 memory.All<User>()
                     .GetAsyncEnumerator()
-            )
-            .ToList();
+            ).ToList();
         foreach (var stream in streams)
             await stream.MoveNextAsync();
         var exception = await Record.ExceptionAsync(() =>
@@ -427,8 +415,7 @@ public sealed class PostgresMemoryTests
                 ),
                 new ExampleBlueprint()
             )
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await branch.Save(
             new User(Guid.NewGuid(), "Ada")
@@ -466,8 +453,7 @@ public sealed class PostgresMemoryTests
                 ),
                 new ExampleBlueprint()
             )
-        )
-            .Branches();
+        ).Branches();
         await Task.WhenAll(
             Enumerable.Range(0, 16)
                 .Select(async index =>
@@ -508,8 +494,7 @@ public sealed class PostgresMemoryTests
                 ),
                 new ExampleBlueprint()
             )
-        )
-            .Branches();
+        ).Branches();
 
         Assert.Equal(
             16,
@@ -525,8 +510,7 @@ public sealed class PostgresMemoryTests
                             return await branch.Commit();
                         })
                 )
-            )
-                .Count(outcome => outcome.Match(committed => true, _ => false))
+            ).Count(outcome => outcome.Match(committed => true, _ => false))
         );
     }
 
@@ -541,10 +525,9 @@ public sealed class PostgresMemoryTests
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
             new ExampleBlueprint()
-        )
-            .Projection(
-                new TimesAskedQuery(askings)
-            );
+        ).Projection(
+            new TimesAskedQuery(askings)
+        );
 
         Assert.Equal([1], askings);
     }
@@ -566,8 +549,7 @@ public sealed class PostgresMemoryTests
                     ),
                 new EntityBlueprint<Post>(post => post.PostId)
             )
-        )
-            .Branches();
+        ).Branches();
         var firstBranch = branches.Branch();
         await firstBranch.Save(
             new Post(Guid.NewGuid(), author, "the first", 0, DateTime.UtcNow)

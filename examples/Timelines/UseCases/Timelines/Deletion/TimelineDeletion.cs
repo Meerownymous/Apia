@@ -47,8 +47,7 @@ public sealed class TimelineDeletion(IBranches branches)
     private static async Task<IReadOnlyCollection<Post>> Posts(IRecall recall, Guid timelineId) => await
         recall.Aggregate(
             new PostsByTimelineQuery(timelineId)
-        )
-            .ToListAsync();
+        ).ToListAsync();
 
     /// <summary>Deletes every tag on any of the posts.</summary>
     private static async Task DeleteTags(IBranch branch, IReadOnlyCollection<Post> posts)

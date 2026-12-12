@@ -70,8 +70,7 @@ public sealed class PublicationFinishingStoreTests
             post,
             await reading.WaitAsync(
                 TimeSpan.FromSeconds(90)
-            )
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+            ).Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
         await commit;
     }

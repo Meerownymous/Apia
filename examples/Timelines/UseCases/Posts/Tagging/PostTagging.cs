@@ -23,8 +23,7 @@ public sealed class PostTagging(IBranches branches)
             .Require(
                 !string.IsNullOrWhiteSpace(wish.Label),
                 () => new Unacceptable("A tag needs a label.")
-            )
-            .Then(async () =>
+            ).Then(async () =>
             {
                 await branch.Save(tag);
                 return await branch.Commit() is { Value: Stale stale } ? stale : tag;

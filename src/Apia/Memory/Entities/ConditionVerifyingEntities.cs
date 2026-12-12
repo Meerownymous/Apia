@@ -19,8 +19,7 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
             conditions.Select(condition =>
                 new LanguageVerifyingCondition(condition)
                     .Statement()
-            )
-                .ToArray()
+            ).ToArray()
         );
 
     /// <summary>

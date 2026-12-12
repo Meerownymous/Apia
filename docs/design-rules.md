@@ -472,8 +472,7 @@ await new Seed<Timeline>(
         "Café Central",
         new BelongingTags("vienna")
     )
-)
-    .Plant(memory);
+).Plant(memory);
 ```
 
 - What belongs to an entity is handed to its seed as `IBelonging<T>`, so the test shows the whole situation. Its name
@@ -507,14 +506,16 @@ await new Seed<Timeline>(
 ### Layout
 
 - A line holds one step, whatever its length:
-  - A call behind the first of its chain begins a line.
+  - A call behind the first of its chain begins a line, unless it follows a closing line.
   - Where a call holds a call that takes arguments, each of its arguments begins a line.
   - A body of more than one step begins on the line under its `=>`, and the source of a `foreach` under its `in`.
   - A call without arguments, a target-typed `new(…)` and a lambda holding one call count as values.
 - A closing parenthesis stands level with the line that opened its pair. Where a pair spans lines, the `)` begins a line
   of its own, behind at most the other closing signs of the same level, and what lies between stands one level deeper.
+- A call follows the closing line before it: where a line begins with closing signs and holds nothing else, the next
+  `.` stands behind them, `).Plant(memory);`.
 - A broken chain keeps one step on its first line, a name with its first call or a construction by itself. Every further
-  call has a line of its own, one level under that line.
+  call has a line of its own, one level under that line, or follows the closing line there.
 - A broken conditional keeps its condition on the first line, and `?` and `:` each begin a line one level deeper; two
   levels where the condition is a broken chain.
 - A broken expression body ends its signature line with `=>`, or with `=> await` where the body awaits, and the
@@ -532,8 +533,7 @@ await recall
         new PostsAndLabelsQuery(
             new PostsByOwnerAndTagQuery(wish.OwnerId, wish.Label)
         )
-    )
-    .ToListAsync()
+    ).ToListAsync()
 ```
 
 ## Prose
@@ -598,6 +598,7 @@ await recall
 | APIA2003 | warns | A broken conditional begins a line with `?` and with `:`. |
 | APIA2004 | warns | A broken expression body begins below its `=>`, and `await` stands beside the arrow. |
 | APIA2005 | warns | A line holds one step. |
+| APIA2006 | warns | A call follows the closing line before it. |
 | APIA3001 | warns | A method, accessor, local function or lambda holds one return statement. |
 | APIA3002 | warns | A local that a declaration gives a value and that is read once is written where it is read, wherever its value can stand there. |
 | APIA4001 | fails | A class carries a word of its own and the noun of its interface, in the interface's number; conditions, use cases and what an interface in -able describes pass. |

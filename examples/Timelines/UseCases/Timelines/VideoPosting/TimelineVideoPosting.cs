@@ -23,8 +23,7 @@ public sealed class TimelineVideoPosting(IBranches branches, Func<DateTime> now,
             .Require(
                 Acceptable(wish),
                 () => Refusal(wish)
-            )
-            .Then(async () =>
+            ).Then(async () =>
             {
                 await branch.Save(post);
                 await branch.Save(video);

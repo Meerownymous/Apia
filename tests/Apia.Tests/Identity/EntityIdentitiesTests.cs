@@ -16,8 +16,7 @@ public sealed class EntityIdentitiesTests
             user.UserId,
             new IdVerifyingIdentity<User>(
                 new EntityIdentities<User>(each => each.UserId)
-            )
-                .Of(user)
+            ).Of(user)
         );
     }
 

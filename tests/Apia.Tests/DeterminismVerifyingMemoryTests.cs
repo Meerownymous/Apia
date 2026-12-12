@@ -38,8 +38,7 @@ public sealed class DeterminismVerifyingMemoryTests
                     await VerifyingMemory()
                         .Aggregate(
                             new TimesAskedResultsQuery([])
-                        )
-                        .ToListAsync()
+                        ).ToListAsync()
                 )
             ).Message
         );
@@ -75,8 +74,7 @@ public sealed class DeterminismVerifyingMemoryTests
                         .Branch()
                         .Aggregate(
                             new TimesAskedResultsQuery([])
-                        )
-                        .ToListAsync()
+                        ).ToListAsync()
                 )
             ).Message
         );
@@ -97,10 +95,9 @@ public sealed class DeterminismVerifyingMemoryTests
                                 ),
                             new ExampleBlueprint()
                         )
+                    ).Projection(
+                        new PostCountQuery(Guid.Empty)
                     )
-                        .Projection(
-                            new PostCountQuery(Guid.Empty)
-                        )
                 )
             ).Message
         );
@@ -163,8 +160,7 @@ public sealed class DeterminismVerifyingMemoryTests
                                     : AsyncEnumerable.Repeat(1, 1)
                                         .Select<int, int>(_ => throw new InvalidOperationException("asked again"));
                             })
-                        )
-                        .ToListAsync()
+                        ).ToListAsync()
                 )
             ).Message
         );
@@ -259,8 +255,7 @@ public sealed class DeterminismVerifyingMemoryTests
                     recall.All<Post>()
                         .Select(stored => stored with { })
                 )
-            )
-                .ToListAsync()
+            ).ToListAsync()
         );
     }
 
@@ -279,8 +274,7 @@ public sealed class DeterminismVerifyingMemoryTests
                         return (askings.Count == 1 ? new[] { 1, 2 } : new[] { 2, 1 })
                             .ToAsyncEnumerable();
                     })
-                )
-                .ToListAsync()
+                ).ToListAsync()
         );
     }
 
@@ -322,8 +316,7 @@ public sealed class DeterminismVerifyingMemoryTests
         Assert.Single(
             await memory.Aggregate(
                 new AsAggregateQuery<AsBlob<Poster>>(recall => recall.All<AsBlob<Poster>>())
-            )
-                .ToListAsync()
+            ).ToListAsync()
         );
     }
 

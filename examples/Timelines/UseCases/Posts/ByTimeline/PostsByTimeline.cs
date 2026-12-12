@@ -18,8 +18,7 @@ public sealed class PostsByTimeline(IRecall recall)
                 new PostsAndLabelsQuery(
                     new PostsByTimelineQuery(wish.TimelineId)
                 )
-            )
-                .ToListAsync();
+            ).ToListAsync();
     })
 {
     /// <summary>A person's wish to read the posts of one of their timelines.</summary>

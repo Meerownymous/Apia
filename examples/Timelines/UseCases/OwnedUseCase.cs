@@ -24,8 +24,7 @@ public sealed class OwnedUseCase<TWish, TOutcome>(
                     wishAsOwnerId(wish)
                 )
             )
-        )
-            .Run(wish)
+        ).Run(wish)
     )
 {
     /// <summary>Timelines, posts, tags, images and videos, each visible and writable for this owner alone.</summary>
@@ -33,17 +32,13 @@ public sealed class OwnedUseCase<TWish, TOutcome>(
         new EmptyScopes()
             .With(
                 new OwnerScope<Timeline>(timeline => timeline.OwnerId, ownerId)
-            )
-            .With(
+            ).With(
                 new OwnerScope<Post>(post => post.OwnerId, ownerId)
-            )
-            .With(
+            ).With(
                 new OwnerScope<Tag>(tag => tag.OwnerId, ownerId)
-            )
-            .With(
+            ).With(
                 new BlobOwnerScope<Image>(image => image.OwnerId, ownerId)
-            )
-            .With(
+            ).With(
                 new BlobOwnerScope<Video>(video => video.OwnerId, ownerId)
             );
 }

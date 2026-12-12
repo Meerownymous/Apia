@@ -117,8 +117,7 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
                     entity.Value.Version,
                     json.Body(entity.Value.Entity)
                 )
-            )
-            .ToList();
+            ).ToList();
         var entries = Logged(logState);
         var ids = saved.Keys.Where(id => !removedIds.Contains(id))
             .Concat(removedIds)
@@ -148,8 +147,7 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
                     Logged(ids, entries)
                 ),
                 readers
-            )
-                .Select<Erasure, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(erasure => erasure)
+            ).Select<Erasure, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(erasure => erasure)
         );
         steps.Add(
             new Leftover(

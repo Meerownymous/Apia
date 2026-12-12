@@ -82,8 +82,7 @@ public sealed class TimelineSiteTests
         await new TravelTimeline(
             new Visitor("ada"),
             timelineId
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -118,8 +117,7 @@ public sealed class TimelineSiteTests
                 new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
                 "Café Central"
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -144,8 +142,7 @@ public sealed class TimelineSiteTests
             new Visitor("ada"),
             Guid.NewGuid(),
             new BelongingPost(postId, "Café Central")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -175,8 +172,7 @@ public sealed class TimelineSiteTests
             new Visitor("ada"),
             timelineId,
             new BelongingPost(postId, "Gone")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -199,8 +195,7 @@ public sealed class TimelineSiteTests
         await new TravelTimeline(
             new Visitor("ada"),
             timelineId
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -226,8 +221,7 @@ public sealed class TimelineSiteTests
         await new TravelTimeline(
             new Visitor("ada"),
             timelineId
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -253,8 +247,7 @@ public sealed class TimelineSiteTests
         await new TravelTimeline(
             new Visitor("ada"),
             timelineId
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -289,8 +282,7 @@ public sealed class TimelineSiteTests
                 Guid.NewGuid(),
                 new BelongingImagePost(postId, imageId, "Vienna")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -312,8 +304,7 @@ public sealed class TimelineSiteTests
         await new TravelTimeline(
             new Visitor("ada"),
             timelineId
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -342,8 +333,7 @@ public sealed class TimelineSiteTests
         await new TravelTimeline(
             new Visitor("ada"),
             timelineId
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -376,8 +366,7 @@ public sealed class TimelineSiteTests
         await new TravelTimeline(
             new Visitor("ada"),
             timelineId
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -404,8 +393,7 @@ public sealed class TimelineSiteTests
         await new TravelTimeline(
             new Visitor("ada"),
             timelineId
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address(), Timeout = TimeSpan.FromMinutes(5) };
@@ -431,8 +419,7 @@ public sealed class TimelineSiteTests
         await new TravelTimeline(
             new Visitor("ada"),
             timelineId
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -467,8 +454,7 @@ public sealed class TimelineSiteTests
                 Guid.NewGuid(),
                 new BelongingVideoPost(postId, videoId, "Vienna")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -503,8 +489,7 @@ public sealed class TimelineSiteTests
                 new BelongingImagePost(postId, imageId, "Vienna")
             ),
             new TravelTimeline(ada, readingId)
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -542,8 +527,7 @@ public sealed class TimelineSiteTests
                 travelId,
                 new BelongingImagePost(postId, imageId, "Vienna")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -562,8 +546,7 @@ public sealed class TimelineSiteTests
         await new TravelTimeline(
             new Visitor("ada"),
             timelineId
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -583,8 +566,7 @@ public sealed class TimelineSiteTests
         await new TravelTimeline(
             new Visitor("ada"),
             timelineId
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -604,8 +586,7 @@ public sealed class TimelineSiteTests
             new Visitor("ada"),
             timelineId,
             new BelongingPost(Guid.NewGuid(), "Vienna")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -625,8 +606,7 @@ public sealed class TimelineSiteTests
             new Visitor("ada"),
             timelineId,
             new BelongingPost(Guid.NewGuid(), "Vienna")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -649,8 +629,7 @@ public sealed class TimelineSiteTests
             new Visitor("ada"),
             timelineId,
             new BelongingPost(Guid.NewGuid(), "Vienna")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -673,8 +652,7 @@ public sealed class TimelineSiteTests
             new Visitor("ada"),
             Guid.NewGuid(),
             new BelongingPost(postId, "Vienna")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -707,8 +685,7 @@ public sealed class TimelineSiteTests
                     "mine"
                 )
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -728,8 +705,7 @@ public sealed class TimelineSiteTests
             new Visitor("ada"),
             Guid.NewGuid(),
             new BelongingPost(postId, "Vienna")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -792,8 +768,7 @@ public sealed class TimelineSiteTests
         await new TravelTimeline(
             new Visitor("ada"),
             timelineId
-        )
-            .Plant(memory);
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };

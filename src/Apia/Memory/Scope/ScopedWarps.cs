@@ -16,14 +16,13 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                 query,
                 recall,
                 new IsInScope<T>(scopes)
+            ).Match(
+                results =>
+                    OneOf<IAsyncEnumerable<T>, None>.FromT0(
+                        Included(results)
+                    ),
+                none => none
             )
-                .Match(
-                    results =>
-                        OneOf<IAsyncEnumerable<T>, None>.FromT0(
-                            Included(results)
-                        ),
-                    none => none
-                )
             : new None(query.GetType());
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall) =>

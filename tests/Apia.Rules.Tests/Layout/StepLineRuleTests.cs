@@ -255,4 +255,25 @@ public sealed class StepLineRuleTests
                 """
             )
         );
+
+    [Fact]
+    public void Rule_PassesALaterCallBehindAClosingLine() =>
+        Assert.Empty(
+            new ReportedIds(
+                new StepLineRule(),
+                """
+                using System.Linq;
+
+                public class Sum
+                {
+                    public int Value(int[] numbers)
+                    {
+                        return numbers.Where(
+                            n => n > 0
+                        ).Count();
+                    }
+                }
+                """
+            )
+        );
 }

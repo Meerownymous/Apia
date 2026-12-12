@@ -20,8 +20,7 @@ public sealed class TimelinePosting(IBranches branches, Func<DateTime> now)
             .Require(
                 Acceptable(wish),
                 () => Refusal(wish)
-            )
-            .Then(async () =>
+            ).Then(async () =>
             {
                 await branch.Save(post);
                 return await branch.Commit() is { Value: Stale stale } ? stale : post;

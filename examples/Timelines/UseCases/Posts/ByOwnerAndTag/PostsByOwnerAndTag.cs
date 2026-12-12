@@ -11,8 +11,7 @@ public sealed class PostsByOwnerAndTag(IRecall recall) : UseCaseEnvelope<PostsBy
                 new PostsAndLabelsQuery(
                     new PostsByOwnerAndTagQuery(wish.OwnerId, wish.Label)
                 )
-            )
-            .ToListAsync()
+            ).ToListAsync()
 )
 {
     /// <summary>A person's wish to find all their posts carrying a label, wherever they put them.</summary>

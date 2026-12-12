@@ -23,14 +23,13 @@ public sealed class PostDeletion(IBranches branches)
         return await answer.Require(
             foundPost.Match(post => true, _ => false),
             () => new NoSuchPost(wish.PostId)
-        )
-            .Then(async () =>
-            {
-                await branch.Delete<Post>(wish.PostId);
-                await DeleteTags(branch, wish.PostId);
-                await DeleteUnshownBlobs(branch, forgottenPosts);
-                return await branch.Commit() is { Value: Stale stale } ? stale : new Deleted(wish.PostId);
-            });
+        ).Then(async () =>
+        {
+            await branch.Delete<Post>(wish.PostId);
+            await DeleteTags(branch, wish.PostId);
+            await DeleteUnshownBlobs(branch, forgottenPosts);
+            return await branch.Commit() is { Value: Stale stale } ? stale : new Deleted(wish.PostId);
+        });
     })
 {
     /// <summary>A person's wish to forget one of their posts.</summary>

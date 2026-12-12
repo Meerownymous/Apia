@@ -23,11 +23,9 @@ public sealed class WarpsWithAggregateTests
                     new AllPostsQuery(),
                     new DeterminismVerifyingMemory(
                         new RamMemory(new ExampleBlueprint())
-                    )
-                        .Recall(),
+                    ).Recall(),
                     new AlwaysTrue<Post>()
-                )
-                .Match(_ => false, none => true)
+                ).Match(_ => false, none => true)
         );
 
     [Fact]
@@ -75,8 +73,7 @@ public sealed class WarpsWithAggregateTests
             new EmptyWarps()
                 .With(
                     new GivenPostCountWarp(41)
-                )
-                .With(new BlankUserFeedWarp())
+                ).With(new BlankUserFeedWarp())
                 .Bypasses(
                     new PostCountQuery(Guid.NewGuid()),
                     new EmptyScopes()

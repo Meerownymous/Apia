@@ -30,8 +30,7 @@ public sealed class RacingCommitTests
                 .Select(_ =>
                     memory.Branches()
                         .Branch()
-                )
-                .ToList();
+                ).ToList();
             foreach (var branch in racingBranches)
             {
                 await branch.Entity<User>(user.UserId);
@@ -45,8 +44,7 @@ public sealed class RacingCommitTests
                 {
                     await release.Task;
                     return await branch.Commit();
-                }))
-                .ToList();
+                })).ToList();
             release.SetResult();
             commitCounts.Add(
                 (await Task.WhenAll(commits))
@@ -70,8 +68,7 @@ public sealed class RacingCommitTests
                 .Select(_ =>
                     memory.Branches()
                         .Branch()
-                )
-                .ToList();
+                ).ToList();
             foreach (var branch in racingBranches)
             {
                 await branch.Entity<User>(user.UserId);
@@ -85,8 +82,7 @@ public sealed class RacingCommitTests
                 {
                     await release.Task;
                     return await branch.Commit();
-                }))
-                .ToList();
+                })).ToList();
             release.SetResult();
             commitCounts.Add(
                 (await Task.WhenAll(commits))
@@ -108,8 +104,7 @@ public sealed class RacingCommitTests
                 .Select(_ =>
                     memory.Branches()
                         .Branch()
-                )
-                .ToList();
+                ).ToList();
             foreach (var branch in racingBranches)
                 await branch.Save(
                     new User(Guid.NewGuid(), $"round-{round}")
@@ -122,8 +117,7 @@ public sealed class RacingCommitTests
                 {
                     await release.Task;
                     return await branch.Commit();
-                }))
-                .ToList();
+                })).ToList();
             release.SetResult();
             commitCounts.Add(
                 (await Task.WhenAll(commits))
@@ -148,8 +142,7 @@ public sealed class RacingCommitTests
                 .Select(_ =>
                     memory.Branches()
                         .Branch()
-                )
-                .ToList();
+                ).ToList();
             foreach (var branch in racingBranches)
             {
                 var user = new User(Guid.NewGuid(), $"round-{round}");
@@ -164,8 +157,7 @@ public sealed class RacingCommitTests
                 {
                     await release.Task;
                     return await branch.Commit();
-                }))
-                .ToList();
+                })).ToList();
             release.SetResult();
             commitCounts.Add(
                 (await Task.WhenAll(commits))
@@ -196,8 +188,7 @@ public sealed class RacingCommitTests
             await seedingBranch.Commit();
             var racingBranches = users.Select(user => (Branch: memory.Branches()
                 .Branch(), User: user
-            ))
-                .ToList();
+            )).ToList();
             foreach (var (branch, user) in racingBranches)
             {
                 await branch.Entity<User>(user.UserId);
@@ -211,8 +202,7 @@ public sealed class RacingCommitTests
                 {
                     await release.Task;
                     return await racer.Branch.Commit();
-                }))
-                .ToList();
+                })).ToList();
             release.SetResult();
             commitCounts.Add(
                 (await Task.WhenAll(commits))
@@ -254,8 +244,7 @@ public sealed class RacingCommitTests
                 {
                     await release.Task;
                     return await branch.Commit();
-                }))
-                .ToList();
+                })).ToList();
             release.SetResult();
             commitCounts.Add(
                 (await Task.WhenAll(commits))
@@ -286,8 +275,7 @@ public sealed class RacingCommitTests
                         .Branch(),
                     Own: new User(Guid.NewGuid(), "own"),
                     Contesting: index % 2 == 0
-                ))
-                .ToList();
+                )).ToList();
             foreach (var (branch, own, contesting) in racingBranches)
             {
                 await branch.Entity<User>(own.UserId);
@@ -305,8 +293,7 @@ public sealed class RacingCommitTests
                 {
                     await release.Task;
                     return (racer.Own, Outcome: await racer.Branch.Commit());
-                }))
-                .ToList();
+                })).ToList();
             release.SetResult();
             foreach (var (own, _) in
                 (await Task.WhenAll(commits))
@@ -342,8 +329,7 @@ public sealed class RacingCommitTests
                 .Select(_ =>
                     memory.Branches()
                         .Branch()
-                )
-                .ToList();
+                ).ToList();
             foreach (var branch in racingBranches)
             {
                 var postCount = await branch.Projection(
@@ -362,8 +348,7 @@ public sealed class RacingCommitTests
                 {
                     await release.Task;
                     return await branch.Commit();
-                }))
-                .ToList();
+                })).ToList();
             release.SetResult();
             commitCounts.Add(
                 (await Task.WhenAll(commits))
@@ -404,8 +389,7 @@ public sealed class RacingCommitTests
                 .Select(_ =>
                     warpedMemory.Branches()
                         .Branch()
-                )
-                .ToList();
+                ).ToList();
             foreach (var branch in racingBranches)
             {
                 var postCount = await branch.Projection(
@@ -424,8 +408,7 @@ public sealed class RacingCommitTests
                 {
                     await release.Task;
                     return await branch.Commit();
-                }))
-                .ToList();
+                })).ToList();
             release.SetResult();
             commitCounts.Add(
                 (await Task.WhenAll(commits))

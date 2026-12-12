@@ -32,8 +32,7 @@ public sealed class OwnedUseCaseTests
                             .Entity<Timeline>(timelineId)
                             .Match(timeline => true, _ => false)
                     )
-            )
-                .Run(travel.TimelineId)
+            ).Run(travel.TimelineId)
         );
     }
 
@@ -56,8 +55,7 @@ public sealed class OwnedUseCaseTests
                             .Entity<Timeline>(timelineId)
                             .Match(timeline => true, _ => false)
                     )
-            )
-                .Run(travel.TimelineId)
+            ).Run(travel.TimelineId)
         );
     }
 
@@ -80,10 +78,9 @@ public sealed class OwnedUseCaseTests
                                 .Save(timeline);
                             return true;
                         })
+                ).Run(
+                    new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel")
                 )
-                    .Run(
-                        new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel")
-                    )
         );
     }
 
@@ -100,8 +97,7 @@ public sealed class OwnedUseCaseTests
                 travel,
                 new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.True(
             await new OwnedUseCase<Guid, bool>(
@@ -113,8 +109,7 @@ public sealed class OwnedUseCaseTests
                             .Entity<AsBlob<Image>>(imageId)
                             .Match(blob => true, _ => false)
                     )
-            )
-                .Run(imageId)
+            ).Run(imageId)
         );
     }
 
@@ -131,8 +126,7 @@ public sealed class OwnedUseCaseTests
                 travel,
                 new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.False(
             await new OwnedUseCase<Guid, bool>(
@@ -144,8 +138,7 @@ public sealed class OwnedUseCaseTests
                             .Entity<AsBlob<Image>>(imageId)
                             .Match(blob => true, _ => false)
                     )
-            )
-                .Run(imageId)
+            ).Run(imageId)
         );
     }
 
@@ -162,8 +155,7 @@ public sealed class OwnedUseCaseTests
                 travel,
                 new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () =>
@@ -178,8 +170,7 @@ public sealed class OwnedUseCaseTests
                                 .Delete<AsBlob<Image>>(imageId);
                             return true;
                         })
-                )
-                    .Run(imageId)
+                ).Run(imageId)
         );
     }
 
@@ -196,8 +187,7 @@ public sealed class OwnedUseCaseTests
                 travel,
                 new BelongingVideoPost(Guid.NewGuid(), videoId, "Vienna at night")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.False(
             await new OwnedUseCase<Guid, bool>(
@@ -209,8 +199,7 @@ public sealed class OwnedUseCaseTests
                             .Entity<AsBlob<Video>>(id)
                             .Match(blob => true, _ => false)
                     )
-            )
-                .Run(videoId)
+            ).Run(videoId)
         );
     }
 }

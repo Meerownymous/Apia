@@ -65,8 +65,7 @@ public sealed class AnswerComparisonTests
         await askingBranch
             .Aggregate(
                 new UserFeedQuery(author.UserId, 10)
-            )
-            .ToListAsync();
+            ).ToListAsync();
         var meddlingBranch = memory.Branches()
             .Branch();
         await meddlingBranch.Save(
@@ -462,8 +461,7 @@ public sealed class AnswerComparisonTests
                 .With(
                     new AuthorScope(author)
                 )
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await askingBranch
             .Aggregate(new AllPostsQuery())
@@ -499,8 +497,7 @@ public sealed class AnswerComparisonTests
                 .With(
                     new AuthorScope(author)
                 )
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await askingBranch
             .Aggregate(new AllPostsQuery())

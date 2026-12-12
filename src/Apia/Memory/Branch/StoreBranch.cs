@@ -97,17 +97,16 @@ public sealed class StoreBranch(
             renewal(revisionReads);
         return await commit.Write(
             new JoinedStagings(staged, revisionReads)
-        )
-            .Match<Committed, Stale, OneOf<Committed, Stale>>(
-                committed =>
-                    new Committed(
-                        WithoutRevisions(committed.Changes)
-                    ),
-                stale =>
-                    new Stale(
-                        WithoutRevisions(stale.Changes)
-                    )
-            );
+        ).Match<Committed, Stale, OneOf<Committed, Stale>>(
+            committed =>
+                new Committed(
+                    WithoutRevisions(committed.Changes)
+                ),
+            stale =>
+                new Stale(
+                    WithoutRevisions(stale.Changes)
+                )
+        );
     }
 
     /// <summary>The outcome resting on these revisions, confirmed where it is Stale.</summary>

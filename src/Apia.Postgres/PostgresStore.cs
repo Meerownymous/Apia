@@ -121,8 +121,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                     chunk.Select(entity =>
                         session.DocumentStore.Options.Serializer()
                             .ToJson(entity)
-                    )
-                        .ToArray(),
+                    ).ToArray(),
                     chunk.Select(ClassName)
                         .ToArray(),
                     chunk.Select(identity.Of)
@@ -204,8 +203,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                 .Select(value => Comparison(member, value))
                 .DefaultIfEmpty(
                     Expression.Constant(false)
-                )
-                .Aggregate(Expression.OrElse);
+                ).Aggregate(Expression.OrElse);
 
         /// <summary>Whether the member equals the value, both as the number beneath the enum, as C# writes it.</summary>
         private static Expression Comparison(MemberExpression member, object value) =>

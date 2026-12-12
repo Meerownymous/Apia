@@ -16,8 +16,7 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
             conditions.Select(condition =>
                 new ValueResolvingCondition(condition)
                     .Statement()
-            )
-                .ToArray()
+            ).ToArray()
         );
 
     /// <summary>
@@ -90,8 +89,7 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
                         Expression
                             .Lambda<Func<object?>>(
                                 Expression.Convert(piece.Expression, typeof(object))
-                            )
-                            .Compile(preferInterpretation: true)()
+                            ).Compile(preferInterpretation: true)()
                     ),
                     piece.Expression.Type
                 ),

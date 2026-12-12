@@ -108,8 +108,7 @@ public sealed class IdentifiedMemoryTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<User>(user => user.UserId)
-        )
-            .Branches()
+        ).Branches()
             .Branch();
 
         Assert.Contains(

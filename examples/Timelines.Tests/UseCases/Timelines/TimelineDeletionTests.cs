@@ -55,8 +55,7 @@ public sealed class TimelineDeletionTests
                 travel,
                 new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await new TimelineDeletion(memory.Branches())
             .Run(new(travel.OwnerId, travel.TimelineId));
 
@@ -79,8 +78,7 @@ public sealed class TimelineDeletionTests
                 "Vienna",
                 new BelongingTags("city")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await new TimelineDeletion(memory.Branches())
             .Run(new(travel.OwnerId, travel.TimelineId));
 
@@ -100,8 +98,7 @@ public sealed class TimelineDeletionTests
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Vienna")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await new TimelineDeletion(memory.Branches())
             .Run(new(travel.OwnerId, travel.TimelineId));
 
@@ -129,8 +126,7 @@ public sealed class TimelineDeletionTests
                 keptTimeline,
                 new BelongingPost("kept")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await new TimelineDeletion(memory.Branches())
             .Run(new(person, goneTimeline.TimelineId));
 
@@ -140,8 +136,7 @@ public sealed class TimelineDeletionTests
                 new PostsAndLabelsQuery(
                     new PostsByTimelineQuery(keptTimeline.TimelineId)
                 )
-            )
-                .Select(listed => listed.Post.Text)
+            ).Select(listed => listed.Post.Text)
                 .ToListAsync()
         );
     }
@@ -159,8 +154,7 @@ public sealed class TimelineDeletionTests
             await memory.OwnedUseCase(
                 wish => wish.OwnerId,
                 owned => new TimelineDeletion(owned.Branches())
-            )
-                .Run(new(Guid.NewGuid(), travel.TimelineId))
+            ).Run(new(Guid.NewGuid(), travel.TimelineId))
                 .Match(_ => false, noSuchTimeline => true, _ => false)
         );
     }
@@ -176,8 +170,7 @@ public sealed class TimelineDeletionTests
         await memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelineDeletion(owned.Branches())
-        )
-            .Run(new(Guid.NewGuid(), travel.TimelineId));
+        ).Run(new(Guid.NewGuid(), travel.TimelineId));
 
         Assert.Single(
             await memory.All<Timeline>()
@@ -194,13 +187,11 @@ public sealed class TimelineDeletionTests
         await new Seed<Timeline>(
             travel,
             new BelongingPost(Guid.NewGuid(), "mine")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelineDeletion(owned.Branches())
-        )
-            .Run(new(Guid.NewGuid(), travel.TimelineId));
+        ).Run(new(Guid.NewGuid(), travel.TimelineId));
 
         Assert.Single(
             await memory.All<Post>()
@@ -226,8 +217,7 @@ public sealed class TimelineDeletionTests
                 new Timeline(Guid.NewGuid(), person, "Reading"),
                 new BelongingImagePost(Guid.NewGuid(), imageId, "Again")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await new TimelineDeletion(memory.Branches())
             .Run(new(person, travel.TimelineId));
 
@@ -256,8 +246,7 @@ public sealed class TimelineDeletionTests
                 new Timeline(Guid.NewGuid(), person, "Reading"),
                 new BelongingImagePost(readingPostId, imageId, "Again")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await new TimelineDeletion(memory.Branches())
             .Run(new(person, travel.TimelineId));
 
@@ -282,8 +271,7 @@ public sealed class TimelineDeletionTests
                 new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night"),
                 new BelongingImagePost(Guid.NewGuid(), imageId, "Again")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await new TimelineDeletion(memory.Branches())
             .Run(new(travel.OwnerId, travel.TimelineId));
 
@@ -306,8 +294,7 @@ public sealed class TimelineDeletionTests
                 travel,
                 new BelongingVideoPost(Guid.NewGuid(), videoId, "Vienna at night")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await new TimelineDeletion(memory.Branches())
             .Run(new(travel.OwnerId, travel.TimelineId));
 
@@ -334,8 +321,7 @@ public sealed class TimelineDeletionTests
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
             new Seed<Timeline>(reading)
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.True(
             await new TimelineDeletion(
@@ -345,11 +331,9 @@ public sealed class TimelineDeletionTests
                         new TimelineReposting(
                             memory.Branches(),
                             () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-                        )
-                            .Run(new(person, reading.TimelineId, postId, "Again"))
+                        ).Run(new(person, reading.TimelineId, postId, "Again"))
                 )
-            )
-                .Run(new(person, travel.TimelineId))
+            ).Run(new(person, travel.TimelineId))
                 .Match(_ => false, _ => false, stale => true)
         );
     }
@@ -373,8 +357,7 @@ public sealed class TimelineDeletionTests
                 reading,
                 new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna again")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.True(
             await new TimelineDeletion(
@@ -384,8 +367,7 @@ public sealed class TimelineDeletionTests
                         new TimelineDeletion(memory.Branches())
                             .Run(new(person, reading.TimelineId))
                 )
-            )
-                .Run(new(person, travel.TimelineId))
+            ).Run(new(person, travel.TimelineId))
                 .Match(_ => false, _ => false, stale => true)
         );
     }

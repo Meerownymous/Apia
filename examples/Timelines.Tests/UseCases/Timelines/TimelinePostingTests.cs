@@ -31,8 +31,7 @@ public sealed class TimelinePostingTests
                 new PostsAndLabelsQuery(
                     new PostsByTimelineQuery(travel.TimelineId)
                 )
-            )
-                .Select(listed => (listed.Post.Kind, listed.Post.Text))
+            ).Select(listed => (listed.Post.Kind, listed.Post.Text))
                 .SingleAsync()
         );
     }
@@ -54,8 +53,7 @@ public sealed class TimelinePostingTests
                 new PostsAndLabelsQuery(
                     new PostsByTimelineQuery(travel.TimelineId)
                 )
-            )
-                .Select(listed => (listed.Post.Kind, listed.Post.Text))
+            ).Select(listed => (listed.Post.Kind, listed.Post.Text))
                 .SingleAsync()
         );
     }
@@ -77,8 +75,7 @@ public sealed class TimelinePostingTests
                 new PostsAndLabelsQuery(
                     new PostsByTimelineQuery(travel.TimelineId)
                 )
-            )
-                .Select(listed => (listed.Post.Kind, listed.Post.Text))
+            ).Select(listed => (listed.Post.Kind, listed.Post.Text))
                 .SingleAsync()
         );
     }
@@ -101,8 +98,7 @@ public sealed class TimelinePostingTests
                     new PostsAndLabelsQuery(
                         new PostsByTimelineQuery(travel.TimelineId)
                     )
-                )
-                    .SingleAsync()
+                ).SingleAsync()
             ).Post.PostedAt
         );
     }
@@ -184,8 +180,7 @@ public sealed class TimelinePostingTests
             await memory.OwnedUseCase(
                 wish => wish.OwnerId,
                 owned => new TimelinePosting(owned.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
-            )
-                .Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "Not mine"))
+            ).Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "Not mine"))
                 .Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
         );
     }
@@ -198,8 +193,7 @@ public sealed class TimelinePostingTests
                 memories.Memory()
                     .Branches(),
                 () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc)
-            )
-                .Run(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Nowhere"))
+            ).Run(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Nowhere"))
                 .Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
         );
 
@@ -231,8 +225,7 @@ public sealed class TimelinePostingTests
         await memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelinePosting(owned.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
-        )
-            .Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "theirs"));
+        ).Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "theirs"));
 
         Assert.Empty(
             await memory.All<Post>()

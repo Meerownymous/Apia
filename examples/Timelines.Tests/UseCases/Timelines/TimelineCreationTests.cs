@@ -23,8 +23,7 @@ public sealed class TimelineCreationTests
             (
                 await new TimelinesByOwner(memory.Recall())
                     .Run(new(person))
-            )
-                .Select(t => t.Title)
+            ).Select(t => t.Title)
         );
     }
 
@@ -35,8 +34,7 @@ public sealed class TimelineCreationTests
             await new TimelineCreation(
                 memories.Memory()
                     .Branches()
-            )
-                .Run(new(Guid.NewGuid(), "  "))
+            ).Run(new(Guid.NewGuid(), "  "))
                 .Match(_ => false, unacceptable => true, _ => false)
         );
 

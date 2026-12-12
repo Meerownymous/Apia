@@ -28,8 +28,7 @@ public sealed class IdentitiesWithTests
             new IdVerifyingIdentity<Post>(
                 new EmptyIdentities()
                     .With(new PostIdentity())
-            )
-                .Of(post)
+            ).Of(post)
         );
     }
 }
