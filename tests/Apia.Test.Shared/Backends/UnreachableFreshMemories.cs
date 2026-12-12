@@ -1,7 +1,6 @@
-using Apia.Memory;
 using Xunit;
 
-namespace ResourcePlanning.Tests.Backend;
+namespace Apia.Test.Shared.Backends;
 
 /// <summary>Fresh memories out of reach: asked for one, they throw a SkipException naming the reason.</summary>
 public sealed class UnreachableFreshMemories(string reason)

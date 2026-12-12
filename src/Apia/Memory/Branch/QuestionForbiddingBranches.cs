@@ -1,13 +1,11 @@
-using Apia.Memory;
-using Apia.Memory.Branch;
+using System.Linq.Expressions;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Entities;
 using Apia.Memory.Store;
 using Apia.Query;
 using OneOf;
-using System.Linq.Expressions;
 
-namespace SocialNetwork.Tests.Branches;
+namespace Apia.Memory.Branch;
 
 /// <summary>The given branches, which read by id alone: a question throws an UnauthorizedAccessException.</summary>
 public sealed class QuestionForbiddingBranches(IBranches inner) : BranchesEnvelope(() =>
@@ -16,6 +14,7 @@ public sealed class QuestionForbiddingBranches(IBranches inner) : BranchesEnvelo
     )
 )
 {
+    /// <summary>The given branch, whose recall reads by id alone.</summary>
     private sealed class QuestionForbiddingBranch(IBranch inner) : IBranch
     {
         public IRecall Recall() =>
@@ -32,6 +31,7 @@ public sealed class QuestionForbiddingBranches(IBranches inner) : BranchesEnvelo
         public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
     }
 
+    /// <summary>The given recall, which reads by id alone: a query or a stream of entities throws an UnauthorizedAccessException.</summary>
     private sealed class QuestionForbiddingRecall(IRecall inner) : IRecall
     {
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => throw new UnauthorizedAccessException();
@@ -44,6 +44,7 @@ public sealed class QuestionForbiddingBranches(IBranches inner) : BranchesEnvelo
             );
     }
 
+    /// <summary>The given entities, read by id alone: a stream of them throws an UnauthorizedAccessException.</summary>
     private sealed class QuestionForbiddingEntities<T>(IEntities<T> inner) : IEntities<T>
     {
         public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);

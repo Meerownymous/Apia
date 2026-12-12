@@ -132,6 +132,7 @@ Each question has turned a name down before.
 - Before a new interface, name the standing one whose access it gives: what reads and writes is an IMemory.
 - Every type saved is one a reader need not learn. An object that no name fits is a sign that another one holds its work already.
 - A smart wraps: its body is one constructor call, or one call to a method that wraps.
+- A decorator, a scope or a test fixture that a second project would write again stands once, in the library or in `tests/Apia.Test.Shared`: `CommitDelayingBranches`, `OwnerScope`, `ChangeForbiddingScope`, `Apia.Test.Shared.Backends`. A project keeps what speaks its own domain.
 
 ### Envelope
 

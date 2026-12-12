@@ -1,6 +1,6 @@
 using Apia.Memory;
 
-namespace SocialNetwork.Tests.Backend;
+namespace Apia.Test.Shared.Backends;
 
 /// <summary>Fresh memories that the given function makes.</summary>
 public abstract class FreshMemoriesEnvelope(Func<IMemory> inner) : IFreshMemories

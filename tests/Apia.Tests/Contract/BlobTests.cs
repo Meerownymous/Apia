@@ -1,16 +1,16 @@
-using System.Text;
-using Apia.Memory.Blobs;
 using Apia.Identity;
+using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
+using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
-using Apia.Memory.Scope;
 using Apia.Tests.Backend;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Scoping;
 using Apia.Tests.Storing;
+using System.Text;
 using Xunit;
 
 namespace Apia.Tests.Contract;
@@ -665,7 +665,7 @@ public sealed class BlobTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new ScanOwnerScope(Guid.NewGuid())
+                        new BlobOwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
                     )
             ).Entity<AsBlob<Scan>>(id)
                 .Match(_ => false, notFound => true)
@@ -696,7 +696,7 @@ public sealed class BlobTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new ScanOwnerScope(Guid.NewGuid())
+                        new BlobOwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
                     )
             ).Entity<AsBlob<Poster>>(id)
                 .Match(blob => true, _ => false)
@@ -1467,7 +1467,7 @@ public sealed class BlobTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new ScanOwnerScope(Guid.NewGuid())
+                        new BlobOwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
                     )
             ).Branches()
                 .Branch();
@@ -1507,7 +1507,7 @@ public sealed class BlobTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new ScanOwnerScope(Guid.NewGuid())
+                        new BlobOwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
                     )
             ).Branches()
                 .Branch();

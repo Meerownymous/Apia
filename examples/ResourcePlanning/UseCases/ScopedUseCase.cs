@@ -58,8 +58,12 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
     private static IScopes OwnAllocationScopes(Guid employeeId) =>
         new EmptyScopes()
             .With(
-                new EmployeeScope<Employee>(employee => employee.EmployeeId, employeeId)
+                new ChangeForbiddingScope<Employee>(
+                    new OwnerScope<Employee>(employee => employee.EmployeeId, employeeId)
+                )
             ).With(
-                new EmployeeScope<Allocation>(allocation => allocation.EmployeeId, employeeId)
+                new ChangeForbiddingScope<Allocation>(
+                    new OwnerScope<Allocation>(allocation => allocation.EmployeeId, employeeId)
+                )
             );
 }

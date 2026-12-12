@@ -1,7 +1,7 @@
 using Apia.Memory;
+using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
-using Apia.Memory.Scope;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -26,7 +26,7 @@ public sealed class ScopedMatchingTests
                     .Entities<Post>(),
                 askedConditions
             ),
-            new ConditionedAuthorScope(Guid.NewGuid())
+            new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
         ).Matching(post => post.LikeCount > 3);
 
         Assert.Equal(2, askedConditions.Single().Count);

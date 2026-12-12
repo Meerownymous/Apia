@@ -133,7 +133,7 @@ public sealed class WarpedAnswerComparisonTests
                 ),
             new EmptyScopes()
                 .With(
-                    new ConditionedAuthorScope(author)
+                    new OwnerScope<Post>(post => post.AuthorId, author)
                 )
                 // The branch saves a user as well.
                 .With(
@@ -173,7 +173,7 @@ public sealed class WarpedAnswerComparisonTests
                 ),
             new EmptyScopes()
                 .With(
-                    new ConditionedAuthorScope(author)
+                    new OwnerScope<Post>(post => post.AuthorId, author)
                 )
                 // The branch saves a user as well.
                 .With(

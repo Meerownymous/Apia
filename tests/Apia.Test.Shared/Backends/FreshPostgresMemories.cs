@@ -1,16 +1,18 @@
 using Apia.Memory;
 using Npgsql;
-using ResourcePlanning.Backend;
 
-namespace ResourcePlanning.Tests.Backend;
+namespace Apia.Test.Shared.Backends;
 
-/// <summary>Departments in Postgres at the given connection, each in a schema and on a small connection pool of its own.</summary>
-public sealed class FreshPostgresMemories(string connection)
+/// <summary>
+/// Memories in Postgres at the given connection, each in a schema and on a small connection pool of its own, asking
+/// each query twice.
+/// </summary>
+public sealed class FreshPostgresMemories(string connection, Func<string, string, IMemory> postgresMemory)
     : FreshMemoriesEnvelope(() =>
         new DeterminismVerifyingMemory(
-            new PostgresDepartmentMemory(
+            postgresMemory(
                 PooledConnection(connection),
-                $"department_{Guid.NewGuid():N}"
+                $"apia_{Guid.NewGuid():N}"
             )
         )
     )

@@ -1,6 +1,7 @@
 using Apia;
 using Apia.Memory.Scope;
 using Apia.Query;
+using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
 using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Comments.ByPost;

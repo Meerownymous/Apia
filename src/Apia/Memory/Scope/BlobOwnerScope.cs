@@ -1,10 +1,9 @@
 using System.Linq.Expressions;
 using Apia;
 using Apia.Memory.Blobs;
-using Apia.Memory.Scope;
 using OneOf;
 
-namespace Timelines.UseCases;
+namespace Apia.Memory.Scope;
 
 /// <summary>Blobs whose details name the given owner, who alone sees, changes and removes them; it states no condition.</summary>
 public sealed class BlobOwnerScope<TDetails>(Func<TDetails, Guid> detailsAsOwnerId, Guid ownerId) : IScope<AsBlob<TDetails>>

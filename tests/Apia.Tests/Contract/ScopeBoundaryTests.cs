@@ -36,7 +36,7 @@ public sealed class ScopeBoundaryTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new ConditionedAuthorScope(author)
+                        new OwnerScope<Post>(post => post.AuthorId, author)
                     )
             ).Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
@@ -49,7 +49,7 @@ public sealed class ScopeBoundaryTests
                     ),
                 new EmptyScopes()
                     .With(
-                        new ConditionedAuthorScope(author)
+                        new OwnerScope<Post>(post => post.AuthorId, author)
                     )
             ).Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
@@ -73,7 +73,7 @@ public sealed class ScopeBoundaryTests
                     ),
                 new EmptyScopes()
                     .With(
-                        new ConditionedAuthorScope(Guid.NewGuid())
+                        new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
                     )
             ).Aggregate(new AllPostsQuery())
                 .ToListAsync()
@@ -203,7 +203,7 @@ public sealed class ScopeBoundaryTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new ConditionedAuthorScope(Guid.NewGuid())
+                        new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
                     )
             ).Aggregate(new AllPostsQuery())
                 .ToListAsync()
@@ -225,7 +225,7 @@ public sealed class ScopeBoundaryTests
                     ),
                 new EmptyScopes()
                     .With(
-                        new ConditionedAuthorScope(Guid.NewGuid())
+                        new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
                     )
             ).Branches()
                 .Branch()
@@ -382,7 +382,7 @@ public sealed class ScopeBoundaryTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new ConditionedAuthorScope(reader)
+                        new OwnerScope<Post>(post => post.AuthorId, reader)
                     )
             ).Aggregate(
                 new LatestPostsQuery(2)
@@ -396,7 +396,7 @@ public sealed class ScopeBoundaryTests
                     ),
                 new EmptyScopes()
                     .With(
-                        new ConditionedAuthorScope(reader)
+                        new OwnerScope<Post>(post => post.AuthorId, reader)
                     )
             ).Aggregate(
                 new LatestPostsQuery(2)
@@ -489,7 +489,7 @@ public sealed class ScopeBoundaryTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new ScanOwnerScope(owner)
+                        new BlobOwnerScope<Scan>(scan => scan.OwnerId, owner)
                     )
             ).Branches()
                 .Branch()

@@ -10,6 +10,6 @@ public sealed class AuthorScopeBundle : TheoryData<Func<Guid, IScope<Post>>>
     public AuthorScopeBundle()
     {
         Add(author => new AuthorScope(author));
-        Add(author => new ConditionedAuthorScope(author));
+        Add(author => new OwnerScope<Post>(post => post.AuthorId, author));
     }
 }

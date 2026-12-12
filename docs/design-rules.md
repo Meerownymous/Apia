@@ -241,6 +241,9 @@ new ScopedMemory(                // shows what its owner may see
 - Every type saved is one a reader need not learn. An object that no name fits is a sign that another one holds its
   work already.
 - A smart wraps: its body is one constructor call, or one call to a method that wraps.
+- A decorator, a scope or a test fixture that a second project would write again stands once, in the library or in
+  `tests/Apia.Test.Shared`: `CommitDelayingBranches`, `OwnerScope`, `ChangeForbiddingScope`, and the fresh memories of
+  every backend in `Apia.Test.Shared.Backends`. A project keeps what speaks its own domain.
 
 ### Envelope
 
@@ -417,8 +420,7 @@ UseCases/
 ├── IUseCase, UseCaseEnvelope, AsUseCase                the shape of a use case
 ├── IAnswer, AnswerEnvelope, UnrefusedAnswer, RefusedAnswer
 │                                                       what a use case requires before it acts
-├── OwnedUseCase, UseCaseSmarts, OwnerScope, BlobOwnerScope
-│                                                       a use case in the memory of the person who wishes it
+├── OwnedUseCase, UseCaseSmarts                         a use case in the memory of the person who wishes it
 ├── Deleted, Unacceptable                               outcomes that every entity shares
 ├── Images/
 │   ├── Image, ImageIdentity, NoSuchImage

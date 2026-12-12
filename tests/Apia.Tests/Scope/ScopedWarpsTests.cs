@@ -46,7 +46,7 @@ public sealed class ScopedWarpsTests
                     ),
                 new EmptyScopes()
                     .With(
-                        new ConditionedAuthorScope(Guid.NewGuid())
+                        new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
                     )
             ).Results(
                 new AllPostsQuery(),

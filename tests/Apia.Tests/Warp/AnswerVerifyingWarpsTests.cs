@@ -348,7 +348,7 @@ public sealed class AnswerVerifyingWarpsTests
                 ),
                 new EmptyScopes()
                     .With(
-                        new ConditionedAuthorScope(reader)
+                        new OwnerScope<Post>(post => post.AuthorId, reader)
                     )
             ).Aggregate(
                 new LatestPostsQuery(10)
@@ -396,7 +396,7 @@ public sealed class AnswerVerifyingWarpsTests
                 ),
                 new EmptyScopes()
                     .With(
-                        new ConditionedAuthorScope(reader)
+                        new OwnerScope<Post>(post => post.AuthorId, reader)
                     )
             ).Aggregate(
                 new LatestPostsQuery(1)

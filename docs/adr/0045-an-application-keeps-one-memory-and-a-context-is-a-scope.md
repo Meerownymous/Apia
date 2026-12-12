@@ -35,8 +35,9 @@ memories kept: a use case of the social graph that saves a member throws Unautho
 
 `ContextScopes` is given the entities of its context. For each of them it answers an `UnrestrictedScope`, which
 includes every entity and allows every save and removal, since a scoped branch refuses every change to an entity no
-scope covers (ADR-0036). For every other entity it answers a `ReadOnlyScope`, which includes every entity and allows
-no save and no removal. Its condition is `_ => true`, so a scoped read answers as an unscoped one.
+scope covers (ADR-0036). For every other entity it answers a `ChangeForbiddingScope` around an `UnrestrictedScope`, which
+includes every entity and allows no save and no removal. Its condition is the one of `UnrestrictedScope`, so a scoped
+read answers as an unscoped one.
 
 ## Consequences
 

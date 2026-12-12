@@ -1,15 +1,14 @@
 using System.Linq.Expressions;
 using Apia;
-using Apia.Memory.Scope;
 using OneOf;
 
-namespace Timelines.UseCases;
+namespace Apia.Memory.Scope;
 
 /// <summary>Entities whose owner is the one given, who alone sees, changes and removes them.</summary>
-public sealed class OwnerScope<T>(Expression<Func<T, Guid>> owner, Guid ownerId) : IScope<T>
+public sealed class OwnerScope<T>(Expression<Func<T, Guid>> entityAsOwnerId, Guid ownerId) : IScope<T>
 {
     // Interpreted: compiling costs more than testing the few entities a scope lives for.
-    private readonly Lazy<Func<T, Guid>> ownerOf = new(() => owner.Compile(preferInterpretation: true));
+    private readonly Lazy<Func<T, Guid>> ownerOf = new(() => entityAsOwnerId.Compile(preferInterpretation: true));
 
     public bool Includes(T entity) => ownerOf.Value(entity) == ownerId;
 
@@ -20,9 +19,9 @@ public sealed class OwnerScope<T>(Expression<Func<T, Guid>> owner, Guid ownerId)
     public OneOf<Expression<Func<T, bool>>, None> Condition() =>
         Expression.Lambda<Func<T, bool>>(
             Expression.Equal(
-                owner.Body,
+                entityAsOwnerId.Body,
                 Expression.Constant(ownerId)
             ),
-            owner.Parameters
+            entityAsOwnerId.Parameters
         );
 }
