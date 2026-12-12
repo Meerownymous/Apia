@@ -20,6 +20,6 @@ public sealed class CommentsByPost(IRecall discussion)
                 .ToListAsync();
     })
 {
-    /// <summary>A wish to read the comments on a post.</summary>
-    public sealed record Wish(Guid PostId);
+    /// <summary>A member's wish to read the comments on a post.</summary>
+    public sealed record Wish(Guid MemberId, Guid PostId);
 }

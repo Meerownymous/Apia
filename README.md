@@ -224,7 +224,7 @@ var memory = new PostgresMemory(
 ```
 
 A warp answers inside a scoped memory as well: an aggregate's results pass the scope's inclusion rule, and a
-query whose warp reads a scoped entity past its recall answers through its own implementation there ([ADR-0006](docs/adr/0006-scopes-hold-for-warps.md)). An aggregate warp narrows by the
+query whose warp reads past its recall an entity that a scope leaves out answers through its own implementation there ([ADR-0006](docs/adr/0006-scopes-hold-for-warps.md)). A scope that includes every entity, as a bounded context's scope of another context's entities does, leaves the warp answering ([ADR-0049](docs/adr/0049-a-scope-that-includes-every-entity-leaves-a-warp-answering.md)); an application hands its warps to each context's `ScopedMemory`. An aggregate warp narrows by the
 condition it is handed before any limit; behind a scope that states no condition for its results,
 the query answers itself.
 

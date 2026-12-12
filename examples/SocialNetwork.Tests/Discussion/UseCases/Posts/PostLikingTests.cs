@@ -1,15 +1,19 @@
 using Apia;
+using Apia.Memory;
 using Apia.Memory.Branch;
-using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
+using OneOf;
 using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Likes;
+using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.Discussion.UseCases.Posts.Liking;
+using SocialNetwork.SocialGraph.UseCases.Follows;
 using SocialNetwork.Tests.Backend;
 using SocialNetwork.Tests.Racing;
 using SocialNetwork.Tests.Scenarios;
+using SocialNetwork.UseCases;
 using Xunit;
 
 namespace SocialNetwork.Tests.Discussion.UseCases.Posts;
@@ -23,17 +27,20 @@ public sealed class PostLikingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AddsTheLikeOfTheMemberToThePost(IFreshMemories memories)
     {
-        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
+        var memory = memories.Memory();
         var postId = Guid.NewGuid();
         var graceId = Guid.NewGuid();
         await new GreetingPost(postId)
-            .Plant(discussion);
-        await new PostLiking(discussion.Branches())
-            .Run(new(graceId, postId));
+            .Plant(memory);
+        await memory.ScopedUseCase(
+            new EmptyWarps(),
+            wish => wish.MemberId,
+            discussion => new PostLiking(discussion.Branches())
+        ).Run(new(graceId, postId));
 
         Assert.Equal(
             [(graceId, postId)],
-            await discussion.All<Like>()
+            await memory.All<Like>()
                 .Select(like => (like.MemberId, like.PostId))
                 .ToListAsync()
         );
@@ -41,16 +48,63 @@ public sealed class PostLikingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AddsTheLike_WhenTheMemberFollowsTheAuthorOfAPostForFollowers(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var adaId = Guid.NewGuid();
+        var graceId = Guid.NewGuid();
+        var postId = Guid.NewGuid();
+        await new Scenario(
+            new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
+            new GreetingPost(postId, graceId, Audience.Followers)
+        ).Plant(memory);
+
+        Assert.True(
+            await memory.ScopedUseCase(
+                new EmptyWarps(),
+                wish => wish.MemberId,
+                discussion => new PostLiking(discussion.Branches())
+            ).Run(new(adaId, postId))
+                .Match(like => true, _ => false, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AnswersNoSuchPost_WhenThePostIsForTheFollowersOfAnAuthorTheMemberDoesNotFollow(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var postId = Guid.NewGuid();
+        await new GreetingPost(postId, Guid.NewGuid(), Audience.Followers)
+            .Plant(memory);
+
+        Assert.True(
+            await memory.ScopedUseCase(
+                new EmptyWarps(),
+                wish => wish.MemberId,
+                discussion => new PostLiking(discussion.Branches())
+            ).Run(new(Guid.NewGuid(), postId))
+                .Match(_ => false, noSuchPost => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersAlreadyLiked_FromReadsByIdAlone(IFreshMemories memories)
     {
-        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
+        var memory = memories.Memory();
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
-            .Plant(discussion);
-        var liking = new PostLiking(
+            .Plant(memory);
+        var liking = new AsMemory(
+            memory.Recall(),
             new QuestionForbiddingBranches(
-                discussion.Branches()
+                memory.Branches()
             )
+        ).ScopedUseCase(
+            new EmptyWarps(),
+            wish => wish.MemberId,
+            discussion => new PostLiking(discussion.Branches())
         );
         var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
         await liking.Run(wish);
@@ -65,18 +119,22 @@ public sealed class PostLikingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsOneLike_WhenTheMemberLikesThePostAgain(IFreshMemories memories)
     {
-        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
+        var memory = memories.Memory();
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
-            .Plant(discussion);
-        var liking = new PostLiking(discussion.Branches());
+            .Plant(memory);
+        var liking = memory.ScopedUseCase(
+            new EmptyWarps(),
+            wish => wish.MemberId,
+            discussion => new PostLiking(discussion.Branches())
+        );
         var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
         await liking.Run(wish);
         await liking.Run(wish);
 
         Assert.Equal(
             1,
-            await discussion.All<Like>()
+            await memory.All<Like>()
                 .CountAsync()
         );
     }
@@ -85,15 +143,19 @@ public sealed class PostLikingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersTheLike_WhenTheMemberLikesAnotherPost(IFreshMemories memories)
     {
-        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
+        var memory = memories.Memory();
         var postId = Guid.NewGuid();
         var otherPostId = Guid.NewGuid();
         await new Scenario(
             new GreetingPost(postId),
             new GreetingPost(otherPostId)
-        ).Plant(discussion);
+        ).Plant(memory);
         var graceId = Guid.NewGuid();
-        var liking = new PostLiking(discussion.Branches());
+        var liking = memory.ScopedUseCase(
+            new EmptyWarps(),
+            wish => wish.MemberId,
+            discussion => new PostLiking(discussion.Branches())
+        );
         await liking.Run(new(graceId, postId));
 
         Assert.True(
@@ -106,10 +168,12 @@ public sealed class PostLikingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersNoSuchPost_WhenThereIsNone(IFreshMemories memories) =>
         Assert.True(
-            await new PostLiking(
-                new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes())
-                    .Branches()
-            ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
+            await memories.Memory()
+                .ScopedUseCase(
+                    new EmptyWarps(),
+                    wish => wish.MemberId,
+                    discussion => new PostLiking(discussion.Branches())
+                ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
                 .Match(_ => false, noSuchPost => true, _ => false)
         );
 
@@ -117,12 +181,15 @@ public sealed class PostLikingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesNoLike_WhenThereIsNoPost(IFreshMemories memories)
     {
-        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
-        await new PostLiking(discussion.Branches())
-            .Run(new(Guid.NewGuid(), Guid.NewGuid()));
+        var memory = memories.Memory();
+        await memory.ScopedUseCase(
+            new EmptyWarps(),
+            wish => wish.MemberId,
+            discussion => new PostLiking(discussion.Branches())
+        ).Run(new(Guid.NewGuid(), Guid.NewGuid()));
 
         Assert.Empty(
-            await discussion.All<Like>()
+            await memory.All<Like>()
                 .ToListAsync()
         );
     }
@@ -131,12 +198,12 @@ public sealed class PostLikingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersOneLike_WhenOneMemberRacesToLikeAPost(IFreshMemories memories)
     {
-        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
+        var memory = memories.Memory();
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
-            .Plant(discussion);
-        var likings = discussion.Branches()
-            .RacingUseCase(branches => new PostLiking(branches));
+            .Plant(memory);
+        var likings = memory.Branches()
+            .RacingUseCase(branches => ScopedLiking(memory.Recall(), branches));
         var likeCounts = new List<int>();
         foreach (var _ in Enumerable.Range(0, ROUNDS))
         {
@@ -159,12 +226,12 @@ public sealed class PostLikingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersEveryLike_WhenManyLikeAPostAtOnce(IFreshMemories memories)
     {
-        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
+        var memory = memories.Memory();
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
-            .Plant(discussion);
-        var likings = discussion.Branches()
-            .RacingUseCase(branches => new PostLiking(branches));
+            .Plant(memory);
+        var likings = memory.Branches()
+            .RacingUseCase(branches => ScopedLiking(memory.Recall(), branches));
         var likeCounts = new List<int>();
         foreach (var _ in Enumerable.Range(0, ROUNDS))
         {
@@ -181,4 +248,13 @@ public sealed class PostLikingTests
 
         Assert.Equal([RACERS], likeCounts.Distinct());
     }
+
+    /// <summary>The liking of a post in the recall and the branches, as the member who wishes it sees them.</summary>
+    private static IUseCase<PostLiking.Wish, OneOf<Like, NoSuchPost, AlreadyLiked>> ScopedLiking(IRecall recall, IBranches branches) =>
+        new AsMemory(recall, branches)
+            .ScopedUseCase(
+                new EmptyWarps(),
+                wish => wish.MemberId,
+                discussion => new PostLiking(discussion.Branches())
+            );
 }

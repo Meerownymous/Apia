@@ -1,10 +1,10 @@
 using Apia;
-using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
 using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Comments.ByPost;
+using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.Tests.Backend;
 using SocialNetwork.Tests.Scenarios;
 using Xunit;
@@ -17,7 +17,7 @@ public sealed class CommentsByPostTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_ListsTheCommentsOnThePost_OldestFirst(IFreshMemories memories)
     {
-        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
+        var memory = memories.Memory();
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         var postId = Guid.NewGuid();
         await new Scenario(
@@ -36,12 +36,15 @@ public sealed class CommentsByPostTests
                 Guid.NewGuid(),
                 new BelongingComment("elsewhere", noon)
             )
-        ).Plant(discussion);
+        ).Plant(memory);
 
         Assert.Equal(
             ["first", "second"],
-            await new CommentsByPost(discussion.Recall())
-                .Run(new(postId))
+            await memory.ScopedUseCase(
+                new EmptyWarps(),
+                wish => wish.MemberId,
+                discussion => new CommentsByPost(discussion.Recall())
+            ).Run(new(Guid.NewGuid(), postId))
                 .Match(comments => comments.Select(comment => comment.Text), _ => [])
         );
     }
@@ -50,10 +53,38 @@ public sealed class CommentsByPostTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersNoSuchPost_WhenThereIsNone(IFreshMemories memories) =>
         Assert.True(
-            await new CommentsByPost(
-                new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes())
-                    .Recall()
-            ).Run(new(Guid.NewGuid()))
+            await memories.Memory()
+                .ScopedUseCase(
+                    new EmptyWarps(),
+                    wish => wish.MemberId,
+                    discussion => new CommentsByPost(discussion.Recall())
+                ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
                 .Match(_ => false, noSuchPost => true)
         );
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AnswersNoSuchPost_WhenThePostIsForTheFollowersOfAnAuthorTheMemberDoesNotFollow(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var postId = Guid.NewGuid();
+        await new GreetingPost(
+            postId,
+            Guid.NewGuid(),
+            Audience.Followers,
+            new BelongingComment(
+                "among followers",
+                new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+            )
+        ).Plant(memory);
+
+        Assert.True(
+            await memory.ScopedUseCase(
+                new EmptyWarps(),
+                wish => wish.MemberId,
+                discussion => new CommentsByPost(discussion.Recall())
+            ).Run(new(Guid.NewGuid(), postId))
+                .Match(_ => false, noSuchPost => true)
+        );
+    }
 }

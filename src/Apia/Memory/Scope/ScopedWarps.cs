@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Apia.Memory.Entities;
 using Apia.Query;
 using OneOf;
@@ -5,13 +6,17 @@ using OneOf;
 namespace Apia.Memory.Scope;
 
 /// <summary>
-/// Those of the given warps that bypass none of the scopes, as far as the scopes can test what they return, each handed
-/// the condition of the scopes.
+/// Those of the given warps that bypass none of the scopes leaving an entity out, as far as the scopes can test what
+/// they return, each handed the condition of the scopes.
 /// </summary>
 public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, ICondition<T> condition) =>
-        TestsResults<T>() && !inner.Bypasses(query, scopes)
+        TestsResults<T>()
+        && !inner.Bypasses(
+            query,
+            new AlwaysTrueOmittingScopes(scopes)
+        )
             ? inner.Results(
                 query,
                 recall,
@@ -26,7 +31,10 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             : new None(query.GetType());
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall) =>
-        inner.Bypasses(query, scopes)
+        inner.Bypasses(
+            query,
+            new AlwaysTrueOmittingScopes(scopes)
+        )
             ? new None(query.GetType())
             : inner.Result(query, recall);
 
@@ -53,4 +61,26 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                 scope => results.Where(result => scope.Includes(result)),
                 _ => results
             );
+
+    /// <summary>The given scopes, omitting each whose condition is the constant true.</summary>
+    private sealed class AlwaysTrueOmittingScopes(IScopes inner) : IScopes
+    {
+        public OneOf<IScope<T>, None> Scope<T>() =>
+            inner.Scope<T>()
+                .Match(
+                    scope =>
+                        StatesAlwaysTrue(scope)
+                            ? new None(typeof(T))
+                            : OneOf<IScope<T>, None>.FromT0(scope),
+                    none => none
+                );
+
+        /// <summary>Whether the scope states the constant true as its condition.</summary>
+        private static bool StatesAlwaysTrue<T>(IScope<T> scope) =>
+            scope.Condition()
+                .Match(
+                    condition => condition.Body is ConstantExpression { Value: true },
+                    _ => false
+                );
+    }
 }

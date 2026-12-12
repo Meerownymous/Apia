@@ -35,6 +35,48 @@ public sealed class ScopedWarpsTests
         );
 
     [Fact]
+    public async Task Result_IsTheWarps_WhenTheScopeOfWhatTheProjectionReadsIncludesEveryEntity() =>
+        Assert.Equal(
+            41,
+            await new ScopedWarps(
+                new EmptyWarps()
+                    .With(
+                        new GivenPostCountWarp(41)
+                    ),
+                new EmptyScopes()
+                    .With(
+                        new ChangeForbiddingScope<Post>(
+                            new UnrestrictedScope<Post>()
+                        )
+                    )
+            ).Result(
+                new PostCountQuery(Guid.NewGuid()),
+                new DeterminismVerifyingMemory(
+                    new RamMemory(new ExampleBlueprint())
+                ).Recall()
+            ).Match(count => count, _ => Task.FromResult(0))
+        );
+
+    [Fact]
+    public void Results_AreTheWarps_WhenTheScopeOfWhatTheAggregateReadsIncludesEveryEntity() =>
+        Assert.True(
+            new ScopedWarps(
+                new EmptyWarps()
+                    .With(new BlankUserFeedWarp()),
+                new EmptyScopes()
+                    .With(
+                        new UnrestrictedScope<Post>()
+                    )
+            ).Results(
+                new UserFeedQuery(Guid.NewGuid(), 3),
+                new DeterminismVerifyingMemory(
+                    new RamMemory(new ExampleBlueprint())
+                ).Recall(),
+                new AlwaysTrue<UserPostSummary>()
+            ).Match(results => true, _ => false)
+        );
+
+    [Fact]
     public void Results_AreTheWarps_WhenTheScopeCoversOnlyWhatTheAggregateReturns() =>
         Assert.True(
             new ScopedWarps(

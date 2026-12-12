@@ -1,15 +1,24 @@
+using Apia;
 using Apia.Memory;
+using OneOf;
+using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Discussion.UseCases.Likes.CountByPost;
 
 /// <summary>Counts the likes of a post.</summary>
-public sealed class LikeCountByPost(IRecall discussion) : UseCaseEnvelope<LikeCountByPost.Wish, int>(wish =>
-    discussion.Projection(
-        new LikeCountByPostQuery(wish.PostId)
-    )
-)
+public sealed class LikeCountByPost(IRecall discussion)
+    : UseCaseEnvelope<LikeCountByPost.Wish, OneOf<int, NoSuchPost>>(async wish =>
+    {
+        var known = await discussion.Entity<Post>(wish.PostId)
+            .Match(post => true, _ => false);
+        return !known
+            ? new NoSuchPost(wish.PostId)
+            : await discussion.Projection(
+                new LikeCountByPostQuery(wish.PostId)
+            );
+    })
 {
-    /// <summary>A wish to see how many like a post.</summary>
-    public sealed record Wish(Guid PostId);
+    /// <summary>A member's wish to see how many like a post.</summary>
+    public sealed record Wish(Guid MemberId, Guid PostId);
 }
