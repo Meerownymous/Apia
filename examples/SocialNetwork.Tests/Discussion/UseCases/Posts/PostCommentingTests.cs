@@ -1,4 +1,7 @@
 using Apia;
+using Apia.Memory.Scope;
+using Apia.Query;
+using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Comments;
 using SocialNetwork.Discussion.UseCases.Posts.Commenting;
 using SocialNetwork.Tests.Backend;
@@ -13,7 +16,7 @@ public sealed class PostCommentingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_PutsTheCommentOfTheMemberUnderThePost(IFreshMemories memories)
     {
-        var discussion = memories.Discussion();
+        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         var postId = Guid.NewGuid();
         var graceId = Guid.NewGuid();
@@ -35,7 +38,7 @@ public sealed class PostCommentingTests
     public async Task Run_AnswersNoSuchPost_WhenThereIsNone(IFreshMemories memories) =>
         Assert.True(
             await new PostCommenting(
-                memories.Discussion()
+                new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes())
                     .Branches(),
                 () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
             ).Run(new(Guid.NewGuid(), Guid.NewGuid(), "Welcome"))
@@ -46,7 +49,7 @@ public sealed class PostCommentingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesNoComment_WhenThereIsNoPost(IFreshMemories memories)
     {
-        var discussion = memories.Discussion();
+        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         await new PostCommenting(discussion.Branches(), () => noon)
             .Run(new(Guid.NewGuid(), Guid.NewGuid(), "Welcome"));
@@ -61,7 +64,7 @@ public sealed class PostCommentingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_IsUnacceptable_WhenTheTextIsBlank(IFreshMemories memories)
     {
-        var discussion = memories.Discussion();
+        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
@@ -78,7 +81,7 @@ public sealed class PostCommentingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesNoComment_WhenTheTextIsBlank(IFreshMemories memories)
     {
-        var discussion = memories.Discussion();
+        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)

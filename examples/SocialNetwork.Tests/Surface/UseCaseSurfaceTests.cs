@@ -5,17 +5,17 @@ using Xunit;
 
 namespace SocialNetwork.Tests.Surface;
 
-/// <summary>The bounded contexts stay apart: a use case is handed the branches of one memory at most, and no whole memory.</summary>
+/// <summary>A use case is handed the branches or the recall of the memory, once at most, and never the whole memory.</summary>
 public sealed class UseCaseSurfaceTests
 {
     [Fact]
-    public void UseCase_IsHandedTheBranchesOfOneMemoryAtMost() =>
+    public void UseCase_IsHandedTheBranchesOrTheRecallOnceAtMost() =>
         Assert.DoesNotContain(
             UseCases()
                 .SelectMany(useCase => useCase.GetConstructors()),
             constructor =>
                 constructor.GetParameters()
-                    .Count(parameter => parameter.ParameterType == typeof(IBranches)) > 1
+                    .Count(parameter => parameter.ParameterType == typeof(IBranches) || parameter.ParameterType == typeof(IRecall)) > 1
         );
 
     [Fact]

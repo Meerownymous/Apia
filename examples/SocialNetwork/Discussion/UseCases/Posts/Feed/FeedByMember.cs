@@ -6,11 +6,11 @@ using SocialNetwork.UseCases;
 namespace SocialNetwork.Discussion.UseCases.Posts.Feed;
 
 /// <summary>Lists the posts of everyone a member follows, newest first.</summary>
-public sealed class FeedByMember(IRecall socialGraph, IRecall discussion)
+public sealed class FeedByMember(IRecall recall)
     : UseCaseEnvelope<FeedByMember.Wish, IReadOnlyList<Post>>(async wish =>
     {
-        var followedIds = await FollowedIds(socialGraph, wish.MemberId);
-        return await discussion.Aggregate(
+        var followedIds = await FollowedIds(recall, wish.MemberId);
+        return await recall.Aggregate(
             new PostsByAuthorsQuery(followedIds)
         ).ToListAsync();
     })
@@ -19,8 +19,8 @@ public sealed class FeedByMember(IRecall socialGraph, IRecall discussion)
     public sealed record Wish(Guid MemberId);
 
     /// <summary>The id of every member whom the member follows.</summary>
-    private static async Task<IReadOnlyCollection<Guid>> FollowedIds(IRecall socialGraph, Guid memberId) => await
-        socialGraph.Matching<Follow>(follow => follow.FollowerId == memberId)
+    private static async Task<IReadOnlyCollection<Guid>> FollowedIds(IRecall recall, Guid memberId) => await
+        recall.Matching<Follow>(follow => follow.FollowerId == memberId)
             .Select(follow => follow.FollowedId)
             .ToListAsync();
 }

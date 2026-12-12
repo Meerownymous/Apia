@@ -1,5 +1,8 @@
 using Apia;
+using Apia.Memory.Scope;
+using Apia.Query;
 using Apia.Test.Shared.Seeding;
+using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Likes;
 using SocialNetwork.Discussion.UseCases.Posts.Liking;
 using SocialNetwork.Tests.Backend;
@@ -19,7 +22,7 @@ public sealed class PostLikingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AddsTheLikeOfTheMemberToThePost(IFreshMemories memories)
     {
-        var discussion = memories.Discussion();
+        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
         var postId = Guid.NewGuid();
         var graceId = Guid.NewGuid();
         await new GreetingPost(postId)
@@ -39,7 +42,7 @@ public sealed class PostLikingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersAlreadyLiked_FromReadsByIdAlone(IFreshMemories memories)
     {
-        var discussion = memories.Discussion();
+        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(discussion);
@@ -61,7 +64,7 @@ public sealed class PostLikingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsOneLike_WhenTheMemberLikesThePostAgain(IFreshMemories memories)
     {
-        var discussion = memories.Discussion();
+        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(discussion);
@@ -81,7 +84,7 @@ public sealed class PostLikingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersTheLike_WhenTheMemberLikesAnotherPost(IFreshMemories memories)
     {
-        var discussion = memories.Discussion();
+        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
         var postId = Guid.NewGuid();
         var otherPostId = Guid.NewGuid();
         await new Scenario(
@@ -103,7 +106,7 @@ public sealed class PostLikingTests
     public async Task Run_AnswersNoSuchPost_WhenThereIsNone(IFreshMemories memories) =>
         Assert.True(
             await new PostLiking(
-                memories.Discussion()
+                new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes())
                     .Branches()
             ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
                 .Match(_ => false, _ => true, _ => false)
@@ -113,7 +116,7 @@ public sealed class PostLikingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesNoLike_WhenThereIsNoPost(IFreshMemories memories)
     {
-        var discussion = memories.Discussion();
+        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
         await new PostLiking(discussion.Branches())
             .Run(new(Guid.NewGuid(), Guid.NewGuid()));
 
@@ -127,7 +130,7 @@ public sealed class PostLikingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersOneLike_WhenOneMemberRacesToLikeAPost(IFreshMemories memories)
     {
-        var discussion = memories.Discussion();
+        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(discussion);
@@ -155,7 +158,7 @@ public sealed class PostLikingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersEveryLike_WhenManyLikeAPostAtOnce(IFreshMemories memories)
     {
-        var discussion = memories.Discussion();
+        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(discussion);

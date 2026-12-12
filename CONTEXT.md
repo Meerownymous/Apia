@@ -1,6 +1,6 @@
 # Apia
 
-Apia implements the **External Memory Pattern**: all state of a bounded context goes through one
+Apia implements the **External Memory Pattern**: all state of an application goes through one
 **Memory**, and use cases model only the domain. Every **Backend** behaves the same, so an application
 starts in RAM, moves to files and a database by recomposing, and replaces parts at **Seams** as it grows.
 One memory, one transaction.
@@ -31,7 +31,7 @@ the id is one. It changes only how fast a **Memory** answers.
 _Avoid_: Lookup, key
 
 **Memory**:
-The one object a bounded context's state goes through, handed out as a **Recall** or as **Branches**
+The one object an application's state goes through, handed out as a **Recall** or as **Branches**
 (`IMemory`; `RamMemory`, `FileMemory`, `PostgresMemory`).
 _Avoid_: Repository, context, store
 
@@ -111,15 +111,10 @@ the use case decides what follows, and Apia never repeats a branch.
 **Changed**:
 An entity a branch read that another branch has written since, named by what it is and its id.
 
-**Snapshot**:
-What a read of another bounded context's **Memory** answers: true when it is read, and left unchecked by the **Commit**
-of this context's **Branch**.
-_Avoid_: Cache, copy, view
-
-**Correction**:
-A use case that undoes a decision once a fact it rested on changed in another bounded context: a member who leaves
-loses their follows.
-_Avoid_: Compensation, rollback, cleanup
+**Context**:
+A bounded context: a **Scope** over the one **Memory** under which use cases save and remove their own entities and
+read every other one (`ContextScopes`).
+_Avoid_: Module, subdomain, separate memory
 
 **Question**:
 A **Query**, answered by itself or its **Warp**, or a stream of **Entities**, asked through a **Branch** and remembered

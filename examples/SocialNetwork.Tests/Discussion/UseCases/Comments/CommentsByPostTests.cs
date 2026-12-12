@@ -1,5 +1,8 @@
 using Apia;
+using Apia.Memory.Scope;
+using Apia.Query;
 using Apia.Test.Shared.Seeding;
+using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Comments.ByPost;
 using SocialNetwork.Tests.Backend;
 using SocialNetwork.Tests.Scenarios;
@@ -13,7 +16,7 @@ public sealed class CommentsByPostTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_ListsTheCommentsOnThePost_OldestFirst(IFreshMemories memories)
     {
-        var discussion = memories.Discussion();
+        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         var postId = Guid.NewGuid();
         await new Scenario(
@@ -47,7 +50,7 @@ public sealed class CommentsByPostTests
     public async Task Run_AnswersNoSuchPost_WhenThereIsNone(IFreshMemories memories) =>
         Assert.True(
             await new CommentsByPost(
-                memories.Discussion()
+                new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes())
                     .Recall()
             ).Run(new(Guid.NewGuid()))
                 .Match(_ => false, _ => true)

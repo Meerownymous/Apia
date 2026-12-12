@@ -274,12 +274,11 @@ Every commit is all or nothing. Two branches racing over one entity, or deciding
 ## Modelling
 
 - **A decision** rests on entities read by id through the branch, which the commit protects.
-- **A decision on another bounded context** reads a snapshot of that context's memory, which the commit of this
-  context's branch leaves unchecked. A decision that must hold takes its fact into its own context: the fact becomes an
-  entity of this context's memory, read by id through the branch, and the boundary between the contexts is drawn where
-  the decision needs it. A decision that a later correction may undo rests on the snapshot, and a use case corrects it
-  once the fact changes: a member who leaves loses their follows. How the other context learns of the change is
-  [#74](https://github.com/Meerownymous/Apia/issues/74).
+- **A bounded context** is a scope over the one memory of the application: its use cases save and remove their own
+  entities and read every other one, and a decision on another context's entity reads it by id through the branch like
+  any other, so the commit protects it. `ContextScopes` in
+  [`examples/SocialNetwork`](examples/SocialNetwork/UseCases/ContextScopes.cs) states such a scope
+  ([ADR-0045](docs/adr/0045-an-application-keeps-one-memory-and-a-context-is-a-scope.md)).
 - **A rule that must hold**, such as seats left or a unique name, gets an entity of its own that every writer reads by
   id and saves: the concert with its booked seats, the claim on the name. Racing writers meet on it.
 - **A fact that exists once** derives its id from its natural key: a like from the user and the post, a username from
@@ -292,9 +291,9 @@ Every commit is all or nothing. Two branches racing over one entity, or deciding
   stands in an entity that refers to it.
 - **A text** is kept by every backend where it holds no NUL and no half of a surrogate pair; a save or a condition with
   any other throws InvalidOperationException.
-- **A bounded context** has one memory, composed once, whose blueprints name all its entities: reading one that they
-  leave out throws InvalidOperationException, on every backend. An entity that belongs in another system belongs in another bounded
-  context with a memory of its own.
+- **An application** has one memory, composed once, whose blueprints name all its entities: reading one that they
+  leave out throws InvalidOperationException, on every backend. An entity kept in another system gets a store of its
+  own in that memory, which commits with the others.
 
 ## Scopes
 
@@ -402,10 +401,11 @@ dotnet run --project examples/Timelines.Web
 That keeps the timelines in RAM. Add `-- --files <directory>` or `-- --postgres "<connection string>"` to
 keep them.
 
-[`examples/SocialNetwork`](examples/SocialNetwork) is a social network of three bounded contexts, each a folder with a
-memory of its own: `Membership`, where members register under usernames that stay unique, `SocialGraph`, where members
-follow each other, and `Discussion`, where they post, comment and like. A use case writes into one of the three, and the
-feed reads two. [`examples/SocialNetwork.Tests`](examples/SocialNetwork.Tests) runs every use case against RAM, File
+[`examples/SocialNetwork`](examples/SocialNetwork) is a social network in one memory, cut into three bounded contexts,
+each a folder with a scope of its own: `Membership`, where members register under usernames that stay unique,
+`SocialGraph`, where members follow each other, and `Discussion`, where they post, comment and like. A use case writes
+the entities of its own context and reads the others: a follow checks the member in the same commit, and the feed reads
+the follows and the posts. [`examples/SocialNetwork.Tests`](examples/SocialNetwork.Tests) runs every use case against RAM, File
 and Postgres.
 
 ## More

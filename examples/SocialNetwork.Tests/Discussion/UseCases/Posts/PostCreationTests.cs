@@ -1,4 +1,7 @@
 using Apia;
+using Apia.Memory.Scope;
+using Apia.Query;
+using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.Discussion.UseCases.Posts.Creation;
 using SocialNetwork.Tests.Backend;
@@ -12,7 +15,7 @@ public sealed class PostCreationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_PostsTheTextOfTheMemberAtThisMoment(IFreshMemories memories)
     {
-        var discussion = memories.Discussion();
+        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         var adaId = Guid.NewGuid();
         await new PostCreation(discussion.Branches(), () => noon)
@@ -30,7 +33,7 @@ public sealed class PostCreationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_PostsOneTextTwice_WhenTheMemberWishesItTwice(IFreshMemories memories)
     {
-        var discussion = memories.Discussion();
+        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         var creation = new PostCreation(discussion.Branches(), () => noon);
         var wish = new PostCreation.Wish(Guid.NewGuid(), "Good morning");
@@ -49,7 +52,7 @@ public sealed class PostCreationTests
     public async Task Run_IsUnacceptable_WhenTheTextIsBlank(IFreshMemories memories) =>
         Assert.True(
             await new PostCreation(
-                memories.Discussion()
+                new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes())
                     .Branches(),
                 () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
             ).Run(new(Guid.NewGuid(), " "))
@@ -60,7 +63,7 @@ public sealed class PostCreationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesNoPost_WhenTheTextIsBlank(IFreshMemories memories)
     {
-        var discussion = memories.Discussion();
+        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         await new PostCreation(discussion.Branches(), () => noon)
             .Run(new(Guid.NewGuid(), " "));

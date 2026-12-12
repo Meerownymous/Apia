@@ -387,9 +387,11 @@ public sealed class PostTagging(IBranches branches)
 - The first requirement that fails answers with its refusal and the body of `Then` stays unrun, so the memory is as it
   was. A test holds each refusal to that.
 - A read that a decision rests on goes by id through the recall of the branch, so the commit protects it. A read of
-  another context's memory is a snapshot that the commit leaves unchecked: a decision that must hold takes its fact into
-  its own context, one that a later correction may undo rests on the snapshot, and a `//` at the read names the case
-  (README, Modelling): `examples/SocialNetwork/SocialGraph/UseCases/Follows/Creation/FollowCreation.cs`.
+  another context's entity goes the same way, for an application keeps one memory and a bounded context is a scope over
+  it (README, Modelling): `examples/SocialNetwork/SocialGraph/UseCases/Follows/Creation/FollowCreation.cs`.
+- A bounded context is a `ScopedMemory` whose scopes let its use cases save and remove their own entities and read
+  every other one: `examples/SocialNetwork/UseCases/ContextScopes.cs`. An entity kept in another system gets a store
+  of its own in the one memory.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it, so whatever another person owns reads
   as missing. One `OwnerScope` per entity names the owner:
   `new OwnerScope<Post>(post => post.OwnerId, ownerId)`.
