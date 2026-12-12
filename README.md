@@ -251,9 +251,13 @@ Every commit is all or nothing. Two branches racing over one entity, or deciding
 
 ## Modelling
 
-- **A decision** rests on entities read by id through the branch, which the commit protects. What is read from another
-  memory, such as another bounded context's, stands outside that protection and may have changed by the commit: rest a
-  decision on it where it stays true once it is true, or keep what the decision needs in the branch's own memory.
+- **A decision** rests on entities read by id through the branch, which the commit protects.
+- **A decision on another bounded context** reads a snapshot of that context's memory, which the commit of this
+  context's branch leaves unchecked. A decision that must hold takes its fact into its own context: the fact becomes an
+  entity of this context's memory, read by id through the branch, and the boundary between the contexts is drawn where
+  the decision needs it. A decision that a later correction may undo rests on the snapshot, and a use case corrects it
+  once the fact changes: a member who leaves loses their follows. How the other context learns of the change is
+  [#74](https://github.com/Meerownymous/Apia/issues/74).
 - **A rule that must hold**, such as seats left or a unique name, gets an entity of its own that every writer reads by
   id and saves: the concert with its booked seats, the claim on the name. Racing writers meet on it.
 - **A fact that exists once** derives its id from its natural key: a like from the user and the post, a username from

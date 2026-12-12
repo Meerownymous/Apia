@@ -387,8 +387,9 @@ public sealed class PostTagging(IBranches branches)
 - The first requirement that fails answers with its refusal and the body of `Then` stays unrun, so the memory is as it
   was. A test holds each refusal to that.
 - A read that a decision rests on goes by id through the recall of the branch, so the commit protects it. A read of
-  another context's memory stands outside that protection; a decision rests on it where it stays true once it is true,
-  and a `//` at the read says why it does: `examples/SocialNetwork/SocialGraph/UseCases/Follows/Creation/FollowCreation.cs`.
+  another context's memory is a snapshot that the commit leaves unchecked: a decision that must hold takes its fact into
+  its own context, one that a later correction may undo rests on the snapshot, and a `//` at the read names the case
+  (README, Modelling): `examples/SocialNetwork/SocialGraph/UseCases/Follows/Creation/FollowCreation.cs`.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it, so whatever another person owns reads
   as missing. One `OwnerScope` per entity names the owner:
   `new OwnerScope<Post>(post => post.OwnerId, ownerId)`.

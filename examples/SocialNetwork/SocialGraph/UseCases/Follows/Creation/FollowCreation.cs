@@ -16,7 +16,7 @@ public sealed class FollowCreation(IRecall membership, IBranches socialGraph)
     {
         var branch = socialGraph.Branch();
         var follow = NewFollow(wish);
-        // Nobody leaves the network, so a member once read stays known.
+        // The follow rests on a snapshot of the membership, and a correction takes it back once the member leaves.
         var known = await membership.Entity<Member>(wish.FollowedId)
             .Match(_ => true, _ => false);
         var distinct = wish.FollowerId != wish.FollowedId;

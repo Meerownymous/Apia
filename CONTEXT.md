@@ -110,6 +110,16 @@ the use case decides what follows, and Apia never repeats a branch.
 **Changed**:
 An entity a branch read that another branch has written since, named by what it is and its id.
 
+**Snapshot**:
+What a read of another bounded context's **Memory** answers: true when it is read, and left unchecked by the **Commit**
+of this context's **Branch**.
+_Avoid_: Cache, copy, view
+
+**Correction**:
+A use case that undoes a decision once a fact it rested on changed in another bounded context: a member who leaves
+loses their follows.
+_Avoid_: Compensation, rollback, cleanup
+
 **Question**:
 A **Query**, answered by itself or its **Warp**, or a stream of **Entities**, asked through a **Branch** and remembered
 with its answer and the entities it opened, so the commit asks it again
