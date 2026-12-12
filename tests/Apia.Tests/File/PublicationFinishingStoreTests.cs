@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.File;
 using Apia.Identity;
 using Apia.Memory.Store;
@@ -25,28 +26,30 @@ public sealed class PublicationFinishingStoreTests
             ))
                 await Task.Delay(1);
         });
-        var memory = new FileMemory(
-            directory,
-            new EmptyWarps(),
-            new EmptyChangeStagingStores<IFileChangeSet>()
-                .With(changeSet =>
-                    new GatedStore<Post>(
-                        recording,
-                        new FileStore<Post>(
-                            new IdVerifyingIdentity<Post>(new ExampleIdentities()),
-                            changeSet,
-                            new SharedDirectoryGuard(
-                                Path.Combine(directory, "posts"),
-                                ".posts.readers"
-                            ),
-                            new IndexedEntityFiles<Post>(
-                                Path.Combine(directory, "posts"),
-                                new SystemTextEntityJson<Post>()
+        var memory = new DeterminismVerifyingMemory(
+            new FileMemory(
+                directory,
+                new EmptyWarps(),
+                new EmptyChangeStagingStores<IFileChangeSet>()
+                    .With(changeSet =>
+                        new GatedStore<Post>(
+                            recording,
+                            new FileStore<Post>(
+                                new IdVerifyingIdentity<Post>(new ExampleIdentities()),
+                                changeSet,
+                                new SharedDirectoryGuard(
+                                    Path.Combine(directory, "posts"),
+                                    ".posts.readers"
+                                ),
+                                new IndexedEntityFiles<Post>(
+                                    Path.Combine(directory, "posts"),
+                                    new SystemTextEntityJson<Post>()
+                                )
                             )
                         )
-                    )
-                ),
-            new ExampleBlueprint()
+                    ),
+                new ExampleBlueprint()
+            )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "read beside a publication", 0, DateTime.UnixEpoch);
         var seedingBranch = memory.Branches()
@@ -79,29 +82,31 @@ public sealed class PublicationFinishingStoreTests
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var begun = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var commitSignal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var memory = new FileMemory(
-            directory,
-            new EmptyWarps(),
-            new EmptyChangeStagingStores<IFileChangeSet>()
-                .With(changeSet =>
-                    new GatedStreamStore<Post>(
-                        begun,
-                        commitSignal.Task,
-                        new FileStore<Post>(
-                            new IdVerifyingIdentity<Post>(new ExampleIdentities()),
-                            changeSet,
-                            new SharedDirectoryGuard(
-                                Path.Combine(directory, "posts"),
-                                ".posts.readers"
-                            ),
-                            new IndexedEntityFiles<Post>(
-                                Path.Combine(directory, "posts"),
-                                new SystemTextEntityJson<Post>()
+        var memory = new DeterminismVerifyingMemory(
+            new FileMemory(
+                directory,
+                new EmptyWarps(),
+                new EmptyChangeStagingStores<IFileChangeSet>()
+                    .With(changeSet =>
+                        new GatedStreamStore<Post>(
+                            begun,
+                            commitSignal.Task,
+                            new FileStore<Post>(
+                                new IdVerifyingIdentity<Post>(new ExampleIdentities()),
+                                changeSet,
+                                new SharedDirectoryGuard(
+                                    Path.Combine(directory, "posts"),
+                                    ".posts.readers"
+                                ),
+                                new IndexedEntityFiles<Post>(
+                                    Path.Combine(directory, "posts"),
+                                    new SystemTextEntityJson<Post>()
+                                )
                             )
                         )
-                    )
-                ),
-            new ExampleBlueprint()
+                    ),
+                new ExampleBlueprint()
+            )
         );
         var seedingBranch = memory.Branches()
             .Branch();

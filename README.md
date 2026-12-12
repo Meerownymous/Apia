@@ -279,10 +279,13 @@ Use cases stay the same from one to the next. Ram keeps entities as the instance
 
 ## Testing
 
-A use case under test takes a `RamMemory`:
+A use case under test takes a `RamMemory`. A `DeterminismVerifyingMemory` around it asks every query twice and throws,
+naming the query, where the two answers differ; it works around the memory of every backend:
 
 ```csharp
-var memory = new RamMemory(new EntityBlueprint<User>(user => user.UserId));
+var memory = new DeterminismVerifyingMemory(
+    new RamMemory(
+        new EntityBlueprint<User>(user => user.UserId)));
 var branch = memory.Branches().Branch();
 await branch.Save(new User(userId, "alice"));
 await branch.Commit();

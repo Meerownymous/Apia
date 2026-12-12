@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Memory.Scope;
@@ -19,7 +20,9 @@ public sealed class ScopedMatchingTests
         var askedConditions = new List<IReadOnlyCollection<Expression<Func<Post, bool>>>>();
         new ScopedEntities<Post>(
             new ConditionNotingEntities<Post>(
-                new RamMemory(new ExampleBlueprint())
+                new DeterminismVerifyingMemory(
+                    new RamMemory(new ExampleBlueprint())
+                )
                     .Recall()
                     .Entities<Post>(),
                 askedConditions
