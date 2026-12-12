@@ -62,7 +62,7 @@ public sealed class TimelineDeletionTests
 
         Assert.True(
             await memory.Entity<AsBlob<Image>>(imageId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -108,7 +108,7 @@ public sealed class TimelineDeletionTests
         Assert.True(
             await new PostTagging(memory.Branches())
                 .Run(new(travel.OwnerId, postId, "city"))
-                .Match(_ => false, _ => true, _ => false, _ => false)
+                .Match(_ => false, noSuchPost => true, _ => false, _ => false)
         );
     }
 
@@ -161,7 +161,7 @@ public sealed class TimelineDeletionTests
                 owned => new TimelineDeletion(owned.Branches())
             )
                 .Run(new(Guid.NewGuid(), travel.TimelineId))
-                .Match(_ => false, _ => true, _ => false)
+                .Match(_ => false, noSuchTimeline => true, _ => false)
         );
     }
 
@@ -233,7 +233,7 @@ public sealed class TimelineDeletionTests
 
         Assert.True(
             await memory.Entity<AsBlob<Image>>(imageId)
-                .Match(_ => true, _ => false)
+                .Match(blob => true, _ => false)
         );
     }
 
@@ -264,7 +264,7 @@ public sealed class TimelineDeletionTests
         Assert.True(
             await new ImageByPost(memory.Recall())
                 .Run(new(person, readingPostId))
-                .Match(_ => true, _ => false)
+                .Match(blob => true, _ => false)
         );
     }
 
@@ -289,7 +289,7 @@ public sealed class TimelineDeletionTests
 
         Assert.True(
             await memory.Entity<AsBlob<Image>>(imageId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -313,7 +313,7 @@ public sealed class TimelineDeletionTests
 
         Assert.True(
             await memory.Entity<AsBlob<Video>>(videoId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -350,7 +350,7 @@ public sealed class TimelineDeletionTests
                 )
             )
                 .Run(new(person, travel.TimelineId))
-                .Match(_ => false, _ => false, _ => true)
+                .Match(_ => false, _ => false, stale => true)
         );
     }
 
@@ -386,7 +386,7 @@ public sealed class TimelineDeletionTests
                 )
             )
                 .Run(new(person, travel.TimelineId))
-                .Match(_ => false, _ => false, _ => true)
+                .Match(_ => false, _ => false, stale => true)
         );
     }
 }

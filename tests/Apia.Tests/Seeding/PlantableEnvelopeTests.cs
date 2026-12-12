@@ -47,7 +47,7 @@ public sealed class PlantableEnvelopeTests
 
         Assert.True(
             await memory.Entity<User>(userId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 }

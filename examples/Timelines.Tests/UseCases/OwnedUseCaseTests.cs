@@ -30,7 +30,7 @@ public sealed class OwnedUseCaseTests
                     new AsUseCase<Guid, bool>(timelineId =>
                         owned.Recall()
                             .Entity<Timeline>(timelineId)
-                            .Match(_ => true, _ => false)
+                            .Match(timeline => true, _ => false)
                     )
             )
                 .Run(travel.TimelineId)
@@ -54,7 +54,7 @@ public sealed class OwnedUseCaseTests
                     new AsUseCase<Guid, bool>(timelineId =>
                         owned.Recall()
                             .Entity<Timeline>(timelineId)
-                            .Match(_ => true, _ => false)
+                            .Match(timeline => true, _ => false)
                     )
             )
                 .Run(travel.TimelineId)
@@ -111,7 +111,7 @@ public sealed class OwnedUseCaseTests
                     new AsUseCase<Guid, bool>(imageId =>
                         owned.Recall()
                             .Entity<AsBlob<Image>>(imageId)
-                            .Match(_ => true, _ => false)
+                            .Match(blob => true, _ => false)
                     )
             )
                 .Run(imageId)
@@ -142,7 +142,7 @@ public sealed class OwnedUseCaseTests
                     new AsUseCase<Guid, bool>(imageId =>
                         owned.Recall()
                             .Entity<AsBlob<Image>>(imageId)
-                            .Match(_ => true, _ => false)
+                            .Match(blob => true, _ => false)
                     )
             )
                 .Run(imageId)
@@ -207,7 +207,7 @@ public sealed class OwnedUseCaseTests
                     new AsUseCase<Guid, bool>(id =>
                         owned.Recall()
                             .Entity<AsBlob<Video>>(id)
-                            .Match(_ => true, _ => false)
+                            .Match(blob => true, _ => false)
                     )
             )
                 .Run(videoId)

@@ -119,7 +119,7 @@ public sealed class TimelinePostingTests
         Assert.True(
             await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
                 .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Image, "Vienna at night"))
-                .Match(_ => false, _ => false, _ => true, _ => false)
+                .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -135,7 +135,7 @@ public sealed class TimelinePostingTests
         Assert.True(
             await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
                 .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not an address"))
-                .Match(_ => false, _ => false, _ => true, _ => false)
+                .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -151,7 +151,7 @@ public sealed class TimelinePostingTests
         Assert.True(
             await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
                 .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "ftp://example.org/file"))
-                .Match(_ => false, _ => false, _ => true, _ => false)
+                .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -167,7 +167,7 @@ public sealed class TimelinePostingTests
         Assert.True(
             await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
                 .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "   "))
-                .Match(_ => false, _ => false, _ => true, _ => false)
+                .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -183,7 +183,7 @@ public sealed class TimelinePostingTests
         Assert.True(
             await new TimelinePosting(memory.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
                 .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Place, ""))
-                .Match(_ => false, _ => false, _ => true, _ => false)
+                .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -202,7 +202,7 @@ public sealed class TimelinePostingTests
                 owned => new TimelinePosting(owned.Branches(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
             )
                 .Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "Not mine"))
-                .Match(_ => false, _ => true, _ => false, _ => false)
+                .Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
         );
     }
 
@@ -216,7 +216,7 @@ public sealed class TimelinePostingTests
                 () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc)
             )
                 .Run(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Nowhere"))
-                .Match(_ => false, _ => true, _ => false, _ => false)
+                .Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
         );
 
     [SkippableTheory]

@@ -289,7 +289,7 @@ public sealed class SortedEntityIndex(string directory, string entity) : IEntity
         var firstLine = 0L;
         var lastLine = head.Count - 1;
         OneOf<StoredPlace, NotFound> place = new NotFound(id);
-        while (firstLine <= lastLine && place.Match(static _ => false, static _ => true))
+        while (firstLine <= lastLine && place.Match(static _ => false, static notFound => true))
         {
             var middle = (firstLine + lastLine) / 2;
             file.Seek(HEAD_BYTES + ENTRY_BYTES * middle, SeekOrigin.Begin);

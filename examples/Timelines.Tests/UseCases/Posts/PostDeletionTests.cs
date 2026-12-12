@@ -93,7 +93,7 @@ public sealed class PostDeletionTests
 
         Assert.True(
             await memory.Entity<AsBlob<Image>>(imageId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -148,7 +148,7 @@ public sealed class PostDeletionTests
                 owned => new PostDeletion(owned.Branches())
             )
                 .Run(new(Guid.NewGuid(), postId))
-                .Match(_ => false, _ => true, _ => false)
+                .Match(_ => false, noSuchPost => true, _ => false)
         );
     }
 
@@ -200,7 +200,7 @@ public sealed class PostDeletionTests
 
         Assert.True(
             await memory.Entity<AsBlob<Image>>(imageId)
-                .Match(_ => true, _ => false)
+                .Match(blob => true, _ => false)
         );
     }
 
@@ -232,7 +232,7 @@ public sealed class PostDeletionTests
 
         Assert.True(
             await memory.Entity<AsBlob<Image>>(imageId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -257,7 +257,7 @@ public sealed class PostDeletionTests
 
         Assert.True(
             await memory.Entity<AsBlob<Video>>(videoId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -293,7 +293,7 @@ public sealed class PostDeletionTests
                 )
             )
                 .Run(new(person, postId))
-                .Match(_ => false, _ => false, _ => true)
+                .Match(_ => false, _ => false, stale => true)
         );
     }
 
@@ -330,7 +330,7 @@ public sealed class PostDeletionTests
 
         Assert.True(
             await memory.Entity<AsBlob<Image>>(imageId)
-                .Match(_ => true, _ => false)
+                .Match(blob => true, _ => false)
         );
     }
 }

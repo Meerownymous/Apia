@@ -26,7 +26,7 @@ public sealed class EntityIdentitiesTests
         Assert.True(
             new EntityIdentities<User>(user => user.UserId)
                 .Identity<Post>()
-                .Match(_ => false, _ => true)
+                .Match(_ => false, none => true)
         );
 
     [Fact]

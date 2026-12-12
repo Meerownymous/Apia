@@ -78,7 +78,7 @@ public sealed class ScenarioTests
 
         Assert.True(
             await memory.Entity<User>(ada.UserId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -95,7 +95,7 @@ public sealed class ScenarioTests
                     new EntityBlueprint<User>(user => user.UserId)
                         .In(backend)
                 )
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
 
     [SkippableTheory]
@@ -111,7 +111,7 @@ public sealed class ScenarioTests
                 new User(Guid.NewGuid(), "Ada")
             )
                 .Plant(memory)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, stale => true)
         );
     }
 

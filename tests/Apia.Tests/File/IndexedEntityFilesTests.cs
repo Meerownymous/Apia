@@ -39,7 +39,7 @@ public sealed class IndexedEntityFilesTests
                             .State()
                     )
             )
-                .Count(step => step.Match(_ => false, _ => true, _ => false, _ => false, _ => false))
+                .Count(step => step.Match(_ => false, erasure => true, _ => false, _ => false, _ => false))
         );
     }
 }

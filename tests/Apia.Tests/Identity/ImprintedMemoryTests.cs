@@ -60,10 +60,10 @@ public sealed class ImprintedMemoryTests
         Assert.True(
             statedIdentities.Single()
                 .Identity<User>()
-                .Match(_ => true, _ => false)
+                .Match(entityId => true, _ => false)
                     && statedIdentities.Single()
                         .Identity<Post>()
-                        .Match(_ => true, _ => false)
+                        .Match(entityId => true, _ => false)
         );
     }
 

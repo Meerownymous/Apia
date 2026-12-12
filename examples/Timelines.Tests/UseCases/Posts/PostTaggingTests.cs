@@ -122,7 +122,7 @@ public sealed class PostTaggingTests
                 owned => new PostTagging(owned.Branches())
             )
                 .Run(new(Guid.NewGuid(), postId, "stolen"))
-                .Match(_ => false, _ => true, _ => false, _ => false)
+                .Match(_ => false, noSuchPost => true, _ => false, _ => false)
         );
     }
 
@@ -142,7 +142,7 @@ public sealed class PostTaggingTests
         Assert.True(
             await new PostTagging(memory.Branches())
                 .Run(new(travel.OwnerId, postId, " "))
-                .Match(_ => false, _ => false, _ => true, _ => false)
+                .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 

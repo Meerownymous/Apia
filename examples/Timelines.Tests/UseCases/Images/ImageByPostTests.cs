@@ -62,7 +62,7 @@ public sealed class ImageByPostTests
                 owned => new ImageByPost(owned.Recall())
             )
                 .Run(new(Guid.NewGuid(), postId))
-                .Match(_ => false, _ => true)
+                .Match(_ => false, noSuchImage => true)
         );
     }
 
@@ -82,7 +82,7 @@ public sealed class ImageByPostTests
         Assert.True(
             await new ImageByPost(memory.Recall())
                 .Run(new(travel.OwnerId, postId))
-                .Match(_ => false, _ => true)
+                .Match(_ => false, noSuchImage => true)
         );
     }
 
@@ -106,7 +106,7 @@ public sealed class ImageByPostTests
         Assert.True(
             await new ImageByPost(memory.Recall())
                 .Run(new(travel.OwnerId, postId))
-                .Match(_ => false, _ => true)
+                .Match(_ => false, noSuchImage => true)
         );
     }
 }

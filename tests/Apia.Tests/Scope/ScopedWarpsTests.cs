@@ -34,7 +34,7 @@ public sealed class ScopedWarpsTests
                     )
                         .Recall()
                 )
-                .Match(_ => false, _ => true)
+                .Match(_ => false, none => true)
         );
 
     [Fact]
@@ -60,7 +60,7 @@ public sealed class ScopedWarpsTests
                         .Recall(),
                     new AlwaysTrue<Post>()
                 )
-                .Match(_ => true, _ => false)
+                .Match(results => true, _ => false)
         );
 
     [Fact]
@@ -86,7 +86,7 @@ public sealed class ScopedWarpsTests
                         .Recall(),
                     new AlwaysTrue<Post>()
                 )
-                .Match(_ => false, _ => true)
+                .Match(_ => false, none => true)
         );
 
     [Fact]
@@ -108,6 +108,6 @@ public sealed class ScopedWarpsTests
                         .Recall(),
                     new AlwaysTrue<UserPostSummary>()
                 )
-                .Match(_ => false, _ => true)
+                .Match(_ => false, none => true)
         );
 }

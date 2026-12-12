@@ -27,7 +27,7 @@ public sealed class WarpsWithAggregateTests
                         .Recall(),
                     new AlwaysTrue<Post>()
                 )
-                .Match(_ => false, _ => true)
+                .Match(_ => false, none => true)
         );
 
     [Fact]

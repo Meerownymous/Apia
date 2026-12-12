@@ -16,7 +16,7 @@ public sealed class TimelineVideoPosting(IBranches branches, Func<DateTime> now,
         var branch = branches.Branch();
         var known = await branch.Recall()
             .Entity<Timeline>(wish.TimelineId)
-            .Match(_ => true, _ => false);
+            .Match(timeline => true, _ => false);
         var video = NewVideo(wish, footage);
         var post = NewPost(wish, video.Details().VideoId, now);
         return await answer.Require(known, () => new NoSuchTimeline(wish.TimelineId))

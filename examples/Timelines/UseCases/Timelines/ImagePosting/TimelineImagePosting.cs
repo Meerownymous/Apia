@@ -16,7 +16,7 @@ public sealed class TimelineImagePosting(IBranches branches, Func<DateTime> now,
         var branch = branches.Branch();
         var known = await branch.Recall()
             .Entity<Timeline>(wish.TimelineId)
-            .Match(_ => true, _ => false);
+            .Match(timeline => true, _ => false);
         var image = NewImage(wish, picture);
         var post = NewPost(wish, image.Details().ImageId, now);
         return await answer.Require(known, () => new NoSuchTimeline(wish.TimelineId))

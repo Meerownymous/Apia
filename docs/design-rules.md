@@ -360,7 +360,7 @@ public sealed class PostTagging(IBranches branches)
         var branch = branches.Branch();
         var known = await branch.Recall()
             .Entity<Post>(wish.PostId)
-            .Match(_ => true, _ => false);
+            .Match(post => true, _ => false);
         var labelled = !string.IsNullOrWhiteSpace(wish.Label);
         var tag = NewTag(wish);
         return await answer.Require(known, () => new NoSuchPost(wish.PostId))
@@ -498,6 +498,8 @@ await new Seed<Timeline>(
   stands. A local declared only to say once what its value is goes, and its value stands where it is read: APIA3002
   warns of it.
 - A lambda parameter that nothing reads is `_`, and a file states the usings it needs.
+- An arm of a `Match` that answers `true` is named for its case, for it is the fact asked about:
+  `.Match(_ => false, stale => true)`.
 
 ### Layout
 

@@ -50,7 +50,7 @@ public sealed class RacingCommitTests
             release.SetResult();
             commitCounts.Add(
                 (await Task.WhenAll(commits))
-                    .Count(outcome => outcome.Match(_ => true, _ => false))
+                    .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
 
@@ -90,7 +90,7 @@ public sealed class RacingCommitTests
             release.SetResult();
             commitCounts.Add(
                 (await Task.WhenAll(commits))
-                    .Count(outcome => outcome.Match(_ => true, _ => false))
+                    .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
 
@@ -127,7 +127,7 @@ public sealed class RacingCommitTests
             release.SetResult();
             commitCounts.Add(
                 (await Task.WhenAll(commits))
-                    .Count(outcome => outcome.Match(_ => true, _ => false))
+                    .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
 
@@ -169,7 +169,7 @@ public sealed class RacingCommitTests
             release.SetResult();
             commitCounts.Add(
                 (await Task.WhenAll(commits))
-                    .Count(outcome => outcome.Match(_ => true, _ => false))
+                    .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
 
@@ -216,7 +216,7 @@ public sealed class RacingCommitTests
             release.SetResult();
             commitCounts.Add(
                 (await Task.WhenAll(commits))
-                    .Count(outcome => outcome.Match(_ => true, _ => false))
+                    .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
 
@@ -259,7 +259,7 @@ public sealed class RacingCommitTests
             release.SetResult();
             commitCounts.Add(
                 (await Task.WhenAll(commits))
-                    .Count(outcome => outcome.Match(_ => true, _ => false))
+                    .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
 
@@ -310,7 +310,7 @@ public sealed class RacingCommitTests
             release.SetResult();
             foreach (var (own, _) in
                 (await Task.WhenAll(commits))
-                    .Where(raced => raced.Outcome.Match(_ => false, _ => true))
+                    .Where(raced => raced.Outcome.Match(_ => false, stale => true))
             )
                 await memory.Entity<User>(own.UserId)
                     .Switch(_ => writtenWhileStale.Add(own.UserId), _ => { });
@@ -367,7 +367,7 @@ public sealed class RacingCommitTests
             release.SetResult();
             commitCounts.Add(
                 (await Task.WhenAll(commits))
-                    .Count(outcome => outcome.Match(_ => true, _ => false))
+                    .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
 
@@ -429,7 +429,7 @@ public sealed class RacingCommitTests
             release.SetResult();
             commitCounts.Add(
                 (await Task.WhenAll(commits))
-                    .Count(outcome => outcome.Match(_ => true, _ => false))
+                    .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
 

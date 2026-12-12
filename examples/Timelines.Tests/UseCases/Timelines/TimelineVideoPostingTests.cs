@@ -127,7 +127,7 @@ public sealed class TimelineVideoPostingTests
                     )
             )
                 .Run(new(Guid.NewGuid(), travel.TimelineId, "Vienna at night, filmed", "video/mp4"))
-                .Match(_ => false, _ => true, _ => false, _ => false)
+                .Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
         );
     }
 
@@ -149,7 +149,7 @@ public sealed class TimelineVideoPostingTests
                 )
             )
                 .Run(new(travel.OwnerId, travel.TimelineId, "Ticket", "application/pdf"))
-                .Match(_ => false, _ => false, _ => true, _ => false)
+                .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -164,7 +164,7 @@ public sealed class TimelineVideoPostingTests
         await new TimelineVideoPosting(
             memory.Branches(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
-            new WorkRunningContent(
+            new WorkPrecededContent(
                 () =>
                     new TimelineDeletion(memory.Branches())
                         .Run(new(travel.OwnerId, travel.TimelineId)),

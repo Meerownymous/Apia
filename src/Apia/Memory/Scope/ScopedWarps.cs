@@ -43,8 +43,8 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             .Match(
                 scope =>
                     scope.Condition()
-                        .Match(_ => true, _ => false),
-                _ => true
+                        .Match(expression => true, _ => false),
+                none => true
             );
 
     /// <summary>The results their scope includes, all of them where no scope covers it.</summary>

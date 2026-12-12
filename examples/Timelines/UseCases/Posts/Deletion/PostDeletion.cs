@@ -21,7 +21,7 @@ public sealed class PostDeletion(IBranches branches)
             .Entity<Post>(wish.PostId);
         var forgottenPosts = foundPost.Match(post => new[] { post }, _ => []);
         return await answer.Require(
-            foundPost.Match(_ => true, _ => false),
+            foundPost.Match(post => true, _ => false),
             () => new NoSuchPost(wish.PostId)
         )
             .Then(async () =>

@@ -17,7 +17,7 @@ public sealed class PostTagging(IBranches branches)
         var branch = branches.Branch();
         var known = await branch.Recall()
             .Entity<Post>(wish.PostId)
-            .Match(_ => true, _ => false);
+            .Match(post => true, _ => false);
         var tag = NewTag(wish);
         return await answer.Require(known, () => new NoSuchPost(wish.PostId))
             .Require(

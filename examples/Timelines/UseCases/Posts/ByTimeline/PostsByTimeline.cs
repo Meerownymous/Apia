@@ -11,7 +11,7 @@ public sealed class PostsByTimeline(IRecall recall)
     : UseCaseEnvelope<PostsByTimeline.Wish, OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(async wish =>
     {
         var known = await recall.Entity<Timeline>(wish.TimelineId)
-            .Match(_ => true, _ => false);
+            .Match(timeline => true, _ => false);
         return !known
             ? new NoSuchTimeline(wish.TimelineId)
             : await recall.Aggregate(

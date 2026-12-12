@@ -164,7 +164,7 @@ public sealed class TimelineRepostingTests
                 )
                     .Run(new(stranger, strangerTimeline.TimelineId, postId, "Mine now"))
             )
-                .Match(_ => false, _ => false, _ => true, _ => false, _ => false)
+                .Match(_ => false, _ => false, noSuchPost => true, _ => false, _ => false)
         );
     }
 
@@ -199,7 +199,7 @@ public sealed class TimelineRepostingTests
                 )
                     .Run(new(person, strangers.TimelineId, postId, "Planted"))
             )
-                .Match(_ => false, _ => true, _ => false, _ => false, _ => false)
+                .Match(_ => false, noSuchTimeline => true, _ => false, _ => false, _ => false)
         );
     }
 
@@ -226,7 +226,7 @@ public sealed class TimelineRepostingTests
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
             )
                 .Run(new(person, reading.TimelineId, postId, "Again"))
-                .Match(_ => false, _ => false, _ => false, _ => true, _ => false)
+                .Match(_ => false, _ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -260,7 +260,7 @@ public sealed class TimelineRepostingTests
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
             )
                 .Run(new(person, reading.TimelineId, postId, "Again"))
-                .Match(_ => false, _ => false, _ => false, _ => false, _ => true)
+                .Match(_ => false, _ => false, _ => false, _ => false, stale => true)
         );
     }
 
@@ -329,7 +329,7 @@ public sealed class TimelineRepostingTests
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
             )
                 .Run(new(person, reading.TimelineId, postId, "Again"))
-                .Match(_ => false, _ => false, _ => false, _ => false, _ => true)
+                .Match(_ => false, _ => false, _ => false, _ => false, stale => true)
         );
     }
 }

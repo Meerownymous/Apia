@@ -103,7 +103,7 @@ public sealed class PostsByTimelineTests
                 owned => new PostsByTimeline(owned.Recall())
             )
                 .Run(new(Guid.NewGuid(), travel.TimelineId))
-                .Match(_ => false, _ => true)
+                .Match(_ => false, noSuchTimeline => true)
         );
     }
 }

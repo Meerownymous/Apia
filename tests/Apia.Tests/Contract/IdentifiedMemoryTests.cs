@@ -98,7 +98,7 @@ public sealed class IdentifiedMemoryTests
 
         Assert.True(
             await readingBranch.Commit()
-                .Match(_ => false, _ => true)
+                .Match(_ => false, stale => true)
         );
     }
 

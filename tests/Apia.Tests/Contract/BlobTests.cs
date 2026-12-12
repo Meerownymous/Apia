@@ -366,7 +366,7 @@ public sealed class BlobTests
 
         Assert.True(
             await memory.Entity<AsBlob<Poster>>(id)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -400,7 +400,7 @@ public sealed class BlobTests
 
         Assert.True(
             await memory.Entity<AsBlob<Poster>>(id)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -427,7 +427,7 @@ public sealed class BlobTests
 
         Assert.True(
             await memory.Entity<AsBlob<Poster>>(id)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -468,7 +468,7 @@ public sealed class BlobTests
 
         Assert.True(
             await stale.Commit()
-                .Match(_ => false, _ => true)
+                .Match(_ => false, stale => true)
         );
     }
 
@@ -495,7 +495,7 @@ public sealed class BlobTests
 
         Assert.True(
             await memory.Entity<AsBlob<Poster>>(poster)
-                .Match(_ => true, _ => false)
+                .Match(blob => true, _ => false)
         );
     }
 
@@ -528,14 +528,14 @@ public sealed class BlobTests
         );
         await stale.Commit();
         var entity = await memory.Entity<Concert>(concert.ConcertId)
-            .Match(_ => true, _ => false);
+            .Match(concert => true, _ => false);
 
         Assert.Equal(
             (false, false),
             (
                 entity,
                 await memory.Entity<AsBlob<Poster>>(concert.PosterId)
-                    .Match(_ => true, _ => false)
+                    .Match(blob => true, _ => false)
             )
         );
     }
@@ -609,7 +609,7 @@ public sealed class BlobTests
 
         Assert.True(
             await memory.Entity<AsBlob<Poster>>(concert.PosterId)
-                .Match(_ => true, _ => false)
+                .Match(blob => true, _ => false)
         );
     }
 
@@ -637,7 +637,7 @@ public sealed class BlobTests
 
         Assert.True(
             await memory.Entity<AsBlob<Poster>>(id)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -669,7 +669,7 @@ public sealed class BlobTests
                     )
             )
                 .Entity<AsBlob<Scan>>(id)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -701,7 +701,7 @@ public sealed class BlobTests
                     )
             )
                 .Entity<AsBlob<Poster>>(id)
-                .Match(_ => true, _ => false)
+                .Match(blob => true, _ => false)
         );
     }
 
@@ -856,7 +856,7 @@ public sealed class BlobTests
 
         Assert.True(
             await lateBranch.Commit()
-                .Match(_ => false, _ => true)
+                .Match(_ => false, stale => true)
         );
     }
 
@@ -896,7 +896,7 @@ public sealed class BlobTests
 
         Assert.True(
             await lateBranch.Commit()
-                .Match(_ => false, _ => true)
+                .Match(_ => false, stale => true)
         );
     }
 
@@ -1307,9 +1307,9 @@ public sealed class BlobTests
             await memory.Projection(
                 new AsProjectionQuery<bool>(async recall =>
                     await recall.Entity<AsBlob<Poster>>(id)
-                        .Match(_ => true, _ => false)
+                        .Match(blob => true, _ => false)
                     && await recall.Entity<AsBlob<Scan>>(id)
-                        .Match(_ => true, _ => false)
+                        .Match(blob => true, _ => false)
                 )
             )
         );
@@ -1336,7 +1336,7 @@ public sealed class BlobTests
             await branch.Projection(
                 new AsProjectionQuery<bool>(async recall =>
                     await recall.Entity<AsBlob<Poster>>(id)
-                        .Match(_ => true, _ => false)
+                        .Match(blob => true, _ => false)
                 )
             )
         );
@@ -1431,7 +1431,7 @@ public sealed class BlobTests
 
         Assert.True(
             await branch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 

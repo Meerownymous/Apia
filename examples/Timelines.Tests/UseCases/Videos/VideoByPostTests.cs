@@ -62,7 +62,7 @@ public sealed class VideoByPostTests
                 owned => new VideoByPost(owned.Recall())
             )
                 .Run(new(Guid.NewGuid(), postId))
-                .Match(_ => false, _ => true)
+                .Match(_ => false, noSuchVideo => true)
         );
     }
 
@@ -82,7 +82,7 @@ public sealed class VideoByPostTests
         Assert.True(
             await new VideoByPost(memory.Recall())
                 .Run(new(travel.OwnerId, postId))
-                .Match(_ => false, _ => true)
+                .Match(_ => false, noSuchVideo => true)
         );
     }
 }

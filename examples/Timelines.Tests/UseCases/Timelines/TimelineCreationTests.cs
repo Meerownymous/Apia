@@ -37,7 +37,7 @@ public sealed class TimelineCreationTests
                     .Branches()
             )
                 .Run(new(Guid.NewGuid(), "  "))
-                .Match(_ => false, _ => true, _ => false)
+                .Match(_ => false, unacceptable => true, _ => false)
         );
 
     [SkippableTheory]

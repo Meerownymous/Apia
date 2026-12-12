@@ -14,7 +14,7 @@ public sealed class TimelineReposting(IBranches branches, Func<DateTime> now)
         var branch = branches.Branch();
         var knownTimeline = await branch.Recall()
             .Entity<Timeline>(wish.TimelineId)
-            .Match(_ => true, _ => false);
+            .Match(timeline => true, _ => false);
         var foundPost = await branch.Recall()
             .Entity<Post>(wish.PostId);
         var blobId = foundPost.Match(post => post.BlobId, _ => Guid.Empty);
@@ -26,7 +26,7 @@ public sealed class TimelineReposting(IBranches branches, Func<DateTime> now)
         );
         return await answer.Require(knownTimeline, () => new NoSuchTimeline(wish.TimelineId))
             .Require(
-                foundPost.Match(_ => true, _ => false),
+                foundPost.Match(post => true, _ => false),
                 () => new NoSuchPost(wish.PostId)
             )
             .Require(

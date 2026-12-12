@@ -20,7 +20,7 @@ public sealed class TimelineDeletion(IBranches branches)
         var branch = branches.Branch();
         var known = await branch.Recall()
             .Entity<Timeline>(wish.TimelineId)
-            .Match(_ => true, _ => false);
+            .Match(timeline => true, _ => false);
         return await answer.Require(known, () => new NoSuchTimeline(wish.TimelineId))
             .Then(async () =>
             {
