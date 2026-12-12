@@ -19,8 +19,7 @@ public sealed class PeakLoadsByEmployeesQuery(IReadOnlyCollection<Guid> employee
                 allocation => employeeIds.Contains(allocation.EmployeeId),
                 allocation => allocation.FirstDay <= lastDay,
                 allocation => allocation.LastDay >= firstDay
-            )
-            .ToLookupAsync(allocation => allocation.EmployeeId);
+            ).ToLookupAsync(allocation => allocation.EmployeeId);
         foreach (var employeeId in employeeIds)
             yield return new PeakLoad(
                 employeeId,

@@ -287,6 +287,6 @@ public sealed class PostgresWriteOrderTests
             .Branch();
         await staging(branch);
         return await branch.Commit()
-            .Match(_ => true, _ => false);
+            .Match(committed => true, _ => false);
     }
 }

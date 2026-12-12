@@ -31,8 +31,7 @@ public sealed class AllocationCreationTests
         await memory.ScopedUseCase(
             wish => wish.ManagerId,
             (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-        )
-            .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 60));
+        ).Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 60));
 
         Assert.Equal(
             (relaunch.ProjectId, monday, friday, 60),
@@ -57,16 +56,14 @@ public sealed class AllocationCreationTests
             managerId,
             relaunch,
             new BelongingAllocation(monday, friday, 60)
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<Allocation>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 40))
+                ).Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 40))
             ).Value
         );
     }
@@ -88,8 +85,7 @@ public sealed class AllocationCreationTests
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, monday, 100))
+                ).Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, monday, 100))
             ).Value
         );
     }
@@ -112,25 +108,23 @@ public sealed class AllocationCreationTests
                 monday.AddDays(2),
                 100
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<Allocation>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(
-                        new(
-                            managerId,
-                            ada.EmployeeId,
-                            relaunch.ProjectId,
-                            monday.AddDays(3),
-                            monday.AddDays(4),
-                            100
-                        )
+                ).Run(
+                    new(
+                        managerId,
+                        ada.EmployeeId,
+                        relaunch.ProjectId,
+                        monday.AddDays(3),
+                        monday.AddDays(4),
+                        100
                     )
+                )
             ).Value
         );
     }
@@ -153,25 +147,23 @@ public sealed class AllocationCreationTests
                 monday.AddDays(4),
                 100
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<Allocation>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(
-                        new(
-                            managerId,
-                            ada.EmployeeId,
-                            relaunch.ProjectId,
-                            monday,
-                            monday.AddDays(2),
-                            100
-                        )
+                ).Run(
+                    new(
+                        managerId,
+                        ada.EmployeeId,
+                        relaunch.ProjectId,
+                        monday,
+                        monday.AddDays(2),
+                        100
                     )
+                )
             ).Value
         );
     }
@@ -200,16 +192,14 @@ public sealed class AllocationCreationTests
                 friday,
                 60
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<Allocation>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 40))
+                ).Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 40))
             ).Value
         );
     }
@@ -229,16 +219,14 @@ public sealed class AllocationCreationTests
             managerId,
             relaunch,
             new BelongingAllocation(monday, friday, 60)
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<Overbooked>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 41))
+                ).Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 41))
             ).Value
         );
     }
@@ -262,16 +250,14 @@ public sealed class AllocationCreationTests
                 monday.AddDays(4),
                 60
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<Overbooked>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, wednesday, 60))
+                ).Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, wednesday, 60))
             ).Value
         );
     }
@@ -291,25 +277,23 @@ public sealed class AllocationCreationTests
             managerId,
             relaunch,
             new BelongingAllocation(monday, wednesday, 60)
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<Overbooked>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(
-                        new(
-                            managerId,
-                            ada.EmployeeId,
-                            relaunch.ProjectId,
-                            wednesday,
-                            monday.AddDays(4),
-                            60
-                        )
+                ).Run(
+                    new(
+                        managerId,
+                        ada.EmployeeId,
+                        relaunch.ProjectId,
+                        wednesday,
+                        monday.AddDays(4),
+                        60
                     )
+                )
             ).Value
         );
     }
@@ -331,16 +315,14 @@ public sealed class AllocationCreationTests
             relaunch,
             new BelongingAllocation(monday, wednesday, 40),
             new BelongingAllocation(wednesday, friday, 40)
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<Overbooked>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
+                ).Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
             ).Value
         );
     }
@@ -364,16 +346,14 @@ public sealed class AllocationCreationTests
                 monday.AddDays(4),
                 60
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<Overbooked>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, wednesday, wednesday, 60))
+                ).Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, wednesday, wednesday, 60))
             ).Value
         );
     }
@@ -393,25 +373,23 @@ public sealed class AllocationCreationTests
             managerId,
             relaunch,
             new BelongingAllocation(wednesday, wednesday, 60)
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<Overbooked>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(
-                        new(
-                            managerId,
-                            ada.EmployeeId,
-                            relaunch.ProjectId,
-                            monday,
-                            monday.AddDays(4),
-                            60
-                        )
+                ).Run(
+                    new(
+                        managerId,
+                        ada.EmployeeId,
+                        relaunch.ProjectId,
+                        monday,
+                        monday.AddDays(4),
+                        60
                     )
+                )
             ).Value
         );
     }
@@ -433,8 +411,7 @@ public sealed class AllocationCreationTests
             relaunch,
             new BelongingAllocation(monday, wednesday, 40),
             new BelongingAllocation(wednesday, friday, 50)
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.Equal(
             new Overbooked(ada.EmployeeId, 120),
@@ -442,8 +419,7 @@ public sealed class AllocationCreationTests
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
+                ).Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
             ).Value
         );
     }
@@ -463,13 +439,11 @@ public sealed class AllocationCreationTests
             managerId,
             relaunch,
             new BelongingAllocation(monday, friday, 60)
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await memory.ScopedUseCase(
             wish => wish.ManagerId,
             (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-        )
-            .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 60));
+        ).Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 60));
 
         Assert.Equal(
             [60],
@@ -500,16 +474,14 @@ public sealed class AllocationCreationTests
                 new BelongingTeam(managerId),
                 new BelongingAllocation(monday, friday, 100)
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<Allocation>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 100))
+                ).Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 100))
             ).Value
         );
     }
@@ -527,25 +499,23 @@ public sealed class AllocationCreationTests
                 ada,
                 new BelongingTeam(managerId)
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<NoSuchProject>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(
-                        new(
-                            managerId,
-                            ada.EmployeeId,
-                            Guid.NewGuid(),
-                            monday,
-                            monday.AddDays(4),
-                            60
-                        )
+                ).Run(
+                    new(
+                        managerId,
+                        ada.EmployeeId,
+                        Guid.NewGuid(),
+                        monday,
+                        monday.AddDays(4),
+                        60
                     )
+                )
             ).Value
         );
     }
@@ -563,22 +533,20 @@ public sealed class AllocationCreationTests
                 ada,
                 new BelongingTeam(managerId)
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await memory.ScopedUseCase(
             wish => wish.ManagerId,
             (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-        )
-            .Run(
-                new(
-                    managerId,
-                    ada.EmployeeId,
-                    Guid.NewGuid(),
-                    monday,
-                    monday.AddDays(4),
-                    60
-                )
-            );
+        ).Run(
+            new(
+                managerId,
+                ada.EmployeeId,
+                Guid.NewGuid(),
+                monday,
+                monday.AddDays(4),
+                60
+            )
+        );
 
         Assert.Empty(
             await memory.All<Allocation>()
@@ -605,25 +573,23 @@ public sealed class AllocationCreationTests
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId)
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<NotInTeam>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(
-                        new(
-                            managerId,
-                            ada.EmployeeId,
-                            relaunch.ProjectId,
-                            monday,
-                            monday.AddDays(4),
-                            60
-                        )
+                ).Run(
+                    new(
+                        managerId,
+                        ada.EmployeeId,
+                        relaunch.ProjectId,
+                        monday,
+                        monday.AddDays(4),
+                        60
                     )
+                )
             ).Value
         );
     }
@@ -647,22 +613,20 @@ public sealed class AllocationCreationTests
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId)
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await memory.ScopedUseCase(
             wish => wish.ManagerId,
             (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-        )
-            .Run(
-                new(
-                    managerId,
-                    ada.EmployeeId,
-                    relaunch.ProjectId,
-                    monday,
-                    monday.AddDays(4),
-                    60
-                )
-            );
+        ).Run(
+            new(
+                managerId,
+                ada.EmployeeId,
+                relaunch.ProjectId,
+                monday,
+                monday.AddDays(4),
+                60
+            )
+        );
 
         Assert.Empty(
             await memory.All<Allocation>()
@@ -686,17 +650,16 @@ public sealed class AllocationCreationTests
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(
-                        new(
-                            ada.EmployeeId,
-                            ada.EmployeeId,
-                            relaunch.ProjectId,
-                            monday,
-                            monday.AddDays(4),
-                            60
-                        )
+                ).Run(
+                    new(
+                        ada.EmployeeId,
+                        ada.EmployeeId,
+                        relaunch.ProjectId,
+                        monday,
+                        monday.AddDays(4),
+                        60
                     )
+                )
             ).Value
         );
     }
@@ -718,17 +681,16 @@ public sealed class AllocationCreationTests
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(
-                        new(
-                            managerId,
-                            ada.EmployeeId,
-                            relaunch.ProjectId,
-                            monday.AddDays(4),
-                            monday,
-                            60
-                        )
+                ).Run(
+                    new(
+                        managerId,
+                        ada.EmployeeId,
+                        relaunch.ProjectId,
+                        monday.AddDays(4),
+                        monday,
+                        60
                     )
+                )
             ).Value
         );
     }
@@ -750,17 +712,16 @@ public sealed class AllocationCreationTests
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(
-                        new(
-                            managerId,
-                            ada.EmployeeId,
-                            relaunch.ProjectId,
-                            monday,
-                            monday.AddDays(4),
-                            0
-                        )
+                ).Run(
+                    new(
+                        managerId,
+                        ada.EmployeeId,
+                        relaunch.ProjectId,
+                        monday,
+                        monday.AddDays(4),
+                        0
                     )
+                )
             ).Value
         );
     }
@@ -782,17 +743,16 @@ public sealed class AllocationCreationTests
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(
-                        new(
-                            managerId,
-                            ada.EmployeeId,
-                            relaunch.ProjectId,
-                            monday,
-                            monday.AddDays(4),
-                            -60
-                        )
+                ).Run(
+                    new(
+                        managerId,
+                        ada.EmployeeId,
+                        relaunch.ProjectId,
+                        monday,
+                        monday.AddDays(4),
+                        -60
                     )
+                )
             ).Value
         );
     }
@@ -814,17 +774,16 @@ public sealed class AllocationCreationTests
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(
-                        new(
-                            managerId,
-                            ada.EmployeeId,
-                            relaunch.ProjectId,
-                            monday,
-                            monday.AddDays(4),
-                            101
-                        )
+                ).Run(
+                    new(
+                        managerId,
+                        ada.EmployeeId,
+                        relaunch.ProjectId,
+                        monday,
+                        monday.AddDays(4),
+                        101
                     )
+                )
             ).Value
         );
     }
@@ -843,17 +802,16 @@ public sealed class AllocationCreationTests
         await memory.ScopedUseCase(
             wish => wish.ManagerId,
             (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-        )
-            .Run(
-                new(
-                    managerId,
-                    ada.EmployeeId,
-                    relaunch.ProjectId,
-                    monday,
-                    monday.AddDays(4),
-                    -60
-                )
-            );
+        ).Run(
+            new(
+                managerId,
+                ada.EmployeeId,
+                relaunch.ProjectId,
+                monday,
+                monday.AddDays(4),
+                -60
+            )
+        );
 
         Assert.Empty(
             await memory.All<Allocation>()
@@ -879,21 +837,18 @@ public sealed class AllocationCreationTests
                 new BelongingTeam(managerId),
                 new BelongingTeam(otherManagerId)
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await memory.ScopedUseCase(
             wish => wish.ManagerId,
             (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-        )
-            .Run(new(otherManagerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 60));
+        ).Run(new(otherManagerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 60));
 
         Assert.IsType<Overbooked>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationCreation(scopedMemory.Branches(), scopes)
-                )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 60))
+                ).Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 60))
             ).Value
         );
     }
@@ -923,13 +878,11 @@ public sealed class AllocationCreationTests
                                     new Seed<Employee>(
                                         ada,
                                         new BelongingAllocation(monday, friday, 30)
-                                    )
-                                        .Plant(memory)
+                                    ).Plant(memory)
                             ),
                             scopes
                         )
-                )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
+                ).Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
             ).Value
         );
     }
@@ -956,13 +909,11 @@ public sealed class AllocationCreationTests
                             new Seed<Employee>(
                                 ada,
                                 new BelongingAllocation(monday, friday, 50)
-                            )
-                                .Plant(memory)
+                            ).Plant(memory)
                     ),
                     scopes
                 )
-        )
-            .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30));
+        ).Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30));
 
         Assert.Equal(
             [50],
@@ -988,8 +939,7 @@ public sealed class AllocationCreationTests
                 ada,
                 new BelongingTeam(teamId, managerId)
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<StalePlan>(
             (
@@ -1002,22 +952,20 @@ public sealed class AllocationCreationTests
                                 () =>
                                     new Seed<Team>(
                                         new Team(teamId, managerId, "Development", [])
-                                    )
-                                        .Plant(memory)
+                                    ).Plant(memory)
                             ),
                             scopes
                         )
-                )
-                    .Run(
-                        new(
-                            managerId,
-                            ada.EmployeeId,
-                            relaunch.ProjectId,
-                            monday,
-                            monday.AddDays(4),
-                            30
-                        )
+                ).Run(
+                    new(
+                        managerId,
+                        ada.EmployeeId,
+                        relaunch.ProjectId,
+                        monday,
+                        monday.AddDays(4),
+                        30
                     )
+                )
             ).Value
         );
     }
@@ -1038,8 +986,7 @@ public sealed class AllocationCreationTests
                 ada,
                 new BelongingTeam(teamId, managerId)
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<StalePlan>(
             (
@@ -1052,22 +999,20 @@ public sealed class AllocationCreationTests
                                 () =>
                                     new Seed<Team>(
                                         new Team(teamId, Guid.NewGuid(), "Development", [ada.EmployeeId])
-                                    )
-                                        .Plant(memory)
+                                    ).Plant(memory)
                             ),
                             scopes
                         )
-                )
-                    .Run(
-                        new(
-                            managerId,
-                            ada.EmployeeId,
-                            relaunch.ProjectId,
-                            monday,
-                            monday.AddDays(4),
-                            30
-                        )
+                ).Run(
+                    new(
+                        managerId,
+                        ada.EmployeeId,
+                        relaunch.ProjectId,
+                        monday,
+                        monday.AddDays(4),
+                        30
                     )
+                )
             ).Value
         );
     }
@@ -1097,13 +1042,11 @@ public sealed class AllocationCreationTests
                                     new Seed<Employee>(
                                         new Employee(Guid.NewGuid(), "Grace"),
                                         new BelongingAllocation(monday, friday, 30)
-                                    )
-                                        .Plant(memory)
+                                    ).Plant(memory)
                             ),
                             scopes
                         )
-                )
-                    .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
+                ).Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
             ).Value
         );
     }
@@ -1124,8 +1067,7 @@ public sealed class AllocationCreationTests
             new Seed<Team>(
                 new Team(teamId, managerId, "Development", [])
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<NotInTeam>(
             (
@@ -1136,22 +1078,20 @@ public sealed class AllocationCreationTests
                         {
                             await new Seed<Team>(
                                 new Team(teamId, managerId, "Development", [ada.EmployeeId])
-                            )
-                                .Plant(memory);
+                            ).Plant(memory);
                             return await new AllocationCreation(scopedMemory.Branches(), scopes)
                                 .Run(wish);
                         })
-                )
-                    .Run(
-                        new(
-                            managerId,
-                            ada.EmployeeId,
-                            relaunch.ProjectId,
-                            monday,
-                            monday.AddDays(4),
-                            30
-                        )
+                ).Run(
+                    new(
+                        managerId,
+                        ada.EmployeeId,
+                        relaunch.ProjectId,
+                        monday,
+                        monday.AddDays(4),
+                        30
                     )
+                )
             ).Value
         );
     }

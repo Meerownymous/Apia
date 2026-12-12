@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
@@ -17,13 +18,12 @@ public sealed class WarpsWithProjectionTests
             new EmptyWarps()
                 .With(
                     new GivenPostCountWarp(41)
-                )
-                .Result(
+                ).Result(
                     new MeasurementCountQuery(),
-                    new RamMemory(new ExampleBlueprint())
-                        .Recall()
-                )
-                .Match(_ => false, _ => true)
+                    new DeterminismVerifyingMemory(
+                        new RamMemory(new ExampleBlueprint())
+                    ).Recall()
+                ).Match(_ => false, none => true)
         );
 
     [Fact]
@@ -32,8 +32,7 @@ public sealed class WarpsWithProjectionTests
             new EmptyWarps()
                 .With(
                     new GivenMeasurementCountWarp(41)
-                )
-                .Bypasses(
+                ).Bypasses(
                     new MeasurementCountQuery(),
                     new EmptyScopes()
                         .With(
@@ -48,8 +47,7 @@ public sealed class WarpsWithProjectionTests
             new EmptyWarps()
                 .With(
                     new GivenPostCountWarp(41)
-                )
-                .Bypasses(
+                ).Bypasses(
                     new PostCountQuery(Guid.NewGuid()),
                     new EmptyScopes()
                         .With(
@@ -64,8 +62,7 @@ public sealed class WarpsWithProjectionTests
             new EmptyWarps()
                 .With(
                     new GivenPostCountWarp(41)
-                )
-                .Bypasses(
+                ).Bypasses(
                     new MeasurementCountQuery(),
                     new EmptyScopes()
                         .With(
@@ -81,8 +78,7 @@ public sealed class WarpsWithProjectionTests
                 .With(new BlankUserFeedWarp())
                 .With(
                     new GivenPostCountWarp(41)
-                )
-                .Bypasses(
+                ).Bypasses(
                     new UserFeedQuery(Guid.NewGuid(), 3),
                     new EmptyScopes()
                         .With(

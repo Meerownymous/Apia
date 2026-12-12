@@ -28,11 +28,13 @@ public sealed class FreshFileMemories : IFreshMemories
         );
 
     private static IMemory Composed(IWarps warps, IContents contents, IChangeStagingStores<IFileChangeSet> changeStagingStores) =>
-        new FileMemory(
-            Fresh(),
-            warps,
-            changeStagingStores,
-            new ExampleBlueprint(contents)
+        new DeterminismVerifyingMemory(
+            new FileMemory(
+                Fresh(),
+                warps,
+                changeStagingStores,
+                new ExampleBlueprint(contents)
+            )
         );
 
     private static IContents Contents() =>

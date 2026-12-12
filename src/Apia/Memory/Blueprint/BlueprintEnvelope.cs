@@ -1,4 +1,5 @@
 using Apia.Identity;
+using Apia.Indexes;
 
 namespace Apia.Memory.Blueprint;
 
@@ -14,6 +15,8 @@ public abstract class BlueprintEnvelope(IBlueprint inner) : IBlueprint
     }
 
     public IIdentities Identities() => inner.Identities();
+
+    public IIndexes Indexes() => inner.Indexes();
 
     public IMemory Imprinted(IMemory memory) => inner.Imprinted(memory);
 }

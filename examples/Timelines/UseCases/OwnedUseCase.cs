@@ -1,11 +1,11 @@
 using Apia.Memory;
-using Apia.Query;
-using Apia.Memory.Blobs;
 using Apia.Memory.Scope;
-using Timelines.UseCases.Photos;
+using Apia.Query;
+using Timelines.UseCases.Images;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Tags;
 using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Videos;
 
 namespace Timelines.UseCases;
 
@@ -24,24 +24,21 @@ public sealed class OwnedUseCase<TWish, TOutcome>(
                     wishAsOwnerId(wish)
                 )
             )
-        )
-            .Run(wish)
+        ).Run(wish)
     )
 {
-    /// <summary>Timelines, posts and tags, each visible and writable for this owner alone, and photos open to everyone.</summary>
+    /// <summary>Timelines, posts, tags, images and videos, each visible and writable for this owner alone.</summary>
     private static IScopes OwnerScopes(Guid ownerId) =>
         new EmptyScopes()
-            // A photo names no owner; the post it belongs to, saved and deleted beside it, holds the owner to theirs.
-            .With(
-                new UnrestrictedScope<AsBlob<Photo>>()
-            )
             .With(
                 new OwnerScope<Timeline>(timeline => timeline.OwnerId, ownerId)
-            )
-            .With(
+            ).With(
                 new OwnerScope<Post>(post => post.OwnerId, ownerId)
-            )
-            .With(
+            ).With(
                 new OwnerScope<Tag>(tag => tag.OwnerId, ownerId)
+            ).With(
+                new BlobOwnerScope<Image>(image => image.OwnerId, ownerId)
+            ).With(
+                new BlobOwnerScope<Video>(video => video.OwnerId, ownerId)
             );
 }

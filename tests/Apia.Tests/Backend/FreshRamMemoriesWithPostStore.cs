@@ -25,10 +25,12 @@ public sealed class FreshRamMemoriesWithPostStore : IFreshMemories
     public IMemory Memory(IWarps warps, IContents contents) => Composed(warps, contents, PostStore());
 
     private static IMemory Composed(IWarps warps, IContents contents, IChangeStagingStores<IWritingChangeSet> changeStagingStores) =>
-        new RamMemory(
-            warps,
-            changeStagingStores,
-            new ExampleBlueprint(contents)
+        new DeterminismVerifyingMemory(
+            new RamMemory(
+                warps,
+                changeStagingStores,
+                new ExampleBlueprint(contents)
+            )
         );
 
     private static IChangeStagingStores<IWritingChangeSet> PostStore() =>

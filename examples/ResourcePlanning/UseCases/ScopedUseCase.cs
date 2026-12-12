@@ -36,8 +36,7 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
                 scopes
             ),
             scopes
-        )
-            .Run(wish);
+        ).Run(wish);
     })
 {
     /// <summary>The scopes of the employee, which are a manager's where a team is theirs.</summary>
@@ -46,8 +45,7 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
         // Asked of the branch the use case commits, which protects the answer.
         var teams = await branch.Aggregate(
             new TeamsByManagerQuery(employeeId)
-        )
-            .ToListAsync();
+        ).ToListAsync();
         return teams.Count > 0
             ? new EmptyScopes()
                 .With(
@@ -61,8 +59,7 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
         new EmptyScopes()
             .With(
                 new EmployeeScope<Employee>(employee => employee.EmployeeId, employeeId)
-            )
-            .With(
+            ).With(
                 new EmployeeScope<Allocation>(allocation => allocation.EmployeeId, employeeId)
             );
 }

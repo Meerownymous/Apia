@@ -1,3 +1,4 @@
+using Apia.Memory;
 using System.Text;
 using Apia.File;
 using Apia.Identity;
@@ -16,7 +17,9 @@ public sealed class PointReadTests
     public async Task Entities_Entity_Answers_WhenAnotherEntitysStoredFormCannotBeParsed()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new FileMemory(directory, new ExampleBlueprint());
+        var memory = new DeterminismVerifyingMemory(
+            new FileMemory(directory, new ExampleBlueprint())
+        );
         var sought = new User(Guid.NewGuid(), "sought");
         var branch = memory.Branches()
             .Branch();
@@ -33,8 +36,7 @@ public sealed class PointReadTests
                 Encoding.UTF8.GetBytes(
                     Encoding.UTF8.GetString(
                         await System.IO.File.ReadAllBytesAsync(stored)
-                    )
-                        .Replace("\"spoiled\"", "#########")
+                    ).Replace("\"spoiled\"", "#########")
                 )
             );
 
@@ -52,8 +54,9 @@ public sealed class PointReadTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var bodySizes = new List<int>();
-        var seedingBranch = new FileMemory(directory, new ExampleBlueprint())
-            .Branches()
+        var seedingBranch = new DeterminismVerifyingMemory(
+            new FileMemory(directory, new ExampleBlueprint())
+        ).Branches()
             .Branch();
         // Counted from one: an id of all zeroes identifies nothing and no backend stores one, which
         // docs/adr/0014-an-id-of-all-zeroes-identifies-nothing.md states.
@@ -82,10 +85,9 @@ public sealed class PointReadTests
                 directory,
                 new BodySizeNotingEntityJson<User>(new SystemTextEntityJson<User>(), bodySizes)
             )
-        )
-            .Entity(
-                Guid.ParseExact($"{stored:x32}", "N")
-            );
+        ).Entity(
+            Guid.ParseExact($"{stored:x32}", "N")
+        );
 
         Assert.Single(bodySizes);
     }

@@ -33,14 +33,13 @@ public sealed class PostsByTimelineTests
                 new DateTime(2026, 1, 1, 12, 3, 0, DateTimeKind.Utc),
                 "third"
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.Equal(
             ["third", "second", "first"],
             await new PostsByTimeline(memory.Recall())
                 .Run(new(travel.OwnerId, travel.TimelineId))
-                .Match(listed => listed.Select(entry => entry.Post.Content), _ => [])
+                .Match(listed => listed.Select(entry => entry.Post.Text), _ => [])
         );
     }
 
@@ -77,14 +76,13 @@ public sealed class PostsByTimelineTests
                 new Timeline(Guid.NewGuid(), person, "Reading"),
                 new BelongingPost("A book")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.Equal(
             ["Vienna"],
             await new PostsByTimeline(memory.Recall())
                 .Run(new(travel.OwnerId, travel.TimelineId))
-                .Match(listed => listed.Select(entry => entry.Post.Content), _ => [])
+                .Match(listed => listed.Select(entry => entry.Post.Text), _ => [])
         );
     }
 
@@ -101,9 +99,8 @@ public sealed class PostsByTimelineTests
             await memory.OwnedUseCase(
                 wish => wish.OwnerId,
                 owned => new PostsByTimeline(owned.Recall())
-            )
-                .Run(new(Guid.NewGuid(), travel.TimelineId))
-                .Match(_ => false, _ => true)
+            ).Run(new(Guid.NewGuid(), travel.TimelineId))
+                .Match(_ => false, noSuchTimeline => true)
         );
     }
 }

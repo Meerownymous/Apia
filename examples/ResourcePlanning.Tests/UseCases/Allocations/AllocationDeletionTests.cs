@@ -31,13 +31,11 @@ public sealed class AllocationDeletionTests
                 monday.AddDays(4),
                 100
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await memory.ScopedUseCase(
             wish => wish.ManagerId,
             (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Branches(), scopes)
-        )
-            .Run(new(managerId, allocationId));
+        ).Run(new(managerId, allocationId));
 
         Assert.Empty(
             await memory.All<Allocation>()
@@ -62,13 +60,11 @@ public sealed class AllocationDeletionTests
                 monday.AddDays(4),
                 100
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await memory.ScopedUseCase(
             wish => wish.ManagerId,
             (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Branches(), scopes)
-        )
-            .Run(new(managerId, allocationId));
+        ).Run(new(managerId, allocationId));
 
         Assert.Empty(
             await memory.All<Allocation>()
@@ -86,8 +82,7 @@ public sealed class AllocationDeletionTests
                     .ScopedUseCase(
                         wish => wish.ManagerId,
                         (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Branches(), scopes)
-                    )
-                    .Run(new(Guid.NewGuid(), Guid.NewGuid()))
+                    ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
             ).Value
         );
     }
@@ -115,16 +110,14 @@ public sealed class AllocationDeletionTests
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId)
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<NotInTeam>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Branches(), scopes)
-                )
-                    .Run(new(managerId, allocationId))
+                ).Run(new(managerId, allocationId))
             ).Value
         );
     }
@@ -152,13 +145,11 @@ public sealed class AllocationDeletionTests
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId)
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await memory.ScopedUseCase(
             wish => wish.ManagerId,
             (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Branches(), scopes)
-        )
-            .Run(new(managerId, allocationId));
+        ).Run(new(managerId, allocationId));
 
         Assert.Single(
             await memory.All<Allocation>()
@@ -180,8 +171,7 @@ public sealed class AllocationDeletionTests
             ada,
             new BelongingTeam(managerId),
             new BelongingAllocation(allocationId, monday, friday, 100)
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<StalePlan>(
             (
@@ -195,13 +185,11 @@ public sealed class AllocationDeletionTests
                                     new Seed<Employee>(
                                         ada,
                                         new BelongingAllocation(allocationId, monday, friday, 50)
-                                    )
-                                        .Plant(memory)
+                                    ).Plant(memory)
                             ),
                             scopes
                         )
-                )
-                    .Run(new(managerId, allocationId))
+                ).Run(new(managerId, allocationId))
             ).Value
         );
     }
@@ -220,8 +208,7 @@ public sealed class AllocationDeletionTests
             ada,
             new BelongingTeam(managerId),
             new BelongingAllocation(allocationId, monday, friday, 100)
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await memory.ScopedUseCase(
             wish => wish.ManagerId,
             (scopedMemory, scopes) =>
@@ -232,13 +219,11 @@ public sealed class AllocationDeletionTests
                             new Seed<Employee>(
                                 ada,
                                 new BelongingAllocation(allocationId, monday, friday, 50)
-                            )
-                                .Plant(memory)
+                            ).Plant(memory)
                     ),
                     scopes
                 )
-        )
-            .Run(new(managerId, allocationId));
+        ).Run(new(managerId, allocationId));
 
         Assert.Equal(
             [50],
@@ -266,8 +251,7 @@ public sealed class AllocationDeletionTests
                 monday.AddDays(4),
                 100
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.IsType<StalePlan>(
             (
@@ -280,13 +264,11 @@ public sealed class AllocationDeletionTests
                                 () =>
                                     new Seed<Team>(
                                         new Team(teamId, managerId, "Development", [])
-                                    )
-                                        .Plant(memory)
+                                    ).Plant(memory)
                             ),
                             scopes
                         )
-                )
-                    .Run(new(managerId, allocationId))
+                ).Run(new(managerId, allocationId))
             ).Value
         );
     }

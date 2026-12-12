@@ -59,15 +59,17 @@ public sealed class FreshPostgresMemories(string connection, int pool, IChangeSt
         IChangeStagingStores<IDocumentSession> changeStagingStores,
         Func<IDocumentStore, IContents> documentsAsContents
     ) =>
-        new PostgresMemory(
-            documents,
-            warps,
-            new ProcessGuard(
-                new SemaphoreSlim(pool, pool)
-            ),
-            changeStagingStores,
-            new ExampleBlueprint(
-                documentsAsContents(documents)
+        new DeterminismVerifyingMemory(
+            new PostgresMemory(
+                documents,
+                warps,
+                new ProcessGuard(
+                    new SemaphoreSlim(pool, pool)
+                ),
+                changeStagingStores,
+                new ExampleBlueprint(
+                    documentsAsContents(documents)
+                )
             )
         );
 
@@ -91,6 +93,8 @@ public sealed class FreshPostgresMemories(string connection, int pool, IChangeSt
                 .Identity(note => note.NoteId);
             options.Schema.For<Concert>()
                 .Identity(concert => concert.ConcertId);
+            options.Schema.For<Album>()
+                .Identity(album => album.AlbumId);
         });
 
     private static string Pooled(string connection, int pool) =>

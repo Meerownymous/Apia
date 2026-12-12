@@ -1,13 +1,18 @@
 using System.Collections.Concurrent;
 using Apia.Identity;
+using Apia.Indexes;
 using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>Stores in files under one directory, all staging their writes in the given change set.</summary>
+/// <summary>
+/// Stores in files under one directory, all staging their writes in the given change set, each reading by what the given
+/// indexes name.
+/// </summary>
 public sealed class FileStores(
     string directory,
     IIdentities identities,
+    IIndexes indexes,
     IFileChangeSet changeSet,
     IGuard guard
 )
@@ -21,6 +26,7 @@ public sealed class FileStores(
             _ =>
                 new FileStore<T>(
                     new IdVerifyingIdentity<T>(identities),
+                    indexes.Of<T>(),
                     changeSet,
                     guard,
                     new IndexedEntityFiles<T>(directory, new SystemTextEntityJson<T>())

@@ -19,8 +19,7 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
             conditions.Select(condition =>
                 new LanguageVerifyingCondition(condition)
                     .Statement()
-            )
-                .ToArray()
+            ).ToArray()
         );
 
     /// <summary>
@@ -35,7 +34,8 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
                         $"A condition on {typeof(T).Name} uses {construct}, which Apia's condition language " +
                         "does not hold. The language is written down on IEntities<T>.Matching: it holds a member " +
                         "of the entity read, a value, comparisons of those joined by &&, || and !, the " +
-                        "narrowing reads of a string, and a containment test over a collection of values. " +
+                        "narrowing reads of a string, a containment test over a collection of values, and Any " +
+                        "over a member array asking such a test of an item's Guid or string. " +
                         "Narrow by what the language holds and work the rest out over what the read returns, " +
                         "or give the query a warp."
                     ),
@@ -47,6 +47,7 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
         private static OneOf<string, None> Refused(Expression piece) =>
             piece switch
             {
+                ConstantExpression constant when !HoldsStorableTexts(constant.Value) => "a text with a NUL or half of a surrogate pair",
                 ConstantExpression => new None(typeof(string)),
                 MemberExpression { Expression: ParameterExpression } => new None(typeof(string)),
                 UnaryExpression unary when Holds(unary) => Refused(unary.Operand),
@@ -55,7 +56,17 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
                     => Refused(
                         Pieces(call)
                     ),
+                MethodCallExpression call when AsksAnItem(call) => new None(typeof(string)),
                 _ => Construct(piece),
+            };
+
+        /// <summary>Whether every text of the value is storable, as it is where the value holds none.</summary>
+        private static bool HoldsStorableTexts(object? value) =>
+            value switch
+            {
+                string text => text.IsStorable(),
+                IEnumerable<string> texts => texts.All(HoldsStorableTexts),
+                _ => true
             };
 
         /// <summary>The first construct these pieces hold outside the language.</summary>
@@ -96,6 +107,24 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
                 && call.Method.GetParameters()
                     .All(parameter => parameter.ParameterType == typeof(string))
                 && call.Arguments.All(argument => argument is ConstantExpression);
+
+        /// <summary>Whether this call is Any over a member array, asking whether a collection of values holds a Guid or string of the item.</summary>
+        private static bool AsksAnItem(MethodCallExpression call) =>
+            call.Method.DeclaringType == typeof(Enumerable)
+                && call.Method.Name == "Any"
+                && call.Arguments is
+                [
+                    MemberExpression { Expression: ParameterExpression, Type.IsArray: true },
+                    LambdaExpression { Body: MethodCallExpression test } item
+                ]
+                && TestsAContainment(test)
+                && NamesAKey(test.Arguments[^1], item.Parameters[0]);
+
+        /// <summary>Whether the piece is a Guid or string member of the item.</summary>
+        private static bool NamesAKey(Expression piece, ParameterExpression item) =>
+            piece is MemberExpression member
+                && member.Expression == item
+                && (member.Type == typeof(Guid) || member.Type == typeof(string));
 
         /// <summary>Whether this call asks a collection of values whether it holds a member's value, in either shape C# writes it in.</summary>
         private static bool TestsAContainment(MethodCallExpression call) =>

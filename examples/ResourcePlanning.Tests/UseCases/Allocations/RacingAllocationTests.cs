@@ -38,8 +38,7 @@ public sealed class RacingAllocationTests
                 ada,
                 managerIds.Select(managerId => new BelongingTeam(managerId))
                     .ToArray<IBelonging<Employee>>()
-            )
-                .Plant(memory);
+            ).Plant(memory);
             plannedCounts.Add(
                 await PlannedCount(
                     memory,
@@ -74,10 +73,8 @@ public sealed class RacingAllocationTests
                             employee,
                             new BelongingTeam(managerId)
                         )
-                    )
-                    .ToArray<IPlantable>()
-            )
-                .Plant(memory);
+                    ).ToArray<IPlantable>()
+            ).Plant(memory);
             plannedCounts.Add(
                 await PlannedCount(
                     memory,
@@ -119,8 +116,7 @@ public sealed class RacingAllocationTests
                     decisions.Signal();
                     await release.Task;
                 }
-            )))
-            .ToList();
+            ))).ToList();
         // Every wish is decided before the gate opens.
         var decided = await Task.Run(() =>
             decisions.Wait(
@@ -131,8 +127,7 @@ public sealed class RacingAllocationTests
         return decided
             ? (
                 await Task.WhenAll(racingUseCases)
-            )
-                .Count(cameTrue => cameTrue)
+            ).Count(cameTrue => cameTrue)
             : throw new TimeoutException("A racing wish was refused before its commit.");
     }
 
@@ -149,8 +144,6 @@ public sealed class RacingAllocationTests
                         ),
                         scopes
                     )
-            )
-                .Run(wish)
-        )
-            .Match(_ => true, _ => false, _ => false, _ => false, _ => false, _ => false);
+            ).Run(wish)
+        ).Match(allocation => true, _ => false, _ => false, _ => false, _ => false, _ => false);
 }

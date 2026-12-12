@@ -38,8 +38,7 @@ public sealed class StaleSmartsTests
                 [
                     new ChangedAnswer($"{query}")
                 ]
-            )
-                .AnswerChanged(query)
+            ).AnswerChanged(query)
         );
     }
 
@@ -55,8 +54,7 @@ public sealed class StaleSmartsTests
                     .With(
                         new UsernameScope("Ada")
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch();
         await branch.Aggregate(new AllPostsQuery())
             .ToListAsync();

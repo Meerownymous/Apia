@@ -8,8 +8,8 @@ using Microsoft.CodeAnalysis.Text;
 namespace Apia.Rules.Layout;
 
 /// <summary>
-/// Reports, in a fluent chain that spans lines at a ".", a call behind the first that shares its line, and a "." that
-/// begins a line at another depth than one level under the line the chain starts on.
+/// Reports, in a fluent chain that spans lines at a ".", a call behind the first that shares its line with more than
+/// closing signs, and a "." that begins a line at another depth than one level under the line the chain starts on.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ChainLineRule : DiagnosticAnalyzer
@@ -57,7 +57,7 @@ public sealed class ChainLineRule : DiagnosticAnalyzer
     private static bool IsMisplaced(SourceText text, (SyntaxToken Dot, SyntaxToken Start, bool IsLaterCall) link) =>
         BeginsLine(text, link.Dot)
             ? Depth(text, link.Dot) != Depth(text, link.Start) + 4
-            : link.IsLaterCall;
+            : link.IsLaterCall && !link.Dot.FollowsClosingLine();
 
     private static bool BeginsLine(SourceText text, SyntaxToken token) =>
         string.IsNullOrWhiteSpace(

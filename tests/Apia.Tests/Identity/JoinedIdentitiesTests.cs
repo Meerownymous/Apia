@@ -38,8 +38,7 @@ public sealed class JoinedIdentitiesTests
                     new EntityIdentities<Comment>(each => each.PostId),
                     new EntityIdentities<Comment>(each => each.CommentId)
                 )
-            )
-                .Of(comment)
+            ).Of(comment)
         );
     }
 
@@ -53,8 +52,7 @@ public sealed class JoinedIdentitiesTests
                 askedEntities
             ),
             new EntityIdentities<Post>(post => post.PostId)
-        )
-            .Identity<Post>();
+        ).Identity<Post>();
 
         Assert.Empty(askedEntities);
     }

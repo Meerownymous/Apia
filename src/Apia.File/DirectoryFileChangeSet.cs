@@ -91,7 +91,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
         {
             foreach (var (entity, changes) in await Merged(state))
                 mergedSteps.AddRange(
-                    await new SortedEntityIndex(entity.Directory, entity.Name)
+                    await new SortedIdIndex(entity.Directory, entity.Name)
                         .MergeSteps(changes, sequence, entity.Sequence)
                 );
             mergedSteps.Add(
@@ -110,13 +110,11 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
             keptSteps.Select(Line)
                 .Concat(
                     mergedSteps.Select(step => step.Match(move => Line(move), erasure => Line(erasure), leftover => Line(leftover)))
-                )
-                .Concat(
+                ).Concat(
                     state.WaitingSteps.Except(
                         Settled(state)
                     )
-                )
-                .Append(
+                ).Append(
                     Line(
                         new Leftover(
                             state.Log,
@@ -215,8 +213,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
             RecordingPath(),
             lines.Concat(
                 await Lines(DeferredPath())
-            )
-                .Append(COMPLETE_MARK)
+            ).Append(COMPLETE_MARK)
         );
         // Once recorded, the staged files belong to the record: a move that fails here leaves them to be moved later,
         // and discarding deletes none of them.
@@ -257,8 +254,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
             Steps(
                 recordedLines.Where(line => line.StartsWith('M'))
             )
-        )
-            .Where(move => System.IO.File.Exists(move.Pending))
+        ).Where(move => System.IO.File.Exists(move.Pending))
             .ToList();
         foreach (var move in moves)
             System.IO.File.Move(move.Pending, move.Target, overwrite: true);
@@ -285,13 +281,11 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
     {
         var waitingSteps = state.WaitingSteps.Except(
             Settled(state)
-        )
-            .ToList();
+        ).ToList();
         var due = Due(
             Later(
                 Steps(waitingSteps)
-            )
-                .ToList()
+            ).ToList()
         );
         if (due.Count == 0)
             return;
@@ -304,8 +298,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
             waitingSteps.Where(line =>
                 Later(
                     Steps([line])
-                )
-                    .All(due.Contains)
+                ).All(due.Contains)
             )
         );
     }
@@ -331,8 +324,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
             Steps(
                 await Lines(DeferredPath())
             )
-        )
-            .Distinct()
+        ).Distinct()
             .ToList();
         var due = Due(waitingSteps);
         if (due.Count == 0)
@@ -345,8 +337,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
                     Leftovers(due)
                         .Where(leftover => System.IO.File.Exists(leftover.File))
                         .Select<Leftover, OneOf<Erasure, Leftover>>(leftover => leftover)
-                )
-                .ToList()
+                ).ToList()
         );
     }
 
@@ -408,8 +399,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
                 .SelectMany(mark =>
                     Generations(mark, name)
                         .Where(generation => generation <= last && !Unheld(mark))
-                )
-                .ToList()
+                ).ToList()
             : Array.Empty<long>();
 
     /// <summary>The generation a mark file names, none where its name holds none.</summary>

@@ -1,4 +1,5 @@
 using Apia.Identity;
+using Apia.Indexes;
 
 namespace Apia.Memory.Blueprint;
 
@@ -8,6 +9,12 @@ public sealed class JoinedBlueprint(params IBlueprint[] given) : IBlueprint
     public IIdentities Identities() =>
         new JoinedIdentities(
             given.Select(each => each.Identities())
+                .ToArray()
+        );
+
+    public IIndexes Indexes() =>
+        new JoinedIndexes(
+            given.Select(each => each.Indexes())
                 .ToArray()
         );
 

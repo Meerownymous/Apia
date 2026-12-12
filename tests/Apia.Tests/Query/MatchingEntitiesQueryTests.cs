@@ -15,8 +15,7 @@ public sealed class MatchingEntitiesQueryTests
             "MatchingEntitiesQuery { Entity = Apia.Tests.Entities.Post, Conditions = [post => (post.LikeCount > 3)] }",
             new MatchingEntitiesQuery<Post>(
                 new Expression<Func<Post, bool>>[] { post => post.LikeCount > 3 }
-            )
-                .ToString()
+            ).ToString()
         );
     }
 }

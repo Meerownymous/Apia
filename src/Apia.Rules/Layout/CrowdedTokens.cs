@@ -61,10 +61,10 @@ public sealed class CrowdedTokens(SyntaxNode root) : IEnumerable<SyntaxToken>
             ? wait.Expression.GetFirstToken()
             : body.GetFirstToken();
 
-    /// <summary>The "." of every call behind the first step of the chain.</summary>
+    /// <summary>The "." of every call behind the first step of the chain that follows no closing line.</summary>
     private static IEnumerable<SyntaxToken> LaterCalls(ExpressionSyntax end) =>
         new ChainLinks(end)
-            .Where(link => link.IsLaterCall && !IsPlain(link.Start))
+            .Where(link => link.IsLaterCall && !IsPlain(link.Start) && !link.Dot.FollowsClosingLine())
             .Select(link => link.Dot);
 
     /// <summary>Whether the chain starts at something written down, which is no step of its own.</summary>

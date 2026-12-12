@@ -13,8 +13,7 @@ public sealed class ScopeSmartsTests
             new EmptyScopes()
                 .With(
                     new AuthorScope(Guid.NewGuid())
-                )
-                .CanWrite(
+                ).CanWrite(
                     new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch)
                 )
         );
@@ -37,8 +36,7 @@ public sealed class ScopeSmartsTests
             new EmptyScopes()
                 .With(
                     new DeletionForbiddingAuthorScope(author)
-                )
-                .CanDelete(
+                ).CanDelete(
                     new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch)
                 )
         );

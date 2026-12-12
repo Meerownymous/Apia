@@ -22,8 +22,7 @@ public sealed class ScopedUseCaseTests
         await new Seed<Employee>(
             new Employee(Guid.NewGuid(), "Ada"),
             new BelongingTeam(managerId)
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () =>
@@ -37,10 +36,9 @@ public sealed class ScopedUseCaseTests
                                 .Save(given);
                             return true;
                         })
+                ).Run(
+                    new Allocation(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), monday, monday, 100)
                 )
-                    .Run(
-                        new Allocation(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), monday, monday, 100)
-                    )
         );
     }
 
@@ -54,8 +52,7 @@ public sealed class ScopedUseCaseTests
         await new Seed<Employee>(
             ada,
             new BelongingTeam(Guid.NewGuid())
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () =>
@@ -69,10 +66,9 @@ public sealed class ScopedUseCaseTests
                                 .Save(given);
                             return true;
                         })
+                ).Run(
+                    new Allocation(Guid.NewGuid(), ada.EmployeeId, Guid.NewGuid(), monday, monday, 100)
                 )
-                    .Run(
-                        new Allocation(Guid.NewGuid(), ada.EmployeeId, Guid.NewGuid(), monday, monday, 100)
-                    )
         );
     }
 
@@ -85,8 +81,7 @@ public sealed class ScopedUseCaseTests
         await new Seed<Employee>(
             new Employee(Guid.NewGuid(), "Ada"),
             new BelongingTeam(managerId)
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () =>
@@ -100,10 +95,9 @@ public sealed class ScopedUseCaseTests
                                 .Save(given);
                             return true;
                         })
+                ).Run(
+                    new Team(Guid.NewGuid(), managerId, "Development", [Guid.NewGuid()])
                 )
-                    .Run(
-                        new Team(Guid.NewGuid(), managerId, "Development", [Guid.NewGuid()])
-                    )
         );
     }
 
@@ -116,8 +110,7 @@ public sealed class ScopedUseCaseTests
         await new Seed<Employee>(
             ada,
             new BelongingTeam(Guid.NewGuid())
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () =>
@@ -131,10 +124,9 @@ public sealed class ScopedUseCaseTests
                                 .Save(given);
                             return true;
                         })
+                ).Run(
+                    new Team(Guid.NewGuid(), ada.EmployeeId, "Development", [ada.EmployeeId])
                 )
-                    .Run(
-                        new Team(Guid.NewGuid(), ada.EmployeeId, "Development", [ada.EmployeeId])
-                    )
         );
     }
 
@@ -156,8 +148,7 @@ public sealed class ScopedUseCaseTests
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(otherManagerId)
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () =>
@@ -171,8 +162,7 @@ public sealed class ScopedUseCaseTests
                                 .Delete<Allocation>(given);
                             return true;
                         })
-                )
-                    .Run(allocationId)
+                ).Run(allocationId)
         );
     }
 
@@ -186,8 +176,7 @@ public sealed class ScopedUseCaseTests
         await new Seed<Employee>(
             new Employee(Guid.NewGuid(), "Ada"),
             new BelongingTeam(teamId, managerId)
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () =>
@@ -201,8 +190,7 @@ public sealed class ScopedUseCaseTests
                                 .Delete<Team>(given);
                             return true;
                         })
-                )
-                    .Run(teamId)
+                ).Run(teamId)
         );
     }
 
@@ -218,8 +206,7 @@ public sealed class ScopedUseCaseTests
             ada,
             new BelongingTeam(Guid.NewGuid()),
             new BelongingAllocation(allocationId, monday, monday, 100)
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () =>
@@ -233,8 +220,7 @@ public sealed class ScopedUseCaseTests
                                 .Delete<Allocation>(given);
                             return true;
                         })
-                )
-                    .Run(allocationId)
+                ).Run(allocationId)
         );
     }
 
@@ -248,8 +234,7 @@ public sealed class ScopedUseCaseTests
         await new Seed<Employee>(
             new Employee(Guid.NewGuid(), "Ada"),
             new BelongingAllocation(allocationId, monday, monday, 100)
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.False(
             await memory.ScopedUseCase<Guid, bool>(
@@ -258,10 +243,9 @@ public sealed class ScopedUseCaseTests
                     new AsUseCase<Guid, bool>(given =>
                         scopedMemory.Recall()
                             .Entity<Allocation>(given)
-                            .Match(_ => true, _ => false)
+                            .Match(allocation => true, _ => false)
                     )
-            )
-                .Run(allocationId)
+            ).Run(allocationId)
         );
     }
 }

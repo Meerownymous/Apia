@@ -1,3 +1,4 @@
+using Apia.Memory;
 using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using Apia.Query;
@@ -25,13 +26,12 @@ public sealed class ScopedWarpsTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            )
-                .Result(
-                    new PostCountQuery(Guid.NewGuid()),
+            ).Result(
+                new PostCountQuery(Guid.NewGuid()),
+                new DeterminismVerifyingMemory(
                     new RamMemory(new ExampleBlueprint())
-                        .Recall()
-                )
-                .Match(_ => false, _ => true)
+                ).Recall()
+            ).Match(_ => false, none => true)
         );
 
     [Fact]
@@ -48,14 +48,13 @@ public sealed class ScopedWarpsTests
                     .With(
                         new ConditionedAuthorScope(Guid.NewGuid())
                     )
-            )
-                .Results(
-                    new AllPostsQuery(),
+            ).Results(
+                new AllPostsQuery(),
+                new DeterminismVerifyingMemory(
                     new RamMemory(new ExampleBlueprint())
-                        .Recall(),
-                    new AlwaysTrue<Post>()
-                )
-                .Match(_ => true, _ => false)
+                ).Recall(),
+                new AlwaysTrue<Post>()
+            ).Match(results => true, _ => false)
         );
 
     [Fact]
@@ -72,14 +71,13 @@ public sealed class ScopedWarpsTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            )
-                .Results(
-                    new AllPostsQuery(),
+            ).Results(
+                new AllPostsQuery(),
+                new DeterminismVerifyingMemory(
                     new RamMemory(new ExampleBlueprint())
-                        .Recall(),
-                    new AlwaysTrue<Post>()
-                )
-                .Match(_ => false, _ => true)
+                ).Recall(),
+                new AlwaysTrue<Post>()
+            ).Match(_ => false, none => true)
         );
 
     [Fact]
@@ -92,13 +90,12 @@ public sealed class ScopedWarpsTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            )
-                .Results(
-                    new UserFeedQuery(Guid.NewGuid(), 3),
+            ).Results(
+                new UserFeedQuery(Guid.NewGuid(), 3),
+                new DeterminismVerifyingMemory(
                     new RamMemory(new ExampleBlueprint())
-                        .Recall(),
-                    new AlwaysTrue<UserPostSummary>()
-                )
-                .Match(_ => false, _ => true)
+                ).Recall(),
+                new AlwaysTrue<UserPostSummary>()
+            ).Match(_ => false, none => true)
         );
 }

@@ -15,15 +15,13 @@ public sealed class SeedTests
         var memory = new JoinedBlueprint(
             new EntityBlueprint<User>(user => user.UserId),
             new EntityBlueprint<Post>(post => post.PostId)
-        )
-            .In(backend);
+        ).In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
         await new Seed<User>(
             ada,
             new BelongingPost("Hello"),
             new BelongingPost("Bye")
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.Equal(
             ["Bye", "Hello"],

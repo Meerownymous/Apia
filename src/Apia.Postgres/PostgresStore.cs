@@ -1,6 +1,8 @@
+using System.Collections;
 using System.Linq.Expressions;
 using Apia;
 using Apia.Identity;
+using Apia.Memory.Entities;
 using Apia.Memory.Store;
 using Marten;
 using Marten.Linq.MatchesSql;
@@ -34,10 +36,12 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
 
     public IAsyncEnumerable<T> All() =>
         session.Query<T>()
+            .OrderBySql("id")
             .ToAsyncEnumerable();
 
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
         Narrowed(session.Query<T>(), conditions)
+            .OrderBySql("id")
             .ToAsyncEnumerable();
 
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads)
@@ -104,8 +108,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             saved.Select(entity => (Id: identity.Of(entity), Queue: (Action)(() => session.Store(entity))))
                 .Concat(
                     removed.Select(id => (Id: id, Queue: (Action)(() => session.Delete<T>(id))))
-                )
-                .OrderBy(change => HexId(change.Id), StringComparer.Ordinal)
+                ).OrderBy(change => HexId(change.Id), StringComparer.Ordinal)
         )
             change.Queue();
     }
@@ -142,8 +145,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                         identity.Of(entity)
                     ),
                 StringComparer.Ordinal
-            )
-                .Chunk(MAX_SAVES_PER_STATEMENT)
+            ).Chunk(MAX_SAVES_PER_STATEMENT)
         )
             session.QueueOperation(
                 new ChunkUpsertOperation(
@@ -151,8 +153,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                     chunk.Select(entity =>
                         session.DocumentStore.Options.Serializer()
                             .ToJson(entity)
-                    )
-                        .ToArray(),
+                    ).ToArray(),
                     chunk.Select(ClassName)
                         .ToArray(),
                     chunk.Select(identity.Of)
@@ -189,7 +190,62 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         IQueryable<T> entities,
         IEnumerable<Expression<Func<T, bool>>> conditions
     ) =>
-        conditions.Aggregate(entities, (narrowed, condition) => narrowed.Where(condition));
+        conditions.Aggregate(
+            entities,
+            (narrowed, condition) =>
+                narrowed.Where(
+                    new EnumComparingCondition(condition)
+                        .Statement()
+                )
+        );
+
+    /// <summary>
+    /// The given condition, comparing an enum member with each value where it asks a collection to hold the member;
+    /// Npgsql refuses an array of an enum.
+    /// </summary>
+    private sealed class EnumComparingCondition(Expression<Func<T, bool>> condition) : ConditionEnvelope<T>(
+        () =>
+            Expression.Lambda<Func<T, bool>>(
+                Compared(condition.Body),
+                condition.Parameters
+            )
+    )
+    {
+        /// <summary>The piece with every containment of an enum member written as comparisons.</summary>
+        private static Expression Compared(Expression piece) =>
+            piece switch
+            {
+                UnaryExpression unary => unary.Update(
+                    Compared(unary.Operand)
+                ),
+                BinaryExpression binary => binary.Update(
+                    Compared(binary.Left),
+                    binary.Conversion,
+                    Compared(binary.Right)
+                ),
+                MethodCallExpression { Method.Name: "Contains", Arguments: [.., MemberExpression { Type.IsEnum: true } member] } call
+                    when (call.Object ?? call.Arguments[0]) is ConstantExpression { Value: IEnumerable values }
+                    => Comparisons(member, values),
+                _ => piece
+            };
+
+        /// <summary>Whether the member equals any of the values; false where there are none.</summary>
+        private static Expression Comparisons(MemberExpression member, IEnumerable values) =>
+            values.Cast<object>()
+                .Select(value => Comparison(member, value))
+                .DefaultIfEmpty(
+                    Expression.Constant(false)
+                ).Aggregate(Expression.OrElse);
+
+        /// <summary>Whether the member equals the value, both as the number beneath the enum, as C# writes it.</summary>
+        private static Expression Comparison(MemberExpression member, object value) =>
+            Expression.Equal(
+                Expression.Convert(member, typeof(int)),
+                Expression.Constant(
+                    Convert.ToInt32(value)
+                )
+            );
+    }
 
     /// <summary>The entity the database holds under the id.</summary>
     private async Task<OneOf<Versioned<T>, NotFound>> StoredEntity(Guid id)

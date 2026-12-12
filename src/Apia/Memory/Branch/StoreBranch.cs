@@ -61,11 +61,10 @@ public sealed class StoreBranch(
 
     public Task Delete<T>(Guid id)
     {
+        identities.KnownIdentity<T>();
         staged.Staging<T>()
             .Delete(id);
-        // An entity without an identity is never stored, and so has no revision to renew.
-        identities.Identity<Revision<T>>()
-            .Switch(_ => Renew<T>(), _ => { });
+        Renew<T>();
         return Task.CompletedTask;
     }
 
@@ -101,17 +100,16 @@ public sealed class StoreBranch(
             renewal(revisionReads);
         return await commit.Write(
             new JoinedStagings(staged, revisionReads)
-        )
-            .Match<Committed, Stale, OneOf<Committed, Stale>>(
-                committed =>
-                    new Committed(
-                        WithoutRevisions(committed.Changes)
-                    ),
-                stale =>
-                    new Stale(
-                        WithoutRevisions(stale.Changes)
-                    )
-            );
+        ).Match<Committed, Stale, OneOf<Committed, Stale>>(
+            committed =>
+                new Committed(
+                    WithoutRevisions(committed.Changes)
+                ),
+            stale =>
+                new Stale(
+                    WithoutRevisions(stale.Changes)
+                )
+        );
     }
 
     /// <summary>The outcome resting on these revisions, confirmed where it is Stale.</summary>

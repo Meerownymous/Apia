@@ -38,8 +38,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new ConditionedAuthorScope(author)
                     )
-            )
-                .Aggregate(new AllPostsQuery())
+            ).Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
                 .ToListAsync(),
             await new ScopedMemory(
@@ -52,8 +51,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new ConditionedAuthorScope(author)
                     )
-            )
-                .Aggregate(new AllPostsQuery())
+            ).Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -77,8 +75,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new ConditionedAuthorScope(Guid.NewGuid())
                     )
-            )
-                .Aggregate(new AllPostsQuery())
+            ).Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
 
@@ -107,11 +104,9 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(reader)
                     )
-            )
-                .Aggregate(
-                    new UserFeedQuery(stranger.UserId, 20)
-                )
-                .CountAsync(),
+            ).Aggregate(
+                new UserFeedQuery(stranger.UserId, 20)
+            ).CountAsync(),
             await new ScopedMemory(
                 memory,
                 new EmptyWarps()
@@ -120,11 +115,9 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(reader)
                     )
-            )
-                .Aggregate(
-                    new UserFeedQuery(stranger.UserId, 20)
-                )
-                .CountAsync()
+            ).Aggregate(
+                new UserFeedQuery(stranger.UserId, 20)
+            ).CountAsync()
         );
     }
 
@@ -155,10 +148,9 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(reader)
                     )
-            )
-                .Projection(
-                    new PostCountQuery(stranger)
-                ),
+            ).Projection(
+                new PostCountQuery(stranger)
+            ),
             await new ScopedMemory(
                 memory,
                 new EmptyWarps()
@@ -169,10 +161,9 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(reader)
                     )
+            ).Projection(
+                new PostCountQuery(stranger)
             )
-                .Projection(
-                    new PostCountQuery(stranger)
-                )
         );
     }
 
@@ -191,8 +182,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            )
-                .Projection(new MeasurementCountQuery())
+            ).Projection(new MeasurementCountQuery())
         );
 
     [SkippableTheory]
@@ -215,8 +205,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new ConditionedAuthorScope(Guid.NewGuid())
                     )
-            )
-                .Aggregate(new AllPostsQuery())
+            ).Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
 
@@ -238,8 +227,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new ConditionedAuthorScope(Guid.NewGuid())
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch()
                 .Aggregate(new AllPostsQuery())
                 .ToListAsync()
@@ -310,11 +298,9 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(reader)
                     )
-            )
-                .Aggregate(
-                    new LatestPostsQuery(2)
-                )
-                .Select(post => post.Content)
+            ).Aggregate(
+                new LatestPostsQuery(2)
+            ).Select(post => post.Content)
                 .ToListAsync(),
             await new ScopedMemory(
                 memory,
@@ -326,11 +312,9 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(reader)
                     )
-            )
-                .Aggregate(
-                    new LatestPostsQuery(2)
-                )
-                .Select(post => post.Content)
+            ).Aggregate(
+                new LatestPostsQuery(2)
+            ).Select(post => post.Content)
                 .ToListAsync()
         );
     }
@@ -400,11 +384,9 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new ConditionedAuthorScope(reader)
                     )
-            )
-                .Aggregate(
-                    new LatestPostsQuery(2)
-                )
-                .Select(post => post.Content)
+            ).Aggregate(
+                new LatestPostsQuery(2)
+            ).Select(post => post.Content)
                 .ToListAsync(),
             await new ScopedMemory(
                 memory,
@@ -416,11 +398,9 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new ConditionedAuthorScope(reader)
                     )
-            )
-                .Aggregate(
-                    new LatestPostsQuery(2)
-                )
-                .Select(post => post.Content)
+            ).Aggregate(
+                new LatestPostsQuery(2)
+            ).Select(post => post.Content)
                 .ToListAsync()
         );
     }
@@ -445,8 +425,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(author)
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch()
                 .Save(post with { AuthorId = author })
         );
@@ -471,8 +450,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(author)
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch();
         await branch.Save(post with { Content = "mine, rewritten" });
         var meddlingBranch = memory.Branches()
@@ -482,7 +460,7 @@ public sealed class ScopeBoundaryTests
 
         Assert.False(
             await branch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -513,8 +491,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new ScanOwnerScope(owner)
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch()
                 .Save(
                     new AsBlob<Scan>(
@@ -538,8 +515,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch()
                 .Save(
                     new User(Guid.NewGuid(), "uncovered")
@@ -562,8 +538,7 @@ public sealed class ScopeBoundaryTests
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes()
-            )
-                .Branches()
+            ).Branches()
                 .Branch()
                 .Delete<User>(user.UserId)
         );
@@ -586,8 +561,7 @@ public sealed class ScopeBoundaryTests
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes()
-            )
-                .Entity<User>(user.UserId)
+            ).Entity<User>(user.UserId)
                 .Match(stored => stored, _ => new User(Guid.Empty, "missing"))
         );
     }
@@ -605,8 +579,7 @@ public sealed class ScopeBoundaryTests
                 .With(
                     new UnrestrictedScope<User>()
                 )
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await branch.Save(user);
         await branch.Commit();
@@ -626,8 +599,7 @@ public sealed class ScopeBoundaryTests
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps(),
                 new EmptyScopes()
-            )
-                .Branches()
+            ).Branches()
                 .Branch()
                 .Save(
                     new AsBlob<Scan>(

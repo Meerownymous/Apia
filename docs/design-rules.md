@@ -247,14 +247,14 @@ new ScopedMemory(                // shows what its owner may see
 Forwarding lives in an `XEnvelope` base class. The class that wears it says what it is.
 
 ```csharp
-public abstract class IdentityEnvelope<TEntity>(Func<TEntity, Guid> entityAsId) : IIdentity<TEntity>
+public abstract class ConditionEnvelope<T>(Func<Expression<Func<T, bool>>> inner) : ICondition<T>
 {
-    public IdentityEnvelope(IIdentity<TEntity> inner) : this(inner.Of) { }
+    public ConditionEnvelope(ICondition<T> inner) : this(inner.Statement) { }
 
-    public Guid Of(TEntity entity) => entityAsId(entity);
+    public Expression<Func<T, bool>> Statement() => inner();
 }
 
-public sealed class PostIdentity() : IdentityEnvelope<Post>(entity => entity.PostId);
+public sealed class IsLiked() : ConditionEnvelope<Post>(() => post => post.LikeCount > 0);
 ```
 
 - Every interface has its envelope beside it: `IStore` has `StoreEnvelope`, `IRoutes` has `RoutesEnvelope`.
@@ -360,7 +360,7 @@ public sealed class PostTagging(IBranches branches)
         var branch = branches.Branch();
         var known = await branch.Recall()
             .Entity<Post>(wish.PostId)
-            .Match(_ => true, _ => false);
+            .Match(post => true, _ => false);
         var labelled = !string.IsNullOrWhiteSpace(wish.Label);
         var tag = NewTag(wish);
         return await answer.Require(known, () => new NoSuchPost(wish.PostId))
@@ -386,7 +386,12 @@ public sealed class PostTagging(IBranches branches)
   the chain, since an expression carries one await.
 - The first requirement that fails answers with its refusal and the body of `Then` stays unrun, so the memory is as it
   was. A test holds each refusal to that.
-- A read that a decision rests on goes by id through the recall of the branch, so the commit protects it.
+- A read that a decision rests on goes by id through the recall of the branch, so the commit protects it. A read of
+  another context's entity goes the same way, for an application keeps one memory and a bounded context is a scope over
+  it (README, Modelling): `examples/SocialNetwork/SocialGraph/UseCases/Follows/Creation/FollowCreation.cs`.
+- A bounded context is a `ScopedMemory` whose scopes let its use cases save and remove their own entities and read
+  every other one: `examples/SocialNetwork/UseCases/ContextScopes.cs`. An entity kept in another system gets a store
+  of its own in the one memory.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it, so whatever another person owns reads
   as missing. One `OwnerScope` per entity names the owner:
   `new OwnerScope<Post>(post => post.OwnerId, ownerId)`.
@@ -412,25 +417,31 @@ UseCases/
 ├── IUseCase, UseCaseEnvelope, AsUseCase                the shape of a use case
 ├── IAnswer, AnswerEnvelope, UnrefusedAnswer, RefusedAnswer
 │                                                       what a use case requires before it acts
-├── OwnedUseCase, UseCaseSmarts, OwnerScope             a use case in the memory of the person who wishes it
+├── OwnedUseCase, UseCaseSmarts, OwnerScope, BlobOwnerScope
+│                                                       a use case in the memory of the person who wishes it
 ├── Deleted, Unacceptable                               outcomes that every entity shares
-├── Photos/
-│   ├── Photo, PhotoIdentity, NoSuchPhoto
-│   └── ByPost/             PhotoByPost
+├── Images/
+│   ├── Image, ImageIdentity, NoSuchImage
+│   └── ByPost/             ImageByPost
+├── Videos/
+│   ├── Video, VideoIdentity, NoSuchVideo
+│   └── ByPost/             VideoByPost
 ├── Posts/
-│   ├── Post, PostKind, PostIdentity, NoSuchPost
+│   ├── Post, PostKind, PostContent, ContentKind, PostIdentity, NoSuchPost
 │   ├── ByOwnerAndTag/      PostsByOwnerAndTag, PostsByOwnerAndTagQuery
 │   ├── ByTimeline/         PostsByTimeline
 │   ├── Deletion/           PostDeletion
 │   ├── Tagging/            PostTagging
-│   └── SharedQueries/      PostsAndLabelsQuery, PostAndLabels, PostsByTimelineQuery
+│   └── SharedQueries/      PostsAndLabelsQuery, PostAndLabels, PostsByTimelineQuery, UnshownContentsQuery
 ├── Timelines/
 │   ├── Timeline, TimelineIdentity, NoSuchTimeline
 │   ├── ByOwner/            TimelinesByOwner
 │   ├── Creation/           TimelineCreation
 │   ├── Deletion/           TimelineDeletion
-│   ├── PhotoPosting/       TimelinePhotoPosting
-│   └── Posting/            TimelinePosting
+│   ├── ImagePosting/       TimelineImagePosting
+│   ├── Posting/            TimelinePosting
+│   ├── Reposting/          TimelineReposting
+│   └── VideoPosting/       TimelineVideoPosting
 └── Tags/
     ├── Tag, TagIdentity
     └── SharedQueries/      TagsByPostsQuery
@@ -469,8 +480,7 @@ await new Seed<Timeline>(
         "Café Central",
         new BelongingTags("vienna")
     )
-)
-    .Plant(memory);
+).Plant(memory);
 ```
 
 - What belongs to an entity is handed to its seed as `IBelonging<T>`, so the test shows the whole situation. Its name
@@ -485,6 +495,9 @@ await new Seed<Timeline>(
 - A method, an accessor, a local function and a lambda hold one return statement. A conditional, a switch expression or
   a `Match` chooses the value, one line for each case. Where a `try`, a loop or a `catch` finds it, a local carries it
   to the return.
+- An iterator yields where its elements come from, in as many places as it streams from. `KeyedStaging` yields a staged
+  save, a stored entity and the staged saves left at the end; joining them in one `yield return` made a stream for each
+  element and cost a tenth more ([ADR-0041](adr/0041-a-read-streams-entities-in-the-order-of-their-ids.md)).
 - An expression carries one await. `OutcomeSmarts` chains and matches what is still on its way:
   `await recall.Entity<Post>(id).Match(post => post.OwnerId == ownerId, _ => false)`.
 - A union is spelled once, where it is declared. Where `Match` cannot infer its result from its cases, a conditional
@@ -495,18 +508,22 @@ await new Seed<Timeline>(
   stands. A local declared only to say once what its value is goes, and its value stands where it is read: APIA3002
   warns of it.
 - A lambda parameter that nothing reads is `_`, and a file states the usings it needs.
+- An arm of a `Match` that answers `true` is named for its case, for it is the fact asked about:
+  `.Match(_ => false, stale => true)`.
 
 ### Layout
 
 - A line holds one step, whatever its length:
-  - A call behind the first of its chain begins a line.
+  - A call behind the first of its chain begins a line, unless it follows a closing line.
   - Where a call holds a call that takes arguments, each of its arguments begins a line.
   - A body of more than one step begins on the line under its `=>`, and the source of a `foreach` under its `in`.
   - A call without arguments, a target-typed `new(…)` and a lambda holding one call count as values.
 - A closing parenthesis stands level with the line that opened its pair. Where a pair spans lines, the `)` begins a line
   of its own, behind at most the other closing signs of the same level, and what lies between stands one level deeper.
+- A call follows the closing line before it: where a line begins with closing signs and holds nothing else, the next
+  `.` stands behind them, `).Plant(memory);`.
 - A broken chain keeps one step on its first line, a name with its first call or a construction by itself. Every further
-  call has a line of its own, one level under that line.
+  call has a line of its own, one level under that line, or follows the closing line there.
 - A broken conditional keeps its condition on the first line, and `?` and `:` each begin a line one level deeper; two
   levels where the condition is a broken chain.
 - A broken expression body ends its signature line with `=>`, or with `=> await` where the body awaits, and the
@@ -524,8 +541,7 @@ await recall
         new PostsAndLabelsQuery(
             new PostsByOwnerAndTagQuery(wish.OwnerId, wish.Label)
         )
-    )
-    .ToListAsync()
+    ).ToListAsync()
 ```
 
 ## Prose
@@ -590,6 +606,7 @@ await recall
 | APIA2003 | warns | A broken conditional begins a line with `?` and with `:`. |
 | APIA2004 | warns | A broken expression body begins below its `=>`, and `await` stands beside the arrow. |
 | APIA2005 | warns | A line holds one step. |
+| APIA2006 | warns | A call follows the closing line before it. |
 | APIA3001 | warns | A method, accessor, local function or lambda holds one return statement. |
 | APIA3002 | warns | A local that a declaration gives a value and that is read once is written where it is read, wherever its value can stand there. |
 | APIA4001 | fails | A class carries a word of its own and the noun of its interface, in the interface's number; conditions, use cases and what an interface in -able describes pass. |

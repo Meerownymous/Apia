@@ -33,8 +33,7 @@ public sealed class RetryingUseCaseTests
             new Seed<Employee>(
                 ada,
                 new BelongingAllocation(monday, friday, 80)
-            )
-                .Plant(memory)
+            ).Plant(memory)
         );
 
         Assert.IsType<Overbooked>(
@@ -46,8 +45,7 @@ public sealed class RetryingUseCaseTests
                             new CommitDelayingBranches(scopedMemory.Branches(), () => arrival.Value),
                             scopes
                         )
-                )
-                    .RetryingOnStale()
+                ).RetryingOnStale()
                     .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
             ).Value
         );
@@ -70,8 +68,7 @@ public sealed class RetryingUseCaseTests
             new Seed<Employee>(
                 ada,
                 new BelongingAllocation(monday, friday, 50)
-            )
-                .Plant(memory)
+            ).Plant(memory)
         );
         await memory.ScopedUseCase(
             wish => wish.ManagerId,
@@ -80,8 +77,7 @@ public sealed class RetryingUseCaseTests
                     new CommitDelayingBranches(scopedMemory.Branches(), () => arrival.Value),
                     scopes
                 )
-        )
-            .RetryingOnStale()
+        ).RetryingOnStale()
             .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30));
 
         Assert.Equal(
@@ -109,14 +105,12 @@ public sealed class RetryingUseCaseTests
                 ada,
                 new BelongingTeam(teamId, managerId)
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         // Lazy, so that the employee leaves ahead of the first commit alone.
         var leaving = new Lazy<Task>(() =>
             new Seed<Team>(
                 new Team(teamId, managerId, "Development", [])
-            )
-                .Plant(memory)
+            ).Plant(memory)
         );
 
         Assert.IsType<NotInTeam>(
@@ -128,8 +122,7 @@ public sealed class RetryingUseCaseTests
                             new CommitDelayingBranches(scopedMemory.Branches(), () => leaving.Value),
                             scopes
                         )
-                )
-                    .RetryingOnStale()
+                ).RetryingOnStale()
                     .Run(
                         new(
                             managerId,
@@ -169,13 +162,11 @@ public sealed class RetryingUseCaseTests
                                     new Seed<Employee>(
                                         ada,
                                         new BelongingAllocation(monday, friday, 10)
-                                    )
-                                        .Plant(memory)
+                                    ).Plant(memory)
                             ),
                             scopes
                         )
-                )
-                    .RetryingOnStale()
+                ).RetryingOnStale()
                     .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
             ).Value
         );
@@ -195,15 +186,13 @@ public sealed class RetryingUseCaseTests
             ada,
             new BelongingTeam(managerId),
             new BelongingAllocation(allocationId, monday, friday, 100)
-        )
-            .Plant(memory);
+        ).Plant(memory);
         // Lazy, so that the allocation changes ahead of the first commit alone.
         var change = new Lazy<Task>(() =>
             new Seed<Employee>(
                 ada,
                 new BelongingAllocation(allocationId, monday, friday, 50)
-            )
-                .Plant(memory)
+            ).Plant(memory)
         );
         await memory.ScopedUseCase(
             wish => wish.ManagerId,
@@ -212,8 +201,7 @@ public sealed class RetryingUseCaseTests
                     new CommitDelayingBranches(scopedMemory.Branches(), () => change.Value),
                     scopes
                 )
-        )
-            .RetryingOnStale()
+        ).RetryingOnStale()
             .Run(new(managerId, allocationId));
 
         Assert.Empty(
@@ -240,14 +228,12 @@ public sealed class RetryingUseCaseTests
                 monday.AddDays(4),
                 100
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         // Lazy, so that the employee leaves ahead of the first commit alone.
         var leaving = new Lazy<Task>(() =>
             new Seed<Team>(
                 new Team(teamId, managerId, "Development", [])
-            )
-                .Plant(memory)
+            ).Plant(memory)
         );
 
         Assert.IsType<NotInTeam>(
@@ -259,8 +245,7 @@ public sealed class RetryingUseCaseTests
                             new CommitDelayingBranches(scopedMemory.Branches(), () => leaving.Value),
                             scopes
                         )
-                )
-                    .RetryingOnStale()
+                ).RetryingOnStale()
                     .Run(new(managerId, allocationId))
             ).Value
         );

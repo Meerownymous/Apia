@@ -14,8 +14,7 @@ public sealed class ScopesWithTests
             new EmptyScopes()
                 .With(
                     new AuthorScope(Guid.NewGuid())
-                )
-                .Covers<Post>()
+                ).Covers<Post>()
         );
 
     [Fact]
@@ -24,7 +23,6 @@ public sealed class ScopesWithTests
             new EmptyScopes()
                 .With(
                     new AuthorScope(Guid.NewGuid())
-                )
-                .Covers<User>()
+                ).Covers<User>()
         );
 }

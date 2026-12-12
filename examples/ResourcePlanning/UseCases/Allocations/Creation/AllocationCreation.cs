@@ -17,7 +17,7 @@ public sealed class AllocationCreation(IBranches branches, IScopes scopes)
         var branch = branches.Branch();
         var known = await branch.Recall()
             .Entity<Project>(wish.ProjectId)
-            .Match(_ => true, _ => false);
+            .Match(project => true, _ => false);
         var acceptable = Acceptable(wish);
         var peakPercent = await PeakPercent(branch, wish);
         var allocation = NewAllocation(wish);
@@ -55,8 +55,7 @@ public sealed class AllocationCreation(IBranches branches, IScopes scopes)
             await branch
                 .Aggregate(
                     new PeakLoadsByEmployeesQuery([wish.EmployeeId], wish.FirstDay, wish.LastDay)
-                )
-                .SingleAsync()
+                ).SingleAsync()
         ).CapacityPercent + wish.CapacityPercent;
 
     /// <summary>The allocation the wish asks for.</summary>

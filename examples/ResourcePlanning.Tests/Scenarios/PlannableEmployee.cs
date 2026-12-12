@@ -15,8 +15,7 @@ public sealed class PlannableEmployee(
                 employee,
                 belongings.Prepend(
                     new BelongingTeam(managerId)
-                )
-                    .ToArray()
+                ).ToArray()
             )
         )
     );

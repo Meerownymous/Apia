@@ -20,8 +20,7 @@ public sealed class RecallSurfaceTests
                         .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                         .Where(member => typeof(IBranch).IsAssignableFrom(member.ReturnType) ||
                                          typeof(IBranches).IsAssignableFrom(member.ReturnType)
-                        )
-                        .Select(member => $"{declared.Name}.{member.Name}")
+                        ).Select(member => $"{declared.Name}.{member.Name}")
                 )
         );
 
@@ -36,8 +35,7 @@ public sealed class RecallSurfaceTests
                         .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                         .Where(member => typeof(IMemory).IsAssignableFrom(member.ReturnType) ||
                                          typeof(IBranches).IsAssignableFrom(member.ReturnType)
-                        )
-                        .Select(member => $"{declared.Name}.{member.Name}")
+                        ).Select(member => $"{declared.Name}.{member.Name}")
                 )
         );
 }

@@ -28,9 +28,11 @@ public sealed class FreshRamMemories : IFreshMemories
         );
 
     private static IMemory Composed(IWarps warps, IContents contents, IChangeStagingStores<IWritingChangeSet> changeStagingStores) =>
-        new RamMemory(
-            warps,
-            changeStagingStores,
-            new ExampleBlueprint(contents)
+        new DeterminismVerifyingMemory(
+            new RamMemory(
+                warps,
+                changeStagingStores,
+                new ExampleBlueprint(contents)
+            )
         );
 }

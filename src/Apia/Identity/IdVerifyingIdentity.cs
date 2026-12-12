@@ -6,23 +6,18 @@ namespace Apia.Identity;
 /// </summary>
 public sealed class IdVerifyingIdentity<T>(IIdentities identities)
     : IdentityEnvelope<T>(() =>
-        VerifyingIdentity(identities)
+        VerifyingIdentity(
+            identities.KnownIdentity<T>()
+        )
     )
 {
-    /// <summary>The identity those identities state, checking each id.</summary>
-    private static IIdentity<T> VerifyingIdentity(IIdentities identities) =>
-        identities.Identity<T>()
-            .Match(
-                id =>
-                    new AsIdentity<T>(entity =>
-                        Identified(
-                            id.EntityAsId(entity)
-                        )
-                    ),
-                _ => throw new InvalidOperationException(
-                    $"No identity was given for {typeof(T).Name}. Compose the memory with an EntityBlueprint<{typeof(T).Name}>."
-                )
-            );
+    /// <summary>The identity that gives the id, checking it for each entity.</summary>
+    private static IIdentity<T> VerifyingIdentity(EntityId<T> id) =>
+        new AsIdentity<T>(entity =>
+            Identified(
+                id.EntityAsId(entity)
+            )
+        );
 
     /// <summary>The id, where it identifies the entity it came from.</summary>
     private static Guid Identified(Guid id) =>
