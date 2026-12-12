@@ -4,7 +4,7 @@ status: accepted
 
 # Every backend behaves the same for a use case
 
-A use case green in RAM is green on File and Postgres, and every divergence is a defect. File is atomic across entity types. Apia owns its condition language, the subset every backend translates; a condition outside it fails the same way on every backend. A test lays a verifying blueprint over any backend, which then asks every query twice and fails when the answers differ ([ADR-0040](0040-a-verifying-blueprint-has-a-memory-ask-each-query-twice.md)).
+A use case green in RAM is green on File and Postgres, and every divergence is a defect. File is atomic across entity types. Apia owns its condition language, the subset every backend translates; a condition outside it fails the same way on every backend. A test puts a verifying memory around any backend, which then asks every query twice and fails when the answers differ ([ADR-0040](0040-a-verifying-memory-asks-each-query-twice.md)).
 
 ## Why
 

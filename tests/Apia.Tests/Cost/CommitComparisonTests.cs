@@ -155,6 +155,7 @@ public sealed class CommitComparisonTests
         askings.Clear();
         await askingBranch.Commit();
 
-        Assert.Single(askings);
+        // The verifying memory asked twice, so the branch noted two questions and asks both again.
+        Assert.Equal(2, askings.Count);
     }
 }

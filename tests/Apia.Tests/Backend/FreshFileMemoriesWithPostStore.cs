@@ -1,7 +1,6 @@
 using Apia.File;
 using Apia.Identity;
 using Apia.Memory.Blobs;
-using Apia.Memory.Determinism;
 using Apia.Memory.Store;
 using Apia.Memory;
 using Apia.Query;
@@ -27,13 +26,13 @@ public sealed class FreshFileMemoriesWithPostStore : IFreshMemories
         IContents contents,
         Func<IChangeStagingStores<IFileChangeSet>, IChangeStagingStores<IFileChangeSet>> postStoreAsAllStores
     ) =>
-        new FileMemory(
-            directory,
-            warps,
-            postStoreAsAllStores(
-                PostStore(directory)
-            ),
-            new DeterminismVerifyingBlueprint(
+        new DeterminismVerifyingMemory(
+            new FileMemory(
+                directory,
+                warps,
+                postStoreAsAllStores(
+                    PostStore(directory)
+                ),
                 new ExampleBlueprint(contents)
             )
         );

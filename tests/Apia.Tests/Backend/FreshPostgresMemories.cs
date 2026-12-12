@@ -1,5 +1,4 @@
 using Apia.Memory.Blobs;
-using Apia.Memory.Determinism;
 using Apia.Memory.Store;
 using Apia.Memory;
 using Apia.Postgres;
@@ -60,14 +59,14 @@ public sealed class FreshPostgresMemories(string connection, int pool, IChangeSt
         IChangeStagingStores<IDocumentSession> changeStagingStores,
         Func<IDocumentStore, IContents> documentsAsContents
     ) =>
-        new PostgresMemory(
-            documents,
-            warps,
-            new ProcessGuard(
-                new SemaphoreSlim(pool, pool)
-            ),
-            changeStagingStores,
-            new DeterminismVerifyingBlueprint(
+        new DeterminismVerifyingMemory(
+            new PostgresMemory(
+                documents,
+                warps,
+                new ProcessGuard(
+                    new SemaphoreSlim(pool, pool)
+                ),
+                changeStagingStores,
                 new ExampleBlueprint(
                     documentsAsContents(documents)
                 )

@@ -1,5 +1,4 @@
 using Apia.Memory.Blobs;
-using Apia.Memory.Determinism;
 using Apia.Memory.Store;
 using Apia.Memory;
 using Apia.Query;
@@ -29,10 +28,10 @@ public sealed class FreshRamMemories : IFreshMemories
         );
 
     private static IMemory Composed(IWarps warps, IContents contents, IChangeStagingStores<IWritingChangeSet> changeStagingStores) =>
-        new RamMemory(
-            warps,
-            changeStagingStores,
-            new DeterminismVerifyingBlueprint(
+        new DeterminismVerifyingMemory(
+            new RamMemory(
+                warps,
+                changeStagingStores,
                 new ExampleBlueprint(contents)
             )
         );

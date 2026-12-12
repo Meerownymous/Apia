@@ -1,5 +1,4 @@
 using Apia.Memory.Blobs;
-using Apia.Memory.Determinism;
 using Apia.Memory;
 using Apia.Query;
 using Apia.Ram;
@@ -8,10 +7,10 @@ using Apia.Tests.Identity;
 using Apia.Tests.Query;
 using Xunit;
 
-namespace Apia.Tests.Determinism;
+namespace Apia.Tests;
 
-/// <summary>A memory imprinted by the blueprint asks every query twice, and throws where the two answers differ.</summary>
-public sealed class DeterminismVerifyingBlueprintTests
+/// <summary>The memory around a memory asks every query twice, and throws where the two answers differ with nothing written.</summary>
+public sealed class DeterminismVerifyingMemoryTests
 {
     [Fact]
     public async Task Recall_Projection_Throws_WhenTheQueryAnswersDifferentlyTheSecondTime()
@@ -90,12 +89,12 @@ public sealed class DeterminismVerifyingBlueprintTests
             $"{new PostCountQuery(Guid.Empty)}",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                    new RamMemory(
-                        new EmptyWarps()
-                            .With(
-                                new TimesAskedPostCountWarp([])
-                            ),
-                        new DeterminismVerifyingBlueprint(
+                    new DeterminismVerifyingMemory(
+                        new RamMemory(
+                            new EmptyWarps()
+                                .With(
+                                    new TimesAskedPostCountWarp([])
+                                ),
                             new ExampleBlueprint()
                         )
                     )
@@ -188,32 +187,6 @@ public sealed class DeterminismVerifyingBlueprintTests
                     })
                 )
         );
-    }
-
-    [Fact]
-    public async Task BranchRecall_Projection_AsksBothTimesOfTheSameStagedChanges_WhenTheBranchStagesAnotherSaveBetweenTheAsks()
-    {
-        var author = Guid.NewGuid();
-        var askings = new List<int>();
-        var branch = VerifyingMemory()
-            .Branches()
-            .Branch();
-
-        await branch.Projection(
-            new AskReportingPostCountQuery(
-                author,
-                askings,
-                async asked =>
-                {
-                    if (asked == 1)
-                        await branch.Save(
-                            new Post(Guid.NewGuid(), author, "staged meanwhile", 0, DateTime.UtcNow)
-                        );
-                }
-            )
-        );
-
-        Assert.Equal([1, 2], askings);
     }
 
     [Fact]
@@ -408,49 +381,151 @@ public sealed class DeterminismVerifyingBlueprintTests
     }
 
     [Fact]
-    public async Task Recall_Projection_AsksBothTimesOfTheSameEntities_WhenAnotherBranchCommitsBetweenTheAsks()
+    public async Task Branch_Commit_NamesAChangedQueryOnce_WhenItWasAskedOnce()
     {
         var author = Guid.NewGuid();
-        var askings = new List<int>();
         var memory = VerifyingMemory();
-        var meddling = Task.CompletedTask;
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Projection(
+            new PostCountQuery(author)
+        );
+        var overtaking = memory.Branches()
+            .Branch();
+        await overtaking.Save(
+            new Post(Guid.NewGuid(), author, "overtaking", 0, DateTime.UtcNow)
+        );
+        await overtaking.Commit();
 
-        await memory.Projection(
-            new AskReportingPostCountQuery(
-                author,
-                askings,
-                async asked =>
-                {
-                    if (asked == 1)
+        Assert.Single(
+            await branch.Commit()
+                .Match(_ => [], stale => stale.Answers)
+        );
+    }
+
+    [Fact]
+    public async Task Recall_Projection_AnswersTheFirstAnswer_WhenAnotherBranchCommitsBetweenTheAsks()
+    {
+        var author = Guid.NewGuid();
+        var memory = VerifyingMemory();
+
+        Assert.Equal(
+            0,
+            await memory.Projection(
+                new AskReportingPostCountQuery(
+                    author,
+                    [],
+                    async asked =>
                     {
-                        // The commit belongs to another piece of work, which the turn of this query must not carry along.
-                        using (ExecutionContext.SuppressFlow())
-                            meddling = Task.Run(async () =>
-                            {
-                                var meddlingBranch = memory.Branches()
-                                    .Branch();
-                                await meddlingBranch.Save(
-                                    new Post(Guid.NewGuid(), author, "meddling", 0, DateTime.UtcNow)
-                                );
-                                await meddlingBranch.Commit();
-                            });
-                        // A commit that could run now would be seen by the second ask.
-                        await Task.WhenAny(
-                            meddling,
-                            Task.Delay(300)
-                        );
+                        if (asked == 1)
+                        {
+                            var meddlingBranch = memory.Branches()
+                                .Branch();
+                            await meddlingBranch.Save(
+                                new Post(Guid.NewGuid(), author, "meddling", 0, DateTime.UtcNow)
+                            );
+                            await meddlingBranch.Commit();
+                        }
                     }
-                }
+                )
             )
         );
-        await meddling;
+    }
 
-        Assert.Equal([1, 2], askings);
+    [Fact]
+    public async Task BranchRecall_Projection_AnswersTheFirstAnswer_WhenTheBranchStagesASaveBetweenTheAsks()
+    {
+        var author = Guid.NewGuid();
+        var branch = VerifyingMemory()
+            .Branches()
+            .Branch();
+
+        Assert.Equal(
+            0,
+            await branch.Projection(
+                new AskReportingPostCountQuery(
+                    author,
+                    [],
+                    async asked =>
+                    {
+                        if (asked == 1)
+                            await branch.Save(
+                                new Post(Guid.NewGuid(), author, "staged meanwhile", 0, DateTime.UtcNow)
+                            );
+                    }
+                )
+            )
+        );
+    }
+
+    [Fact]
+    public async Task BranchRecall_Projection_AnswersTheFirstAnswer_WhenTheBranchStagesADeleteBetweenTheAsks()
+    {
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "planted", 0, DateTime.UtcNow);
+        var memory = VerifyingMemory();
+        var planting = memory.Branches()
+            .Branch();
+        await planting.Save(post);
+        await planting.Commit();
+        var branch = memory.Branches()
+            .Branch();
+
+        Assert.Equal(
+            1,
+            await branch.Projection(
+                new AskReportingPostCountQuery(
+                    post.AuthorId,
+                    [],
+                    async asked =>
+                    {
+                        if (asked == 1)
+                            await branch.Delete<Post>(post.PostId);
+                    }
+                )
+            )
+        );
+    }
+
+    [Fact]
+    public async Task Recall_Projection_AnswersTheFirstAnswer_WhenTheSecondAskThrowsAfterACommit()
+    {
+        var memory = VerifyingMemory();
+        var askings = 0;
+
+        Assert.Equal(
+            1,
+            await memory.Projection(
+                new AsProjectionQuery<int>(async _ =>
+                {
+                    if (++askings == 2)
+                        throw new InvalidOperationException("gone");
+                    await memory.Branches()
+                        .Branch()
+                        .Commit();
+                    return askings;
+                })
+            )
+        );
+    }
+
+    [Fact]
+    public async Task Recall_Projection_Throws_WhenNothingIsWrittenSinceAnEarlierCommit()
+    {
+        var memory = VerifyingMemory();
+        await memory.Branches()
+            .Branch()
+            .Commit();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            memory.Projection(
+                new TimesAskedQuery([])
+            )
+        );
     }
 
     private static IMemory VerifyingMemory() =>
-        new RamMemory(
-            new DeterminismVerifyingBlueprint(
+        new DeterminismVerifyingMemory(
+            new RamMemory(
                 new ExampleBlueprint()
             )
         );

@@ -1,6 +1,5 @@
 using Apia.File;
 using Apia.Memory.Blobs;
-using Apia.Memory.Determinism;
 using Apia.Memory.Store;
 using Apia.Memory;
 using Apia.Query;
@@ -29,11 +28,11 @@ public sealed class FreshFileMemories : IFreshMemories
         );
 
     private static IMemory Composed(IWarps warps, IContents contents, IChangeStagingStores<IFileChangeSet> changeStagingStores) =>
-        new FileMemory(
-            Fresh(),
-            warps,
-            changeStagingStores,
-            new DeterminismVerifyingBlueprint(
+        new DeterminismVerifyingMemory(
+            new FileMemory(
+                Fresh(),
+                warps,
+                changeStagingStores,
                 new ExampleBlueprint(contents)
             )
         );

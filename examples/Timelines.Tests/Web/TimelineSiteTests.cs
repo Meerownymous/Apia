@@ -1,3 +1,4 @@
+using Apia.Memory;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
@@ -16,7 +17,11 @@ public sealed class TimelineSiteTests
     [Fact]
     public async Task Open_ServesThePage()
     {
-        var site = new TimelineSite(new RamTimelineMemory(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        var site = new TimelineSite(
+            new DeterminismVerifyingMemory(new RamTimelineMemory()),
+            () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
+            "http://127.0.0.1:0"
+        );
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var page = await client.GetStringAsync("/");
@@ -434,7 +439,11 @@ public sealed class TimelineSiteTests
     [Fact]
     public async Task Open_SaysWhyARequestIsUnacceptable()
     {
-        var site = new TimelineSite(new RamTimelineMemory(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        var site = new TimelineSite(
+            new DeterminismVerifyingMemory(new RamTimelineMemory()),
+            () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
+            "http://127.0.0.1:0"
+        );
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var response = await client.PostAsJsonAsync("/people/ada/timelines", new { title = " " });
@@ -454,7 +463,11 @@ public sealed class TimelineSiteTests
     [InlineData("null")]
     public async Task Open_RefusesATimelineWithoutATitle(string body)
     {
-        var site = new TimelineSite(new RamTimelineMemory(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        var site = new TimelineSite(
+            new DeterminismVerifyingMemory(new RamTimelineMemory()),
+            () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
+            "http://127.0.0.1:0"
+        );
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var response = await client.PostAsync(
@@ -471,7 +484,7 @@ public sealed class TimelineSiteTests
     [InlineData("\"Song\"")]
     public async Task Open_RefusesAnUnknownKindOfPost(string kind)
     {
-        var memory = new RamTimelineMemory();
+        var memory = new DeterminismVerifyingMemory(new RamTimelineMemory());
         var timelineId = Guid.NewGuid();
         await new TravelTimeline(
             new Visitor("ada"),
