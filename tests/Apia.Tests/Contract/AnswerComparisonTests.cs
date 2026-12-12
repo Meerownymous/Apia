@@ -462,6 +462,10 @@ public sealed class AnswerComparisonTests
                 .With(
                     new AuthorScope(author)
                 )
+                // The branch saves a user as well.
+                .With(
+                    new UnrestrictedScope<User>()
+                )
         )
             .Branches()
             .Branch();
@@ -498,6 +502,10 @@ public sealed class AnswerComparisonTests
             new EmptyScopes()
                 .With(
                     new AuthorScope(author)
+                )
+                // The branch saves a user as well.
+                .With(
+                    new UnrestrictedScope<User>()
                 )
         )
             .Branches()

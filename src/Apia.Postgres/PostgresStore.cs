@@ -48,15 +48,22 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             session.QueueOperation(
                 new ReadVerifyingOperation(mapping, reads)
             );
-        if (saved.Count >= MIN_BULK_SAVES)
-            await QueueMany(mapping, saved);
-        else
-            StoreEach(saved);
         // A removal in bulk alone stays within the subclass of a document hierarchy.
-        if (removed.Count >= MIN_BULK_REMOVALS || removed.Count > 0 && mapping.DocumentType != typeof(T))
+        var removesInBulk = removed.Count >= MIN_BULK_REMOVALS || removed.Count > 0 && mapping.DocumentType != typeof(T);
+        var savesInBulk = saved.Count >= MIN_BULK_SAVES;
+        // A statement in bulk locks its rows in an order of its own, so the stored rows are locked in id order ahead.
+        if (savesInBulk || removesInBulk)
+            QueueLocks(
+                mapping,
+                saved.Select(identity.Of)
+                    .Concat(removed)
+                    .ToArray()
+            );
+        if (savesInBulk)
+            await QueueMany(mapping, saved);
+        if (removesInBulk)
             QueueRemoval(removed.ToArray());
-        else
-            RemoveEach(removed);
+        QueueEach(savesInBulk ? [] : saved, removesInBulk ? [] : removed);
     }
 
     /// <summary>The least number of saves that go out in bulk.</summary>
@@ -83,23 +90,41 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         if (await TakesDocumentAlone(mapping))
             QueueUpserts(mapping, saved);
         else
-            StoreEach(saved);
+            QueueEach(saved, []);
         session.QueueSqlCommand("set local enable_seqscan to default");
     }
 
-    /// <summary>Stores each entity in the session.</summary>
-    private void StoreEach(IEnumerable<T> saved)
+    /// <summary>
+    /// Stores each entity in the session and deletes each id, in the order Postgres sorts their ids in: of two commits
+    /// that write the same rows in one order, the later one waits for the earlier.
+    /// </summary>
+    private void QueueEach(IEnumerable<T> saved, IEnumerable<Guid> removed)
     {
-        foreach (var entity in saved)
-            session.Store(entity);
+        foreach (var change in
+            saved.Select(entity => (Id: identity.Of(entity), Queue: (Action)(() => session.Store(entity))))
+                .Concat(
+                    removed.Select(id => (Id: id, Queue: (Action)(() => session.Delete<T>(id))))
+                )
+                .OrderBy(change => HexId(change.Id), StringComparer.Ordinal)
+        )
+            change.Queue();
     }
 
-    /// <summary>Deletes each id in the session.</summary>
-    private void RemoveEach(IEnumerable<Guid> removed)
+    /// <summary>Queues the lock of every stored row among the ids, row after row in the order Postgres sorts ids in.</summary>
+    private void QueueLocks(IDocumentType mapping, Guid[] ids)
     {
-        foreach (var id in removed)
-            session.Delete<T>(id);
+        // Read through the key, the lock touches the rows it writes and no other.
+        session.QueueSqlCommand("set local enable_seqscan = off");
+        session.QueueSqlCommand(
+            $"select count(*) from (select d.id from {mapping.TableName.QualifiedName} d where d.id = any(?) "
+            + "order by d.id for update) locked",
+            ids
+        );
+        session.QueueSqlCommand("set local enable_seqscan to default");
     }
+
+    /// <summary>The id as hexadecimal text, which sorts ordinally as Postgres sorts uuids.</summary>
+    private static string HexId(Guid id) => id.ToString("N");
 
     /// <summary>
     /// Queues one deletion of all the ids, which keeps to the tenant, the soft delete and the hierarchy Marten knows.
@@ -110,7 +135,16 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// <summary>Queues the saves, many to a statement.</summary>
     private void QueueUpserts(IDocumentType mapping, IReadOnlyCollection<T> saved)
     {
-        foreach (var chunk in saved.Chunk(MAX_SAVES_PER_STATEMENT))
+        foreach (var chunk in
+            saved.OrderBy(
+                entity =>
+                    HexId(
+                        identity.Of(entity)
+                    ),
+                StringComparer.Ordinal
+            )
+                .Chunk(MAX_SAVES_PER_STATEMENT)
+        )
             session.QueueOperation(
                 new ChunkUpsertOperation(
                     mapping,

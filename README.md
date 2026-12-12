@@ -200,6 +200,7 @@ public interface IBranch
     IRecall Recall();
     Task Save<T>(T entity);
     Task Delete<T>(Guid id);
+    Guid Id<T>(T entity);
     Task<OneOf<Committed, Stale>> Commit();
 }
 ```
@@ -213,14 +214,16 @@ await branch.Commit().Switch(
     stale     => Log(string.Join(", ", stale.Changes.Select(c => $"{c.Entity.Name} {c.Id}"))));
 ```
 
-A commit is `Stale` when an entity the branch read by id has changed since, an id it read as empty
-now holds one, or a stream through `All` or `Matching` or a query, answered by itself or its warp, would now answer differently;
-`stale.Answers` names each such question by its query. The commit asks a question again only where another commit
-wrote an entity it opened, beside the branch's own changes as they stood when it asked, and a stale commit leaves the
-stores as they were ([ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md),
-[ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md)). A query is deterministic: one that reads a
-clock or a random number answers Stale whenever it is asked again. Two answers are the same where they show the same
-values, so an answer that shows none, such as a query's blob, answers Stale once another commit wrote its entities.
+A commit is `Stale` when an entity the branch read by id has changed since, an id it read as empty now holds one, or a
+stream through `All` or `Matching` or a query, answered by itself or its warp, would now answer differently;
+`stale.Answers` names each such question by its query, and `stale.AnswerChanged(query)` tells whether it is this one.
+The commit asks a question again only where another commit wrote an entity it opened, beside the branch's own changes
+as they stood when it asked, and a stale commit leaves the stores as they were
+([ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md),
+[ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md)). A query is deterministic: one that
+reads a clock or a random number answers Stale whenever it is asked again. Two answers are the same where they show
+the same values, so an answer that shows none, such as a query's blob, answers Stale once another commit wrote its
+entities.
 
 Every commit is all or nothing. Two branches racing over one entity, or deciding on one answer, end as one
 `Committed` and one `Stale` ([ADR-0009](docs/adr/0009-the-one-commit-step-is-the-mediums-own.md)).
@@ -265,7 +268,15 @@ rules, such as tenant and author, one scope states both.
 
 `Condition` hands the rule to the backend as an expression, or answers `None`. An id outside the scope reads as
 `NotFound`. A branch throws `UnauthorizedAccessException` when it stages a save or delete the scope
-denies.
+denies, and a save is held to the entity it replaces as well. `scopes.CanWrite(post)` and `scopes.CanDelete(post)` ask
+ahead.
+
+An entity no scope covers is visible to everyone, and a scoped branch refuses every save and removal of it. An entity
+that everyone may change states so through `UnrestrictedScope<T>`.
+
+A scope may decide by what the memory holds, such as the teams of a manager. Ask that of a branch and lay the scopes
+around the same branch, through `AsBranches`; its commit is `Stale` where the answer changes
+(`examples/ResourcePlanning/UseCases/ScopedUseCase.cs`).
 
 ## Backends
 
@@ -343,6 +354,12 @@ dotnet run --project examples/Timelines.Web
 
 That keeps the timelines in RAM. Add `-- --files <directory>` or `-- --postgres "<connection string>"` to
 keep them.
+
+[`examples/ResourcePlanning`](examples/ResourcePlanning) plans the employees of a department: a manager allocates
+the members of their teams to projects for a period, an employee is planned up to their full capacity on every
+day, and two managers planning one employee at the same moment end with one plan. A manager sees the whole
+department and changes the allocations of their own teams; an employee sees their own allocations.
+[`examples/ResourcePlanning.Tests`](examples/ResourcePlanning.Tests) runs every use case on RAM, File and Postgres.
 
 ## More
 

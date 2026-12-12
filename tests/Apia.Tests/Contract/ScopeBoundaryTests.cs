@@ -1,3 +1,4 @@
+using Apia.Memory.Blobs;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Tests.Backend;
@@ -423,4 +424,218 @@ public sealed class ScopeBoundaryTests
                 .ToListAsync()
         );
     }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Branch_Save_Throws_WhereItReplacesAnEntityTheScopeForbids(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
+        var seedingBranch = memory.Branches()
+            .Branch();
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
+            await new ScopedMemory(
+                memory,
+                new EmptyWarps(),
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(author)
+                    )
+            )
+                .Branches()
+                .Branch()
+                .Save(post with { AuthorId = author })
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Branch_Commit_IsStale_WhereTheEntityASaveReplacesChangedMeanwhile(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
+        var seedingBranch = memory.Branches()
+            .Branch();
+        await seedingBranch.Save(post);
+        await seedingBranch.Commit();
+        var branch =
+            new ScopedMemory(
+                memory,
+                new EmptyWarps(),
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(author)
+                    )
+            )
+                .Branches()
+                .Branch();
+        await branch.Save(post with { Content = "mine, rewritten" });
+        var meddlingBranch = memory.Branches()
+            .Branch();
+        await meddlingBranch.Save(post with { AuthorId = Guid.NewGuid() });
+        await meddlingBranch.Commit();
+
+        Assert.False(
+            await branch.Commit()
+                .Match(_ => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Branch_Save_Throws_WhereItReplacesABlobTheScopeForbids(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var owner = Guid.NewGuid();
+        var scan = new Scan(Guid.NewGuid(), Guid.NewGuid());
+        var seedingBranch = memory.Branches()
+            .Branch();
+        await seedingBranch.Save(
+            new AsBlob<Scan>(
+                scan,
+                new GivenContent(
+                    new MemoryStream([1, 2])
+                )
+            )
+        );
+        await seedingBranch.Commit();
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
+            await new ScopedMemory(
+                memory,
+                new EmptyWarps(),
+                new EmptyScopes()
+                    .With(
+                        new ScanOwnerScope(owner)
+                    )
+            )
+                .Branches()
+                .Branch()
+                .Save(
+                    new AsBlob<Scan>(
+                        scan with { OwnerId = owner },
+                        new GivenContent(
+                            new MemoryStream([3, 4])
+                        )
+                    )
+                )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Branch_Save_Throws_WhereNoScopeCoversTheEntity(IFreshMemories memories) => await
+        Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
+            await new ScopedMemory(
+                memories.Memory(new EmptyWarps()),
+                new EmptyWarps(),
+                new EmptyScopes()
+                    .With(
+                        new AuthorScope(Guid.NewGuid())
+                    )
+            )
+                .Branches()
+                .Branch()
+                .Save(
+                    new User(Guid.NewGuid(), "uncovered")
+                )
+        );
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Branch_Delete_Throws_WhereNoScopeCoversTheEntity(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var user = new User(Guid.NewGuid(), "uncovered");
+        var seedingBranch = memory.Branches()
+            .Branch();
+        await seedingBranch.Save(user);
+        await seedingBranch.Commit();
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
+            await new ScopedMemory(
+                memory,
+                new EmptyWarps(),
+                new EmptyScopes()
+            )
+                .Branches()
+                .Branch()
+                .Delete<User>(user.UserId)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entity_IsTheStoredOne_WhereNoScopeCoversIt(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var user = new User(Guid.NewGuid(), "uncovered");
+        var seedingBranch = memory.Branches()
+            .Branch();
+        await seedingBranch.Save(user);
+        await seedingBranch.Commit();
+
+        Assert.Equal(
+            user,
+            await new ScopedMemory(
+                memory,
+                new EmptyWarps(),
+                new EmptyScopes()
+            )
+                .Entity<User>(user.UserId)
+                .Match(stored => stored, _ => new User(Guid.Empty, "missing"))
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Branch_Save_Commits_WhereAnUnrestrictedScopeCoversTheEntity(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var user = new User(Guid.NewGuid(), "everyone's");
+        var branch = new ScopedMemory(
+            memory,
+            new EmptyWarps(),
+            new EmptyScopes()
+                .With(
+                    new UnrestrictedScope<User>()
+                )
+        )
+            .Branches()
+            .Branch();
+        await branch.Save(user);
+        await branch.Commit();
+
+        Assert.Equal(
+            user,
+            await memory.Entity<User>(user.UserId)
+                .Match(stored => stored, _ => new User(Guid.Empty, "missing"))
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Branch_Save_Throws_WhereNoScopeCoversTheBlob(IFreshMemories memories) => await
+        Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
+            await new ScopedMemory(
+                memories.Memory(new EmptyWarps()),
+                new EmptyWarps(),
+                new EmptyScopes()
+            )
+                .Branches()
+                .Branch()
+                .Save(
+                    new AsBlob<Scan>(
+                        new Scan(Guid.NewGuid(), Guid.NewGuid()),
+                        new GivenContent(
+                            new MemoryStream([1, 2])
+                        )
+                    )
+                )
+        );
 }

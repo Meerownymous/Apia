@@ -25,6 +25,10 @@ public interface IBranch
     /// <summary>Stages the removal of the entity with the given id.</summary>
     Task Delete<T>(Guid id);
 
+    /// <summary>The id the given entity is saved under, the one its identity gives.</summary>
+    /// <remarks>An id of all zeroes and an entity without an identity throw InvalidOperationException.</remarks>
+    Guid Id<T>(T entity);
+
     /// <summary>
     /// Writes every staged change as one, or answers <see cref="Stale"/> naming each entity read by id that changed
     /// since and each question that is answered differently now, with nothing written.

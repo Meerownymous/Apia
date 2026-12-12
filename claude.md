@@ -180,6 +180,7 @@ Each question has turned a name down before.
 - A read that a decision rests on goes by id through the recall of the branch: `branch.Recall().Entity<Post>(wish.PostId)`.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScope` per entity names the owner.
 - An application declares two interfaces of its own, `IUseCase` and `IAnswer`. A step that several use cases take is a private method in each.
+- A use case whose commit goes stale runs once more, decided afresh on a fresh branch with fresh scopes, and answers as that run does; a second stale commit answers the refusal. A decorator around the whole run does it: `memory.ScopedUseCase(…).RetryingOnStale()`.
 
 ### Reading
 

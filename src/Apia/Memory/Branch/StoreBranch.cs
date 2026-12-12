@@ -69,6 +69,10 @@ public sealed class StoreBranch(
         return Task.CompletedTask;
     }
 
+    public Guid Id<T>(T entity) =>
+        new IdVerifyingIdentity<T>(identities)
+            .Of(entity);
+
     public async Task<OneOf<Committed, Stale>> Commit()
     {
         var outcome = await Outcome(revisions);

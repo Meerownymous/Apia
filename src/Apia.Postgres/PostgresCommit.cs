@@ -1,11 +1,12 @@
 using System.Data;
-using System.Data.Common;
 using Apia.Identity;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Marten;
 using Marten.Services;
+using Marten.Storage;
+using Npgsql;
 using OneOf;
 
 namespace Apia.Postgres;
@@ -33,7 +34,7 @@ public sealed class PostgresCommit(
             .Write(staged);
         // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.
         return await outcome.Match(
-            committed => Publish(session, transaction, committed),
+            committed => Publish(session, connection, transaction, committed),
             stale => Task.FromResult<OneOf<Committed, Stale>>(stale)
         );
 
@@ -47,7 +48,8 @@ public sealed class PostgresCommit(
         IStagings staged
     )
     {
-        var documents = new HashSet<Type>();
+        // Marten looks up a table for StorageFeatures too, where an operation is about no entity.
+        var documents = new HashSet<Type> { typeof(StorageFeatures) };
         await using var session = store.LightweightSession();
         // Asking for the changes notes each kind of document. Naming them throws for an entity no id can be read
         // from, ahead of anything Marten would say about it.
@@ -65,10 +67,15 @@ public sealed class PostgresCommit(
 
     /// <summary>Publishes the session: Committed where the transaction goes through, Stale naming each moved read that refuses it.</summary>
     private static async Task<OneOf<Committed, Stale>> Publish(
-        IDocumentSession session, DbTransaction transaction, Committed committed
+        IDocumentSession session, NpgsqlConnection connection, NpgsqlTransaction transaction, Committed committed
     )
     {
         OneOf<Committed, Stale> outcome;
+        // Marten repeats a batch that failed with a deadlock inside the transaction the deadlock has aborted, and throws
+        // what comes of that.
+        session.QueueOperation(
+            new DeadlockTransformOperation()
+        );
         try
         {
             await session.SaveChangesAsync();
@@ -83,9 +90,30 @@ public sealed class PostgresCommit(
                     .ToList()
             );
         }
+        catch
+        {
+            await Discard(connection, transaction);
+            throw;
+        }
         await outcome.Match(_ => transaction.CommitAsync(), _ => Task.CompletedTask);
         return outcome;
     }
+
+    /// <summary>Rolls the transaction back, and lets its connection forget every statement it has prepared.</summary>
+    private static async Task Discard(NpgsqlConnection connection, NpgsqlTransaction transaction)
+    {
+        if (connection.State == ConnectionState.Open)
+        {
+            await transaction.RollbackAsync();
+            // Npgsql goes on to count a statement as prepared whose batch failed, and a pooled connection keeps the error.
+            if (!Multiplexes(connection))
+                connection.UnprepareAll();
+        }
+    }
+
+    /// <summary>Whether the connection shares its physical ones with others, as Npgsql's multiplexing has it.</summary>
+    private static bool Multiplexes(NpgsqlConnection connection) =>
+        new NpgsqlConnectionStringBuilder(connection.ConnectionString).Multiplexing;
 
     /// <summary>The moved reads the exception and every exception it wraps name.</summary>
     private static IEnumerable<Changed> MovedReads(Exception exception) =>

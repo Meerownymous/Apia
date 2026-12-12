@@ -37,6 +37,13 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
             ? Drop(id)
             : inner.Delete<T>(id);
 
+    public Guid Id<T>(T entity) =>
+        entity is AsBlob<TDetails> blob
+            ? identity.Of(
+                blob.Details()
+            )
+            : inner.Id(entity);
+
     public Task<OneOf<Committed, Stale>> Commit() =>
         inner.Commit()
             .Match<Committed, Stale, OneOf<Committed, Stale>>(
