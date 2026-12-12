@@ -2,9 +2,12 @@ using Apia.Identity;
 
 namespace Apia.Memory.Blueprint;
 
-/// <summary>A blueprint that answers as the one given.</summary>
-public abstract class BlueprintEnvelope(IBlueprint inner) : IBlueprint
+/// <summary>A blueprint that answers as the given functions do.</summary>
+public abstract class BlueprintEnvelope(Func<IIdentities> identities, Func<IMemory, IMemory> memoryAsImprintedMemory) : IBlueprint
 {
+    /// <summary>A blueprint that answers as the one given.</summary>
+    public BlueprintEnvelope(IBlueprint inner) : this(inner.Identities, inner.Imprinted) { }
+
     /// <summary>The given blueprints as one.</summary>
     public BlueprintEnvelope(params IBlueprint[] inner)
         : this(
@@ -13,7 +16,7 @@ public abstract class BlueprintEnvelope(IBlueprint inner) : IBlueprint
     {
     }
 
-    public IIdentities Identities() => inner.Identities();
+    public IIdentities Identities() => identities();
 
-    public IMemory Imprinted(IMemory memory) => inner.Imprinted(memory);
+    public IMemory Imprinted(IMemory memory) => memoryAsImprintedMemory(memory);
 }

@@ -1562,4 +1562,39 @@ public sealed class MemoryTests
             ).Count
         );
     }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Recall_Projection_Throws_WhenTheQueryAnswersDifferentlyTheSecondTime(IFreshMemories memories)
+    {
+        Assert.Contains(
+            $"{new TimesAskedQuery([])}",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                    memories.Memory(new EmptyWarps())
+                        .Projection(
+                            new TimesAskedQuery([])
+                        )
+                )
+            ).Message
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Recall_Aggregate_Throws_WhenTheQueryAnswersDifferentlyTheSecondTime(IFreshMemories memories)
+    {
+        Assert.Contains(
+            $"{new TimesAskedResultsQuery([])}",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                    await memories.Memory(new EmptyWarps())
+                        .Aggregate(
+                            new TimesAskedResultsQuery([])
+                        )
+                        .ToListAsync()
+                )
+            ).Message
+        );
+    }
 }

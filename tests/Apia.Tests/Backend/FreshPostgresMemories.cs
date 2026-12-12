@@ -1,4 +1,5 @@
 using Apia.Memory.Blobs;
+using Apia.Memory.Determinism;
 using Apia.Memory.Store;
 using Apia.Memory;
 using Apia.Postgres;
@@ -66,8 +67,10 @@ public sealed class FreshPostgresMemories(string connection, int pool, IChangeSt
                 new SemaphoreSlim(pool, pool)
             ),
             changeStagingStores,
-            new ExampleBlueprint(
-                documentsAsContents(documents)
+            new DeterminismVerifyingBlueprint(
+                new ExampleBlueprint(
+                    documentsAsContents(documents)
+                )
             )
         );
 

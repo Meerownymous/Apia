@@ -3,53 +3,43 @@ using Apia.Memory.Branch.Questions;
 using Apia.Memory;
 using Apia.Query;
 
-namespace Apia.Ram;
+namespace Apia.Memory.Determinism;
 
 /// <summary>
-/// The given query, answered twice within one turn of the given guard where the given kinds note its kind as new, and
-/// throwing where the two answers differ; it prints as the given one does.
+/// The given query, answered twice within one turn of the given guard the first time it is asked, and throwing where
+/// the two answers differ; it prints as the given one does.
 /// </summary>
 /// <remarks>
 /// The answers are compared as a multiset of the results. An answer that shows no values, such as a blob, passes. A
 /// query that throws the first time throws as it does; one that throws the second time throws an
-/// InvalidOperationException naming the query, unless it was cancelled. A kind whose verification failed is new again.
-/// Each ask of a kind that is not new is the query's own.
+/// InvalidOperationException naming the query, unless it was cancelled. Each ask after the first is the query's own.
 /// </remarks>
-public sealed class DeterminismVerifyingAggregateQuery<T>(IGuard guard, IQueryKinds kinds, IAggregateQuery<T> query)
+public sealed class DeterminismVerifyingAggregateQuery<T>(IGuard guard, IAggregateQuery<T> query)
     : AggregateQueryEnvelope<T>(
-        recall =>
-            kinds.Note($"{query}")
-                ? VerifiedResults(guard, kinds, query, recall)
-                : query.Results(recall)
+        RecallAsFirstAskVerifiedResults(guard, query)
     )
 {
     public override string ToString() => $"{query}";
 
-    /// <summary>The results of the query, asked twice.</summary>
-    private static async IAsyncEnumerable<T> VerifiedResults(IGuard guard, IQueryKinds kinds, IAggregateQuery<T> query, IRecall recall)
+    /// <summary>The query's results, asked twice the first time and once each time after.</summary>
+    private static Func<IRecall, IAsyncEnumerable<T>> RecallAsFirstAskVerifiedResults(IGuard guard, IAggregateQuery<T> query)
     {
-        foreach (var result in await VerifiedAnswer(guard, kinds, query, recall))
-            yield return result;
+        var asked = 0;
+        return recall =>
+            Interlocked.Exchange(ref asked, 1) == 0
+                ? VerifiedResults(guard, query, recall)
+                : query.Results(recall);
     }
 
-    /// <summary>The first answer of the query asked twice, its kind forgotten where the asks fail or the answers differ.</summary>
-    private static async Task<List<T>> VerifiedAnswer(IGuard guard, IQueryKinds kinds, IAggregateQuery<T> query, IRecall recall)
+    private static async IAsyncEnumerable<T> VerifiedResults(IGuard guard, IAggregateQuery<T> query, IRecall recall)
     {
-        try
-        {
-            var (first, second) = await guard.Run(() => TwoAnswers(query, recall));
-            if (!await AnswersAgree(first, second, recall))
-                throw new InvalidOperationException(
-                    DifferingAnswersMessage(query)
-                );
-            return first;
-        }
-        catch
-        {
-            // A kind that failed its verification passed none, so its next query is verified again.
-            kinds.Forget($"{query}");
-            throw;
-        }
+        var (first, second) = await guard.Run(() => TwoAnswers(query, recall));
+        if (!await AnswersAgree(first, second, recall))
+            throw new InvalidOperationException(
+                DifferingAnswersMessage(query)
+            );
+        foreach (var result in first)
+            yield return result;
     }
 
     /// <summary>The results of the query asked twice, the second ask answered by an exception where it throws, a cancellation excepted.</summary>
