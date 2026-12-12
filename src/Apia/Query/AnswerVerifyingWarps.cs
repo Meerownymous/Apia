@@ -21,22 +21,21 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             query,
             new EntityNotingRecall(recall, recalledEntities),
             condition
-        )
-            .Match(
-                warpResults =>
-                    OneOf<IAsyncEnumerable<T>, None>.FromT0(
-                        Verified(
-                            query,
-                            warpResults.Where(
-                                condition.Statement()
-                                    .Compile()
-                            ),
-                            recall,
-                            recalledEntities
-                        )
-                    ),
-                none => none
-            );
+        ).Match(
+            warpResults =>
+                OneOf<IAsyncEnumerable<T>, None>.FromT0(
+                    Verified(
+                        query,
+                        warpResults.Where(
+                            condition.Statement()
+                                .Compile()
+                        ),
+                        recall,
+                        recalledEntities
+                    )
+                ),
+            none => none
+        );
     }
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall)
@@ -45,14 +44,13 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         return inner.Result(
             query,
             new EntityNotingRecall(recall, recalledEntities)
-        )
-            .Match(
-                warpResult =>
-                    OneOf<Task<T>, None>.FromT0(
-                        Verified(query, warpResult, recall, recalledEntities)
-                    ),
-                none => none
-            );
+        ).Match(
+            warpResult =>
+                OneOf<Task<T>, None>.FromT0(
+                    Verified(query, warpResult, recall, recalledEntities)
+                ),
+            none => none
+        );
     }
 
     public bool Bypasses<T>(IAggregateQuery<T> query, IScopes scopes) => inner.Bypasses(query, scopes);
@@ -75,8 +73,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             AsSortedJson(
                 await query.Results(
                     new EntityNotingRecall(recall, openedEntities)
-                )
-                    .ToListAsync()
+                ).ToListAsync()
             ),
             // A scope tests the results themselves, one by one.
             PastRecall(openedEntities, recalledEntities)

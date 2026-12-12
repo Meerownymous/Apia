@@ -23,7 +23,7 @@ public sealed class OneOfMatchRuleTests
         Assert.Empty(
             new ReportedIds(
                 new OneOfMatchRule(),
-                "public class Answer { public bool Is(OneOf.OneOf<int, string> answer) => answer.Match(_ => true, _ => false); }"
+                "public class Answer { public bool Is(OneOf.OneOf<int, string> answer) => answer.Match(number => true, _ => false); }"
             )
         );
 

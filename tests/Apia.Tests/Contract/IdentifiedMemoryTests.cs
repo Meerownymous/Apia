@@ -98,7 +98,7 @@ public sealed class IdentifiedMemoryTests
 
         Assert.True(
             await readingBranch.Commit()
-                .Match(_ => false, _ => true)
+                .Match(_ => false, stale => true)
         );
     }
 
@@ -108,8 +108,7 @@ public sealed class IdentifiedMemoryTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<User>(user => user.UserId)
-        )
-            .Branches()
+        ).Branches()
             .Branch();
 
         Assert.Contains(

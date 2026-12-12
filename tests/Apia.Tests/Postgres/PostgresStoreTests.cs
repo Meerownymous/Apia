@@ -306,8 +306,7 @@ public sealed class PostgresStoreTests
                 ),
                 new ExampleBlueprint()
             )
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         foreach (var index in Enumerable.Range(0, 100))
             await branch.Save(

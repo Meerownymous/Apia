@@ -41,8 +41,7 @@ public sealed class ScopedReadTests
                 memory.Recall()
                     .Entities<Post>(),
                 authorIdAsScope(author)
-            )
-                .Matching(post => post.LikeCount > 3)
+            ).Matching(post => post.LikeCount > 3)
                 .Select(post => post.Content)
                 .ToListAsync()
         );

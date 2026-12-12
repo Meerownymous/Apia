@@ -38,8 +38,7 @@ public sealed class WarpTests
             (
                 await memory.Aggregate(new AllPostsQuery())
                     .ToListAsync()
-            )
-                .Single()
+            ).Single()
         );
     }
 
@@ -60,8 +59,7 @@ public sealed class WarpTests
             (
                 await memory.Aggregate(new AllPostsQuery())
                     .ToListAsync()
-            )
-                .Single()
+            ).Single()
         );
     }
 
@@ -79,13 +77,10 @@ public sealed class WarpTests
                             .With(new BlankUserFeedWarp()),
                         new ExampleBlueprint()
                     )
-                )
-                    .Aggregate(
-                        new UserFeedQuery(user, 3)
-                    )
-                    .ToListAsync()
-            )
-                .Select(summary => summary.AuthorName)
+                ).Aggregate(
+                    new UserFeedQuery(user, 3)
+                ).ToListAsync()
+            ).Select(summary => summary.AuthorName)
         );
     }
 
@@ -101,10 +96,9 @@ public sealed class WarpTests
                         ),
                     new ExampleBlueprint()
                 )
+            ).Projection(
+                new PostCountQuery(Guid.NewGuid())
             )
-                .Projection(
-                    new PostCountQuery(Guid.NewGuid())
-                )
         );
 
     [Fact]
@@ -123,8 +117,7 @@ public sealed class WarpTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            )
-                .Projection(new MeasurementCountQuery())
+            ).Projection(new MeasurementCountQuery())
         );
 
     [Fact]
@@ -146,9 +139,8 @@ public sealed class WarpTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
+            ).Projection(
+                new PostCountQuery(Guid.NewGuid())
             )
-                .Projection(
-                    new PostCountQuery(Guid.NewGuid())
-                )
         );
 }

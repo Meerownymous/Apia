@@ -171,17 +171,16 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         bytes.Length >= HEAD_BYTES
             ? Number(
                 bytes.AsSpan(0, LONG_DIGITS)
+            ).Match(
+                sequence =>
+                    Framed(
+                        knownState with { Sequence = sequence, Length = HEAD_BYTES },
+                        bytes.AsSpan(HEAD_BYTES)
+                            .ToArray(),
+                        HEAD_BYTES
+                    ),
+                _ => knownState
             )
-                .Match(
-                    sequence =>
-                        Framed(
-                            knownState with { Sequence = sequence, Length = HEAD_BYTES },
-                            bytes.AsSpan(HEAD_BYTES)
-                                .ToArray(),
-                            HEAD_BYTES
-                        ),
-                    _ => knownState
-                )
             : knownState;
 
     /// <summary>
@@ -221,13 +220,12 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             ? Opened(
                 bytes.AsSpan((int)at, FRAME_HEAD_BYTES),
                 at
+            ).Match(
+                frame => bytes.Length - at >= FRAME_HEAD_BYTES + frame.BodyLength + FRAME_TAIL_BYTES
+                    ? OneOf<FrameSpan, None>.FromT0(frame)
+                    : new None(typeof(FrameSpan)),
+                none => none
             )
-                .Match(
-                    frame => bytes.Length - at >= FRAME_HEAD_BYTES + frame.BodyLength + FRAME_TAIL_BYTES
-                        ? OneOf<FrameSpan, None>.FromT0(frame)
-                        : new None(typeof(FrameSpan)),
-                    none => none
-                )
             : new None(typeof(FrameSpan));
 
     /// <summary>The frame a head spells, starting at this offset, or <see cref="None"/> where the bytes spell no head.</summary>
@@ -264,8 +262,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     private static bool Holds(byte[] bytes, FrameSpan frame) =>
         Checksum(
             bytes.AsSpan((int)frame.Start, FRAME_HEAD_BYTES + frame.BodyLength)
-        )
-            .AsSpan()
+        ).AsSpan()
             .SequenceEqual(
                 bytes.AsSpan((int)frame.Start + FRAME_HEAD_BYTES + frame.BodyLength, CHECKSUM_DIGITS)
             );

@@ -29,8 +29,7 @@ public sealed class PostgresCommit(
         );
         var outcome = await new StoreCommit(
             new PostgresStores(session, identities, changeStagingStores)
-        )
-            .Write(staged);
+        ).Write(staged);
         // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.
         return await outcome.Match(
             committed => Publish(session, transaction, committed),
@@ -57,8 +56,7 @@ public sealed class PostgresCommit(
                 identities,
                 new AbsenceNotingChangeStagingStores(changeStagingStores, documents)
             )
-        )
-            .Writes();
+        ).Writes();
         foreach (var document in documents)
             await store.Storage.Database.EnsureStorageExistsAsync(document);
     }

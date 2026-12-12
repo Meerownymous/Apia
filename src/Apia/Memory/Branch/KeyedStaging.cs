@@ -151,8 +151,7 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
                 : new StaleIds(
                     staging.Reads(),
                     await store.Versions(ids)
-                )
-                    .Select(id => new Changed(typeof(T), id))
+                ).Select(id => new Changed(typeof(T), id))
                     .ToList();
         }
 

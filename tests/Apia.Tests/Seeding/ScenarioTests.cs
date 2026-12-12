@@ -24,16 +24,14 @@ public sealed class ScenarioTests
             new Seed<User>(
                 new User(Guid.NewGuid(), "Bob")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.Equal(
             new[] { "Ada", "Bob" },
             (
                 await memory.All<User>()
                     .ToListAsync()
-            )
-                .Select(user => user.Username)
+            ).Select(user => user.Username)
                 .Order()
         );
     }
@@ -48,8 +46,7 @@ public sealed class ScenarioTests
         await new Scenario(
             new Seed<User>(ada),
             new Seed<User>(ada with { Username = "Grace" })
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.Equal(
             "Grace",
@@ -72,13 +69,12 @@ public sealed class ScenarioTests
                     new Seed<Note>(
                         new Note(Guid.NewGuid(), "unidentified")
                     )
-                )
-                    .Plant(memory)
+                ).Plant(memory)
         );
 
         Assert.True(
             await memory.Entity<User>(ada.UserId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -90,12 +86,10 @@ public sealed class ScenarioTests
                 new Seed<User>(
                     new User(Guid.NewGuid(), "Ada")
                 )
-            )
-                .Plant(
-                    new EntityBlueprint<User>(user => user.UserId)
-                        .In(backend)
-                )
-                .Match(_ => true, _ => false)
+            ).Plant(
+                new EntityBlueprint<User>(user => user.UserId)
+                    .In(backend)
+            ).Match(committed => true, _ => false)
         );
 
     [SkippableTheory]
@@ -109,9 +103,8 @@ public sealed class ScenarioTests
             await new OvertakenSeed(
                 memory,
                 new User(Guid.NewGuid(), "Ada")
-            )
-                .Plant(memory)
-                .Match(_ => false, _ => true)
+            ).Plant(memory)
+                .Match(_ => false, stale => true)
         );
     }
 

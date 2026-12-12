@@ -36,8 +36,7 @@ public sealed class PointReadTests
                 Encoding.UTF8.GetBytes(
                     Encoding.UTF8.GetString(
                         await System.IO.File.ReadAllBytesAsync(stored)
-                    )
-                        .Replace("\"spoiled\"", "#########")
+                    ).Replace("\"spoiled\"", "#########")
                 )
             );
 
@@ -57,8 +56,7 @@ public sealed class PointReadTests
         var bodySizes = new List<int>();
         var seedingBranch = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         // Counted from one: an id of all zeroes identifies nothing and no backend stores one, which
         // docs/adr/0014-an-id-of-all-zeroes-identifies-nothing.md states.
@@ -87,10 +85,9 @@ public sealed class PointReadTests
                 directory,
                 new BodySizeNotingEntityJson<User>(new SystemTextEntityJson<User>(), bodySizes)
             )
-        )
-            .Entity(
-                Guid.ParseExact($"{stored:x32}", "N")
-            );
+        ).Entity(
+            Guid.ParseExact($"{stored:x32}", "N")
+        );
 
         Assert.Single(bodySizes);
     }

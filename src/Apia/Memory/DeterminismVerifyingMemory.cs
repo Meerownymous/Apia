@@ -153,8 +153,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
         private static Task<UInt128> Fingerprint<T>(List<T> results, IRecall recall) =>
             new AggregateFingerprintQuery<T>(
                 new AsAggregateQuery<T>(_ => results.ToAsyncEnumerable())
-            )
-                .Result(recall);
+            ).Result(recall);
 
         /// <summary>The message of a query whose two answers differ.</summary>
         private static string DifferingAnswersMessage(object query) =>

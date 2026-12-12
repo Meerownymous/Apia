@@ -56,6 +56,8 @@ itself and the details stay plain values every serializer carries.
 - A scope over a blob type decides by `Includes` on the details and answers `None` for its condition,
   since a blob type refuses every condition read.
 - Postgres keeps raw data in `apia_contents` of the memory's schema, one row per 64 KiB part.
+- A stored blob streams its raw data with its length known and seeks to any offset on every backend, so a web
+  application answers range requests. On Postgres a seek reads again from the part its offset lies in.
 - Raw data a commit replaced is removed after the commit, so a reader still streaming it may find it gone
   and is told to read the blob again.
 - Saving or deleting a blob reads the blob it replaces through its branch, so the commit protects that read as

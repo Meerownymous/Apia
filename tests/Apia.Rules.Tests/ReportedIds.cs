@@ -19,15 +19,13 @@ public sealed class ReportedIds(DiagnosticAnalyzer rule, string snippet) : IEnum
             ],
             References(),
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
-        )
-            .WithAnalyzers([rule])
+        ).WithAnalyzers([rule])
             .GetAllDiagnosticsAsync()
             .GetAwaiter()
             .GetResult()
             .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error ||
                                  rule.SupportedDiagnostics.Any(known => known.Id == diagnostic.Id)
-            )
-            .Select(diagnostic => diagnostic.Id)
+            ).Select(diagnostic => diagnostic.Id)
             .GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();

@@ -24,8 +24,7 @@ public sealed class QuestionNotingRecall(
         var results = await query
             .Results(
                 Recall(snapshot)
-            )
-            .ToListAsync();
+            ).ToListAsync();
         await Note(
             new AggregateFingerprintQuery<T>(query),
             new AggregateFingerprintQuery<T>(

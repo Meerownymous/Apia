@@ -289,7 +289,7 @@ public sealed class SortedEntityIndex(string directory, string entity) : IEntity
         var firstLine = 0L;
         var lastLine = head.Count - 1;
         OneOf<StoredPlace, NotFound> place = new NotFound(id);
-        while (firstLine <= lastLine && place.Match(static _ => false, static _ => true))
+        while (firstLine <= lastLine && place.Match(static _ => false, static notFound => true))
         {
             var middle = (firstLine + lastLine) / 2;
             file.Seek(HEAD_BYTES + ENTRY_BYTES * middle, SeekOrigin.Begin);
@@ -339,8 +339,7 @@ public sealed class SortedEntityIndex(string directory, string entity) : IEntity
                 Place(
                     block.Span.Slice(ENTRY_BYTES * line, ENTRY_BYTES)
                 )
-            )
-            .ToList();
+            ).ToList();
 
     /// <summary>The place an index line names.</summary>
     private BodyPlace Place(ReadOnlySpan<byte> line) =>
@@ -458,8 +457,7 @@ public sealed class SortedEntityIndex(string directory, string entity) : IEntity
                     Digits(change.Key),
                     change.Value
                 )
-            )
-            .ToList();
+            ).ToList();
     }
 
     /// <summary>The 32 hexadecimal digits an index line spells this id in.</summary>

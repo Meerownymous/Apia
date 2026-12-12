@@ -11,7 +11,7 @@ using Timelines.UseCases.Timelines;
 
 namespace Timelines.Backend;
 
-/// <summary>The timelines and their photos kept in a Postgres schema, committing as widely as the connection pool carries.</summary>
+/// <summary>The timelines and their images and videos kept in a Postgres schema, committing as widely as the connection pool carries.</summary>
 public sealed class PostgresTimelineMemory(string connection, string schema) : MemoryEnvelope(() =>
     Composed(
         Documents(connection, schema)

@@ -24,16 +24,14 @@ public sealed class TimelinesByOwnerTests
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Recipes")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.Equal(
             ["Reading", "Recipes", "Travel"],
             (
                 await new TimelinesByOwner(memory.Recall())
                     .Run(new(person))
-            )
-                .Select(t => t.Title)
+            ).Select(t => t.Title)
         );
     }
 
@@ -44,8 +42,7 @@ public sealed class TimelinesByOwnerTests
         var memory = memories.Memory();
         await new Seed<Timeline>(
             new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel")
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.Empty(
             await new TimelinesByOwner(memory.Recall())
@@ -60,7 +57,6 @@ public sealed class TimelinesByOwnerTests
             await new TimelinesByOwner(
                 memories.Memory()
                     .Recall()
-            )
-                .Run(new(Guid.NewGuid()))
+            ).Run(new(Guid.NewGuid()))
         );
 }

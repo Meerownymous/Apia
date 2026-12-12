@@ -53,8 +53,7 @@ public sealed class ScopedBranchTests
                     .With(
                         new AuthorScope(author)
                     )
-            )
-                .Branch();
+            ).Branch();
         await branch.Entity<Post>(post.PostId);
         askedIds.Clear();
         await branch.Delete<Post>(post.PostId);
@@ -81,8 +80,7 @@ public sealed class ScopedBranchTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            )
-                .Branches()
+            ).Branches()
                 .Branch();
         await branch.Entity<Post>(post.PostId);
 

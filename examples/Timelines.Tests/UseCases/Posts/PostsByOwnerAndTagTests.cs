@@ -36,16 +36,14 @@ public sealed class PostsByOwnerAndTagTests
                     "Soup"
                 )
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.Equal(
             ["Sachertorte", "Café Central"],
             (
                 await new PostsByOwnerAndTag(memory.Recall())
                     .Run(new(person, "vienna"))
-            )
-                .Select(listed => listed.Post.Content)
+            ).Select(listed => listed.Post.Text)
         );
     }
 
@@ -70,16 +68,14 @@ public sealed class PostsByOwnerAndTagTests
                     new BelongingTags("x")
                 )
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.Equal(
             ["mine"],
             (
                 await new PostsByOwnerAndTag(memory.Recall())
                     .Run(new(person, "x"))
-            )
-                .Select(listed => listed.Post.Content)
+            ).Select(listed => listed.Post.Text)
         );
     }
 
@@ -92,8 +88,7 @@ public sealed class PostsByOwnerAndTagTests
         await new Seed<Timeline>(
             travel,
             new BelongingPost(Guid.NewGuid(), "untagged")
-        )
-            .Plant(memory);
+        ).Plant(memory);
 
         Assert.Empty(
             await new PostsByOwnerAndTag(memory.Recall())

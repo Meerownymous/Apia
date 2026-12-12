@@ -32,8 +32,7 @@ public sealed class WarpInterfaceTests
                         .Single()
                         .GetGenericArguments()
                         .Single() != supplying.GetGenericArguments()[1]
-                )
-                .Select(supplying =>
+                ).Select(supplying =>
                     supplying.GetParameters()
                         .Last().ParameterType.Name
                 )

@@ -16,8 +16,7 @@ public sealed class IsInScopeTests
                     .With(
                         new ConditionedAuthorScope(Guid.NewGuid())
                     )
-            )
-                .Statement()
+            ).Statement()
                 .Compile()(
                     new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
                 )
@@ -31,8 +30,7 @@ public sealed class IsInScopeTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            )
-                .Statement()
+            ).Statement()
                 .Compile()(
                     new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
                 )
@@ -46,8 +44,7 @@ public sealed class IsInScopeTests
                     .With(
                         new ConditionedAuthorScope(Guid.NewGuid())
                     )
-            )
-                .Statement()
+            ).Statement()
                 .Compile()(
                     new User(Guid.NewGuid(), "Ralph")
                 )

@@ -17,14 +17,13 @@ public sealed class PostTagging(IBranches branches)
         var branch = branches.Branch();
         var known = await branch.Recall()
             .Entity<Post>(wish.PostId)
-            .Match(_ => true, _ => false);
+            .Match(post => true, _ => false);
         var tag = NewTag(wish);
         return await answer.Require(known, () => new NoSuchPost(wish.PostId))
             .Require(
                 !string.IsNullOrWhiteSpace(wish.Label),
                 () => new Unacceptable("A tag needs a label.")
-            )
-            .Then(async () =>
+            ).Then(async () =>
             {
                 await branch.Save(tag);
                 return await branch.Commit() is { Value: Stale stale } ? stale : tag;

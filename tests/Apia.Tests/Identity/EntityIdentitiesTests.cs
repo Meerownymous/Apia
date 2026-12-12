@@ -16,8 +16,7 @@ public sealed class EntityIdentitiesTests
             user.UserId,
             new IdVerifyingIdentity<User>(
                 new EntityIdentities<User>(each => each.UserId)
-            )
-                .Of(user)
+            ).Of(user)
         );
     }
 
@@ -26,7 +25,7 @@ public sealed class EntityIdentitiesTests
         Assert.True(
             new EntityIdentities<User>(user => user.UserId)
                 .Identity<Post>()
-                .Match(_ => false, _ => true)
+                .Match(_ => false, none => true)
         );
 
     [Fact]

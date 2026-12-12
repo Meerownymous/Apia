@@ -29,8 +29,7 @@ public sealed class RamStore<T>(IIdentity<T> identity, IWritingChangeSet changeS
     public IAsyncEnumerable<T> All() =>
         Ascending(
             entities.ToArray()
-        )
-            .ToAsyncEnumerable();
+        ).ToAsyncEnumerable();
 
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
         Ascending(
@@ -39,8 +38,7 @@ public sealed class RamStore<T>(IIdentity<T> identity, IWritingChangeSet changeS
                     .AsEnumerable(),
                 (narrowed, condition) => Narrowed(narrowed, condition.Compile())
             )
-        )
-            .ToAsyncEnumerable();
+        ).ToAsyncEnumerable();
 
     public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads) =>
         new StaleIds(
@@ -48,12 +46,11 @@ public sealed class RamStore<T>(IIdentity<T> identity, IWritingChangeSet changeS
             StoredVersions(
                 new ReadIds(reads)
             )
-        )
-            .Any()
-                ? Task.FromException(
-                    new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.")
-                )
-                : Staged(saved, removed);
+        ).Any()
+            ? Task.FromException(
+                new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.")
+            )
+            : Staged(saved, removed);
 
     private IReadOnlyDictionary<Guid, Guid> StoredVersions(IReadOnlyCollection<Guid> ids) =>
         ids.Distinct()
@@ -78,8 +75,7 @@ public sealed class RamStore<T>(IIdentity<T> identity, IWritingChangeSet changeS
                 identity.Of(entity),
                 entity
             )
-        )
-            .ToList();
+        ).ToList();
 
     /// <summary>The stored entities that satisfy the condition.</summary>
     private static IEnumerable<KeyValuePair<Guid, Versioned<T>>> Narrowed(

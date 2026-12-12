@@ -20,8 +20,7 @@ public sealed class FileMemoryTests
                 Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
                 new ExampleBlueprint()
             )
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await branch.Save(
             new Measurement(Guid.NewGuid(), double.NaN)
@@ -78,7 +77,7 @@ public sealed class FileMemoryTests
 
         Assert.True(
             await memory.Entity<User>(user.UserId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 
@@ -324,8 +323,7 @@ public sealed class FileMemoryTests
             (
                 await memory.All<User>()
                     .ToListAsync()
-            )
-                .OrderBy(user => user.UserId)
+            ).OrderBy(user => user.UserId)
         );
     }
 
@@ -403,8 +401,7 @@ public sealed class FileMemoryTests
             (
                 await memory.All<User>()
                     .ToListAsync()
-            )
-                .OrderBy(user => user.UserId)
+            ).OrderBy(user => user.UserId)
         );
     }
 
@@ -485,8 +482,7 @@ public sealed class FileMemoryTests
             (
                 await memory.All<User>()
                     .ToListAsync()
-            )
-                .OrderBy(user => user.UserId)
+            ).OrderBy(user => user.UserId)
         );
     }
 
@@ -585,8 +581,7 @@ public sealed class FileMemoryTests
                     Guid.ParseExact($"{index:x32}", "N"),
                     $"seeded {index}"
                 )
-            )
-            .ToList();
+            ).ToList();
         var seedingBranch = memory.Branches()
             .Branch();
         foreach (var user in seededUsers)
@@ -688,8 +683,7 @@ public sealed class FileMemoryTests
         // A fresh memory knows nothing of the first one: the erasure it owes stands in the directory alone.
         var next = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await next.Save(
             new User(Guid.NewGuid(), "a later entity")
@@ -744,8 +738,7 @@ public sealed class FileMemoryTests
             (
                 await memory.All<User>()
                     .ToListAsync()
-            )
-                .Select(user => user.Username)
+            ).Select(user => user.Username)
                 .Order()
         );
     }
@@ -757,8 +750,7 @@ public sealed class FileMemoryTests
         var user = new User(Guid.NewGuid(), "seeded");
         var seedingBranch = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await seedingBranch.Save(user);
         await seedingBranch.Commit();
@@ -769,11 +761,9 @@ public sealed class FileMemoryTests
                 .Select(_ =>
                     new DeterminismVerifyingMemory(
                         new FileMemory(directory, new ExampleBlueprint())
-                    )
-                        .Branches()
+                    ).Branches()
                         .Branch()
-                )
-                .ToList();
+                ).ToList();
             foreach (var branch in racingBranches)
             {
                 await branch.Entity<User>(user.UserId);
@@ -787,12 +777,11 @@ public sealed class FileMemoryTests
                 {
                     await release.Task;
                     return await branch.Commit();
-                }))
-                .ToList();
+                })).ToList();
             release.SetResult();
             commitCounts.Add(
                 (await Task.WhenAll(commits))
-                    .Count(outcome => outcome.Match(_ => true, _ => false))
+                    .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
 
@@ -836,8 +825,7 @@ public sealed class FileMemoryTests
             lateUser,
             await new DeterminismVerifyingMemory(
                 new FileMemory(directory, new ExampleBlueprint())
-            )
-                .Entity<User>(lateUser.UserId)
+            ).Entity<User>(lateUser.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -884,10 +872,9 @@ public sealed class FileMemoryTests
         await new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
             new ExampleBlueprint()
-        )
-            .Projection(
-                new TimesAskedQuery(askings)
-            );
+        ).Projection(
+            new TimesAskedQuery(askings)
+        );
 
         Assert.Equal([1], askings);
     }

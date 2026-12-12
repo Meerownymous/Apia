@@ -65,8 +65,7 @@ public sealed class AnswerComparisonTests
         await askingBranch
             .Aggregate(
                 new UserFeedQuery(author.UserId, 10)
-            )
-            .ToListAsync();
+            ).ToListAsync();
         var meddlingBranch = memory.Branches()
             .Branch();
         await meddlingBranch.Save(
@@ -144,7 +143,7 @@ public sealed class AnswerComparisonTests
 
         Assert.True(
             await streamingBranch.Commit()
-                .Match(_ => false, _ => true)
+                .Match(_ => false, stale => true)
         );
     }
 
@@ -197,7 +196,7 @@ public sealed class AnswerComparisonTests
 
         Assert.True(
             await booking.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -226,7 +225,7 @@ public sealed class AnswerComparisonTests
 
         Assert.True(
             await booking.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -253,7 +252,7 @@ public sealed class AnswerComparisonTests
 
         Assert.True(
             await askingBranch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -283,7 +282,7 @@ public sealed class AnswerComparisonTests
 
         Assert.True(
             await askingBranch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -319,7 +318,7 @@ public sealed class AnswerComparisonTests
 
         Assert.True(
             await askingBranch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -350,7 +349,7 @@ public sealed class AnswerComparisonTests
 
         Assert.True(
             await streamingBranch.Commit()
-                .Match(_ => true, _ => false)
+                .Match(committed => true, _ => false)
         );
     }
 
@@ -462,8 +461,7 @@ public sealed class AnswerComparisonTests
                 .With(
                     new AuthorScope(author)
                 )
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await askingBranch
             .Aggregate(new AllPostsQuery())
@@ -499,8 +497,7 @@ public sealed class AnswerComparisonTests
                 .With(
                     new AuthorScope(author)
                 )
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await askingBranch
             .Aggregate(new AllPostsQuery())

@@ -25,8 +25,7 @@ public sealed class WarpedAnswerComparisonTests
                     new StoreWidePostCountWarp(memory)
                 ),
             memory
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await askingBranch.Projection(
             new PostCountQuery(author)
@@ -62,8 +61,7 @@ public sealed class WarpedAnswerComparisonTests
                     new StoreWideAllPostsWarp(memory)
                 ),
             memory
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await askingBranch.Aggregate(new AllPostsQuery())
             .ToListAsync();
@@ -137,8 +135,7 @@ public sealed class WarpedAnswerComparisonTests
                 .With(
                     new ConditionedAuthorScope(author)
                 )
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await askingBranch.Aggregate(new AllPostsQuery())
             .ToListAsync();
@@ -174,8 +171,7 @@ public sealed class WarpedAnswerComparisonTests
                 .With(
                     new ConditionedAuthorScope(author)
                 )
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await askingBranch.Aggregate(new AllPostsQuery())
             .ToListAsync();
@@ -207,8 +203,7 @@ public sealed class WarpedAnswerComparisonTests
                     new StoreWidePostCountWarp(memory)
                 ),
             memory
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await askingBranch.Projection(
             new PostCountQuery(author)
@@ -241,8 +236,7 @@ public sealed class WarpedAnswerComparisonTests
                     new StoreWidePostCountWarp(memory)
                 ),
             memory
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await askingBranch.Projection(
             new PostCountQuery(author)
@@ -271,14 +265,12 @@ public sealed class WarpedAnswerComparisonTests
         var askingBranch = memories.Memory(
             new EmptyWarps()
                 .With(new BlankUserFeedWarp())
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await askingBranch
             .Aggregate(
                 new UserFeedQuery(user.UserId, 3)
-            )
-            .ToListAsync();
+            ).ToListAsync();
         await askingBranch.Save(user);
 
         Assert.IsType<Committed>(
@@ -298,8 +290,7 @@ public sealed class WarpedAnswerComparisonTests
                     new StoreWidePostCountWarp(memory)
                 ),
             memory
-        )
-            .Branches()
+        ).Branches()
             .Branch();
         await askingBranch.Delete<Post>(Guid.Empty);
         await askingBranch.Projection(

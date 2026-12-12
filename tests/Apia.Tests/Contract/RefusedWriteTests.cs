@@ -42,7 +42,7 @@ public sealed class RefusedWriteTests
 
         Assert.True(
             await memory.Entity<Post>(post.PostId)
-                .Match(_ => false, _ => true)
+                .Match(_ => false, notFound => true)
         );
     }
 

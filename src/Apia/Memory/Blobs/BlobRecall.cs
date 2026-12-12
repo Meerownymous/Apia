@@ -20,6 +20,5 @@ public sealed class BlobRecall<TDetails>(IContents contents, IRecall inner) : IR
     public IEntities<T> Entities<T>() =>
         new AsRecall(
             new AllBlobEntities<TDetails>(contents, inner)
-        )
-            .Entities<T>();
+        ).Entities<T>();
 }
