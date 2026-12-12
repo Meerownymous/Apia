@@ -482,6 +482,9 @@ await new Seed<Timeline>(
 - A method, an accessor, a local function and a lambda hold one return statement. A conditional, a switch expression or
   a `Match` chooses the value, one line for each case. Where a `try`, a loop or a `catch` finds it, a local carries it
   to the return.
+- An iterator yields where its elements come from, in as many places as it streams from. `KeyedStaging` yields a staged
+  save, a stored entity and the staged saves left at the end; joining them in one `yield return` made a stream for each
+  element and cost a tenth more ([ADR-0041](adr/0041-a-read-streams-entities-in-the-order-of-their-ids.md)).
 - An expression carries one await. `OutcomeSmarts` chains and matches what is still on its way:
   `await recall.Entity<Post>(id).Match(post => post.OwnerId == ownerId, _ => false)`.
 - A union is spelled once, where it is declared. Where `Match` cannot infer its result from its cases, a conditional

@@ -18,7 +18,7 @@ RAM ran a `Matching` condition in process while Postgres had Marten translate it
 
 - RAM refuses some conditions it could run.
 - The condition language is Apia's to define and extend.
-- Later divergences closed under this ADR: [ADR-0014](0014-an-id-of-all-zeroes-identifies-nothing.md), [ADR-0015](0015-a-conditions-times-reach-a-backend-without-a-zone.md).
+- Later divergences closed under this ADR: [ADR-0014](0014-an-id-of-all-zeroes-identifies-nothing.md), [ADR-0015](0015-a-conditions-times-reach-a-backend-without-a-zone.md), [ADR-0041](0041-a-read-streams-entities-in-the-order-of-their-ids.md).
 - Kept and named by tests: a Postgres memory composed from a connection string maps the ids given as
   members, and [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md) states where a
   type without one answers differently.

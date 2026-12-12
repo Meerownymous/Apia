@@ -25,16 +25,21 @@ public sealed class RamStore<T>(IIdentity<T> identity, IWritingChangeSet changeS
             StoredVersions(ids)
         );
 
+    // A read starts from one snapshot of the entities, which a commit beside it leaves as it is.
     public IAsyncEnumerable<T> All() =>
-        entities.Values.Select(stored => stored.Entity)
+        Ascending(
+            entities.ToArray()
+        )
             .ToAsyncEnumerable();
 
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
-        conditions
-            .Aggregate(
-                entities.Values.Select(stored => stored.Entity),
-                (narrowed, condition) => narrowed.Where(condition.Compile())
+        Ascending(
+            conditions.Aggregate(
+                entities.ToArray()
+                    .AsEnumerable(),
+                (narrowed, condition) => Narrowed(narrowed, condition.Compile())
             )
+        )
             .ToAsyncEnumerable();
 
     public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads) =>
@@ -75,4 +80,23 @@ public sealed class RamStore<T>(IIdentity<T> identity, IWritingChangeSet changeS
             )
         )
             .ToList();
+
+    /// <summary>The stored entities that satisfy the condition.</summary>
+    private static IEnumerable<KeyValuePair<Guid, Versioned<T>>> Narrowed(
+        IEnumerable<KeyValuePair<Guid, Versioned<T>>> stored,
+        Func<T, bool> satisfied
+    ) =>
+        stored.Where(entity => satisfied(entity.Value.Entity));
+
+    /// <summary>The given stored entities, ascending by id.</summary>
+    private static IEnumerable<T> Ascending(IEnumerable<KeyValuePair<Guid, Versioned<T>>> stored)
+    {
+        var sorted = stored.ToArray();
+        Array.Sort(
+            Array.ConvertAll(sorted, entity => entity.Key),
+            sorted
+        );
+        foreach (var entity in sorted)
+            yield return entity.Value.Entity;
+    }
 }

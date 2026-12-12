@@ -14,12 +14,12 @@ public interface IStore<T>
     /// <summary>The stored version of each given id, by id; an id that holds nothing is left out.</summary>
     Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids);
 
-    /// <summary>Every stored entity.</summary>
+    /// <summary>Every stored entity, ascending by id as the 32 hexadecimal digits of the ids compare.</summary>
     IAsyncEnumerable<T> All();
 
     /// <summary>
-    /// Every stored entity satisfying all given conditions, every one when none is given; the
-    /// conditions are in Apia's condition language.
+    /// Every stored entity satisfying all given conditions, ascending by id as <see cref="All"/> streams them, every
+    /// one when none is given; the conditions are in Apia's condition language.
     /// </summary>
     IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 

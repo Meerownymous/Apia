@@ -34,10 +34,12 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
 
     public IAsyncEnumerable<T> All() =>
         session.Query<T>()
+            .OrderBySql("id")
             .ToAsyncEnumerable();
 
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
         Narrowed(session.Query<T>(), conditions)
+            .OrderBySql("id")
             .ToAsyncEnumerable();
 
     public async Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads)
