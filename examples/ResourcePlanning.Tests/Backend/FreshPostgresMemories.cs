@@ -7,9 +7,11 @@ namespace ResourcePlanning.Tests.Backend;
 /// <summary>Departments in Postgres at the given connection, each in a schema and on a small connection pool of its own.</summary>
 public sealed class FreshPostgresMemories(string connection)
     : FreshMemoriesEnvelope(() =>
-        new PostgresDepartmentMemory(
-            PooledConnection(connection),
-            $"department_{Guid.NewGuid():N}"
+        new DeterminismVerifyingMemory(
+            new PostgresDepartmentMemory(
+                PooledConnection(connection),
+                $"department_{Guid.NewGuid():N}"
+            )
         )
     )
 {

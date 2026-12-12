@@ -1,7 +1,5 @@
 using Apia.Memory;
 using Apia.Memory.Branch;
-using Apia.Memory.Branch.Commit;
-using OneOf;
 using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Tests.Racing;
@@ -31,7 +29,9 @@ public sealed class RacingUseCase<TWish, TOutcome>(
         private readonly TaskCompletionSource gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private int arrivals;
 
-        public IBranch Branch() => new CommitHoldingBranch(inner.Branch(), Arrive);
+        public IBranch Branch() =>
+            new CommitDelayingBranches(inner, Arrive)
+                .Branch();
 
         /// <summary>Counts one commit more, and ends when all have come.</summary>
         private Task Arrive()
@@ -41,24 +41,6 @@ public sealed class RacingUseCase<TWish, TOutcome>(
             return gate.Task.WaitAsync(
                 TimeSpan.FromSeconds(MAX_WAIT_SECONDS)
             );
-        }
-    }
-
-    /// <summary>The given branch, whose commit goes after the arrival.</summary>
-    private sealed class CommitHoldingBranch(IBranch inner, Func<Task> arrival) : IBranch
-    {
-        public IRecall Recall() => inner.Recall();
-
-        public Task Save<T>(T entity) => inner.Save(entity);
-
-        public Task Delete<T>(Guid id) => inner.Delete<T>(id);
-
-        public Guid Id<T>(T entity) => inner.Id(entity);
-
-        public async Task<OneOf<Committed, Stale>> Commit()
-        {
-            await arrival();
-            return await inner.Commit();
         }
     }
 }

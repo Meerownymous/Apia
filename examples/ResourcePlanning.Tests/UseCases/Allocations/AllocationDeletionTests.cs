@@ -1,7 +1,7 @@
 using Apia;
+using Apia.Memory.Branch;
 using Apia.Test.Shared.Seeding;
 using ResourcePlanning.Tests.Backend;
-using ResourcePlanning.Tests.Branches;
 using ResourcePlanning.Tests.Scenarios;
 using ResourcePlanning.UseCases;
 using ResourcePlanning.UseCases.Allocations;

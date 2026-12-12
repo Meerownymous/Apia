@@ -1,11 +1,11 @@
 using Apia;
 using Apia.Memory;
 using Apia.Memory.Blobs;
+using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Test.Shared.Seeding;
 using OneOf;
 using Timelines.Tests.Backend;
-using Timelines.Tests.Races;
 using Timelines.Tests.Scenarios;
 using Timelines.UseCases;
 using Timelines.UseCases.Images;
@@ -325,7 +325,7 @@ public sealed class TimelineDeletionTests
 
         Assert.True(
             await new TimelineDeletion(
-                new CommitRacingBranches(
+                new CommitDelayingBranches(
                     memory.Branches(),
                     () =>
                         new TimelineReposting(
@@ -361,7 +361,7 @@ public sealed class TimelineDeletionTests
 
         Assert.True(
             await new TimelineDeletion(
-                new CommitRacingBranches(
+                new CommitDelayingBranches(
                     memory.Branches(),
                     () =>
                         new TimelineDeletion(memory.Branches())
