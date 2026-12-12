@@ -20,8 +20,8 @@ public sealed class ScopeSmartsTests
         );
 
     [Fact]
-    public void CanWrite_IsTrue_WhereNoScopeCoversTheEntity() =>
-        Assert.True(
+    public void CanWrite_IsFalse_WhereNoScopeCoversTheEntity() =>
+        Assert.False(
             new EmptyScopes()
                 .CanWrite(
                     new Post(Guid.NewGuid(), Guid.NewGuid(), "anyone's", 0, DateTime.UnixEpoch)
@@ -43,4 +43,13 @@ public sealed class ScopeSmartsTests
                 )
         );
     }
+
+    [Fact]
+    public void CanDelete_IsFalse_WhereNoScopeCoversTheEntity() =>
+        Assert.False(
+            new EmptyScopes()
+                .CanDelete(
+                    new Post(Guid.NewGuid(), Guid.NewGuid(), "anyone's", 0, DateTime.UnixEpoch)
+                )
+        );
 }

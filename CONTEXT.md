@@ -141,4 +141,5 @@ in a **Branch** is a **Question**.
 _Avoid_: Override, Boost, Speedup
 
 **Scope**:
-The rule deciding which entities are visible, writable and deletable, such as those of the signed-in user.
+The rule deciding which entities are visible, writable and deletable, such as those of the signed-in user. An entity
+no **Scope** covers is visible, and a scoped **Branch** refuses every change to it.

@@ -49,7 +49,7 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
         )
             .ToListAsync();
         return teams.Count > 0
-            ? new ChangeForbiddingScopes()
+            ? new EmptyScopes()
                 .With(
                     new ManagerScope(teams)
                 )
@@ -58,7 +58,7 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
 
     /// <summary>The employee and their allocations, apart from teams and projects the only ones visible, and nothing changeable.</summary>
     private static IScopes OwnAllocationScopes(Guid employeeId) =>
-        new ChangeForbiddingScopes()
+        new EmptyScopes()
             .With(
                 new EmployeeScope<Employee>(employee => employee.EmployeeId, employeeId)
             )

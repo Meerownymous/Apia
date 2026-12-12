@@ -1,6 +1,8 @@
 using Apia.Memory;
 using Apia.Query;
+using Apia.Memory.Blobs;
 using Apia.Memory.Scope;
+using Timelines.UseCases.Photos;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Tags;
 using Timelines.UseCases.Timelines;
@@ -26,9 +28,13 @@ public sealed class OwnedUseCase<TWish, TOutcome>(
             .Run(wish)
     )
 {
-    /// <summary>Timelines, posts and tags, each visible and writable for this owner alone.</summary>
+    /// <summary>Timelines, posts and tags, each visible and writable for this owner alone, and photos open to everyone.</summary>
     private static IScopes OwnerScopes(Guid ownerId) =>
         new EmptyScopes()
+            // A photo names no owner; the post it belongs to, saved and deleted beside it, holds the owner to theirs.
+            .With(
+                new UnrestrictedScope<AsBlob<Photo>>()
+            )
             .With(
                 new OwnerScope<Timeline>(timeline => timeline.OwnerId, ownerId)
             )

@@ -10,15 +10,15 @@ public static class ScopeSmarts
     public static IScopes With<T>(this IScopes scopes, IScope<T> scope) =>
         new ScopesWith<T>(scopes, scope);
 
-    /// <summary>Whether these scopes let the entity be saved, as they do where none covers it.</summary>
+    /// <summary>Whether a scope of these lets the entity be saved, which none does where none covers it.</summary>
     public static bool CanWrite<T>(this IScopes scopes, T entity) =>
         scopes.Scope<T>()
-            .Match(scope => scope.CanWrite(entity), _ => true);
+            .Match(scope => scope.CanWrite(entity), _ => false);
 
-    /// <summary>Whether these scopes let the entity be removed, as they do where none covers it.</summary>
+    /// <summary>Whether a scope of these lets the entity be removed, which none does where none covers it.</summary>
     public static bool CanDelete<T>(this IScopes scopes, T entity) =>
         scopes.Scope<T>()
-            .Match(scope => scope.CanDelete(entity), _ => true);
+            .Match(scope => scope.CanDelete(entity), _ => false);
 
     /// <summary>Whether one of these scopes covers the entity.</summary>
     public static bool Covers<T>(this IScopes scopes) =>

@@ -7,11 +7,11 @@ namespace Apia.Memory.Scope;
 
 /// <summary>
 /// The given branch within the scopes: its recall gives back what they include, and a save or removal they forbid
-/// throws UnauthorizedAccessException.
+/// throws UnauthorizedAccessException, as does every save and removal of an entity no scope covers.
 /// </summary>
 /// <remarks>
 /// A save is held to the entity it replaces as well, and a removal to the one it removes; each reads that entity
-/// through the given branch, and the commit rests on the read.
+/// through the given branch, and the commit rests on the read. An entity no scope covers reads as it is stored.
 /// </remarks>
 public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
 {
@@ -26,7 +26,7 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
         await scopes.Scope<T>()
             .Match(
                 scope => VerifySave(scope, entity),
-                _ => Task.CompletedTask
+                _ => throw Uncovered<T>("save")
             );
         await inner.Save(entity);
     }
@@ -36,7 +36,7 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
         await scopes.Scope<T>()
             .Match(
                 scope => VerifyRemoval(scope, id),
-                _ => Task.CompletedTask
+                _ => throw Uncovered<T>("delete")
             );
         await inner.Delete<T>(id);
     }
@@ -72,4 +72,8 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
                 $"Cannot delete {typeof(T).Name} {id}: the scope in force does not permit removing it."
             );
     }
+
+    /// <summary>The refusal of a change to an entity that no scope covers.</summary>
+    private static UnauthorizedAccessException Uncovered<T>(string change) =>
+        new($"Cannot {change} {typeof(T).Name}: no scope covers it, and a scoped branch changes only what a scope permits.");
 }

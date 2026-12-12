@@ -260,7 +260,7 @@ public sealed class ConditionedAuthorScope(Guid authorId) : IScope<Post>
 }
 
 var scoped = new ScopedMemory(
-    memory, new EmptyWarps(), new ChangeForbiddingScopes().With(new ConditionedAuthorScope(signedInUserId)));
+    memory, new EmptyWarps(), new EmptyScopes().With(new ConditionedAuthorScope(signedInUserId)));
 ```
 
 Make one `ScopedMemory` per signed-in user over the shared memory, holding every rule. Where an entity answers to two
@@ -271,8 +271,8 @@ rules, such as tenant and author, one scope states both.
 denies, and a save is held to the entity it replaces as well. `scopes.CanWrite(post)` and `scopes.CanDelete(post)` ask
 ahead.
 
-The scopes start from what holds for every entity without one of its own: with `ChangeForbiddingScopes` everyone sees it
-and nobody changes it, with `EmptyScopes` everyone sees and changes it.
+An entity no scope covers is visible to everyone, and a scoped branch refuses every save and removal of it. An entity
+that everyone may change states so through `UnrestrictedScope<T>`.
 
 A scope may decide by what the memory holds, such as the teams of a manager. Ask that of a branch and lay the scopes
 around the same branch, through `AsBranches`; its commit is `Stale` where the answer changes

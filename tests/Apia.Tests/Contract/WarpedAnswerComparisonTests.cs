@@ -137,6 +137,10 @@ public sealed class WarpedAnswerComparisonTests
                 .With(
                     new ConditionedAuthorScope(author)
                 )
+                // The branch saves a user as well.
+                .With(
+                    new UnrestrictedScope<User>()
+                )
         )
             .Branches()
             .Branch();
@@ -173,6 +177,10 @@ public sealed class WarpedAnswerComparisonTests
             new EmptyScopes()
                 .With(
                     new ConditionedAuthorScope(author)
+                )
+                // The branch saves a user as well.
+                .With(
+                    new UnrestrictedScope<User>()
                 )
         )
             .Branches()

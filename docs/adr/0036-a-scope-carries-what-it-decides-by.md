@@ -26,8 +26,9 @@ memory shared that type, so a rule by owner id and a rule by tenant name took a 
   take over. `IBranch.Id` tells which entity that is. The save reads it where the branch has not, so a thousand blind
   saves behind a scope commit on Postgres in 0.6 s, where a memory without scopes takes 0.02 s; one save costs the
   same within the spread of the measurement.
-- `ChangeForbiddingScopes` covers every entity there is, so that one left out of a composition is refused at the first
-  save. `EmptyScopes` leaves it free.
+- A scoped branch refuses every save and removal of an entity no scope covers, so that one left out of a composition is
+  refused at the first change. Reading it stays free, and no warp is bypassed for it. An entity that everyone may
+  change states so through `UnrestrictedScope<T>`.
 - The word Filter leaves the glossary.
 
 ## Considered Options
