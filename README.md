@@ -134,7 +134,20 @@ connection string naming `Maximum Pool Size` or `Max Auto Prepare` sets its own
 A query that reads while it streams holds two connections, and the default pool carries 16 of those at once.
 Gather the stream first, or name a wider pool.
 
-Added stores and Marten settings of your own take a document store and a guard:
+Warps that read Postgres and added stores come with the connection string too. The warps are made of the Marten store
+the memory composes, laid out from the blueprints for every entity a warp asks for in its `Bypasses`, and the added
+stores keep their entities in the transaction of each commit:
+
+```csharp
+var inPostgres = new PostgresMemory(
+    connection,
+    "shop",
+    documents => new EmptyWarps().With(new PostgresUserFeedWarp(documents)),
+    new EmptyChangeStagingStores<IDocumentSession>().With(session => new AuditStore(session)),
+    new ShopBlueprint());
+```
+
+Marten settings of your own take a document store and a guard:
 
 ```csharp
 var inPostgres = new PostgresMemory(
@@ -144,8 +157,10 @@ var inPostgres = new PostgresMemory(
     new ShopBlueprint());
 ```
 
-Configure that store so that its id members agree with the blueprints, and lay out its indexes there; the indexes
-of the blueprints serve the memory of a connection string. The guard admits as many commits at
+That store keeps each entity under the member its identity names, `options.Schema.For<Post>().Identity(post =>
+post.PostId)`; the memory holds it to that at the first use of an entity and throws InvalidOperationException naming
+the mapping where the store keeps the entity under another member or none. Lay out its indexes there; the indexes of
+the blueprints serve the memory of a connection string. The guard admits as many commits at
 once as its connection pool carries, and fewer where commits of one entity race
 ([ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)). Give its connection
 string `Max Auto Prepare=32`, which made point reads 14 % faster and commits 6 % faster
@@ -198,7 +213,11 @@ public sealed class PostgresUserFeedWarp(IDocumentStore store) : UserFeedQuery.W
     scopes => scopes.Covers<User>() || scopes.Covers<Post>() || scopes.Covers<Comment>()
 );
 
-var warps = new EmptyWarps().With(new PostgresUserFeedWarp(documentStore));
+var memory = new PostgresMemory(
+    connection,
+    "shop",
+    documents => new EmptyWarps().With(new PostgresUserFeedWarp(documents)),
+    new ShopBlueprint());
 ```
 
 A warp answers inside a scoped memory as well: an aggregate's results pass the scope's inclusion rule, and a

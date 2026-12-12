@@ -18,10 +18,11 @@ namespace Apia.Postgres;
 
 /// <summary>A memory in Postgres, kept through a Marten store.</summary>
 /// <remarks>
-/// Composed from a connection string it brings its own settings and a connection pool of its own, and indexes the members
-/// of every index of the blueprints. Composed from a document store it keeps that store's settings, whose id members
-/// agree with the blueprints and whose indexes stand as that store lays them out, and the guard sets how
-/// many commits run at once. Reads see committed state and run outside the guard. A commit is one transaction. Entities
+/// Composed from a connection string it brings its own settings and a connection pool of its own, keeps each entity
+/// under the member its identity names and indexes the members of every index of the blueprints; its warps are made of
+/// that store. Composed from a document store it keeps that store's settings and indexes, throws
+/// InvalidOperationException for an entity the store keeps under another member than its identity names, and the guard
+/// sets how many commits run at once. Reads see committed state and run outside the guard. A commit is one transaction. Entities
 /// the change staging stores hold are kept there. A blueprint naming a <see cref="BlobFeature"/> keeps blobs.
 /// </remarks>
 public sealed class PostgresMemory : MemoryEnvelope
@@ -49,20 +50,41 @@ public sealed class PostgresMemory : MemoryEnvelope
 
     /// <summary>The memory of the connection string in the given schema, with the warps for its queries.</summary>
     public PostgresMemory(string connection, string schema, IWarps warps, params IBlueprint[] blueprints)
-        : base(
-            new ImprintedMemory(
-                warps,
-                (identities, indexes) =>
-                    StoreMemory(
-                        Settings(connection),
-                        schema,
-                        identities,
-                        indexes,
-                        new ConcurrentDictionary<Type, MemberInfo>(),
-                        new ConcurrentDictionary<Type, IReadOnlyCollection<IReadOnlyList<MemberInfo>>>()
-                    ),
-                blueprints
-            )
+        : this(connection, schema, _ => warps, blueprints)
+    {
+    }
+
+    /// <summary>
+    /// The memory of the connection string in the given schema, answering its queries through the warps made of the
+    /// Marten store it keeps its entities in.
+    /// </summary>
+    public PostgresMemory(
+        string connection, string schema, Func<IDocumentStore, IWarps> documentsAsWarps, params IBlueprint[] blueprints
+    )
+        : this(connection, schema, documentsAsWarps, new EmptyChangeStagingStores<IDocumentSession>(), blueprints)
+    {
+    }
+
+    /// <summary>
+    /// The memory of the connection string in the given schema, answering its queries through the warps made of the
+    /// Marten store it keeps its entities in, and in which the given change staging stores keep their entities, each
+    /// made for a session, the change set of its writes, queued there as Store, Delete and QueueSqlCommand do.
+    /// </summary>
+    public PostgresMemory(
+        string connection,
+        string schema,
+        Func<IDocumentStore, IWarps> documentsAsWarps,
+        IChangeStagingStores<IDocumentSession> changeStagingStores,
+        params IBlueprint[] blueprints
+    )
+        : this(
+            new Lazy<NpgsqlConnectionStringBuilder>(() => Settings(connection)),
+            schema,
+            documentsAsWarps,
+            changeStagingStores,
+            new ConcurrentDictionary<Type, MemberInfo>(),
+            new ConcurrentDictionary<Type, IReadOnlyCollection<IReadOnlyList<MemberInfo>>>(),
+            new JoinedBlueprint(blueprints)
         )
     {
     }
@@ -87,8 +109,78 @@ public sealed class PostgresMemory : MemoryEnvelope
         : base(
             new ImprintedMemory(
                 warps,
-                (identities, _) => StoreMemory(store, identities, commits, changeStagingStores),
+                (identities, _) =>
+                    StoreMemory(
+                        store,
+                        new RememberingIdentities(
+                            new IdMemberVerifyingIdentities(store, identities)
+                        ),
+                        commits,
+                        changeStagingStores
+                    ),
                 blueprints
+            )
+        )
+    {
+    }
+
+    /// <summary>
+    /// The memory of the settings in the given schema, its Marten store keeping the documents under the id members and
+    /// indexing the members noted for them.
+    /// </summary>
+    private PostgresMemory(
+        Lazy<NpgsqlConnectionStringBuilder> settings,
+        string schema,
+        Func<IDocumentStore, IWarps> documentsAsWarps,
+        IChangeStagingStores<IDocumentSession> changeStagingStores,
+        IDictionary<Type, MemberInfo> idMembers,
+        IDictionary<Type, IReadOnlyCollection<IReadOnlyList<MemberInfo>>> indexMembers,
+        IBlueprint blueprint
+    )
+        : this(
+            settings,
+            new Lazy<IDocumentStore>(() => Documents(settings.Value.ConnectionString, schema, idMembers, indexMembers)),
+            documentsAsWarps,
+            changeStagingStores,
+            idMembers,
+            indexMembers,
+            blueprint
+        )
+    {
+    }
+
+    /// <summary>
+    /// The memory in the given Marten store, its commits as wide as the pool of the settings, answering its queries
+    /// through the warps made of that store.
+    /// </summary>
+    private PostgresMemory(
+        Lazy<NpgsqlConnectionStringBuilder> settings,
+        Lazy<IDocumentStore> documents,
+        Func<IDocumentStore, IWarps> documentsAsWarps,
+        IChangeStagingStores<IDocumentSession> changeStagingStores,
+        IDictionary<Type, MemberInfo> idMembers,
+        IDictionary<Type, IReadOnlyCollection<IReadOnlyList<MemberInfo>>> indexMembers,
+        IBlueprint blueprint
+    )
+        : base(
+            new ImprintedMemory(
+                new MemberNotingWarps(
+                    blueprint,
+                    idMembers,
+                    indexMembers,
+                    new Lazy<IWarps>(() => documentsAsWarps(documents.Value))
+                ),
+                (identities, indexes) =>
+                    StoreMemory(
+                        documents.Value,
+                        settings.Value,
+                        identities,
+                        indexes,
+                        idMembers,
+                        indexMembers,
+                        changeStagingStores
+                    ),
+                blueprint
             )
         )
     {
@@ -136,19 +228,20 @@ public sealed class PostgresMemory : MemoryEnvelope
         });
 
     /// <summary>
-    /// The memory of the stores in a Marten store of its own in the schema, its commits as wide as the pool of the
-    /// settings, its documents kept under the id members noted for them and indexed by the index members noted for them.
+    /// The memory of the stores in the Marten store, its commits as wide as the pool of the settings, noting for each
+    /// entity the id member and the index members that the identities and the indexes name.
     /// </summary>
     private static IMemory StoreMemory(
+        IDocumentStore documents,
         NpgsqlConnectionStringBuilder settings,
-        string schema,
         IIdentities identities,
         IIndexes indexes,
         IDictionary<Type, MemberInfo> members,
-        IDictionary<Type, IReadOnlyCollection<IReadOnlyList<MemberInfo>>> indexMembers
+        IDictionary<Type, IReadOnlyCollection<IReadOnlyList<MemberInfo>>> indexMembers,
+        IChangeStagingStores<IDocumentSession> changeStagingStores
     ) =>
         StoreMemory(
-            Documents(settings.ConnectionString, schema, members, indexMembers),
+            documents,
             new MemberVerifyingIdentities(identities),
             new ProcessGuard(
                 new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)
@@ -159,7 +252,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                 new IndexNotingChangeStagingStores(
                     indexes,
                     indexMembers,
-                    new EmptyChangeStagingStores<IDocumentSession>()
+                    changeStagingStores
                 )
             )
         );

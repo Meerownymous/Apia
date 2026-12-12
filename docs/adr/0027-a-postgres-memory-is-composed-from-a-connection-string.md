@@ -40,6 +40,8 @@ Over 50 000 posts of 5 000 authors, `Matching` on the author takes 0,34 ms with 
 policies go.
 Added stores and further Marten settings stay with the constructor that takes a document store. Warps come with a connection string
 too ([ADR-0028](0028-a-blueprint-is-built-in-a-storage.md)).
+[ADR-0043](0043-warps-and-added-stores-come-with-a-connection-string.md) brings added stores and warps made of the
+Marten store to the connection string, and holds a document store of one's own to the identities.
 
 ## Why
 

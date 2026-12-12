@@ -112,6 +112,159 @@ public sealed class PostgresMemoryTests
     }
 
     [SkippableFact]
+    public async Task Recall_Projection_AnswersThroughAWarpOfItsDocumentStore_AsTheFirstThingAskedAndAfter()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var authors = new List<Guid>();
+        var author = Guid.NewGuid();
+        var memory = new PostgresMemory(
+            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"apia_{Guid.NewGuid():N}",
+            documents =>
+                new EmptyWarps()
+                    .With(
+                        new DocumentPostCountWarp(documents, authors)
+                    ),
+            new EntityBlueprint<Post>(
+                post => post.PostId,
+                new EntityIndexes<Post>(post => post.AuthorId)
+            )
+        );
+        var before = await memory.Recall()
+            .Projection(
+                new PostCountQuery(author)
+            );
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Post(Guid.NewGuid(), author, "hello", 0, DateTime.UtcNow)
+        );
+        await branch.Commit();
+
+        Assert.Equal(
+            (0, 1, 2),
+            (
+                before,
+                await memory.Recall()
+                    .Projection(
+                        new PostCountQuery(author)
+                    ),
+                authors.Count
+            )
+        );
+    }
+
+    [SkippableFact]
+    public async Task Entities_Entity_Answers_ThroughTheAddedStore_OfAMemoryOfAConnectionString()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var askedIds = new List<IReadOnlyCollection<Guid>>();
+        var memory = new PostgresMemory(
+            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"apia_{Guid.NewGuid():N}",
+            _ => new EmptyWarps(),
+            new EmptyChangeStagingStores<IDocumentSession>()
+                .With(session =>
+                    new IdNotingStore<Post>(
+                        new PostgresStore<Post>(session, new PostIdentity()),
+                        askedIds
+                    )
+                ),
+            new EntityBlueprint<Post>(new PostIdentity())
+        );
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(post);
+        await branch.Commit();
+
+        Assert.Equal(
+            ("hello", true),
+            (
+                await memory.Entity<Post>(post.PostId)
+                    .Match(found => found.Content, _ => string.Empty),
+                askedIds.Any(ids => ids.Contains(post.PostId))
+            )
+        );
+    }
+
+    [SkippableFact]
+    public async Task Branch_Commit_Throws_WhereTheDocumentStoreNamesNoIdMember()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var branch = new PostgresMemory(
+            DocumentStore.For(options =>
+            {
+                options.Connection(connection);
+                options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
+            }),
+            new EmptyWarps(),
+            new ProcessGuard(
+                new SemaphoreSlim(1, 1)
+            ),
+            new EntityBlueprint<Post>(post => post.PostId)
+        )
+            .Branches()
+            .Branch();
+
+        Assert.Contains(
+            "Post under no member, and its identity names PostId",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                    {
+                        await branch.Save(
+                            new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UtcNow)
+                        );
+                        await branch.Commit();
+                    }
+                )
+            )
+                .Message
+        );
+    }
+
+    [SkippableFact]
+    public async Task Branch_Commit_Throws_WhereTheDocumentStoreNamesAnotherIdMember()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var branch = new PostgresMemory(
+            DocumentStore.For(options =>
+            {
+                options.Connection(connection);
+                options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
+                options.Schema.For<Post>()
+                    .Identity(post => post.AuthorId);
+            }),
+            new EmptyWarps(),
+            new ProcessGuard(
+                new SemaphoreSlim(1, 1)
+            ),
+            new EntityBlueprint<Post>(post => post.PostId)
+        )
+            .Branches()
+            .Branch();
+
+        Assert.Contains(
+            "Post under AuthorId, and its identity names PostId",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                    {
+                        await branch.Save(
+                            new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UtcNow)
+                        );
+                        await branch.Commit();
+                    }
+                )
+            )
+                .Message
+        );
+    }
+
+    [SkippableFact]
     public async Task Branch_Commit_IndexesTheMembers_WhereTheBlueprintNamesThem()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
