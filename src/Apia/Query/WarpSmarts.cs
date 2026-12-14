@@ -1,4 +1,3 @@
-
 namespace Apia.Query;
 
 /// <summary>
@@ -6,13 +5,11 @@ namespace Apia.Query;
 /// </summary>
 public static class WarpSmarts
 {
-    /// <summary>These warps, extended by one aggregate warp, which the compiler ties to its query and result.</summary>
-    public static IWarps With<TQuery, T>(this IWarps warps, IAggregateWarp<TQuery, T> given)
-        where TQuery : IAggregateQuery<T> =>
-        new WarpsWithAggregate<TQuery, T>(warps, given);
+    /// <summary>These warps, extended by one aggregate warp.</summary>
+    public static IWarps With<TTerms, T>(this IWarps warps, IAggregateWarp<TTerms, T> given) =>
+        new WarpsWithAggregate<TTerms, T>(warps, given);
 
-    /// <summary>These warps, extended by one projection warp, which the compiler ties to its query and result.</summary>
-    public static IWarps With<TQuery, T>(this IWarps warps, IProjectionWarp<TQuery, T> given)
-        where TQuery : IProjectionQuery<T> =>
-        new WarpsWithProjection<TQuery, T>(warps, given);
+    /// <summary>These warps, extended by one projection warp.</summary>
+    public static IWarps With<TTerms, T>(this IWarps warps, IProjectionWarp<TTerms, T> given) =>
+        new WarpsWithProjection<TTerms, T>(warps, given);
 }

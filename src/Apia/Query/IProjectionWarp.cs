@@ -3,12 +3,16 @@ using Apia.Memory.Scope;
 
 namespace Apia.Query;
 
-/// <summary>A way of its own to the answer of one projection query, giving the same result as the query itself.</summary>
+/// <summary>
+/// A way of its own to the answer of the projection query asked with the given terms, giving the same result as the
+/// query itself.
+/// </summary>
 /// <remarks>
-/// It is deterministic: while what is stored and staged stays as it is, it gives the same result every time, free of
-/// clocks and chance.
+/// The terms are the record named Terms nested in the query, or, for a query that asks with no values, the query
+/// itself. It is deterministic: while what is stored and staged stays as it is, it gives the same result every time,
+/// free of clocks and chance.
 /// </remarks>
-public interface IProjectionWarp<in TQuery, T> where TQuery : IProjectionQuery<T>
+public interface IProjectionWarp<in TTerms, T>
 {
     /// <summary>
     /// Whether one of the given scopes covers what it reads past its recall, such as what a statement of its own
@@ -20,6 +24,6 @@ public interface IProjectionWarp<in TQuery, T> where TQuery : IProjectionQuery<T
     /// </remarks>
     bool Bypasses(IScopes scopes);
 
-    /// <summary>The result of the given query.</summary>
-    Task<T> Result(TQuery query, IRecall recall);
+    /// <summary>The result for the given terms.</summary>
+    Task<T> Result(TTerms terms, IRecall recall);
 }

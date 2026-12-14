@@ -165,7 +165,8 @@ Each question has turned a name down before.
 
 - A query is a class that wears AggregateQueryEnvelope or ProjectionQueryEnvelope, and its name ends in `Query`.
 - A warp's name ends in `Warp`: GivenPostCountWarp.
-- A query keeps the values it asks with private. For its warps it nests a WarpEnvelope that hands them over: `tests/Apia.Tests/Query/LatestPostsQuery.cs`.
+- A query keeps the values it asks with private. A query that a warp answers hands them as a record named `Terms`, nested in the query, to the TermedAggregateQuery or TermedProjectionQuery it is made of: `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
+- A warp wears AggregateWarpEnvelope or ProjectionWarpEnvelope, made for the `Terms` of its query, or for the query itself where it asks with no values. It states what it bypasses. APIA6001 and APIA6002 hold the build to both.
 
 ## Patterns of an application
 

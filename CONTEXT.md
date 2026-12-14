@@ -151,6 +151,11 @@ shorter way. Says which **Scopes** it bypasses; within those the **Query** answe
 in a **Branch** is a **Question**.
 _Avoid_: Override, Boost, Speedup
 
+**Terms**:
+The values a **Query** asks with, as a record nested in it, handed to the **Warp** made for them. A **Query** that no
+**Warp** answers has none ([ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md)).
+_Avoid_: Parameters, Arguments, Wish (the request of a use case)
+
 **Scope**:
 The rule deciding which entities are visible, writable and deletable, such as those of the signed-in user. An entity
 no **Scope** covers is visible, and a scoped **Branch** refuses every change to it.

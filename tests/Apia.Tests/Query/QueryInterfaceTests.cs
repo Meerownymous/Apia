@@ -13,7 +13,7 @@ public sealed class QueryInterfaceTests
             typeof(IRecall),
             typeof(IAggregateQuery<>)
                 .GetMethods()
-                .Single(member => member.Name == nameof(IAggregateQuery<object>.Results))
+                .Single(member => member.Name == nameof(IAggregateQuery<object>.Results) && !member.IsGenericMethod)
                 .GetParameters()
                 .Single()
                 .ParameterType
@@ -25,7 +25,7 @@ public sealed class QueryInterfaceTests
             typeof(IRecall),
             typeof(IProjectionQuery<>)
                 .GetMethods()
-                .Single(member => member.Name == nameof(IProjectionQuery<object>.Result))
+                .Single(member => member.Name == nameof(IProjectionQuery<object>.Result) && !member.IsGenericMethod)
                 .GetParameters()
                 .Single()
                 .ParameterType

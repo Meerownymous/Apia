@@ -8,25 +8,45 @@ namespace Apia.Query;
 /// <summary>
 /// The given warps combined with one more aggregate warp; the one added last answers a query given twice.
 /// </summary>
-public sealed class WarpsWithAggregate<TQuery, TResult>(
+public sealed class WarpsWithAggregate<TTerms, TResult>(
     IWarps inner,
-    IAggregateWarp<TQuery, TResult> warp
+    IAggregateWarp<TTerms, TResult> warp
 )
-    : IWarps where TQuery : IAggregateQuery<TResult>
+    : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, ICondition<T> condition) =>
-        query is TQuery ownQuery
-            && condition is ICondition<TResult> resultCondition
-            && warp.Results(ownQuery, recall, resultCondition) is IAsyncEnumerable<T> results
-            ? OneOf<IAsyncEnumerable<T>, None>.FromT0(results)
-            : inner.Results(query, recall, condition);
+        (warp is IAggregateWarp<TTerms, T> fitting
+            ? WarpedResults(query, fitting, recall, condition)
+            : new None(typeof(TTerms))
+        ).Match(
+            OneOf<IAsyncEnumerable<T>, None>.FromT0,
+            _ => inner.Results(query, recall, condition)
+        );
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall) =>
         inner.Result(query, recall);
 
     public bool Bypasses<T>(IAggregateQuery<T> query, IScopes scopes) =>
-        query is TQuery && warp.Bypasses(scopes) || inner.Bypasses(query, scopes);
+        warp is IAggregateWarp<TTerms, T> fitting &&
+        (query is TTerms && fitting.Bypasses(scopes) || query.Bypasses(fitting, scopes)) ||
+        inner.Bypasses(query, scopes);
 
     public bool Bypasses<T>(IProjectionQuery<T> query, IScopes scopes) =>
         inner.Bypasses(query, scopes);
+
+    /// <summary>
+    /// The results the warp gives for the query: for the query itself where it asks with no values, else for the
+    /// terms it hands.
+    /// </summary>
+    private static OneOf<IAsyncEnumerable<T>, None> WarpedResults<T>(
+        IAggregateQuery<T> query,
+        IAggregateWarp<TTerms, T> fitting,
+        IRecall recall,
+        ICondition<T> condition
+    ) =>
+        query is TTerms own
+            ? OneOf<IAsyncEnumerable<T>, None>.FromT0(
+                fitting.Results(own, recall, condition)
+            )
+            : query.Results(fitting, recall, condition);
 }

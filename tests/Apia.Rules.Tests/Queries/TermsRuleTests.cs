@@ -1,0 +1,101 @@
+using Apia.Rules.Queries;
+using Xunit;
+
+namespace Apia.Rules.Tests.Queries;
+
+public sealed class TermsRuleTests
+{
+    private const string QUERY_LIBRARY =
+        """
+        namespace Apia.Query
+        {
+            public interface IAggregateQuery<T> { int Results(); }
+            public interface IProjectionQuery<T> { int Result(); }
+            public sealed class TermedAggregateQuery<TTerms, T>(TTerms terms) : IAggregateQuery<T> { public int Results() => 0; }
+            public sealed class TermedProjectionQuery<TTerms, T>(TTerms terms) : IProjectionQuery<T> { public int Result() => 0; }
+            public abstract class AggregateQueryEnvelope<T>(IAggregateQuery<T> inner) : IAggregateQuery<T> { public int Results() => inner.Results(); }
+            public abstract class ProjectionQueryEnvelope<T>(IProjectionQuery<T> inner) : IProjectionQuery<T> { public int Result() => inner.Result(); }
+        }
+        """;
+
+    [Fact]
+    public void Rule_PassesTheTermsTheQueryDeclares() =>
+        Assert.Empty(
+            new ReportedIds(
+                new TermsRule(),
+                QUERY_LIBRARY +
+                """
+                public sealed class FeedQuery(int limit)
+                    : Apia.Query.AggregateQueryEnvelope<string>(new Apia.Query.TermedAggregateQuery<FeedQuery.Terms, string>(new Terms(limit)))
+                {
+                    public sealed record Terms(int Limit);
+                }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsTermsThatStandOutsideTheQuery() =>
+        Assert.Contains(
+            "APIA6001",
+            new ReportedIds(
+                new TermsRule(),
+                QUERY_LIBRARY +
+                """
+                public sealed record Terms(int Limit);
+                public sealed class FeedQuery(int limit)
+                    : Apia.Query.AggregateQueryEnvelope<string>(new Apia.Query.TermedAggregateQuery<Terms, string>(new Terms(limit)));
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsTheTermsOfAnotherQuery() =>
+        Assert.Contains(
+            "APIA6001",
+            new ReportedIds(
+                new TermsRule(),
+                QUERY_LIBRARY +
+                """
+                public sealed class FeedQuery(int limit)
+                    : Apia.Query.AggregateQueryEnvelope<string>(new Apia.Query.TermedAggregateQuery<FeedQuery.Terms, string>(new Terms(limit)))
+                {
+                    public sealed record Terms(int Limit);
+                }
+                public sealed class CountQuery(int limit)
+                    : Apia.Query.ProjectionQueryEnvelope<int>(new Apia.Query.TermedProjectionQuery<FeedQuery.Terms, int>(new FeedQuery.Terms(limit)));
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsTermsUnderAnotherName() =>
+        Assert.Contains(
+            "APIA6001",
+            new ReportedIds(
+                new TermsRule(),
+                QUERY_LIBRARY +
+                """
+                public sealed class FeedQuery(int limit)
+                    : Apia.Query.AggregateQueryEnvelope<string>(new Apia.Query.TermedAggregateQuery<FeedQuery.Asked, string>(new Asked(limit)))
+                {
+                    public sealed record Asked(int Limit);
+                }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsTermsThatAreNoRecord() =>
+        Assert.Contains(
+            "APIA6001",
+            new ReportedIds(
+                new TermsRule(),
+                QUERY_LIBRARY +
+                """
+                public sealed class CountQuery(int limit)
+                    : Apia.Query.ProjectionQueryEnvelope<int>(new Apia.Query.TermedProjectionQuery<int, int>(limit));
+                """
+            )
+        );
+}

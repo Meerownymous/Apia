@@ -347,8 +347,11 @@ new AsMemory(
 
 - A query is a class that wears `AggregateQueryEnvelope` or `ProjectionQueryEnvelope`, and its name ends in `Query`.
 - A warp's name ends in `Warp`: `GivenPostCountWarp`.
-- A query keeps the values it asks with private. For its warps it nests a `WarpEnvelope` that hands them over:
-  `tests/Apia.Tests/Query/LatestPostsQuery.cs`.
+- A query keeps the values it asks with private. A query that a warp answers hands them as a record named `Terms`,
+  nested in the query, to the `TermedAggregateQuery` or `TermedProjectionQuery` it is made of:
+  `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
+- A warp wears `AggregateWarpEnvelope` or `ProjectionWarpEnvelope`, made for the `Terms` of its query, or for the query
+  itself where it asks with no values: `NarrowedLatestPostsWarp`, `GivenAllPostsWarp`. It states what it bypasses.
 
 ## Patterns of an application
 
@@ -620,3 +623,5 @@ await recall
 | APIA4007 | fails | A type is not named Handler, Producer or Factory. |
 | APIA5001 | fails | A test class holds tests; a private static helper, a private nested type and a private constant pass. |
 | APIA5002 | fails | A test asserts once; a helper that asserts and `Assert.Multiple` count, and an assertion that only hands its value to another one does not. |
+| APIA6001 | fails | A query is made of terms that are a record named `Terms`, nested in that query. |
+| APIA6002 | fails | A warp is made for the `Terms` of a query of its own result, or for a query of its own result that hands no terms. |
