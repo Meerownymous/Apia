@@ -22,6 +22,10 @@ public sealed class WarpTermsRuleTests
             public sealed record Terms(int Limit);
         }
         public sealed class AllQuery() : Apia.Query.AggregateQueryEnvelope<string>();
+        public sealed class EntitiesQuery<T>() : Apia.Query.AggregateQueryEnvelope<T>()
+        {
+            public sealed record Terms;
+        }
         public sealed class CountQuery() : Apia.Query.IProjectionQuery<int>
         {
             public int Result() => 0;
@@ -101,5 +105,45 @@ public sealed class WarpTermsRuleTests
     public void Rule_PassesTheEnvelopeOfEveryWarp() =>
         Assert.Empty(
             new ReportedIds(new WarpTermsRule(), QUERY_LIBRARY)
+        );
+
+    [Fact]
+    public void Rule_ReportsAWarpThatLeavesItsTermsOpen() =>
+        Assert.Contains(
+            "APIA6002",
+            new ReportedIds(
+                new WarpTermsRule(),
+                QUERY_LIBRARY + "public sealed class AnyWarp<TTerms>() : Apia.Query.AggregateWarpEnvelope<TTerms, string>();"
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesAnAbstractWarpThatLeavesItsTermsOpen() =>
+        Assert.Empty(
+            new ReportedIds(
+                new WarpTermsRule(),
+                QUERY_LIBRARY + "public abstract class StringWarp<TTerms>() : Apia.Query.AggregateWarpEnvelope<TTerms, string>();"
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsAWarpMadeOfAnAbstractWarpThatLeavesItsTermsOpen() =>
+        Assert.Contains(
+            "APIA6002",
+            new ReportedIds(
+                new WarpTermsRule(),
+                QUERY_LIBRARY +
+                "public abstract class StringWarp<TTerms>() : Apia.Query.AggregateWarpEnvelope<TTerms, string>();" +
+                "public sealed class LimitWarp() : StringWarp<int>();"
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesAGenericWarpMadeForTheTermsOfAGenericQuery() =>
+        Assert.Empty(
+            new ReportedIds(
+                new WarpTermsRule(),
+                QUERY_LIBRARY + "public sealed class EntitiesWarp<T>() : Apia.Query.AggregateWarpEnvelope<EntitiesQuery<T>.Terms, T>();"
+            )
         );
 }

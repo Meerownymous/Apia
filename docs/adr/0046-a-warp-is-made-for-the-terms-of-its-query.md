@@ -73,4 +73,6 @@ record of them is pure data, and its values are its public members; the use case
 - A query made of a lambda hands no terms and answers `None` to every warp. A query that wraps another through the
   lambda of its envelope, as `RecallDecoratingAggregateQuery` does, hands no terms either. One that wears its envelope
   around another query answers as that query, its warps included.
-- Generic warps (`AnyWarp<TTerms>`) and the `With` that names their terms are not checked by the build.
+- A warp that leaves its terms open as a type parameter (`AnyWarp<TTerms>`) fails APIA6002; only an abstract warp may
+  leave them open, and the warp made of it names them. A warp for a generic query names the query's terms
+  (`EntitiesWarp<T> : AggregateWarpEnvelope<EntitiesQuery<T>.Terms, T>`) and is checked.

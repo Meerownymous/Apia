@@ -7,6 +7,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Apia.Rules.Queries;
 
 /// <summary>Fails the build where a warp is made for anything but the Terms of a query of its own kind and result.</summary>
+/// <remarks>A warp that leaves its terms open as a type parameter fails as well; only the abstract envelopes may.</remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class WarpTermsRule : DiagnosticAnalyzer
 {
@@ -38,7 +39,7 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
         var warp = (INamedTypeSymbol)context.Symbol;
         foreach (var worn in warp.AllInterfaces.Where(_ => warp.TypeKind != TypeKind.Interface))
             if (queryInterfaceNameByWarp.TryGetValue(worn.NamespacedMetadataName(), out var queryInterfaceName) &&
-                worn.TypeArguments[0].TypeKind != TypeKind.TypeParameter &&
+                !(warp.IsAbstract && worn.TypeArguments[0].TypeKind == TypeKind.TypeParameter) &&
                 Flaw(worn.TypeArguments[0], worn.TypeArguments[1], queryInterfaceName) is { } flaw
             )
                 context.ReportDiagnostic(
@@ -54,9 +55,11 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
 
     /// <summary>What is wrong with a warp of the given result made for the terms, or nothing where they fit.</summary>
     private static string? Flaw(ITypeSymbol terms, ITypeSymbol result, string queryInterfaceName) =>
-        terms.IsNestedTerms()
-            ? ResultFlaw(terms.ContainingType, result, queryInterfaceName)
-            : "which is no record named Terms nested in a query";
+        terms.TypeKind == TypeKind.TypeParameter
+            ? "which is a type parameter the warp leaves open"
+            : terms.IsNestedTerms()
+                ? ResultFlaw(terms.ContainingType, result, queryInterfaceName)
+                : "which is no record named Terms nested in a query";
 
     /// <summary>What is wrong with the result the query answers, or nothing where it is the warp's.</summary>
     private static string? ResultFlaw(ITypeSymbol query, ITypeSymbol result, string queryInterfaceName) =>
