@@ -45,7 +45,7 @@ public sealed class EntityBlueprintTests
         ).In(backend)
             .Branches()
             .Branch();
-        await branch.Save(
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(Guid.NewGuid(), "Night"),
                 new GivenContent(
@@ -53,7 +53,7 @@ public sealed class EntityBlueprintTests
                 )
             )
         );
-        await branch.Save(
+        await branch.Save<IBlob<Scan>>(
             new AsBlob<Scan>(
                 new Scan(Guid.NewGuid(), Guid.NewGuid()),
                 new GivenContent(
@@ -77,7 +77,7 @@ public sealed class EntityBlueprintTests
         var night = new Poster(Guid.NewGuid(), "Night");
         var branch = memory.Branches()
             .Branch();
-        await branch.Save(
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 night,
                 new GivenContent(
@@ -89,7 +89,7 @@ public sealed class EntityBlueprintTests
 
         Assert.Equal(
             night,
-            await memory.Entity<AsBlob<Poster>>(night.PosterId)
+            await memory.Entity<IBlob<Poster>>(night.PosterId)
                 .Match(found => found.Details(), _ => throw new InvalidOperationException("NotFound"))
         );
     }

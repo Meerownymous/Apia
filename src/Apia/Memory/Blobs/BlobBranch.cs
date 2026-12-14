@@ -19,7 +19,7 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
     public IRecall Recall() => new BlobRecall<TDetails>(contents, inner.Recall());
 
     public Task Save<T>(T entity) =>
-        entity is AsBlob<TDetails> blob
+        entity is IBlob<TDetails> blob
             ? Keep(
                 blob,
                 new BlobHead<TDetails>(
@@ -33,12 +33,12 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
             : inner.Save(entity);
 
     public Task Delete<T>(Guid id) =>
-        typeof(T) == typeof(AsBlob<TDetails>)
+        typeof(T) == typeof(IBlob<TDetails>)
             ? Drop(id)
             : inner.Delete<T>(id);
 
     public Guid Id<T>(T entity) =>
-        entity is AsBlob<TDetails> blob
+        entity is IBlob<TDetails> blob
             ? identity.Of(
                 blob.Details()
             )
@@ -59,7 +59,7 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
             );
 
     /// <summary>Saves the blob under its head; a save that fails takes the raw data out again.</summary>
-    private async Task Keep(AsBlob<TDetails> blob, BlobHead<TDetails> head)
+    private async Task Keep(IBlob<TDetails> blob, BlobHead<TDetails> head)
     {
         try
         {
@@ -83,7 +83,7 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
     }
 
     /// <summary>Writes the blob's raw data, and tells where the raw data it replaces lies.</summary>
-    private async Task<IReadOnlyCollection<Guid>> Replaced(AsBlob<TDetails> blob, BlobHead<TDetails> head)
+    private async Task<IReadOnlyCollection<Guid>> Replaced(IBlob<TDetails> blob, BlobHead<TDetails> head)
     {
         var reading = Located(head.Id);
         // The very first reading lays out the schema of a new database, so it ends before the writing begins.
@@ -98,7 +98,7 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
     }
 
     /// <summary>Writes the blob's raw data into the contents under the location.</summary>
-    private async Task Write(AsBlob<TDetails> blob, Guid location)
+    private async Task Write(IBlob<TDetails> blob, Guid location)
     {
         await using var raw = await blob.Stream();
         await contents.Write(location, raw);
@@ -116,6 +116,6 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
 
     private static Changed Named(Changed change) =>
         change.Entity == typeof(BlobHead<TDetails>)
-            ? new Changed(typeof(AsBlob<TDetails>), change.Id)
+            ? new Changed(typeof(IBlob<TDetails>), change.Id)
             : change;
 }

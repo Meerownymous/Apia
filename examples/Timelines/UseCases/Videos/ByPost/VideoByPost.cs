@@ -8,7 +8,7 @@ namespace Timelines.UseCases.Videos.ByPost;
 
 /// <summary>The first video that a post shows, as a blob.</summary>
 public sealed class VideoByPost(IRecall recall)
-    : UseCaseEnvelope<VideoByPost.Wish, OneOf<AsBlob<Video>, NoSuchVideo>>(async wish =>
+    : UseCaseEnvelope<VideoByPost.Wish, OneOf<IBlob<Video>, NoSuchVideo>>(async wish =>
     {
         var videoIds = await recall.Entity<Post>(wish.PostId)
             .Match(
@@ -18,8 +18,8 @@ public sealed class VideoByPost(IRecall recall)
                         .ToArray(),
                 _ => []
             );
-        return videoIds is [var videoId, ..] && await recall.Entity<AsBlob<Video>>(videoId) is { Value: AsBlob<Video> video }
-            ? video
+        return videoIds is [var videoId, ..] && await recall.Entity<IBlob<Video>>(videoId) is { Value: IBlob<Video> video }
+            ? OneOf<IBlob<Video>, NoSuchVideo>.FromT0(video)
             : new NoSuchVideo(wish.PostId);
     })
 {

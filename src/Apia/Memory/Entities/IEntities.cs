@@ -21,7 +21,7 @@ public interface IEntities<T>
     /// comparisons, &amp;&amp;, || and !, string Contains/StartsWith/EndsWith with values, Contains over a collection of
     /// values, Any over a member array asking such a containment of an item's Guid or string), and any other construct
     /// throws with a message naming it. See docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md. A
-    /// read of a <see cref="Blobs.AsBlob{T}"/> throws as well.
+    /// read of a <see cref="Blobs.IBlob{T}"/> throws as well.
     /// </summary>
     IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 }

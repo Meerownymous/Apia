@@ -1,19 +1,21 @@
 using Apia.Memory;
+using Apia.Query;
 using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
 /// <summary>A warp of <see cref="UserFeedQuery"/> picking the user's posts by a condition, through its recall.</summary>
-public sealed class ConditionedUserFeedWarp() : UserFeedQuery.WarpEnvelope(
-    (userId, limit, recall, _) => Feed(userId, limit, recall)
+public sealed class ConditionedUserFeedWarp() : AggregateWarpEnvelope<UserFeedQuery.Terms, UserPostSummary>(
+    (terms, recall, _) => Feed(terms, recall),
+    _ => false
 )
 {
-    private static async IAsyncEnumerable<UserPostSummary> Feed(Guid userId, int limit, IRecall recall)
+    private static async IAsyncEnumerable<UserPostSummary> Feed(UserFeedQuery.Terms terms, IRecall recall)
     {
         await foreach (var summary in
-            await recall.Entity<User>(userId)
+            await recall.Entity<User>(terms.UserId)
                 .Match(
-                    author => Summaries(author, limit, recall),
+                    author => Summaries(author, terms.Limit, recall),
                     _ => AsyncEnumerable.Empty<UserPostSummary>()
                 )
         )

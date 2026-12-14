@@ -51,8 +51,8 @@ public sealed class TimelineVideoPosting(IBranches branches, Func<DateTime> now,
         );
 
     /// <summary>The video of the wish, its footage the given one.</summary>
-    private static AsBlob<Video> NewVideo(Wish wish, IContent footage) =>
-        new(
+    private static IBlob<Video> NewVideo(Wish wish, IContent footage) =>
+        new AsBlob<Video>(
             new Video(Guid.NewGuid(), wish.OwnerId, wish.MediaType),
             footage
         );

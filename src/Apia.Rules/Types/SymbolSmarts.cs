@@ -29,4 +29,12 @@ public static class SymbolSmarts
     /// <summary>Whether the symbol carries a doc comment of any kind, an inheritdoc included.</summary>
     public static bool IsDocumented(this ISymbol symbol) =>
         !string.IsNullOrWhiteSpace(symbol.GetDocumentationCommentXml());
+
+    /// <summary>The type's name as its namespace and its metadata spell it: <c>Apia.Query.IAggregateWarp`2</c>.</summary>
+    public static string NamespacedMetadataName(this INamedTypeSymbol type) =>
+        $"{type.ContainingNamespace.ToDisplayString()}.{type.MetadataName}";
+
+    /// <summary>Whether the type is a record named Terms, nested in another type.</summary>
+    public static bool IsNestedTerms(this ITypeSymbol type) =>
+        type.IsRecord && type.Name == "Terms" && type.ContainingType is not null;
 }

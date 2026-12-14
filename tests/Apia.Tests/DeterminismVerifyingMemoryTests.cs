@@ -303,7 +303,7 @@ public sealed class DeterminismVerifyingMemoryTests
         var memory = VerifyingMemory();
         var branch = memory.Branches()
             .Branch();
-        await branch.Save(
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(Guid.NewGuid(), "Night"),
                 new GivenContent(
@@ -315,7 +315,7 @@ public sealed class DeterminismVerifyingMemoryTests
 
         Assert.Single(
             await memory.Aggregate(
-                new AsAggregateQuery<AsBlob<Poster>>(recall => recall.All<AsBlob<Poster>>())
+                new AsAggregateQuery<IBlob<Poster>>(recall => recall.All<IBlob<Poster>>())
             ).ToListAsync()
         );
     }

@@ -51,8 +51,8 @@ public sealed class TimelineImagePosting(IBranches branches, Func<DateTime> now,
         );
 
     /// <summary>The image of the wish, its picture the given one.</summary>
-    private static AsBlob<Image> NewImage(Wish wish, IContent picture) =>
-        new(
+    private static IBlob<Image> NewImage(Wish wish, IContent picture) =>
+        new AsBlob<Image>(
             new Image(Guid.NewGuid(), wish.OwnerId, wish.MediaType),
             picture
         );

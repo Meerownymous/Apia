@@ -72,3 +72,5 @@ itself and the details stay plain values every serializer carries.
 - A commit that throws may have gone through, so the branch reads what the blobs name by then and removes the
   rest; where it cannot read them, all of it stays.
 - Contents that fail to remove raw data leave it behind, and the commit's outcome stands.
+
+Amended by [ADR-0047](0047-a-type-argument-is-an-interface-or-a-record.md): a blob is saved, read and scoped as `IBlob<TDetails>`.

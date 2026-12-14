@@ -141,7 +141,7 @@ public sealed class ShownValuesIdentityTests
     [Fact]
     public void Of_Differs_EachTime_ForAResultThatShowsNoValue()
     {
-        var identity = new ShownValuesIdentity<AsBlob<Poster>>();
+        var identity = new ShownValuesIdentity<IBlob<Poster>>();
         var blob = new AsBlob<Poster>(
             new Poster(Guid.NewGuid(), "Night"),
             new GivenContent(new MemoryStream())

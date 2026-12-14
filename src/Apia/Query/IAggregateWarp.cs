@@ -4,12 +4,16 @@ using Apia.Memory.Scope;
 
 namespace Apia.Query;
 
-/// <summary>A way of its own to the answers of one aggregate query, giving the same results as the query itself.</summary>
+/// <summary>
+/// A way of its own to the answers of the aggregate query asked with the given terms, giving the same results as the
+/// query itself.
+/// </summary>
 /// <remarks>
-/// It is deterministic: while what is stored and staged stays as it is, it gives the same results every time, free of
-/// clocks and chance.
+/// The terms are the record named Terms nested in the query, an empty one where the query asks with no values. It is
+/// deterministic: while what is stored and staged stays as it is, it gives the same results every time,
+/// free of clocks and chance.
 /// </remarks>
-public interface IAggregateWarp<in TQuery, T> where TQuery : IAggregateQuery<T>
+public interface IAggregateWarp<in TTerms, T>
 {
     /// <summary>
     /// Whether one of the given scopes covers what it reads past its recall, such as what a statement of its own
@@ -21,6 +25,6 @@ public interface IAggregateWarp<in TQuery, T> where TQuery : IAggregateQuery<T>
     /// </remarks>
     bool Bypasses(IScopes scopes);
 
-    /// <summary>The results of the given query, narrowed by the given condition before any limit.</summary>
-    IAsyncEnumerable<T> Results(TQuery query, IRecall recall, ICondition<T> condition);
+    /// <summary>The results for the given terms, narrowed by the given condition before any limit.</summary>
+    IAsyncEnumerable<T> Results(TTerms terms, IRecall recall, ICondition<T> condition);
 }

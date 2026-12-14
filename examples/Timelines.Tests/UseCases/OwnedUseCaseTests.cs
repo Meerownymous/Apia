@@ -107,7 +107,7 @@ public sealed class OwnedUseCaseTests
                 owned =>
                     new AsUseCase<Guid, bool>(imageId =>
                         owned.Recall()
-                            .Entity<AsBlob<Image>>(imageId)
+                            .Entity<IBlob<Image>>(imageId)
                             .Match(blob => true, _ => false)
                     )
             ).Run(imageId)
@@ -136,7 +136,7 @@ public sealed class OwnedUseCaseTests
                 owned =>
                     new AsUseCase<Guid, bool>(imageId =>
                         owned.Recall()
-                            .Entity<AsBlob<Image>>(imageId)
+                            .Entity<IBlob<Image>>(imageId)
                             .Match(blob => true, _ => false)
                     )
             ).Run(imageId)
@@ -168,7 +168,7 @@ public sealed class OwnedUseCaseTests
                         {
                             await owned.Branches()
                                 .Branch()
-                                .Delete<AsBlob<Image>>(imageId);
+                                .Delete<IBlob<Image>>(imageId);
                             return true;
                         })
                 ).Run(imageId)
@@ -197,7 +197,7 @@ public sealed class OwnedUseCaseTests
                 owned =>
                     new AsUseCase<Guid, bool>(id =>
                         owned.Recall()
-                            .Entity<AsBlob<Video>>(id)
+                            .Entity<IBlob<Video>>(id)
                             .Match(blob => true, _ => false)
                     )
             ).Run(videoId)

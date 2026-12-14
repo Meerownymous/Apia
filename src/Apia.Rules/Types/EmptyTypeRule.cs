@@ -5,7 +5,10 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Apia.Rules.Types;
 
-/// <summary>Warns of a class or struct that holds no member of its own and inherits none.</summary>
+/// <summary>
+/// Warns of a class or struct that holds no member of its own and inherits none; the empty Terms of a query that asks
+/// with no values passes.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EmptyTypeRule : DiagnosticAnalyzer
 {
@@ -30,7 +33,7 @@ public sealed class EmptyTypeRule : DiagnosticAnalyzer
     private void Analyze(SymbolAnalysisContext context)
     {
         var type = (INamedTypeSymbol)context.Symbol;
-        if (IsRoot(type) && !CarriesData(type) && !new AuthoredBehaviour(type)
+        if (IsRoot(type) && !type.IsNestedTerms() && !CarriesData(type) && !new AuthoredBehaviour(type)
             .Any()
         )
             context.ReportDiagnostic(

@@ -473,7 +473,7 @@ public sealed class ScopeBoundaryTests
         var scan = new Scan(Guid.NewGuid(), Guid.NewGuid());
         var seedingBranch = memory.Branches()
             .Branch();
-        await seedingBranch.Save(
+        await seedingBranch.Save<IBlob<Scan>>(
             new AsBlob<Scan>(
                 scan,
                 new GivenContent(
@@ -493,7 +493,7 @@ public sealed class ScopeBoundaryTests
                     )
             ).Branches()
                 .Branch()
-                .Save(
+                .Save<IBlob<Scan>>(
                     new AsBlob<Scan>(
                         scan with { OwnerId = owner },
                         new GivenContent(
@@ -601,7 +601,7 @@ public sealed class ScopeBoundaryTests
                 new EmptyScopes()
             ).Branches()
                 .Branch()
-                .Save(
+                .Save<IBlob<Scan>>(
                     new AsBlob<Scan>(
                         new Scan(Guid.NewGuid(), Guid.NewGuid()),
                         new GivenContent(

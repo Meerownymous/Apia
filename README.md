@@ -104,13 +104,13 @@ afresh after its log was taken in. An index that is no member of the entity thro
 
 ### Blobs
 
-An entity with a `BlobFeature` carries raw data of any size. It is saved and read as `AsBlob<T>`, under the id of its
-details:
+An entity with a `BlobFeature` carries raw data of any size. It is saved and read as `IBlob<T>`, under the id of its
+details; `AsBlob<T>` makes one of the details and their raw data:
 
 ```csharp
-await branch.Save(new AsBlob<Poster>(poster, new GivenContent(picture)));
+await branch.Save<IBlob<Poster>>(new AsBlob<Poster>(poster, new GivenContent(picture)));
 
-var found = await recall.Entity<AsBlob<Poster>>(poster.PosterId);
+var found = await recall.Entity<IBlob<Poster>>(poster.PosterId);
 ```
 
 The raw data lies in the contents the feature names, wherever the memory keeps its entities: `RamContents`,
@@ -188,31 +188,27 @@ unchanged on every backend.
 ## Warps
 
 The composition may give a backend a shorter way to a query's answer: a warp. A query keeps its values
-private and nests an envelope for its warps, which hands them over. A warp says which scopes it bypasses
+private; one that a warp answers hands them as a record named `Terms`, nested in the query, and a warp is made
+for those terms ([ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md)). A query that asks with
+no values hands an empty `Terms`. A warp says which scopes it bypasses
 ([ADR-0018](docs/adr/0018-a-warp-says-which-scopes-it-bypasses.md)). A query without a warp runs its own
 implementation.
 
 ```csharp
-public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(...)
-{
-    private readonly Guid userId = userId;
-    private readonly int limit = limit;
-
-    public abstract class WarpEnvelope(
-        Func<Guid, int, IRecall, ICondition<UserPostSummary>, IAsyncEnumerable<UserPostSummary>> answer,
-        Func<IScopes, bool> bypasses
+public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
+    new TermedAggregateQuery<UserFeedQuery.Terms, UserPostSummary>(
+        new Terms(userId, limit),
+        Feed
     )
-        : IAggregateWarp<UserFeedQuery, UserPostSummary>
-    {
-        public bool Bypasses(IScopes scopes) => bypasses(scopes);
+)
+{
+    public sealed record Terms(Guid UserId, int Limit);
 
-        public IAsyncEnumerable<UserPostSummary> Results(UserFeedQuery query, IRecall recall, ICondition<UserPostSummary> condition) =>
-            answer(query.userId, query.limit, recall, condition);
-    }
+    private static IAsyncEnumerable<UserPostSummary> Feed(Terms terms, IRecall recall) => ...;
 }
 
-public sealed class PostgresUserFeedWarp(IDocumentStore store) : UserFeedQuery.WarpEnvelope(
-    (userId, limit, recall, condition) => ...,
+public sealed class PostgresUserFeedWarp(IDocumentStore store) : AggregateWarpEnvelope<UserFeedQuery.Terms, UserPostSummary>(
+    (terms, recall, condition) => ...,
     scopes => scopes.Covers<User>() || scopes.Covers<Post>() || scopes.Covers<Comment>()
 );
 

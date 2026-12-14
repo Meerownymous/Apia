@@ -179,7 +179,7 @@ public sealed class TimelineImagePostingTests
         ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night", "image/jpeg"));
 
         Assert.Empty(
-            await memory.All<AsBlob<Image>>()
+            await memory.All<IBlob<Image>>()
                 .ToListAsync()
         );
     }
