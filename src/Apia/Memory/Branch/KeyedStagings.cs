@@ -9,7 +9,10 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
 {
     private readonly Dictionary<Type, object> stagings = new();
     private readonly Dictionary<Type, Func<IStores, IStagedChanges>> storesAsChanges = new();
-    private readonly List<Action<KeyedStagings>> copies = new();
+    private readonly List<StagingCopy> copies = new();
+
+    /// <summary>One kept staging, copied into the given stagings.</summary>
+    private delegate void StagingCopy(KeyedStagings copy);
 
     public IStaging<T> Staging<T>()
     {

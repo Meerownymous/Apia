@@ -8,7 +8,7 @@ namespace Apia.Tests.Query;
 /// A warp of <see cref="PostAndMeasurementCountQuery"/> answering zero, which bypasses a scope of
 /// measurements unsaid.
 /// </summary>
-public sealed class LeakingPostAndMeasurementCountWarp() : ProjectionWarpEnvelope<PostAndMeasurementCountQuery, int>(
+public sealed class LeakingPostAndMeasurementCountWarp() : ProjectionWarpEnvelope<PostAndMeasurementCountQuery.Terms, int>(
     (_, _) => Task.FromResult(0),
     scopes => scopes.Covers<Post>()
 );

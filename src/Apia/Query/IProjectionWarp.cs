@@ -8,8 +8,8 @@ namespace Apia.Query;
 /// query itself.
 /// </summary>
 /// <remarks>
-/// The terms are the record named Terms nested in the query, or, for a query that asks with no values, the query
-/// itself. It is deterministic: while what is stored and staged stays as it is, it gives the same result every time,
+/// The terms are the record named Terms nested in the query, an empty one where the query asks with no values. It is
+/// deterministic: while what is stored and staged stays as it is, it gives the same result every time,
 /// free of clocks and chance.
 /// </remarks>
 public interface IProjectionWarp<in TTerms, T>

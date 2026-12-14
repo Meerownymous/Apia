@@ -103,7 +103,7 @@ public sealed class TextTests
             .Branch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
-            branch.Save(
+            branch.Save<IBlob<Note>>(
                 new AsBlob<Note>(
                     new Note(Guid.NewGuid(), "a\0b"),
                     new GivenContent(new MemoryStream())

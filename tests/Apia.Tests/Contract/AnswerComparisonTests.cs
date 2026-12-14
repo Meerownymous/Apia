@@ -361,7 +361,7 @@ public sealed class AnswerComparisonTests
         var id = Guid.NewGuid();
         var seedingBranch = memory.Branches()
             .Branch();
-        await seedingBranch.Save(
+        await seedingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(new MemoryStream())
@@ -371,11 +371,11 @@ public sealed class AnswerComparisonTests
         var askingBranch = memory.Branches()
             .Branch();
         await askingBranch
-            .All<AsBlob<Poster>>()
+            .All<IBlob<Poster>>()
             .ToListAsync();
         var meddlingBranch = memory.Branches()
             .Branch();
-        await meddlingBranch.Save(
+        await meddlingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Day"),
                 new GivenContent(new MemoryStream())

@@ -17,7 +17,7 @@ public interface IScope<T>
 
     /// <summary>
     /// The rule of <see cref="Includes"/> in Apia's condition language, or <see cref="None"/> where it lies outside
-    /// the language, as every rule over an <see cref="Blobs.AsBlob{T}"/> does.
+    /// the language, as every rule over an <see cref="Blobs.IBlob{T}"/> does.
     /// </summary>
     OneOf<Expression<Func<T, bool>>, None> Condition();
 }

@@ -89,7 +89,7 @@ public sealed class PostDeletionTests
             .Run(new(travel.OwnerId, postId));
 
         Assert.True(
-            await memory.Entity<AsBlob<Image>>(imageId)
+            await memory.Entity<IBlob<Image>>(imageId)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -189,7 +189,7 @@ public sealed class PostDeletionTests
             .Run(new(person, travelPostId));
 
         Assert.True(
-            await memory.Entity<AsBlob<Image>>(imageId)
+            await memory.Entity<IBlob<Image>>(imageId)
                 .Match(blob => true, _ => false)
         );
     }
@@ -220,7 +220,7 @@ public sealed class PostDeletionTests
             .Run(new(person, readingPostId));
 
         Assert.True(
-            await memory.Entity<AsBlob<Image>>(imageId)
+            await memory.Entity<IBlob<Image>>(imageId)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -244,7 +244,7 @@ public sealed class PostDeletionTests
             .Run(new(travel.OwnerId, postId));
 
         Assert.True(
-            await memory.Entity<AsBlob<Video>>(videoId)
+            await memory.Entity<IBlob<Video>>(videoId)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -311,7 +311,7 @@ public sealed class PostDeletionTests
         ).Run(new(person, postId));
 
         Assert.True(
-            await memory.Entity<AsBlob<Image>>(imageId)
+            await memory.Entity<IBlob<Image>>(imageId)
                 .Match(blob => true, _ => false)
         );
     }
@@ -340,14 +340,14 @@ public sealed class PostDeletionTests
         ).Plant(memory);
         await new PostDeletion(memory.Branches())
             .Run(new(person, postId));
-        var imageGone = await memory.Entity<AsBlob<Image>>(imageId)
+        var imageGone = await memory.Entity<IBlob<Image>>(imageId)
             .Match(_ => false, notFound => true);
 
         Assert.Equal(
             (true, true),
             (
                 imageGone,
-                await memory.Entity<AsBlob<Video>>(videoId)
+                await memory.Entity<IBlob<Video>>(videoId)
                     .Match(_ => false, notFound => true)
             )
         );

@@ -6,8 +6,8 @@ status: accepted
 
 A query that a warp answers hands the values it asks with as a record named `Terms`, nested in the query, to the
 `TermedAggregateQuery` or `TermedProjectionQuery` it is made of. A warp is made for those terms:
-`IAggregateWarp<TTerms, T>` and `IProjectionWarp<TTerms, T>` take them in place of the query. A warp of a query that
-asks with no values is made for the query itself.
+`IAggregateWarp<TTerms, T>` and `IProjectionWarp<TTerms, T>` take them in place of the query. A query that asks with no
+values hands an empty `Terms`: `public sealed record Terms;`.
 
 ```csharp
 public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
@@ -31,11 +31,18 @@ public sealed class PostgresUserFeedWarp(IDocumentStore store) : AggregateWarpEn
 
 The query decides whether a warp fits: `IAggregateQuery<T>.Results(warp, recall, condition)` hands the terms to a warp
 made for them and answers `None` to any other, and `Bypasses(warp, scopes)` likewise. `WarpsWithAggregate` asks the
-query, or hands the query itself to a warp made for it. `IWarps` keeps its signature.
+query, and nothing else decides whether a warp answers it. `IWarps` keeps its signature.
 
-The build holds the convention: APIA6001 fails where a query is made of terms that are not a record named `Terms`
-nested in it, so the terms of one query belong to it alone. APIA6002 fails where a warp is made for terms whose query
-answers another result, for a query that hands terms, or for anything else.
+The build holds the convention:
+
+- APIA6001 fails where a query is made of terms that are not the record named `Terms` nested in it. The terms of one
+  query belong to it alone.
+- APIA6003 fails where a class declares `Terms` and is made of no termed query of them, whose warps would never answer.
+- APIA6002 fails where a warp is made for anything but the `Terms` of a query of its own kind and result.
+- APIA1019 fails where a class of the code stands as a type argument. A warp made for a query class, such as
+  `AggregateQueryEnvelope<Post>`, would answer every query that class is the base of; a type argument is an interface
+  or a record.
+- APIA1008 lets the empty `Terms` pass: it names the query it belongs to.
 
 ## Why
 
@@ -63,5 +70,7 @@ record of them is pure data, and its values are its public members; the use case
 - Only a query that a warp answers declares terms. A query without a warp stays a lambda.
 - The tie of a warp to its query's result moves from a generic constraint to APIA6002.
 - Every warp states what it bypasses; no envelope sets a default.
-- A query made of a lambda hands no terms and answers `None` to every warp. A query that wraps another, as
-  `RecallDecoratingAggregateQuery` does, hands no terms either, as it never met a warp of its inner query before.
+- A query made of a lambda hands no terms and answers `None` to every warp. A query that wraps another through the
+  lambda of its envelope, as `RecallDecoratingAggregateQuery` does, hands no terms either. One that wears its envelope
+  around another query answers as that query, its warps included.
+- Generic warps (`AnyWarp<TTerms>`) and the `With` that names their terms are not checked by the build.

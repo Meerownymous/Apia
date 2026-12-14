@@ -14,9 +14,9 @@ public sealed class TermedProjectionQuery<TTerms, T>(TTerms terms, Func<TTerms, 
     public async Task<T> Result(IRecall recall) => await termsAsResult(terms, recall);
 
     public OneOf<Task<T>, None> Result<TWarpTerms>(IProjectionWarp<TWarpTerms, T> warp, IRecall recall) =>
-        terms is TWarpTerms fitting
+        terms is TWarpTerms fittingTerms
             ? OneOf<Task<T>, None>.FromT0(
-                warp.Result(fitting, recall)
+                warp.Result(fittingTerms, recall)
             )
             : new None(typeof(TWarpTerms));
 

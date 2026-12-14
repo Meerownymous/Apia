@@ -57,8 +57,8 @@ public sealed class PostDeletion(IBranches branches)
         )
             await (
                 content.Kind == ContentKind.Image
-                    ? branch.Delete<AsBlob<Image>>(content.BlobId)
-                    : branch.Delete<AsBlob<Video>>(content.BlobId)
+                    ? branch.Delete<IBlob<Image>>(content.BlobId)
+                    : branch.Delete<IBlob<Video>>(content.BlobId)
             );
     }
 }

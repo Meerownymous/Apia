@@ -21,9 +21,9 @@ public sealed class TermedAggregateQuery<TTerms, T>(
         IRecall recall,
         ICondition<T> condition
     ) =>
-        terms is TWarpTerms fitting
+        terms is TWarpTerms fittingTerms
             ? OneOf<IAsyncEnumerable<T>, None>.FromT0(
-                warp.Results(fitting, recall, condition)
+                warp.Results(fittingTerms, recall, condition)
             )
             : new None(typeof(TWarpTerms));
 

@@ -13,6 +13,8 @@ public sealed class QuerySurfaceTests
     public void Member_TakesNoUntypedParameter(Assembly assembly) =>
         Assert.Empty(
             assembly.GetTypes()
+                // A delegate's BeginInvoke and constructor take an object because the compiler writes them so.
+                .Where(declared => !declared.IsSubclassOf(typeof(Delegate)))
                 .SelectMany(declared =>
                     declared
                         .GetConstructors()

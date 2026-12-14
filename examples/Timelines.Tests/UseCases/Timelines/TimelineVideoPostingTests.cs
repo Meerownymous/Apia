@@ -179,7 +179,7 @@ public sealed class TimelineVideoPostingTests
         ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/mp4"));
 
         Assert.Empty(
-            await memory.All<AsBlob<Video>>()
+            await memory.All<IBlob<Video>>()
                 .ToListAsync()
         );
     }

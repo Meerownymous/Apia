@@ -73,7 +73,7 @@ public sealed class TermedQueryTests
     [Fact]
     public void Result_IsNone_ForAQueryMadeOfAFunction() =>
         Assert.True(
-            new MeasurementCountQuery()
+            new AsProjectionQuery<int>(_ => Task.FromResult(0))
                 .Result(
                     new GivenMeasurementCountWarp(41),
                     new RamMemory(new ExampleBlueprint())

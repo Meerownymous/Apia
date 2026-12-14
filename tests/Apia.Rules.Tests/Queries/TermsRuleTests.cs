@@ -98,4 +98,37 @@ public sealed class TermsRuleTests
                 """
             )
         );
+
+    [Fact]
+    public void Rule_ReportsTermsTheQueryNeverHands() =>
+        Assert.Contains(
+            "APIA6003",
+            new ReportedIds(
+                new TermsRule(),
+                QUERY_LIBRARY +
+                """
+                public sealed class CountQuery() : Apia.Query.ProjectionQueryEnvelope<int>(new CountQuery.Counted())
+                {
+                    public sealed record Terms(int Limit);
+                    private sealed class Counted : Apia.Query.IProjectionQuery<int> { public int Result() => 0; }
+                }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesEmptyTermsTheQueryHands() =>
+        Assert.Empty(
+            new ReportedIds(
+                new TermsRule(),
+                QUERY_LIBRARY +
+                """
+                public sealed class CountQuery()
+                    : Apia.Query.ProjectionQueryEnvelope<int>(new Apia.Query.TermedProjectionQuery<CountQuery.Terms, int>(new Terms()))
+                {
+                    public sealed record Terms;
+                }
+                """
+            )
+        );
 }

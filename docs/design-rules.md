@@ -15,6 +15,8 @@ build checks; a review holds the rest.
 - A constructor composes and runs no code: it stores what it is given and wraps it in new objects. A call, a
   computation or a check happens on first use, as `ReadIds` defers its set.
 - A record is pure data, and its values are its public members. Whatever has behaviour is a class.
+- A type argument is an interface or a record. A class of the code, abstract or not, is named by the interface it
+  implements: `IEntities<IBlob<Poster>>`, where `AsBlob<Poster>` stood. The classes of packages and of the SDK pass.
 - A record holds values. An interface of the code stands for an object with behaviour, so a record holds none, directly
   or as an element. The interfaces of the System namespaces pass as values: `Reads` holds an
   `IReadOnlyDictionary<Guid, Guid>`.
@@ -350,8 +352,9 @@ new AsMemory(
 - A query keeps the values it asks with private. A query that a warp answers hands them as a record named `Terms`,
   nested in the query, to the `TermedAggregateQuery` or `TermedProjectionQuery` it is made of:
   `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
-- A warp wears `AggregateWarpEnvelope` or `ProjectionWarpEnvelope`, made for the `Terms` of its query, or for the query
-  itself where it asks with no values: `NarrowedLatestPostsWarp`, `GivenAllPostsWarp`. It states what it bypasses.
+- A query that a warp answers and that asks with no values hands an empty `Terms`: `AllPostsQuery`.
+- A warp wears `AggregateWarpEnvelope` or `ProjectionWarpEnvelope`, made for the `Terms` of its query:
+  `NarrowedLatestPostsWarp`, `GivenAllPostsWarp`. It states what it bypasses.
 
 ## Patterns of an application
 
@@ -595,7 +598,7 @@ await recall
 | APIA1005 | fails | An interface member is declared without a body. |
 | APIA1006 | fails | An interface declares members. |
 | APIA1007 | fails | Types and members are public or private; a primary constructor passes. |
-| APIA1008 | warns | A type carries data or behaviour. |
+| APIA1008 | warns | A type carries data or behaviour; the empty `Terms` of a query passes. |
 | APIA1009 | warns | A record is pure data. |
 | APIA1010 | fails | A public member is one an interface defines, and an interface declares no property. |
 | APIA1011 | fails | A record holds values. |
@@ -606,6 +609,7 @@ await recall
 | APIA1016 | fails | The code holds no `null` literal; a statement at the border of a third-party API passes behind `#pragma warning disable APIA1016`. |
 | APIA1017 | fails | A `OneOf` is answered with `Match`, never through its `IsT`, `AsT` or `TryPickT` members. |
 | APIA1018 | fails | Reflection inspects types: a call that invokes, reads, writes or instantiates through it fails. |
+| APIA1019 | fails | A type argument is an interface or a record; the classes of packages and of the SDK pass ([ADR-0047](adr/0047-a-type-argument-is-an-interface-or-a-record.md)). |
 | APIA2001 | fails | A `)` stands level with the line that opened its pair. |
 | APIA2002 | warns | A broken chain gives every call behind its first step a line of its own. |
 | APIA2003 | warns | A broken conditional begins a line with `?` and with `:`. |
@@ -624,4 +628,5 @@ await recall
 | APIA5001 | fails | A test class holds tests; a private static helper, a private nested type and a private constant pass. |
 | APIA5002 | fails | A test asserts once; a helper that asserts and `Assert.Multiple` count, and an assertion that only hands its value to another one does not. |
 | APIA6001 | fails | A query is made of terms that are a record named `Terms`, nested in that query. |
-| APIA6002 | fails | A warp is made for the `Terms` of a query of its own result, or for a query of its own result that hands no terms. |
+| APIA6002 | fails | A warp is made for the `Terms` of a query of its own kind and result. |
+| APIA6003 | fails | A query that declares `Terms` is made of a termed query of them. |

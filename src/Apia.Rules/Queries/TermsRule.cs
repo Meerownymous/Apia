@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using System.Linq;
+using Apia.Rules.Types;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
@@ -6,15 +8,13 @@ using Microsoft.CodeAnalysis.Operations;
 namespace Apia.Rules.Queries;
 
 /// <summary>
-/// Fails the build where a query is made of terms that are not a record named Terms nested in the very class that
-/// makes it, so that the terms of one query belong to it alone.
+/// Fails the build where a query is made of terms that are not the record named Terms nested in that very class, and
+/// where a class declares such a record and makes no query of it.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TermsRule : DiagnosticAnalyzer
 {
-    private const string TERMS_NAME = "Terms";
-
-    private readonly DiagnosticDescriptor descriptor = new(
+    private readonly DiagnosticDescriptor foreignTerms = new(
         "APIA6001",
         "A query hands its own terms",
         "'{0}' is handed '{1}' as its terms. A query hands its values as a record named Terms, nested in the query itself: declare 'public sealed record Terms(...)' in '{0}'.",
@@ -23,39 +23,70 @@ public sealed class TermsRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    private readonly ImmutableHashSet<string> termedQueries = ImmutableHashSet.Create(
+    private readonly DiagnosticDescriptor unhandedTerms = new(
+        "APIA6003",
+        "A query hands the terms it declares",
+        "'{0}' declares Terms and is made of no query of them, so no warp made for them ever answers. Make '{0}' of a TermedAggregateQuery or TermedProjectionQuery of its Terms.",
+        "Queries",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    private readonly ImmutableHashSet<string> termedQueryNames = ImmutableHashSet.Create(
         "Apia.Query.TermedAggregateQuery`2",
         "Apia.Query.TermedProjectionQuery`2"
     );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
+        ImmutableArray.Create(foreignTerms, unhandedTerms);
 
     public override void Initialize(AnalysisContext context)
     {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
-        context.RegisterOperationAction(Analyze, OperationKind.ObjectCreation);
+        context.RegisterSymbolStartAction(AnalyzeType, SymbolKind.NamedType);
     }
 
-    private void Analyze(OperationAnalysisContext context)
+    /// <summary>Reports the terms each query of the type is made of, and its own terms where none is made of them.</summary>
+    private void AnalyzeType(SymbolStartAnalysisContext context)
     {
-        if (((IObjectCreationOperation)context.Operation).Type is INamedTypeSymbol made &&
-            termedQueries.Contains(made.QualifiedName()) &&
-            context.ContainingSymbol.ContainingType is { } query &&
-            !IsOwnTerms(made.TypeArguments[0], query)
-        )
-            context.ReportDiagnostic(
-                Diagnostic.Create(
-                    descriptor,
-                    context.Operation.Syntax.GetLocation(),
-                    query.Name,
-                    made.TypeArguments[0].ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)
-                )
-            );
+        var type = (INamedTypeSymbol)context.Symbol;
+        var handed = 0;
+        context.RegisterOperationAction(
+            operation =>
+            {
+                if (TermsOfMade(operation.Operation) is { } terms)
+                {
+                    if (terms.IsNestedTerms() && SymbolEqualityComparer.Default.Equals(terms.ContainingType, type))
+                        System.Threading.Interlocked.Increment(ref handed);
+                    else
+                        operation.ReportDiagnostic(
+                            Diagnostic.Create(
+                                foreignTerms,
+                                operation.Operation.Syntax.GetLocation(),
+                                type.Name,
+                                terms.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)
+                            )
+                        );
+                }
+            },
+            OperationKind.ObjectCreation
+        );
+        context.RegisterSymbolEndAction(
+            ended =>
+            {
+                if (handed == 0 && type.GetTypeMembers("Terms").Any(nested => nested.IsNestedTerms()))
+                    ended.ReportDiagnostic(
+                        Diagnostic.Create(unhandedTerms, type.Locations[0], type.Name)
+                    );
+            }
+        );
     }
 
-    /// <summary>Whether the terms are a record named Terms that the query declares within itself.</summary>
-    private static bool IsOwnTerms(ITypeSymbol terms, INamedTypeSymbol query) =>
-        terms.IsRecord && terms.Name == TERMS_NAME &&
-        SymbolEqualityComparer.Default.Equals(terms.ContainingType?.OriginalDefinition, query.OriginalDefinition);
+    /// <summary>The terms of the termed query the operation makes, or nothing where it makes another object.</summary>
+    private ITypeSymbol? TermsOfMade(IOperation operation) =>
+        ((IObjectCreationOperation)operation).Type is INamedTypeSymbol made &&
+        termedQueryNames.Contains(made.NamespacedMetadataName())
+            ? made.TypeArguments[0]
+            : null;
 }

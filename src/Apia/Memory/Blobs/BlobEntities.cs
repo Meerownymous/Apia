@@ -10,22 +10,25 @@ namespace Apia.Memory.Blobs;
 /// contents; a read by condition throws InvalidOperationException.
 /// </summary>
 public sealed class BlobEntities<TDetails>(IEntities<BlobHead<TDetails>> details, IContents contents)
-    : IEntities<AsBlob<TDetails>>
+    : IEntities<IBlob<TDetails>>
 {
-    public async Task<OneOf<AsBlob<TDetails>, NotFound>> Entity(Guid id) =>
+    public async Task<OneOf<IBlob<TDetails>, NotFound>> Entity(Guid id) =>
         await details.Entity(id) is { Value: BlobHead<TDetails> head }
-            ? AsBlob(head, contents)
+            ? OneOf<IBlob<TDetails>, NotFound>.FromT0(
+                StoredBlob(head, contents)
+            )
             : new NotFound(id);
 
-    public IAsyncEnumerable<AsBlob<TDetails>> All() =>
+    public IAsyncEnumerable<IBlob<TDetails>> All() =>
         details.All()
-            .Select(head => AsBlob(head, contents));
+            .Select(head => StoredBlob(head, contents));
 
-    public IAsyncEnumerable<AsBlob<TDetails>> Matching(params Expression<Func<AsBlob<TDetails>, bool>>[] conditions) =>
+    public IAsyncEnumerable<IBlob<TDetails>> Matching(params Expression<Func<IBlob<TDetails>, bool>>[] conditions) =>
         throw Refusal();
 
-    private static AsBlob<TDetails> AsBlob(BlobHead<TDetails> head, IContents contents) =>
-        new(
+    /// <summary>The blob of the head, its raw data where the head locates it in the contents.</summary>
+    private static IBlob<TDetails> StoredBlob(BlobHead<TDetails> head, IContents contents) =>
+        new AsBlob<TDetails>(
             head.Details,
             new StoredContent(contents, head.Location)
         );
@@ -33,7 +36,7 @@ public sealed class BlobEntities<TDetails>(IEntities<BlobHead<TDetails>> details
     /// <summary>The refusal of a read by condition.</summary>
     private static InvalidOperationException Refusal() =>
         new(
-            $"AsBlob<{typeof(TDetails).Name}> was read with a condition. A blob is read by id or as a whole: keep "
+            $"IBlob<{typeof(TDetails).Name}> was read with a condition. A blob is read by id or as a whole: keep "
             + "what a use case searches by in an entity that refers to the blob by id, and let a scope over a "
             + "blob answer None for its condition, so that it decides by Includes."
         );

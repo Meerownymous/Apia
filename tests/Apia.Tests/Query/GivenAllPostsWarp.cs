@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 namespace Apia.Tests.Query;
 
 /// <summary>A warp of <see cref="AllPostsQuery"/> answering the given post.</summary>
-public sealed class GivenAllPostsWarp(Post post) : AggregateWarpEnvelope<AllPostsQuery, Post>(
+public sealed class GivenAllPostsWarp(Post post) : AggregateWarpEnvelope<AllPostsQuery.Terms, Post>(
     (_, _, _) =>
         new[] { post }
             .ToAsyncEnumerable(),

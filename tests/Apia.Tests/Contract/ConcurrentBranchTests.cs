@@ -168,7 +168,7 @@ public sealed class ConcurrentBranchTests
             Enumerable.Range(1, 100)
                 .Select(index =>
                     Task.Run(() =>
-                        branch.Save(
+                        branch.Save<IBlob<Poster>>(
                             new AsBlob<Poster>(
                                 new Poster(Guid.NewGuid(), $"poster-{index}"),
                                 new GivenContent(
@@ -183,7 +183,7 @@ public sealed class ConcurrentBranchTests
 
         Assert.Equal(
             100,
-            await memory.All<AsBlob<Poster>>()
+            await memory.All<IBlob<Poster>>()
                 .CountAsync()
         );
     }

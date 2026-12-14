@@ -22,6 +22,11 @@ public sealed class WarpTermsRuleTests
             public sealed record Terms(int Limit);
         }
         public sealed class AllQuery() : Apia.Query.AggregateQueryEnvelope<string>();
+        public sealed class CountQuery() : Apia.Query.IProjectionQuery<int>
+        {
+            public int Result() => 0;
+            public sealed record Terms;
+        }
         """;
 
     [Fact]
@@ -34,11 +39,21 @@ public sealed class WarpTermsRuleTests
         );
 
     [Fact]
-    public void Rule_PassesAWarpMadeForAQueryThatHandsNoTerms() =>
-        Assert.Empty(
+    public void Rule_ReportsAWarpMadeForAQuery() =>
+        Assert.Contains(
+            "APIA6002",
             new ReportedIds(
                 new WarpTermsRule(),
                 QUERY_LIBRARY + "public sealed class AllWarp() : Apia.Query.AggregateWarpEnvelope<AllQuery, string>();"
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesAWarpMadeForTheEmptyTermsOfAQuery() =>
+        Assert.Empty(
+            new ReportedIds(
+                new WarpTermsRule(),
+                QUERY_LIBRARY + "public sealed class CountWarp() : Apia.Query.ProjectionWarpEnvelope<CountQuery.Terms, int>();"
             )
         );
 
@@ -53,7 +68,7 @@ public sealed class WarpTermsRuleTests
         );
 
     [Fact]
-    public void Rule_ReportsAWarpMadeForAQueryThatHandsTerms() =>
+    public void Rule_ReportsAWarpMadeForAQueryThatDeclaresTerms() =>
         Assert.Contains(
             "APIA6002",
             new ReportedIds(

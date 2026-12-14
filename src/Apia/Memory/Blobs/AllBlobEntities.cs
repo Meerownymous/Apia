@@ -7,11 +7,11 @@ namespace Apia.Memory.Blobs;
 public sealed class AllBlobEntities<TDetails>(IContents contents, IRecall inner) : IAllEntities
 {
     public IEntities<T> Entities<T>() =>
-        typeof(T) == typeof(AsBlob<TDetails>)
+        typeof(T) == typeof(IBlob<TDetails>)
             ? (IEntities<T>)Blobs()
             : inner.Entities<T>();
 
     /// <summary>The blobs, their details kept as entities of the recall.</summary>
-    private IEntities<AsBlob<TDetails>> Blobs() =>
+    private IEntities<IBlob<TDetails>> Blobs() =>
         new BlobEntities<TDetails>(inner.Entities<BlobHead<TDetails>>(), contents);
 }
