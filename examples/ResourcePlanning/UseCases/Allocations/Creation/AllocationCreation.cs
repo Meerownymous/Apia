@@ -21,10 +21,11 @@ public sealed class AllocationCreation(IBranches branches, IScopes scopes)
         var acceptable = Acceptable(wish);
         var peakPercent = await PeakPercent(branch, wish);
         var allocation = NewAllocation(wish);
-        var inTeam = scopes.CanWrite(allocation);
         return await answer.Require(known, () => new NoSuchProject(wish.ProjectId))
-            .Require(inTeam, () => new NotInTeam(wish.EmployeeId))
-            .Require(acceptable, () => new Unacceptable($"An allocation takes 1 to {FULL_CAPACITY_PERCENT} percent of capacity and ends no earlier than it begins."))
+            .Require(
+                scopes.CanWrite(allocation),
+                () => new NotInTeam(wish.EmployeeId)
+            ).Require(acceptable, () => new Unacceptable($"An allocation takes 1 to {FULL_CAPACITY_PERCENT} percent of capacity and ends no earlier than it begins."))
             .Require(peakPercent <= FULL_CAPACITY_PERCENT, () => new Overbooked(wish.EmployeeId, peakPercent))
             .Then(async () =>
             {
