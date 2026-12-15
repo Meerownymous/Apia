@@ -1,15 +1,19 @@
+using System.Collections.Immutable;
 using Apia.Memory.Store;
+using Microsoft.Win32.SafeHandles;
 using OneOf;
 
 namespace Apia.File;
 
-/// <summary>The change set of the files of one directory.</summary>
+/// <summary>
+/// The change set of the files of one directory; publishing it empty overwrites and deletes what earlier ones replaced.
+/// </summary>
 /// <param name="visible">The guard that the moves run under.</param>
 public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICommitLog log) : IFileChangeSet
 {
     private const string COMPLETE_MARK = ".";
     // The most entities a log holds changed before it is merged into the indexes.
-    private const int MAX_LOG_CHANGES = 256;
+    private const int MAX_LOG_CHANGES = 1024;
     // The most bytes a log grows to before it is merged into the indexes.
     private const long MAX_LOG_BYTES = 1 << 20;
     // The name the marks of a log's readers start with: .apia.<generation>.reading.
@@ -20,8 +24,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
     private readonly List<OneOf<PendingMove, Erasure, Leftover>> keptSteps = new();
     // The waiting steps of the current log that are carried out already, so that each is carried out once; carried out
     // again, they leave the same bytes.
-    private readonly HashSet<string> settledLines = new();
-    private long settledLog = -1;
+    private SettledSteps settledSteps = new(-1, 0, ImmutableHashSet<string>.Empty);
 
     public void Stage(IEnumerable<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>> steps)
     {
@@ -66,7 +69,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
 
     public Task<LogState> LogState() => log.State();
 
-    /// <summary>Appends the change set to the log.</summary>
+    /// <summary>Appends the change set to the log, what it replaces left to the next empty publication.</summary>
     private async Task Append(LogState state)
     {
         await log.Append(
@@ -77,7 +80,6 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
                 .ToList()
         );
         Clear();
-        await Settle(await log.State());
     }
 
     /// <summary>Merges the log and the change set into the indexes of their entities.</summary>
@@ -87,7 +89,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
         var mergedSteps = new List<OneOf<PendingMove, Erasure, Leftover>>();
         try
         {
-            foreach (var (entity, changes) in await Merged(state))
+            foreach (var (entity, changes) in Merged(state))
                 mergedSteps.AddRange(
                     await new SortedIdIndex(entity.Directory, entity.Name)
                         .MergeSteps(changes, sequence, entity.Sequence)
@@ -109,9 +111,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
                 .Concat(
                     mergedSteps.Select(step => step.Match(move => Line(move), erasure => Line(erasure), leftover => Line(leftover)))
                 ).Concat(
-                    state.WaitingSteps.Except(
-                        Settled(state)
-                    )
+                    Unsettled(state)
                 ).Append(
                     Line(
                         new Leftover(
@@ -127,31 +127,9 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
     /// <summary>
     /// The entities the log or the change set touches, each with its changes; the change set wins over the log.
     /// </summary>
-    private async Task<IReadOnlyList<(EntityLog Log, IEnumerable<OneOf<EntitySave, EntityRemoval>> Changes)>> Merged(LogState state)
+    private IReadOnlyList<(EntityLog Log, IEnumerable<OneOf<EntitySave, EntityRemoval>> Changes)> Merged(LogState state)
     {
-        var mergedLogs = new Dictionary<string, (EntityLog Log, List<OneOf<EntitySave, EntityRemoval>> Changes)>();
-        foreach (var (key, entity) in state.EntityLogs)
-        {
-            var changes = new List<OneOf<EntitySave, EntityRemoval>>();
-            foreach (var (id, entry) in entity.Entries)
-                changes.Add(
-                    await entry.Match<Task<OneOf<EntitySave, EntityRemoval>>>(
-                        async place =>
-                            new EntitySave(
-                                entity.Directory,
-                                entity.Name,
-                                id,
-                                place.Version,
-                                await Body(place)
-                            ),
-                        _ =>
-                            Task.FromResult<OneOf<EntitySave, EntityRemoval>>(
-                                new EntityRemoval(entity.Directory, entity.Name, id)
-                            )
-                    )
-                );
-            mergedLogs[key] = (entity, changes);
-        }
+        var mergedLogs = Logged(state);
         // The changes under one name come one after another, so the name is looked up once per run of them, and they follow
         // what the log holds, so that they win over it.
         var run = (Directory: "", Name: "", Changes: new List<OneOf<EntitySave, EntityRemoval>>());
@@ -178,23 +156,49 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
             out var entity
         ))
             mergedLogs[Path.Combine(folder, name)] = entity = (
-                new EntityLog(folder, name, 0, System.Collections.Immutable.ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty),
+                new EntityLog(folder, name, 0, ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty),
                 new List<OneOf<EntitySave, EntityRemoval>>()
             );
         return entity.Changes;
     }
 
-    /// <summary>The bytes lying at a place.</summary>
-    private static async Task<byte[]> Body(StoredPlace place)
+    /// <summary>The entities the log touches, each with the changes the log holds of it.</summary>
+    private static Dictionary<string, (EntityLog Log, List<OneOf<EntitySave, EntityRemoval>> Changes)> Logged(LogState state)
     {
-        using var held = System.IO.File.OpenHandle(place.File, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        // A directory without a commit has no log yet, and its state names no entity.
+        using var log = System.IO.File.Exists(state.Log)
+            ? System.IO.File.OpenHandle(state.Log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)
+            : new SafeFileHandle();
+        return state.EntityLogs.ToDictionary(entity => entity.Key, entity => (entity.Value, Logged(log, entity.Value)));
+    }
+
+    /// <summary>The changes the log holds of one entity, read from the log held open.</summary>
+    private static List<OneOf<EntitySave, EntityRemoval>> Logged(SafeFileHandle log, EntityLog entity) =>
+        entity.Entries
+            .Select(entry =>
+                entry.Value.Match<OneOf<EntitySave, EntityRemoval>>(
+                    place =>
+                        new EntitySave(
+                            entity.Directory,
+                            entity.Name,
+                            entry.Key,
+                            place.Version,
+                            Body(log, place)
+                        ),
+                    _ => new EntityRemoval(entity.Directory, entity.Name, entry.Key)
+                )
+            ).ToList();
+
+    /// <summary>The bytes lying at a place of the log.</summary>
+    private static byte[] Body(SafeFileHandle log, StoredPlace place)
+    {
         var body = new byte[place.Length];
         var readBytes = 0;
         while (readBytes < body.Length)
         {
-            var broughtBytes = await RandomAccess.ReadAsync(
-                held,
-                body.AsMemory(readBytes),
+            var broughtBytes = RandomAccess.Read(
+                log,
+                body.AsSpan(readBytes),
                 place.Offset + readBytes
             );
             readBytes += broughtBytes > 0 ? broughtBytes : throw new EndOfStreamException($"{place.File} ends before the bytes its log names.");
@@ -275,22 +279,25 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
     /// </summary>
     private async Task SettleLogged(LogState state)
     {
-        var waitingSteps = state.WaitingSteps.Except(
-            Settled(state)
-        ).ToList();
-        var due = Due(
-            Later(
-                Steps(waitingSteps)
-            ).ToList()
-        );
-        if (due.Count == 0)
+        var waitingSteps = Unsettled(state);
+        if (waitingSteps.Count == 0)
             return;
-        // A read of an earlier state runs under the guard; taking the guard alone waits for it.
-        Carry(
-            await visible.Run(() => Task.FromResult(due)),
-            flushed: false
+        // The bytes go once the frame that replaces them stands on the disk.
+        await log.Flush();
+        // A read of an earlier state runs under the guard, and a stream leaves its mark there; taking the guard alone
+        // waits for both, so the marks are looked up within it.
+        var due = await visible.Run(() =>
+            Task.FromResult(
+                Due(
+                    Later(
+                        Steps(waitingSteps)
+                    ).ToList()
+                )
+            )
         );
-        settledLines.UnionWith(
+        Carry(due, flushed: false);
+        Note(
+            state,
             waitingSteps.Where(line =>
                 Later(
                     Steps([line])
@@ -299,15 +306,31 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
         );
     }
 
-    /// <summary>The steps of this state's log that are carried out, none where the log is a new one.</summary>
-    private IReadOnlySet<string> Settled(LogState state)
+    /// <summary>The waiting steps of this state's log that are still to be carried out, each once.</summary>
+    private IReadOnlyCollection<string> Unsettled(LogState state)
     {
-        if (settledLog != state.Generation)
-        {
-            settledLines.Clear();
-            settledLog = state.Generation;
-        }
-        return settledLines;
+        if (settledSteps.Generation != state.Generation)
+            settledSteps = new SettledSteps(state.Generation, 0, ImmutableHashSet<string>.Empty);
+        return state.WaitingSteps
+            .Skip(settledSteps.FirstCount)
+            .Except(settledSteps.Lines)
+            .ToList();
+    }
+
+    /// <summary>Notes these steps of this state's log as carried out.</summary>
+    private void Note(LogState state, IEnumerable<string> lines)
+    {
+        var settledLines = settledSteps.Lines.Union(lines);
+        // The steps settled up to the first one that waits are counted, so a log that grows long is not read over again.
+        var firstCount = settledSteps.FirstCount + state.WaitingSteps
+            .Skip(settledSteps.FirstCount)
+            .TakeWhile(settledLines.Contains)
+            .Count();
+        settledSteps = new SettledSteps(
+            state.Generation,
+            firstCount,
+            firstCount == state.WaitingSteps.Count ? ImmutableHashSet<string>.Empty : settledLines
+        );
     }
 
     /// <summary>
@@ -582,4 +605,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
 
     /// <summary>The path the list of waiting steps is written to.</summary>
     private string DeferringPath() => Path.Combine(directory, ".apia.deferred.written");
+
+    /// <summary>The waiting steps of one log that are carried out: the first ones, counted, and lines behind them.</summary>
+    private sealed record SettledSteps(long Generation, int FirstCount, ImmutableHashSet<string> Lines);
 }

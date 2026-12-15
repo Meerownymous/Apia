@@ -24,8 +24,9 @@ public sealed class StoreBranch(
     : IBranch
 {
     private readonly IStores revisionNotingStores = new RevisionNotingStores(stores, identities, revisions);
-    private readonly ConcurrentQueue<(IProjectionQuery<bool> Question, IStagings Snapshot)> questions = new();
-    private readonly ConcurrentDictionary<Type, Action<IStagings>> renewals = new();
+    // Most branches ask no question and save few kinds of entities, so neither takes room for many.
+    private readonly Lazy<ConcurrentQueue<(IProjectionQuery<bool> Question, IStagings Snapshot)>> questions = new(() => new());
+    private readonly ConcurrentDictionary<Type, Action<IStagings>> renewals = new(1, 2);
     private readonly Lazy<Guid> revisionId = new(RandomRevisionId);
 
     /// <summary>The branch that stages its entities under the ids of these identities.</summary>
@@ -48,7 +49,7 @@ public sealed class StoreBranch(
             ),
             revisionNotingStores,
             staged,
-            (question, snapshot) => questions.Enqueue((question, snapshot))
+            (question, snapshot) => questions.Value.Enqueue((question, snapshot))
         );
 
     public Task Save<T>(T entity)
@@ -155,7 +156,7 @@ public sealed class StoreBranch(
     {
         var changedAnswers = new List<ChangedAnswer>();
         var currentStores = new RevisionNotingStores(stores, identities, revisionReads);
-        foreach (var (question, snapshot) in questions)
+        foreach (var (question, snapshot) in questions.Value)
         {
             if (!await question.Result(
                 new AsRecall(

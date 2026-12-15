@@ -52,10 +52,7 @@ public sealed class FileMemory(
             TURN_FILE_NAME,
             new SemaphoreSlim(1, 1)
         );
-        var log = new FlushSharingCommitLog(
-            commits,
-            new FileCommitLog(directory)
-        );
+        var log = new FileCommitLog(directory);
         var arrivals = new SemaphoreSlim(1, 1);
         var room = new SemaphoreSlim(1, 1);
         // A publication keeps the arrivals while it waits for the room, so the reads that arrive after it wait for it.
@@ -78,12 +75,17 @@ public sealed class FileMemory(
             new SharedProcessGuard(arrivals, room),
             new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME)
         );
-        var stores = new OwnAndAddedStores<IFileChangeSet>(
-            new FileStores(directory, identities, indexes, changeSet, readers),
-            new PublicationFinishingChangeStagingStores(changeStagingStores, readers),
-            changeSet
+        var addedStores = new RememberingChangeStagingStores<IFileChangeSet>(
+            new PublicationFinishingChangeStagingStores(changeStagingStores, readers)
         );
-        var verifyingStores = new IdentityVerifyingStores(identities, stores);
+        var verifyingStores = new IdentityVerifyingStores(
+            identities,
+            new OwnAndAddedStores<IFileChangeSet>(
+                new FileStores(directory, identities, indexes, changeSet, readers),
+                addedStores,
+                changeSet
+            )
+        );
         return new AsMemory(
             new AsRecall(
                 new AllStoredEntities(verifyingStores)
@@ -93,12 +95,31 @@ public sealed class FileMemory(
                 identities,
                 // The flush takes a turn of its own behind the commits that wait, so they share one.
                 new LogFlushingCommit(
-                    log,
+                    new FlushSharingCommitLog(
+                        commits,
+                        new ChangeSettlingCommitLog(changeSet, log)
+                    ),
                     new TurnTakingCommit(
                         commits,
                         new FilePublishingCommit(
                             changeSet,
-                            new StoreCommit(stores)
+                            // A commit holds the directory alone, and every publication runs within one. So its own
+                            // stores read without the turn of the readers: the guard they get is theirs alone.
+                            new StoreCommit(
+                                new OwnAndAddedStores<IFileChangeSet>(
+                                    new FileStores(
+                                        directory,
+                                        identities,
+                                        indexes,
+                                        changeSet,
+                                        new ProcessGuard(
+                                            new SemaphoreSlim(1, 1)
+                                        )
+                                    ),
+                                    addedStores,
+                                    changeSet
+                                )
+                            )
                         )
                     )
                 )

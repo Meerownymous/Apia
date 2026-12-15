@@ -20,10 +20,10 @@ public interface IEntityFiles<T>
     Task<IAsyncEnumerable<Versioned<T>>> Entities(LogState logState);
 
     /// <summary>
-    /// The entities whose member holds one of the values asked, as the log leaves them, at their stored versions and
-    /// ascending by id.
+    /// The entities whose member holds one of the values asked, ascending by id; the stream keeps reading its state while
+    /// later ones are written.
     /// </summary>
-    Task<IReadOnlyCollection<Versioned<T>>> Holding(MemberValues asked, LogState logState);
+    Task<IAsyncEnumerable<Versioned<T>>> Holding(MemberValues asked, LogState logState);
 
     /// <summary>
     /// The steps that make the files hold these saved entities and lose these removed ids; a removed id wins over a

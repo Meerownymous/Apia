@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Apia.Identity;
 using Apia.Indexes;
 using Apia.Memory.Blobs;
@@ -33,25 +34,35 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
     {
     }
 
-    /// <summary>The memory of the stores in the process, its reads and commits taking turns.</summary>
+    /// <summary>The memory of the stores in the process, whose reads wait for a publication alone.</summary>
     private static IMemory StoreMemory(
         IIdentities identities,
         IIndexes indexes,
         IChangeStagingStores<IWritingChangeSet> changeStagingStores
     )
     {
-        var changeSet = new RamWritingChangeSet();
-        var stores = new OwnAndAddedStores<IWritingChangeSet>(
-            new RamStores(identities, indexes, changeSet),
-            changeStagingStores,
-            changeSet
+        var publication = new StrongBox<Task>(Task.CompletedTask);
+        var changeSet = new PublicationNotingChangeSet(
+            publication,
+            new RamWritingChangeSet()
         );
-        var guard = new ProcessGuard(
+        var ownStores = new RamStores(identities, indexes, changeSet);
+        var addedStores = new RememberingChangeStagingStores<IWritingChangeSet>(changeStagingStores);
+        var commits = new ProcessGuard(
             new SemaphoreSlim(1, 1)
         );
+        // The stores of the memory itself change in a publication alone. An added store may change at any point of a
+        // commit, so its reads take the turn of the commits.
         var verifyingStores = new IdentityVerifyingStores(
             identities,
-            new TurnTakingStores(guard, stores)
+            new OwnAndAddedStores<IWritingChangeSet>(
+                new TurnTakingStores(
+                    new PublicationAwaitingGuard(publication),
+                    ownStores
+                ),
+                new TurnTakingChangeStagingStores<IWritingChangeSet>(commits, addedStores),
+                changeSet
+            )
         );
         return new AsMemory(
             new AsRecall(
@@ -61,10 +72,12 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
                 verifyingStores,
                 identities,
                 new TurnTakingCommit(
-                    guard,
+                    commits,
                     new WritingPublishingCommit(
                         changeSet,
-                        new StoreCommit(stores)
+                        new StoreCommit(
+                            new OwnAndAddedStores<IWritingChangeSet>(ownStores, addedStores, changeSet)
+                        )
                     )
                 )
             )

@@ -101,7 +101,8 @@ public sealed class FileStore<T>(
     private async IAsyncEnumerable<T> Holding(MemberValues asked)
     {
         await Resumed();
-        foreach (var stored in await guard.Run(async () => await files.Holding(asked, await changeSet.LogState())))
+        // As for all of them, the stream reads its state on after the guard is let go.
+        await foreach (var stored in await guard.Run(async () => await files.Holding(asked, await changeSet.LogState())))
             yield return stored.Entity;
     }
 

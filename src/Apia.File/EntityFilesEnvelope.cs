@@ -13,7 +13,7 @@ public abstract class EntityFilesEnvelope<T>(IEntityFiles<T> inner) : IEntityFil
 
     public Task<IAsyncEnumerable<Versioned<T>>> Entities(LogState logState) => inner.Entities(logState);
 
-    public Task<IReadOnlyCollection<Versioned<T>>> Holding(MemberValues asked, LogState logState) => inner.Holding(asked, logState);
+    public Task<IAsyncEnumerable<Versioned<T>>> Holding(MemberValues asked, LogState logState) => inner.Holding(asked, logState);
 
     public Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>> Changes(IReadOnlyDictionary<Guid, Versioned<T>> saved, IReadOnlyCollection<Guid> removed, LogState logState) => inner.Changes(saved, removed, logState);
 }

@@ -9,6 +9,8 @@ Amended by [ADR-0024](0024-an-added-store-streams-past-the-readers-turn.md): an 
 Amended by [ADR-0053](0053-a-waiting-publication-comes-ahead-of-later-reads.md): a waiting publication comes ahead of
 later reads.
 
+Amended by [ADR-0056](0056-a-ram-read-goes-on-in-the-state-it-began-with.md): a Ram read takes no turn.
+
 ## Decision
 
 On the file backend a read waits for a commit's moves alone.
