@@ -95,6 +95,10 @@ public sealed class FreshPostgresMemories(string connection, int pool, IChangeSt
                 .Identity(concert => concert.ConcertId);
             options.Schema.For<Album>()
                 .Identity(album => album.AlbumId);
+            options.Schema.For<Poster>()
+                .Identity(poster => poster.PosterId);
+            options.Schema.For<Scan>()
+                .Identity(scan => scan.ScanId);
         });
 
     private static string Pooled(string connection, int pool) =>

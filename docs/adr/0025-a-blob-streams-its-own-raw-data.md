@@ -4,6 +4,9 @@ status: accepted
 
 # A blob streams its own raw data
 
+Amended by [ADR-0048](0048-a-blobs-details-are-an-entity.md): the head is split into the details, stored as an
+entity of their own, and the location of the raw data.
+
 A blob type is `AsBlob<TDetails>`, an object behind `IBlob<TDetails>`: it answers the details a use case keeps about
 the raw data, stored under their id, and it opens its raw data as a stream. A composition gives the blueprint of
 the details a `BlobFeature` ([ADR-0033](0033-a-memory-is-composed-of-blueprints.md)):
