@@ -489,7 +489,7 @@ public sealed class ScopeBoundaryTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new BlobOwnerScope<Scan>(scan => scan.OwnerId, owner)
+                        new OwnerScope<Scan>(scan => scan.OwnerId, owner)
                     )
             ).Branches()
                 .Branch()

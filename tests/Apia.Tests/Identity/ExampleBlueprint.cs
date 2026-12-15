@@ -5,7 +5,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>The example entities, the raw data of posters and scans in the given contents; Note is left out on purpose.</summary>
+/// <summary>The example entities, the raw data of posters, scans and recordings in the given contents; Note is left out on purpose.</summary>
 public sealed class ExampleBlueprint(IContents contents) : BlueprintEnvelope(
     new EntityBlueprint<User>(new UserIdentity()),
     new EntityBlueprint<Post>(new PostIdentity()),
@@ -19,6 +19,10 @@ public sealed class ExampleBlueprint(IContents contents) : BlueprintEnvelope(
     ),
     new EntityBlueprint<Scan>(
         scan => scan.ScanId,
+        new BlobFeature(contents)
+    ),
+    new EntityBlueprint<Recording>(
+        recording => recording.RecordingId,
         new BlobFeature(contents)
     )
 )

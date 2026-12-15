@@ -7,33 +7,42 @@ using OneOf;
 namespace Apia.Memory.Blobs;
 
 /// <summary>
-/// The given branch, saving and deleting blobs as well: a blob's raw data goes into the
-/// contents, and its details go into the branch.
+/// The given branch, saving and deleting blobs as well: a blob's raw data goes into the contents, and its details and
+/// the location of its raw data go into the branch. Details saved by themselves replace those of their blob and keep
+/// its raw data, and details deleted by themselves delete their blob.
 /// </summary>
-/// <remarks>Saving or deleting a blob reads the one it replaces.</remarks>
+/// <remarks>
+/// Saving or deleting a blob or its details reads the location it replaces; details saved without a committed or saved
+/// blob throw InvalidOperationException.
+/// </remarks>
 public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails> identity, IBranch inner)
     : IBranch
 {
     private bool hasRead;
 
-    public IRecall Recall() => new BlobRecall<TDetails>(contents, inner.Recall());
+    public IRecall Recall() => new BlobRecall<TDetails>(identity, contents, inner.Recall());
 
     public Task Save<T>(T entity) =>
         entity is IBlob<TDetails> blob
             ? Keep(
                 blob,
-                new BlobHead<TDetails>(
+                new BlobLocation<TDetails>(
                     identity.Of(
                         blob.Details()
                     ),
-                    blob.Details(),
-                    Guid.NewGuid()
+                    Guid.NewGuid(),
+                    new JsonIdentity<TDetails>()
+                        .Of(
+                            blob.Details()
+                        )
                 )
             )
-            : inner.Save(entity);
+            : entity is TDetails details
+                ? Restamped(details)
+                : inner.Save(entity);
 
     public Task Delete<T>(Guid id) =>
-        typeof(T) == typeof(IBlob<TDetails>)
+        typeof(T) == typeof(IBlob<TDetails>) || typeof(T) == typeof(TDetails)
             ? Drop(id)
             : inner.Delete<T>(id);
 
@@ -49,27 +58,37 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
             .Match<Committed, Stale, OneOf<Committed, Stale>>(
                 done =>
                     new Committed(
-                        Named(done.Changes)
+                        NamedAsBlobs(done.Changes)
                     ),
                 stale =>
                     new Stale(
-                        Named(stale.Changes),
+                        NamedAsBlobs(stale.Changes),
                         stale.Answers
                     )
             );
 
-    /// <summary>Saves the blob under its head; a save that fails takes the raw data out again.</summary>
-    private async Task Keep(IBlob<TDetails> blob, BlobHead<TDetails> head)
+    /// <summary>Saves the blob's details and its location; a save that fails takes the raw data out again.</summary>
+    private async Task Keep(IBlob<TDetails> blob, BlobLocation<TDetails> location)
     {
         try
         {
-            var earlierLocation = await Replaced(blob, head);
-            await inner.Save(head);
-            await contents.Remove(earlierLocation);
+            var reading = Located(location.Id);
+            // The very first reading lays out the schema of a new database, so it ends before the writing begins.
+            if (!hasRead)
+                await reading;
+            hasRead = true;
+            await Task.WhenAll(
+                Write(blob, location.Location),
+                reading
+            );
+            // The location comes first, so a branch beneath that keeps blobs as well finds the blob of the details.
+            await inner.Save(location);
+            await inner.Save(blob.Details());
+            await contents.Remove(await reading);
         }
         catch
         {
-            await contents.Remove([head.Location]);
+            await contents.Remove([location.Location]);
             throw;
         }
     }
@@ -78,23 +97,9 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
     private async Task Drop(Guid id)
     {
         var earlierLocation = await Located(id);
-        await inner.Delete<BlobHead<TDetails>>(id);
+        await inner.Delete<TDetails>(id);
+        await inner.Delete<BlobLocation<TDetails>>(id);
         await contents.Remove(earlierLocation);
-    }
-
-    /// <summary>Writes the blob's raw data, and tells where the raw data it replaces lies.</summary>
-    private async Task<IReadOnlyCollection<Guid>> Replaced(IBlob<TDetails> blob, BlobHead<TDetails> head)
-    {
-        var reading = Located(head.Id);
-        // The very first reading lays out the schema of a new database, so it ends before the writing begins.
-        if (!hasRead)
-            await reading;
-        hasRead = true;
-        await Task.WhenAll(
-            Write(blob, head.Location),
-            reading
-        );
-        return await reading;
     }
 
     /// <summary>Writes the blob's raw data into the contents under the location.</summary>
@@ -104,18 +109,44 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
         await contents.Write(location, raw);
     }
 
+    /// <summary>Saves the given details in place of those of their blob, the raw data of the blob kept.</summary>
+    private async Task Restamped(TDetails details)
+    {
+        var restamped = await inner.Entity<BlobLocation<TDetails>>(
+            identity.Of(details)
+        ).Match(
+            stored => stored with
+            {
+                DetailsFingerprint = new JsonIdentity<TDetails>()
+                    .Of(details)
+            },
+            _ => throw Unblobbed(details)
+        );
+        await inner.Save(restamped);
+        await inner.Save(details);
+    }
+
     /// <summary>Where the raw data of the blob with this id lies, nowhere where there is none.</summary>
     private async Task<IReadOnlyCollection<Guid>> Located(Guid id) => await
-        inner.Entity<BlobHead<TDetails>>(id)
-            .Match(head => new[] { head.Location }, _ => Array.Empty<Guid>());
+        inner.Entity<BlobLocation<TDetails>>(id)
+            .Match(stored => new[] { stored.Location }, _ => Array.Empty<Guid>());
 
-    /// <summary>These changes, each changed head named as a changed blob.</summary>
-    private static IReadOnlyCollection<Changed> Named(IReadOnlyCollection<Changed> changes) =>
-        changes.Select(Named)
+    /// <summary>The refusal of details whose blob is neither committed nor saved.</summary>
+    private static InvalidOperationException Unblobbed(TDetails details) =>
+        new(
+            $"{typeof(TDetails).Name} {details} was saved without raw data. Save it with its raw data as "
+            + $"IBlob<{typeof(TDetails).Name}> first."
+        );
+
+    /// <summary>These changes, the details and the location of each blob named as one changed blob.</summary>
+    private static IReadOnlyCollection<Changed> NamedAsBlobs(IReadOnlyCollection<Changed> changes) =>
+        changes.Select(NamedAsBlob)
+            .Distinct()
             .ToList();
 
-    private static Changed Named(Changed change) =>
-        change.Entity == typeof(BlobHead<TDetails>)
+    /// <summary>This change, named as a change of its blob where it changed the details or the location of one.</summary>
+    private static Changed NamedAsBlob(Changed change) =>
+        change.Entity == typeof(BlobLocation<TDetails>) || change.Entity == typeof(TDetails)
             ? new Changed(typeof(IBlob<TDetails>), change.Id)
             : change;
 }

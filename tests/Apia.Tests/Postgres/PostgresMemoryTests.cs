@@ -1,11 +1,13 @@
 using Apia.Identity;
 using Apia.Indexes;
+using Apia.Memory.Blobs;
 using Apia.Memory.Blueprint;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Apia.Memory;
 using Apia.Postgres;
 using Apia.Query;
+using Apia.Ram;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
@@ -44,6 +46,42 @@ public sealed class PostgresMemoryTests
                 {
                     await branch.Save(
                         new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UtcNow)
+                    );
+                    await branch.Commit();
+                })
+            ).Message
+        );
+    }
+
+    [SkippableFact]
+    public async Task Branch_Commit_Fails_ForABlobWhoseDetailsAnIdentityNamingNoMemberIdentifies()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var branch = new DeterminismVerifyingMemory(
+            new PostgresMemory(
+                $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+                $"apia_{Guid.NewGuid():N}",
+                new EntityBlueprint<Poster>(
+                    new AsIdentity<Poster>(poster => poster.PosterId),
+                    new BlobFeature(new RamContents())
+                )
+            )
+        ).Branches()
+            .Branch();
+
+        Assert.Contains(
+            "new EntityBlueprint<Poster>(",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                {
+                    await branch.Save<IBlob<Poster>>(
+                        new AsBlob<Poster>(
+                            new Poster(Guid.NewGuid(), "Night"),
+                            new GivenContent(
+                                new MemoryStream([1])
+                            )
+                        )
                     );
                     await branch.Commit();
                 })

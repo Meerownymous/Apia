@@ -1,4 +1,5 @@
 using Apia.Identity;
+using Apia.Memory;
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
@@ -665,7 +666,7 @@ public sealed class BlobTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new BlobOwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
+                        new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
                     )
             ).Entity<IBlob<Scan>>(id)
                 .Match(_ => false, notFound => true)
@@ -696,7 +697,7 @@ public sealed class BlobTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new BlobOwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
+                        new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
                     )
             ).Entity<IBlob<Poster>>(id)
                 .Match(blob => true, _ => false)
@@ -1467,7 +1468,7 @@ public sealed class BlobTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new BlobOwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
+                        new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
                     )
             ).Branches()
                 .Branch();
@@ -1507,11 +1508,256 @@ public sealed class BlobTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new BlobOwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
+                        new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
                     )
             ).Branches()
                 .Branch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<IBlob<Scan>>(id));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Blob_Stream_Throws_WhenACommitReplacedItsDetailsSinceItWasRead(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await Commit(
+            memory,
+            new Poster(id, "Night"),
+            [1, 2, 3]
+        );
+        var blob = await memory.Entity<IBlob<Poster>>(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await Commit(
+            memory,
+            new Poster(id, "Day"),
+            [4, 5, 6]
+        );
+
+        Assert.Contains(
+            "Read the blob again",
+            (await Assert.ThrowsAsync<InvalidOperationException>(blob.Stream)).Message
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Blob_Stream_GivesTheLaterBytes_WhenACommitReplacedOnlyItsRawDataSinceItWasRead(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await Commit(
+            memory,
+            new Poster(id, "Night"),
+            [1, 2, 3]
+        );
+        var blob = await memory.Entity<IBlob<Poster>>(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await Commit(
+            memory,
+            new Poster(id, "Night"),
+            [4, 5, 6]
+        );
+        await using var stream = await blob.Stream();
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy);
+
+        Assert.Equal([4, 5, 6], copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task ScopedRecall_Matching_FindsTheDetailsOfTheBlobsTheScopeIncludes(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var owner = Guid.NewGuid();
+        var owned = new Scan(Guid.NewGuid(), owner);
+        var branch = memory.Branches()
+            .Branch();
+        foreach (var scan in new[] { owned, new Scan(Guid.NewGuid(), Guid.NewGuid()) })
+            await branch.Save(
+                new AsBlob<Scan>(
+                    scan,
+                    new GivenContent(
+                        new MemoryStream([1])
+                    )
+                )
+            );
+        await branch.Commit();
+
+        Assert.Equal(
+            [owned],
+            await new ScopedMemory(
+                memory,
+                new EmptyWarps(),
+                new EmptyScopes()
+                    .With(
+                        new OwnerScope<Scan>(scan => scan.OwnerId, owner)
+                    )
+            ).Matching<Scan>(scan => scan.ScanId != Guid.Empty)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Memory_KeepsSeveralBlobs_OfOneEntity(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var concert = Guid.NewGuid();
+        await Commit(
+            memory,
+            new Recording(Guid.NewGuid(), concert, DateTime.UnixEpoch, 60m, ["Ada"]),
+            [1]
+        );
+        await Commit(
+            memory,
+            new Recording(Guid.NewGuid(), concert, DateTime.UnixEpoch, 90m, ["Ada"]),
+            [2]
+        );
+        var raw = new List<byte>();
+        await foreach (var recording in memory.Matching<Recording>(recording => recording.ConcertId == concert))
+            raw.AddRange(
+                await Streamed(
+                    await memory.Entity<IBlob<Recording>>(recording.RecordingId)
+                        .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                )
+            );
+
+        Assert.Equal(
+            new byte[] { 1, 2 },
+            raw.Order()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Blob_Stream_GivesItsBytes_ForDetailsHoldingATimeADecimalAndAnArray(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await Commit(
+            memory,
+            new Recording(id, Guid.NewGuid(), DateTime.UtcNow, 61.50m, ["Ada", "Grace"]),
+            [7, 8]
+        );
+
+        Assert.Equal(
+            [7, 8],
+            await Streamed(
+                await memory.Entity<IBlob<Recording>>(id)
+                    .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+            )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Blob_Stream_GivesItsBytes_AfterItsDetailsAloneWereSaved(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await Commit(
+            memory,
+            new Poster(id, "Night"),
+            [1, 2, 3]
+        );
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save(
+            new Poster(id, "Day")
+        );
+        await branch.Commit();
+
+        Assert.Equal(
+            [1, 2, 3],
+            await Streamed(
+                await memory.Entity<IBlob<Poster>>(id)
+                    .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+            )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Branch_Save_Throws_ForDetailsWithoutABlob(IFreshMemories memories)
+    {
+        var branch = memories.Memory(new EmptyWarps())
+            .Branches()
+            .Branch();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            branch.Save(
+                new Poster(Guid.NewGuid(), "Night")
+            )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Branch_Commit_RemovesTheRawData_WhenTheDetailsAloneWereDeleted(IFreshMemories memories)
+    {
+        var writtenLocations = new List<Guid>();
+        var removed = new List<Guid>();
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed)
+        );
+        var id = Guid.NewGuid();
+        await Commit(
+            memory,
+            new Poster(id, "Night"),
+            [1]
+        );
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Delete<Poster>(id);
+        await branch.Commit();
+
+        Assert.Equal(writtenLocations, removed);
+    }
+
+    [Fact]
+    public void ScopesWith_Scope_KeepsTheRuleGivenForBlobs_OverTheRuleOfTheirDetails()
+    {
+        var blobs = new OwnerScope<IBlob<Scan>>(blob => blob.Details().OwnerId, Guid.NewGuid());
+
+        Assert.Same(
+            blobs,
+            new EmptyScopes()
+                .With(blobs)
+                .With(
+                    new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
+                ).Scope<IBlob<Scan>>()
+                .Match(scope => scope, _ => throw new InvalidOperationException("None"))
+        );
+    }
+
+    /// <summary>The bytes the given blob streams.</summary>
+    private static async Task<byte[]> Streamed<TDetails>(IBlob<TDetails> blob)
+    {
+        await using var stream = await blob.Stream();
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy);
+        return copy.ToArray();
+    }
+
+    /// <summary>Commits a blob of the given details and raw data.</summary>
+    private static async Task Commit<TDetails>(IMemory memory, TDetails details, byte[] raw)
+    {
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save<IBlob<TDetails>>(
+            new AsBlob<TDetails>(
+                details,
+                new GivenContent(
+                    new MemoryStream(raw)
+                )
+            )
+        );
+        await branch.Commit();
     }
 }

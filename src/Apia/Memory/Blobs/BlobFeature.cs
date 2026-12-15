@@ -12,8 +12,8 @@ public sealed class BlobFeature(IContents contents) : IFeature
 {
     public IIdentities Identities<T>() =>
         new EmptyIdentities()
-            .With<BlobHead<T>>(head => head.Id)
-            .With<Revision<BlobHead<T>>>(revision => revision.Id);
+            .With<BlobLocation<T>>(location => location.Id)
+            .With<Revision<BlobLocation<T>>>(revision => revision.Id);
 
     public IMemory Imprinted<T>(IIdentities identities, IMemory memory) =>
         new BlobMemory<T>(
