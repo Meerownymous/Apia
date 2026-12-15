@@ -7,20 +7,31 @@ using Timelines.Web.Routes;
 namespace Timelines.Web;
 
 /// <summary>The timelines of the memory as a website at the given URL, which takes every visitor's name on trust.</summary>
-public sealed class TimelineSite(IMemory memory, Func<DateTime> now, string url) : ISite
+public sealed class TimelineSite : SiteEnvelope
 {
-    private readonly Lazy<WebApplication> application = new(() => Application(memory, now, url));
-
-    public Task Open() => application.Value.StartAsync();
-
-    public Uri Address() => new(application.Value.Urls.First());
-
-    public Task Closure() => application.Value.WaitForShutdownAsync();
-
-    public async Task Close()
+    /// <summary>The timelines at the given URL, built when the site opens.</summary>
+    public TimelineSite(IMemory memory, Func<DateTime> now, string url)
+        : this(
+            new Lazy<WebApplication>(() => Application(memory, now, url))
+        )
     {
-        await application.Value.StopAsync();
-        await application.Value.DisposeAsync();
+    }
+
+    private TimelineSite(Lazy<WebApplication> application)
+        : base(
+            () => application.Value.StartAsync(),
+            () =>
+                new Uri(
+                    application.Value.Urls.First()
+                ),
+            () => application.Value.WaitForShutdownAsync(),
+            async () =>
+            {
+                await application.Value.StopAsync();
+                await application.Value.DisposeAsync();
+            }
+        )
+    {
     }
 
     private static async Task Main(string[] arguments)
