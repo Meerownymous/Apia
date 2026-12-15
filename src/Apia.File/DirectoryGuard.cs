@@ -8,30 +8,31 @@ namespace Apia.File;
 /// </summary>
 /// <param name="name">The lock file the turn is taken through.</param>
 /// <param name="gate">The permits for callers inside this process.</param>
-public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim gate) : IGuard
+public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim gate)
+    : GuardEnvelope(
+        new LambdaGuard(async work =>
+        {
+            await gate.WaitAsync();
+            try
+            {
+                await using var held = await Held(directory, name);
+                await work();
+            }
+            finally
+            {
+                gate.Release();
+            }
+        })
+    )
 {
     private const int LONGEST_WAIT_SECONDS = 30;
     private const int MILLISECONDS_BETWEEN_TRIES = 5;
 
-    public async Task<TOutcome> Run<TOutcome>(Func<Task<TOutcome>> work)
-    {
-        await gate.WaitAsync();
-        try
-        {
-            await using var held = await Held(
-                Path.Combine(directory, name)
-            );
-            return await work();
-        }
-        finally
-        {
-            gate.Release();
-        }
-    }
-
-    private async Task<FileStream> Held(string path)
+    /// <summary>The lock file opened for a turn, waited for while another holder keeps it.</summary>
+    private static async Task<FileStream> Held(string directory, string name)
     {
         Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, name);
         var waitedTime = TimeSpan.Zero;
         while (true)
         {

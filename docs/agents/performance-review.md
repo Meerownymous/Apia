@@ -41,6 +41,11 @@ Report these as confirmations, or as regressions against their bound.
 - **[ADR-0012](../adr/0012-a-read-waits-for-a-publication.md), Why** point reads beside a commit stream on
   File took 6027 ms against 474 ms idle before the change — bound: File reads wait for a publication alone
   and run side by side.
+- **[ADR-0053](../adr/0053-a-waiting-publication-comes-ahead-of-later-reads.md), Measured** File commits
+  beside 8 point readers that never pause fell to 2 a second — bound: 180 a second against 229 idle; beside
+  counts of a growing post 44 a second.
+- **[ADR-0054](../adr/0054-file-commits-that-wait-together-share-one-flush.md), Measured** a flush is 4 ms
+  of a File commit — bound: 211 / 689 / 992 commits a second at 1 / 8 / 64 writers; 1 050 with no flush at all.
 - **[ADR-0013](../adr/0013-a-point-read-costs-the-index-and-the-entity.md), What was measured** "A point
   read costs the index and the entity" — bound: 200 point reads take 8 ms at 50 000 entities and 6 ms at
   500 000; a commit comparing 50 ids takes 198 ms; `All()` stays linear.

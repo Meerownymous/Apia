@@ -47,16 +47,37 @@ public sealed class FileMemory(
         IChangeStagingStores<IFileChangeSet> changeStagingStores
     )
     {
-        var changeSet = new DirectoryFileChangeSet(
+        var commits = new DirectoryGuard(
             directory,
-            new DirectoryGuard(
-                directory,
-                VISIBLE_FILE_NAME,
-                new SemaphoreSlim(1, 1)
-            ),
+            TURN_FILE_NAME,
+            new SemaphoreSlim(1, 1)
+        );
+        var log = new FlushSharingCommitLog(
+            commits,
             new FileCommitLog(directory)
         );
-        var readers = new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME);
+        var arrivals = new SemaphoreSlim(1, 1);
+        var room = new SemaphoreSlim(1, 1);
+        // A publication keeps the arrivals while it waits for the room, so the reads that arrive after it wait for it.
+        var changeSet = new DirectoryFileChangeSet(
+            directory,
+            new JoinedGuard(
+                new JoinedGuard(
+                    new ProcessGuard(arrivals),
+                    new ProcessGuard(room)
+                ),
+                new DirectoryGuard(
+                    directory,
+                    VISIBLE_FILE_NAME,
+                    new SemaphoreSlim(1, 1)
+                )
+            ),
+            log
+        );
+        var readers = new JoinedGuard(
+            new SharedProcessGuard(arrivals, room),
+            new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME)
+        );
         var stores = new OwnAndAddedStores<IFileChangeSet>(
             new FileStores(directory, identities, indexes, changeSet, readers),
             new PublicationFinishingChangeStagingStores(changeStagingStores, readers),
@@ -70,15 +91,15 @@ public sealed class FileMemory(
             new StoreMemorizing(
                 verifyingStores,
                 identities,
-                new TurnTakingCommit(
-                    new DirectoryGuard(
-                        directory,
-                        TURN_FILE_NAME,
-                        new SemaphoreSlim(1, 1)
-                    ),
-                    new FilePublishingCommit(
-                        changeSet,
-                        new StoreCommit(stores)
+                // The flush takes a turn of its own behind the commits that wait, so they share one.
+                new LogFlushingCommit(
+                    log,
+                    new TurnTakingCommit(
+                        commits,
+                        new FilePublishingCommit(
+                            changeSet,
+                            new StoreCommit(stores)
+                        )
                     )
                 )
             )

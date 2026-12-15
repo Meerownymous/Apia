@@ -1,3 +1,4 @@
+using System.Text;
 using Apia.Memory;
 using Apia.File;
 using Apia.Query;
@@ -192,6 +193,80 @@ public sealed class FileCommitLogTests
             await readingMemory.Entities<User>()
                 .Entity(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+        );
+    }
+
+    [Fact]
+    public async Task State_EndsAheadOfAFrameCutShort_ThoughAWholeFrameFollowsIt()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-log-{Guid.NewGuid():N}");
+        try
+        {
+            var log = new FileCommitLog(directory);
+            await Appended(log, "first");
+            var firstState = await log.State();
+            await Appended(log, "second");
+            var secondState = await log.State();
+            await Appended(log, "third");
+            // A crash left the second frame's bytes unwritten, while the third one reached the disk.
+            await using (var file = new FileStream(firstState.Log, FileMode.Open, FileAccess.Write, FileShare.ReadWrite))
+            {
+                file.Seek(secondState.Length - 40, SeekOrigin.Begin);
+                file.WriteByte(0);
+            }
+            Assert.Equal(
+                firstState.Sequence,
+                (
+                    await new FileCommitLog(directory)
+                        .State()
+                ).Sequence
+            );
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task Flush_LeavesEveryAppendedFrameReadable()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-log-{Guid.NewGuid():N}");
+        try
+        {
+            var log = new FileCommitLog(directory);
+            await Appended(log, "first");
+            await Appended(log, "second");
+            await log.Flush();
+            Assert.Equal(
+                2,
+                (
+                    await new FileCommitLog(directory)
+                        .State()
+                ).ChangeCount
+            );
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    private static async Task Appended(FileCommitLog log, string body)
+    {
+        var basis = await log.State();
+        await log.Append(
+            basis,
+            [
+                new EntitySave(
+                    "posts",
+                    "Post",
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    Encoding.UTF8.GetBytes(body)
+                )
+            ],
+            []
         );
     }
 }

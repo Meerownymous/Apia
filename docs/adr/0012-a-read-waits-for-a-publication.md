@@ -6,6 +6,9 @@ status: accepted
 
 Amended by [ADR-0024](0024-an-added-store-streams-past-the-readers-turn.md): an added store streams past the readers' turn.
 
+Amended by [ADR-0053](0053-a-waiting-publication-comes-ahead-of-later-reads.md): a waiting publication comes ahead of
+later reads.
+
 ## Decision
 
 On the file backend a read waits for a commit's moves alone.
