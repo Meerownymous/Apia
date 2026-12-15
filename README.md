@@ -248,7 +248,7 @@ Details: [ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md),
 > **Ada:** As a user, I want my posts to be mine alone.\
 > **Dev:** As a developer, I want to say so once, for every use case.
 
-A scope says what a memory may read and change. A `ScopedMemory` wraps the memory you have:
+A scope says which posts someone may read, write and delete:
 
 ```csharp
 public sealed class ConditionedAuthorScope(Guid authorId)
@@ -269,10 +269,13 @@ public sealed class ConditionedAuthorScope(Guid authorId)
             post.AuthorId == authorId
         );
 }
+```
 
+A `ScopedMemory` is the memory you have, within the scopes:
+
+```csharp
 var scoped = new ScopedMemory(
     memory,
-    // The warps that answer within the scopes: none here.
     new EmptyWarps(),
     new EmptyScopes()
         .With(
@@ -281,7 +284,7 @@ var scoped = new ScopedMemory(
 );
 ```
 
-The use cases stay as they are. They get the scoped memory where they got the memory:
+It is a memory. So the use cases stay as they are and get it where they got the memory:
 
 ```csharp
 // Ada reads her own posts.
@@ -297,9 +300,44 @@ await new PostCreation(scoped.Memorizing())
     .Run(new(bob, "Hello"));
 ```
 
-A warp reads past the recall, so the scoped memory hands it the scopes to narrow by. That is why it takes the
-warps. With `new EmptyWarps()`, every query answers by itself, within the scope
-([ADR-0036](docs/adr/0036-a-scope-carries-what-it-decides-by.md),
+### Several entities, several roles
+
+A scoped memory holds one scope for each entity. Scopes that belong together make a bundle:
+
+```csharp
+public sealed class UserScopes(Guid userId) : ScopesEnvelope(
+    new EmptyScopes()
+        .With(
+            new ConditionedAuthorScope(userId)
+        ).With(
+            new CommenterScope(userId)
+        )
+);
+```
+
+An admin, a supervisor and a user are three bundles. One place picks the bundle and builds the scoped memory:
+
+```csharp
+IScopes scopes = role switch
+{
+    Role.Admin => new AdminScopes(),
+    Role.Supervisor => new SupervisorScopes(teamId),
+    _ => new UserScopes(userId)
+};
+
+var scoped = new ScopedMemory(memory, warps, scopes);
+```
+
+The use cases know no role. `PostsByAuthor` is the same for all three, and it reads more for an admin than for a
+user. Use cases and entities may overlap between roles as they like.
+
+### Warps within a scope
+
+A warp reads past the recall, and a scope sits on the recall. So the scoped memory takes the warps and hands each
+one the scopes to narrow by.
+
+You name the warps once, where the scoped memory is built. With `new EmptyWarps()`, every query answers by itself,
+within the scope ([ADR-0036](docs/adr/0036-a-scope-carries-what-it-decides-by.md),
 [ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md)).
 
 ## Let two people write at once
