@@ -7,7 +7,9 @@ namespace Apia.Tests.Query;
 public sealed class AllPostsQuery() : AggregateQueryEnvelope<Post>(
     new TermedAggregateQuery<AllPostsQuery.Terms, Post>(
         new Terms(),
-        (_, recall) => recall.All<Post>()
+        (_, recall) =>
+            recall.Entities<Post>()
+                .All()
     )
 )
 {

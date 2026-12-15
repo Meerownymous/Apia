@@ -23,7 +23,8 @@ public sealed class QuestionForbiddingMemorizingTests
             "ada",
             await new QuestionForbiddingMemorizing(memory.Memorizing())
                 .NewBranch()
-                .Entity<User>(ada.UserId)
+                .Entities<User>()
+                .Entity(ada.UserId)
                 .Match(user => user.Username, _ => "")
         );
     }
@@ -36,7 +37,8 @@ public sealed class QuestionForbiddingMemorizingTests
                     new ExampleBlueprint()
                 ).Memorizing()
             ).NewBranch()
-                .All<User>()
+                .Entities<User>()
+                .All()
                 .ToListAsync()
         );
 }

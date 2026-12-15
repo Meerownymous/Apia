@@ -48,7 +48,8 @@ public sealed class TimelineCreationTests
             .Run(new(Guid.NewGuid(), "  "));
 
         Assert.Empty(
-            await memory.All<Timeline>()
+            await memory.Entities<Timeline>()
+                .All()
                 .ToListAsync()
         );
     }

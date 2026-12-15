@@ -16,7 +16,8 @@ public sealed class PostTagging(IMemorizing memorizing)
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
-            .Entity<Post>(wish.PostId)
+            .Entities<Post>()
+            .Entity(wish.PostId)
             .Match(post => true, _ => false);
         var tag = NewTag(wish);
         return await answer.Require(known, () => new NoSuchPost(wish.PostId))

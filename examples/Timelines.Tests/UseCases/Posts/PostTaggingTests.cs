@@ -153,7 +153,8 @@ public sealed class PostTaggingTests
             .Run(new(travel.OwnerId, postId, " "));
 
         Assert.Empty(
-            await memory.All<Tag>()
+            await memory.Entities<Tag>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -174,7 +175,8 @@ public sealed class PostTaggingTests
         ).Run(new(Guid.NewGuid(), postId, "city"));
 
         Assert.Empty(
-            await memory.All<Tag>()
+            await memory.Entities<Tag>()
+                .All()
                 .ToListAsync()
         );
     }

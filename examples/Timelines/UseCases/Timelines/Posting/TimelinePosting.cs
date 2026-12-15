@@ -13,7 +13,8 @@ public sealed class TimelinePosting(IMemorizing memorizing, Func<DateTime> now)
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
-            .Entity<Timeline>(wish.TimelineId)
+            .Entities<Timeline>()
+            .Entity(wish.TimelineId)
             .Match(timeline => true, _ => false);
         var post = NewPost(wish, now);
         return await answer.Require(known, () => new NoSuchTimeline(wish.TimelineId))

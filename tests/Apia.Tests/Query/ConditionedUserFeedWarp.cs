@@ -12,7 +12,8 @@ public sealed class ConditionedUserFeedWarp() : AggregateWarpEnvelope<UserFeedQu
     private static async IAsyncEnumerable<UserPostSummary> Feed(UserFeedQuery.Terms terms, IRecall recall)
     {
         await foreach (var summary in
-            await recall.Entity<User>(terms.UserId)
+            await recall.Entities<User>()
+                .Entity(terms.UserId)
                 .Match(
                     author => Summaries(author, terms.Limit, recall),
                     _ => AsyncEnumerable.Empty<UserPostSummary>()
@@ -23,9 +24,11 @@ public sealed class ConditionedUserFeedWarp() : AggregateWarpEnvelope<UserFeedQu
 
     private static async IAsyncEnumerable<UserPostSummary> Summaries(User author, int limit, IRecall recall)
     {
-        var posts = await recall.Matching<Post>(post => post.AuthorId == author.UserId)
+        var posts = await recall.Entities<Post>()
+            .Matching(post => post.AuthorId == author.UserId)
             .ToListAsync();
-        var comments = await recall.All<Comment>()
+        var comments = await recall.Entities<Comment>()
+            .All()
             .ToListAsync();
         foreach (var post in
             posts.OrderByDescending(post => post.CreatedAt)

@@ -16,10 +16,12 @@ public sealed class FollowCreation(IMemorizing socialGraph)
         var branch = socialGraph.NewBranch();
         var follow = NewFollow(wish);
         var known = await branch.Recall()
-            .Entity<Member>(wish.FollowedId)
+            .Entities<Member>()
+            .Entity(wish.FollowedId)
             .Match(member => true, _ => false);
         var unfollowed = await branch.Recall()
-            .Entity<Follow>(follow.FollowId)
+            .Entities<Follow>()
+            .Entity(follow.FollowId)
             .Match(_ => false, notFound => true);
         return await answer.Require(known, () => new NoSuchMember(wish.FollowedId))
             .Require(wish.FollowerId != wish.FollowedId, () => new Unacceptable("A member follows others."))

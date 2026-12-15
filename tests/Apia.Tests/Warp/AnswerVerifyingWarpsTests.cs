@@ -71,9 +71,10 @@ public sealed class AnswerVerifyingWarpsTests
 
         Assert.Equal(
             2,
-            await memory.Projection(
-                new PostCountQuery(author)
-            )
+            await memory.Recall()
+                .Projection(
+                    new PostCountQuery(author)
+                )
         );
     }
 
@@ -138,9 +139,10 @@ public sealed class AnswerVerifyingWarpsTests
                         ),
                         new ExampleBlueprint()
                     )
-                ).Projection(
-                    new PostCountQuery(Guid.NewGuid())
-                )
+                ).Recall()
+                    .Projection(
+                        new PostCountQuery(Guid.NewGuid())
+                    )
         );
 
     [Fact]
@@ -160,9 +162,10 @@ public sealed class AnswerVerifyingWarpsTests
                                 ),
                                 new ExampleBlueprint()
                             )
-                        ).Projection(
-                            new PostCountQuery(Guid.NewGuid())
-                        )
+                        ).Recall()
+                            .Projection(
+                                new PostCountQuery(Guid.NewGuid())
+                            )
                 )
             ).Message
         );
@@ -183,9 +186,10 @@ public sealed class AnswerVerifyingWarpsTests
                                 ),
                                 new ExampleBlueprint()
                             )
-                        ).Projection(
-                            new PostCountQuery(Guid.NewGuid())
-                        )
+                        ).Recall()
+                            .Projection(
+                                new PostCountQuery(Guid.NewGuid())
+                            )
                 )
             ).Message
         );
@@ -206,7 +210,8 @@ public sealed class AnswerVerifyingWarpsTests
                                 ),
                                 new ExampleBlueprint()
                             )
-                        ).Projection(new PostAndMeasurementCountQuery())
+                        ).Recall()
+                            .Projection(new PostAndMeasurementCountQuery())
                 )
             ).Message
         );
@@ -269,9 +274,10 @@ public sealed class AnswerVerifyingWarpsTests
                     ),
                     new ExampleBlueprint()
                 )
-            ).Projection(
-                new PostCountQuery(Guid.NewGuid())
-            )
+            ).Recall()
+                .Projection(
+                    new PostCountQuery(Guid.NewGuid())
+                )
         );
 
     [SkippableTheory]

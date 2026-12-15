@@ -66,7 +66,8 @@ public sealed class FileCommitLogTests
             user,
             await new DeterminismVerifyingMemory(
                 new FileMemory(directory, new ExampleBlueprint())
-            ).Entity<User>(user.UserId)
+            ).Entities<User>()
+                .Entity(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -107,7 +108,8 @@ public sealed class FileCommitLogTests
             user,
             await new DeterminismVerifyingMemory(
                 new FileMemory(directory, new ExampleBlueprint())
-            ).Entity<User>(user.UserId)
+            ).Entities<User>()
+                .Entity(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -149,7 +151,8 @@ public sealed class FileCommitLogTests
             (
                 await new DeterminismVerifyingMemory(
                     new FileMemory(directory, new ExampleBlueprint())
-                ).All<User>()
+                ).Entities<User>()
+                    .All()
                     .ToListAsync()
             ).Select(user => user.Username)
                 .Order()
@@ -170,7 +173,8 @@ public sealed class FileCommitLogTests
         var seedingBranch = writingMemory.NewBranch();
         await seedingBranch.Save(user);
         await seedingBranch.Commit();
-        await readingMemory.Entity<User>(user.UserId);
+        await readingMemory.Entities<User>()
+            .Entity(user.UserId);
         // More changes than the log holds: the other memory merges the log into the index and starts a new one.
         var mergingBranch = writingMemory.NewBranch();
         await mergingBranch.Save(user with { Username = "merged" });
@@ -185,7 +189,8 @@ public sealed class FileCommitLogTests
 
         Assert.Equal(
             user with { Username = "latest" },
-            await readingMemory.Entity<User>(user.UserId)
+            await readingMemory.Entities<User>()
+                .Entity(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }

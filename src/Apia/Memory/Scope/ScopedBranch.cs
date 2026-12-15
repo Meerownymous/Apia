@@ -53,15 +53,17 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
 
     /// <summary>Whether the scope forbids writing the entity that this one replaces.</summary>
     private Task<bool> ForbidsReplacing<T>(IScope<T> scope, T entity) =>
-        inner.Entity<T>(
-            inner.Id(entity)
-        ).Match(replaced => !scope.CanWrite(replaced), _ => false);
+        inner.Entities<T>()
+            .Entity(
+                inner.Id(entity)
+            ).Match(replaced => !scope.CanWrite(replaced), _ => false);
 
     /// <summary>Throws where the scope forbids removing the entity with this id.</summary>
     private async Task VerifyRemoval<T>(IScope<T> scope, Guid id)
     {
         if (
-            !await inner.Entity<T>(id)
+            !await inner.Entities<T>()
+                .Entity(id)
                 .Match(removed => scope.CanDelete(removed), notFound => true)
         )
             throw new UnauthorizedAccessException(

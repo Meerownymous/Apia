@@ -16,7 +16,8 @@ public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
-            .Entity<Project>(wish.ProjectId)
+            .Entities<Project>()
+            .Entity(wish.ProjectId)
             .Match(project => true, _ => false);
         var acceptable = Acceptable(wish);
         var peakPercent = await PeakPercent(branch, wish);

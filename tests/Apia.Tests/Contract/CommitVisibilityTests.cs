@@ -51,9 +51,11 @@ public sealed class CommitVisibilityTests
                     // gone out. The post, read after that, can only still be unchanged where a commit
                     // became visible one after another.
                     seen |=
-                        await memory.Entity<User>(userId)
+                        await memory.Entities<User>()
+                            .Entity(userId)
                             .Match(found => found.Username == name, _ => false)
-                        && await memory.Entity<Post>(postId)
+                        && await memory.Entities<Post>()
+                            .Entity(postId)
                             .Match(found => found.Content != name, notFound => true);
                 return seen;
             });

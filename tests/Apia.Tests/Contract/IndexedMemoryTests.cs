@@ -34,7 +34,8 @@ public sealed class IndexedMemoryTests
             .ToList();
         var posts = await Seeded(memory, authors);
         // A read before the later commits lets an index that keeps what it has found keep it.
-        await memory.Matching<Post>(post => post.AuthorId == authors[0])
+        await memory.Entities<Post>()
+            .Matching(post => post.AuthorId == authors[0])
             .ToListAsync();
         await Changed(memory, posts, authors);
         var conditions = new List<Expression<Func<Post, bool>>>
@@ -56,14 +57,17 @@ public sealed class IndexedMemoryTests
             await Answers(
                 conditions,
                 condition =>
-                    memory.All<Post>()
+                    memory.Entities<Post>()
+                        .All()
                         .Where(
                             condition.Compile()
                         )
             ),
             await Answers(
                 conditions,
-                condition => memory.Matching(condition)
+                condition =>
+                    memory.Entities<Post>()
+                        .Matching(condition)
             )
         );
     }
@@ -77,7 +81,8 @@ public sealed class IndexedMemoryTests
                     post => post.PostId,
                     new EntityIndexes<Post>(post => post.Content.Length)
                 )
-            ).Matching<Post>(post => post.LikeCount == 1)
+            ).Entities<Post>()
+                .Matching(post => post.LikeCount == 1)
                 .ToListAsync()
         );
 

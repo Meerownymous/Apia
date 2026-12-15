@@ -94,9 +94,10 @@ public sealed class WarpTests
                         ),
                     new ExampleBlueprint()
                 )
-            ).Projection(
-                new PostCountQuery(Guid.NewGuid())
-            )
+            ).Recall()
+                .Projection(
+                    new PostCountQuery(Guid.NewGuid())
+                )
         );
 
     [Fact]
@@ -115,7 +116,8 @@ public sealed class WarpTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            ).Projection(new MeasurementCountQuery())
+            ).Recall()
+                .Projection(new MeasurementCountQuery())
         );
 
     [Fact]
@@ -137,8 +139,9 @@ public sealed class WarpTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            ).Projection(
-                new PostCountQuery(Guid.NewGuid())
-            )
+            ).Recall()
+                .Projection(
+                    new PostCountQuery(Guid.NewGuid())
+                )
         );
 }

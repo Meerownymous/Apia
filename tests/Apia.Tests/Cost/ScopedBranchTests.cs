@@ -22,7 +22,8 @@ public sealed class ScopedBranchTests
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch);
         var branch = await AuthorScopedBranch(askedIds, post);
-        await branch.Entity<Post>(post.PostId);
+        await branch.Entities<Post>()
+            .Entity(post.PostId);
         askedIds.Clear();
         await branch.Save(post with { Content = "still mine" });
 
@@ -35,7 +36,8 @@ public sealed class ScopedBranchTests
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch);
         var branch = await AuthorScopedBranch(askedIds, post);
-        await branch.Entity<Post>(post.PostId);
+        await branch.Entities<Post>()
+            .Entity(post.PostId);
         askedIds.Clear();
         await branch.Delete<Post>(post.PostId);
 
@@ -61,7 +63,8 @@ public sealed class ScopedBranchTests
                         new AuthorScope(Guid.NewGuid())
                     )
             ).NewBranch();
-        await branch.Entity<Post>(post.PostId);
+        await branch.Entities<Post>()
+            .Entity(post.PostId);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<Post>(post.PostId));
     }

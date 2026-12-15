@@ -8,7 +8,8 @@ namespace ResourcePlanning.UseCases.Employees.ByPeakLoad;
 public sealed class EmployeesByPeakLoad(IRecall recall)
     : UseCaseEnvelope<EmployeesByPeakLoad.Wish, IReadOnlyList<EmployeeAndPeakLoad>>(async wish =>
     {
-        var employees = await recall.All<Employee>()
+        var employees = await recall.Entities<Employee>()
+            .All()
             .ToDictionaryAsync(employee => employee.EmployeeId);
         return await recall.Aggregate(
             new PeakLoadsByEmployeesQuery(employees.Keys, wish.FirstDay, wish.LastDay)

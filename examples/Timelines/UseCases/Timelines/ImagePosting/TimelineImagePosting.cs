@@ -15,7 +15,8 @@ public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> 
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
-            .Entity<Timeline>(wish.TimelineId)
+            .Entities<Timeline>()
+            .Entity(wish.TimelineId)
             .Match(timeline => true, _ => false);
         var image = NewImage(wish, picture);
         var post = NewPost(wish, image.Details().ImageId, now);

@@ -15,7 +15,8 @@ public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> 
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
-            .Entity<Timeline>(wish.TimelineId)
+            .Entities<Timeline>()
+            .Entity(wish.TimelineId)
             .Match(timeline => true, _ => false);
         var video = NewVideo(wish, footage);
         var post = NewPost(wish, video.Details().VideoId, now);

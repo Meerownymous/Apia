@@ -10,7 +10,8 @@ namespace Timelines.UseCases.Posts.ByTimeline;
 public sealed class PostsByTimeline(IRecall recall)
     : UseCaseEnvelope<PostsByTimeline.Wish, OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(async wish =>
     {
-        var known = await recall.Entity<Timeline>(wish.TimelineId)
+        var known = await recall.Entities<Timeline>()
+            .Entity(wish.TimelineId)
             .Match(timeline => true, _ => false);
         return !known
             ? new NoSuchTimeline(wish.TimelineId)

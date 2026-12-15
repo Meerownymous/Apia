@@ -107,23 +107,25 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
     /// <summary>Saves the given details in place of those of their blob, the raw data of the blob kept.</summary>
     private async Task Restamped(TDetails details)
     {
-        var restamped = await inner.Entity<BlobLocation<TDetails>>(
-            identity.Of(details)
-        ).Match(
-            stored => stored with
-            {
-                DetailsFingerprint = new JsonIdentity<TDetails>()
-                    .Of(details)
-            },
-            _ => throw Unblobbed(details)
-        );
+        var restamped = await inner.Entities<BlobLocation<TDetails>>()
+            .Entity(
+                identity.Of(details)
+            ).Match(
+                stored => stored with
+                {
+                    DetailsFingerprint = new JsonIdentity<TDetails>()
+                        .Of(details)
+                },
+                _ => throw Unblobbed(details)
+            );
         await inner.Save(restamped);
         await inner.Save(details);
     }
 
     /// <summary>Where the raw data of the blob with this id lies, nowhere where there is none.</summary>
     private async Task<IReadOnlyCollection<Guid>> Located(Guid id) => await
-        inner.Entity<BlobLocation<TDetails>>(id)
+        inner.Entities<BlobLocation<TDetails>>()
+            .Entity(id)
             .Match(stored => new[] { stored.Location }, _ => Array.Empty<Guid>());
 
     /// <summary>The refusal of details whose blob is neither committed nor saved.</summary>

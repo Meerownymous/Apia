@@ -55,7 +55,8 @@ public sealed class PublicationFinishingStoreTests
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
-        var reading = memory.Entity<Post>(post.PostId);
+        var reading = memory.Entities<Post>()
+            .Entity(post.PostId);
         // More users than the log holds, so the commit merges them into the index and records its moves.
         var mergingBranch = memory.NewBranch();
         foreach (var number in Enumerable.Range(0, 300))
@@ -112,7 +113,8 @@ public sealed class PublicationFinishingStoreTests
             );
         await seedingBranch.Commit();
         // The read holds its first post and reads on only once the commit has gone out.
-        var reading = memory.All<Post>()
+        var reading = memory.Entities<Post>()
+            .All()
             .ToListAsync()
             .AsTask();
         await begun.Task.WaitAsync(

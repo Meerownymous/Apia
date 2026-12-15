@@ -13,6 +13,7 @@ FORMS = {
     "pr": (["What", "Why", "Verified"], 120, []),
 }
 README_SENTENCES = 4
+README_CODE_WIDTH = 72
 BLOCK = "\n\n@@block@@\n\n"
 
 
@@ -21,6 +22,7 @@ def prose(text, mark=""):
     text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)
     text = re.sub(r"```.*?```", mark, text, flags=re.S)
     text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    text = re.sub(r"(^>.*\n)+", mark + "\n", text, flags=re.M)
     text = re.sub(r"(^\s*\|.*\n)+", mark + "\n", text, flags=re.M)
     text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
     text = re.sub(r"`[^`]*`", "code", text)
@@ -63,7 +65,13 @@ def form_faults(kind, text):
 
 
 def readme_faults(text):
-    faults = []
+    faults = [
+        f"a line of code of {len(line)} characters, the limit is {README_CODE_WIDTH}: {line.strip()[:50]}…"
+        for block in re.findall(r"```.*?```", text, flags=re.S)
+        for line in block.split("\n")
+        if len(line) > README_CODE_WIDTH
+    ]
+    faults += [f"the heading '{numbered}' is numbered" for numbered in re.findall(r"^#+ \d+\. .*$", text, flags=re.M)]
     for name, body in sections(prose(re.sub(r"^###+ ", "## ", text, flags=re.M), BLOCK)).items():
         for stretch in body.split(BLOCK):
             count = len(re.findall(r"[.!?](\s|$)", re.sub(r"^#+ .*$", "", stretch, flags=re.M)))

@@ -13,7 +13,8 @@ public sealed class PostCommenting(IMemorizing discussion, Func<DateTime> now)
     {
         var branch = discussion.NewBranch();
         var known = await branch.Recall()
-            .Entity<Post>(wish.PostId)
+            .Entities<Post>()
+            .Entity(wish.PostId)
             .Match(post => true, _ => false);
         var comment = NewComment(wish, now);
         return await answer.Require(known, () => new NoSuchPost(wish.PostId))

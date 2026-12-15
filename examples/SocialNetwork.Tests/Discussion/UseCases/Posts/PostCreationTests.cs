@@ -24,7 +24,8 @@ public sealed class PostCreationTests
 
         Assert.Equal(
             [(adaId, "Hello", noon)],
-            await discussion.All<Post>()
+            await discussion.Entities<Post>()
+                .All()
                 .Select(post => (post.AuthorId, post.Text, post.PostedAt))
                 .ToListAsync()
         );
@@ -42,7 +43,8 @@ public sealed class PostCreationTests
 
         Assert.Equal(
             2,
-            await discussion.All<Post>()
+            await discussion.Entities<Post>()
+                .All()
                 .CountAsync()
         );
     }
@@ -68,7 +70,8 @@ public sealed class PostCreationTests
             .Run(new(Guid.NewGuid(), " "));
 
         Assert.Empty(
-            await discussion.All<Post>()
+            await discussion.Entities<Post>()
+                .All()
                 .ToListAsync()
         );
     }

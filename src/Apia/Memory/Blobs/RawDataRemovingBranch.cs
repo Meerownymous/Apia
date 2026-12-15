@@ -91,7 +91,8 @@ public sealed class RawDataRemovingBranch<TDetails>(
     {
         var stands = false;
         foreach (var (id, location) in saved)
-            stands = stands || await committedRecall.Entity<BlobLocation<TDetails>>(id)
+            stands = stands || await committedRecall.Entities<BlobLocation<TDetails>>()
+                .Entity(id)
                 .Match(stored => stored.Location == location, _ => false);
         return stands;
     }

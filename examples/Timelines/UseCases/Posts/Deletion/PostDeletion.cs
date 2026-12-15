@@ -18,7 +18,8 @@ public sealed class PostDeletion(IMemorizing memorizing)
     {
         var branch = memorizing.NewBranch();
         var foundPost = await branch.Recall()
-            .Entity<Post>(wish.PostId);
+            .Entities<Post>()
+            .Entity(wish.PostId);
         var forgottenPosts = foundPost.Match(post => new[] { post }, _ => []);
         return await answer.Require(
             foundPost.Match(post => true, _ => false),

@@ -9,7 +9,8 @@ public sealed class LatestPostsQuery(int limit) : AggregateQueryEnvelope<Post>(
     new TermedAggregateQuery<LatestPostsQuery.Terms, Post>(
         new Terms(limit),
         (terms, recall) =>
-            recall.All<Post>()
+            recall.Entities<Post>()
+                .All()
                 .OrderByDescending(post => post.CreatedAt)
                 .Take(terms.Limit)
     )

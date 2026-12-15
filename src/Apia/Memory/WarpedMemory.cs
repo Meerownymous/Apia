@@ -125,7 +125,10 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
         public OneOf<IScope<T>, None> Scope<T>()
         {
             // An id of all zeroes identifies nothing, so this reads the entities and fetches none.
-            reads.TryAdd(typeof(T), () => recall.Entity<T>(Guid.Empty));
+            reads.TryAdd(typeof(T), () =>
+                recall.Entities<T>()
+                    .Entity(Guid.Empty)
+            );
             return new None(typeof(T));
         }
     }

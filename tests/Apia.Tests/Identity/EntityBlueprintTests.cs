@@ -87,7 +87,8 @@ public sealed class EntityBlueprintTests
 
         Assert.Equal(
             night,
-            await memory.Entity<IBlob<Poster>>(night.PosterId)
+            await memory.Entities<IBlob<Poster>>()
+                .Entity(night.PosterId)
                 .Match(found => found.Details(), _ => throw new InvalidOperationException("NotFound"))
         );
     }

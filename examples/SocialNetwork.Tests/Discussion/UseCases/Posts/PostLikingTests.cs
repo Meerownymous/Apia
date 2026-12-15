@@ -33,7 +33,8 @@ public sealed class PostLikingTests
 
         Assert.Equal(
             [(graceId, postId)],
-            await discussion.All<Like>()
+            await discussion.Entities<Like>()
+                .All()
                 .Select(like => (like.MemberId, like.PostId))
                 .ToListAsync()
         );
@@ -76,7 +77,8 @@ public sealed class PostLikingTests
 
         Assert.Equal(
             1,
-            await discussion.All<Like>()
+            await discussion.Entities<Like>()
+                .All()
                 .CountAsync()
         );
     }
@@ -122,7 +124,8 @@ public sealed class PostLikingTests
             .Run(new(Guid.NewGuid(), Guid.NewGuid()));
 
         Assert.Empty(
-            await discussion.All<Like>()
+            await discussion.Entities<Like>()
+                .All()
                 .ToListAsync()
         );
     }

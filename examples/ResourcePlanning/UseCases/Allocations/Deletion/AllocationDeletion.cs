@@ -14,7 +14,8 @@ public sealed class AllocationDeletion(IMemorizing memorizing, IScopes scopes)
     {
         var branch = memorizing.NewBranch();
         var allocation = await branch.Recall()
-            .Entity<Allocation>(wish.AllocationId);
+            .Entities<Allocation>()
+            .Entity(wish.AllocationId);
         var employeeId = allocation.Match(foundAllocation => foundAllocation.EmployeeId, _ => Guid.Empty);
         return await answer
             .Require(

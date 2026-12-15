@@ -28,7 +28,8 @@ public sealed class PostCommentingTests
 
         Assert.Equal(
             [(postId, graceId, "Welcome", noon)],
-            await discussion.All<Comment>()
+            await discussion.Entities<Comment>()
+                .All()
                 .Select(comment => (comment.PostId, comment.AuthorId, comment.Text, comment.CommentedAt))
                 .ToListAsync()
         );
@@ -55,7 +56,8 @@ public sealed class PostCommentingTests
             .Run(new(Guid.NewGuid(), Guid.NewGuid(), "Welcome"));
 
         Assert.Empty(
-            await discussion.All<Comment>()
+            await discussion.Entities<Comment>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -88,7 +90,8 @@ public sealed class PostCommentingTests
             .Run(new(Guid.NewGuid(), postId, " "));
 
         Assert.Empty(
-            await discussion.All<Comment>()
+            await discussion.Entities<Comment>()
+                .All()
                 .ToListAsync()
         );
     }

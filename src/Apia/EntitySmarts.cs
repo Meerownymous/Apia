@@ -1,65 +1,15 @@
-using System.Linq.Expressions;
 using Apia.Memory;
 using Apia.Memory.Branch;
-using Apia.Memory.Store;
-using OneOf;
+using Apia.Memory.Entities;
 
 namespace Apia;
 
-/// <summary>
-/// Reads entities from a recall, a branch or a memory in one call:
-/// <c>recall.Entity&lt;Post&gt;(id)</c>.
-/// </summary>
+/// <summary>Fluent access to the entities of a branch or a memory: <c>branch.Entities&lt;Post&gt;()</c>.</summary>
 public static class EntitySmarts
 {
-    /// <summary>The entity with the given id, or NotFound.</summary>
-    public static Task<OneOf<T, NotFound>> Entity<T>(this IRecall recall, Guid id) =>
-        recall.Entities<T>()
-            .Entity(id);
+    /// <summary>The entities that this branch reads.</summary>
+    public static IEntities<T> Entities<T>(this IBranch branch) => new BranchEntities<T>(branch);
 
-    /// <summary>Every entity.</summary>
-    public static IAsyncEnumerable<T> All<T>(this IRecall recall) =>
-        recall.Entities<T>()
-            .All();
-
-    /// <summary>Every entity that meets all the conditions.</summary>
-    public static IAsyncEnumerable<T> Matching<T>(
-        this IRecall recall, params Expression<Func<T, bool>>[] conditions
-    ) =>
-        recall.Entities<T>()
-            .Matching(conditions);
-
-    /// <summary>The entity with the given id as this branch holds it, or NotFound.</summary>
-    public static Task<OneOf<T, NotFound>> Entity<T>(this IBranch branch, Guid id) =>
-        branch.Recall()
-            .Entity<T>(id);
-
-    /// <summary>Every entity this branch holds.</summary>
-    public static IAsyncEnumerable<T> All<T>(this IBranch branch) =>
-        branch.Recall()
-            .All<T>();
-
-    /// <summary>Every entity this branch holds that meets all the conditions.</summary>
-    public static IAsyncEnumerable<T> Matching<T>(
-        this IBranch branch, params Expression<Func<T, bool>>[] conditions
-    ) =>
-        branch.Recall()
-            .Matching(conditions);
-
-    /// <summary>The entity with the given id as this memory holds it, or NotFound.</summary>
-    public static Task<OneOf<T, NotFound>> Entity<T>(this IMemory memory, Guid id) =>
-        memory.Recall()
-            .Entity<T>(id);
-
-    /// <summary>Every entity this memory holds.</summary>
-    public static IAsyncEnumerable<T> All<T>(this IMemory memory) =>
-        memory.Recall()
-            .All<T>();
-
-    /// <summary>Every entity this memory holds that meets all the conditions.</summary>
-    public static IAsyncEnumerable<T> Matching<T>(
-        this IMemory memory, params Expression<Func<T, bool>>[] conditions
-    ) =>
-        memory.Recall()
-            .Matching(conditions);
+    /// <summary>The entities that this memory reads.</summary>
+    public static IEntities<T> Entities<T>(this IMemory memory) => new MemoryEntities<T>(memory);
 }

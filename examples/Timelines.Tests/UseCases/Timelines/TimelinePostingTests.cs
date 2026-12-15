@@ -210,7 +210,8 @@ public sealed class TimelinePostingTests
             .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Text, " "));
 
         Assert.Empty(
-            await memory.All<Post>()
+            await memory.Entities<Post>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -229,7 +230,8 @@ public sealed class TimelinePostingTests
         ).Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "theirs"));
 
         Assert.Empty(
-            await memory.All<Post>()
+            await memory.Entities<Post>()
+                .All()
                 .ToListAsync()
         );
     }

@@ -23,7 +23,8 @@ public sealed class TheoryMemoryTests
 
         Assert.Equal(
             ada,
-            await memory.Entity<User>(ada.UserId)
+            await memory.Entities<User>()
+                .Entity(ada.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -42,7 +43,8 @@ public sealed class TheoryMemoryTests
         Assert.Equal(
             ada,
             await blueprint.In(backend)
-                .Entity<User>(ada.UserId)
+                .Entities<User>()
+                .Entity(ada.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -54,6 +56,7 @@ public sealed class TheoryMemoryTests
             7,
             await new EntityBlueprint<Post>(post => post.PostId)
                 .In(backend)
+                .Recall()
                 .Projection(
                     new PostCountQuery(Guid.NewGuid())
                 )

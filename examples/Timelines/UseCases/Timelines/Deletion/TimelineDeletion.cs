@@ -19,7 +19,8 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
-            .Entity<Timeline>(wish.TimelineId)
+            .Entities<Timeline>()
+            .Entity(wish.TimelineId)
             .Match(timeline => true, _ => false);
         return await answer.Require(known, () => new NoSuchTimeline(wish.TimelineId))
             .Then(async () =>

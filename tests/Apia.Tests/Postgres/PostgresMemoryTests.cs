@@ -103,7 +103,8 @@ public sealed class PostgresMemoryTests
                             new AsIdentity<Post>(post => post.PostId)
                         )
                     )
-                ).Entity<Post>(Guid.NewGuid())
+                ).Entities<Post>()
+                    .Entity(Guid.NewGuid())
         );
     }
 
@@ -142,7 +143,8 @@ public sealed class PostgresMemoryTests
 
         Assert.True(
             (
-                await memory.Entity<Post>(post.PostId)
+                await memory.Entities<Post>()
+                    .Entity(post.PostId)
             ).Match(stored => true, _ => false)
         );
     }
@@ -217,7 +219,8 @@ public sealed class PostgresMemoryTests
         Assert.Equal(
             ("hello", true),
             (
-                await memory.Entity<Post>(post.PostId)
+                await memory.Entities<Post>()
+                    .Entity(post.PostId)
                     .Match(found => found.Content, _ => string.Empty),
                 askedIds.Any(ids => ids.Contains(post.PostId))
             )
@@ -394,7 +397,8 @@ public sealed class PostgresMemoryTests
             (
                 await new EntityBlueprint<Post>(each => each.PostId)
                     .In(backend)
-                    .Entity<Post>(post.PostId)
+                    .Entities<Post>()
+                    .Entity(post.PostId)
             ).Match(post => true, _ => false)
         );
     }
@@ -426,7 +430,8 @@ public sealed class PostgresMemoryTests
         await command.ExecuteNonQueryAsync();
 
         Assert.True(
-            await memory.Matching<Post>(post => post.PostId == id)
+            await memory.Entities<Post>()
+                .Matching(post => post.PostId == id)
                 .AnyAsync()
         );
     }
@@ -451,7 +456,8 @@ public sealed class PostgresMemoryTests
 
         Assert.True(
             (
-                await memory.Entity<Post>(post.PostId)
+                await memory.Entities<Post>()
+                    .Entity(post.PostId)
             ).Match(_ => false, notFound => true)
         );
     }
@@ -479,7 +485,8 @@ public sealed class PostgresMemoryTests
                 {
                     await gate.Task;
                     return (
-                        await memory.Entity<Post>(post.PostId)
+                        await memory.Entities<Post>()
+                            .Entity(post.PostId)
                     ).Match(_ => 1, _ => 0);
                 })).ToList();
             gate.SetResult();
@@ -598,13 +605,15 @@ public sealed class PostgresMemoryTests
         await seedingBranch.Commit();
         var streams = Enumerable.Range(0, 20)
             .Select(_ =>
-                memory.All<User>()
+                memory.Entities<User>()
+                    .All()
                     .GetAsyncEnumerator()
             ).ToList();
         foreach (var stream in streams)
             await stream.MoveNextAsync();
         var exception = await Record.ExceptionAsync(() =>
-            memory.Entity<User>(Guid.NewGuid())
+            memory.Entities<User>()
+                .Entity(Guid.NewGuid())
         );
         foreach (var stream in streams)
             await stream.DisposeAsync();
@@ -749,9 +758,10 @@ public sealed class PostgresMemoryTests
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
             new ExampleBlueprint()
-        ).Projection(
-            new TimesAskedQuery(askings)
-        );
+        ).Recall()
+            .Projection(
+                new TimesAskedQuery(askings)
+            );
 
         Assert.Equal([1], askings);
     }
@@ -780,9 +790,10 @@ public sealed class PostgresMemoryTests
         );
         await firstBranch.Commit();
         var countingBranch = memorizing.NewBranch();
-        await countingBranch.Projection(
-            new PostCountQuery(author)
-        );
+        await countingBranch.Recall()
+            .Projection(
+                new PostCountQuery(author)
+            );
         var postingBranch = memorizing.NewBranch();
         await postingBranch.Save(
             new Post(Guid.NewGuid(), author, "the second", 0, DateTime.UtcNow)
@@ -838,8 +849,10 @@ public sealed class PostgresMemoryTests
         await warmingBranch.Delete<User>(formerUser.UserId);
         await warmingBranch.Commit();
         var branch = memorizing.NewBranch();
-        await branch.Entity<User>(leavingUser.UserId);
-        await branch.Entity<User>(refusedUser.UserId);
+        await branch.Entities<User>()
+            .Entity(leavingUser.UserId);
+        await branch.Entities<User>()
+            .Entity(refusedUser.UserId);
         await branch.Delete<User>(leavingUser.UserId);
         // A view in place of the table hands over the row of one user and refuses that of the other, the first time.
         await using (var session = store.LightweightSession())

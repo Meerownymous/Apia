@@ -23,7 +23,7 @@ to the forms and the limits.
 | Issue | Situation, `## Why`, `## Wish`, `## Done when` | 150 words |
 | Pull request | `## What`, `## Why`, `## Verified` | 120 words |
 | ADR | `## Decision`, `## Why`, `## Consequences`, `## Rejected` | 250 words |
-| README section | text, code, a link to the ADR | 4 sentences in a row |
+| README section | a user story, text, code, a link to the ADR | 4 sentences in a row, 72 characters in a line of code |
 | Entry in a standing document | | 2 sentences |
 
 Code blocks, tables and links count for nothing. An ADR that describes a format on disk or a measurement keeps that
@@ -108,14 +108,20 @@ Only the warp knows what it reads.
 
 ## README
 
-- The README sells and teaches. From top to bottom it tells the story of one small application: it starts with a
-  use case, gives it a memory, tests it and swaps its backend. Then it reads, asks queries as aggregates and
-  projections, adds a warp and a scope. Each step extends the step before. Reference follows below a line.
+- The README sells and teaches. From top to bottom it tells the story of one small application: a use case that
+  reads, a memory, a use case that writes, a test and another backend. Then come queries, a warp and a scope.
+  Reference follows below a line.
+- Each step extends the step before, and its heading carries no number. The page leaves its own build unsaid.
+- A step opens with its user story, one line for the user and one for the developer: "As a user, I want to post."
+- A word is explained where it first stands: a `Wish`, a recall, a branch.
+- Reading comes ahead of writing.
 - A section shows its design in code first. The text around the code says what the reader gains.
 - It praises what the library does and judges no other way of working.
 - A heading says the point of its section: "A warp makes a query fast".
 - Code in a text follows the layout of the code (`claude.md`, Layout): a `)` level with the line that opened its
   pair, and a line for each step.
+- Code in the README reads on a phone: a line holds 72 characters at most, a conditional breaks at `?` and `:`, and
+  a comment says what a line is about.
 
 ```markdown
 ## A warp makes a query fast

@@ -41,7 +41,8 @@ public sealed class PointReadTests
 
         Assert.Equal(
             sought,
-            await memory.Entity<User>(sought.UserId)
+            await memory.Entities<User>()
+                .Entity(sought.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }

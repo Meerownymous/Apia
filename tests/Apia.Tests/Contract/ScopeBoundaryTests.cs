@@ -145,9 +145,10 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(reader)
                     )
-            ).Projection(
-                new PostCountQuery(stranger)
-            ),
+            ).Recall()
+                .Projection(
+                    new PostCountQuery(stranger)
+                ),
             await new ScopedMemory(
                 memory,
                 new EmptyWarps()
@@ -158,9 +159,10 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(reader)
                     )
-            ).Projection(
-                new PostCountQuery(stranger)
-            )
+            ).Recall()
+                .Projection(
+                    new PostCountQuery(stranger)
+                )
         );
     }
 
@@ -179,7 +181,8 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            ).Projection(new MeasurementCountQuery())
+            ).Recall()
+                .Projection(new MeasurementCountQuery())
         );
 
     [SkippableTheory]
@@ -544,7 +547,8 @@ public sealed class ScopeBoundaryTests
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes()
-            ).Entity<User>(user.UserId)
+            ).Entities<User>()
+                .Entity(user.UserId)
                 .Match(stored => stored, _ => new User(Guid.Empty, "missing"))
         );
     }
@@ -568,7 +572,8 @@ public sealed class ScopeBoundaryTests
 
         Assert.Equal(
             user,
-            await memory.Entity<User>(user.UserId)
+            await memory.Entities<User>()
+                .Entity(user.UserId)
                 .Match(stored => stored, _ => new User(Guid.Empty, "missing"))
         );
     }

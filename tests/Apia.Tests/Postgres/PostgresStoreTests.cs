@@ -359,7 +359,8 @@ public sealed class PostgresStoreTests
             );
         await branch.Commit();
         readEntities.Clear();
-        await using var posts = memory.All<Post>()
+        await using var posts = memory.Entities<Post>()
+            .All()
             .GetAsyncEnumerator();
         await posts.MoveNextAsync();
 
@@ -402,7 +403,8 @@ public sealed class PostgresStoreTests
             );
         await branch.Commit();
         readEntities.Clear();
-        await using var posts = memory.Matching<Post>(post => post.LikeCount >= 0)
+        await using var posts = memory.Entities<Post>()
+            .Matching(post => post.LikeCount >= 0)
             .GetAsyncEnumerator();
         await posts.MoveNextAsync();
 

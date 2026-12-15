@@ -30,7 +30,8 @@ public sealed class OwnedUseCaseTests
                 owned =>
                     new AsUseCase<Guid, bool>(timelineId =>
                         owned.Recall()
-                            .Entity<Timeline>(timelineId)
+                            .Entities<Timeline>()
+                            .Entity(timelineId)
                             .Match(timeline => true, _ => false)
                     )
             ).Run(travel.TimelineId)
@@ -53,7 +54,8 @@ public sealed class OwnedUseCaseTests
                 owned =>
                     new AsUseCase<Guid, bool>(timelineId =>
                         owned.Recall()
-                            .Entity<Timeline>(timelineId)
+                            .Entities<Timeline>()
+                            .Entity(timelineId)
                             .Match(timeline => true, _ => false)
                     )
             ).Run(travel.TimelineId)
@@ -106,7 +108,8 @@ public sealed class OwnedUseCaseTests
                 owned =>
                     new AsUseCase<Guid, bool>(imageId =>
                         owned.Recall()
-                            .Entity<IBlob<Image>>(imageId)
+                            .Entities<IBlob<Image>>()
+                            .Entity(imageId)
                             .Match(blob => true, _ => false)
                     )
             ).Run(imageId)
@@ -135,7 +138,8 @@ public sealed class OwnedUseCaseTests
                 owned =>
                     new AsUseCase<Guid, bool>(imageId =>
                         owned.Recall()
-                            .Entity<IBlob<Image>>(imageId)
+                            .Entities<IBlob<Image>>()
+                            .Entity(imageId)
                             .Match(blob => true, _ => false)
                     )
             ).Run(imageId)
@@ -195,7 +199,8 @@ public sealed class OwnedUseCaseTests
                 owned =>
                     new AsUseCase<Guid, bool>(id =>
                         owned.Recall()
-                            .Entity<IBlob<Video>>(id)
+                            .Entities<IBlob<Video>>()
+                            .Entity(id)
                             .Match(blob => true, _ => false)
                     )
             ).Run(videoId)

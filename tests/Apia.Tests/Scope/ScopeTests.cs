@@ -59,7 +59,8 @@ public sealed class ScopeTests
         await branch.Commit();
 
         Assert.Single(
-            await branch.All<Post>()
+            await branch.Entities<Post>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -134,7 +135,8 @@ public sealed class ScopeTests
         await branch.Commit();
 
         Assert.Single(
-            await branch.All<Post>()
+            await branch.Entities<Post>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -174,10 +176,12 @@ public sealed class ScopeTests
 
         Assert.Equal(
             new[] { "mine", "Ralph" },
-            await recall.All<Post>()
+            await recall.Entities<Post>()
+                .All()
                 .Select(post => post.Content)
                 .Concat(
-                    recall.All<User>()
+                    recall.Entities<User>()
+                        .All()
                         .Select(user => user.Username)
                 ).ToListAsync()
         );

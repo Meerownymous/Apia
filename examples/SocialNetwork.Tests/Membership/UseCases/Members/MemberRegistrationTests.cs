@@ -26,7 +26,8 @@ public sealed class MemberRegistrationTests
 
         Assert.Equal(
             ["ada"],
-            await membership.All<Member>()
+            await membership.Entities<Member>()
+                .All()
                 .Select(member => member.Username)
                 .ToListAsync()
         );
@@ -42,7 +43,8 @@ public sealed class MemberRegistrationTests
             .Match(member => member.MemberId, _ => Guid.Empty, _ => Guid.Empty);
 
         Assert.True(
-            await membership.Entity<Member>(memberId)
+            await membership.Entities<Member>()
+                .Entity(memberId)
                 .Match(member => true, _ => false)
         );
     }
@@ -57,7 +59,8 @@ public sealed class MemberRegistrationTests
 
         Assert.Equal(
             ["Ada Lovelace"],
-            await membership.All<Member>()
+            await membership.Entities<Member>()
+                .All()
                 .Select(member => member.Username)
                 .ToListAsync()
         );
@@ -138,7 +141,8 @@ public sealed class MemberRegistrationTests
 
         Assert.Equal(
             ["ada"],
-            await membership.All<Member>()
+            await membership.Entities<Member>()
+                .All()
                 .Select(member => member.Username)
                 .ToListAsync()
         );
@@ -180,7 +184,8 @@ public sealed class MemberRegistrationTests
             .Run(new(" "));
 
         Assert.Empty(
-            await membership.All<Member>()
+            await membership.Entities<Member>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -288,7 +293,8 @@ public sealed class MemberRegistrationTests
 
         Assert.Equal(
             answeredUsernames.Order(),
-            await membership.All<Member>()
+            await membership.Entities<Member>()
+                .All()
                 .Select(member => member.Username)
                 .OrderBy(username => username)
                 .ToListAsync()

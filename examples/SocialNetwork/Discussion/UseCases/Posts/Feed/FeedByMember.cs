@@ -20,7 +20,8 @@ public sealed class FeedByMember(IRecall recall)
 
     /// <summary>The id of every member whom the member follows.</summary>
     private static async Task<IReadOnlyCollection<Guid>> FollowedIds(IRecall recall, Guid memberId) => await
-        recall.Matching<Follow>(follow => follow.FollowerId == memberId)
+        recall.Entities<Follow>()
+            .Matching(follow => follow.FollowerId == memberId)
             .Select(follow => follow.FollowedId)
             .ToListAsync();
 }

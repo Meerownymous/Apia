@@ -2,75 +2,118 @@
 
 Write a use case once. Run it in RAM, on files or on Postgres.
 
-Apia is a storage library for .NET 9, built of small objects that you compose. This page builds one small
-application, and each step adds one idea.
+Apia is a storage library for .NET 9, built of small objects that you compose.
 
-## 1. Start with a use case
+## Read with a use case
 
-Ada wants to post. That is a use case:
+> **Ada:** As a user, I want to see my posts.\
+> **Dev:** As a developer, I want to read them, wherever they are stored.
+
+A use case is one thing a user wants done. What the user asks for is its `Wish`:
 
 ```csharp
-public sealed class PostCreation(IMemorizing memorizing) : IUseCase<PostCreation.Wish, OneOf<Post, Stale>>
+public sealed class PostsByAuthor(IRecall recall)
+    : IUseCase<PostsByAuthor.Wish, IReadOnlyList<Post>>
 {
-    public sealed record Wish(Guid AuthorId, string Content);
+    // What Ada asks for: the posts of one author.
+    public sealed record Wish(Guid AuthorId);
 
-    public async Task<OneOf<Post, Stale>> Run(Wish wish)
-    {
-        var branch = memorizing.NewBranch();
-        var post = new Post(Guid.NewGuid(), wish.AuthorId, wish.Content, 0, DateTime.UtcNow);
-        await branch.Save(post);
-        return await branch.Commit() is { Value: Stale stale } ? stale : post;
-    }
+    public async Task<IReadOnlyList<Post>> Run(Wish wish) =>
+        await recall.Entities<Post>()
+            .Matching(post => post.AuthorId == wish.AuthorId)
+            .ToListAsync();
 }
 ```
 
-It takes a branch, saves a post and commits. It names no database, no table and no SQL. `IUseCase` is two lines of
-your own, as in [`examples/Timelines`](examples/Timelines/UseCases/IUseCase.cs).
+A recall reads entities. `Matching` reads those that meet a condition, `Entity` reads one by id, and `All` reads
+every one. The use case names no database, no table and no SQL.
 
-## 2. Give it a memory
+`IUseCase` is two lines of your own, as in [`examples/Timelines`](examples/Timelines/UseCases/IUseCase.cs).
 
-A memory is where entities live. It has two sides: `Recall()` reads and `Memorizing()` writes.
+## Give it a memory
+
+A memory is where entities live. Its `Recall()` is the side that reads:
 
 ```csharp
 var memory = new RamMemory(
+    // A post is an entity, and PostId is its id.
     new EntityBlueprint<Post>(post => post.PostId)
 );
 
-await new PostCreation(memory.Memorizing())
+var posts = await new PostsByAuthor(memory.Recall())
     .Run(
-        new PostCreation.Wish(ada, "Hello")
+        new PostsByAuthor.Wish(ada)
     );
 ```
 
 The blueprint names the entity and its id. That is the whole setup.
 
-## 3. Test it
+## Write with a use case
 
-The same lines make a test. It runs in milliseconds and needs no database:
+> **Ada:** As a user, I want to post.\
+> **Dev:** As a developer, I want the post stored, whole or never.
+
+A memory has a second side, `Memorizing()`, and it writes. It hands out a branch. A branch collects changes, and
+`Commit` writes them all at once:
+
+```csharp
+public sealed class PostCreation(IMemorizing memorizing)
+    : IUseCase<PostCreation.Wish, OneOf<Post, Stale>>
+{
+    // What Ada asks for: her text, posted under her name.
+    public sealed record Wish(Guid AuthorId, string Content);
+
+    public async Task<OneOf<Post, Stale>> Run(Wish wish)
+    {
+        // Nothing is stored until the branch commits.
+        var branch = memorizing.NewBranch();
+        var post = new Post(
+            Guid.NewGuid(),
+            wish.AuthorId,
+            wish.Content,
+            0,
+            DateTime.UtcNow
+        );
+        await branch.Save(post);
+        return await branch.Commit() is { Value: Stale stale }
+            ? stale
+            : post;
+    }
+}
+```
+
+Until the commit, nobody else sees the post. A use case that saves three things commits them as one.
+
+## Test both
+
+The two use cases make a test. It runs in milliseconds and needs no database:
 
 ```csharp
 [Fact]
-public async Task Run_SavesThePost()
+public async Task Run_GivesThePostsOfTheAuthor()
 {
+    var ada = Guid.NewGuid();
     var memory = new RamMemory(
         new EntityBlueprint<Post>(post => post.PostId)
     );
 
     await new PostCreation(memory.Memorizing())
         .Run(
-            new PostCreation.Wish(Guid.NewGuid(), "Hello")
+            new PostCreation.Wish(ada, "Hello")
         );
 
     Assert.Single(
-        await memory.All<Post>()
-            .ToListAsync()
+        await new PostsByAuthor(memory.Recall())
+            .Run(
+                new PostsByAuthor.Wish(ada)
+            )
     );
 }
 ```
 
-## 4. Ship it on another backend
+## Ship it on another backend
 
-The use case stays as it is. Only the composition changes:
+The use cases stay as they are. Only the composition changes:
 
 ```csharp
 public sealed class ShopBlueprint() : BlueprintEnvelope(
@@ -78,9 +121,17 @@ public sealed class ShopBlueprint() : BlueprintEnvelope(
     new EntityBlueprint<Post>(post => post.PostId)
 );
 
-var prototype = new RamMemory(new ShopBlueprint());
-var onDisk = new FileMemory("/var/lib/myapp", new ShopBlueprint());
-var inPostgres = new PostgresMemory("Host=db;Database=app;Username=app;Password=…", new ShopBlueprint());
+var prototype = new RamMemory(
+    new ShopBlueprint()
+);
+var onDisk = new FileMemory(
+    "/var/lib/myapp",
+    new ShopBlueprint()
+);
+var inPostgres = new PostgresMemory(
+    "Host=db;Database=app;Username=app;Password=…",
+    new ShopBlueprint()
+);
 ```
 
 | Backend | Use for |
@@ -89,34 +140,22 @@ var inPostgres = new PostgresMemory("Host=db;Database=app;Username=app;Password=
 | `FileMemory` | Small apps, CLIs, dev environments, offline tools |
 | `PostgresMemory` | Production, multi-instance deployments |
 
-Every backend behaves the same ([ADR-0005](docs/adr/0005-every-backend-behaves-the-same.md)). So the test of step 3
+Every backend behaves the same ([ADR-0005](docs/adr/0005-every-backend-behaves-the-same.md)). So the test above
 holds for Postgres too.
 
-## 5. Read what was posted
+## Ask a bigger question with a query
 
-Now Ada wants to see her posts. A reading use case takes the recall:
-
-```csharp
-public sealed class PostsByAuthor(IRecall recall) : IUseCase<Guid, IReadOnlyList<Post>>
-{
-    public async Task<IReadOnlyList<Post>> Run(Guid authorId) =>
-        await recall.Matching<Post>(post => post.AuthorId == authorId)
-            .ToListAsync();
-}
-```
-
-`Matching` reads the entities that meet a condition. `Entity` reads one by id, and `All` reads every one
-([ADR-0016](docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md)).
-
-## 6. Ask a bigger question with a query
+> **Ada:** As a user, I want a feed of posts with their authors.\
+> **Dev:** As a developer, I want to ask for it in one place.
 
 A feed needs posts, authors and comment counts together. Such a question becomes a class of its own, a query. An
 **aggregate** gives many results:
 
 ```csharp
-public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
-    recall => ...
-);
+public sealed class UserFeedQuery(Guid userId, int limit)
+    : AggregateQueryEnvelope<UserPostSummary>(
+        recall => ...
+    );
 
 await foreach (var summary in
     memory.Aggregate(
@@ -129,42 +168,54 @@ await foreach (var summary in
 A **projection** gives one result:
 
 ```csharp
-public sealed class PostCountQuery(Guid authorId) : ProjectionQueryEnvelope<int>(
-    async recall =>
-        await recall.All<Post>()
-            .CountAsync(post => post.AuthorId == authorId)
-);
+public sealed class PostCountQuery(Guid authorId)
+    : ProjectionQueryEnvelope<int>(
+        async recall =>
+            await recall.Entities<Post>()
+                .All()
+                .CountAsync(post => post.AuthorId == authorId)
+    );
 
-var count = await memory.Projection(
-    new PostCountQuery(authorId)
-);
+var count = await memory.Recall()
+    .Projection(
+        new PostCountQuery(authorId)
+    );
 ```
 
-A query is plain C# over the recall. So it runs on every backend, and the test of step 3 can ask it.
+A query is plain C# over the recall. So it runs on every backend, and a test in RAM can ask it.
 
-## 7. Make the query fast with a warp
+## Make the query fast with a warp
 
-The feed grows, and on Postgres it deserves one SQL statement. A warp is that shortcut: it answers a query faster
-than the query answers itself.
+> **Ada:** As a user, I want my feed at once.\
+> **Dev:** As a developer, I want one SQL statement on Postgres, and my query kept.
+
+A warp is that shortcut: it answers a query faster than the query answers itself.
 
 The query stays as it is and gives its values to the warp as `Terms`:
 
 ```csharp
-public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
-    new TermedAggregateQuery<UserFeedQuery.Terms, UserPostSummary>(
-        new Terms(userId, limit),
-        Feed
+public sealed class UserFeedQuery(Guid userId, int limit)
+    : AggregateQueryEnvelope<UserPostSummary>(
+        new TermedAggregateQuery<UserFeedQuery.Terms, UserPostSummary>(
+            new Terms(userId, limit),
+            Feed
+        )
     )
-)
 {
+    // The values the query asks with, handed to its warp.
     public sealed record Terms(Guid UserId, int Limit);
 
-    private static IAsyncEnumerable<UserPostSummary> Feed(Terms terms, IRecall recall) => ...;
+    private static IAsyncEnumerable<UserPostSummary> Feed(
+        Terms terms,
+        IRecall recall
+    ) => ...;
 }
 
-public sealed class PostgresUserFeedWarp(IDocumentStore store) : AggregateWarpEnvelope<UserFeedQuery.Terms, UserPostSummary>(
-    (terms, recall, scopes) => ... // narrows users, posts and comments by new IsInScope<User>(scopes) and the others
-);
+public sealed class PostgresUserFeedWarp(IDocumentStore store)
+    : AggregateWarpEnvelope<UserFeedQuery.Terms, UserPostSummary>(
+        // Narrows what it reads by new IsInScope<User>(scopes).
+        (terms, recall, scopes) => ...
+    );
 
 var memory = new PostgresMemory(
     connection,
@@ -182,21 +233,31 @@ The use case asks the same query as before. In tests, `AnswerVerifyingWarps` che
 Details: [ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md),
 [ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md).
 
-## 8. Keep Ada to her own posts with a scope
+## Keep Ada to her own posts with a scope
 
-Ada sees and changes her own posts, and nobody else's. A scope says so, and a `ScopedMemory` wraps the memory you have:
+> **Ada:** As a user, I want my posts to be mine alone.\
+> **Dev:** As a developer, I want to say so once, for every use case.
+
+A scope says what a memory may read and change. A `ScopedMemory` wraps the memory you have:
 
 ```csharp
-public sealed class ConditionedAuthorScope(Guid authorId) : IScope<Post>
+public sealed class ConditionedAuthorScope(Guid authorId)
+    : IScope<Post>
 {
-    public bool Includes(Post entity) => entity.AuthorId == authorId;
+    public bool Includes(Post entity) =>
+        entity.AuthorId == authorId;
 
-    public bool CanWrite(Post entity) => entity.AuthorId == authorId;
+    public bool CanWrite(Post entity) =>
+        entity.AuthorId == authorId;
 
-    public bool CanDelete(Post entity) => entity.AuthorId == authorId;
+    public bool CanDelete(Post entity) =>
+        entity.AuthorId == authorId;
 
+    // The same rule as a condition, for a backend to filter by.
     public OneOf<Expression<Func<Post, bool>>, None> Condition() =>
-        (Expression<Func<Post, bool>>)(post => post.AuthorId == authorId);
+        (Expression<Func<Post, bool>>)(post =>
+            post.AuthorId == authorId
+        );
 }
 
 var scoped = new ScopedMemory(
@@ -209,14 +270,17 @@ var scoped = new ScopedMemory(
 );
 ```
 
-`new PostCreation(scoped.Memorizing())` is the use case of step 1, unchanged. A post outside the scope reads as
+`new PostCreation(scoped.Memorizing())` is the use case from above, unchanged. A post outside the scope reads as
 `NotFound`, and a save outside it throws `UnauthorizedAccessException`. Queries and warps answer within the scope too
 ([ADR-0036](docs/adr/0036-a-scope-carries-what-it-decides-by.md)).
 
-## 9. Let two people write at once
+## Let two people write at once
 
-Step 1 answered `Stale`, and here is why. A commit is `Stale` when something the branch read has changed since. The
-stores then stay as they were, and the use case runs again on a new branch. Details:
+> **Ada and Bob:** As users, we want to like the same post at the same moment.\
+> **Dev:** As a developer, I want neither like lost.
+
+`PostCreation` answers `Stale`, and here is why. A commit is `Stale` when something the branch read has changed
+since. The stores then stay as they were, and the use case runs again on a new branch. Details:
 [ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md).
 
 ---
@@ -246,7 +310,9 @@ await branch.Commit()
         stale => Log(
             string.Join(
                 ", ",
-                stale.Changes.Select(change => $"{change.Entity.Name} {change.Id}")
+                stale.Changes.Select(change =>
+                    $"{change.Entity.Name} {change.Id}"
+                )
             )
         )
     );
@@ -324,8 +390,10 @@ await branch.Save<IBlob<Poster>>(
     )
 );
 
-var found = await recall.Entity<IBlob<Poster>>(poster.PosterId);
-var nightly = recall.Matching<Poster>(each => each.Title == "Night");
+var found = await recall.Entities<IBlob<Poster>>()
+    .Entity(poster.PosterId);
+var nightly = recall.Entities<Poster>()
+    .Matching(each => each.Title == "Night");
 ```
 
 The details are read and searched like every other entity. The `BlobFeature` names where the raw data lies. Details:
@@ -393,7 +461,13 @@ var ada = new User(Guid.NewGuid(), "Ada");
 var adaGreets = new Scenario(
     new Seed<User>(ada),
     new Seed<Post>(
-        new Post(Guid.NewGuid(), ada.UserId, "Hello", 0, DateTime.UtcNow)
+        new Post(
+            Guid.NewGuid(),
+            ada.UserId,
+            "Hello",
+            0,
+            DateTime.UtcNow
+        )
     )
 );
 
@@ -403,11 +477,18 @@ await adaGreets.Plant(memory);
 What belongs to an entity goes into its seed:
 
 ```csharp
-public sealed class BelongingPost(string content) : IBelonging<User>
+public sealed class BelongingPost(string content)
+    : IBelonging<User>
 {
     public IPlantable Of(User user) =>
         new Seed<Post>(
-            new Post(Guid.NewGuid(), user.UserId, content, 0, DateTime.UtcNow)
+            new Post(
+                Guid.NewGuid(),
+                user.UserId,
+                content,
+                0,
+                DateTime.UtcNow
+            )
         );
 }
 

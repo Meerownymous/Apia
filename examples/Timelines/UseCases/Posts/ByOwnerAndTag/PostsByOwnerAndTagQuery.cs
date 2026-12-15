@@ -12,11 +12,13 @@ public sealed class PostsByOwnerAndTagQuery(Guid ownerId, string label) : Aggreg
 {
     private static async IAsyncEnumerable<Post> Tagged(Guid ownerId, string label, IRecall recall)
     {
-        var taggedIds = await recall.Matching<Tag>(tag => tag.OwnerId == ownerId && tag.Label == label)
+        var taggedIds = await recall.Entities<Tag>()
+            .Matching(tag => tag.OwnerId == ownerId && tag.Label == label)
             .Select(tag => tag.PostId)
             .ToHashSetAsync();
         await foreach (var post in
-            recall.Matching<Post>(post => taggedIds.Contains(post.PostId))
+            recall.Entities<Post>()
+                .Matching(post => taggedIds.Contains(post.PostId))
         )
             yield return post;
     }

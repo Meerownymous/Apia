@@ -29,7 +29,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "mine" },
-            await memory.Matching<Post>(post => post.AuthorId == author)
+            await memory.Entities<Post>()
+                .Matching(post => post.AuthorId == author)
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -53,7 +54,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "liked" },
-            await memory.Matching<Post>(post => post.LikeCount != 0)
+            await memory.Entities<Post>()
+                .Matching(post => post.LikeCount != 0)
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -77,7 +79,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "unliked" },
-            await memory.Matching<Post>(post => post.LikeCount <= 3)
+            await memory.Entities<Post>()
+                .Matching(post => post.LikeCount <= 3)
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -105,7 +108,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "mine, liked" },
-            await memory.Matching<Post>(post => post.AuthorId == author && post.LikeCount > 3)
+            await memory.Entities<Post>()
+                .Matching(post => post.AuthorId == author && post.LikeCount > 3)
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -133,7 +137,8 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             2,
             (
-                await memory.Matching<Post>(post => post.LikeCount > 3 || post.Content == "named")
+                await memory.Entities<Post>()
+                    .Matching(post => post.LikeCount > 3 || post.Content == "named")
                     .ToListAsync()
             ).Count
         );
@@ -157,7 +162,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "unliked" },
-            await memory.Matching<Post>(post => !(post.LikeCount > 3))
+            await memory.Entities<Post>()
+                .Matching(post => !(post.LikeCount > 3))
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -181,7 +187,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "liked" },
-            await memory.Matching<Post>(post => post.Content.Contains("ike"))
+            await memory.Entities<Post>()
+                .Matching(post => post.Content.Contains("ike"))
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -205,7 +212,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "liked" },
-            await memory.Matching<Post>(post => post.Content.StartsWith("li"))
+            await memory.Entities<Post>()
+                .Matching(post => post.Content.StartsWith("li"))
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -229,7 +237,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "liked" },
-            await memory.Matching<Post>(post => post.Content.EndsWith("ked"))
+            await memory.Entities<Post>()
+                .Matching(post => post.Content.EndsWith("ked"))
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -254,9 +263,10 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "wanted" },
-            await memory.Matching<Post>(post => new[] { wantedId }
-                .Contains(post.AuthorId)
-            ).Select(post => post.Content)
+            await memory.Entities<Post>()
+                .Matching(post => new[] { wantedId }
+                    .Contains(post.AuthorId)
+                ).Select(post => post.Content)
                 .ToListAsync()
         );
     }
@@ -276,7 +286,8 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Matching<Post>(post => post.Content.Length > 5)
+                        .Entities<Post>()
+                        .Matching(post => post.Content.Length > 5)
             ).Message
         );
 
@@ -293,7 +304,8 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Matching<Post>(post => post.LikeCount + 1 > 4)
+                        .Entities<Post>()
+                        .Matching(post => post.LikeCount + 1 > 4)
             ).Message
         );
 
@@ -312,7 +324,8 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Matching<Post>(post => post.Content.ToUpper() == "LIKED")
+                        .Entities<Post>()
+                        .Matching(post => post.Content.ToUpper() == "LIKED")
             ).Message
         );
 
@@ -332,7 +345,8 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Matching<Post>(post => new[] { "liked" }
+                        .Entities<Post>()
+                        .Matching(post => new[] { "liked" }
                             .Any(content => content == post.Content)
                         )
             ).Message
@@ -359,7 +373,8 @@ public sealed class ConditionLanguageTests
                             .With(
                                 new MethodCallingAuthorScope(Guid.NewGuid())
                             )
-                    ).All<Post>()
+                    ).Entities<Post>()
+                        .All()
             ).Message
         );
 
@@ -382,7 +397,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "liked" },
-            await memory.Matching<Post>(post => post.LikeCount == liked)
+            await memory.Entities<Post>()
+                .Matching(post => post.LikeCount == liked)
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -407,7 +423,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "its own author" },
-            await memory.Matching<Post>(post => post.PostId == post.AuthorId)
+            await memory.Entities<Post>()
+                .Matching(post => post.PostId == post.AuthorId)
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -432,7 +449,8 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Matching<Post>(post => post.AuthorId == authors.First(named => named != Guid.Empty))
+                        .Entities<Post>()
+                        .Matching(post => post.AuthorId == authors.First(named => named != Guid.Empty))
             ).Message
         );
     }
@@ -458,10 +476,11 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "wanted" },
-            await memory.Matching<Post>(
-                post => wantedIds.Contains(post.AuthorId),
-                post => alsoWanted.Contains(post.AuthorId)
-            ).Select(post => post.Content)
+            await memory.Entities<Post>()
+                .Matching(
+                    post => wantedIds.Contains(post.AuthorId),
+                    post => alsoWanted.Contains(post.AuthorId)
+                ).Select(post => post.Content)
                 .ToListAsync()
         );
     }
@@ -482,7 +501,8 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Matching<Post>(post => post.Content.StartsWith("li", StringComparison.Ordinal))
+                        .Entities<Post>()
+                        .Matching(post => post.Content.StartsWith("li", StringComparison.Ordinal))
             ).Message
         );
 
@@ -521,7 +541,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             ["wanted"],
-            await memory.Matching<Album>(album => album.Tracks.Any(track => wantedIds.Contains(track.TrackId)))
+            await memory.Entities<Album>()
+                .Matching(album => album.Tracks.Any(track => wantedIds.Contains(track.TrackId)))
                 .Select(album => album.Title)
                 .ToListAsync()
         );
@@ -553,7 +574,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             ["empty"],
-            await memory.Matching<Album>(album => !album.Tracks.Any(track => names.Contains(track.Name)))
+            await memory.Entities<Album>()
+                .Matching(album => !album.Tracks.Any(track => names.Contains(track.Name)))
                 .Select(album => album.Title)
                 .ToListAsync()
         );
@@ -569,7 +591,8 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Matching<Album>(album => album.Tracks.Any(track => track.Name == "Dawn"))
+                        .Entities<Album>()
+                        .Matching(album => album.Tracks.Any(track => track.Name == "Dawn"))
             ).Message
         );
 
@@ -583,7 +606,8 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Matching<Album>(album => album.Tracks.Any(_ => new[] { "Dawn" }
+                        .Entities<Album>()
+                        .Matching(album => album.Tracks.Any(_ => new[] { "Dawn" }
                             .Contains(album.Title)
                         ))
             ).Message
@@ -608,7 +632,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             ["friday"],
-            await memory.Matching<Album>(album => days.Contains(album.Released))
+            await memory.Entities<Album>()
+                .Matching(album => days.Contains(album.Released))
                 .Select(album => album.Title)
                 .ToListAsync()
         );
@@ -640,7 +665,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             ["then"],
-            await memory.Matching<Post>(post => instants.Contains(post.CreatedAt))
+            await memory.Entities<Post>()
+                .Matching(post => instants.Contains(post.CreatedAt))
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -659,7 +685,8 @@ public sealed class ConditionLanguageTests
         await branch.Commit();
 
         Assert.Empty(
-            await memory.Matching<Album>(album => days.Contains(album.Released))
+            await memory.Entities<Album>()
+                .Matching(album => days.Contains(album.Released))
                 .ToListAsync()
         );
     }

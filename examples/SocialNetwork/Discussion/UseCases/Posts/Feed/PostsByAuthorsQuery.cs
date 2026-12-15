@@ -11,7 +11,8 @@ public sealed class PostsByAuthorsQuery(IReadOnlyCollection<Guid> authorIds) : A
 {
     /// <summary>The posts by the authors with the given ids.</summary>
     private static IAsyncEnumerable<Post> Posts(IRecall recall, HashSet<Guid> ids) =>
-        recall.Matching<Post>(post => ids.Contains(post.AuthorId))
+        recall.Entities<Post>()
+            .Matching(post => ids.Contains(post.AuthorId))
             .OrderByDescending(post => post.PostedAt)
             .ThenBy(post => post.PostId);
 }
