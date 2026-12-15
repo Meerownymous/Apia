@@ -9,7 +9,7 @@ namespace Apia.Memory.Branch.Revisions;
 /// </summary>
 public sealed class RevisionNotingStores(IStores inner, IIdentities identities, IStagings stagings) : IStores
 {
-    private readonly ConcurrentDictionary<Type, object> notingStores = new();
+    private readonly ConcurrentDictionary<Type, object> notingStores = new(1, 1);
 
     public IStore<T> Store<T>() =>
         (IStore<T>)notingStores.GetOrAdd(typeof(T), static (_, stores) => stores.NotingStore<T>(), this);

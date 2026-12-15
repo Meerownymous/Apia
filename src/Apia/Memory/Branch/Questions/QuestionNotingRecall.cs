@@ -6,9 +6,9 @@ using OneOf;
 
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>The given recall, which notes every query and every stream of entities it answers as a question.</summary>
+/// <summary>The recall of the given entities, which notes every query and every stream of entities it answers as a question.</summary>
 public sealed class QuestionNotingRecall(
-    IRecall inner,
+    IAllEntities all,
     IStores stores,
     IStagings staged,
     Action<IProjectionQuery<bool>, IStagings> note
@@ -54,7 +54,7 @@ public sealed class QuestionNotingRecall(
             new ConditionVerifyingEntities<T>(
                 new QuestionAskingEntities<T>(
                     this,
-                    inner.Entities<T>()
+                    all.Entities<T>()
                 )
             )
         );
@@ -64,7 +64,9 @@ public sealed class QuestionNotingRecall(
         note(
             new SameAnswerQuery<UInt128>(
                 query,
-                await answeredQuery.Result(inner)
+                await answeredQuery.Result(
+                    Recall(snapshot)
+                )
             ),
             snapshot
         );

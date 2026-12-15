@@ -23,9 +23,10 @@ public sealed class StoreBranch(
 )
     : IBranch
 {
+    // A branch lives for one request, so what it keeps begins as small as it can.
     private readonly IStores revisionNotingStores = new RevisionNotingStores(stores, identities, revisions);
-    private readonly ConcurrentQueue<(IProjectionQuery<bool> Question, IStagings Snapshot)> questions = new();
-    private readonly ConcurrentDictionary<Type, Action<IStagings>> renewals = new();
+    private readonly ConcurrentStack<(IProjectionQuery<bool> Question, IStagings Snapshot)> questions = new();
+    private readonly ConcurrentDictionary<Type, Action<IStagings>> renewals = new(1, 1);
     private readonly Lazy<Guid> revisionId = new(RandomRevisionId);
 
     /// <summary>The branch that stages its entities under the ids of these identities.</summary>
@@ -43,12 +44,10 @@ public sealed class StoreBranch(
 
     public IRecall Recall() =>
         new QuestionNotingRecall(
-            new AsRecall(
-                new AllStoredAndStagedEntities(stores, staged)
-            ),
+            new AllStoredAndStagedEntities(stores, staged),
             revisionNotingStores,
             staged,
-            (question, snapshot) => questions.Enqueue((question, snapshot))
+            (question, snapshot) => questions.Push((question, snapshot))
         );
 
     public Task Save<T>(T entity)
@@ -155,7 +154,7 @@ public sealed class StoreBranch(
     {
         var changedAnswers = new List<ChangedAnswer>();
         var currentStores = new RevisionNotingStores(stores, identities, revisionReads);
-        foreach (var (question, snapshot) in questions)
+        foreach (var (question, snapshot) in questions.Reverse())
         {
             if (!await question.Result(
                 new AsRecall(
