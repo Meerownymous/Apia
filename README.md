@@ -476,9 +476,10 @@ Measured on Postgres, likes a second on one post against likes as facts of their
 | Writers | 1 | 8 | 64 |
 |---|---|---|---|
 | All change the one post | 622 | 316 | 27 |
-| Each saves a fact | 731 | 2 617 | 2 709 |
+| Each saves a fact | 419 | 1 843 | 1 880 |
 
-No like was lost on the hot post. At 64 writers, 98 of 100 commits were `Stale` and ran again.
+No like was lost either way. On the one post, 98 of 100 commits were `Stale` at 64 writers and ran again. As facts,
+no commit was `Stale`, and a warp counts them 1 067 times a second.
 
 ## Blueprints
 
