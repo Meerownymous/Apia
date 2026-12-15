@@ -1522,14 +1522,14 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await Committed(
+        await Commit(
             memory,
             new Poster(id, "Night"),
             [1, 2, 3]
         );
         var blob = await memory.Entity<IBlob<Poster>>(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
-        await Committed(
+        await Commit(
             memory,
             new Poster(id, "Day"),
             [4, 5, 6]
@@ -1549,14 +1549,14 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await Committed(
+        await Commit(
             memory,
             new Poster(id, "Night"),
             [1, 2, 3]
         );
         var blob = await memory.Entity<IBlob<Poster>>(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
-        await Committed(
+        await Commit(
             memory,
             new Poster(id, "Night"),
             [4, 5, 6]
@@ -1602,13 +1602,156 @@ public sealed class BlobTests
         );
     }
 
-    /// <summary>Commits a blob of the given details and raw data.</summary>
-    private static async Task Committed(IMemory memory, Poster details, byte[] raw)
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Memory_KeepsSeveralBlobs_OfOneEntity(IFreshMemories memories)
     {
+        var memory = memories.Memory(new EmptyWarps());
+        var concert = Guid.NewGuid();
+        await Commit(
+            memory,
+            new Recording(Guid.NewGuid(), concert, DateTime.UnixEpoch, 60m, ["Ada"]),
+            [1]
+        );
+        await Commit(
+            memory,
+            new Recording(Guid.NewGuid(), concert, DateTime.UnixEpoch, 90m, ["Ada"]),
+            [2]
+        );
+        var raw = new List<byte>();
+        await foreach (var recording in memory.Matching<Recording>(recording => recording.ConcertId == concert))
+            raw.AddRange(
+                await Streamed(
+                    await memory.Entity<IBlob<Recording>>(recording.RecordingId)
+                        .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                )
+            );
+
+        Assert.Equal(
+            new byte[] { 1, 2 },
+            raw.Order()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Blob_Stream_GivesItsBytes_ForDetailsHoldingATimeADecimalAndAnArray(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await Commit(
+            memory,
+            new Recording(id, Guid.NewGuid(), DateTime.UtcNow, 61.50m, ["Ada", "Grace"]),
+            [7, 8]
+        );
+
+        Assert.Equal(
+            [7, 8],
+            await Streamed(
+                await memory.Entity<IBlob<Recording>>(id)
+                    .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+            )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Blob_Stream_GivesItsBytes_AfterItsDetailsAloneWereSaved(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await Commit(
+            memory,
+            new Poster(id, "Night"),
+            [1, 2, 3]
+        );
         var branch = memory.Branches()
             .Branch();
         await branch.Save(
-            new AsBlob<Poster>(
+            new Poster(id, "Day")
+        );
+        await branch.Commit();
+
+        Assert.Equal(
+            [1, 2, 3],
+            await Streamed(
+                await memory.Entity<IBlob<Poster>>(id)
+                    .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+            )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Branch_Save_Throws_ForDetailsWithoutABlob(IFreshMemories memories)
+    {
+        var branch = memories.Memory(new EmptyWarps())
+            .Branches()
+            .Branch();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            branch.Save(
+                new Poster(Guid.NewGuid(), "Night")
+            )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Branch_Commit_RemovesTheRawData_WhenTheDetailsAloneWereDeleted(IFreshMemories memories)
+    {
+        var writtenLocations = new List<Guid>();
+        var removed = new List<Guid>();
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed)
+        );
+        var id = Guid.NewGuid();
+        await Commit(
+            memory,
+            new Poster(id, "Night"),
+            [1]
+        );
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Delete<Poster>(id);
+        await branch.Commit();
+
+        Assert.Equal(writtenLocations, removed);
+    }
+
+    [Fact]
+    public void ScopesWith_Scope_KeepsTheRuleGivenForBlobs_OverTheRuleOfTheirDetails()
+    {
+        var blobs = new OwnerScope<IBlob<Scan>>(blob => blob.Details().OwnerId, Guid.NewGuid());
+
+        Assert.Same(
+            blobs,
+            new EmptyScopes()
+                .With(blobs)
+                .With(
+                    new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
+                ).Scope<IBlob<Scan>>()
+                .Match(scope => scope, _ => throw new InvalidOperationException("None"))
+        );
+    }
+
+    /// <summary>The bytes the given blob streams.</summary>
+    private static async Task<byte[]> Streamed<TDetails>(IBlob<TDetails> blob)
+    {
+        await using var stream = await blob.Stream();
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy);
+        return copy.ToArray();
+    }
+
+    /// <summary>Commits a blob of the given details and raw data.</summary>
+    private static async Task Commit<TDetails>(IMemory memory, TDetails details, byte[] raw)
+    {
+        var branch = memory.Branches()
+            .Branch();
+        await branch.Save<IBlob<TDetails>>(
+            new AsBlob<TDetails>(
                 details,
                 new GivenContent(
                     new MemoryStream(raw)

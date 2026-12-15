@@ -9,7 +9,7 @@ Amends [ADR-0025](0025-a-blob-streams-its-own-raw-data.md). A store keeps a blob
 - its **details**, stored as themselves, read with `Entity<Poster>`, searched with `Matching<Poster>` and scoped by an
   `IScope<Poster>` that states its condition;
 - its **location**, `BlobLocation<T>(Id, Location, DetailsFingerprint)`, naming where the raw data lies and the
-  fingerprint of the details it was saved with.
+  fingerprint of the details it belongs to, the hash of their JSON (`JsonIdentity<T>`).
 
 A branch writes both in one commit, so a blob stays atomic as ADR-0025 states. Raw data still lies under a location of
 its own, which the committed location reaches.
@@ -18,14 +18,18 @@ A blob is read as `IBlob<T>`. The read fetches the details, and `Stream()` fetch
 other details than the blob holds throws `InvalidOperationException` naming "Read the blob again"; one saved with the
 same details streams its raw data.
 
+Details saved by themselves replace those of their blob and keep its raw data; details without a blob throw
+`InvalidOperationException`. Details deleted by themselves delete their blob and its raw data.
+
 A scope over the details holds for their blobs: `ScopesWith` answers an `IBlob<T>` with a `BlobScope` deciding by the
-details.
+details, where no rule of its own for those blobs stands. Several blobs hang on one entity through details that name
+it: `Recording(RecordingId, ConcertId, …)`, read with `Matching<Recording>(each => each.ConcertId == concert)`.
 
 ## Why
 
 A scope over a blob had nothing to state its condition with: `blob.Details()` is a call, and the condition language
 reads members alone (ADR-0016). A warp handed the scopes could not hold a blob to them. Stored as themselves, the details
-carry a condition like every entity, and several blobs hang on one entity by naming it in their details.
+carry a condition like every entity.
 
 ## What was measured
 

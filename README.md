@@ -116,7 +116,9 @@ var nightly = recall.Matching<Poster>(each => each.Title == "Night");
 ```
 
 A blob opens its raw data when it streams: where a commit replaced its details since it was read, it throws "Read the
-blob again" ([ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md)).
+blob again" ([ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md)). Details saved by themselves keep the raw data
+of their blob, and details deleted by themselves delete it. Several blobs hang on one entity through details that name
+it, such as recordings that name their concert.
 
 The raw data lies in the contents the feature names, wherever the memory keeps its entities: `RamContents`,
 `FileContents`, `PostgresContents` or an `IContents` of your own, each entity in its own place or several in one. Raw

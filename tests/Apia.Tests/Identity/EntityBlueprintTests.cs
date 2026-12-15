@@ -67,7 +67,7 @@ public sealed class EntityBlueprintTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(HandWrittenIdentityTheoryMemoryBundle))]
+    [ClassData(typeof(MemberlessIdentityTheoryMemoryBundle))]
     public async Task Memory_FindsABlob_UnderTheIdAHandWrittenIdentityDerives(ITheoryMemory backend)
     {
         var memory = new EntityBlueprint<Poster>(

@@ -1,4 +1,4 @@
-using Apia.Memory.Branch.Questions;
+using Apia.Identity;
 using Apia.Memory.Entities;
 
 namespace Apia.Memory.Blobs;
@@ -22,18 +22,18 @@ public sealed class LocatedContent<TDetails>(
         return await located.Match(
             location => location.DetailsFingerprint == Fingerprint(details)
                 ? contents.Stream(location.Location)
-                : throw Replaced(id),
-            _ => throw Replaced(id)
+                : throw Outdated(id),
+            _ => throw Outdated(id)
         );
     }
 
-    /// <summary>The fingerprint of the given details, the same for every details showing the same values.</summary>
+    /// <summary>The fingerprint of the given details, the same for all details whose members hold equal values.</summary>
     private static Guid Fingerprint(TDetails details) =>
-        new ShownValuesIdentity<TDetails>()
+        new JsonIdentity<TDetails>()
             .Of(details);
 
-    /// <summary>The refusal of raw data whose blob a later commit replaced or deleted.</summary>
-    private static InvalidOperationException Replaced(Guid id) =>
+    /// <summary>The refusal of raw data that belongs to other details than the blob with the given id holds.</summary>
+    private static InvalidOperationException Outdated(Guid id) =>
         new(
             $"The blob {id} was replaced or deleted by a commit since it was read. Read the blob again."
         );

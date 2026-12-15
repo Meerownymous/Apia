@@ -99,6 +99,8 @@ public sealed class FreshPostgresMemories(string connection, int pool, IChangeSt
                 .Identity(poster => poster.PosterId);
             options.Schema.For<Scan>()
                 .Identity(scan => scan.ScanId);
+            options.Schema.For<Recording>()
+                .Identity(recording => recording.RecordingId);
         });
 
     private static string Pooled(string connection, int pool) =>

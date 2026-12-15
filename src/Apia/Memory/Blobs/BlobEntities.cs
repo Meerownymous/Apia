@@ -18,12 +18,12 @@ public sealed class BlobEntities<TDetails>(
 )
     : IEntities<IBlob<TDetails>>
 {
-    public async Task<OneOf<IBlob<TDetails>, NotFound>> Entity(Guid id) => await
-        details.Entity(id)
-            .Match(
-                OneOf<IBlob<TDetails>, NotFound> (found) => Blob(id, found, locations, contents),
-                missing => missing
-            );
+    public async Task<OneOf<IBlob<TDetails>, NotFound>> Entity(Guid id) =>
+        await details.Entity(id) is { Value: TDetails found }
+            ? OneOf<IBlob<TDetails>, NotFound>.FromT0(
+                Blob(id, found, locations, contents)
+            )
+            : new NotFound(id);
 
     public IAsyncEnumerable<IBlob<TDetails>> All() =>
         details.All()
