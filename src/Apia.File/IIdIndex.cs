@@ -9,16 +9,13 @@ public interface IIdIndex
     Task<IndexedPlaces> Places(IReadOnlyCollection<Guid> ids);
 
     /// <summary>
-    /// Every entity the index names, in index order, as it stands when the task completes; the stream reads that
-    /// state on while later ones are written, and lets go of its files when it ends.
+    /// Every entity the index names, in index order; the stream keeps reading its state while later ones are written.
     /// </summary>
     Task<IndexedBodies> Entities();
 
     /// <summary>
-    /// The steps that make the index hold these changes at this sequence, a later change of an id winning over
-    /// an earlier one: the bodies appended or copied afresh and the index written beside its target, both left
-    /// pending, and the bodies a copy replaces, which wait for the readers up to the waited generation. Every
-    /// entity the changes leave alone keeps its stored bytes.
+    /// The steps that make the index hold these changes at this sequence; a later change of an id wins over an earlier
+    /// one.
     /// </summary>
     Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> MergeSteps(
         IEnumerable<OneOf<EntitySave, EntityRemoval>> changes,

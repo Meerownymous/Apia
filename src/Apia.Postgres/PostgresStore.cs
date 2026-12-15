@@ -15,10 +15,7 @@ using OneOf;
 #pragma warning disable CS8714
 namespace Apia.Postgres;
 
-/// <summary>
-/// Entities in the given Marten session, read row by row; a write is queued in the session.
-/// </summary>
-/// <remarks>The identity agrees with the id member Marten is configured with.</remarks>
+/// <summary>A store of entities in the given Marten session; a write is queued in the session.</summary>
 public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> identity) : IStore<T>
 {
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) =>
@@ -99,8 +96,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     }
 
     /// <summary>
-    /// Stores each entity in the session and deletes each id, in the order Postgres sorts their ids in: of two commits
-    /// that write the same rows in one order, the later one waits for the earlier.
+    /// Stores each entity in the session and deletes each id, in the order Postgres sorts their ids in.
     /// </summary>
     private void QueueEach(IEnumerable<T> saved, IEnumerable<Guid> removed)
     {
@@ -113,7 +109,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             change.Queue();
     }
 
-    /// <summary>Queues the lock of every stored row among the ids, row after row in the order Postgres sorts ids in.</summary>
+    /// <summary>Queues the lock of every stored row among the ids, in the order Postgres sorts ids in.</summary>
     private void QueueLocks(IDocumentType mapping, Guid[] ids)
     {
         // Read through the key, the lock touches the rows it writes and no other.
@@ -200,8 +196,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         );
 
     /// <summary>
-    /// The given condition, comparing an enum member with each value where it asks a collection to hold the member;
-    /// Npgsql refuses an array of an enum.
+    /// The given condition, comparing an enum member with each value where it asks a collection to hold the member.
     /// </summary>
     private sealed class EnumComparingCondition(Expression<Func<T, bool>> condition) : ConditionEnvelope<T>(
         () =>
@@ -237,7 +232,9 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                     Expression.Constant(false)
                 ).Aggregate(Expression.OrElse);
 
-        /// <summary>Whether the member equals the value, both as the number beneath the enum, as C# writes it.</summary>
+        /// <summary>
+        /// Whether the member equals the value, both as the number beneath the enum, as C# writes it.
+        /// </summary>
         private static Expression Comparison(MemberExpression member, object value) =>
             Expression.Equal(
                 Expression.Convert(member, typeof(int)),

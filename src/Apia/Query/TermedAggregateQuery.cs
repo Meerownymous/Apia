@@ -4,10 +4,7 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>
-/// An aggregate query asked with the given terms, answering as the given function does and handing the terms to a warp
-/// made for them.
-/// </summary>
+/// <summary>An aggregate query with terms, which answers by itself or through a warp made for the same terms.</summary>
 public sealed class TermedAggregateQuery<TTerms, T>(
     TTerms terms,
     Func<TTerms, IRecall, IAsyncEnumerable<T>> results

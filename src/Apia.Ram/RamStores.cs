@@ -6,12 +6,12 @@ using Apia.Memory.Store;
 
 namespace Apia.Ram;
 
-/// <summary>Stores in the process, all staging their writes in the given change set, each indexing what the given indexes name.</summary>
+/// <summary>Stores in the process, which stage their writes in one change set and index what the indexes name.</summary>
 public sealed class RamStores(IIdentities identities, IIndexes indexes, IWritingChangeSet changeSet) : IStores
 {
     private readonly ConcurrentDictionary<Type, object> stores = new();
 
-    /// <summary>Stores in the process without an index, all staging their writes in the given change set.</summary>
+    /// <summary>Stores in the process without an index.</summary>
     public RamStores(IIdentities identities, IWritingChangeSet changeSet)
         : this(identities, new EmptyIndexes(), changeSet)
     {

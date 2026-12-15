@@ -10,7 +10,7 @@ using Timelines.UseCases.Tags;
 
 namespace Timelines.UseCases.Posts.Tagging;
 
-/// <summary>Labels a post of the person; the same label on the same post is one tag.</summary>
+/// <summary>Labels a post of the person, where the same label on the same post is one tag.</summary>
 public sealed class PostTagging(IBranches branches)
     : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
     {
@@ -43,7 +43,7 @@ public sealed class PostTagging(IBranches branches)
             wish.Label
         );
 
-    /// <summary>The id of a tag derived from its post and label: the same label on the same post has one id.</summary>
+    /// <summary>The identity of a tag, one for each post and label.</summary>
     private sealed class TagIdentityFromPostAndLabel() : IdentityEnvelope<Wish>(
         new AsIdentity<Wish>(wish =>
             new Guid(

@@ -4,9 +4,7 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>The change set of the files of one directory.</summary>
-/// <param name="directory">The directory the files lie in.</param>
 /// <param name="visible">The guard that the moves run under.</param>
-/// <param name="log">The log the changed entities are appended to.</param>
 public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICommitLog log) : IFileChangeSet
 {
     private const string COMPLETE_MARK = ".";
@@ -127,8 +125,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
     }
 
     /// <summary>
-    /// The entities the log or the change set touches, by the directory and name they are kept under, each with what
-    /// changed: the bytes of what the log holds, read from the log, and over them the change set.
+    /// The entities the log or the change set touches, each with its changes; the change set wins over the log.
     /// </summary>
     private async Task<IReadOnlyList<(EntityLog Log, IEnumerable<OneOf<EntitySave, EntityRemoval>> Changes)>> Merged(LogState state)
     {
@@ -265,8 +262,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
     }
 
     /// <summary>
-    /// Carries out what the log and the list of the directory leave waiting, once their readers have finished; one
-    /// task at a time settles.
+    /// Carries out what the log and the list of the directory leave waiting, once their readers have finished.
     /// </summary>
     private async Task Settle(LogState state)
     {
@@ -315,8 +311,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
     }
 
     /// <summary>
-    /// Overwrites and deletes what the directory's list of waiting steps names, as far as its readers have finished,
-    /// flushed to the disk, and records the others.
+    /// Overwrites and deletes the waiting steps of the directory whose readers have finished, and records the others.
     /// </summary>
     private async Task SettleDeferred()
     {
@@ -451,8 +446,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
     }
 
     /// <summary>
-    /// Writes these lines beside a file, flushed to the disk, and moves them over it, so that the file holds
-    /// either all of them or what it held before.
+    /// Writes these lines beside a file and moves them over it; the file holds all of them or what it held before.
     /// </summary>
     private async Task Write(string path, string draftPath, IEnumerable<string> lines)
     {
@@ -548,7 +542,7 @@ public sealed class DirectoryFileChangeSet(string directory, IGuard visible, ICo
     private static Readers Waiting(OneOf<Erasure, Leftover> step) =>
         step.Match(erasure => erasure.Waiting, leftover => leftover.Waiting);
 
-    /// <summary>Overwrites these bytes of one file with spaces, front to back, flushed to the disk where asked.</summary>
+    /// <summary>Overwrites these bytes of one file with spaces, flushed to the disk where asked.</summary>
     private static void Erase(string file, IReadOnlyCollection<Erasure> erasures, bool flushed)
     {
         var spaces = new byte[erasures.Max(erasure => erasure.Length)];

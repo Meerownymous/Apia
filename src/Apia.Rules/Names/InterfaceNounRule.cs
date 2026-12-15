@@ -8,8 +8,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Apia.Rules.Names;
 
 /// <summary>
-/// Reports a class that carries the bare name of its interface, or leaves out the noun of that interface, in its
-/// number. Interfaces of System and Xunit pass, and so do those whose classes are named for a fact or a deed.
+/// Reports a class that has the bare name of its interface or leaves out its noun; interfaces of System and Xunit
+/// pass.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceNounRule : DiagnosticAnalyzer
@@ -24,7 +24,7 @@ public sealed class InterfaceNounRule : DiagnosticAnalyzer
     );
 
     // A condition is named for the fact it states, a use case for what it does.
-    private readonly ImmutableHashSet<string> namedOtherwise = ImmutableHashSet.Create("ICondition", "IUseCase");
+    private readonly ImmutableHashSet<string> namedOtherwise = ImmutableHashSet.Create("ICondition", "IFact", "IUseCase");
 
     // Collections, resources and test data are whatever they hold.
     private readonly ImmutableHashSet<string> generalNamespaces = ImmutableHashSet.Create("System", "Xunit");
@@ -60,7 +60,7 @@ public sealed class InterfaceNounRule : DiagnosticAnalyzer
         )
             .Cast<INamedTypeSymbol>();
 
-    /// <summary>Whether the classes of the interface carry its noun: one ending in -able names a trait.</summary>
+    /// <summary>Whether the classes of the interface have its noun: one ending in -able names a trait.</summary>
     private bool HasNoun(INamedTypeSymbol contract) =>
         !generalNamespaces.Contains(
             contract.ContainingNamespace.ToDisplayString()
@@ -69,7 +69,9 @@ public sealed class InterfaceNounRule : DiagnosticAnalyzer
         && !namedOtherwise.Contains(contract.Name)
         && !contract.Name.EndsWith("able");
 
-    /// <summary>Whether the type's name holds the noun of the interface, and a word beside the interface's name.</summary>
+    /// <summary>
+    /// Whether the name of the class holds the noun of the interface, and a word beside the name of the interface.
+    /// </summary>
     private static bool IsNamedAfter(INamedTypeSymbol type, INamedTypeSymbol contract) =>
         $"I{type.Name}" != contract.Name
         && Words(type.Name)

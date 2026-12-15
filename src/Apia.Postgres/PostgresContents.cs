@@ -8,10 +8,7 @@ using NpgsqlTypes;
 namespace Apia.Postgres;
 
 /// <summary>
-/// Contents in a table of the given schema, reached through the connections the given function opens, one row per
-/// bounded part. Raw data is copied in with one statement and streamed back part by part, so no more than a few parts
-/// are held in process at once. A stream states its length and seeks to any offset by reading again from the part it
-/// lies in; it holds a connection from its first read until it is read to its end, sought or disposed.
+/// Contents in a table of the given schema, one row per bounded part; an open stream holds a connection.
 /// </summary>
 public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<string> schema) : IContents
 {
@@ -28,7 +25,9 @@ public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<str
     {
     }
 
-    /// <summary>The contents in the given schema of the database at the connection string, through a pool of their own.</summary>
+    /// <summary>
+    /// The contents in the given schema of the database at the connection string, with a pool of their own.
+    /// </summary>
     public PostgresContents(string connection, string schema)
         : this(
             new Lazy<NpgsqlDataSource>(() => NpgsqlDataSource.Create(connection)),
@@ -246,7 +245,7 @@ public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<str
         return filledBytes;
     }
 
-    /// <summary>Hands the rows' parts to the pipe one by one, ending where its reader stops reading.</summary>
+    /// <summary>Gives the parts of the rows to the pipe one by one, ending where its reader stops reading.</summary>
     private static async Task Pump(NpgsqlConnection connection, NpgsqlDataReader rows, PipeWriter pipe)
     {
         try
@@ -274,8 +273,7 @@ public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<str
     private sealed record RawDataPart(long Length, Stream Data);
 
     /// <summary>
-    /// Raw data of the given length, read from its first byte on through the given stream, and from the parts that
-    /// the given function opens. A seek to another offset opens the part that offset lies in and passes over the bytes
+    /// Raw data of the given length as a stream; a seek opens the part its offset lies in and passes over the bytes
     /// before it.
     /// </summary>
     private sealed class SeekableRawDataStream(long length, Stream first, Func<int, Task<Stream>> partAsStream) : Stream
@@ -344,7 +342,9 @@ public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<str
             base.Dispose(disposing);
         }
 
-        /// <summary>The reader, opened at the part of the position and read up to the position, where it lies elsewhere.</summary>
+        /// <summary>
+        /// The reader, opened at the part of the position and read up to it, where it lies elsewhere.
+        /// </summary>
         private async Task Aligned(CancellationToken cancellation)
         {
             if (readerPosition != position)

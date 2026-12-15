@@ -21,7 +21,10 @@ public sealed class AllocationDeletion(IBranches branches, IScopes scopes)
                 allocation.Match(foundAllocation => true, _ => false),
                 () => new NoSuchAllocation(wish.AllocationId)
             ).Require(
-                allocation.Match(scopes.CanDelete, _ => false),
+                allocation.Match(
+                    new EntityScope<Allocation>(scopes).CanDelete,
+                    _ => false
+                ),
                 () => new NotInTeam(employeeId)
             ).Then(async () =>
             {

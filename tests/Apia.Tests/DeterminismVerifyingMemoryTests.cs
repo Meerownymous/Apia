@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Apia.Tests;
 
-/// <summary>The memory around a memory asks every query twice, and throws where the two answers differ with nothing written.</summary>
+/// <summary>A determinism verifying memory asks every query twice and throws where the two answers differ.</summary>
 public sealed class DeterminismVerifyingMemoryTests
 {
     [Fact]

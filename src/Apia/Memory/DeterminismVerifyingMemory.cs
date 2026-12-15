@@ -10,16 +10,10 @@ using OneOf;
 namespace Apia.Memory;
 
 /// <summary>
-/// The given memory, whose recall and every branch of it ask each query twice, and throw where the two answers differ
-/// and nothing was written through it beside the asks.
+/// The given memory, which asks each query twice and throws InvalidOperationException where the two answers differ.
 /// </summary>
 /// <remarks>
-/// Both asks hand the given memory the query as it is, so a warp of it is asked twice as well. An aggregate's answers
-/// are compared as a multiset of the results, a projection's as JSON in order. An answer that shows no values, such as
-/// a blob, passes. A query that throws the first time throws as it does; one that throws the second time throws an
-/// InvalidOperationException naming the query, unless it was cancelled. Where a save, a delete or a commit of a branch
-/// of it runs while a query is asked, the first answer passes. A branch notes both asks as questions, and its commit
-/// names a changed one as often as it was asked.
+/// A query that throws when asked again throws InvalidOperationException naming it; an answer beside a write passes.
 /// </remarks>
 public sealed class DeterminismVerifyingMemory : MemoryEnvelope
 {
@@ -104,10 +98,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
             return first;
         }
 
-        /// <summary>
-        /// The answers of two asks, the first standing for a second ask that throws beside a write; one that throws
-        /// without a write is answered by an exception naming the query, a cancellation excepted.
-        /// </summary>
+        /// <summary>The answers of two asks; a second ask that throws beside a write answers as the first.</summary>
         private static async Task<(List<T> First, List<T> Second)> TwoAnswers<T>(Func<bool> quiet, Func<Task<List<T>>> ask, object query)
         {
             var first = await ask();
@@ -139,7 +130,9 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
                     .Zip(second)
                     .All(pair => ReferenceEquals(pair.First, pair.Second));
 
-        /// <summary>Whether the fingerprints of both answers are equal, or the first differs from its own repeat, as an answer that shows no values does.</summary>
+        /// <summary>
+        /// Whether the fingerprints of both answers are equal, or the first differs from its own repeat.
+        /// </summary>
         private static async Task<bool> FingerprintsAgree<T>(List<T> first, List<T> second, IRecall recall)
         {
             var firstFingerprint = await Fingerprint(first, recall);
@@ -211,7 +204,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
                 : outcome;
         }
 
-        /// <summary>The answers as often as they were asked of this branch: half of those that are alike, the odd one included.</summary>
+        /// <summary>The answers as often as they were asked: half of those alike, the odd one included.</summary>
         private static IReadOnlyCollection<ChangedAnswer> AskedAnswers(IReadOnlyCollection<ChangedAnswer> answers) =>
             answers
                 .GroupBy(answer => answer)

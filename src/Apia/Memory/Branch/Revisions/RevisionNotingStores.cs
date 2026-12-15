@@ -5,8 +5,7 @@ using Apia.Memory.Store;
 namespace Apia.Memory.Branch.Revisions;
 
 /// <summary>
-/// The given stores, noting every revision of the entities they read, as read in the given stagings; an entity
-/// without an identity has no revision.
+/// The given stores, noting every revision of the entities they read; an entity without an identity has no revision.
 /// </summary>
 public sealed class RevisionNotingStores(IStores inner, IIdentities identities, IStagings stagings) : IStores
 {

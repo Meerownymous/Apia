@@ -11,36 +11,21 @@ using Xunit;
 
 namespace Apia.Tests;
 
-public sealed class StaleSmartsTests
+public sealed class StaleAnswersTests
 {
     [Fact]
-    public async Task AnswerChanged_IsTrue_ForTheAggregateAnsweredDifferently() =>
-        Assert.True(
-            (await StaleOutcome())
-                .AnswerChanged(new AllPostsQuery())
+    public async Task Answers_NameTheAggregateAnsweredDifferently() =>
+        Assert.Contains(
+            new ChangedAnswer($"{new AllPostsQuery()}"),
+            (await StaleOutcome()).Answers
         );
 
     [Fact]
-    public async Task AnswerChanged_IsFalse_ForTheAggregateAnsweredTheSame() =>
-        Assert.False(
-            (await StaleOutcome())
-                .AnswerChanged(new AllEntitiesQuery<User>())
+    public async Task Answers_LeaveOutTheAggregateAnsweredTheSame() =>
+        Assert.DoesNotContain(
+            new ChangedAnswer($"{new AllEntitiesQuery<User>()}"),
+            (await StaleOutcome()).Answers
         );
-
-    [Fact]
-    public void AnswerChanged_IsTrue_ForTheProjectionAnsweredDifferently()
-    {
-        var query = new PostCountQuery(Guid.NewGuid());
-
-        Assert.True(
-            new Stale(
-                [],
-                [
-                    new ChangedAnswer($"{query}")
-                ]
-            ).AnswerChanged(query)
-        );
-    }
 
     /// <summary>What came of a commit, within a scope, that rests on all users and on all posts, one of which arrived meanwhile.</summary>
     private static async Task<Stale> StaleOutcome()

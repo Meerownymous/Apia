@@ -44,7 +44,9 @@ public sealed class PlainCommentRule : DiagnosticAnalyzer
                 );
     }
 
-    /// <summary>Whether the trivia is a doc comment, which is an ordinary one where the build writes no documentation.</summary>
+    /// <summary>
+    /// Whether the trivia is a doc comment, which is an ordinary one where the build writes no documentation.
+    /// </summary>
     private static bool IsDocComment(SyntaxTrivia trivia) =>
         trivia.ToFullString()
             .TrimStart()

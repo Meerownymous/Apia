@@ -5,8 +5,7 @@ using OneOf;
 namespace Apia.Memory.Blobs;
 
 /// <summary>
-/// The rule over blobs that the given scope of their details states: a blob of those details is visible, writable and
-/// deletable where its details are.
+/// The scope of blobs: a blob is visible, writable and deletable where the given scope lets its details be.
 /// </summary>
 public sealed class BlobScope<TDetails, TBlob>(IScope<TDetails> details) : IScope<TBlob>
 {

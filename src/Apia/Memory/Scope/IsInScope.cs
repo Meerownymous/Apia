@@ -4,8 +4,7 @@ using Apia.Memory.Entities;
 namespace Apia.Memory.Scope;
 
 /// <summary>
-/// The condition the scopes state for an entity, one that every entity meets where no scope covers it
-/// or its scope answers <see cref="IScope{T}.Includes"/> alone.
+/// The condition of an entity's scope, which every entity meets where no scope covers it or its scope has no condition.
 /// </summary>
 public sealed class IsInScope<T>(IScopes scopes)
     : ConditionEnvelope<T>(() =>

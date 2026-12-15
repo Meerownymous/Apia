@@ -3,8 +3,8 @@ using Npgsql;
 namespace Apia.Test.Shared.Databases;
 
 /// <summary>
-/// A Postgres database on the server whose connection string the environment variable holds; once created, the
-/// variable names this database until it is dropped. Where the variable is unset, nothing is created.
+/// A Postgres database that the given environment variable names from its creation to its drop; unset, nothing is
+/// created.
 /// </summary>
 public sealed class TemporaryPostgresDatabase(string variable) : ITemporaryDatabase
 {

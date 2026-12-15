@@ -8,7 +8,9 @@ using OneOf;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>The given branch, answering a repeated read by id with the entity it read before, until it saves or deletes.</summary>
+/// <summary>
+/// The given branch, answering a repeated read by id with the entity it read before, until it saves or deletes.
+/// </summary>
 public sealed class RememberingBranch(IBranch inner) : IBranch
 {
     private Lazy<IRecall> recall = new(() => new RememberingRecall(inner.Recall()));

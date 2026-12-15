@@ -31,7 +31,9 @@ public sealed class QuestionForbiddingBranches(IBranches inner) : BranchesEnvelo
         public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
     }
 
-    /// <summary>The given recall, which reads by id alone: a query or a stream of entities throws an UnauthorizedAccessException.</summary>
+    /// <summary>
+    /// The given recall, which reads by id alone: a query or a stream of entities throws UnauthorizedAccessException.
+    /// </summary>
     private sealed class QuestionForbiddingRecall(IRecall inner) : IRecall
     {
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => throw new UnauthorizedAccessException();

@@ -5,7 +5,7 @@ using OneOf;
 
 namespace Apia.Test.Shared.Seeding;
 
-/// <summary>The given plantables as one, planted whole; of two entities under one id the later one is saved.</summary>
+/// <summary>Several plantables as one; of two entities under one id the later one is saved.</summary>
 public sealed class Scenario(params IPlantable[] parts) : IPlantable
 {
     public async Task Stage(IBranch branch)

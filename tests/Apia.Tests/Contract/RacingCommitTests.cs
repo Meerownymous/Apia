@@ -8,8 +8,7 @@ using Xunit;
 namespace Apia.Tests.Contract;
 
 /// <summary>
-/// Commits racing at one instant: one commits per contested entity or answer, all commit where their entities are
-/// disjoint, and a stale one writes nothing.
+/// Of commits racing at one instant, one commits per contested entity or answer, and a stale one writes nothing.
 /// </summary>
 public sealed class RacingCommitTests
 {

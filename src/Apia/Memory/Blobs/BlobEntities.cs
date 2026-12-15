@@ -6,11 +6,8 @@ using OneOf;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>
-/// Blobs, their details from the given entities and their raw data from the given contents, under the location the
-/// given locations keep for each: a blob read by id reads its location beside its details, a blob read as a whole when
-/// it is opened. A read by condition throws InvalidOperationException.
-/// </summary>
+/// <summary>Blobs, their details from the given entities and their raw data from the contents.</summary>
+/// <remarks>A read by condition throws InvalidOperationException.</remarks>
 public sealed class BlobEntities<TDetails>(
     IIdentity<TDetails> identity,
     IEntities<TDetails> details,
@@ -48,7 +45,7 @@ public sealed class BlobEntities<TDetails>(
     public IAsyncEnumerable<IBlob<TDetails>> Matching(params Expression<Func<IBlob<TDetails>, bool>>[] conditions) =>
         throw Refusal();
 
-    /// <summary>The blob of the given details, its raw data under the location the given function reads.</summary>
+    /// <summary>The blob of the given details, its raw data under the location that the function reads.</summary>
     private static AsBlob<TDetails> Blob(
         Guid id,
         TDetails found,

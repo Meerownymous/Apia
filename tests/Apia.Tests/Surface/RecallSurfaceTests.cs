@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Apia.Tests.Surface;
 
-/// <summary>The two sides of a memory stay apart: a recall hands out reads, a branch hands out its own recall.</summary>
+/// <summary>The two sides of a memory stay apart: a recall gives reads, a branch gives its own recall.</summary>
 public sealed class RecallSurfaceTests
 {
     [Theory]

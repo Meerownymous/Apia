@@ -8,7 +8,9 @@ namespace Apia.Memory.Blobs;
 public sealed class BlobBranches<TDetails>(IContents contents, IIdentity<TDetails> identity, IMemory inner)
     : BranchesEnvelope(() => Tidied(contents, identity, inner, [], []))
 {
-    /// <summary>A branch of the memory, the raw data it writes and the raw data it leaves without a blob noted in these lists.</summary>
+    /// <summary>
+    /// A branch of the memory, noting the raw data it writes and the raw data it leaves without a blob.
+    /// </summary>
     private static IBranch Tidied(
         IContents contents,
         IIdentity<TDetails> identity,

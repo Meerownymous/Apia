@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.Identity;
 
-/// <summary>The given identities as one, the later one holding for an entity two of them identify.</summary>
+/// <summary>The given identities as one; where two know an entity, the later one answers.</summary>
 public sealed class JoinedIdentities(params IIdentities[] given) : IIdentities
 {
     public OneOf<EntityId<T>, None> Identity<T>()

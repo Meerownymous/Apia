@@ -10,7 +10,6 @@ namespace Apia.File;
 /// <summary>
 /// The commit log of one directory, kept in <c>.apia.&lt;generation&gt;.log</c>: a head, and a frame for each commit.
 /// </summary>
-/// <param name="directory">The directory the log lies in.</param>
 public sealed class FileCommitLog(string directory) : ICommitLog
 {
     // A head names the sequence the log starts at. A frame names its sequence and length, the changed entities with their
@@ -166,7 +165,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             : Framed(knownState, bytes, knownState.Length);
     }
 
-    /// <summary>The state of a log read from its first byte: its head, where it stands whole, and its frames.</summary>
+    /// <summary>The state of a log read from its first byte: its head, where it is whole, and its frames.</summary>
     private static LogState Headed(LogState knownState, byte[] bytes) =>
         bytes.Length >= HEAD_BYTES
             ? Number(
@@ -184,8 +183,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             : knownState;
 
     /// <summary>
-    /// The state with the whole frames among these bytes added, the bytes starting at this offset of the log;
-    /// the last of them counts only where its checksum holds.
+    /// The state with the whole frames among these bytes added; the last one counts only where its checksum holds.
     /// </summary>
     private static LogState Framed(LogState knownState, byte[] bytes, long offset)
     {
@@ -194,7 +192,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             .Aggregate(knownState, (state, frame) => Added(state, bytes, frame, offset));
     }
 
-    /// <summary>Every frame these bytes hold whole, front to back, by where it starts, its sequence and length.</summary>
+    /// <summary>Every frame these bytes hold whole, front to back.</summary>
     private static IReadOnlyList<FrameSpan> Frames(byte[] bytes)
     {
         var frames = new List<FrameSpan>();
@@ -214,7 +212,9 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         return frames;
     }
 
-    /// <summary>The frame starting at this offset of the bytes where they hold it whole, or <see cref="None"/>.</summary>
+    /// <summary>
+    /// The frame starting at this offset of the bytes where they hold it whole, or <see cref="None"/>.
+    /// </summary>
     private static OneOf<FrameSpan, None> Whole(byte[] bytes, long at) =>
         bytes.Length - at >= FRAME_HEAD_BYTES
             ? Opened(
@@ -228,7 +228,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             )
             : new None(typeof(FrameSpan));
 
-    /// <summary>The frame a head spells, starting at this offset, or <see cref="None"/> where the bytes spell no head.</summary>
+    /// <summary>The frame a head spells at this offset, or <see cref="None"/> where the bytes spell no head.</summary>
     private static OneOf<FrameSpan, None> Opened(ReadOnlySpan<byte> head, long at) =>
         head[0] == (byte)'F' && head[1] == (byte)' ' && head[FRAME_LENGTH_START - 1] == (byte)' ' && head[^1] == (byte)'\n'
             ? Spelled(
@@ -242,7 +242,9 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             )
             : new None(typeof(FrameSpan));
 
-    /// <summary>The frame of these numbers, or <see cref="None"/> where one of them spells no number or the length is too great.</summary>
+    /// <summary>
+    /// The frame of these numbers, or <see cref="None"/> where one spells no number or the length is too great.
+    /// </summary>
     private static OneOf<FrameSpan, None> Spelled(OneOf<long, None> sequence, OneOf<long, None> length, long at) =>
         sequence.Match(
             sequence =>
@@ -404,6 +406,6 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             ? number
             : new None(typeof(long));
 
-    /// <summary>A frame within bytes read from the log: where it starts, its sequence and the length of its body.</summary>
+    /// <summary>A frame within bytes read from the log.</summary>
     private sealed record FrameSpan(long Start, long Sequence, int BodyLength);
 }

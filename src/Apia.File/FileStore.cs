@@ -9,9 +9,7 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// Entities kept in files; a write is staged in the given change set, reads run beside each other, All streams one state
-/// to its end, and Matching reads only the entities whose values <see cref="IndexedValues{T}"/> finds asked of an index,
-/// and none where a condition is the constant false.
+/// A store of entities in files, which stages a write in the given change set; All streams one state to its end.
 /// </summary>
 public sealed class FileStore<T>(
     IIdentity<T> identity,
@@ -22,7 +20,7 @@ public sealed class FileStore<T>(
 )
     : IStore<T>
 {
-    /// <summary>Entities kept in files without an index.</summary>
+    /// <summary>A store of entities in files without an index.</summary>
     public FileStore(IIdentity<T> identity, IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files)
         : this(identity, [], changeSet, guard, files)
     {
@@ -53,7 +51,9 @@ public sealed class FileStore<T>(
             ? AsyncEnumerable.Empty<T>()
             : Indexed(conditions);
 
-    /// <summary>The entities meeting every condition, read through the first index they ask of, else all of them.</summary>
+    /// <summary>
+    /// The entities meeting every condition, read through the first index they ask of, else all of them.
+    /// </summary>
     private IAsyncEnumerable<T> Indexed(Expression<Func<T, bool>>[] conditions) =>
         new IndexedValues<T>(indexes, conditions)
             .Select(asked =>

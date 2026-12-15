@@ -7,7 +7,7 @@ namespace Apia.Query;
 /// <summary>A projection query that answers as the one given.</summary>
 public abstract class ProjectionQueryEnvelope<T>(IProjectionQuery<T> inner) : IProjectionQuery<T>
 {
-    /// <summary>The query that answers as the given function does, made for no warp.</summary>
+    /// <summary>A query that answers as the given function does; no warp answers it.</summary>
     public ProjectionQueryEnvelope(Func<IRecall, Task<T>> recallAsResult)
         : this(
             new AsProjectionQuery<T>(recallAsResult)

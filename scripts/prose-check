@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Holds a text to its form and its limits (docs/writing.md).
+
+usage: prose-check adr FILE... | readme FILE | issue FILE | pr FILE
+"""
+import re
+import sys
+
+SENTENCE_WORDS = 25
+FORMS = {
+    "adr": (["Decision", "Why", "Consequences"], 250, ["Format", "Measured"]),
+    "issue": (["Why", "Wish", "Done when"], 150, []),
+    "pr": (["What", "Why", "Verified"], 120, []),
+}
+README_SENTENCES = 4
+BLOCK = "\n\n@@block@@\n\n"
+
+
+def prose(text, mark=""):
+    """The text with front matter, code, tables, links and headings left out, the given mark in place of each block."""
+    text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)
+    text = re.sub(r"```.*?```", mark, text, flags=re.S)
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    text = re.sub(r"(^\s*\|.*\n)+", mark + "\n", text, flags=re.M)
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"`[^`]*`", "code", text)
+    return text
+
+
+def sections(text):
+    """The body under each `## Heading`, the text ahead of the first under ''."""
+    parts = re.split(r"^## +(.+?)\s*$", text, flags=re.M)
+    found = {"": parts[0]}
+    found.update(zip(parts[1::2], parts[2::2]))
+    return found
+
+
+def sentences(body):
+    body = re.sub(r"^#+ .*$", "", body, flags=re.M)
+    body = re.sub(r"^\s*[-*] ", ". ", body, flags=re.M)
+    return [s.strip() for s in re.split(r"(?<=[.!?:;])\s+|\n\s*\n", body) if re.search(r"\w", s)]
+
+
+def words(body):
+    return len(re.findall(r"[\w'’-]+", re.sub(r"^#+ .*$", "", body, flags=re.M)))
+
+
+def long_sentences(body):
+    return [s for s in sentences(body) if words(s) > SENTENCE_WORDS]
+
+
+def form_faults(kind, text):
+    blocks, limit, free = FORMS[kind]
+    found = sections(prose(text))
+    faults = [f"the block '## {block}' is missing" for block in blocks if block not in found]
+    counted = sum(words(body) for name, body in found.items() if name not in free)
+    if counted > limit:
+        faults.append(f"{counted} words, the limit is {limit}")
+    for name, body in found.items():
+        if name not in free:
+            faults += [f"a sentence of {words(s)} words: {s[:60]}…" for s in long_sentences(body)]
+    return faults
+
+
+def readme_faults(text):
+    faults = []
+    for name, body in sections(prose(re.sub(r"^###+ ", "## ", text, flags=re.M), BLOCK)).items():
+        for stretch in body.split(BLOCK):
+            count = len(re.findall(r"[.!?](\s|$)", re.sub(r"^#+ .*$", "", stretch, flags=re.M)))
+            if count > README_SENTENCES:
+                faults.append(
+                    f"'{name or 'the opening'}' has {count} sentences in a row, the limit is {README_SENTENCES}"
+                )
+            faults += [f"'{name}': a sentence of {words(s)} words: {s[:60]}…" for s in long_sentences(stretch)]
+    return faults
+
+
+def main(kind, paths):
+    failed = False
+    for path in paths:
+        text = open(path, encoding="utf-8").read()
+        for fault in readme_faults(text) if kind == "readme" else form_faults(kind, text):
+            failed = True
+            print(f"{path}: {fault}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3 or sys.argv[1] not in (*FORMS, "readme"):
+        sys.exit(__doc__)
+    sys.exit(main(sys.argv[1], sys.argv[2:]))

@@ -12,7 +12,7 @@ public sealed class IdNotingIdentity<T>(IIdentity<T> inner, List<Guid> resolvedI
     )
 )
 {
-    /// <summary>That id, once it stands among the resolved ones.</summary>
+    /// <summary>The given id, noted among the resolved ones.</summary>
     private static Guid Noted(Guid id, List<Guid> resolvedIds)
     {
         resolvedIds.Add(id);

@@ -10,10 +10,8 @@ using Apia.Memory.Store;
 namespace Apia.File;
 
 /// <summary>
-/// The files of entities: their index and bodies, read together with what a log holds of them. A read of one id
-/// costs the same short time however many entities there are, a read of the values of a member costs one read of
-/// every entity for each state of the index of ids and a read of each entity found after it, and a directory in the
-/// format of an earlier version throws InvalidOperationException.
+/// The files of entities, their index and bodies; a directory in the format of an earlier version throws
+/// InvalidOperationException.
 /// </summary>
 public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
     : IEntityFiles<T>
@@ -155,9 +153,7 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
             .ToList();
     }
 
-    /// <summary>
-    /// The ids by value of the member, for the index of ids as it stands, leaving out what the log holds an entry of.
-    /// </summary>
+    /// <summary>The ids by value of the member in the present index of ids, without the ids the log holds.</summary>
     private async Task<MemberIds> Known(MemberInfo member, EntityLog entries)
     {
         var generation = (await idIndex.Value.Places([])).Generation;
@@ -289,8 +285,7 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
     }
 
     /// <summary>
-    /// Whether the place starts right behind the newline that ends the erased bytes, and the run reaching over it
-    /// stays within what one erasure overwrites.
+    /// Whether the place starts right behind the erased bytes and their run stays within one erasure.
     /// </summary>
     private static bool Adjoins(Erasure erasure, StoredPlace place) =>
         erasure.File == place.File
@@ -333,8 +328,8 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
         System.IO.File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
     /// <summary>
-    /// Every entity of a state in index order: what the index names and the log leaves alone, merged with what the log
-    /// saved; the marks and the log are let go of at the end of the stream.
+    /// Every entity of a state in index order, with the saves of the log; the marks and the log are let go at the
+    /// end.
     /// </summary>
     private async IAsyncEnumerable<Versioned<T>> Streamed(
         IAsyncEnumerable<StoredEntity> indexedEntities,
@@ -422,10 +417,7 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
             : throw new EndOfStreamException($"The files of {name.Value} end before the bytes their index or log names.");
     }
 
-    /// <summary>
-    /// The ids of the entities by the value their member holds, read by the given function, in a state of the index of
-    /// ids.
-    /// </summary>
+    /// <summary>The ids of the entities by the value their member holds, in one state of the index of ids.</summary>
     private sealed record MemberIds(
         long Generation,
         Func<T, object?> EntityAsValue,

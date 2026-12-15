@@ -7,7 +7,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Apia.Rules.Flow;
 
-/// <summary>Warns of each return statement a method, accessor, local function or lambda holds beyond its first.</summary>
+/// <summary>
+/// Warns of each return statement a method, accessor, local function or lambda holds beyond its first.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SingleReturnRule : DiagnosticAnalyzer
 {

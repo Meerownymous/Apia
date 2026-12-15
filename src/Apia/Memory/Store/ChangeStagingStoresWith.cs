@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.Memory.Store;
 
-/// <summary>The given change staging stores, extended by the store of one more entity, made for each change set.</summary>
+/// <summary>The given change staging stores with the store of one more entity, made for each change set.</summary>
 public sealed class ChangeStagingStoresWith<TChangeSet, TEntity>(
     IChangeStagingStores<TChangeSet> inner,
     Func<TChangeSet, IStore<TEntity>> changeSetAsStore

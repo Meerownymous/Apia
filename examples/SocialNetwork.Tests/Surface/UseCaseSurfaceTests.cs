@@ -5,7 +5,7 @@ using Xunit;
 
 namespace SocialNetwork.Tests.Surface;
 
-/// <summary>A use case is handed the branches or the recall of the memory, once at most, and never the whole memory.</summary>
+/// <summary>A use case takes the branches or the recall of the memory, once at most, and takes no memory.</summary>
 public sealed class UseCaseSurfaceTests
 {
     [Fact]

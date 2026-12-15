@@ -21,7 +21,7 @@ public sealed class RacingUseCase<TWish, TOutcome>(
         );
     })
 {
-    /// <summary>The given branches, which hold every commit until as many as the given count have come.</summary>
+    /// <summary>Branches that hold every commit until as many as the given count have come.</summary>
     private sealed class CommitHoldingBranches(IBranches inner, int count) : IBranches
     {
         private const int MAX_WAIT_SECONDS = 60;

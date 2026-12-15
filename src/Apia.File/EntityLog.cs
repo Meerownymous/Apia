@@ -3,10 +3,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>
-/// What the commit log holds of one entity, known by its directory and name: where each changed id now lies in the
-/// log, or that it was removed, and the sequence of the last commit that changed the entity.
-/// </summary>
+/// <summary>What the commit log holds of one entity: where each changed id lies, or that it was removed.</summary>
 public sealed record EntityLog(
     string Directory,
     string Name,

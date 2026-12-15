@@ -6,7 +6,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Apia.Rules.Names;
 
-/// <summary>Reports a method that is handed what it gives back and whose name repeats that, the change left out.</summary>
+/// <summary>
+/// Reports a method that gives back what it is given and whose name repeats that, the change left out.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EchoingMethodRule : DiagnosticAnalyzer
 {

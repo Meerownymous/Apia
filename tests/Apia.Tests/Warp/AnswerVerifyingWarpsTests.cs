@@ -12,7 +12,7 @@ using Xunit;
 
 namespace Apia.Tests.Warp;
 
-/// <summary>Warps checked against their queries' own implementations: a warped question fails when the answers differ or the query opens entities its warp leaves out.</summary>
+/// <summary>A warped question fails when the answers differ or the query opens entities its warp leaves out.</summary>
 public sealed class AnswerVerifyingWarpsTests
 {
     [SkippableTheory]

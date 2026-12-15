@@ -10,8 +10,7 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// The given warps, noting the id member and the members of each index of every entity a warp asks its scopes for, as
-/// the blueprint names them.
+/// The given warps, noting the id member and the index members of every entity a warp asks its scopes for.
 /// </summary>
 public sealed class MemberNotingWarps(
     IBlueprint blueprint,
@@ -37,10 +36,7 @@ public sealed class MemberNotingWarps(
             new MemberNotingScopes(blueprint, idMembers, indexMembers, scopes)
         );
 
-    /// <summary>
-    /// The given scopes, noting the id member and the members of each index of every entity asked for, as the
-    /// blueprint names them.
-    /// </summary>
+    /// <summary>The given scopes, noting the id member and the index members of every entity asked for.</summary>
     private sealed class MemberNotingScopes(
         IBlueprint blueprint,
         IDictionary<Type, MemberInfo> idMembers,

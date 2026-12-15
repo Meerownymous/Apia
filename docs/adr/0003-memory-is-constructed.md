@@ -1,12 +1,20 @@
 # Memory is constructed
 
-A memory is built in one step by its constructor from two immutable collections: the identities of the stored types and the backend overrides. The collections grow fluently through the decorators `IdentitiesWith`, `OverridesWithAggregate`, `OverridesWithProjection` and `ScopesWith`, each reached through a `With` extension on `IdentitySmarts`, `OverrideSmarts` or `ScopeSmarts`. Identities also come as a list, one `IdentitiesOfType<T>` per type ([ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md)).
+## Decision
+
+A constructor builds a memory in one step. It takes two immutable collections: the identities of the stored entities
+and the overrides, a backend's own answers to queries. The collections grow through the decorators `IdentitiesWith`,
+`OverridesWithAggregate`, `OverridesWithProjection` and `ScopesWith`. Each has a `With` extension on `IdentitySmarts`,
+`OverrideSmarts` or `ScopeSmarts`.
 
 ## Why
 
-A generic `With` method carries the constraint tying a query to its result type, so supplying an override is compile-time checked. A constructor cannot carry that constraint.
+A generic `With` method has the constraint that ties a query to its result. So the build checks every override. A
+constructor has no place for that constraint.
 
 ## Consequences
 
-- Identities are backend-neutral and reused across Ram, File and Postgres, which keeps one contract suite over all three cheap.
-- The Smarts classes are where the design rules' exception for extensions is spent.
+- Identities are the same for Ram, File and Postgres. One contract suite over all three stays cheap.
+- The Smarts classes use the exception the design rules make for extensions.
+- Identities also come as a list, one per entity
+  ([ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md)).

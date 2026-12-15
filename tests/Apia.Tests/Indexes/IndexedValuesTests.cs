@@ -113,7 +113,9 @@ public sealed class IndexedValuesTests
             )
         );
 
-    /// <summary>The condition with every piece free of the entity standing as its value, as a memory reads it.</summary>
+    /// <summary>
+    /// The condition with every piece free of the entity replaced by its value, as a memory reads it.
+    /// </summary>
     private static Expression<Func<Post, bool>> Resolved(Expression<Func<Post, bool>> condition)
     {
         var noted = new List<Expression<Func<Post, bool>>>();

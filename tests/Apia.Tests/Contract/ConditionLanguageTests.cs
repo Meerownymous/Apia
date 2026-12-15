@@ -278,7 +278,7 @@ public sealed class ConditionLanguageTests
     ) =>
         Assert.Equal(
             "A condition on Post uses MemberAccess in post.Content.Length, which Apia's condition language " +
-            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
+            "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
@@ -295,7 +295,7 @@ public sealed class ConditionLanguageTests
     public void Entities_Matching_NamesTheConstruct_WhenTheConditionCountsOnAMember(IFreshMemories memories) =>
         Assert.Equal(
             "A condition on Post uses Add in (post.LikeCount + 1), which Apia's condition language " +
-            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
+            "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
@@ -314,7 +314,7 @@ public sealed class ConditionLanguageTests
     ) =>
         Assert.Equal(
             "A condition on Post uses String.ToUpper in post.Content.ToUpper(), which Apia's condition language " +
-            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
+            "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
@@ -334,7 +334,7 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             "A condition on Post uses Enumerable.Any in value(System.String[]).Any(content => " +
             "(content == post.Content)), which Apia's condition language " +
-            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
+            "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
@@ -355,7 +355,7 @@ public sealed class ConditionLanguageTests
     ) =>
         Assert.Equal(
             "A condition on Post uses String.ToUpper in post.Content.ToUpper(), which Apia's condition language " +
-            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
+            "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
@@ -436,7 +436,7 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             "A condition on Post uses Enumerable.First in value(System.Guid[]).First(named => " +
             "(named != 00000000-0000-0000-0000-000000000000)), which Apia's condition language " +
-            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
+            "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
@@ -487,7 +487,7 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             "A condition on Post uses String.StartsWith in post.Content.StartsWith(\"li\", Ordinal), " +
             "which Apia's condition language " +
-            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
+            "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +

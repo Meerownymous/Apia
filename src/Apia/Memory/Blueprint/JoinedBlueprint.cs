@@ -3,7 +3,7 @@ using Apia.Indexes;
 
 namespace Apia.Memory.Blueprint;
 
-/// <summary>The given blueprints as one, the later one holding for an entity two of them identify.</summary>
+/// <summary>The given blueprints as one; where two identify an entity, the later one holds.</summary>
 public sealed class JoinedBlueprint(params IBlueprint[] given) : IBlueprint
 {
     public IIdentities Identities() =>

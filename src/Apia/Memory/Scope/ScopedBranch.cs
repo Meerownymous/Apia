@@ -6,13 +6,10 @@ using OneOf;
 namespace Apia.Memory.Scope;
 
 /// <summary>
-/// The given branch within the scopes: its recall gives back what they include, and a save or removal they forbid
-/// throws UnauthorizedAccessException, as does every save and removal of an entity no scope covers.
+/// The given branch within the scopes: its recall gives back what they include, and a change they forbid throws
+/// UnauthorizedAccessException.
 /// </summary>
-/// <remarks>
-/// A save is held to the entity it replaces as well, and a removal to the one it removes; each reads that entity
-/// through the given branch, and the commit rests on the read. An entity no scope covers reads as it is stored.
-/// </remarks>
+/// <remarks>Every save and removal of an entity no scope covers throws UnauthorizedAccessException as well.</remarks>
 public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
 {
     public IRecall Recall() =>

@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace Apia.Identity;
 
-/// <summary>An identity of an entity by the hash of its JSON, the same for every entity whose members hold equal values.</summary>
+/// <summary>An identity by the hash of an entity's JSON, the same for entities with equal values.</summary>
 /// <remarks>An entity that JSON refuses throws its exception.</remarks>
 public sealed class JsonIdentity<TEntity>()
     : IdentityEnvelope<TEntity>(

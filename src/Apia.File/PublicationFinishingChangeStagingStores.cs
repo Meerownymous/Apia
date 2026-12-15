@@ -4,8 +4,8 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// The given change staging stores, each store read under the guard once an interrupted publication of its change set is
-/// finished, and made for a change set whose Resume completes at once.
+/// The given change staging stores, each store finishing an interrupted publication of its change set before it
+/// reads or writes.
 /// </summary>
 public sealed class PublicationFinishingChangeStagingStores(IChangeStagingStores<IFileChangeSet> inner, IGuard guard) : IChangeStagingStores<IFileChangeSet>
 {

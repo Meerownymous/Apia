@@ -4,20 +4,22 @@ status: accepted
 
 # An id of all zeroes identifies nothing
 
-An entity whose id is all zeroes is refused on every backend. `IdVerifyingIdentity` refuses it where a branch
-stages the entity, so the save fails. The `InvalidOperationException` names the entity type and the reason.
+Amended by [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md): a memory composed from a connection string refuses the id too.
+
+## Decision
+
+An entity whose id is all zeroes is refused on every backend. `IdVerifyingIdentity` refuses it where a branch stages
+the entity, so the save fails. The `InvalidOperationException` names the entity and the reason.
 
 ## Why
 
-Marten stores a document with an empty `Guid` id under a fresh id of its own, so Postgres answered
-`NotFound` where Ram and File read the entity back. Marten's configuration is the use case's (ADR-0003),
-so Apia closes the divergence by refusing the id everywhere. Amended by
-[ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md): a memory composed from a
-connection string configures Marten from the identities, and refuses the id there too.
+Marten stores a document with an empty `Guid` id under a fresh id of its own. So Postgres answered `NotFound`. Ram
+and File read the entity back. Marten's configuration belongs to the use case
+([ADR-0003](0003-memory-is-constructed.md)). So Apia refuses the id everywhere.
 
 ## Consequences
 
-- A use case saving under a default id, or one counted up from zero, fails on every backend.
-- `Branch_Save_Fails_WhenAnEntitysIdIdentifiesNothing` pins it on every backend.
-- A removal under an id of all zeroes removes nothing and is named by no commit.
-- An id is still whatever the type's identity reads off the entity. Apia assigns none.
+- A save under a default id, or one counted up from zero, fails on every backend.
+- `Branch_Save_Fails_WhenAnEntitysIdIdentifiesNothing` holds every backend to it.
+- A removal under an id of all zeroes removes nothing, and no commit names it.
+- An id is whatever the entity's identity reads off the entity. Apia assigns none.

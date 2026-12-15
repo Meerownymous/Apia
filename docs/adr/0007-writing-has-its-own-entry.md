@@ -4,19 +4,25 @@ status: accepted
 
 # Writing has its own entry
 
-The memory is composed once and handed out as two sides: the recall, which reads, and the entry writing starts at. A writing use case receives the entry and reads through the recall its branch exposes, which opens no further unit of work. A reading use case receives the recall, which cannot write.
+## Decision
+
+The memory is composed once and has two sides. The recall reads. The entry starts a writing. A writing use case gets
+the entry and reads through the recall of its branch. That recall opens no further unit of work. A reading use case
+gets the recall, which has no way to write.
 
 ## Why
 
-When the memory handed out branches, a use case could read through the plain memory, decide, and write through a branch, and the commit could not protect that decision. LLMs write that code most naturally. Now naive code reads through the branch by construction.
-
-## Considered Options
-
-- A documented rule that branch reads are protected and memory reads unprotected — the use-case author would have to know it.
+Before, a use case could read through the memory, decide, and write through a branch. The commit could not protect
+that decision. LLMs write such code most naturally. Now naive code reads through the branch.
 
 ## Consequences
 
-- A use case's dependencies state whether it writes.
-- Nested branches disappear.
-- Use cases and queries are written against `IRecall`. `IMemory` holds both sides over one set of stores, so a commit through the entry is visible through the recall.
-- A reflection test over the published assemblies keeps recalls free of units of work and branches free of memories.
+- The dependencies of a use case show whether it writes.
+- Nested branches are gone.
+- Use cases and queries are written against `IRecall`.
+- `IMemory` has both sides over one set of stores. A commit through the entry is visible through the recall.
+- A reflection test keeps recalls free of units of work and branches free of memories.
+
+## Rejected
+
+- A documented rule that only branch reads are protected: the author of a use case would have to know it.

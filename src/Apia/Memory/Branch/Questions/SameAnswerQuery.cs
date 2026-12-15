@@ -3,8 +3,7 @@ using Apia.Query;
 namespace Apia.Memory.Branch.Questions;
 
 /// <summary>
-/// A query for whether the given one answers with the given answer, which it does not where it throws; it prints as
-/// the given one does.
+/// A query for whether a query gives the given answer, false where it throws; it prints as that query does.
 /// </summary>
 public sealed class SameAnswerQuery<T>(IProjectionQuery<T> query, T answer)
     : ProjectionQueryEnvelope<bool>(recall => IsSame(query, answer, recall))

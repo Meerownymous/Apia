@@ -6,8 +6,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Apia.Rules.Types;
 
 /// <summary>
-/// Reports the null literal, in an assignment, an argument, a return and a comparison alike. The border of a
-/// third-party API that needs null is marked by a pragma around the one statement that touches it.
+/// Reports the null literal, in an assignment, an argument, a return and a comparison alike; a pragma marks the
+/// border of a third-party API.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class NullLiteralRule : DiagnosticAnalyzer

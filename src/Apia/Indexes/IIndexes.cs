@@ -4,8 +4,8 @@ namespace Apia.Indexes;
 public interface IIndexes
 {
     /// <summary>
-    /// The indexes of an entity, none where none is given; ArgumentException where one is neither a member of the
-    /// entity nor an anonymous object of its members.
+    /// The indexes of an entity, which throws ArgumentException where an index is neither a member nor an anonymous
+    /// object of members.
     /// </summary>
     IReadOnlyList<EntityIndex<T>> Of<T>();
 }

@@ -5,10 +5,7 @@ using OneOf;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>
-/// The given warps, each handed the given scopes behind the ones it is asked within, answering with its query's own
-/// answer where the warp asks for an entity whose scope keeps its rule outside the condition language.
-/// </summary>
+/// <summary>Warps that answer within the given scopes; where a scope states no condition, the query answers.</summary>
 public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes precedingScopes)
@@ -53,9 +50,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         );
     }
 
-    /// <summary>
-    /// The warp's results where every entity it asked for has a scope that states its condition, else the query's.
-    /// </summary>
+    /// <summary>The warp's results, or the query's where a scope states no condition.</summary>
     private static async IAsyncEnumerable<T> Answered<T>(
         IAsyncEnumerable<T> warpResults,
         IReadOnlyDictionary<Type, bool> unconditionedEntities,
@@ -73,9 +68,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             yield return result;
     }
 
-    /// <summary>
-    /// The given results where every entity the warp asked for has a scope that states its condition, else the query's.
-    /// </summary>
+    /// <summary>The given results, or the query's where a scope states no condition.</summary>
     private static IAsyncEnumerable<T> Answered<T>(
         IReadOnlyList<T> warpResults,
         IReadOnlyDictionary<Type, bool> unconditionedEntities,
@@ -85,9 +78,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             ? warpResults.ToAsyncEnumerable()
             : queryResults;
 
-    /// <summary>
-    /// The warp's result where every entity it asked for has a scope that states its condition, else the query's.
-    /// </summary>
+    /// <summary>The warp's result, or the query's where a scope states no condition.</summary>
     private static async Task<T> Answered<T>(
         Task<T> warpResult,
         IReadOnlyDictionary<Type, bool> unconditionedEntities,
@@ -98,10 +89,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         return unconditionedEntities.Count == 0 ? result : await queryResult();
     }
 
-    /// <summary>
-    /// Scopes answering for each entity with the scope of the first of the given scopes that covers it, the first
-    /// asked always.
-    /// </summary>
+    /// <summary>The given scopes as one; the first that covers an entity answers for it.</summary>
     private sealed class JoinedScopes(IScopes first, IScopes second) : IScopes
     {
         public OneOf<IScope<T>, None> Scope<T>() =>
@@ -113,8 +101,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
     }
 
     /// <summary>
-    /// The given scopes, answering a scope that includes no entity for each entity whose scope keeps its rule outside
-    /// the condition language, and noting that entity into the given ones.
+    /// The given scopes; a scope without a condition is noted and answers as one that includes no entity.
     /// </summary>
     private sealed class UnconditionedEntityForbiddingScopes(
         IScopes inner,

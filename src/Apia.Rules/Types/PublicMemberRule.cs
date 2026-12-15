@@ -7,8 +7,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Apia.Rules.Types;
 
 /// <summary>
-/// Reports a public member that no interface defines, and a property an interface declares. Constructors, overrides,
-/// tests, extension methods and the values of a record pass.
+/// Reports a public member that no interface defines, and a property an interface declares; constructors, overrides,
+/// tests, extension methods and record values pass.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class PublicMemberRule : DiagnosticAnalyzer

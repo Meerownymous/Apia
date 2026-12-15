@@ -6,8 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Apia.Rules.Tests;
 
 /// <summary>
-/// The ids a snippet compiles with when one rule analyses it: the rule's diagnostics, errors and warnings alike, and any
-/// error the compiler reports itself.
+/// The ids a snippet compiles with under one rule: the rule's diagnostics and any error of the compiler.
 /// </summary>
 public sealed class ReportedIds(DiagnosticAnalyzer rule, string snippet) : IEnumerable<string>
 {

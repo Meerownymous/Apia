@@ -4,28 +4,34 @@ status: superseded by [ADR-0049](0049-a-warp-narrows-by-the-scopes-it-is-handed.
 
 # Scopes hold for warps
 
-A scope holds for warps, replacing ADR-0001:
+Superseded by [ADR-0049](0049-a-warp-narrows-by-the-scopes-it-is-handed.md).
 
-- An aggregate warp's results pass through the scope's inclusion rule. The warp is handed the scope's condition on the type of its results, the one type it answers for behind a scope, and a warp that limits its read narrows by that condition before the limit.
-- An aggregate warp answers behind a scope only where the scope of its results states a condition; behind a scope that states none, the query answers itself. `AnswerVerifyingWarps` holds a warp's answer, as far as the condition lets it through, to the query's own.
-- An aggregate whose warp reads a scoped entity other than its results answers through its own implementation inside that scope, since the scope tests entities one by one.
-- A projection whose warp reads a scoped entity answers through its own implementation inside that scope, since the scope tests entities and a projection computes a value.
+## Decision
 
-A warp says itself whether it bypasses the scopes ([ADR-0018](0018-a-warp-says-which-scopes-it-bypasses.md)).
+A scope holds for warps. This replaces ADR-0001, deleted in #53.
+
+- The results of an aggregate warp pass through the scope's inclusion rule.
+- The warp gets the scope's condition on its results. A warp that limits its read narrows by that condition first.
+- An aggregate warp answers behind a scope only where the scope of its results has a condition. Elsewhere the query
+  answers.
+- Where a warp reads a scoped entity other than its results, the query answers by itself. So does a projection
+  whose warp reads a scoped entity.
+- `AnswerVerifyingWarps` compares a warp's answer with the query's own.
+- A warp says whether it bypasses the scopes ([ADR-0018](0018-a-warp-says-which-scopes-it-bypasses.md)).
 
 ## Why
 
-A leaking warp breaks behavioural equivalence (ADR-0005) and the seam promise, and a forgotten filter is a silent data leak. A warp that takes its limit and leaves the narrowing to the scope answers with fewer than the query, so the condition binds every warp that limits its read.
-
-## Considered Options
-
-- Warps bypass scopes (ADR-0001) — silent leaks, and answers differ with and without the warp.
-- Pass the scope as an expression the warp applies, and trust it — discipline wearing a type.
-- The scope filters a warp's results and asks the warp whether it holds — adopted: the boundary holds whatever the warp does with the condition, and `AnswerVerifyingWarps` catches a warp whose limit comes first.
+A leaking warp breaks [ADR-0005](0005-every-backend-behaves-the-same.md).
+A warp that limits first gives fewer results than the query.
 
 ## Consequences
 
-- A warp that limits its read narrows by the condition first.
-- A scoped memory is a complete boundary and documented as one.
-- A memory has one scoped memory holding every rule. Two rules on one type, such as tenant and author, are one scope carrying both values ([ADR-0036](0036-a-scope-carries-what-it-decides-by.md)). A scoped memory over another holds warps to its own scopes alone, since it reaches the inner one only through its entities.
-- ADR-0001 is deleted (#53).
+- A scoped memory is a complete boundary.
+- A memory has one scoped memory with every rule. Two rules on one entity are one scope
+  with both values ([ADR-0036](0036-a-scope-carries-what-it-decides-by.md)).
+- A scoped memory over another holds warps to its own scopes.
+
+## Rejected
+
+- Warps bypass scopes (ADR-0001): silent leaks and differing answers.
+- The warp applies the scope's expression on trust: the boundary rests on discipline.

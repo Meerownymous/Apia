@@ -8,7 +8,7 @@ using ResourcePlanning.UseCases.Teams;
 
 namespace ResourcePlanning.UseCases;
 
-/// <summary>Allocations, all of them visible, those of the members of the given teams changeable.</summary>
+/// <summary>The scope of a manager: every allocation visible, those of the given teams' members changeable.</summary>
 public sealed class ManagerScope(IReadOnlyCollection<Team> teams) : IScope<Allocation>
 {
     public bool Includes(Allocation entity) => true;

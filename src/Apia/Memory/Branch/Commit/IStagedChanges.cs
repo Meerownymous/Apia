@@ -9,7 +9,7 @@ public interface IStagedChanges
     /// </summary>
     Task<IReadOnlyCollection<Changed>> StaleReads();
 
-    /// <summary>Every entity that is saved or removed, each named once; an entity without an identifiable id throws.</summary>
+    /// <summary>Every entity saved or removed, each named once; an entity without an identifiable id throws.</summary>
     IReadOnlyCollection<Changed> Writes();
 
     /// <summary>

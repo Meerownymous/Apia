@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace Apia.File;
 
-/// <summary>Entities as System.Text.Json writes them on a single line; an entity needs a shape System.Text.Json round-trips.</summary>
+/// <summary>Entities as System.Text.Json writes them on one line; an entity needs a shape it reads back.</summary>
 public sealed class SystemTextEntityJson<T> : IEntityJson<T>
 {
     private readonly JsonSerializerOptions options = new() { PropertyNameCaseInsensitive = true };

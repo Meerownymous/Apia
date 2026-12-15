@@ -11,8 +11,8 @@ using Weasel.Postgresql;
 namespace Apia.Postgres;
 
 /// <summary>
-/// The given reads of one table, verified by the database; where one has moved, a <see
-/// cref="DBConcurrencyException"/> carries every moved one in its data under the key <c>typeof(Changed)</c>.
+/// The given reads of one table, verified by the database; a <see cref="DBConcurrencyException"/> has the moved
+/// reads in its data under <c>typeof(Changed)</c>.
 /// </summary>
 public sealed class ReadVerifyingOperation(IDocumentType mapping, Reads reads) : IStorageOperation
 {

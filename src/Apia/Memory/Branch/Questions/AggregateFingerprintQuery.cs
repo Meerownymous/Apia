@@ -5,8 +5,8 @@ using Apia.Query;
 namespace Apia.Memory.Branch.Questions;
 
 /// <summary>
-/// A query for the fingerprint of the given query's results, the same in whatever order they come; it prints as the
-/// given one does.
+/// A query for the fingerprint of the given query's results, the same in whatever order they come; it prints as that
+/// query does.
 /// </summary>
 public sealed class AggregateFingerprintQuery<T>(IAggregateQuery<T> query)
     : ProjectionQueryEnvelope<UInt128>(recall =>

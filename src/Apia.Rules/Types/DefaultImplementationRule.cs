@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Apia.Rules.Types;
 
-/// <summary>Reports an interface member that carries a body.</summary>
+/// <summary>Reports an interface member that has a body.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class DefaultImplementationRule : DiagnosticAnalyzer
 {

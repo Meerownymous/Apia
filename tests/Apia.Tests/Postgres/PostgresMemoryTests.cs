@@ -899,8 +899,8 @@ public sealed class PostgresMemoryTests
     }
 
     /// <summary>
-    /// The plan Postgres makes for the statement Marten sends for the posts of the author, with a scan of the whole
-    /// table ruled out where any other way is open.
+    /// The plan of Postgres for the posts of the author, with a scan of the whole table ruled out where another way is
+    /// open.
     /// </summary>
     private static async Task<string> Plan(string connection, string schema, Guid authorId)
     {
