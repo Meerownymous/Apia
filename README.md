@@ -271,12 +271,10 @@ public sealed class ConditionedAuthorScope(Guid authorId)
 }
 ```
 
-A `ScopedMemory` is the memory you have, within the scopes:
+`Scoped` gives the memory you have, within the scopes:
 
 ```csharp
-var scoped = new ScopedMemory(
-    memory,
-    new EmptyWarps(),
+var scoped = memory.Scoped(
     new EmptyScopes()
         .With(
             new ConditionedAuthorScope(ada)
@@ -318,15 +316,9 @@ public sealed class UserScopes(Guid userId) : ScopesEnvelope(
 An admin, a supervisor and a user are three bundles. One class picks the bundle of the person signed in:
 
 ```csharp
-public sealed class SignedInMemory(
-    IMemory memory,
-    IWarps warps,
-    User user
-)
-    : MemoryEnvelope(
-        new ScopedMemory(
-            memory,
-            warps,
+public sealed class SignedInMemory(IMemory memory, User user)
+    : MemoryEnvelope(() =>
+        memory.Scoped(
             user.Role switch
             {
                 Role.Admin => new AdminScopes(),
@@ -342,29 +334,29 @@ Every use case gets this memory, where a request comes in:
 ```csharp
 app.MapGet("/posts", async (User user) =>
     await new PostsByAuthor(
-        new SignedInMemory(memory, warps, user)
+        new SignedInMemory(memory, user)
             .Recall()
     ).Run(new(user.UserId))
 );
 
 app.MapPost("/posts", async (User user, string text) =>
     await new PostCreation(
-        new SignedInMemory(memory, warps, user)
+        new SignedInMemory(memory, user)
             .Memorizing()
     ).Run(new(user.UserId, text))
 );
 ```
 
-`ScopedMemory` stands in one place. The use cases know no role: `PostsByAuthor` is the same for all three, and it
+`Scoped` stands in one place. The use cases know no role: `PostsByAuthor` is the same for all three, and it
 reads more for an admin than for a user. A new use case is a new route, and a new role is a new line in the `switch`.
 
 ### Warps within a scope
 
-A warp reads past the recall, and a scope sits on the recall. So the scoped memory takes the warps and hands each
-one the scopes to narrow by.
+A warp reads past the recall, and a scope sits on the recall. So a scoped memory hands each of its warps the scopes
+to narrow by.
 
-You name the warps once, where the scoped memory is built. With `new EmptyWarps()`, every query answers by itself,
-within the scope ([ADR-0036](docs/adr/0036-a-scope-carries-what-it-decides-by.md),
+You name the warps once, where the memory is built. `Scoped` takes them along
+([ADR-0051](docs/adr/0051-a-memory-scopes-itself-and-takes-its-warps-along.md),
 [ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md)).
 
 ## Let two people write at once

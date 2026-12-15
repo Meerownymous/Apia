@@ -286,6 +286,8 @@ new WarpedMemory(                // answers queries through the warps
 - Where the order of two decorators decides what a caller may see, the library composes it, and the doc comment names
   the order: `ScopedMemory` lays `WarpedMemory` around what its scopes let through
   ([ADR-0037](adr/0037-warps-stand-around-a-memory.md)).
+- A memory is scoped by itself, `memory.Scoped(scopes)`, and takes its warps along. `ScopedMemory` is for a memory that
+  is handed warps of its own ([ADR-0051](adr/0051-a-memory-scopes-itself-and-takes-its-warps-along.md)).
 
 ### The constructor takes what stays
 
@@ -404,7 +406,7 @@ public sealed class PostTagging(IMemorizing memorizing)
   read that a decision rests on goes by id through the recall of the branch, so the commit protects it. A read of
   another context's entity goes the same way, for an application keeps one memory and a bounded context is a scope over
   it (README, Modelling): `examples/SocialNetwork/SocialGraph/UseCases/Follows/Creation/FollowCreation.cs`.
-- A bounded context is a `ScopedMemory` whose scopes let its use cases save and remove their own entities and read
+- A bounded context is a memory scoped, `memory.Scoped(new DiscussionScopes())`, whose scopes let its use cases save and remove their own entities and read
   every other one: `examples/SocialNetwork/UseCases/ContextScopes.cs`. An entity kept in another system gets a store
   of its own in the one memory.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it, so whatever another person owns reads

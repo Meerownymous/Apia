@@ -440,9 +440,7 @@ public sealed class AnswerComparisonTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        var askingBranch = new ScopedMemory(
-            memory,
-            new EmptyWarps(),
+        var askingBranch = memory.Scoped(
             new EmptyScopes()
                 .With(
                     new AuthorScope(author)
@@ -478,9 +476,7 @@ public sealed class AnswerComparisonTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        var askingBranch = new ScopedMemory(
-            memory,
-            new EmptyWarps(),
+        var askingBranch = memory.Scoped(
             new EmptyScopes()
                 .With(
                     new AuthorScope(author)
