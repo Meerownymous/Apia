@@ -269,7 +269,9 @@ public sealed class IsLiked() : ConditionEnvelope<Post>(() => post => post.LikeC
   `TimelineRoutes`.
 - An envelope takes its interface, and lambdas beside it where lambdas can state the members.
 - Where a member is generic, one class of the interface takes the lambda, and the others hand it to their envelope:
-  `GuardEnvelope(new LambdaGuard(async work => …))`, as `src/Apia/Memory/Store/ProcessGuard.cs` does.
+  `GuardEnvelope(new LambdaGuard(async work => …))`, as `src/Apia.File/JoinedGuard.cs` does.
+- On a path every read takes, the lambda leaves the work unwrapped: `LambdaPairGuard` in
+  `src/Apia/Memory/Store/ProcessGuard.cs`.
 
 ### A shared parameter becomes a decorator
 

@@ -5,16 +5,8 @@ namespace Apia.Memory.Store;
 /// </summary>
 public sealed class ProcessGuard(SemaphoreSlim gate)
     : GuardEnvelope(
-        new LambdaGuard(async work =>
-        {
-            await gate.WaitAsync();
-            try
-            {
-                await work();
-            }
-            finally
-            {
-                gate.Release();
-            }
-        })
+        new LambdaPairGuard(
+            () => gate.WaitAsync(),
+            () => gate.Release()
+        )
     );
