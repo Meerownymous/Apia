@@ -2,34 +2,65 @@
 
 Write a use case once. Run it in RAM, on files or on Postgres.
 
+Apia is a storage library for .NET 9, built of small objects that you compose. This page builds one small
+application, and each step adds one idea.
+
+## 1. Start with a use case
+
+Ada wants to post. That is a use case:
+
 ```csharp
-var memory = new RamMemory(new ShopBlueprint());
+public sealed class PostCreation(IBranches branches) : IUseCase<PostCreation.Wish, OneOf<Post, Stale>>
+{
+    public sealed record Wish(Guid AuthorId, string Content);
+
+    public async Task<OneOf<Post, Stale>> Run(Wish wish)
+    {
+        var branch = branches.Branch();
+        var post = new Post(Guid.NewGuid(), wish.AuthorId, wish.Content, 0, DateTime.UtcNow);
+        await branch.Save(post);
+        return await branch.Commit() is { Value: Stale stale } ? stale : post;
+    }
+}
 ```
 
-That line is the whole storage setup of a test. Apia is a storage library for .NET 9, built of small objects that you
-compose.
+It takes a branch, saves a post and commits. It names no database, no table and no SQL. `IUseCase` is two lines of
+your own, as in [`examples/Timelines`](examples/Timelines/UseCases/IUseCase.cs).
 
-## A memory is all a use case knows
+## 2. Give it a memory
 
-A memory has two sides: `Recall()` reads and `Branches()` writes.
+A memory is where entities live. It has two sides: `Recall()` reads and `Branches()` writes.
 
 ```csharp
 var memory = new RamMemory(
-    new EntityBlueprint<User>(user => user.UserId));
+    new EntityBlueprint<Post>(post => post.PostId));
 
-var branch = memory.Branches().Branch();
-await branch.Save(new User(userId, "Ada"));
-await branch.Commit();
-
-var greeting = await memory.Entity<User>(userId).Match(
-    user => $"Hello, {user.Username}",
-    _    => "Nobody here by that id");
+await new PostCreation(memory.Branches())
+    .Run(new PostCreation.Wish(ada, "Hello"));
 ```
 
-A blueprint names an entity and its id. A branch collects changes, and `Commit` writes them all or none. Your use
-case sees `IMemory` and nothing of the database behind it.
+The blueprint names the entity and its id. That is the whole setup.
 
-## Swap the backend in one line
+## 3. Test it
+
+The same lines make a test. It runs in milliseconds and needs no database:
+
+```csharp
+[Fact]
+public async Task Run_SavesThePost()
+{
+    var memory = new RamMemory(
+        new EntityBlueprint<Post>(post => post.PostId));
+
+    await new PostCreation(memory.Branches())
+        .Run(new PostCreation.Wish(Guid.NewGuid(), "Hello"));
+
+    Assert.Single(
+        await memory.All<Post>().ToListAsync());
+}
+```
+
+## 4. Ship it on another backend
 
 The use case stays as it is. Only the composition changes:
 
@@ -49,26 +80,29 @@ var inPostgres = new PostgresMemory("Host=db;Database=app;Username=app;Password=
 | `FileMemory` | Small apps, CLIs, dev environments, offline tools |
 | `PostgresMemory` | Production, multi-instance deployments |
 
-Every backend behaves the same ([ADR-0005](docs/adr/0005-every-backend-behaves-the-same.md)). So you test in RAM in
-milliseconds and ship on Postgres.
+Every backend behaves the same ([ADR-0005](docs/adr/0005-every-backend-behaves-the-same.md)). So the test of step 3
+holds for Postgres too.
 
-## Read entities in one call
+## 5. Read what was posted
+
+Now Ada wants to see her posts. A reading use case takes the recall:
 
 ```csharp
-var ada      = await memory.Entity<User>(userId);
-var everyone = memory.All<User>();
-var adas     = memory.Matching<User>(user => user.Username == "Ada");
+public sealed class PostsByAuthor(IRecall recall) : IUseCase<Guid, IReadOnlyList<Post>>
+{
+    public async Task<IReadOnlyList<Post>> Run(Guid authorId) =>
+        await recall.Matching<Post>(post => post.AuthorId == authorId)
+            .ToListAsync();
+}
 ```
 
-`Entity` reads one by id. `All` reads every one. `Matching` reads the ones that meet a condition
+`Matching` reads the entities that meet a condition. `Entity` reads one by id, and `All` reads every one
 ([ADR-0016](docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md)).
 
-## A query is an object
+## 6. Ask a bigger question with a query
 
-A question to the memory is a class of its own. It has a name, and it carries its implementation. There are two
-kinds.
-
-An **aggregate** gives many results:
+A feed needs posts, authors and comment counts together. Such a question becomes a class of its own, a query. An
+**aggregate** gives many results:
 
 ```csharp
 public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
@@ -91,12 +125,12 @@ public sealed class PostCountQuery(Guid authorId) : ProjectionQueryEnvelope<int>
 var count = await memory.Projection(new PostCountQuery(authorId));
 ```
 
-A query is plain C# over the recall. So it runs on every backend, and a test asks it of a `RamMemory`.
+A query is plain C# over the recall. So it runs on every backend, and the test of step 3 can ask it.
 
-## A warp makes a query fast
+## 7. Make the query fast with a warp
 
-Some questions deserve one SQL statement. A warp is that shortcut: it answers a query faster than the query answers
-itself.
+The feed grows, and on Postgres it deserves one SQL statement. A warp is that shortcut: it answers a query faster
+than the query answers itself.
 
 The query stays as it is and gives its values to the warp as `Terms`:
 
@@ -128,9 +162,9 @@ The use case asks the same query as before. In tests, `AnswerVerifyingWarps` che
 Details: [ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md),
 [ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md).
 
-## A scope wraps a memory
+## 8. Keep Ada to her own posts with a scope
 
-Who may see what? A scope answers that, and a `ScopedMemory` wraps the memory you have:
+Ada sees and changes her own posts, and nobody else's. A scope says so, and a `ScopedMemory` wraps the memory you have:
 
 ```csharp
 public sealed class ConditionedAuthorScope(Guid authorId) : IScope<Post>
@@ -147,9 +181,15 @@ var scoped = new ScopedMemory(
     memory, new EmptyWarps(), new EmptyScopes().With(new ConditionedAuthorScope(signedInUserId)));
 ```
 
-The use case takes the scoped memory and needs no check of its own. An entity outside the scope reads as `NotFound`,
-and a save outside it throws `UnauthorizedAccessException`. Queries and warps answer within the scope too
+`new PostCreation(scoped.Branches())` is the use case of step 1, unchanged. A post outside the scope reads as
+`NotFound`, and a save outside it throws `UnauthorizedAccessException`. Queries and warps answer within the scope too
 ([ADR-0036](docs/adr/0036-a-scope-carries-what-it-decides-by.md)).
+
+## 9. Let two people write at once
+
+Step 1 answered `Stale`, and here is why. A commit is `Stale` when something the branch read has changed since. The
+stores then stay as they were, and the use case runs again on a new branch. Details:
+[ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md).
 
 ---
 
