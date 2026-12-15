@@ -279,7 +279,8 @@ Every commit is all or nothing. Two branches racing over one entity, or deciding
   [`examples/SocialNetwork`](examples/SocialNetwork/UseCases/ContextScopes.cs) states such a scope
   ([ADR-0045](docs/adr/0045-an-application-keeps-one-memory-and-a-context-is-a-scope.md)).
 - **A rule that must hold**, such as seats left or a unique name, gets an entity of its own that every writer reads by
-  id and saves: the concert with its booked seats, the claim on the name. Racing writers meet on it.
+  id and saves: the concert with its booked seats, the claim on the name. Racing writers meet on it, and where many
+  race at once the entity is hot (below).
 - **A fact that exists once** derives its id from its natural key: a like from the user and the post, a username from
   its text. Saving it twice is one entity, and of two commits racing to add it one is `Stale`.
 - **A statistic** is a projection over facts: one entity per event, counted by a query. A counter that every writer
@@ -293,6 +294,25 @@ Every commit is all or nothing. Two branches racing over one entity, or deciding
 - **An application** has one memory, composed once, whose blueprints name all its entities: reading one that they
   leave out throws InvalidOperationException, on every backend. An entity kept in another system gets a store of its
   own in that memory, which commits with the others.
+
+### Hot entities
+
+An entity is hot when many writers decide on it at once. A commit that rests on it while another commit changes it is
+`Stale`, so its writers commit one after another on every backend. The model spreads them over many entities, the way
+a relational schema does with a row per seat, a unique index and a table of facts:
+
+- **A limited supply** is one entity per unit, its id derived from what it belongs to and its number: a concert of 100
+  seats has 100 seat entities. A booking picks a seat number, the wished one or one at random, reads that seat by id
+  through the branch and saves its claim on it. A taken seat sends it to another number, and one that meets `Stale`
+  runs again from a new branch. Writers meet where they claim the same seat. A list of free seats read through the
+  branch is a question that every booking changes, so the seat stays the one thing a booking reads.
+- **A unique name** is a claim whose id derives from the name. Writers of the same name meet, and every other name
+  commits beside them.
+- **A count without a limit**, such as likes or views, is a fact per event, saved without a read. Writers never meet,
+  and a query counts the facts, answered by a warp where the count is large.
+
+A rule over the whole supply in one number, such as at most 100 bookings counted together, stays hot: its writers
+commit one after another, and a use case runs again from a new branch after `Stale`, a bounded number of times.
 
 ## Scopes
 
