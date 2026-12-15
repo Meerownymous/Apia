@@ -22,12 +22,12 @@ public sealed class JoinedGuardTests
     }
 
     /// <summary>A guard that notes its name into the given order as its turn begins.</summary>
-    private sealed class NotingGuard(string name, List<string> order) : IGuard
-    {
-        public Task<TOutcome> Run<TOutcome>(Func<Task<TOutcome>> work)
-        {
-            order.Add(name);
-            return work();
-        }
-    }
+    private sealed class NotingGuard(string name, List<string> order)
+        : GuardEnvelope(
+            new LambdaGuard(work =>
+            {
+                order.Add(name);
+                return work();
+            })
+        );
 }

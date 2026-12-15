@@ -1,7 +1,6 @@
 using System.Runtime.CompilerServices;
 using Apia.File;
 using Apia.Memory.Store;
-using OneOf;
 using Xunit;
 
 namespace Apia.Tests.File;
@@ -55,26 +54,15 @@ public sealed class FlushSharingCommitLogTests
 
     /// <summary>A log that counts its flushes, the first one waiting until it is let go.</summary>
     private sealed class FlushCountingLog(StrongBox<int> flushes, TaskCompletionSource firstRuns, TaskCompletionSource firstLeaves)
-        : ICommitLog
-    {
-        public Task<LogState> State() => throw new NotSupportedException();
-
-        public Task Append(
-            LogState basis,
-            IReadOnlyCollection<OneOf<EntitySave, EntityRemoval>> changes,
-            IReadOnlyCollection<string> waitingSteps
-        ) =>
-            throw new NotSupportedException();
-
-        public async Task Flush()
-        {
-            if (Interlocked.Increment(ref flushes.Value) == 1)
+        : CommitLogEnvelope(
+            new FileCommitLog("never written"),
+            async () =>
             {
-                firstRuns.SetResult();
-                await firstLeaves.Task;
+                if (Interlocked.Increment(ref flushes.Value) == 1)
+                {
+                    firstRuns.SetResult();
+                    await firstLeaves.Task;
+                }
             }
-        }
-
-        public Task<PendingMove> Successor(LogState basis, long sequence) => throw new NotSupportedException();
-    }
+        );
 }

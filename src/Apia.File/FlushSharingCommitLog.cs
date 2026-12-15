@@ -1,42 +1,48 @@
 using System.Runtime.CompilerServices;
 using Apia.Memory.Store;
-using OneOf;
 
 namespace Apia.File;
 
 /// <summary>The given log, whose callers that wait for a flush together share one, run in a turn of the guard.</summary>
-public sealed class FlushSharingCommitLog(IGuard guard, ICommitLog inner) : ICommitLog
+public sealed class FlushSharingCommitLog : CommitLogEnvelope
 {
-    private readonly object turn = new();
-    private readonly StrongBox<Task> sharedFlush = new(Task.CompletedTask);
-    private readonly StrongBox<bool> waiting = new();
-
-    public Task<LogState> State() => inner.State();
-
-    public Task Append(
-        LogState basis,
-        IReadOnlyCollection<OneOf<EntitySave, EntityRemoval>> changes,
-        IReadOnlyCollection<string> waitingSteps
-    ) =>
-        inner.Append(basis, changes, waitingSteps);
-
-    public Task Flush()
+    /// <summary>The given log, flushed in turns of the guard.</summary>
+    public FlushSharingCommitLog(IGuard guard, ICommitLog inner)
+        : this(
+            guard,
+            inner,
+            new object(),
+            [Task.CompletedTask],
+            new StrongBox<bool>()
+        )
     {
-        lock (turn)
-        {
-            if (!waiting.Value)
-            {
-                waiting.Value = true;
-                sharedFlush.Value = Task.Run(NextFlush);
-            }
-            return sharedFlush.Value;
-        }
     }
 
-    public Task<PendingMove> Successor(LogState basis, long sequence) => inner.Successor(basis, sequence);
+    // Keeps the state of the shared flush out of the public constructor.
+    private FlushSharingCommitLog(
+        IGuard guard, ICommitLog inner, object turn, Task[] sharedFlush, StrongBox<bool> waiting
+    )
+        : base(
+            inner,
+            () =>
+            {
+                lock (turn)
+                {
+                    if (!waiting.Value)
+                    {
+                        waiting.Value = true;
+                        sharedFlush[0] = Task.Run(() => NextFlush(guard, inner, turn, waiting));
+                    }
+                    return sharedFlush[0];
+                }
+            }
+        )
+    {
+    }
 
-    // The flush queues for its turn behind the commits that wait there, so one flush puts all their frames on the disk.
-    private Task<bool> NextFlush() =>
+    /// <summary>The flush for everyone who waits as it begins.</summary>
+    // It queues for its turn behind the commits that wait there, so one flush puts all their frames on the disk.
+    private static Task<bool> NextFlush(IGuard guard, ICommitLog inner, object turn, StrongBox<bool> waiting) =>
         guard.Run(async () =>
         {
             // Whoever asks from here on may have appended behind this flush and shares the next one.
