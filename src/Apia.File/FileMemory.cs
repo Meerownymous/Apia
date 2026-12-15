@@ -47,6 +47,15 @@ public sealed class FileMemory(
         IChangeStagingStores<IFileChangeSet> changeStagingStores
     )
     {
+        var commits = new DirectoryGuard(
+            directory,
+            TURN_FILE_NAME,
+            new SemaphoreSlim(1, 1)
+        );
+        var log = new FlushSharingCommitLog(
+            commits,
+            new FileCommitLog(directory)
+        );
         var arrivals = new SemaphoreSlim(1, 1);
         var room = new SemaphoreSlim(1, 1);
         // A publication keeps the arrivals while it waits for the room, so the reads that arrive after it wait for it.
@@ -63,7 +72,7 @@ public sealed class FileMemory(
                     new SemaphoreSlim(1, 1)
                 )
             ),
-            new FileCommitLog(directory)
+            log
         );
         var readers = new JoinedGuard(
             new SharedProcessGuard(arrivals, room),
@@ -82,15 +91,15 @@ public sealed class FileMemory(
             new StoreMemorizing(
                 verifyingStores,
                 identities,
-                new TurnTakingCommit(
-                    new DirectoryGuard(
-                        directory,
-                        TURN_FILE_NAME,
-                        new SemaphoreSlim(1, 1)
-                    ),
-                    new FilePublishingCommit(
-                        changeSet,
-                        new StoreCommit(stores)
+                // The flush takes a turn of its own behind the commits that wait, so they share one.
+                new LogFlushingCommit(
+                    log,
+                    new TurnTakingCommit(
+                        commits,
+                        new FilePublishingCommit(
+                            changeSet,
+                            new StoreCommit(stores)
+                        )
                     )
                 )
             )

@@ -13,7 +13,7 @@ namespace Apia.File;
 public sealed class FileCommitLog(string directory) : ICommitLog
 {
     // A head names the sequence the log starts at. A frame names its sequence and length, the changed entities with their
-    // bytes and the steps they leave waiting, and ends in a checksum. The last frame alone can be cut short.
+    // bytes and the steps they leave waiting, and ends in a checksum. A frame cut short ends the log.
     // The digits of the widest long.
     private const int LONG_DIGITS = 19;
     // The head of a log: the sequence it starts at and a newline.
@@ -74,14 +74,21 @@ public sealed class FileCommitLog(string directory) : ICommitLog
                 SeekOrigin.Begin
             );
             await log.WriteAsync(frame);
-            log.Flush(flushToDisk: true);
         }
         catch
         {
-            // A frame that may not stand whole on the disk leaves the log as the given state has it.
+            // A frame that may not stand whole in the log leaves it as the given state has it.
             log.SetLength(basis.Length);
             throw;
         }
+    }
+
+    public async Task Flush()
+    {
+        var newestLog = (await State()).Log;
+        // A log that a merge has taken away stands flushed in the files it was merged into.
+        if (System.IO.File.Exists(newestLog))
+            Flushed(newestLog);
     }
 
     public async Task<PendingMove> Successor(LogState basis, long sequence)
@@ -106,6 +113,20 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         {
             System.IO.File.Delete(pendingPath);
             throw;
+        }
+    }
+
+    /// <summary>The log at this path, every byte of it on the disk.</summary>
+    private static void Flushed(string path)
+    {
+        try
+        {
+            using var log = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
+            log.Flush(flushToDisk: true);
+        }
+        catch (FileNotFoundException)
+        {
+            // Merged away since it was looked up.
         }
     }
 
@@ -183,14 +204,13 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             : knownState;
 
     /// <summary>
-    /// The state with the whole frames among these bytes added; the last one counts only where its checksum holds.
+    /// The state with the frames among these bytes added, up to the first one whose checksum fails.
     /// </summary>
-    private static LogState Framed(LogState knownState, byte[] bytes, long offset)
-    {
-        var frames = Frames(bytes);
-        return (frames.Count > 0 && !Holds(bytes, frames[^1]) ? frames.Take(frames.Count - 1) : frames)
+    private static LogState Framed(LogState knownState, byte[] bytes, long offset) =>
+        // Several frames can stand unflushed at once, so a crash can cut any of them; the first one cut ends the log.
+        Frames(bytes)
+            .TakeWhile(frame => Holds(bytes, frame))
             .Aggregate(knownState, (state, frame) => Added(state, bytes, frame, offset));
-    }
 
     /// <summary>Every frame these bytes hold whole, front to back.</summary>
     private static IReadOnlyList<FrameSpan> Frames(byte[] bytes)
