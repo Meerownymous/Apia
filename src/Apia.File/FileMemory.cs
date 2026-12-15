@@ -12,14 +12,7 @@ using Apia.Query;
 namespace Apia.File;
 
 /// <summary>A memory in files under one directory, for a single process.</summary>
-/// <remarks>
-/// Memories over one directory take turns. A commit is all or nothing whatever entities it writes, and on the disk once it is
-/// committed. What a commit replaced or deleted is overwritten. A read sees the state before or after a commit. A point
-/// read and a commit stay cheap as the entities grow in number, and All and Matching stream one state of them while
-/// commits go ahead. A directory an earlier version wrote throws InvalidOperationException. Entities the change staging
-/// stores hold are kept there, whose All and Matching take the state they stream by their first entity. A blueprint
-/// naming a <see cref="BlobFeature"/> keeps blobs.
-/// </remarks>
+/// <remarks>A directory an earlier version wrote throws InvalidOperationException.</remarks>
 public sealed class FileMemory(
     string directory, IWarps warps, IChangeStagingStores<IFileChangeSet> changeStagingStores, params IBlueprint[] blueprints
 )
@@ -34,13 +27,13 @@ public sealed class FileMemory(
     private const string TURN_FILE_NAME = ".apia.turn";
     private const string VISIBLE_FILE_NAME = ".apia.visible";
 
-    /// <summary>A memory of the blueprint under the directory, whose queries all answer by their own implementation.</summary>
+    /// <summary>A memory under the directory whose queries answer by themselves.</summary>
     public FileMemory(string directory, params IBlueprint[] blueprints)
         : this(directory, new EmptyWarps(), blueprints)
     {
     }
 
-    /// <summary>A memory of the blueprint under the directory, which answers queries through the given warps.</summary>
+    /// <summary>A memory under the directory that answers queries through the given warps.</summary>
     public FileMemory(string directory, IWarps warps, params IBlueprint[] blueprints)
         : this(directory, warps, new EmptyChangeStagingStores<IFileChangeSet>(), blueprints)
     {

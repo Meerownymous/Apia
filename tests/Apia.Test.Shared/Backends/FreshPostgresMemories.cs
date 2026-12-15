@@ -3,10 +3,7 @@ using Npgsql;
 
 namespace Apia.Test.Shared.Backends;
 
-/// <summary>
-/// Memories in Postgres at the given connection, each in a schema and on a small connection pool of its own, asking
-/// each query twice.
-/// </summary>
+/// <summary>Fresh memories in Postgres, each in a schema of its own, which ask each query twice.</summary>
 public sealed class FreshPostgresMemories(string connection, Func<string, string, IMemory> postgresMemory)
     : FreshMemoriesEnvelope(() =>
         new DeterminismVerifyingMemory(

@@ -5,8 +5,8 @@ using Apia.Memory.Store;
 namespace Apia.Memory.Branch;
 
 /// <summary>
-/// Branches over the given stores, each writing through the given commit; the commits that ask their questions again
-/// take turns of the guard.
+/// Branches over the given stores, each writing through the commit; commits that ask their questions again take turns
+/// of the guard.
 /// </summary>
 public sealed class StoreBranches(
     IStores stores,

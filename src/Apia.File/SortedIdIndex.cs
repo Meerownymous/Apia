@@ -9,12 +9,10 @@ using Apia.Memory.Store;
 namespace Apia.File;
 
 /// <summary>
-/// An index of the ids of entities, sorted and of a fixed width, which finds one id in the same short time however many
-/// entities it names, and the bodies it names; a directory holding the entities in the format of an earlier version throws
-/// InvalidOperationException.
+/// An index of the ids of entities, sorted and of a fixed width; a directory in the format of an earlier version
+/// throws InvalidOperationException.
 /// </summary>
-/// <param name="directory">The directory the files lie in.</param>
-/// <param name="entity">The name of the entity, which its files start with.</param>
+/// <param name="entity">The name its files start with.</param>
 public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
 {
     // The digits of the widest long, of the widest int and of an id.
@@ -314,8 +312,7 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
     }
 
     /// <summary>
-    /// The lines below the head, front to back, the first few at once and twice as many in each read after,
-    /// up to a block; each read lives until the next is read.
+    /// The lines below the head, front to back, in reads that double up to a block; each read lives until the next.
     /// </summary>
     private static async IAsyncEnumerable<ReadOnlyMemory<byte>> Blocks(Stream file, long count)
     {
@@ -398,8 +395,8 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
     }
 
     /// <summary>
-    /// The places in index order gathered into runs of adjoining bytes, each one read at a time and none
-    /// longer than a chunk unless a single entity is.
+    /// The places in index order, gathered into runs of adjoining bytes; a run is longer than a chunk only where one
+    /// entity is.
     /// </summary>
     private static IReadOnlyList<StoredRun> Runs(IReadOnlyList<BodyPlace> places)
     {
@@ -435,10 +432,7 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
     private static StoredRun Extended(StoredRun run, int length) =>
         run with { Length = run.Length + length, Count = run.Count + 1 };
 
-    /// <summary>
-    /// Every changed id once, in index order, with the bytes of its saved entity or as removed; of the changes of
-    /// one id the last one counts.
-    /// </summary>
+    /// <summary>Every changed id once, in index order, saved or removed; the last change of an id counts.</summary>
     private static IReadOnlyList<IndexChange> Sorted(IEnumerable<OneOf<EntitySave, EntityRemoval>> changes)
     {
         var latestBodies = new Dictionary<Guid, OneOf<FreshBody, None>>(
@@ -469,9 +463,8 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
     }
 
     /// <summary>
-    /// Walks the old index and the changes together in index order, a block of lines at a time: each run of
-    /// lines no change names goes to keep, each saved entity to emit, and each line a change names to
-    /// replace. A kept run lives until the walk goes on.
+    /// Walks the old index and the changes together in index order: kept runs go to keep, saved entities to emit,
+    /// replaced lines to replace.
     /// </summary>
     private static async Task Walk(
         Stream oldIndex,
@@ -511,8 +504,8 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
     }
 
     /// <summary>
-    /// How the line and the change compare in index order: below zero where the line comes first or the
-    /// changes have run out, above zero where the change does, zero where both name one id.
+    /// The order of the line and the change in the index: below zero where the line comes first, zero where both name
+    /// one id.
     /// </summary>
     private static int Order(ReadOnlyMemory<byte> block, int line, IReadOnlyList<IndexChange> changes, int change) =>
         change < changes.Count
@@ -520,7 +513,7 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
                 .SequenceCompareTo(changes[change].Id)
             : -1;
 
-    /// <summary>Hands the lines from start up to end to keep, where there are any.</summary>
+    /// <summary>Gives the lines from start up to end to keep, where there are any.</summary>
     private static Task Keep(ReadOnlyMemory<byte> block, int start, int end, Func<ReadOnlyMemory<byte>, Task> keep) =>
         end > start
             ? keep(
@@ -528,7 +521,7 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
             )
             : Task.CompletedTask;
 
-    /// <summary>Hands a saved entity to emit; a removal hands on nothing.</summary>
+    /// <summary>Gives a saved entity to emit; a removal gives nothing.</summary>
     private static Task Emit(IndexChange change, Func<FreshBody, Task> emit) =>
         change.Entry.Match(emit, _ => Task.CompletedTask);
 
@@ -578,8 +571,8 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
     }
 
     /// <summary>
-    /// Bodies holding the live entities alone, the kept ones copied byte for byte in runs, and the index naming them,
-    /// both left pending, with the leftovers of the replaced bodies.
+    /// Bodies of the live entities alone and the index naming them, both left pending, with the leftovers of the
+    /// replaced bodies.
     /// </summary>
     private async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> Compacted(
         Stream oldIndex,
@@ -700,8 +693,7 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
     }
 
     /// <summary>
-    /// An index written beside its target from a walk over the old one, its head counted on the way and
-    /// written last, flushed to the disk and left pending.
+    /// An index written beside its target from a walk over the old one, flushed to the disk and left pending.
     /// </summary>
     private async Task<PendingMove> Pending(
         Stream oldIndex,
@@ -791,18 +783,16 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
     /// <summary>A changed id as the index spells it, with the bytes of its saved entity or as removed.</summary>
     private sealed record IndexChange(byte[] Id, OneOf<FreshBody, None> Entry);
 
-    /// <summary>Where one entity lies in the bodies an index line names: id, stored version, byte offset and length.</summary>
+    /// <summary>Where one entity lies in the bodies an index line names.</summary>
     private sealed record BodyPlace(Guid Id, Guid Version, long Offset, int Length);
 
     /// <summary>
-    /// Adjoining bytes of the bodies: where they start, how many they are, and which places, by their first
-    /// position in index order and their count, they hold.
+    /// Adjoining bytes of the bodies and the places they hold, by their first position in index order and their count.
     /// </summary>
     private readonly record struct StoredRun(long Offset, int Length, int First, int Count);
 
     /// <summary>
-    /// How many entities an index names, how many bytes their bodies take, newlines included, which generation
-    /// the state is, and which generation's bodies it names.
+    /// The head of an index: how many entities it names, how many bytes their bodies take, and its generations.
     /// </summary>
     private sealed record IndexHead(long Count, long Live, long Generation, long BodiesGeneration);
 }

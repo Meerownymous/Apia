@@ -63,7 +63,9 @@ public sealed class PostgresCommit(
             await store.Storage.Database.EnsureStorageExistsAsync(document);
     }
 
-    /// <summary>Publishes the session: Committed where the transaction goes through, Stale naming each moved read that refuses it.</summary>
+    /// <summary>
+    /// Publishes the session: Committed where the transaction goes through, Stale with each moved read that refuses it.
+    /// </summary>
     private static async Task<OneOf<Committed, Stale>> Publish(
         IDocumentSession session, NpgsqlConnection connection, NpgsqlTransaction transaction, Committed committed
     )

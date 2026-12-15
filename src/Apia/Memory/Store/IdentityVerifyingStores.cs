@@ -5,16 +5,16 @@ using OneOf;
 namespace Apia.Memory.Store;
 
 /// <summary>
-/// The given stores, whose every read and write throws InvalidOperationException naming the entity where the given
-/// identities know none for it; a read of the id of all zeroes passes.
+/// The given stores, whose reads and writes throw InvalidOperationException for an entity without an identity; a read
+/// of the id of all zeroes passes.
 /// </summary>
 public sealed class IdentityVerifyingStores(IIdentities identities, IStores inner) : IStores
 {
     public IStore<T> Store<T>() => new IdentityVerifyingStore<T>(identities, inner.Store<T>());
 
     /// <summary>
-    /// The given store, whose every read and write throws InvalidOperationException naming the entity where the given
-    /// identities know none for it; a read of the id of all zeroes passes.
+    /// The given store, whose reads and writes throw InvalidOperationException for an entity without an identity; a
+    /// read of the id of all zeroes passes.
     /// </summary>
     private sealed class IdentityVerifyingStore<T>(IIdentities identities, IStore<T> inner) : IStore<T>
     {
@@ -44,7 +44,8 @@ public sealed class IdentityVerifyingStores(IIdentities identities, IStores inne
         /// <summary>The given store, where the identities know the entity.</summary>
         private IStore<T> Verified()
         {
-            identities.KnownIdentity<T>();
+            new KnownIdentity<T>(identities)
+                .Statement();
             return inner;
         }
     }

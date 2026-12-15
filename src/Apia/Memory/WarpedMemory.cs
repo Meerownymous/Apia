@@ -8,14 +8,8 @@ using OneOf;
 
 namespace Apia.Memory;
 
-/// <summary>
-/// The given memory, its recall and every branch of it answering a query through the given warps, or by the query
-/// itself.
-/// </summary>
-/// <remarks>
-/// The warps answer with everything there is: over a scoped memory, they read past its scopes. In a branch, every
-/// entity a warp asks its scopes for is read through the branch's recall once, under the id of all zeroes.
-/// </remarks>
+/// <summary>The given memory, where a query answers through its warp among the warps, or by itself.</summary>
+/// <remarks>Over a scoped memory, the warps read past its scopes.</remarks>
 public sealed class WarpedMemory(IWarps warps, IMemory inner)
     : MemoryEnvelope(
         () =>
@@ -27,10 +21,7 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
         () => new WarpedBranches(warps, inner.Branches())
     )
 {
-    /// <summary>
-    /// The given recall, answering a query through the given warps within the scopes the given function makes of the
-    /// recall a query reads and the reads it notes.
-    /// </summary>
+    /// <summary>The given recall, where a query answers through its warp within the scopes made for it.</summary>
     private sealed class WarpedRecall(
         IWarps warps,
         IRecall inner,
@@ -50,7 +41,7 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
         public IEntities<T> Entities<T>() => inner.Entities<T>();
     }
 
-    /// <summary>The given query, answering through the given warps, or by itself, and printing as it does.</summary>
+    /// <summary>The given query, which answers through its warp or by itself, and prints as the query does.</summary>
     private sealed class WarpedAggregateQuery<T>(
         IWarps warps,
         IAggregateQuery<T> query,
@@ -93,7 +84,7 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
         }
     }
 
-    /// <summary>The given query, answering through the given warps, or by itself, and printing as it does.</summary>
+    /// <summary>The given query, which answers through its warp or by itself, and prints as the query does.</summary>
     private sealed class WarpedProjectionQuery<T>(
         IWarps warps,
         IProjectionQuery<T> query,
@@ -128,10 +119,7 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
         }
     }
 
-    /// <summary>
-    /// Scopes that cover no entity, noting into the given reads one read through the given recall for each entity they
-    /// are asked for.
-    /// </summary>
+    /// <summary>Scopes that cover no entity and note one read for each entity asked for.</summary>
     private sealed class ReadNotingEmptyScopes(IRecall recall, ConcurrentDictionary<Type, Func<Task>> reads) : IScopes
     {
         public OneOf<IScope<T>, None> Scope<T>()
@@ -142,7 +130,7 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
         }
     }
 
-    /// <summary>The given branches, whose recalls answer a query through the given warps.</summary>
+    /// <summary>The given branches, whose recalls answer a query through its warp.</summary>
     private sealed class WarpedBranches(IWarps warps, IBranches inner)
         : BranchesEnvelope(() =>
             new WarpedBranch(
@@ -151,7 +139,7 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
             )
         );
 
-    /// <summary>The given branch, whose recall answers a query through the given warps.</summary>
+    /// <summary>The given branch, whose recall answers a query through its warp.</summary>
     private sealed class WarpedBranch(IWarps warps, IBranch inner) : IBranch
     {
         public IRecall Recall() =>

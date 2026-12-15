@@ -6,8 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Apia.Rules.Types;
 
 /// <summary>
-/// Warns of a class or struct that holds no member of its own and inherits none; the empty Terms of a query that asks
-/// with no values passes.
+/// Warns of a class or struct that holds no member and inherits none; the empty Terms of a query pass.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EmptyTypeRule : DiagnosticAnalyzer

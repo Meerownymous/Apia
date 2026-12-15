@@ -21,7 +21,7 @@ public sealed class EntityBlueprint<T> : IBlueprint
     {
     }
 
-    /// <summary>An entity whose id the given member holds, found by the given indexes.</summary>
+    /// <summary>An entity whose id the given member holds, found by the indexes.</summary>
     public EntityBlueprint(Expression<Func<T, Guid>> id, EntityIndexes<T> indexes, params IFeature[] features)
         : this(
             new EntityIdentities<T>(id),
@@ -37,7 +37,7 @@ public sealed class EntityBlueprint<T> : IBlueprint
     {
     }
 
-    /// <summary>An entity whose id the given identity derives, found by the given indexes.</summary>
+    /// <summary>An entity whose id the given identity derives, found by the indexes.</summary>
     public EntityBlueprint(IIdentity<T> identity, EntityIndexes<T> indexes, params IFeature[] features)
         : this(
             new IdentitiesWith<T>(new EmptyIdentities(), identity),

@@ -4,10 +4,7 @@ using OneOf;
 
 namespace Apia.Tests.Storing;
 
-/// <summary>
-/// A store whose All stream tells it has begun once it holds its first entity, and reads on past it only once the
-/// gate opens; every other call goes straight through.
-/// </summary>
+/// <summary>A store whose All stream signals its first entity and reads past it once the gate opens.</summary>
 public sealed class GatedStreamStore<T>(TaskCompletionSource begun, Task gate, IStore<T> inner) : IStore<T>
 {
     public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => inner.Entity(id);

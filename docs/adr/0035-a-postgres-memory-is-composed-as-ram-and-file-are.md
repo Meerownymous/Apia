@@ -4,18 +4,34 @@ status: accepted
 
 # A Postgres memory is composed as Ram and File are
 
-`PostgresMemory` is an `AsMemory` over `AllStoredEntities` and `StoreBranches`, as `RamMemory` and `FileMemory`
-are. Its stores are `SessionOpeningStores`, which run each read in a Marten session of its own. A commit writes
-through `PostgresStores` in the one transaction `PostgresCommit` opens.
+## Decision
+
+`PostgresMemory` is an `AsMemory` over `AllStoredEntities` and `StoreBranches`, as `RamMemory` and `FileMemory` are.
+Its stores are `SessionOpeningStores`: each read runs in a Marten session of its own. A commit writes through
+`PostgresStores` in the one transaction `PostgresCommit` opens.
 
 ## Why
 
-A branch of Postgres held one session over all its reads, and reads outside a branch opened one each, which took
-four classes of their own. The branch's session dates from when the commit wrote through it; since c12318e the
-commit has a session of its own.
+A Postgres branch held one session over all its reads, and reads outside a branch opened one each. That took four
+classes of their own.
 
-Sharing a session spares nothing: Marten takes a pooled connection for each command and returns it. Postgres 16 in
-Docker on macOS, Release, both compositions in one process, milliseconds an operation:
+A shared session spares nothing: Marten takes a pooled connection for each command and returns it.
+
+## Consequences
+
+- `PostgresBranch`, `PostgresBranches`, `PostgresEntities` and `AllPostgresEntities` are gone.
+- `RetryingCommit` takes the stores it asks the reads of again.
+- An added store is made for each read in that read's session, inside a branch as outside one.
+- The stores a branch reads refuse `Write`, for a write belongs into the transaction of its commit.
+  `SessionOpeningStoresTests` holds that.
+
+## Rejected
+
+- One session for each branch: it measures the same and takes four classes more.
+
+## Measured
+
+Postgres 16 in Docker on macOS, Release, both compositions in one process, milliseconds an operation.
 
 | Operation | One session a branch | One session a read |
 | --- | --- | --- |
@@ -26,12 +42,4 @@ Docker on macOS, Release, both compositions in one process, milliseconds an oper
 | Replace a blob, commit | 2,87 | 2,84 |
 | Read 1, save 1, commit, 64 at once on one post | 0,656 | 0,679 |
 
-A session costs 1 µs beside the 390 µs of a read, and a read allocates 1,2 KB more.
-
-## Consequences
-
-- `PostgresBranch`, `PostgresBranches`, `PostgresEntities` and `AllPostgresEntities` are gone.
-- `RetryingCommit` takes the stores it asks the reads of again.
-- An added store is made for each read in that read's session, inside a branch as outside one.
-- The stores a branch reads refuse `Write`, since a writing belongs into the transaction of its commit.
-  `SessionOpeningStoresTests` holds that.
+A session costs 1 µs beside the 390 µs of a read. A read allocates 1,2 KB more.

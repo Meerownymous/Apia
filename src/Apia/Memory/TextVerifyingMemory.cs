@@ -7,8 +7,8 @@ using System.Text.Json.Serialization;
 namespace Apia.Memory;
 
 /// <summary>
-/// The given memory, whose branches take the entities with storable texts alone; a save of any other throws
-/// InvalidOperationException naming the entity and where in it the text stands.
+/// The given memory, where the save of an entity with an unstorable text throws InvalidOperationException naming the
+/// entity and the text's place.
 /// </summary>
 public sealed class TextVerifyingMemory(IMemory inner)
     : MemoryEnvelope(() =>
@@ -93,7 +93,10 @@ public sealed class TextVerifyingMemory(IMemory inner)
         private string StorableText(T value)
         {
             var text = valueAsText(value);
-            return text.IsStorable() ? text : throw new JsonException($"The text of this {typeof(T).Name} is not storable.");
+            return new IsStorable(text)
+                .Holds()
+                    ? text
+                    : throw new JsonException($"The text of this {typeof(T).Name} is not storable.");
         }
     }
 #pragma warning restore APIA1003

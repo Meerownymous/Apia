@@ -1,0 +1,44 @@
+name: prose
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, edited, synchronize]
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  documents:
+    if: github.event_name != 'issues'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/prose-check adr docs/adr/*.md
+      - run: scripts/prose-check readme README.md
+
+  description:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # The body reaches the script as a file, so no word of it is read as a command.
+      BODY: ${{ github.event.issue.body || github.event.pull_request.body }}
+      KIND: ${{ github.event_name == 'issues' && 'issue' || 'pr' }}
+      NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - run: printf '%s' "$BODY" > "$RUNNER_TEMP/body.md"
+      - run: |
+          if ! scripts/prose-check "$KIND" "$RUNNER_TEMP/body.md" > "$RUNNER_TEMP/faults.txt"; then
+            { echo "This text leaves the form of docs/writing.md:"; echo; sed "s|^$RUNNER_TEMP/body.md: |- |" "$RUNNER_TEMP/faults.txt"; } > "$RUNNER_TEMP/comment.md"
+            gh "$KIND" comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md"
+            exit 1
+          fi

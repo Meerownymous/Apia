@@ -8,7 +8,7 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 
-/// <summary>Lets a member like a post; one member likes a post once.</summary>
+/// <summary>Lets a member like a post, once at most.</summary>
 public sealed class PostLiking(IBranches discussion)
     : UseCaseEnvelope<PostLiking.Wish, OneOf<Like, NoSuchPost, AlreadyLiked>>(async (wish, answer) =>
     {

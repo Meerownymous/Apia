@@ -5,11 +5,8 @@ using OneOf;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>
-/// The raw data of the blob with the given id and details, under the location the given function answers with, and
-/// where no raw data lies there, under the location the given locations keep for it when it is opened; a location saved
-/// with other details, or none, throws InvalidOperationException.
-/// </summary>
+/// <summary>The raw data of the blob with the given id and details, under the location kept for it.</summary>
+/// <remarks>A location saved with other details, or none, throws InvalidOperationException.</remarks>
 public sealed class LocatedContent<TDetails>(
     Guid id,
     TDetails details,
@@ -48,7 +45,7 @@ public sealed class LocatedContent<TDetails>(
             _ => throw Outdated(id)
         );
 
-    /// <summary>The fingerprint of the given details, the same for all details whose members hold equal values.</summary>
+    /// <summary>The fingerprint of the given details, the same for all details with equal values.</summary>
     private static Guid Fingerprint(TDetails details) =>
         new JsonIdentity<TDetails>()
             .Of(details);

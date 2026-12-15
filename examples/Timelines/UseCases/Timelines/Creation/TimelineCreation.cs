@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Timelines.UseCases.Timelines.Creation;
 
-/// <summary>Gives a person a new timeline; any number of timelines per person is possible.</summary>
+/// <summary>Gives a person one more timeline.</summary>
 public sealed class TimelineCreation(IBranches branches)
     : UseCaseEnvelope<TimelineCreation.Wish, OneOf<Timeline, Unacceptable, Stale>>(async (wish, answer) =>
     {

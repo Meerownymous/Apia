@@ -6,8 +6,12 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Apia.Rules.Queries;
 
-/// <summary>Fails the build where a warp is made for anything but the Terms of a query of its own kind and result.</summary>
-/// <remarks>A warp that leaves its terms open as a type parameter fails as well; only the abstract envelopes may.</remarks>
+/// <summary>
+/// Fails the build where a warp is made for anything but the Terms of a query of its own kind and result.
+/// </summary>
+/// <remarks>
+/// A warp that leaves its terms open as a type parameter fails as well; only the abstract envelopes may.
+/// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class WarpTermsRule : DiagnosticAnalyzer
 {
@@ -69,7 +73,9 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
                 : $"whose query answers '{answered.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)}'"
             : "whose type is no query of this kind";
 
-    /// <summary>The result the named query interface answers on the type, or nothing where the type does not wear it.</summary>
+    /// <summary>
+    /// The result of the named query interface on the query, or nothing where the query lacks that interface.
+    /// </summary>
     private static ITypeSymbol? AnsweredResult(ITypeSymbol query, string queryInterfaceName) =>
         query.AllInterfaces
             .Where(worn => worn.NamespacedMetadataName() == queryInterfaceName)

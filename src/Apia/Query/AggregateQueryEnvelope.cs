@@ -7,7 +7,7 @@ namespace Apia.Query;
 /// <summary>An aggregate query that answers as the one given.</summary>
 public abstract class AggregateQueryEnvelope<T>(IAggregateQuery<T> inner) : IAggregateQuery<T>
 {
-    /// <summary>The query that answers as the given function does, made for no warp.</summary>
+    /// <summary>A query that answers as the given function does; no warp answers it.</summary>
     public AggregateQueryEnvelope(Func<IRecall, IAsyncEnumerable<T>> recallAsResults)
         : this(
             new AsAggregateQuery<T>(recallAsResults)

@@ -75,6 +75,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - turns what it is given into an X and adds nothing → AsX: AsIdentity
 - answers with what it is given → Given, noun: GivenContent
 - is a condition → the fact it states about an entity: AlwaysTrue, IsInScope
+- is a fact → what holds: IsStorable
 - is an outcome → what came of it: Committed, NoSuchPost
 - is an extension class → the one thing it composes, singular, Smarts: IdentitySmarts
 
@@ -132,7 +133,7 @@ Each question has turned a name down before.
 - Small objects, composed. Something new joins what the library already has: a decorator of a standing interface extends it, and a composition assembles it.
 - Before a new interface, name the standing one whose access it gives: what reads and writes is an IMemory.
 - Every type saved is one a reader need not learn. An object that no name fits is a sign that another one holds its work already.
-- A smart wraps: its body is one constructor call, or one call to a method that wraps.
+- A smart wraps: its body is one constructor call, or one call to a method that wraps. OutcomeSmarts alone awaits what it extends and passes one call on. A smart that would answer by logic of its own is an object: `new IsStorable(text).Holds()`, `new EntityScope<Post>(scopes).CanWrite(post)`.
 - A decorator, a scope or a test fixture that a second project would write again stands once, in the library or in `tests/Apia.Test.Shared`: `CommitDelayingBranches`, `OwnerScope`, `ChangeForbiddingScope`, `Apia.Test.Shared.Backends`. A project keeps what speaks its own domain.
 
 ### Envelope
@@ -180,7 +181,7 @@ Each question has turned a name down before.
 - A use case that writes states what it requires, `answer.Require(known, () => new NoSuchPost(wish.PostId))` for each requirement, and then what it does, `.Then(…)`, whose body saves or deletes, commits and answers. `UseCaseEnvelope` hands it the `IAnswer`.
 - A requirement is stated in the affirmative, and one that awaits is named in a variable above the chain: `known`.
 - The first requirement that fails answers with its refusal and `Then` stays unrun. A test holds each refusal to that.
-- A use case that writes reads through its branch alone (docs/adr/0007). A read that a decision rests on goes by id through the recall of the branch: `branch.Recall().Entity<Post>(wish.PostId)`. A read of another context's entity goes the same way, for an application keeps one memory and a bounded context is a scope over it (README, Modelling).
+- A use case that writes reads through its branch alone. A read that a decision rests on goes by id through the recall of the branch: `branch.Recall().Entity<Post>(wish.PostId)`. A read of another context's entity goes the same way, for an application keeps one memory and a bounded context is a scope over it (README, Modelling).
 - A bounded context is a `ScopedMemory` whose scopes let its use cases save and remove their own entities and read every other one: `examples/SocialNetwork/UseCases/ContextScopes.cs`. An entity kept in another system gets a store of its own in the one memory.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScope` per entity names the owner.
 - An application declares two interfaces of its own, `IUseCase` and `IAnswer`. A step that several use cases take is a private method in each.
@@ -237,12 +238,14 @@ In every file, tests and examples included; the analyzers APIA2001 to APIA2006 c
 
 ## Prose
 
-- A sentence states a fact in the affirmative and carries only what holds. The forms "X, not Y", "X rather than Y" and "X statt Y" are out. Where the excluded half carries information, say it as a fact of its own. A quotation keeps its source's words.
-- This holds for doc comments, commit messages, ADR headings and reports alike.
-- A doc comment is one sentence where one will do.
-- A doc comment describes its object by itself: what it is and how it behaves, in terms of its own constructor parameters and members. Someone who knows none of its callers understands it. "The entities a branch's recall reads" became "The entities of the given stores with the staged changes applied".
-- A doc comment that places its object in a flow is forbidden: who uses it, what another object does with it, what comes before or after, and why it is needed there. "The state of all entities T; every commit that writes one renews it" became "The state of all entities". The reason a step needs stands in the body, as a `//` at that step. `/naming-review` reads every doc comment for this.
-- What a caller has to heed stands there as behaviour, as the answer or the exception it meets. Advice on how to use the library stands in `README.md`.
+`docs/writing.md` holds the rules, the form and the limit of every text: doc comment, commit message, issue, pull request, ADR, README and an entry in a standing document. Read it before writing one. `scripts/prose-check` and APIA4008 hold the build to it.
+
+- A sentence carries one statement and twenty-five words at most, in the affirmative. The forms "X, not Y", "X rather than Y" and "X statt Y" are out. A quotation keeps its source's words.
+- The simple word wins, and an example takes the place of an explanation.
+- A doc comment is one sentence. It says what the object is, in the words of its name, and adds one behaviour at most: the one a caller would expect otherwise. It leaves the parameters out, for the signature shows them.
+- A doc comment describes its object from outside. What runs inside it, who uses it and what comes before or after stay out. The reason a step needs stands in the body, as a `//` at that step. `/naming-review` reads every doc comment for this.
+- An issue states its situation, then `## Why`, `## Wish` and `## Done when`. A pull request states `## What`, `## Why` and `## Verified`. An ADR states `## Decision`, `## Why`, `## Consequences` and `## Rejected`.
+- A special case stands in its ADR, and every other text links there. Advice on how to use the library stands in `README.md`.
 
 ## Working on a change
 

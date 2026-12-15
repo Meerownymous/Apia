@@ -6,7 +6,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Apia.Rules.Types;
 
-/// <summary>Reports a class or struct that declares more than one interface, its base classes in source included.</summary>
+/// <summary>
+/// Reports a class or struct that declares more than one interface, its base classes in source included.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceCountRule : DiagnosticAnalyzer
 {

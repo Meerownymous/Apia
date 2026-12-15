@@ -4,9 +4,7 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>
-/// The given warps combined with one more aggregate warp; the one added last answers a query given twice.
-/// </summary>
+/// <summary>The given warps with one more aggregate warp, which answers ahead of them.</summary>
 public sealed class WarpsWithAggregate<TTerms, TResult>(
     IWarps inner,
     IAggregateWarp<TTerms, TResult> warp

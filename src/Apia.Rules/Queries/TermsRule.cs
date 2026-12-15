@@ -8,8 +8,8 @@ using Microsoft.CodeAnalysis.Operations;
 namespace Apia.Rules.Queries;
 
 /// <summary>
-/// Fails the build where a query is made of terms that are not the record named Terms nested in that very class, and
-/// where a class declares such a record and makes no query of it.
+/// Fails the build where a query is made of other terms than its own nested Terms, or a class makes no query of its
+/// Terms.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TermsRule : DiagnosticAnalyzer
@@ -47,7 +47,9 @@ public sealed class TermsRule : DiagnosticAnalyzer
         context.RegisterSymbolStartAction(AnalyzeType, SymbolKind.NamedType);
     }
 
-    /// <summary>Reports the terms each query of the type is made of, and its own terms where none is made of them.</summary>
+    /// <summary>
+    /// Reports the terms each query of the type is made of, and its own terms where none is made of them.
+    /// </summary>
     private void AnalyzeType(SymbolStartAnalysisContext context)
     {
         var type = (INamedTypeSymbol)context.Symbol;

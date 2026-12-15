@@ -2,12 +2,12 @@ using System.Linq.Expressions;
 
 namespace Apia.Identity;
 
-/// <summary>An identity that answers as the id the given function makes, once, when it is first asked.</summary>
+/// <summary>An identity of the id that the given function makes on first use.</summary>
 public abstract class IdentityEnvelope<TEntity>(Func<EntityId<TEntity>> id) : IIdentity<TEntity>
 {
     private readonly Lazy<EntityId<TEntity>> known = new(id);
 
-    /// <summary>The identity stated by the given expression, a member identity where it reads a member of the entity.</summary>
+    /// <summary>An identity that the given expression states.</summary>
     public IdentityEnvelope(Expression<Func<TEntity, Guid>> statement)
         : this(() =>
             new EntityId<TEntity>(
@@ -21,7 +21,7 @@ public abstract class IdentityEnvelope<TEntity>(Func<EntityId<TEntity>> id) : II
     /// <summary>The identity that answers as the one given.</summary>
     public IdentityEnvelope(IIdentity<TEntity> inner) : this(() => inner) { }
 
-    /// <summary>The identity that answers as the one the given function makes, once, when it is first asked.</summary>
+    /// <summary>An identity that the given function makes on first use.</summary>
     public IdentityEnvelope(Func<IIdentity<TEntity>> inner)
         : this(
             new Lazy<IIdentity<TEntity>>(inner)

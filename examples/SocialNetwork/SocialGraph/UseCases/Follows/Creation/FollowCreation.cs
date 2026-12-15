@@ -9,7 +9,7 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 
-/// <summary>Lets a member follow another one; one member follows another once.</summary>
+/// <summary>Lets a member follow another one, once at most.</summary>
 public sealed class FollowCreation(IBranches socialGraph)
     : UseCaseEnvelope<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(async (wish, answer) =>
     {

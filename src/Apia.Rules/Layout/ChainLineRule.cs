@@ -8,8 +8,8 @@ using Microsoft.CodeAnalysis.Text;
 namespace Apia.Rules.Layout;
 
 /// <summary>
-/// Reports, in a fluent chain that spans lines at a ".", a call behind the first that shares its line with more than
-/// closing signs, and a "." that begins a line at another depth than one level under the line the chain starts on.
+/// Reports, in a broken chain, a later call sharing its line with more than closing signs, and a "." at another
+/// depth than one level deeper.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ChainLineRule : DiagnosticAnalyzer

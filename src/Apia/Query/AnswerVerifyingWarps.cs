@@ -8,8 +8,8 @@ using OneOf;
 namespace Apia.Query;
 
 /// <summary>
-/// The given warps, failing where a warp's answer differs from its query's own, or where the query opens an entity
-/// beyond those the warp reads through its recall or asks its scopes for.
+/// The given warps, throwing where a warp's answer differs from its query's or the query reads an entity the warp
+/// neither read nor scoped.
 /// </summary>
 public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
 {
@@ -45,7 +45,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         );
     }
 
-    /// <summary>The warp's results, streamed once the query's own implementation has answered the same.</summary>
+    /// <summary>The warp's results, where the query itself answers the same.</summary>
     private static async IAsyncEnumerable<T> Verified<T>(
         IAggregateQuery<T> query,
         IAsyncEnumerable<T> warpResults,
@@ -69,7 +69,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             yield return result;
     }
 
-    /// <summary>The warp's result, once the query's own implementation has answered the same.</summary>
+    /// <summary>The warp's result, where the query itself answers the same.</summary>
     private static async Task<T> Verified<T>(
         IProjectionQuery<T> query,
         Task<T> warpResult,
@@ -119,11 +119,11 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
     /// <summary>The given value as JSON.</summary>
     private static string AsJson<T>(T value) => JsonSerializer.Serialize(value);
 
-    /// <summary>The given results as a JSON array, ordered by each result's own JSON so that order makes no difference.</summary>
+    /// <summary>The given results as a JSON array, ordered by each result's JSON.</summary>
     private static string AsSortedJson<T>(IEnumerable<T> results) =>
         $"[{string.Join(",", results.Select(result => JsonSerializer.Serialize(result)).Order(StringComparer.Ordinal))}]";
 
-    /// <summary>The given recall, noting every entity opened through it and answering every query by the query's own implementation.</summary>
+    /// <summary>The given recall, noting every entity opened; every query answers by itself.</summary>
     private sealed class EntityNotingRecall(IRecall inner, ConcurrentDictionary<Type, bool> openedEntities) : IRecall
     {
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => query.Results(this);

@@ -4,8 +4,8 @@ using OneOf;
 namespace Apia.Memory.Scope;
 
 /// <summary>
-/// The given scopes combined with the rule for one more entity, which holds as well for every blob of that entity by
-/// its details where the given scopes hold no rule of their own for those blobs.
+/// The given scopes with the scope of one more entity, which holds for its blobs as well where they have no scope of
+/// their own.
 /// </summary>
 public sealed class ScopesWith<TEntity>(IScopes inner, IScope<TEntity> scope)
     : IScopes

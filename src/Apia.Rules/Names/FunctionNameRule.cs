@@ -6,8 +6,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Apia.Rules.Names;
 
 /// <summary>
-/// Reports a function that makes one thing of another and whose name leaves out either, one that states a fact let
-/// pass.
+/// Reports a function that makes one thing of another and whose name leaves out either; one that answers a fact
+/// passes.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class FunctionNameRule : DiagnosticAnalyzer

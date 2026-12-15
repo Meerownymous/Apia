@@ -8,7 +8,7 @@ public abstract class MemoryEnvelope(Func<IRecall> recall, Func<IBranches> branc
     /// <summary>The memory that answers as the one given.</summary>
     public MemoryEnvelope(IMemory inner) : this(inner.Recall, inner.Branches) { }
 
-    /// <summary>The memory that answers as the one the given function composes, once, when it is first asked.</summary>
+    /// <summary>A memory that the given function composes on first use.</summary>
     public MemoryEnvelope(Func<IMemory> inner)
         : this(
             new Lazy<IMemory>(inner)

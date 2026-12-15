@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>What a scope permits to be written and removed, which every scope states for itself.</summary>
+/// <summary>What a scope permits to be written and removed, which every scope answers for itself.</summary>
 public sealed class ScopeTests
 {
     [Fact]

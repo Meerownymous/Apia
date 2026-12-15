@@ -1,6 +1,6 @@
 namespace Apia.Memory.Branch;
 
-/// <summary>The given branches, each of which runs the given work to its end before it commits.</summary>
+/// <summary>The given branches, each of which runs the work to its end before it commits.</summary>
 public sealed class CommitDelayingBranches(IBranches inner, Func<Task> workAhead)
     : BranchesEnvelope(() =>
         new CommitDelayingBranch(
@@ -9,7 +9,7 @@ public sealed class CommitDelayingBranches(IBranches inner, Func<Task> workAhead
         )
     )
 {
-    /// <summary>The given branch, which runs the given work to its end before it commits.</summary>
+    /// <summary>The given branch, which runs the work to its end before it commits.</summary>
     private sealed class CommitDelayingBranch(IBranch inner, Func<Task> workAhead)
         : BranchEnvelope(
             inner,

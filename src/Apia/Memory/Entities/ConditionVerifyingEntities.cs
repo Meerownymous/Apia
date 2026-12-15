@@ -32,7 +32,7 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
                 .Match<Expression<Func<T, bool>>>(
                     construct => throw new InvalidOperationException(
                         $"A condition on {typeof(T).Name} uses {construct}, which Apia's condition language " +
-                        "does not hold. The language is written down on IEntities<T>.Matching: it holds a member " +
+                        "does not hold. The language holds a member " +
                         "of the entity read, a value, comparisons of those joined by &&, || and !, the " +
                         "narrowing reads of a string, a containment test over a collection of values, and Any " +
                         "over a member array asking such a test of an item's Guid or string. " +
@@ -43,7 +43,10 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
                 )
     )
     {
-        /// <summary>The first construct this piece holds outside the language, or <see cref="None"/> where the language holds them all.</summary>
+        /// <summary>
+        /// The first construct this piece holds outside the language, or <see cref="None"/> where the language holds
+        /// them all.
+        /// </summary>
         private static OneOf<string, None> Refused(Expression piece) =>
             piece switch
             {
@@ -64,7 +67,8 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
         private static bool HoldsStorableTexts(object? value) =>
             value switch
             {
-                string text => text.IsStorable(),
+                string text => new IsStorable(text)
+                    .Holds(),
                 IEnumerable<string> texts => texts.All(HoldsStorableTexts),
                 _ => true
             };
@@ -83,13 +87,18 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
         private static IEnumerable<Expression> Pieces(MethodCallExpression call) =>
             call.Object is { } instance ? call.Arguments.Prepend(instance) : call.Arguments;
 
-        /// <summary>Whether the language holds this one-piece construct: a negation, or the conversion a compiler writes around a member.</summary>
+        /// <summary>
+        /// Whether the language holds this one-piece construct: a negation, or the conversion a compiler writes around
+        /// a member.
+        /// </summary>
         private static bool Holds(UnaryExpression unary) =>
             unary.NodeType is ExpressionType.Not
                 or ExpressionType.Convert
                 or ExpressionType.ConvertChecked;
 
-        /// <summary>Whether the language holds this two-piece construct: a comparison, or a join of comparisons.</summary>
+        /// <summary>
+        /// Whether the language holds this two-piece construct: a comparison, or a join of comparisons.
+        /// </summary>
         private static bool Holds(BinaryExpression binary) =>
             binary.NodeType is ExpressionType.Equal
                 or ExpressionType.NotEqual
@@ -100,7 +109,9 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
                 or ExpressionType.AndAlso
                 or ExpressionType.OrElse;
 
-        /// <summary>Whether this call is a string's Contains, StartsWith or EndsWith, taking strings only and asked with values.</summary>
+        /// <summary>
+        /// Whether this call is a string's Contains, StartsWith or EndsWith, taking strings only and asked with values.
+        /// </summary>
         private static bool NarrowsAString(MethodCallExpression call) =>
             call.Method.DeclaringType == typeof(string)
                 && call.Method.Name is "Contains" or "StartsWith" or "EndsWith"
@@ -108,7 +119,10 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
                     .All(parameter => parameter.ParameterType == typeof(string))
                 && call.Arguments.All(argument => argument is ConstantExpression);
 
-        /// <summary>Whether this call is Any over a member array, asking whether a collection of values holds a Guid or string of the item.</summary>
+        /// <summary>
+        /// Whether this call is Any over a member array, asking whether a collection of values holds a Guid or string
+        /// of the item.
+        /// </summary>
         private static bool AsksAnItem(MethodCallExpression call) =>
             call.Method.DeclaringType == typeof(Enumerable)
                 && call.Method.Name == "Any"
@@ -126,7 +140,10 @@ public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntitie
                 && member.Expression == item
                 && (member.Type == typeof(Guid) || member.Type == typeof(string));
 
-        /// <summary>Whether this call asks a collection of values whether it holds a member's value, in either shape C# writes it in.</summary>
+        /// <summary>
+        /// Whether this call asks a collection of values whether it holds a member's value, in either shape C# writes
+        /// it in.
+        /// </summary>
         private static bool TestsAContainment(MethodCallExpression call) =>
             call.Method.Name == "Contains" && (Enumerates(call) || Collects(call));
 

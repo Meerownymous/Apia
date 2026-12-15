@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.Identity;
 
-/// <summary>Identities that answer as the ones the given function makes, once, when first asked.</summary>
+/// <summary>Identities that the given function makes on first use.</summary>
 public abstract class IdentitiesEnvelope(Func<IIdentities> inner) : IIdentities
 {
     private readonly Lazy<IIdentities> inner = new(inner);

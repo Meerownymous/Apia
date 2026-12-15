@@ -4,10 +4,7 @@ using Npgsql;
 
 namespace Timelines.Backend;
 
-/// <summary>
-/// The timelines and their images and videos kept in a Postgres schema, through a pool of twelve connections that let
-/// go of an idle one after a second.
-/// </summary>
+/// <summary>The timelines with their images and videos kept in a Postgres schema, through a pool of twelve connections.</summary>
 public sealed class PostgresTimelineMemory(string connection, string schema) : MemoryEnvelope(() =>
     new PostgresMemory(
         Pooled(connection),

@@ -7,8 +7,7 @@ using Apia.Rules.Types;
 namespace Apia.Rules.Testing;
 
 /// <summary>
-/// Reports a test that asserts more than once. A call of a helper that asserts counts as an assertion, and so does
-/// Assert.Multiple beside the assertions it holds.
+/// Reports a test that asserts more than once; a call of a helper that asserts counts as an assertion.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TestAssertionRule : DiagnosticAnalyzer

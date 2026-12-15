@@ -6,8 +6,7 @@ using Apia.Tests.Entities;
 namespace Apia.Tests.Query;
 
 /// <summary>
-/// A warp of <see cref="AllPostsQuery"/> answering no post, noting into the given statements the one its scope of posts
-/// states.
+/// A warp of <see cref="AllPostsQuery"/> answering no post, noting the condition of its scope of posts.
 /// </summary>
 public sealed class StatementNotingAllPostsWarp(ICollection<Expression<Func<Post, bool>>> statements)
     : AggregateWarpEnvelope<AllPostsQuery.Terms, Post>(

@@ -1,14 +1,13 @@
 namespace Apia;
 
-/// <summary>Tells of a text: <c>post.Content.IsStorable()</c>.</summary>
-public static class TextSmarts
+/// <summary>The fact that every backend gives the text back as it is: it has no NUL and no half of a surrogate pair.</summary>
+public sealed class IsStorable(string text) : IFact
 {
     private const char NUL = '\0';
     private const char FIRST_SURROGATE = '\ud800';
     private const char LAST_SURROGATE = '\udfff';
 
-    /// <summary>Whether every backend gives the text back as it is: it holds no NUL and no half of a surrogate pair.</summary>
-    public static bool IsStorable(this string text) => !text.Contains(NUL) && PairsEverySurrogate(text);
+    public bool Holds() => !text.Contains(NUL) && PairsEverySurrogate(text);
 
     /// <summary>Whether every surrogate of the text stands in a pair.</summary>
     private static bool PairsEverySurrogate(string text) =>

@@ -8,11 +8,8 @@ using ResourcePlanning.UseCases.Employees;
 
 namespace ResourcePlanning.UseCases;
 
-/// <summary>
-/// A use case that runs in the memory of the employee who wishes it: a manager sees the whole department and changes
-/// the allocations of their teams, and everyone else sees their own allocations and changes none.
-/// </summary>
-/// <remarks>It runs on one branch, whose commit is Stale where the teams of the employee change meanwhile.</remarks>
+/// <summary>A use case that runs in the memory of the employee who wishes it, scoped to what they may see and change.</summary>
+/// <remarks>Its commit is Stale where the teams of the employee change meanwhile.</remarks>
 public sealed class ScopedUseCase<TWish, TOutcome>(
     IMemory memory,
     Func<TWish, Guid> wishAsEmployeeId,
@@ -54,7 +51,7 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
             : OwnAllocationScopes(employeeId);
     }
 
-    /// <summary>The employee and their allocations, apart from teams and projects the only ones visible, and nothing changeable.</summary>
+    /// <summary>Scopes that show the employee, their allocations and every team and project, and forbid every change.</summary>
     private static IScopes OwnAllocationScopes(Guid employeeId) =>
         new EmptyScopes()
             .With(

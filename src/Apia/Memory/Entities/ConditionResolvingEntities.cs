@@ -20,7 +20,7 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
         );
 
     /// <summary>
-    /// A condition whose every piece free of the entity stands as the value it evaluates to, times without a zone;
+    /// A condition whose every piece free of the entity is the value it evaluates to;
     /// <c>post.CreatedAt &gt; DateTime.UtcNow</c> names one instant per read.
     /// </summary>
     private sealed class ValueResolvingCondition(Expression<Func<T, bool>> condition) : ConditionEnvelope<T>(
@@ -37,7 +37,10 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
                 ? condition
                 : Expression.Lambda<Func<T, bool>>(body, condition.Parameters);
 
-        /// <summary>The piece of a condition this node now is; a node of any other shape stays as it stands and counts as naming the entity.</summary>
+        /// <summary>
+        /// The piece of a condition this node now is; a node of any other shape stays as it is and counts as naming the
+        /// entity.
+        /// </summary>
         private static Piece Restated(Expression node) =>
             node switch
             {
@@ -96,7 +99,7 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
                 false
             );
 
-        /// <summary>That value with the time zone dropped from every DateTime it is or holds, and as it is otherwise.</summary>
+        /// <summary>That value, the time zone dropped from every DateTime it is or holds.</summary>
         private static object? Clocked(object? evaluated) =>
             evaluated switch
             {
@@ -236,7 +239,9 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntitie
             );
         }
 
-        /// <summary>A lambda inside the condition with its body restated; its own parameters count as naming the entity.</summary>
+        /// <summary>
+        /// A lambda inside the condition with its body restated; its own parameters count as naming the entity.
+        /// </summary>
         private static Piece Rebuilt(LambdaExpression lambda)
         {
             var body = Restated(lambda.Body);

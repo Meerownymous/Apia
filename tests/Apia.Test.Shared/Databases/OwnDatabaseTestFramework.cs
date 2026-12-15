@@ -5,7 +5,9 @@ using Xunit.Sdk;
 
 namespace Apia.Test.Shared.Databases;
 
-/// <summary>The given test framework, its tests run in the given database, created ahead of them and dropped behind them.</summary>
+/// <summary>
+/// A test framework that runs its tests in a temporary database, created ahead of them and dropped behind them.
+/// </summary>
 public sealed class OwnDatabaseTestFramework(ITestFramework tests, ITemporaryDatabase database)
     : LongLivedMarshalByRefObject, ITestFramework
 {

@@ -5,7 +5,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Apia.Rules.Types;
 
-/// <summary>Reports a class or struct that implements no interface, where records that carry values and test classes pass.</summary>
+/// <summary>
+/// Reports a class or struct that implements no interface; records of values and test classes pass.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceRequiredRule : DiagnosticAnalyzer
 {
@@ -41,7 +43,9 @@ public sealed class InterfaceRequiredRule : DiagnosticAnalyzer
             );
     }
 
-    /// <summary>xunit's FactAttribute as the compilation references it, an empty array where it references none.</summary>
+    /// <summary>
+    /// xunit's FactAttribute as the compilation references it, an empty array where it references none.
+    /// </summary>
     private static ImmutableArray<INamedTypeSymbol> Facts(Compilation compilation) =>
         compilation.GetTypeByMetadataName("Xunit.FactAttribute") is { } fact
             ? ImmutableArray.Create(fact)

@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Apia.Rules.Types;
 
-/// <summary>Warns of a record or record struct whose author wrote a method, an operator or a property with a body.</summary>
+/// <summary>Warns of a record whose author wrote a method, an operator or a property with a body.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class RecordBehaviourRule : DiagnosticAnalyzer
 {

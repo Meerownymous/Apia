@@ -8,8 +8,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Apia.Rules.Layout;
 
 /// <summary>
-/// Each "." of the fluent chain ending in this expression, from its start on, with the token the chain starts at and
-/// whether it leads to a call behind the first; none where the expression is a part of a longer chain.
+/// Each "." of the fluent chain ending in this expression, from its start on; none where the expression is part of a
+/// longer chain.
 /// </summary>
 public sealed class ChainLinks(ExpressionSyntax end) : IEnumerable<(SyntaxToken Dot, SyntaxToken Start, bool IsLaterCall)>
 {

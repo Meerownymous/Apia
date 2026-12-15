@@ -11,12 +11,12 @@ public interface IFileChangeSet
     /// <summary>Makes the change set visible at once and durable on the disk.</summary>
     Task Publish();
 
-    /// <summary>Deletes the files of the change set and leaves every other as it stands.</summary>
+    /// <summary>Deletes the files of the change set and leaves every other file as it is.</summary>
     Task Discard();
 
     /// <summary>Finishes a publication that was interrupted.</summary>
     Task Resume();
 
-    /// <summary>The log of what is published, as it stands when the task completes.</summary>
+    /// <summary>The log of what is published when the task completes.</summary>
     Task<LogState> LogState();
 }

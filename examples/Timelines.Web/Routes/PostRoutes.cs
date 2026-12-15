@@ -19,7 +19,7 @@ using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;
 
-/// <summary>A visitor's posts across all timelines: find them by label, label one, see the image or the video of one, post one again into another timeline and forget one.</summary>
+/// <summary>A visitor's posts across all timelines: find by label, label one, see its image or video, repost it and forget it.</summary>
 public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
     : RoutesEnvelope(application =>
         Mapped(
@@ -29,7 +29,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
         )
     )
 {
-    /// <summary>Maps each route of the group onto its handler, every handler handed the memory.</summary>
+    /// <summary>Maps each route of the group onto its handler.</summary>
     private static void Mapped(RouteGroupBuilder posts, IMemory memory, Func<DateTime> now)
     {
         posts.MapGet("", (string person, string label) => Tagged(memory, person, label));

@@ -7,8 +7,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Apia.Rules.Types;
 
 /// <summary>
-/// Fails the build where a class the code declares is written as the type argument of a generic type or method; an
-/// interface, a record, a struct and the types of other assemblies pass.
+/// Fails the build where a class of the code is a generic argument; interfaces, records, structs and the classes of
+/// packages and the SDK pass.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ClassArgumentRule : DiagnosticAnalyzer
@@ -43,8 +43,7 @@ public sealed class ClassArgumentRule : DiagnosticAnalyzer
     }
 
     /// <summary>
-    /// Whether the class stands in the code of this repository: in the compilation itself, or in an assembly it
-    /// references from neither a package nor the SDK.
+    /// Whether the class is of the code: in the compilation, or in an assembly from neither a package nor the SDK.
     /// </summary>
     private static bool IsOfTheCode(INamedTypeSymbol type, Compilation compilation) =>
         SymbolEqualityComparer.Default.Equals(type.ContainingAssembly, compilation.Assembly) ||

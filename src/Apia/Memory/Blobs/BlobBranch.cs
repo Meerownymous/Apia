@@ -7,14 +7,9 @@ using OneOf;
 namespace Apia.Memory.Blobs;
 
 /// <summary>
-/// The given branch, saving and deleting blobs as well: a blob's raw data goes into the contents, and its details and
-/// the location of its raw data go into the branch. Details saved by themselves replace those of their blob and keep
-/// its raw data, and details deleted by themselves delete their blob.
+/// The given branch, which saves and deletes blobs as well; details saved by themselves keep their blob's raw data.
 /// </summary>
-/// <remarks>
-/// Saving or deleting a blob or its details reads the location it replaces; details saved without a committed or saved
-/// blob throw InvalidOperationException.
-/// </remarks>
+/// <remarks>Details saved without a committed or saved blob throw InvalidOperationException.</remarks>
 public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails> identity, IBranch inner)
     : IBranch
 {

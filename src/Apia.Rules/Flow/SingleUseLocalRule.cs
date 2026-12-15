@@ -9,10 +9,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Apia.Rules.Flow;
 
 /// <summary>
-/// Warns of a local that a declaration statement gives a value and that could be written where it is read: read in
-/// one place, in the statement that follows or behind further declarations that await nothing, evaluated there once
-/// and in the same order. A constant, a using declaration, an out variable, the variable of a loop, a local read in a
-/// lambda, a loop, a try, a lock or a nested block, a value that the declared type converts, and an awaited value read in an expression that awaits already pass.
+/// Warns of a local that is given a value and read once, where the value could be written in its place.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SingleUseLocalRule : DiagnosticAnalyzer
@@ -45,14 +42,16 @@ public sealed class SingleUseLocalRule : DiagnosticAnalyzer
                 );
     }
 
-    /// <summary>Whether the variable is given a value and read once, where its value could stand in its place.</summary>
+    /// <summary>
+    /// Whether the variable is given a value and read once, where its value could be written in its place.
+    /// </summary>
     private static bool Inlinable(SyntaxNodeAnalysisContext context, LocalDeclarationStatementSyntax statement, VariableDeclaratorSyntax variable) =>
         variable.Initializer is { } initializer &&
         Keeping(context, initializer) &&
         Uses(context, statement, variable) is { Count: 1 } uses &&
         Readable(statement, initializer, uses[0]);
 
-    /// <summary>Whether the value could stand at the use, evaluated there once and in the same order.</summary>
+    /// <summary>Whether the value could be written at the use, evaluated there once and in the same order.</summary>
     private static bool Readable(LocalDeclarationStatementSyntax statement, EqualsValueClauseSyntax initializer, IdentifierNameSyntax use) =>
         Following(statement, use) is { Count: > 0 } passing &&
         passing.Take(passing.Count - 1)
@@ -63,7 +62,9 @@ public sealed class SingleUseLocalRule : DiagnosticAnalyzer
             .Any(node => Repeating(node, use) || node is BlockSyntax or TryStatementSyntax or LockStatementSyntax) &&
         !(Awaits(initializer) && Awaits(passing[passing.Count - 1]));
 
-    /// <summary>Whether the value keeps its own type in the variable, which a declared type would otherwise convert it to.</summary>
+    /// <summary>
+    /// Whether the value keeps its own type in the variable, which a declared type would otherwise convert it to.
+    /// </summary>
     private static bool Keeping(SyntaxNodeAnalysisContext context, EqualsValueClauseSyntax initializer) =>
         context.SemanticModel.GetTypeInfo(initializer.Value) is { Type: { } own } typing &&
         SymbolEqualityComparer.Default.Equals(own, typing.ConvertedType);
@@ -91,7 +92,7 @@ public sealed class SingleUseLocalRule : DiagnosticAnalyzer
             .TakeWhile(sibling => sibling.SpanStart <= use.SpanStart)
             .ToList();
 
-    /// <summary>Whether the name is assigned, counted up or down, or handed over by reference.</summary>
+    /// <summary>Whether the name is assigned, counted up or down, or passed by reference.</summary>
     private static bool Written(IdentifierNameSyntax use) =>
         use.Parent is AssignmentExpressionSyntax assignment && assignment.Left == use ||
         use.Parent is PrefixUnaryExpressionSyntax or PostfixUnaryExpressionSyntax ||

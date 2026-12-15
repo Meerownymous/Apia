@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>A branch that answers as the one given, its commit as the given function answers.</summary>
+/// <summary>A branch that answers as the given one, and commits as the function does.</summary>
 public abstract class BranchEnvelope(IBranch inner, Func<Task<OneOf<Committed, Stale>>> commit) : IBranch
 {
     /// <summary>A branch that answers as the one given.</summary>

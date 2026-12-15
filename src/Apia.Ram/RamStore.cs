@@ -10,10 +10,7 @@ using OneOf;
 
 namespace Apia.Ram;
 
-/// <summary>
-/// Entities kept in the process, the ids of the first member of each index kept by its value; a write is staged in the
-/// given change set, and Matching reads only the entities whose values <see cref="IndexedValues{T}"/> finds asked.
-/// </summary>
+/// <summary>A store of entities in the process, which stages a write in its change set.</summary>
 public sealed class RamStore<T>(IIdentity<T> identity, IReadOnlyList<EntityIndex<T>> indexes, IWritingChangeSet changeSet)
     : IStore<T>
 {
@@ -109,10 +106,7 @@ public sealed class RamStore<T>(IIdentity<T> identity, IReadOnlyList<EntityIndex
             )
         ).ToList();
 
-    /// <summary>
-    /// The stored entities meeting every condition, each interpreted where the entities are few and compiled where they
-    /// are many.
-    /// </summary>
+    /// <summary>The stored entities that meet every condition.</summary>
     // Interpreting a condition spares the compiling, which costs more than reading the few entities an index names.
     private static IEnumerable<KeyValuePair<Guid, Versioned<T>>> Narrowed(
         IEnumerable<KeyValuePair<Guid, Versioned<T>>> stored,
@@ -186,10 +180,7 @@ public sealed class RamStore<T>(IIdentity<T> identity, IReadOnlyList<EntityIndex
         ConcurrentDictionary<object, ConcurrentDictionary<Guid, bool>> Ids
     );
 
-    /// <summary>
-    /// A writing that takes the ids of the saved and the removed entities away from the values the stored ones hold, and
-    /// notes each saved one under the values it holds.
-    /// </summary>
+    /// <summary>A writing that keeps the ids by value in step with the saved and the removed entities.</summary>
     private sealed class IndexWriting(
         ConcurrentDictionary<Guid, Versioned<T>> entities,
         Lazy<IReadOnlyDictionary<MemberInfo, MemberIds>> indexed,

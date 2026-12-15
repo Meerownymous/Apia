@@ -5,7 +5,9 @@ using Microsoft.CodeAnalysis;
 
 namespace Apia.Rules.Types;
 
-/// <summary>The interfaces of a type that its author chose, leaving out the equality the compiler gives a record.</summary>
+/// <summary>
+/// The interfaces of a type that its author chose, leaving out the equality the compiler gives a record.
+/// </summary>
 public sealed class ChosenInterfaces(INamedTypeSymbol type, IEnumerable<INamedTypeSymbol> interfaces)
     : IEnumerable<INamedTypeSymbol>
 {
@@ -15,7 +17,9 @@ public sealed class ChosenInterfaces(INamedTypeSymbol type, IEnumerable<INamedTy
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>Whether the interface is the equality the compiler gives the record or one of its base records.</summary>
+    /// <summary>
+    /// Whether the interface is the equality the compiler gives the record or one of its base records.
+    /// </summary>
     private bool IsOwnEquality(INamedTypeSymbol contract) =>
         contract.Name == "IEquatable" &&
         contract.ContainingNamespace.ToDisplayString() == "System" &&

@@ -129,6 +129,7 @@ noting sets it apart: `LocationNotingContents`.
 | turns what it is given into an `X` and adds nothing | `AsX` | `AsIdentity`, `AsMemory` |
 | answers with what it is given | `Given`, noun | `GivenContent`, `GivenPostCountWarp` |
 | is a condition | the fact it states about an entity | `AlwaysTrue`, `IsInScope` |
+| is a fact | what holds | `IsStorable` |
 | is an outcome | what came of it | `Committed`, `Stale`, `NoSuchPost` |
 | is an extension class | the one thing it composes, singular, `Smarts` | `IdentitySmarts`, `ScopeSmarts` |
 
@@ -242,7 +243,7 @@ new ScopedMemory(                // shows what its owner may see
 - Before a new interface, name the standing one whose access it gives: what reads and writes is an `IMemory`.
 - Every type saved is one a reader need not learn. An object that no name fits is a sign that another one holds its
   work already.
-- A smart wraps: its body is one constructor call, or one call to a method that wraps.
+- A smart wraps: its body is one constructor call, or one call to a method that wraps. OutcomeSmarts alone awaits what it extends and passes one call on. A smart that would answer by logic of its own is an object: `new IsStorable(text).Holds()`, `new EntityScope<Post>(scopes).CanWrite(post)`.
 - A decorator, a scope or a test fixture that a second project would write again stands once, in the library or in
   `tests/Apia.Test.Shared`: `CommitDelayingBranches`, `OwnerScope`, `ChangeForbiddingScope`, and the fresh memories of
   every backend in `Apia.Test.Shared.Backends`. A project keeps what speaks its own domain.
@@ -398,10 +399,10 @@ public sealed class PostTagging(IBranches branches)
   the chain, since an expression carries one await.
 - The first requirement that fails answers with its refusal and the body of `Then` stays unrun, so the memory is as it
   was. A test holds each refusal to that.
-- A use case that writes receives `IBranches` and reads through its branch alone, so the commit protects every read it
-  decides on ([ADR-0007](adr/0007-writing-has-its-own-entry.md)). A read that a decision rests on goes by id through
-  the recall of the branch, so the commit protects it. A read of another context's entity goes the same way, for an
-  application keeps one memory and a bounded context is a scope over it (README, Modelling): `examples/SocialNetwork/SocialGraph/UseCases/Follows/Creation/FollowCreation.cs`.
+- A use case that writes reads through its branch alone, so one reading of it shows what the commit protects. A
+  read that a decision rests on goes by id through the recall of the branch, so the commit protects it. A read of
+  another context's entity goes the same way, for an application keeps one memory and a bounded context is a scope over
+  it (README, Modelling): `examples/SocialNetwork/SocialGraph/UseCases/Follows/Creation/FollowCreation.cs`.
 - A bounded context is a `ScopedMemory` whose scopes let its use cases save and remove their own entities and read
   every other one: `examples/SocialNetwork/UseCases/ContextScopes.cs`. An entity kept in another system gets a store
   of its own in the one memory.
@@ -558,22 +559,32 @@ await recall
 
 ## Prose
 
-- A sentence states a fact in the affirmative and carries only what holds. Where an excluded half carries information,
-  it is a fact of its own: "A record, where the other outcomes are record structs". A quotation keeps its source's words.
-- This holds for doc comments, commit messages, ADR headings and reports alike.
-- A doc comment is one sentence where one will do.
-- A doc comment describes its object by itself: what it is and how it behaves, in terms of its own constructor
-  parameters and members. Whoever reads a flow meets its objects there, and looks at the comment of one to learn what it
-  does. Someone who has this one object before them, and knows none of its callers, understands every word:
+[`docs/writing.md`](writing.md) holds the rules, the form and the limit of every text: doc comment, commit message,
+issue, pull request, ADR, README and an entry in a standing document. `scripts/prose-check` and APIA4008 hold the build
+to it.
+
+- A sentence carries one statement and twenty-five words at most, in the affirmative. Where an excluded half carries
+  information, it is a fact of its own: "A record, where the other outcomes are record structs". A quotation keeps its
+  source's words.
+- The simple word wins, and an example takes the place of an explanation.
+- A doc comment is one sentence. It says what the object is, in the words of its name, and adds one behaviour at
+  most: the one a caller would expect otherwise. It leaves the parameters out, for the signature shows them.
+
+  | Object | A comment that lists what it is given | A comment that says what it is |
+  | --- | --- | --- |
+  | `TermedProjectionQuery` | A projection query asked with the given terms, answering as the given function does and handing the terms to a warp made for them. | A projection query with terms, which answers by itself or through a warp made for the same terms. |
+  | `ScopedWarps` | The given warps, each handed the given scopes after the ones it is asked within; a query answers by itself where its warp asks for an entity whose scope states no condition. | Warps that answer within the given scopes; where a scope states no condition, the query answers. |
+
+- Someone who has this one object before them, and knows none of its callers, understands every word:
 
   | Object | A comment that needs the flow | A comment that describes the object |
   | --- | --- | --- |
-  | `AllStoredAndStagedEntities` | The entities a branch's recall reads: each one's staging over what its store holds. | The entities of the given stores with the staged changes applied: a staged save replaces the stored entity, a staged removal leaves it out. |
+  | `AllStoredAndStagedEntities` | The entities a branch's recall reads: each one's staging over what its store holds. | The stored entities with the staged changes applied. |
   | `EmptyWarps` | Warps holding nothing yet: the start of every composition. | Warps that answer no query. |
   | `IFileChangeSet.Discard` | Deletes the files of the change set; a failed commit calls it. | Deletes the files of the change set and leaves every other as it stands. |
 
-- A doc comment that places its object in a flow is forbidden: who uses it, what another object does with it, what comes
-  before or after, and why it is needed there. The reason a step needs stands in the body, as a `//` at that step:
+- A doc comment describes its object from outside. What runs inside it, who uses it and what comes before or after
+  stay out. The reason a step needs stands in the body, as a `//` at that step:
 
   | Object | Forbidden | Became |
   | --- | --- | --- |
@@ -581,8 +592,10 @@ await recall
   | `Erasure` | Bytes of a file that no index names any longer, overwritten with spaces once the readers of the states that named them have finished. | Bytes of a file to be overwritten, and the readers they wait for. |
   | `None` | …the entity type of an identity, a store or a scope, the query type of a warp. | The answer of a lookup that found nothing, naming what it was about. |
 
-- What a caller has to heed stands there as behaviour, as the answer or the exception it meets: "An id of all zeroes
-  throws InvalidOperationException". Advice on how to use the library stands in the [README](../README.md).
+- An issue states its situation, then `## Why`, `## Wish` and `## Done when`. A pull request states `## What`,
+  `## Why` and `## Verified`. An ADR states `## Decision`, `## Why`, `## Consequences` and `## Rejected`.
+- A special case stands in its ADR, and every other text links there. Advice on how to use the library stands in the
+  [README](../README.md).
 
 ## Working on a change
 
@@ -622,13 +635,14 @@ await recall
 | APIA2006 | warns | A call follows the closing line before it. |
 | APIA3001 | warns | A method, accessor, local function or lambda holds one return statement. |
 | APIA3002 | warns | A local that a declaration gives a value and that is read once is written where it is read, wherever its value can stand there. |
-| APIA4001 | fails | A class carries a word of its own and the noun of its interface, in the interface's number; conditions, use cases and what an interface in -able describes pass. |
+| APIA4001 | fails | A class carries a word of its own and the noun of its interface, in the interface's number; conditions, facts, use cases and what an interface in -able describes pass. |
 | APIA4002 | fails | A `const` is written in capitals, and it alone. |
 | APIA4003 | fails | A doc comment speaks of the entity and leaves out the word type; a media type passes. |
 | APIA4004 | fails | A name leaves out the word type; a media type and the members of an interface pass. |
 | APIA4005 | fails | A function that makes one thing of another is named for both, `identitiesAsMemory`. |
 | APIA4006 | fails | A method that gives back what it is handed is named for the change: `Imprinted(memory)`. |
 | APIA4007 | fails | A type is not named Handler, Producer or Factory. |
+| APIA4008 | fails | A doc comment is one sentence of twenty-five words at most, and says "the given" once at most. |
 | APIA5001 | fails | A test class holds tests; a private static helper, a private nested type and a private constant pass. |
 | APIA5002 | fails | A test asserts once; a helper that asserts and `Assert.Multiple` count, and an assertion that only hands its value to another one does not. |
 | APIA6001 | fails | A query is made of terms that are a record named `Terms`, nested in that query. |

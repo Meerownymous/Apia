@@ -8,11 +8,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Apia.Rules.Testing;
 
 /// <summary>
-/// The calls within a syntax node that assert: a member of xunit's Assert, a Verify method of the Roslyn testing
-/// packages, and a call of a method declared in source whose body asserts, each helper call counting once. An
-/// assertion whose value another assertion compares, such as the exception that Assert.Throws catches, leads up to
-/// that comparison and does not count, and neither does one inside Assert.All or Assert.Collection, which assert once
-/// for each element.
+/// The calls within a syntax node that assert; a helper that asserts counts once, and an assertion that leads up to
+/// another counts for nothing.
 /// </summary>
 public sealed class AssertingCalls(Compilation compilation, SyntaxNode body) : IEnumerable<InvocationExpressionSyntax>
 {
@@ -41,7 +38,7 @@ public sealed class AssertingCalls(Compilation compilation, SyntaxNode body) : I
         }
             .OfType<IMethodSymbol>();
 
-    /// <summary>Whether the call stands in the lambda of Assert.All or Assert.Collection, which state their assertion for each element.</summary>
+    /// <summary>Whether the call is in the lambda of Assert.All or Assert.Collection.</summary>
     private bool IsWithinCollectionAssertion(InvocationExpressionSyntax call) =>
         call.Ancestors()
             .OfType<InvocationExpressionSyntax>()
@@ -50,7 +47,7 @@ public sealed class AssertingCalls(Compilation compilation, SyntaxNode body) : I
                     .Any(method => method.ContainingType.ToDisplayString() == "Xunit.Assert" && method.Name is "All" or "Collection")
             );
 
-    /// <summary>Whether the call hands a value to an assertion that holds it, within the same statement.</summary>
+    /// <summary>Whether the call gives a value to an assertion that holds it, within the same statement.</summary>
     private bool LeadsUpToAssertion(InvocationExpressionSyntax call) =>
         Called(call)
             .Any(method => !method.ReturnsVoid && IsAssertion(method)) &&
