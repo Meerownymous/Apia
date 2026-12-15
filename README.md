@@ -315,21 +315,48 @@ public sealed class UserScopes(Guid userId) : ScopesEnvelope(
 );
 ```
 
-An admin, a supervisor and a user are three bundles. One place picks the bundle and builds the scoped memory:
+An admin, a supervisor and a user are three bundles. One class picks the bundle of the person signed in:
 
 ```csharp
-IScopes scopes = role switch
-{
-    Role.Admin => new AdminScopes(),
-    Role.Supervisor => new SupervisorScopes(teamId),
-    _ => new UserScopes(userId)
-};
-
-var scoped = new ScopedMemory(memory, warps, scopes);
+public sealed class SignedInMemory(
+    IMemory memory,
+    IWarps warps,
+    User user
+)
+    : MemoryEnvelope(
+        new ScopedMemory(
+            memory,
+            warps,
+            user.Role switch
+            {
+                Role.Admin => new AdminScopes(),
+                Role.Supervisor => new SupervisorScopes(user.TeamId),
+                _ => new UserScopes(user.UserId)
+            }
+        )
+    );
 ```
 
-The use cases know no role. `PostsByAuthor` is the same for all three, and it reads more for an admin than for a
-user. Use cases and entities may overlap between roles as they like.
+Every use case gets this memory, where a request comes in:
+
+```csharp
+app.MapGet("/posts", async (User user) =>
+    await new PostsByAuthor(
+        new SignedInMemory(memory, warps, user)
+            .Recall()
+    ).Run(new(user.UserId))
+);
+
+app.MapPost("/posts", async (User user, string text) =>
+    await new PostCreation(
+        new SignedInMemory(memory, warps, user)
+            .Memorizing()
+    ).Run(new(user.UserId, text))
+);
+```
+
+`ScopedMemory` stands in one place. The use cases know no role: `PostsByAuthor` is the same for all three, and it
+reads more for an admin than for a user. A new use case is a new route, and a new role is a new line in the `switch`.
 
 ### Warps within a scope
 
