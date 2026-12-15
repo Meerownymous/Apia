@@ -114,6 +114,8 @@ Only the warp knows what it reads.
 - A section shows its design in code first. The text around the code says what the reader gains.
 - It praises what the library does and judges no other way of working.
 - A heading says the point of its section: "A warp makes a query fast".
+- Code in a text follows the layout of the code (`claude.md`, Layout): a `)` level with the line that opened its
+  pair, and a line for each step.
 
 ```markdown
 ## A warp makes a query fast

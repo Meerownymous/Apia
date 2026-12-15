@@ -33,10 +33,13 @@ A memory is where entities live. It has two sides: `Recall()` reads and `Branche
 
 ```csharp
 var memory = new RamMemory(
-    new EntityBlueprint<Post>(post => post.PostId));
+    new EntityBlueprint<Post>(post => post.PostId)
+);
 
 await new PostCreation(memory.Branches())
-    .Run(new PostCreation.Wish(ada, "Hello"));
+    .Run(
+        new PostCreation.Wish(ada, "Hello")
+    );
 ```
 
 The blueprint names the entity and its id. That is the whole setup.
@@ -50,13 +53,18 @@ The same lines make a test. It runs in milliseconds and needs no database:
 public async Task Run_SavesThePost()
 {
     var memory = new RamMemory(
-        new EntityBlueprint<Post>(post => post.PostId));
+        new EntityBlueprint<Post>(post => post.PostId)
+    );
 
     await new PostCreation(memory.Branches())
-        .Run(new PostCreation.Wish(Guid.NewGuid(), "Hello"));
+        .Run(
+            new PostCreation.Wish(Guid.NewGuid(), "Hello")
+        );
 
     Assert.Single(
-        await memory.All<Post>().ToListAsync());
+        await memory.All<Post>()
+            .ToListAsync()
+    );
 }
 ```
 
@@ -67,10 +75,11 @@ The use case stays as it is. Only the composition changes:
 ```csharp
 public sealed class ShopBlueprint() : BlueprintEnvelope(
     new EntityBlueprint<User>(user => user.UserId),
-    new EntityBlueprint<Post>(post => post.PostId));
+    new EntityBlueprint<Post>(post => post.PostId)
+);
 
-var prototype  = new RamMemory(new ShopBlueprint());
-var onDisk     = new FileMemory("/var/lib/myapp", new ShopBlueprint());
+var prototype = new RamMemory(new ShopBlueprint());
+var onDisk = new FileMemory("/var/lib/myapp", new ShopBlueprint());
 var inPostgres = new PostgresMemory("Host=db;Database=app;Username=app;Password=…", new ShopBlueprint());
 ```
 
@@ -109,7 +118,11 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
     recall => ...
 );
 
-await foreach (var summary in memory.Aggregate(new UserFeedQuery(userId, 20)))
+await foreach (var summary in
+    memory.Aggregate(
+        new UserFeedQuery(userId, 20)
+    )
+)
     Console.WriteLine(summary.Content);
 ```
 
@@ -122,7 +135,9 @@ public sealed class PostCountQuery(Guid authorId) : ProjectionQueryEnvelope<int>
             .CountAsync(post => post.AuthorId == authorId)
 );
 
-var count = await memory.Projection(new PostCountQuery(authorId));
+var count = await memory.Projection(
+    new PostCountQuery(authorId)
+);
 ```
 
 A query is plain C# over the recall. So it runs on every backend, and the test of step 3 can ask it.
@@ -154,8 +169,13 @@ public sealed class PostgresUserFeedWarp(IDocumentStore store) : AggregateWarpEn
 var memory = new PostgresMemory(
     connection,
     "shop",
-    documents => new EmptyWarps().With(new PostgresUserFeedWarp(documents)),
-    new ShopBlueprint());
+    documents =>
+        new EmptyWarps()
+            .With(
+                new PostgresUserFeedWarp(documents)
+            ),
+    new ShopBlueprint()
+);
 ```
 
 The use case asks the same query as before. In tests, `AnswerVerifyingWarps` checks that warp and query agree.
@@ -169,8 +189,10 @@ Ada sees and changes her own posts, and nobody else's. A scope says so, and a `S
 ```csharp
 public sealed class ConditionedAuthorScope(Guid authorId) : IScope<Post>
 {
-    public bool Includes(Post entity)  => entity.AuthorId == authorId;
-    public bool CanWrite(Post entity)  => entity.AuthorId == authorId;
+    public bool Includes(Post entity) => entity.AuthorId == authorId;
+
+    public bool CanWrite(Post entity) => entity.AuthorId == authorId;
+
     public bool CanDelete(Post entity) => entity.AuthorId == authorId;
 
     public OneOf<Expression<Func<Post, bool>>, None> Condition() =>
@@ -178,7 +200,13 @@ public sealed class ConditionedAuthorScope(Guid authorId) : IScope<Post>
 }
 
 var scoped = new ScopedMemory(
-    memory, new EmptyWarps(), new EmptyScopes().With(new ConditionedAuthorScope(signedInUserId)));
+    memory,
+    new EmptyWarps(),
+    new EmptyScopes()
+        .With(
+            new ConditionedAuthorScope(signedInUserId)
+        )
+);
 ```
 
 `new PostCreation(scoped.Branches())` is the use case of step 1, unchanged. A post outside the scope reads as
@@ -209,12 +237,20 @@ public interface IBranch
 ```
 
 ```csharp
-var branch = memory.Branches().Branch();
+var branch = memory.Branches()
+    .Branch();
 await branch.Save(post with { LikeCount = post.LikeCount + 1 });
 
-await branch.Commit().Switch(
-    committed => Log("saved"),
-    stale     => Log(string.Join(", ", stale.Changes.Select(c => $"{c.Entity.Name} {c.Id}"))));
+await branch.Commit()
+    .Switch(
+        committed => Log("saved"),
+        stale => Log(
+            string.Join(
+                ", ",
+                stale.Changes.Select(change => $"{change.Entity.Name} {change.Id}")
+            )
+        )
+    );
 ```
 
 A commit is `Stale` when something the branch read has changed since. The stores then stay as they were. Of two
@@ -252,7 +288,8 @@ A class joins the blueprints of an application into one:
 ```csharp
 public sealed class ShopBlueprint() : BlueprintEnvelope(
     new EntityBlueprint<User>(user => user.UserId),
-    new EntityBlueprint<Post>(post => post.PostId));
+    new EntityBlueprint<Post>(post => post.PostId)
+);
 ```
 
 Details: [ADR-0033](docs/adr/0033-a-memory-is-composed-of-blueprints.md),
@@ -268,7 +305,9 @@ new EntityBlueprint<Follow>(
     follow => follow.FollowId,
     new EntityIndexes<Follow>(
         follow => follow.FollowedId,
-        follow => new { follow.FollowerId, follow.FollowedId }));
+        follow => new { follow.FollowerId, follow.FollowedId }
+    )
+);
 ```
 
 An index makes a read faster. The answer stays the same. Details:
@@ -279,7 +318,12 @@ An index makes a read faster. The answer stays the same. Details:
 A blob is an entity with raw data of any size. Its entity is called the details.
 
 ```csharp
-await branch.Save<IBlob<Poster>>(new AsBlob<Poster>(poster, new GivenContent(picture)));
+await branch.Save<IBlob<Poster>>(
+    new AsBlob<Poster>(
+        poster,
+        new GivenContent(picture)
+    )
+);
 
 var found = await recall.Entity<IBlob<Poster>>(poster.PosterId);
 var nightly = recall.Matching<Poster>(each => each.Title == "Night");
@@ -298,9 +342,15 @@ It takes warps and stores of your own as well:
 var inPostgres = new PostgresMemory(
     connection,
     "shop",
-    documents => new EmptyWarps().With(new PostgresUserFeedWarp(documents)),
-    new EmptyChangeStagingStores<IDocumentSession>().With(session => new AuditStore(session)),
-    new ShopBlueprint());
+    documents =>
+        new EmptyWarps()
+            .With(
+                new PostgresUserFeedWarp(documents)
+            ),
+    new EmptyChangeStagingStores<IDocumentSession>()
+        .With(session => new AuditStore(session)),
+    new ShopBlueprint()
+);
 ```
 
 It also takes a Marten store of your own:
@@ -309,8 +359,11 @@ It also takes a Marten store of your own:
 var inPostgres = new PostgresMemory(
     documentStore,
     new EmptyWarps(),
-    new ProcessGuard(new SemaphoreSlim(20, 20)),
-    new ShopBlueprint());
+    new ProcessGuard(
+        new SemaphoreSlim(20, 20)
+    ),
+    new ShopBlueprint()
+);
 ```
 
 Pool sizes and settings: [ADR-0027](docs/adr/0027-a-postgres-memory-is-composed-from-a-connection-string.md),
@@ -324,9 +377,14 @@ time.
 ```csharp
 var memory = new DeterminismVerifyingMemory(
     new RamMemory(
-        new EntityBlueprint<User>(user => user.UserId)));
-var branch = memory.Branches().Branch();
-await branch.Save(new User(userId, "alice"));
+        new EntityBlueprint<User>(user => user.UserId)
+    )
+);
+var branch = memory.Branches()
+    .Branch();
+await branch.Save(
+    new User(userId, "alice")
+);
 await branch.Commit();
 ```
 
@@ -336,7 +394,10 @@ A test starts from entities planted into the memory. A `Seed` is one entity, a `
 var ada = new User(Guid.NewGuid(), "Ada");
 var adaGreets = new Scenario(
     new Seed<User>(ada),
-    new Seed<Post>(new Post(Guid.NewGuid(), ada.UserId, "Hello", 0, DateTime.UtcNow)));
+    new Seed<Post>(
+        new Post(Guid.NewGuid(), ada.UserId, "Hello", 0, DateTime.UtcNow)
+    )
+);
 
 await adaGreets.Plant(memory);
 ```
@@ -347,16 +408,27 @@ What belongs to an entity goes into its seed:
 public sealed class BelongingPost(string content) : IBelonging<User>
 {
     public IPlantable Of(User user) =>
-        new Seed<Post>(new Post(Guid.NewGuid(), user.UserId, content, 0, DateTime.UtcNow));
+        new Seed<Post>(
+            new Post(Guid.NewGuid(), user.UserId, content, 0, DateTime.UtcNow)
+        );
 }
 
-await new Seed<User>(ada, new BelongingPost("Hello"), new BelongingPost("Bye")).Plant(memory);
+await new Seed<User>(
+    ada,
+    new BelongingPost("Hello"),
+    new BelongingPost("Bye")
+).Plant(memory);
 ```
 
 A situation that comes up often gets a name:
 
 ```csharp
-public sealed class GreetingUser(User user) : PlantableEnvelope(new Seed<User>(user, new BelongingPost("Hello")));
+public sealed class GreetingUser(User user) : PlantableEnvelope(
+    new Seed<User>(
+        user,
+        new BelongingPost("Hello")
+    )
+);
 ```
 
 A seed replaces what is stored under its id. Details:
