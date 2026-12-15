@@ -118,7 +118,7 @@ public sealed class ImprintedMemoryTests
             new EntityBlueprint<User>(user => user.UserId)
         );
         memory.Recall();
-        memory.Branches();
+        memory.Memorizing();
 
         Assert.Single(statedIdentities);
     }

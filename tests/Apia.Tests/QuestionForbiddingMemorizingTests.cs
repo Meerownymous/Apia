@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Apia.Tests;
 
-public sealed class QuestionForbiddingBranchesTests
+public sealed class QuestionForbiddingMemorizingTests
 {
     [Fact]
     public async Task Entity_ReadsTheEntityById()
@@ -15,15 +15,14 @@ public sealed class QuestionForbiddingBranchesTests
             new ExampleBlueprint()
         );
         var ada = new User(Guid.NewGuid(), "ada");
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(ada);
         await seedingBranch.Commit();
 
         Assert.Equal(
             "ada",
-            await new QuestionForbiddingBranches(memory.Branches())
-                .Branch()
+            await new QuestionForbiddingMemorizing(memory.Memorizing())
+                .NewBranch()
                 .Entity<User>(ada.UserId)
                 .Match(user => user.Username, _ => "")
         );
@@ -32,11 +31,11 @@ public sealed class QuestionForbiddingBranchesTests
     [Fact]
     public async Task All_Throws() => await
         Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
-            await new QuestionForbiddingBranches(
+            await new QuestionForbiddingMemorizing(
                 new RamMemory(
                     new ExampleBlueprint()
-                ).Branches()
-            ).Branch()
+                ).Memorizing()
+            ).NewBranch()
                 .All<User>()
                 .ToListAsync()
         );

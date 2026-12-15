@@ -256,7 +256,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             new AsRecall(
                 new AllStoredEntities(stores)
             ),
-            new StoreBranches(
+            new StoreMemorizing(
                 stores,
                 identities,
                 new RetryingCommit(

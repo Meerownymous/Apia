@@ -74,8 +74,7 @@ public sealed class OwnedUseCaseTests
                     owned =>
                         new AsUseCase<Timeline, bool>(async timeline =>
                         {
-                            await owned.Branches()
-                                .Branch()
+                            await owned.NewBranch()
                                 .Save(timeline);
                             return true;
                         })
@@ -166,8 +165,7 @@ public sealed class OwnedUseCaseTests
                     owned =>
                         new AsUseCase<Guid, bool>(async imageId =>
                         {
-                            await owned.Branches()
-                                .Branch()
+                            await owned.NewBranch()
                                 .Delete<IBlob<Image>>(imageId);
                             return true;
                         })

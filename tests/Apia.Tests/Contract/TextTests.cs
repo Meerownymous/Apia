@@ -16,8 +16,7 @@ public sealed class TextTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<Note>(note => note.NoteId)
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
             branch.Save(
@@ -32,8 +31,7 @@ public sealed class TextTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<Note>(note => note.NoteId)
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
             branch.Save(
@@ -48,8 +46,7 @@ public sealed class TextTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<Note>(note => note.NoteId)
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
             branch.Save(
@@ -64,8 +61,7 @@ public sealed class TextTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<Sign>(sign => sign.SignId)
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
             branch.Save(
@@ -80,8 +76,7 @@ public sealed class TextTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<Sign>(sign => sign.SignId)
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
             branch.Save(
@@ -99,8 +94,7 @@ public sealed class TextTests
                 note => note.NoteId,
                 new BlobFeature(new RamContents())
             )
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
             branch.Save<IBlob<Note>>(
@@ -118,8 +112,7 @@ public sealed class TextTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<Note>(note => note.NoteId)
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         Assert.Contains(
             "The Note holds a text at $.Text",
@@ -141,8 +134,7 @@ public sealed class TextTests
             new EntityBlueprint<Note>(note => note.NoteId)
         );
         var smile = new Note(Guid.NewGuid(), "a\U0001F600b");
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(smile);
         await branch.Commit();
 

@@ -23,7 +23,7 @@ public sealed class PostCommentingTests
         var graceId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(discussion);
-        await new PostCommenting(discussion.Branches(), () => noon)
+        await new PostCommenting(discussion.Memorizing(), () => noon)
             .Run(new(graceId, postId, "Welcome"));
 
         Assert.Equal(
@@ -40,7 +40,7 @@ public sealed class PostCommentingTests
         Assert.True(
             await new PostCommenting(
                 new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes())
-                    .Branches(),
+                    .Memorizing(),
                 () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
             ).Run(new(Guid.NewGuid(), Guid.NewGuid(), "Welcome"))
                 .Match(_ => false, noSuchPost => true, _ => false, _ => false)
@@ -51,7 +51,7 @@ public sealed class PostCommentingTests
     public async Task Run_LeavesNoComment_WhenThereIsNoPost(IFreshMemories memories)
     {
         var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
-        await new PostCommenting(discussion.Branches(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))
+        await new PostCommenting(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))
             .Run(new(Guid.NewGuid(), Guid.NewGuid(), "Welcome"));
 
         Assert.Empty(
@@ -70,7 +70,7 @@ public sealed class PostCommentingTests
             .Plant(discussion);
 
         Assert.True(
-            await new PostCommenting(discussion.Branches(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))
+            await new PostCommenting(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))
                 .Run(new(Guid.NewGuid(), postId, " "))
                 .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
@@ -84,7 +84,7 @@ public sealed class PostCommentingTests
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(discussion);
-        await new PostCommenting(discussion.Branches(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))
+        await new PostCommenting(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))
             .Run(new(Guid.NewGuid(), postId, " "));
 
         Assert.Empty(

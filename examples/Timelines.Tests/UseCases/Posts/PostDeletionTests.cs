@@ -34,7 +34,7 @@ public sealed class PostDeletionTests
             travel,
             new BelongingPost(postId, "gone")
         ).Plant(memory);
-        await new PostDeletion(memory.Branches())
+        await new PostDeletion(memory.Memorizing())
             .Run(new(travel.OwnerId, postId));
 
         Assert.Empty(
@@ -61,7 +61,7 @@ public sealed class PostDeletionTests
                 new BelongingTags("city")
             )
         ).Plant(memory);
-        await new PostDeletion(memory.Branches())
+        await new PostDeletion(memory.Memorizing())
             .Run(new(travel.OwnerId, postId));
 
         Assert.Empty(
@@ -85,7 +85,7 @@ public sealed class PostDeletionTests
                 new BelongingImagePost(postId, imageId, "gone")
             )
         ).Plant(memory);
-        await new PostDeletion(memory.Branches())
+        await new PostDeletion(memory.Memorizing())
             .Run(new(travel.OwnerId, postId));
 
         Assert.True(
@@ -113,7 +113,7 @@ public sealed class PostDeletionTests
                 new BelongingTags("city")
             )
         ).Plant(memory);
-        await new PostDeletion(memory.Branches())
+        await new PostDeletion(memory.Memorizing())
             .Run(new(travel.OwnerId, gonePostId));
 
         Assert.Equal(
@@ -139,7 +139,7 @@ public sealed class PostDeletionTests
         Assert.True(
             await memory.OwnedUseCase(
                 wish => wish.OwnerId,
-                owned => new PostDeletion(owned.Branches())
+                owned => new PostDeletion(owned.Memorizing())
             ).Run(new(Guid.NewGuid(), postId))
                 .Match(_ => false, noSuchPost => true, _ => false)
         );
@@ -157,7 +157,7 @@ public sealed class PostDeletionTests
         ).Plant(memory);
         await memory.OwnedUseCase(
             wish => wish.OwnerId,
-            owned => new PostDeletion(owned.Branches())
+            owned => new PostDeletion(owned.Memorizing())
         ).Run(new(Guid.NewGuid(), postId));
 
         Assert.Single(
@@ -185,7 +185,7 @@ public sealed class PostDeletionTests
                 new BelongingImagePost(Guid.NewGuid(), imageId, "Again")
             )
         ).Plant(memory);
-        await new PostDeletion(memory.Branches())
+        await new PostDeletion(memory.Memorizing())
             .Run(new(person, travelPostId));
 
         Assert.True(
@@ -214,9 +214,9 @@ public sealed class PostDeletionTests
                 new BelongingImagePost(readingPostId, imageId, "Again")
             )
         ).Plant(memory);
-        await new PostDeletion(memory.Branches())
+        await new PostDeletion(memory.Memorizing())
             .Run(new(person, travelPostId));
-        await new PostDeletion(memory.Branches())
+        await new PostDeletion(memory.Memorizing())
             .Run(new(person, readingPostId));
 
         Assert.True(
@@ -240,7 +240,7 @@ public sealed class PostDeletionTests
                 new BelongingVideoPost(postId, videoId, "Vienna at night")
             )
         ).Plant(memory);
-        await new PostDeletion(memory.Branches())
+        await new PostDeletion(memory.Memorizing())
             .Run(new(travel.OwnerId, postId));
 
         Assert.True(
@@ -269,11 +269,11 @@ public sealed class PostDeletionTests
 
         Assert.True(
             await new PostDeletion(
-                new CommitDelayingBranches(
-                    memory.Branches(),
+                new CommitDelayingMemorizing(
+                    memory.Memorizing(),
                     () =>
                         new TimelineReposting(
-                            memory.Branches(),
+                            memory.Memorizing(),
                             () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
                         ).Run(new(person, reading.TimelineId, postId, "Again"))
                 )
@@ -300,11 +300,11 @@ public sealed class PostDeletionTests
             new Seed<Timeline>(reading)
         ).Plant(memory);
         await new PostDeletion(
-            new CommitDelayingBranches(
-                memory.Branches(),
+            new CommitDelayingMemorizing(
+                memory.Memorizing(),
                 () =>
                     new TimelineReposting(
-                        memory.Branches(),
+                        memory.Memorizing(),
                         () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
                     ).Run(new(person, reading.TimelineId, postId, "Again"))
             )
@@ -338,7 +338,7 @@ public sealed class PostDeletionTests
                 )
             )
         ).Plant(memory);
-        await new PostDeletion(memory.Branches())
+        await new PostDeletion(memory.Memorizing())
             .Run(new(person, postId));
         var imageGone = await memory.Entity<IBlob<Image>>(imageId)
             .Match(_ => false, notFound => true);

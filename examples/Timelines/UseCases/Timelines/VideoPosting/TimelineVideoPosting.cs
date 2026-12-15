@@ -10,10 +10,10 @@ using Timelines.UseCases.Videos;
 namespace Timelines.UseCases.Timelines.VideoPosting;
 
 /// <summary>Posts the given footage into a timeline of the person, as the video that a post with the caption shows.</summary>
-public sealed class TimelineVideoPosting(IBranches branches, Func<DateTime> now, IContent footage)
+public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> now, IContent footage)
     : UseCaseEnvelope<TimelineVideoPosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async (wish, answer) =>
     {
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         var known = await branch.Recall()
             .Entity<Timeline>(wish.TimelineId)
             .Match(timeline => true, _ => false);

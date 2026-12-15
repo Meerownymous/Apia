@@ -18,7 +18,7 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
                 inner.Recall(),
                 (_, _) => new EmptyScopes()
             ),
-        () => new WarpedBranches(warps, inner.Branches())
+        () => new WarpedMemorizing(warps, inner.Memorizing())
     )
 {
     /// <summary>The given recall, where a query answers through its warp within the scopes made for it.</summary>
@@ -130,12 +130,12 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
         }
     }
 
-    /// <summary>The given branches, whose recalls answer a query through its warp.</summary>
-    private sealed class WarpedBranches(IWarps warps, IBranches inner)
-        : BranchesEnvelope(() =>
+    /// <summary>The given memorizing, whose branches answer a query through its warp.</summary>
+    private sealed class WarpedMemorizing(IWarps warps, IMemorizing inner)
+        : MemorizingEnvelope(() =>
             new WarpedBranch(
                 warps,
-                inner.Branch()
+                inner.NewBranch()
             )
         );
 

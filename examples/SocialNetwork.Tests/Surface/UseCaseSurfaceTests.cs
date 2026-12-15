@@ -15,7 +15,7 @@ public sealed class UseCaseSurfaceTests
                 .SelectMany(useCase => useCase.GetConstructors()),
             constructor =>
                 constructor.GetParameters()
-                    .Count(parameter => parameter.ParameterType == typeof(IBranches) || parameter.ParameterType == typeof(IRecall)) > 1
+                    .Count(parameter => parameter.ParameterType == typeof(IMemorizing) || parameter.ParameterType == typeof(IRecall)) > 1
         );
 
     [Fact]

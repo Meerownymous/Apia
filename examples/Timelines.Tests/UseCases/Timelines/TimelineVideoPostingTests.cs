@@ -32,7 +32,7 @@ public sealed class TimelineVideoPostingTests
         await new Seed<Timeline>(travel)
             .Plant(memory);
         var postId = await new TimelineVideoPosting(
-            memory.Branches(),
+            memory.Memorizing(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             new GivenContent(
                 new MemoryStream(raw)
@@ -63,7 +63,7 @@ public sealed class TimelineVideoPostingTests
         await new Seed<Timeline>(travel)
             .Plant(memory);
         var postId = await new TimelineVideoPosting(
-            memory.Branches(),
+            memory.Memorizing(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             new GivenContent(
                 new MemoryStream([1, 2, 3])
@@ -93,7 +93,7 @@ public sealed class TimelineVideoPostingTests
         await new Seed<Timeline>(travel)
             .Plant(memory);
         await new TimelineVideoPosting(
-            memory.Branches(),
+            memory.Memorizing(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             new GivenContent(
                 new MemoryStream([1, 2, 3])
@@ -125,7 +125,7 @@ public sealed class TimelineVideoPostingTests
                 wish => wish.OwnerId,
                 owned =>
                     new TimelineVideoPosting(
-                        owned.Branches(),
+                        owned.Memorizing(),
                         () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
                         new GivenContent(
                             new MemoryStream([1, 2, 3])
@@ -147,7 +147,7 @@ public sealed class TimelineVideoPostingTests
 
         Assert.True(
             await new TimelineVideoPosting(
-                memory.Branches(),
+                memory.Memorizing(),
                 () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
                 new GivenContent(
                     new MemoryStream([1, 2, 3])
@@ -166,14 +166,14 @@ public sealed class TimelineVideoPostingTests
         await new Seed<Timeline>(travel)
             .Plant(memory);
         await new TimelineVideoPosting(
-            memory.Branches(),
+            memory.Memorizing(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             new StreamDelayingContent(
                 new GivenContent(
                     new MemoryStream([1, 2, 3])
                 ),
                 () =>
-                    new TimelineDeletion(memory.Branches())
+                    new TimelineDeletion(memory.Memorizing())
                         .Run(new(travel.OwnerId, travel.TimelineId))
             )
         ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/mp4"));

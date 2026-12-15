@@ -6,10 +6,10 @@ using SocialNetwork.UseCases;
 namespace SocialNetwork.Discussion.UseCases.Posts.Creation;
 
 /// <summary>Posts a text of a member.</summary>
-public sealed class PostCreation(IBranches discussion, Func<DateTime> now)
+public sealed class PostCreation(IMemorizing discussion, Func<DateTime> now)
     : UseCaseEnvelope<PostCreation.Wish, OneOf<Post, Unacceptable, Stale>>(async (wish, answer) =>
     {
-        var branch = discussion.Branch();
+        var branch = discussion.NewBranch();
         var post = NewPost(wish, now);
         return await answer.Require(
             !string.IsNullOrWhiteSpace(wish.Text),

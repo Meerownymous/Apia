@@ -18,8 +18,7 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), author, "mine", 7, DateTime.UnixEpoch)
         );
@@ -43,8 +42,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
         );
@@ -68,8 +66,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
         );
@@ -94,8 +91,7 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), author, "mine, liked", 7, DateTime.UnixEpoch)
         );
@@ -122,8 +118,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
         );
@@ -151,8 +146,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
         );
@@ -176,8 +170,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
         );
@@ -201,8 +194,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
         );
@@ -226,8 +218,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
         );
@@ -252,8 +243,7 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var wantedId = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), wantedId, "wanted", 7, DateTime.UnixEpoch)
         );
@@ -381,8 +371,7 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         long liked = 7;
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
         );
@@ -407,8 +396,7 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var sharedId = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(sharedId, sharedId, "its own author", 0, DateTime.UnixEpoch)
         );
@@ -459,8 +447,7 @@ public sealed class ConditionLanguageTests
         var author = Guid.NewGuid();
         var wantedIds = new List<Guid> { author };
         var alsoWanted = new HashSet<Guid> { author };
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), author, "wanted", 0, DateTime.UnixEpoch)
         );
@@ -508,8 +495,7 @@ public sealed class ConditionLanguageTests
         var memory = memories.Memory(new EmptyWarps());
         var trackId = Guid.NewGuid();
         var wantedIds = new HashSet<Guid> { trackId };
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Album(
                 Guid.NewGuid(),
@@ -549,8 +535,7 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var names = new[] { "Dawn" };
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Album(
                 Guid.NewGuid(),
@@ -612,8 +597,7 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var days = new HashSet<DayOfWeek> { DayOfWeek.Friday, DayOfWeek.Sunday };
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Album(Guid.NewGuid(), "friday", [], DayOfWeek.Friday)
         );
@@ -639,8 +623,7 @@ public sealed class ConditionLanguageTests
         var memory = memories.Memory(new EmptyWarps());
         var instant = new DateTime(2026, 5, 1, 12, 0, 0, DateTimeKind.Utc);
         var instants = new HashSet<DateTime> { instant };
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "then", 0, instant)
         );
@@ -669,8 +652,7 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var days = new HashSet<DayOfWeek>();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Album(Guid.NewGuid(), "friday", [], DayOfWeek.Friday)
         );

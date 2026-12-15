@@ -5,21 +5,20 @@ using Apia.Memory.Store;
 namespace Apia.Memory.Branch;
 
 /// <summary>
-/// Branches over the given stores, each writing through the commit; commits that ask their questions again take turns
-/// of the guard.
+/// A memorizing over the given stores, whose branches write through the commit; commits that ask again take turns.
 /// </summary>
-public sealed class StoreBranches(
+public sealed class StoreMemorizing(
     IStores stores,
     IIdentities identities,
     IGuard guard,
     ICommit commit
 )
-    : BranchesEnvelope(() =>
+    : MemorizingEnvelope(() =>
         new StoreBranch(stores, identities, guard, commit)
     )
 {
     /// <summary>The branches with a guard of their own, one turn wide.</summary>
-    public StoreBranches(IStores stores, IIdentities identities, ICommit commit)
+    public StoreMemorizing(IStores stores, IIdentities identities, ICommit commit)
         : this(
             stores,
             identities,

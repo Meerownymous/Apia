@@ -28,7 +28,7 @@ public sealed class PostLikingTests
         var graceId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(discussion);
-        await new PostLiking(discussion.Branches())
+        await new PostLiking(discussion.Memorizing())
             .Run(new(graceId, postId));
 
         Assert.Equal(
@@ -48,8 +48,8 @@ public sealed class PostLikingTests
         await new GreetingPost(postId)
             .Plant(discussion);
         var liking = new PostLiking(
-            new QuestionForbiddingBranches(
-                discussion.Branches()
+            new QuestionForbiddingMemorizing(
+                discussion.Memorizing()
             )
         );
         var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
@@ -69,7 +69,7 @@ public sealed class PostLikingTests
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(discussion);
-        var liking = new PostLiking(discussion.Branches());
+        var liking = new PostLiking(discussion.Memorizing());
         var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
         await liking.Run(wish);
         await liking.Run(wish);
@@ -93,7 +93,7 @@ public sealed class PostLikingTests
             new GreetingPost(otherPostId)
         ).Plant(discussion);
         var graceId = Guid.NewGuid();
-        var liking = new PostLiking(discussion.Branches());
+        var liking = new PostLiking(discussion.Memorizing());
         await liking.Run(new(graceId, postId));
 
         Assert.True(
@@ -108,7 +108,7 @@ public sealed class PostLikingTests
         Assert.True(
             await new PostLiking(
                 new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes())
-                    .Branches()
+                    .Memorizing()
             ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
                 .Match(_ => false, noSuchPost => true, _ => false)
         );
@@ -118,7 +118,7 @@ public sealed class PostLikingTests
     public async Task Run_LeavesNoLike_WhenThereIsNoPost(IFreshMemories memories)
     {
         var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
-        await new PostLiking(discussion.Branches())
+        await new PostLiking(discussion.Memorizing())
             .Run(new(Guid.NewGuid(), Guid.NewGuid()));
 
         Assert.Empty(
@@ -135,8 +135,8 @@ public sealed class PostLikingTests
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(discussion);
-        var likings = discussion.Branches()
-            .RacingUseCase(branches => new PostLiking(branches));
+        var likings = discussion.Memorizing()
+            .RacingUseCase(memorizing => new PostLiking(memorizing));
         var likeCounts = new List<int>();
         foreach (var _ in Enumerable.Range(0, ROUNDS))
         {
@@ -163,8 +163,8 @@ public sealed class PostLikingTests
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(discussion);
-        var likings = discussion.Branches()
-            .RacingUseCase(branches => new PostLiking(branches));
+        var likings = discussion.Memorizing()
+            .RacingUseCase(memorizing => new PostLiking(memorizing));
         var likeCounts = new List<int>();
         foreach (var _ in Enumerable.Range(0, ROUNDS))
         {

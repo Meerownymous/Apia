@@ -23,8 +23,7 @@ public sealed class StagedReadTests
                     new IdNotingIdentity<Post>(new PostIdentity(), resolvedIds)
                 )
             )
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         var staged = Enumerable.Range(0, 50)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();

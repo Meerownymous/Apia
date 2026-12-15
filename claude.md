@@ -40,7 +40,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - An interface is named for how it behaves, whoever uses it: IGuard.
 - A class is named for what is special about it, and the name says what that is: ChangeStagingStores stage changes, where SpecialisedStores says only that something is different. Special, Custom, Plain and Default leave the same question open.
 - A class carries the noun of its interface in the number the interface has, and a word of its own: never `Blueprint` for an IBlueprints.
-- The pillars of the library are pictures and carry its story: Memory, Recall, Blueprint, Branch, Warp. Each lends its picture to the names around it: a blueprint imprints, a warp bypasses. Every other word is meant literally.
+- The pillars of the library are pictures and carry its story: Memory, Recall, Blueprint, Branch, Warp. Each lends its picture to the names around it: a memory memorizes, a blueprint imprints, a warp bypasses. Every other word is meant literally.
 - A method and a function have their own shapes (Methods and functions).
 - A private static method is named like an object, for what it represents: WithoutRevisions. Its doc comment describes that, the mechanism left to the code.
 - An adjective needs its noun, for a name read alone answers "what?": `Plain()` → `StoreMemory()`. A participle takes its noun from the argument: `Imprinted(memory)`. This holds for parameters and locals too: `rested` → `revisionReads`. The standing adjectives (Words) stand alone, and so does a bool, for it states a fact: `known`.
@@ -134,7 +134,7 @@ Each question has turned a name down before.
 - Before a new interface, name the standing one whose access it gives: what reads and writes is an IMemory.
 - Every type saved is one a reader need not learn. An object that no name fits is a sign that another one holds its work already.
 - A smart wraps: its body is one constructor call, or one call to a method that wraps. OutcomeSmarts alone awaits what it extends and passes one call on. A smart that would answer by logic of its own is an object: `new IsStorable(text).Holds()`, `new EntityScope<Post>(scopes).CanWrite(post)`.
-- A decorator, a scope or a test fixture that a second project would write again stands once, in the library or in `tests/Apia.Test.Shared`: `CommitDelayingBranches`, `OwnerScope`, `ChangeForbiddingScope`, `Apia.Test.Shared.Backends`. A project keeps what speaks its own domain.
+- A decorator, a scope or a test fixture that a second project would write again stands once, in the library or in `tests/Apia.Test.Shared`: `CommitDelayingMemorizing`, `OwnerScope`, `ChangeForbiddingScope`, `Apia.Test.Shared.Backends`. A project keeps what speaks its own domain.
 
 ### Envelope
 
@@ -161,7 +161,7 @@ Each question has turned a name down before.
 
 ### One composition for every backend
 
-- The memory of every backend is composed of `AsMemory`, `AsRecall` and `StoreBranches`, with an `ImprintedMemory` around them; a backend brings its stores and its commit.
+- The memory of every backend is composed of `AsMemory`, `AsRecall` and `StoreMemorizing`, with an `ImprintedMemory` around them; a backend brings its stores and its commit.
 
 ### Query
 

@@ -15,8 +15,7 @@ public sealed class QuerySmartsTests
     {
         var branch = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "staged", 0, DateTime.UnixEpoch);
         await branch.Save(post);
 
@@ -32,8 +31,7 @@ public sealed class QuerySmartsTests
     {
         var branch = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         var author = Guid.NewGuid();
         await branch.Save(
             new Post(Guid.NewGuid(), author, "staged", 0, DateTime.UnixEpoch)

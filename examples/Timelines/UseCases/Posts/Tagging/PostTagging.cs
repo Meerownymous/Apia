@@ -11,10 +11,10 @@ using Timelines.UseCases.Tags;
 namespace Timelines.UseCases.Posts.Tagging;
 
 /// <summary>Labels a post of the person, where the same label on the same post is one tag.</summary>
-public sealed class PostTagging(IBranches branches)
+public sealed class PostTagging(IMemorizing memorizing)
     : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
     {
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         var known = await branch.Recall()
             .Entity<Post>(wish.PostId)
             .Match(post => true, _ => false);

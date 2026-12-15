@@ -10,10 +10,10 @@ using SocialNetwork.UseCases;
 namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 
 /// <summary>Lets a member follow another one, once at most.</summary>
-public sealed class FollowCreation(IBranches socialGraph)
+public sealed class FollowCreation(IMemorizing socialGraph)
     : UseCaseEnvelope<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(async (wish, answer) =>
     {
-        var branch = socialGraph.Branch();
+        var branch = socialGraph.NewBranch();
         var follow = NewFollow(wish);
         var known = await branch.Recall()
             .Entity<Member>(wish.FollowedId)

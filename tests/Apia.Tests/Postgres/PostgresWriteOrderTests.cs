@@ -279,8 +279,7 @@ public sealed class PostgresWriteOrderTests
     /// <summary>Whether a branch of the memory commits what is staged there.</summary>
     private static async Task<bool> Committed(IMemory memory, Func<IBranch, Task> staging)
     {
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await staging(branch);
         return await branch.Commit()
             .Match(committed => true, _ => false);

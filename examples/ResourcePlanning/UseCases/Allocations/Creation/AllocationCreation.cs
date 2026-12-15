@@ -11,10 +11,10 @@ using ResourcePlanning.UseCases.Teams;
 namespace ResourcePlanning.UseCases.Allocations.Creation;
 
 /// <summary>Plans an employee the scopes let be planned onto a project, on every day within their capacity.</summary>
-public sealed class AllocationCreation(IBranches branches, IScopes scopes)
+public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
     : UseCaseEnvelope<AllocationCreation.Wish, OneOf<Allocation, NoSuchProject, NotInTeam, Unacceptable, Overbooked, StalePlan>>(async (wish, answer) =>
     {
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         var known = await branch.Recall()
             .Entity<Project>(wish.ProjectId)
             .Match(project => true, _ => false);

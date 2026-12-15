@@ -16,8 +16,7 @@ public sealed class RefusedWriteTests
     public async Task Commit_Throws_WhenAStoreRefusesItsWrite(IFreshMemories memories)
     {
         var branch = memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>())
-            .Branches()
-            .Branch();
+            .NewBranch();
         await branch.Save(
             new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "refused", DateTime.UnixEpoch)
         );
@@ -31,8 +30,7 @@ public sealed class RefusedWriteTests
     {
         var memory = memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "written first", 0, DateTime.UnixEpoch);
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(post);
         await branch.Save(
             new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "refused", DateTime.UnixEpoch)
@@ -50,8 +48,7 @@ public sealed class RefusedWriteTests
     public async Task Entities_All_StreamsNothing_WhenAnotherStoreRefusedTheCommit(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new User(Guid.NewGuid(), "Ada")
         );

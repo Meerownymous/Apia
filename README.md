@@ -10,13 +10,13 @@ application, and each step adds one idea.
 Ada wants to post. That is a use case:
 
 ```csharp
-public sealed class PostCreation(IBranches branches) : IUseCase<PostCreation.Wish, OneOf<Post, Stale>>
+public sealed class PostCreation(IMemorizing memorizing) : IUseCase<PostCreation.Wish, OneOf<Post, Stale>>
 {
     public sealed record Wish(Guid AuthorId, string Content);
 
     public async Task<OneOf<Post, Stale>> Run(Wish wish)
     {
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         var post = new Post(Guid.NewGuid(), wish.AuthorId, wish.Content, 0, DateTime.UtcNow);
         await branch.Save(post);
         return await branch.Commit() is { Value: Stale stale } ? stale : post;
@@ -29,14 +29,14 @@ your own, as in [`examples/Timelines`](examples/Timelines/UseCases/IUseCase.cs).
 
 ## 2. Give it a memory
 
-A memory is where entities live. It has two sides: `Recall()` reads and `Branches()` writes.
+A memory is where entities live. It has two sides: `Recall()` reads and `Memorizing()` writes.
 
 ```csharp
 var memory = new RamMemory(
     new EntityBlueprint<Post>(post => post.PostId)
 );
 
-await new PostCreation(memory.Branches())
+await new PostCreation(memory.Memorizing())
     .Run(
         new PostCreation.Wish(ada, "Hello")
     );
@@ -56,7 +56,7 @@ public async Task Run_SavesThePost()
         new EntityBlueprint<Post>(post => post.PostId)
     );
 
-    await new PostCreation(memory.Branches())
+    await new PostCreation(memory.Memorizing())
         .Run(
             new PostCreation.Wish(Guid.NewGuid(), "Hello")
         );
@@ -209,7 +209,7 @@ var scoped = new ScopedMemory(
 );
 ```
 
-`new PostCreation(scoped.Branches())` is the use case of step 1, unchanged. A post outside the scope reads as
+`new PostCreation(scoped.Memorizing())` is the use case of step 1, unchanged. A post outside the scope reads as
 `NotFound`, and a save outside it throws `UnauthorizedAccessException`. Queries and warps answer within the scope too
 ([ADR-0036](docs/adr/0036-a-scope-carries-what-it-decides-by.md)).
 
@@ -237,8 +237,7 @@ public interface IBranch
 ```
 
 ```csharp
-var branch = memory.Branches()
-    .Branch();
+var branch = memory.NewBranch();
 await branch.Save(post with { LikeCount = post.LikeCount + 1 });
 
 await branch.Commit()
@@ -380,8 +379,7 @@ var memory = new DeterminismVerifyingMemory(
         new EntityBlueprint<User>(user => user.UserId)
     )
 );
-var branch = memory.Branches()
-    .Branch();
+var branch = memory.NewBranch();
 await branch.Save(
     new User(userId, "alice")
 );

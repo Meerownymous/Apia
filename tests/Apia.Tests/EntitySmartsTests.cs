@@ -14,8 +14,7 @@ public sealed class EntitySmartsTests
     {
         var branch = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "staged", 0, DateTime.UnixEpoch);
         await branch.Save(post);
 
@@ -31,8 +30,7 @@ public sealed class EntitySmartsTests
     {
         var branch = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "staged", 0, DateTime.UnixEpoch);
         await branch.Save(post);
 
@@ -48,8 +46,7 @@ public sealed class EntitySmartsTests
     {
         var branch = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "met", 0, DateTime.UnixEpoch);
         await branch.Save(post);
         await branch.Save(
@@ -96,8 +93,7 @@ public sealed class EntitySmartsTests
         var memory = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
         );
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "committed", 0, DateTime.UnixEpoch);
         await branch.Save(post);
         await branch.Commit();
@@ -116,8 +112,7 @@ public sealed class EntitySmartsTests
         var memory = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
         );
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "committed", 0, DateTime.UnixEpoch);
         await branch.Save(post);
         await branch.Commit();
@@ -136,8 +131,7 @@ public sealed class EntitySmartsTests
         var memory = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
         );
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 3, DateTime.UnixEpoch);
         await branch.Save(post);
         await branch.Save(post with { PostId = Guid.NewGuid(), LikeCount = 0 });

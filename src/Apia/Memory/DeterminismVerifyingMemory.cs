@@ -30,7 +30,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
     private DeterminismVerifyingMemory(IMemory inner, StrongBox<long> startedWrites, StrongBox<long> finishedWrites)
         : base(
             () => new DeterminismVerifyingRecall(startedWrites, finishedWrites, inner.Recall()),
-            () => new DeterminismVerifyingBranches(startedWrites, finishedWrites, inner.Branches())
+            () => new DeterminismVerifyingMemorizing(startedWrites, finishedWrites, inner.Memorizing())
         )
     {
     }
@@ -159,13 +159,13 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
             + "clock and chance.";
     }
 
-    /// <summary>The given branches, each verified.</summary>
-    private sealed class DeterminismVerifyingBranches(StrongBox<long> startedWrites, StrongBox<long> finishedWrites, IBranches inner)
-        : BranchesEnvelope(() =>
+    /// <summary>The given memorizing, whose branches are verified.</summary>
+    private sealed class DeterminismVerifyingMemorizing(StrongBox<long> startedWrites, StrongBox<long> finishedWrites, IMemorizing inner)
+        : MemorizingEnvelope(() =>
             new DeterminismVerifyingBranch(
                 startedWrites,
                 finishedWrites,
-                inner.Branch()
+                inner.NewBranch()
             )
         );
 

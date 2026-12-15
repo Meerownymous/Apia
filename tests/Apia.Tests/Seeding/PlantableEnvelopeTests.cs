@@ -38,8 +38,7 @@ public sealed class PlantableEnvelopeTests
         await new GreetingUser(
             new User(userId, "Ada")
         ).Stage(
-            memory.Branches()
-                .Branch()
+            memory.NewBranch()
         );
 
         Assert.True(

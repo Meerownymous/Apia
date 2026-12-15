@@ -49,13 +49,11 @@ public sealed class PostgresCommitRoundTripTests
             var posts = Enumerable.Range(0, readCount)
                 .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
                 .ToList();
-            var seedingBranch = memory.Branches()
-                .Branch();
+            var seedingBranch = memory.NewBranch();
             foreach (var post in posts)
                 await seedingBranch.Save(post);
             await seedingBranch.Commit();
-            var branch = memory.Branches()
-                .Branch();
+            var branch = memory.NewBranch();
             foreach (var post in posts)
                 await branch.Entity<Post>(post.PostId);
             await branch.Save(posts[0] with { Content = "rewritten" });
@@ -97,12 +95,10 @@ public sealed class PostgresCommitRoundTripTests
             )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Entity<Post>(post.PostId);
         await branch.Save(post with { Content = "rewritten" });
         statements.Clear();
@@ -143,15 +139,13 @@ public sealed class PostgresCommitRoundTripTests
             )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
         await seedingBranch.Save(
             new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "first", DateTime.UnixEpoch)
         );
         await seedingBranch.Commit();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(post with { Content = "rewritten" });
         await branch.Save(
             new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "second", DateTime.UnixEpoch)
@@ -195,13 +189,11 @@ public sealed class PostgresCommitRoundTripTests
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var comment = new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "first", DateTime.UnixEpoch);
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
         await seedingBranch.Save(comment);
         await seedingBranch.Commit();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Entity<Post>(post.PostId);
         await branch.Entity<Comment>(comment.CommentId);
         await branch.Save(post with { Content = "rewritten" });
@@ -242,15 +234,12 @@ public sealed class PostgresCommitRoundTripTests
             )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Entity<Post>(post.PostId);
-        var meddlingBranch = memory.Branches()
-            .Branch();
+        var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(post with { Content = "meddled" });
         await meddlingBranch.Commit();
         await branch.Save(post with { Content = "rewritten" });

@@ -19,7 +19,7 @@ public sealed class PostCreationTests
         var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         var adaId = Guid.NewGuid();
-        await new PostCreation(discussion.Branches(), () => noon)
+        await new PostCreation(discussion.Memorizing(), () => noon)
             .Run(new(adaId, "Hello"));
 
         Assert.Equal(
@@ -35,7 +35,7 @@ public sealed class PostCreationTests
     public async Task Run_PostsOneTextTwice_WhenTheMemberWishesItTwice(IFreshMemories memories)
     {
         var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
-        var creation = new PostCreation(discussion.Branches(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+        var creation = new PostCreation(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc));
         var wish = new PostCreation.Wish(Guid.NewGuid(), "Good morning");
         await creation.Run(wish);
         await creation.Run(wish);
@@ -53,7 +53,7 @@ public sealed class PostCreationTests
         Assert.True(
             await new PostCreation(
                 new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes())
-                    .Branches(),
+                    .Memorizing(),
                 () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
             ).Run(new(Guid.NewGuid(), " "))
                 .Match(_ => false, unacceptable => true, _ => false)
@@ -64,7 +64,7 @@ public sealed class PostCreationTests
     public async Task Run_LeavesNoPost_WhenTheTextIsBlank(IFreshMemories memories)
     {
         var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
-        await new PostCreation(discussion.Branches(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))
+        await new PostCreation(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))
             .Run(new(Guid.NewGuid(), " "));
 
         Assert.Empty(

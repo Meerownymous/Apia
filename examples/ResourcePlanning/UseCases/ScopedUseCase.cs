@@ -17,8 +17,7 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
 )
     : UseCaseEnvelope<TWish, TOutcome>(async wish =>
     {
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         var scopes = await EmployeeScopes(
             branch,
             wishAsEmployeeId(wish)
@@ -27,7 +26,7 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
             new ScopedMemory(
                 new AsMemory(
                     memory.Recall(),
-                    new AsBranches(branch)
+                    new AsMemorizing(branch)
                 ),
                 new EmptyWarps(),
                 scopes

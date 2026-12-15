@@ -14,12 +14,12 @@ public sealed class TextVerifyingMemory(IMemory inner)
     : MemoryEnvelope(() =>
         new AsMemory(
             inner.Recall(),
-            new TextVerifyingBranches(inner.Branches())
+            new TextVerifyingMemorizing(inner.Memorizing())
         )
     )
 {
-    /// <summary>The given branches, each taking storable texts alone.</summary>
-    private sealed class TextVerifyingBranches(IBranches inner) : IBranches
+    /// <summary>The given memorizing, whose branches take storable texts alone.</summary>
+    private sealed class TextVerifyingMemorizing(IMemorizing inner) : IMemorizing
     {
         // System.Text.Json keeps what it learns of an entity in these options, so all branches share them.
         private readonly JsonSerializerOptions options = new()
@@ -32,7 +32,7 @@ public sealed class TextVerifyingMemory(IMemory inner)
             }
         };
 
-        public IBranch Branch() => new TextVerifyingBranch(inner.Branch(), options);
+        public IBranch NewBranch() => new TextVerifyingBranch(inner.NewBranch(), options);
     }
 
     /// <summary>The given branch, taking the entities whose texts pass the converters of the options.</summary>

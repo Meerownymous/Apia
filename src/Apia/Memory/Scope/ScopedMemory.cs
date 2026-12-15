@@ -24,6 +24,6 @@ public sealed class ScopedMemory(
     private sealed class UnwarpedMemory(IMemory inner, IScopes scopes)
         : MemoryEnvelope(
             () => new ScopedRecall(inner.Recall(), scopes),
-            () => new ScopedBranches(inner.Branches(), scopes)
+            () => new ScopedMemorizing(inner.Memorizing(), scopes)
         );
 }

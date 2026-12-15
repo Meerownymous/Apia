@@ -8,10 +8,10 @@ using Timelines.UseCases.Posts;
 namespace Timelines.UseCases.Timelines.Reposting;
 
 /// <summary>Posts the images and videos of one of the person's posts into a timeline of the person, under a caption of its own.</summary>
-public sealed class TimelineReposting(IBranches branches, Func<DateTime> now)
+public sealed class TimelineReposting(IMemorizing memorizing, Func<DateTime> now)
     : UseCaseEnvelope<TimelineReposting.Wish, OneOf<Post, NoSuchTimeline, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
     {
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         var knownTimeline = await branch.Recall()
             .Entity<Timeline>(wish.TimelineId)
             .Match(timeline => true, _ => false);

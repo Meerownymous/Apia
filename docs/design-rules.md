@@ -71,7 +71,7 @@ build checks; a review holds the rest.
   `IBlueprints`, broke both halves: the bare name says nothing special, and the one class had the plural's interface.
   It became `EntityBlueprint<T>`, an `IBlueprint`.
 - The pillars of the library are pictures and carry its story: `Memory`, `Recall`, `Blueprint`, `Branch`, `Warp`. Each
-  lends its picture to the names around it: a blueprint imprints, a warp bypasses. Every other word is meant literally.
+  lends its picture to the names around it: a memory memorizes, a blueprint imprints, a warp bypasses. Every other word is meant literally.
 - A method and a function have their own shapes ([Methods and functions](#methods-and-functions)).
 - A private static method is named like an object, for what it represents: `WithoutRevisions`. Its doc comment describes
   that, the mechanism left to the code.
@@ -245,7 +245,7 @@ new ScopedMemory(                // shows what its owner may see
   work already.
 - A smart wraps: its body is one constructor call, or one call to a method that wraps. OutcomeSmarts alone awaits what it extends and passes one call on. A smart that would answer by logic of its own is an object: `new IsStorable(text).Holds()`, `new EntityScope<Post>(scopes).CanWrite(post)`.
 - A decorator, a scope or a test fixture that a second project would write again stands once, in the library or in
-  `tests/Apia.Test.Shared`: `CommitDelayingBranches`, `OwnerScope`, `ChangeForbiddingScope`, and the fresh memories of
+  `tests/Apia.Test.Shared`: `CommitDelayingMemorizing`, `OwnerScope`, `ChangeForbiddingScope`, and the fresh memories of
   every backend in `Apia.Test.Shared.Backends`. A project keeps what speaks its own domain.
 
 ### Envelope
@@ -335,7 +335,7 @@ new AsMemory(
     new AsRecall(
         new AllStoredEntities(stores)
     ),
-    new StoreBranches(
+    new StoreMemorizing(
         stores,
         identities,
         commit
@@ -367,10 +367,10 @@ new AsMemory(
 The body shows the whole flow: what it reads, what it refuses, what it saves and where it commits.
 
 ```csharp
-public sealed class PostTagging(IBranches branches)
+public sealed class PostTagging(IMemorizing memorizing)
     : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
     {
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         var known = await branch.Recall()
             .Entity<Post>(wish.PostId)
             .Match(post => true, _ => false);

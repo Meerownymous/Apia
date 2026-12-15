@@ -9,10 +9,10 @@ using ResourcePlanning.UseCases.Teams;
 namespace ResourcePlanning.UseCases.Allocations.Deletion;
 
 /// <summary>Deletes an allocation the scopes let be deleted.</summary>
-public sealed class AllocationDeletion(IBranches branches, IScopes scopes)
+public sealed class AllocationDeletion(IMemorizing memorizing, IScopes scopes)
     : UseCaseEnvelope<AllocationDeletion.Wish, OneOf<Deleted, NoSuchAllocation, NotInTeam, StalePlan>>(async (wish, answer) =>
     {
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         var allocation = await branch.Recall()
             .Entity<Allocation>(wish.AllocationId);
         var employeeId = allocation.Match(foundAllocation => foundAllocation.EmployeeId, _ => Guid.Empty);

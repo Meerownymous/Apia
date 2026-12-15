@@ -43,8 +43,7 @@ public sealed class EntityBlueprintTests
                 new BlobFeature(new RamContents())
             )
         ).In(backend)
-            .Branches()
-            .Branch();
+            .NewBranch();
         await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(Guid.NewGuid(), "Night"),
@@ -75,8 +74,7 @@ public sealed class EntityBlueprintTests
             new BlobFeature(new RamContents())
         ).In(backend);
         var night = new Poster(Guid.NewGuid(), "Night");
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 night,

@@ -31,7 +31,7 @@ the id is one. It changes only how fast a **Memory** answers.
 _Avoid_: Lookup, key
 
 **Memory**:
-The one object an application's state goes through, handed out as a **Recall** or as **Branches**
+The one object an application's state goes through, handed out as a **Recall** or as a **Memorizing**
 (`IMemory`; `RamMemory`, `FileMemory`, `PostgresMemory`).
 _Avoid_: Repository, context, store
 
@@ -91,7 +91,11 @@ _Avoid_: Specialised store, targeted store, change set store
 
 **Branch**:
 A unit of work and the way to write: reads through it see its staged changes, and a commit makes them
-real (`IBranches` hands them out).
+real (`IMemorizing` gives a new one).
+
+**Memorizing**:
+The side of a **Memory** that takes changes: it gives a new **Branch** for each unit of work (`IMemorizing`).
+_Avoid_: Branches, entry, writing
 
 **Turn**:
 The use of a memory's stores for one piece of work, shared by as many pieces as the medium carries
