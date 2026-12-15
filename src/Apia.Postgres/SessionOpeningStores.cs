@@ -1,8 +1,6 @@
-using System.Linq.Expressions;
 using Apia.Identity;
 using Apia.Memory.Store;
 using Marten;
-using OneOf;
 
 namespace Apia.Postgres;
 
@@ -20,50 +18,54 @@ public sealed class SessionOpeningStores(
     private sealed class SessionOpeningStore<T>(
         IDocumentStore store, IIdentities identities, IChangeStagingStores<IDocumentSession> changeStagingStores
     )
-        : IStore<T>
+        : StoreEnvelope<T>(
+            async id =>
+            {
+                await using var session = store.LightweightSession();
+                return await Opened(session, identities, changeStagingStores)
+                    .Entity(id);
+            },
+            async ids =>
+            {
+                await using var session = store.LightweightSession();
+                return await Opened(session, identities, changeStagingStores)
+                    .Versions(ids);
+            },
+            () =>
+                Streamed(
+                    store,
+                    session =>
+                        Opened(session, identities, changeStagingStores)
+                            .All()
+                ),
+            conditions =>
+                Streamed(
+                    store,
+                    session =>
+                        Opened(session, identities, changeStagingStores)
+                            .Matching(conditions)
+                ),
+            (_, _, _) =>
+                throw new InvalidOperationException(
+                    $"The entities of {typeof(T).Name} were written past a commit. A commit to Postgres writes them in "
+                    + "its own transaction: save through a branch and commit it."
+                )
+        )
     {
-        public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
+        /// <summary>The entities, streamed in a session that closes behind the last one.</summary>
+        private static async IAsyncEnumerable<T> Streamed(
+            IDocumentStore store, Func<IDocumentSession, IAsyncEnumerable<T>> sessionAsEntities
+        )
         {
             await using var session = store.LightweightSession();
-            return await Opened(session)
-                .Entity(id);
-        }
-
-        public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids)
-        {
-            await using var session = store.LightweightSession();
-            return await Opened(session)
-                .Versions(ids);
-        }
-
-        public async IAsyncEnumerable<T> All()
-        {
-            await using var session = store.LightweightSession();
-            await foreach (var entity in
-                Opened(session)
-                    .All()
-            )
+            await foreach (var entity in sessionAsEntities(session))
                 yield return entity;
         }
-
-        public async IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
-        {
-            await using var session = store.LightweightSession();
-            await foreach (var entity in
-                Opened(session)
-                    .Matching(conditions)
-            )
-                yield return entity;
-        }
-
-        public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads) =>
-            throw new InvalidOperationException(
-                $"The entities of {typeof(T).Name} were written past a commit. A commit to Postgres writes them in "
-                + "its own transaction: save through a branch and commit it."
-            );
 
         /// <summary>The store in the given session.</summary>
-        private IStore<T> Opened(IDocumentSession session) =>
+        private static IStore<T> Opened(
+            IDocumentSession session, IIdentities identities, IChangeStagingStores<IDocumentSession> changeStagingStores
+        ) =>
             new PostgresStores(session, identities, changeStagingStores)
                 .Store<T>();
     }
