@@ -272,17 +272,35 @@ public sealed class ConditionedAuthorScope(Guid authorId)
 
 var scoped = new ScopedMemory(
     memory,
+    // The warps that answer within the scopes: none here.
     new EmptyWarps(),
     new EmptyScopes()
         .With(
-            new ConditionedAuthorScope(signedInUserId)
+            new ConditionedAuthorScope(ada)
         )
 );
 ```
 
-`new PostCreation(scoped.Memorizing())` is the use case from above, unchanged. A post outside the scope reads as
-`NotFound`, and a save outside it throws `UnauthorizedAccessException`. Queries and warps answer within the scope too
-([ADR-0036](docs/adr/0036-a-scope-carries-what-it-decides-by.md)).
+The use cases stay as they are. They get the scoped memory where they got the memory:
+
+```csharp
+// Ada reads her own posts.
+var own = await new PostsByAuthor(scoped.Recall())
+    .Run(new(ada));
+
+// Bob's posts are outside the scope: this gives none.
+var foreign = await new PostsByAuthor(scoped.Recall())
+    .Run(new(bob));
+
+// A post under Bob's name throws UnauthorizedAccessException.
+await new PostCreation(scoped.Memorizing())
+    .Run(new(bob, "Hello"));
+```
+
+A warp reads past the recall, so the scoped memory hands it the scopes to narrow by. That is why it takes the
+warps. With `new EmptyWarps()`, every query answers by itself, within the scope
+([ADR-0036](docs/adr/0036-a-scope-carries-what-it-decides-by.md),
+[ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md)).
 
 ## Let two people write at once
 
