@@ -15,21 +15,15 @@ public sealed class QuestionForbiddingMemorizing(IMemorizing inner) : Memorizing
 )
 {
     /// <summary>The given branch, whose recall reads by id alone.</summary>
-    private sealed class QuestionForbiddingBranch(IBranch inner) : IBranch
-    {
-        public IRecall Recall() =>
-            new QuestionForbiddingRecall(
-                inner.Recall()
-            );
-
-        public Task Save<T>(T entity) => inner.Save(entity);
-
-        public Task Delete<T>(Guid id) => inner.Delete<T>(id);
-
-        public Guid Id<T>(T entity) => inner.Id(entity);
-
-        public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
-    }
+    private sealed class QuestionForbiddingBranch(IBranch inner)
+        : BranchEnvelope(
+            inner,
+            () =>
+                new QuestionForbiddingRecall(
+                    inner.Recall()
+                ),
+            inner.Commit
+        );
 
     /// <summary>
     /// The given recall, which reads by id alone: a query or a stream of entities throws UnauthorizedAccessException.
