@@ -4,12 +4,28 @@ Write a use case once. Run it in RAM, on files or on Postgres.
 
 Apia is a storage library for .NET 9, built of small objects that you compose.
 
+## A memory
+
+A memory is where entities live. It has two sides:
+
+```csharp
+public interface IMemory
+{
+    // For reading alone.
+    IRecall Recall();
+
+    // For changing, and for reading on the way.
+    IMemorizing Memorizing();
+}
+```
+
 ## Read with a use case
 
 > **Ada:** As a user, I want to see my posts.\
 > **Dev:** As a developer, I want to read them, wherever they are stored.
 
-A use case is one thing a user wants done. What the user asks for is its `Wish`:
+A use case is one thing a user wants done. This one reads posts and writes nothing. So it gets an `IRecall` from us.
+What the user asks for is its `Wish`:
 
 ```csharp
 public sealed class PostsByAuthor(IRecall recall)
@@ -32,7 +48,7 @@ every one. The use case names no database, no table and no SQL.
 
 ## Give it a memory
 
-A memory is where entities live. Its `Recall()` is the side that reads:
+A `RamMemory` keeps its entities in RAM. Its `Recall()` goes to the use case:
 
 ```csharp
 var memory = new RamMemory(
@@ -41,9 +57,7 @@ var memory = new RamMemory(
 );
 
 var posts = await new PostsByAuthor(memory.Recall())
-    .Run(
-        new PostsByAuthor.Wish(ada)
-    );
+    .Run(new(ada));
 ```
 
 The blueprint names the entity and its id. That is the whole setup.
@@ -53,8 +67,8 @@ The blueprint names the entity and its id. That is the whole setup.
 > **Ada:** As a user, I want to post.\
 > **Dev:** As a developer, I want the post stored, whole or never.
 
-A memory has a second side, `Memorizing()`, and it writes. It hands out a branch. A branch collects changes, and
-`Commit` writes them all at once:
+This use case changes something. So it gets an `IMemorizing` from us, which hands out a branch. A branch collects
+changes, and `Commit` writes them all at once:
 
 ```csharp
 public sealed class PostCreation(IMemorizing memorizing)
@@ -82,7 +96,7 @@ public sealed class PostCreation(IMemorizing memorizing)
 }
 ```
 
-Until the commit, nobody else sees the post. A use case that saves three things commits them as one.
+Until the commit, the post is not stored. A use case that saves three things commits them as one.
 
 ## Test both
 
@@ -98,15 +112,11 @@ public async Task Run_GivesThePostsOfTheAuthor()
     );
 
     await new PostCreation(memory.Memorizing())
-        .Run(
-            new PostCreation.Wish(ada, "Hello")
-        );
+        .Run(new(ada, "Hello"));
 
     Assert.Single(
         await new PostsByAuthor(memory.Recall())
-            .Run(
-                new PostsByAuthor.Wish(ada)
-            )
+            .Run(new(ada))
     );
 }
 ```
