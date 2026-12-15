@@ -47,16 +47,28 @@ public sealed class FileMemory(
         IChangeStagingStores<IFileChangeSet> changeStagingStores
     )
     {
+        var arrivals = new SemaphoreSlim(1, 1);
+        var room = new SemaphoreSlim(1, 1);
+        // A publication keeps the arrivals while it waits for the room, so the reads that arrive after it wait for it.
         var changeSet = new DirectoryFileChangeSet(
             directory,
-            new DirectoryGuard(
-                directory,
-                VISIBLE_FILE_NAME,
-                new SemaphoreSlim(1, 1)
+            new JoinedGuard(
+                new JoinedGuard(
+                    new ProcessGuard(arrivals),
+                    new ProcessGuard(room)
+                ),
+                new DirectoryGuard(
+                    directory,
+                    VISIBLE_FILE_NAME,
+                    new SemaphoreSlim(1, 1)
+                )
             ),
             new FileCommitLog(directory)
         );
-        var readers = new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME);
+        var readers = new JoinedGuard(
+            new SharedProcessGuard(arrivals, room),
+            new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME)
+        );
         var stores = new OwnAndAddedStores<IFileChangeSet>(
             new FileStores(directory, identities, indexes, changeSet, readers),
             new PublicationFinishingChangeStagingStores(changeStagingStores, readers),
