@@ -9,12 +9,8 @@ namespace Apia.Memory.Blueprint;
 /// A blueprint of one entity: <c>new EntityBlueprint&lt;Follow&gt;(follow => follow.FollowId, new
 /// EntityIndexes&lt;Follow&gt;(follow => follow.FollowedId), new BlobFeature(contents))</c>.
 /// </summary>
-public sealed class EntityBlueprint<T> : IBlueprint
+public sealed class EntityBlueprint<T> : BlueprintEnvelope
 {
-    private readonly IIdentities identities;
-    private readonly IIndexes indexes;
-    private readonly IReadOnlyCollection<IFeature> features;
-
     /// <summary>An entity whose id the given member holds.</summary>
     public EntityBlueprint(Expression<Func<T, Guid>> id, params IFeature[] features)
         : this(id, new EntityIndexes<T>(), features)
@@ -48,22 +44,18 @@ public sealed class EntityBlueprint<T> : IBlueprint
     }
 
     private EntityBlueprint(IIdentities identities, IIndexes indexes, IReadOnlyCollection<IFeature> features)
+        : base(
+            () =>
+                new JoinedIdentities(
+                    features.Select(feature => feature.Identities<T>())
+                        .Prepend(
+                            identities.With<Revision<T>>(revision => revision.Id)
+                        ).ToArray()
+                ),
+            () => indexes,
+            memory =>
+                features.Aggregate(memory, (imprinted, feature) => feature.Imprinted<T>(identities, imprinted))
+        )
     {
-        this.identities = identities;
-        this.indexes = indexes;
-        this.features = features;
     }
-
-    public IIdentities Identities() =>
-        new JoinedIdentities(
-            features.Select(feature => feature.Identities<T>())
-                .Prepend(
-                    identities.With<Revision<T>>(revision => revision.Id)
-                ).ToArray()
-        );
-
-    public IIndexes Indexes() => indexes;
-
-    public IMemory Imprinted(IMemory memory) =>
-        features.Aggregate(memory, (imprinted, feature) => feature.Imprinted<T>(identities, imprinted));
 }
