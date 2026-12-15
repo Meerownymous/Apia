@@ -368,6 +368,34 @@ You name the warps once, where the memory is built. `Scoped` takes them along
 since. The stores then stay as they were, and the use case runs again on a new branch. Details:
 [ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md).
 
+## Carry the load
+
+> **Ada, and many like her:** As users, we want our posts at once.\
+> **Dev:** As a developer, I want numbers.
+
+The same use cases, 50 000 posts, eight at work at once:
+
+| A second | RAM | File | Postgres |
+|---|---|---|---|
+| Reads of one post by id | 401 000 | 22 800 | 10 900 |
+| Commits of one new post | 74 000 | 230 | 2 600 |
+| Read a post, change it, commit | 49 100 | 204 | 1 610 |
+
+| Once | RAM | File | Postgres |
+|---|---|---|---|
+| One commit of 50 000 posts | 122 ms | 427 ms | 981 ms |
+| A count over all posts, the query by itself | 28 ms | 114 ms | 103 ms |
+| The same count through a warp | | | 0.9 ms |
+
+The warp answers the count a hundred times faster, and the use case asks as before. A file commit costs one flush
+to disk, so File commits are the slowest.
+
+One run on a laptop: Release, Postgres 16 in Docker on macOS. The decisions behind the numbers:
+[ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md),
+[ADR-0021](docs/adr/0021-a-postgres-store-streams-and-saves-many-entities-at-once.md),
+[ADR-0023](docs/adr/0023-a-file-commit-is-one-frame-of-the-directorys-log.md),
+[ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md).
+
 ---
 
 ## Branches and stale commits

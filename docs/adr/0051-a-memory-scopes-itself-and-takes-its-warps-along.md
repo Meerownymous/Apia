@@ -34,10 +34,24 @@ and nothing is left to choose.
 - A memory scoped twice keeps both scopes.
 - `MemoryEnvelope` takes a function that scopes. A wearer that states recall and memorizing alone is scoped around both.
 - A memory built from a running branch, `new AsMemory(recall, new AsMemorizing(branch))`, holds no warps and gains none.
-- The cost of `Scoped` on the three backends is not measured.
 
 ## Rejected
 
 - **The warps as one object of the application, named twice.** The second naming stays.
 - **A property of `IMemory` that gives its warps.** An interface declares no property, and the caller would compose
   what the memory can compose itself.
+
+## Measured
+
+A second, 50 000 posts, eight at work at once, Release, Postgres 16 in Docker on macOS, one run:
+
+| | RAM | File | Postgres |
+| --- | --- | --- | --- |
+| Point reads | 401 597 | 22 883 | 10 919 |
+| Point reads within a scope | 560 986 | 23 169 | 10 459 |
+| Commits of one post | 74 070 | 230 | 2 617 |
+| Commits of one post within a scope | 50 517 | 217 | 1 962 |
+| A count through its warp | | | 3 669 |
+| A count through its warp within a scope | | | 3 940 |
+
+The scoped commits ran after the others, on a memory that held more posts.
