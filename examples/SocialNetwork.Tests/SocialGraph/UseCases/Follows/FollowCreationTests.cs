@@ -34,7 +34,8 @@ public sealed class FollowCreationTests
 
         Assert.Equal(
             [(graceId, ada.MemberId)],
-            await socialGraph.All<Follow>()
+            await socialGraph.Entities<Follow>()
+                .All()
                 .Select(follow => (follow.FollowerId, follow.FollowedId))
                 .ToListAsync()
         );
@@ -106,7 +107,8 @@ public sealed class FollowCreationTests
             .Run(new(Guid.NewGuid(), Guid.NewGuid()));
 
         Assert.Empty(
-            await socialGraph.All<Follow>()
+            await socialGraph.Entities<Follow>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -142,7 +144,8 @@ public sealed class FollowCreationTests
             .Run(new(ada.MemberId, ada.MemberId));
 
         Assert.Empty(
-            await socialGraph.All<Follow>()
+            await socialGraph.Entities<Follow>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -163,7 +166,8 @@ public sealed class FollowCreationTests
 
         Assert.Equal(
             1,
-            await socialGraph.All<Follow>()
+            await socialGraph.Entities<Follow>()
+                .All()
                 .CountAsync()
         );
     }

@@ -16,7 +16,8 @@ public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
-            .Entity<Project>(wish.ProjectId)
+            .Entities<Project>()
+            .Entity(wish.ProjectId)
             .Match(project => true, _ => false);
         var acceptable = Acceptable(wish);
         var peakPercent = await PeakPercent(branch, wish);
@@ -55,6 +56,7 @@ public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
     private static async Task<int> PeakPercent(IBranch branch, Wish wish) =>
         (
             await branch
+                .Recall()
                 .Aggregate(
                     new PeakLoadsByEmployeesQuery([wish.EmployeeId], wish.FirstDay, wish.LastDay)
                 ).SingleAsync()

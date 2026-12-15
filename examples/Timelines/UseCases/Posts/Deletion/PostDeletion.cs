@@ -18,7 +18,8 @@ public sealed class PostDeletion(IMemorizing memorizing)
     {
         var branch = memorizing.NewBranch();
         var foundPost = await branch.Recall()
-            .Entity<Post>(wish.PostId);
+            .Entities<Post>()
+            .Entity(wish.PostId);
         var forgottenPosts = foundPost.Match(post => new[] { post }, _ => []);
         return await answer.Require(
             foundPost.Match(post => true, _ => false),
@@ -39,9 +40,10 @@ public sealed class PostDeletion(IMemorizing memorizing)
     private static async Task DeleteTags(IBranch branch, Guid postId)
     {
         await foreach (var tag in
-            branch.Aggregate(
-                new TagsByPostsQuery([postId])
-            )
+            branch.Recall()
+                .Aggregate(
+                    new TagsByPostsQuery([postId])
+                )
         )
             await branch.Delete<Tag>(tag.TagId);
     }
@@ -51,9 +53,10 @@ public sealed class PostDeletion(IMemorizing memorizing)
     {
         // The posts are deleted already, so the query finds the posts that stay.
         await foreach (var content in
-            branch.Aggregate(
-                new UnshownContentsQuery(forgottenPosts)
-            )
+            branch.Recall()
+                .Aggregate(
+                    new UnshownContentsQuery(forgottenPosts)
+                )
         )
             await (
                 content.Kind == ContentKind.Image

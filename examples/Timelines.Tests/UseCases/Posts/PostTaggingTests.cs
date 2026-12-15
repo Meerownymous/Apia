@@ -34,11 +34,12 @@ public sealed class PostTaggingTests
         Assert.Equal(
             ["coffee"],
             (
-                await memory.Aggregate(
-                    new PostsAndLabelsQuery(
-                        new PostsByTimelineQuery(travel.TimelineId)
-                    )
-                ).SingleAsync()
+                await memory.Recall()
+                    .Aggregate(
+                        new PostsAndLabelsQuery(
+                            new PostsByTimelineQuery(travel.TimelineId)
+                        )
+                    ).SingleAsync()
             ).Labels
         );
     }
@@ -62,11 +63,12 @@ public sealed class PostTaggingTests
         Assert.Equal(
             ["coffee", "vienna"],
             (
-                await memory.Aggregate(
-                    new PostsAndLabelsQuery(
-                        new PostsByTimelineQuery(travel.TimelineId)
-                    )
-                ).SingleAsync()
+                await memory.Recall()
+                    .Aggregate(
+                        new PostsAndLabelsQuery(
+                            new PostsByTimelineQuery(travel.TimelineId)
+                        )
+                    ).SingleAsync()
             ).Labels
         );
     }
@@ -90,11 +92,12 @@ public sealed class PostTaggingTests
         Assert.Equal(
             ["coffee"],
             (
-                await memory.Aggregate(
-                    new PostsAndLabelsQuery(
-                        new PostsByTimelineQuery(travel.TimelineId)
-                    )
-                ).SingleAsync()
+                await memory.Recall()
+                    .Aggregate(
+                        new PostsAndLabelsQuery(
+                            new PostsByTimelineQuery(travel.TimelineId)
+                        )
+                    ).SingleAsync()
             ).Labels
         );
     }
@@ -153,7 +156,8 @@ public sealed class PostTaggingTests
             .Run(new(travel.OwnerId, postId, " "));
 
         Assert.Empty(
-            await memory.All<Tag>()
+            await memory.Entities<Tag>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -174,7 +178,8 @@ public sealed class PostTaggingTests
         ).Run(new(Guid.NewGuid(), postId, "city"));
 
         Assert.Empty(
-            await memory.All<Tag>()
+            await memory.Entities<Tag>()
+                .All()
                 .ToListAsync()
         );
     }

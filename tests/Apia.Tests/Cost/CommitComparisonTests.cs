@@ -51,7 +51,8 @@ public sealed class CommitComparisonTests
         await seedingBranch.Commit();
         var branch = memorizing.NewBranch();
         foreach (var post in posts)
-            await branch.Entity<Post>(post.PostId);
+            await branch.Entities<Post>()
+                .Entity(post.PostId);
         await branch.Save(posts[0] with { Content = "rewritten" });
         askedIds.Clear();
         await branch.Commit();
@@ -95,7 +96,8 @@ public sealed class CommitComparisonTests
         await seedingBranch.Commit();
         var branch = memorizing.NewBranch();
         foreach (var post in posts)
-            await branch.Entity<Post>(post.PostId);
+            await branch.Entities<Post>()
+                .Entity(post.PostId);
         var overtakingBranch = memorizing.NewBranch();
         await overtakingBranch.Save(posts[0] with { Content = "overtaken" });
         await overtakingBranch.Commit();
@@ -113,9 +115,10 @@ public sealed class CommitComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var askings = new List<Guid>();
         var askingBranch = memory.NewBranch();
-        await askingBranch.Projection(
-            new AuthorNotingPostCountQuery(Guid.NewGuid(), askings)
-        );
+        await askingBranch.Recall()
+            .Projection(
+                new AuthorNotingPostCountQuery(Guid.NewGuid(), askings)
+            );
         var elsewhere = memory.NewBranch();
         await elsewhere.Save(
             new User(Guid.NewGuid(), "Ralph")
@@ -137,9 +140,10 @@ public sealed class CommitComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var askings = new List<Guid>();
         var askingBranch = memory.NewBranch();
-        await askingBranch.Projection(
-            new AuthorNotingPostCountQuery(Guid.NewGuid(), askings)
-        );
+        await askingBranch.Recall()
+            .Projection(
+                new AuthorNotingPostCountQuery(Guid.NewGuid(), askings)
+            );
         var elsewhere = memory.NewBranch();
         await elsewhere.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)

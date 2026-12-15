@@ -8,7 +8,8 @@ public sealed class AuthorNotingPostCountQuery(Guid authorId, List<Guid> askings
     async recall =>
     {
         askings.Add(authorId);
-        return await recall.All<Post>()
+        return await recall.Entities<Post>()
+            .All()
             .CountAsync(post => post.AuthorId == authorId);
     }
 );

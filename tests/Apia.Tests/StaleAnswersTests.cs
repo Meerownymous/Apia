@@ -40,9 +40,11 @@ public sealed class StaleAnswersTests
                         new UsernameScope("Ada")
                     )
             ).NewBranch();
-        await branch.Aggregate(new AllPostsQuery())
+        await branch.Recall()
+            .Aggregate(new AllPostsQuery())
             .ToListAsync();
-        await branch.Aggregate(new AllEntitiesQuery<User>())
+        await branch.Recall()
+            .Aggregate(new AllEntitiesQuery<User>())
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(

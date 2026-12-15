@@ -28,7 +28,8 @@ public sealed class CommitDelayingMemorizingTests
                 await meddlingBranch.Commit();
             }
         ).NewBranch();
-        await branch.Entity<User>(ada.UserId);
+        await branch.Entities<User>()
+            .Entity(ada.UserId);
         await branch.Save(ada with { Username = "ada lovelace" });
 
         Assert.True(
@@ -51,7 +52,8 @@ public sealed class CommitDelayingMemorizingTests
 
         Assert.Equal(
             "ada",
-            await memory.Entity<User>(ada.UserId)
+            await memory.Entities<User>()
+                .Entity(ada.UserId)
                 .Match(user => user.Username, _ => "")
         );
     }

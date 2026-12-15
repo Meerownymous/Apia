@@ -8,7 +8,8 @@ public sealed class MeasurementCountQuery() : ProjectionQueryEnvelope<int>(
     new TermedProjectionQuery<MeasurementCountQuery.Terms, int>(
         new Terms(),
         async (_, recall) =>
-            await recall.All<Measurement>()
+            await recall.Entities<Measurement>()
+                .All()
                 .CountAsync()
     )
 )

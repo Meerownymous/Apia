@@ -30,7 +30,8 @@ public sealed class RacingCommitTests
                 ).ToList();
             foreach (var branch in racingMemorizing)
             {
-                await branch.Entity<User>(user.UserId);
+                await branch.Entities<User>()
+                    .Entity(user.UserId);
                 await branch.Save(user with { Username = "racer" });
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -67,7 +68,8 @@ public sealed class RacingCommitTests
                 ).ToList();
             foreach (var branch in racingMemorizing)
             {
-                await branch.Entity<User>(user.UserId);
+                await branch.Entities<User>()
+                    .Entity(user.UserId);
                 await branch.Save(user);
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -140,7 +142,8 @@ public sealed class RacingCommitTests
             foreach (var branch in racingMemorizing)
             {
                 var user = new User(Guid.NewGuid(), $"round-{round}");
-                await branch.Entity<User>(user.UserId);
+                await branch.Entities<User>()
+                    .Entity(user.UserId);
                 await branch.Save(user);
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -183,7 +186,8 @@ public sealed class RacingCommitTests
             )).ToList();
             foreach (var (branch, user) in racingMemorizing)
             {
-                await branch.Entity<User>(user.UserId);
+                await branch.Entities<User>()
+                    .Entity(user.UserId);
                 await branch.Save(user with { Username = "racer" });
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -220,10 +224,12 @@ public sealed class RacingCommitTests
             await seedingBranch.Save(secondUser);
             await seedingBranch.Commit();
             var readingFirst = memory.NewBranch();
-            await readingFirst.Entity<User>(firstUser.UserId);
+            await readingFirst.Entities<User>()
+                .Entity(firstUser.UserId);
             await readingFirst.Save(secondUser with { Username = "skewed" });
             var readingSecond = memory.NewBranch();
-            await readingSecond.Entity<User>(secondUser.UserId);
+            await readingSecond.Entities<User>()
+                .Entity(secondUser.UserId);
             await readingSecond.Save(firstUser with { Username = "skewed" });
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             // Held in a variable: the commits have to be scheduled and waiting
@@ -265,11 +271,13 @@ public sealed class RacingCommitTests
                 )).ToList();
             foreach (var (branch, own, contesting) in racingMemorizing)
             {
-                await branch.Entity<User>(own.UserId);
+                await branch.Entities<User>()
+                    .Entity(own.UserId);
                 await branch.Save(own);
                 if (!contesting)
                     continue;
-                await branch.Entity<User>(contestedUser.UserId);
+                await branch.Entities<User>()
+                    .Entity(contestedUser.UserId);
                 await branch.Save(contestedUser with { Username = "racer" });
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -286,7 +294,8 @@ public sealed class RacingCommitTests
                 (await Task.WhenAll(commits))
                     .Where(raced => raced.Outcome.Match(_ => false, stale => true))
             )
-                await memory.Entity<User>(own.UserId)
+                await memory.Entities<User>()
+                    .Entity(own.UserId)
                     .Switch(_ => writtenWhileStale.Add(own.UserId), _ => { });
         }
 
@@ -317,9 +326,10 @@ public sealed class RacingCommitTests
                 ).ToList();
             foreach (var branch in racingMemorizing)
             {
-                var postCount = await branch.Projection(
-                    new PostCountQuery(venue)
-                );
+                var postCount = await branch.Recall()
+                    .Projection(
+                        new PostCountQuery(venue)
+                    );
                 if (postCount < 3)
                     await branch.Save(
                         new Post(Guid.NewGuid(), venue, $"round-{round} seat 3", 0, DateTime.UtcNow)
@@ -375,9 +385,10 @@ public sealed class RacingCommitTests
                 ).ToList();
             foreach (var branch in racingMemorizing)
             {
-                var postCount = await branch.Projection(
-                    new PostCountQuery(venue)
-                );
+                var postCount = await branch.Recall()
+                    .Projection(
+                        new PostCountQuery(venue)
+                    );
                 if (postCount < 3)
                     await branch.Save(
                         new Post(Guid.NewGuid(), venue, $"round-{round} seat 3", 0, DateTime.UtcNow)

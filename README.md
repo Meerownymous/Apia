@@ -62,7 +62,8 @@ public async Task Run_SavesThePost()
         );
 
     Assert.Single(
-        await memory.All<Post>()
+        await memory.Entities<Post>()
+            .All()
             .ToListAsync()
     );
 }
@@ -100,7 +101,8 @@ Now Ada wants to see her posts. A reading use case takes the recall:
 public sealed class PostsByAuthor(IRecall recall) : IUseCase<Guid, IReadOnlyList<Post>>
 {
     public async Task<IReadOnlyList<Post>> Run(Guid authorId) =>
-        await recall.Matching<Post>(post => post.AuthorId == authorId)
+        await recall.Entities<Post>()
+            .Matching(post => post.AuthorId == authorId)
             .ToListAsync();
 }
 ```
@@ -119,9 +121,10 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
 );
 
 await foreach (var summary in
-    memory.Aggregate(
-        new UserFeedQuery(userId, 20)
-    )
+    memory.Recall()
+        .Aggregate(
+            new UserFeedQuery(userId, 20)
+        )
 )
     Console.WriteLine(summary.Content);
 ```
@@ -131,13 +134,15 @@ A **projection** gives one result:
 ```csharp
 public sealed class PostCountQuery(Guid authorId) : ProjectionQueryEnvelope<int>(
     async recall =>
-        await recall.All<Post>()
+        await recall.Entities<Post>()
+            .All()
             .CountAsync(post => post.AuthorId == authorId)
 );
 
-var count = await memory.Projection(
-    new PostCountQuery(authorId)
-);
+var count = await memory.Recall()
+    .Projection(
+        new PostCountQuery(authorId)
+    );
 ```
 
 A query is plain C# over the recall. So it runs on every backend, and the test of step 3 can ask it.
@@ -324,8 +329,10 @@ await branch.Save<IBlob<Poster>>(
     )
 );
 
-var found = await recall.Entity<IBlob<Poster>>(poster.PosterId);
-var nightly = recall.Matching<Poster>(each => each.Title == "Night");
+var found = await recall.Entities<IBlob<Poster>>()
+    .Entity(poster.PosterId);
+var nightly = recall.Entities<Poster>()
+    .Matching(each => each.Title == "Night");
 ```
 
 The details are read and searched like every other entity. The `BlobFeature` names where the raw data lies. Details:

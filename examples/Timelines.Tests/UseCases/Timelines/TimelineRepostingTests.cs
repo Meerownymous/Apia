@@ -130,11 +130,12 @@ public sealed class TimelineRepostingTests
 
         Assert.Equal(
             ["Again"],
-            await memory.Aggregate(
-                new PostsAndLabelsQuery(
-                    new PostsByTimelineQuery(reading.TimelineId)
-                )
-            ).Select(listed => listed.Post.Text)
+            await memory.Recall()
+                .Aggregate(
+                    new PostsAndLabelsQuery(
+                        new PostsByTimelineQuery(reading.TimelineId)
+                    )
+                ).Select(listed => listed.Post.Text)
                 .ToListAsync()
         );
     }
@@ -158,7 +159,8 @@ public sealed class TimelineRepostingTests
                 new Timeline(Guid.NewGuid(), stranger, "Reading")
             )
         ).Plant(memory);
-        var strangerTimeline = await memory.All<Timeline>()
+        var strangerTimeline = await memory.Entities<Timeline>()
+            .All()
             .SingleAsync(timeline => timeline.OwnerId == stranger);
 
         Assert.True(
@@ -292,7 +294,8 @@ public sealed class TimelineRepostingTests
         ).Run(new(person, reading.TimelineId, postId, "Again"));
 
         Assert.Empty(
-            await memory.All<Post>()
+            await memory.Entities<Post>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -363,7 +366,8 @@ public sealed class TimelineRepostingTests
 
         Assert.Equal(
             [image, video],
-            await memory.Entity<Post>(repostId)
+            await memory.Entities<Post>()
+                .Entity(repostId)
                 .Match(
                     post => post.Contents,
                     _ => []

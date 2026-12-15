@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Apia.Tests;
 
-public sealed class QuerySmartsTests
+public sealed class QueryAskingTests
 {
     [Fact]
     public async Task Aggregate_GivesWhatTheBranchHolds()
@@ -21,7 +21,8 @@ public sealed class QuerySmartsTests
 
         Assert.Equal(
             [post],
-            await branch.Aggregate(new AllPostsQuery())
+            await branch.Recall()
+                .Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
     }
@@ -39,9 +40,10 @@ public sealed class QuerySmartsTests
 
         Assert.Equal(
             1,
-            await branch.Projection(
-                new PostCountQuery(author)
-            )
+            await branch.Recall()
+                .Projection(
+                    new PostCountQuery(author)
+                )
         );
     }
 
@@ -50,7 +52,8 @@ public sealed class QuerySmartsTests
         Assert.Empty(
             await new DeterminismVerifyingMemory(
                 new RamMemory(new ExampleBlueprint())
-            ).Aggregate(new AllPostsQuery())
+            ).Recall()
+                .Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
 
@@ -60,8 +63,9 @@ public sealed class QuerySmartsTests
             0,
             await new DeterminismVerifyingMemory(
                 new RamMemory(new ExampleBlueprint())
-            ).Projection(
-                new PostCountQuery(Guid.NewGuid())
-            )
+            ).Recall()
+                .Projection(
+                    new PostCountQuery(Guid.NewGuid())
+                )
         );
 }

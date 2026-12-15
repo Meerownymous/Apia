@@ -62,7 +62,8 @@ public sealed class ContextScopesTests
                 memory,
                 new EmptyWarps(),
                 new ContextScopes(typeof(Follow))
-            ).Entity<Member>(ada.MemberId)
+            ).Entities<Member>()
+                .Entity(ada.MemberId)
                 .Match(member => true, _ => false)
         );
     }
@@ -82,7 +83,8 @@ public sealed class ContextScopesTests
         await branch.Commit();
 
         Assert.True(
-            await memory.Entity<Follow>(follow.FollowId)
+            await memory.Entities<Follow>()
+                .Entity(follow.FollowId)
                 .Match(follow => true, _ => false)
         );
     }

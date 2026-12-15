@@ -24,9 +24,10 @@ public sealed class AnswerComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var askingBranch = memory.NewBranch();
-        await askingBranch.Projection(
-            new PostCountQuery(author)
-        );
+        await askingBranch.Recall()
+            .Projection(
+                new PostCountQuery(author)
+            );
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
             new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
@@ -59,6 +60,7 @@ public sealed class AnswerComparisonTests
         await seedingBranch.Commit();
         var askingBranch = memory.NewBranch();
         await askingBranch
+            .Recall()
             .Aggregate(
                 new UserFeedQuery(author.UserId, 10)
             ).ToListAsync();
@@ -93,7 +95,8 @@ public sealed class AnswerComparisonTests
         await seedingBranch.Save(user);
         await seedingBranch.Commit();
         var streamingBranch = memory.NewBranch();
-        await streamingBranch.All<User>()
+        await streamingBranch.Entities<User>()
+            .All()
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(user with { Username = "Ralph" });
@@ -120,7 +123,8 @@ public sealed class AnswerComparisonTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var streamingBranch = memory.NewBranch();
-        await streamingBranch.All<User>()
+        await streamingBranch.Entities<User>()
+            .All()
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
@@ -146,7 +150,8 @@ public sealed class AnswerComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var askingBranch = memory.NewBranch();
-        await askingBranch.Matching<Post>(post => post.AuthorId == author)
+        await askingBranch.Entities<Post>()
+            .Matching(post => post.AuthorId == author)
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
@@ -174,9 +179,10 @@ public sealed class AnswerComparisonTests
         var author = Guid.NewGuid();
         var booking = memories.Memory(new EmptyWarps())
             .NewBranch();
-        await booking.Projection(
-            new PostCountQuery(author)
-        );
+        await booking.Recall()
+            .Projection(
+                new PostCountQuery(author)
+            );
         await booking.Save(
             new Post(Guid.NewGuid(), author, "booked", 0, DateTime.UtcNow)
         );
@@ -196,9 +202,10 @@ public sealed class AnswerComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var booking = memory.NewBranch();
-        await booking.Projection(
-            new PostCountQuery(author)
-        );
+        await booking.Recall()
+            .Projection(
+                new PostCountQuery(author)
+            );
         await booking.Save(
             new Post(Guid.NewGuid(), author, "booked", 0, DateTime.UtcNow)
         );
@@ -221,9 +228,10 @@ public sealed class AnswerComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var askingBranch = memory.NewBranch();
-        await askingBranch.Projection(
-            new PostCountQuery(author)
-        );
+        await askingBranch.Recall()
+            .Projection(
+                new PostCountQuery(author)
+            );
         var otherBranch = memory.NewBranch();
         await otherBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
@@ -247,9 +255,10 @@ public sealed class AnswerComparisonTests
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "fleeting", 0, DateTime.UtcNow);
         var askingBranch = memory.NewBranch();
-        await askingBranch.Projection(
-            new PostCountQuery(author)
-        );
+        await askingBranch.Recall()
+            .Projection(
+                new PostCountQuery(author)
+            );
         var addingBranch = memory.NewBranch();
         await addingBranch.Save(post);
         await addingBranch.Commit();
@@ -281,9 +290,10 @@ public sealed class AnswerComparisonTests
         );
         await seedingBranch.Commit();
         var askingBranch = memory.NewBranch();
-        await askingBranch.Projection(
-            new AuthoredPostIdsQuery(author)
-        );
+        await askingBranch.Recall()
+            .Projection(
+                new AuthoredPostIdsQuery(author)
+            );
         var otherBranch = memory.NewBranch();
         await otherBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
@@ -310,7 +320,8 @@ public sealed class AnswerComparisonTests
         );
         await seedingBranch.Commit();
         var streamingBranch = memory.NewBranch();
-        await streamingBranch.All<User>()
+        await streamingBranch.Entities<User>()
+            .All()
             .ToListAsync();
         var otherBranch = memory.NewBranch();
         await otherBranch.Save(
@@ -343,7 +354,8 @@ public sealed class AnswerComparisonTests
         await seedingBranch.Commit();
         var askingBranch = memory.NewBranch();
         await askingBranch
-            .All<IBlob<Poster>>()
+            .Entities<IBlob<Poster>>()
+            .All()
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save<IBlob<Poster>>(
@@ -370,9 +382,13 @@ public sealed class AnswerComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var sought = Guid.NewGuid();
         var askingBranch = memory.NewBranch();
-        await askingBranch.Projection(
-            new AsProjectionQuery<OneOf<Post, NotFound>>(recall => recall.Entity<Post>(sought))
-        );
+        await askingBranch.Recall()
+            .Projection(
+                new AsProjectionQuery<OneOf<Post, NotFound>>(recall =>
+                    recall.Entities<Post>()
+                        .Entity(sought)
+                )
+            );
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch)
@@ -395,9 +411,13 @@ public sealed class AnswerComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var sought = Guid.NewGuid();
         var askingBranch = memory.NewBranch();
-        await askingBranch.Projection(
-            new AsProjectionQuery<OneOf<Post, NotFound>>(recall => recall.Entity<Post>(sought))
-        );
+        await askingBranch.Recall()
+            .Projection(
+                new AsProjectionQuery<OneOf<Post, NotFound>>(recall =>
+                    recall.Entities<Post>()
+                        .Entity(sought)
+                )
+            );
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
             new Post(sought, Guid.NewGuid(), "arrived", 0, DateTime.UnixEpoch)
@@ -434,6 +454,7 @@ public sealed class AnswerComparisonTests
                 )
         ).NewBranch();
         await askingBranch
+            .Recall()
             .Aggregate(new AllPostsQuery())
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
@@ -472,6 +493,7 @@ public sealed class AnswerComparisonTests
                 )
         ).NewBranch();
         await askingBranch
+            .Recall()
             .Aggregate(new AllPostsQuery())
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
@@ -505,9 +527,10 @@ public sealed class AnswerComparisonTests
         await Task.WhenAll(
             authors.Select(author =>
                 Task.Run(() =>
-                    askingBranch.Projection(
-                        new PostCountQuery(author)
-                    )
+                    askingBranch.Recall()
+                        .Projection(
+                            new PostCountQuery(author)
+                        )
                 )
             )
         );
@@ -535,10 +558,12 @@ public sealed class AnswerComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
         var askingBranch = memory.NewBranch();
-        await askingBranch.Entity<User>(user.UserId);
-        await askingBranch.Projection(
-            new PostCountQuery(user.UserId)
-        );
+        await askingBranch.Entities<User>()
+            .Entity(user.UserId);
+        await askingBranch.Recall()
+            .Projection(
+                new PostCountQuery(user.UserId)
+            );
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(user);
         await meddlingBranch.Save(
@@ -570,12 +595,14 @@ public sealed class AnswerComparisonTests
         );
         await seedingBranch.Commit();
         var askingBranch = memory.NewBranch();
-        await askingBranch.Projection(
-            new AsProjectionQuery<User>(async recall =>
-                await recall.Matching<User>(user => user.Username == "Ada")
-                    .SingleAsync()
-            )
-        );
+        await askingBranch.Recall()
+            .Projection(
+                new AsProjectionQuery<User>(async recall =>
+                    await recall.Entities<User>()
+                        .Matching(user => user.Username == "Ada")
+                        .SingleAsync()
+                )
+            );
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
             new User(Guid.NewGuid(), "Ada")
@@ -603,16 +630,18 @@ public sealed class AnswerComparisonTests
         await seedingBranch.Save(countedPost);
         await seedingBranch.Commit();
         var askingBranch = memory.NewBranch();
-        await askingBranch.Projection(
-            new AsProjectionQuery<int>(async recall =>
-            {
-                var count = await recall.Matching<Post>(post => post.AuthorId == author)
-                    .CountAsync();
-                // Another task's save, which lands before the query has answered.
-                await askingBranch.Save(saved);
-                return count;
-            })
-        );
+        await askingBranch.Recall()
+            .Projection(
+                new AsProjectionQuery<int>(async recall =>
+                {
+                    var count = await recall.Entities<Post>()
+                        .Matching(post => post.AuthorId == author)
+                        .CountAsync();
+                    // Another task's save, which lands before the query has answered.
+                    await askingBranch.Save(saved);
+                    return count;
+                })
+            );
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Delete<Post>(countedPost.PostId);
         await meddlingBranch.Commit();
@@ -633,9 +662,13 @@ public sealed class AnswerComparisonTests
         await seedingBranch.Save(user);
         await seedingBranch.Commit();
         var askingBranch = memory.NewBranch();
-        await askingBranch.Projection(
-            new AsProjectionQuery<OneOf<User, NotFound>>(recall => recall.Entity<User>(user.UserId))
-        );
+        await askingBranch.Recall()
+            .Projection(
+                new AsProjectionQuery<OneOf<User, NotFound>>(recall =>
+                    recall.Entities<User>()
+                        .Entity(user.UserId)
+                )
+            );
         var renamingBranch = memory.NewBranch();
         await renamingBranch.Save(user with { Username = "Ralph" });
         await renamingBranch.Commit();
@@ -665,9 +698,10 @@ public sealed class AnswerComparisonTests
             await askingBranch.Save(
                 new Post(Guid.NewGuid(), Guid.NewGuid(), $"round-{round}", 0, DateTime.UtcNow)
             );
-            await askingBranch.Projection(
-                new PostCountQuery(author)
-            );
+            await askingBranch.Recall()
+                .Projection(
+                    new PostCountQuery(author)
+                );
             var meddlingBranch = memory.NewBranch();
             await meddlingBranch.Save(
                 new Post(Guid.NewGuid(), author, $"round-{round}", 0, DateTime.UtcNow)
@@ -694,21 +728,22 @@ public sealed class AnswerComparisonTests
             var author = Guid.NewGuid();
             var answerCount = 0;
             var askingBranch = memory.NewBranch();
-            await askingBranch.Projection(
-                new AsProjectionQuery<int>(async recall =>
-                {
-                    var postCount = await new PostCountQuery(author)
-                        .Result(recall);
-                    var overtakingBranch = memory.NewBranch();
-                    // Another branch's post, which is stored once the query has been asked again.
-                    if (++answerCount == 2)
-                        await overtakingBranch.Save(
-                            new Post(Guid.NewGuid(), author, $"round-{round}", 0, DateTime.UtcNow)
-                        );
-                    await overtakingBranch.Commit();
-                    return postCount;
-                })
-            );
+            await askingBranch.Recall()
+                .Projection(
+                    new AsProjectionQuery<int>(async recall =>
+                    {
+                        var postCount = await new PostCountQuery(author)
+                            .Result(recall);
+                        var overtakingBranch = memory.NewBranch();
+                        // Another branch's post, which is stored once the query has been asked again.
+                        if (++answerCount == 2)
+                            await overtakingBranch.Save(
+                                new Post(Guid.NewGuid(), author, $"round-{round}", 0, DateTime.UtcNow)
+                            );
+                        await overtakingBranch.Commit();
+                        return postCount;
+                    })
+                );
             await askingBranch.Save(
                 new Post(Guid.NewGuid(), Guid.NewGuid(), $"round-{round}", 0, DateTime.UtcNow)
             );

@@ -307,7 +307,7 @@ A member is handed the one thing it uses, ready to use. A warp takes the conditi
 
 ```csharp
 public IAsyncEnumerable<Post> Results(AllPostsQuery query, IRecall recall, ICondition<Post> condition) =>
-    store.Matching<Post>(
+    store.Entities<Post>().Matching(
         condition.Statement()
     );
 ```
@@ -372,7 +372,8 @@ public sealed class PostTagging(IMemorizing memorizing)
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
-            .Entity<Post>(wish.PostId)
+            .Entities<Post>()
+            .Entity(wish.PostId)
             .Match(post => true, _ => false);
         var labelled = !string.IsNullOrWhiteSpace(wish.Label);
         var tag = NewTag(wish);
@@ -417,10 +418,10 @@ public sealed class PostTagging(IMemorizing memorizing)
 
 ### Reading
 
-- `EntitySmarts` reads entities of a recall, a branch or a memory in one call, and is the preferred way:
-  `recall.Entity<Post>(id)`, `recall.All<Post>()`, `recall.Matching<Post>(post => post.TimelineId == timelineId)`.
-  `Entities<T>()` serves where the entities themselves are handed on or wrapped.
-- `QuerySmarts` asks a query in one call: `branch.Aggregate(new TagsByPostsQuery(postIds))`, and `Projection` likewise.
+- A read goes through the entities: `recall.Entities<Post>().Entity(id)`, `.All()`,
+  `.Matching(post => post.TimelineId == timelineId)`. `EntitySmarts` gives the entities of a branch and of a memory the
+  same way: `branch.Entities<Post>()` is a `BranchEntities<Post>`.
+- A query is asked of a recall: `branch.Recall().Aggregate(new TagsByPostsQuery(postIds))`, and `Projection` likewise.
 
 ### Folders
 
@@ -512,7 +513,7 @@ await new Seed<Timeline>(
   save, a stored entity and the staged saves left at the end; joining them in one `yield return` made a stream for each
   element and cost a tenth more ([ADR-0041](adr/0041-a-read-streams-entities-in-the-order-of-their-ids.md)).
 - An expression carries one await. `OutcomeSmarts` chains and matches what is still on its way:
-  `await recall.Entity<Post>(id).Match(post => post.OwnerId == ownerId, _ => false)`.
+  `await recall.Entities<Post>().Entity(id).Match(post => post.OwnerId == ownerId, _ => false)`.
 - A union is spelled once, where it is declared. Where `Match` cannot infer its result from its cases, a conditional
   takes its place and is typed by its target: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
 - Long blocks break into well-named private static methods, and control flow stays flat.
@@ -544,7 +545,7 @@ await new Seed<Timeline>(
 
 ```csharp
 public async Task<bool> Includes(Guid id) => await
-    recall.Entity<Post>(id)
+    recall.Entities<Post>().Entity(id)
         .Match(post => post.OwnerId == ownerId, _ => false);
 ```
 

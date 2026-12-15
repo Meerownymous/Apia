@@ -140,7 +140,8 @@ public sealed class TextTests
 
         Assert.Equal(
             smile,
-            await memory.Entity<Note>(smile.NoteId)
+            await memory.Entities<Note>()
+                .Entity(smile.NoteId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -154,7 +155,8 @@ public sealed class TextTests
         );
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
-            memory.Matching<Note>(note => note.Text == "a\0b")
+            memory.Entities<Note>()
+                .Matching(note => note.Text == "a\0b")
                 .ToListAsync()
         );
     }
@@ -168,7 +170,8 @@ public sealed class TextTests
         );
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
-            memory.Matching<Note>(note => note.Text.Contains("a\ud800b"))
+            memory.Entities<Note>()
+                .Matching(note => note.Text.Contains("a\ud800b"))
                 .ToListAsync()
         );
     }
@@ -183,7 +186,8 @@ public sealed class TextTests
         var texts = new[] { "hello", "a\0b" };
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
-            memory.Matching<Note>(note => texts.Contains(note.Text))
+            memory.Entities<Note>()
+                .Matching(note => texts.Contains(note.Text))
                 .ToListAsync()
         );
     }

@@ -20,7 +20,8 @@ public sealed class EntitySmartsTests
 
         Assert.Equal(
             "staged",
-            await branch.Entity<Post>(post.PostId)
+            await branch.Entities<Post>()
+                .Entity(post.PostId)
                 .Match(found => found.Content, _ => "NotFound")
         );
     }
@@ -36,7 +37,8 @@ public sealed class EntitySmartsTests
 
         Assert.Equal(
             [post],
-            await branch.All<Post>()
+            await branch.Entities<Post>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -55,7 +57,8 @@ public sealed class EntitySmartsTests
 
         Assert.Equal(
             [post],
-            await branch.Matching<Post>(each => each.AuthorId == post.AuthorId)
+            await branch.Entities<Post>()
+                .Matching(each => each.AuthorId == post.AuthorId)
                 .ToListAsync()
         );
     }
@@ -65,7 +68,8 @@ public sealed class EntitySmartsTests
         Assert.True(
             await new DeterminismVerifyingMemory(
                 new RamMemory(new ExampleBlueprint())
-            ).Entity<Post>(Guid.NewGuid())
+            ).Entities<Post>()
+                .Entity(Guid.NewGuid())
                 .Match(_ => false, notFound => true)
         );
 
@@ -74,7 +78,8 @@ public sealed class EntitySmartsTests
         Assert.Empty(
             await new DeterminismVerifyingMemory(
                 new RamMemory(new ExampleBlueprint())
-            ).All<Post>()
+            ).Entities<Post>()
+                .All()
                 .ToListAsync()
         );
 
@@ -83,7 +88,8 @@ public sealed class EntitySmartsTests
         Assert.Empty(
             await new DeterminismVerifyingMemory(
                 new RamMemory(new ExampleBlueprint())
-            ).Matching<Post>(post => post.LikeCount == 0)
+            ).Entities<Post>()
+                .Matching(post => post.LikeCount == 0)
                 .ToListAsync()
         );
 
@@ -101,7 +107,8 @@ public sealed class EntitySmartsTests
         Assert.Equal(
             "committed",
             await memory.Recall()
-                .Entity<Post>(post.PostId)
+                .Entities<Post>()
+                .Entity(post.PostId)
                 .Match(found => found.Content, _ => "NotFound")
         );
     }
@@ -120,7 +127,8 @@ public sealed class EntitySmartsTests
         Assert.Equal(
             [post],
             await memory.Recall()
-                .All<Post>()
+                .Entities<Post>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -140,7 +148,8 @@ public sealed class EntitySmartsTests
         Assert.Equal(
             [post],
             await memory.Recall()
-                .Matching<Post>(each => each.AuthorId == post.AuthorId, each => each.LikeCount > 0)
+                .Entities<Post>()
+                .Matching(each => each.AuthorId == post.AuthorId, each => each.LikeCount > 0)
                 .ToListAsync()
         );
     }

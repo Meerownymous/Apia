@@ -181,7 +181,7 @@ Each question has turned a name down before.
 - A use case that writes states what it requires, `answer.Require(known, () => new NoSuchPost(wish.PostId))` for each requirement, and then what it does, `.Then(…)`, whose body saves or deletes, commits and answers. `UseCaseEnvelope` hands it the `IAnswer`.
 - A requirement is stated in the affirmative, and one that awaits is named in a variable above the chain: `known`.
 - The first requirement that fails answers with its refusal and `Then` stays unrun. A test holds each refusal to that.
-- A use case that writes reads through its branch alone. A read that a decision rests on goes by id through the recall of the branch: `branch.Recall().Entity<Post>(wish.PostId)`. A read of another context's entity goes the same way, for an application keeps one memory and a bounded context is a scope over it (README, Modelling).
+- A use case that writes reads through its branch alone. A read that a decision rests on goes by id through the recall of the branch: `branch.Recall().Entities<Post>().Entity(wish.PostId)`. A read of another context's entity goes the same way, for an application keeps one memory and a bounded context is a scope over it (README, Modelling).
 - A bounded context is a `ScopedMemory` whose scopes let its use cases save and remove their own entities and read every other one: `examples/SocialNetwork/UseCases/ContextScopes.cs`. An entity kept in another system gets a store of its own in the one memory.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScope` per entity names the owner.
 - An application declares two interfaces of its own, `IUseCase` and `IAnswer`. A step that several use cases take is a private method in each.
@@ -189,8 +189,8 @@ Each question has turned a name down before.
 
 ### Reading
 
-- EntitySmarts reads in one call and is the preferred way: `recall.Entity<Post>(id)`, `recall.All<Post>()`, `recall.Matching<Post>(…)`. `Entities<T>()` serves where the entities are handed on or wrapped.
-- QuerySmarts asks a query in one call: `branch.Aggregate(new TagsByPostsQuery(postIds))`, and `Projection` likewise.
+- A read goes through the entities: `recall.Entities<Post>().Entity(id)`, `.All()`, `.Matching(…)`. EntitySmarts gives the entities of a branch and of a memory the same way: `branch.Entities<Post>()` is a `BranchEntities<Post>`.
+- A query is asked of a recall: `branch.Recall().Aggregate(new TagsByPostsQuery(postIds))`, and `Projection` likewise.
 
 ### Folders
 
@@ -217,7 +217,7 @@ Each question has turned a name down before.
 ### Flow
 
 - A method, an accessor, a local function and a lambda hold one return statement. A conditional, a switch expression or a Match chooses the value, one line for each case; where a try, a loop or a catch finds it, a local carries it to the return. An iterator yields where its elements come from, in as many places as it streams from: joining two streams in one `yield return` made a stream for each element and cost a tenth more (docs/adr/0041).
-- An expression carries one await. OutcomeSmarts chains what is still on its way: `await recall.Entity<Post>(id).Match(…)`.
+- An expression carries one await. OutcomeSmarts chains what is still on its way: `await recall.Entities<Post>().Entity(id).Match(…)`.
 - A union is spelled once, where it is declared. Where Match cannot infer its result, a conditional takes its place: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
 - Long blocks break into well-named private static methods, and control flow stays flat.
 - A local is declared where it is read twice, or where its value cannot stand where it is read. A local declared only to say once what its value is goes, and its value stands where it is read: APIA3002 warns of it.

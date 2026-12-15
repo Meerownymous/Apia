@@ -16,7 +16,8 @@ public sealed class PostsAndLabelsQuery(IAggregateQuery<Post> posts) : Aggregate
             .ToListAsync();
         var ids = foundPosts.Select(post => post.PostId)
             .ToHashSet();
-        var labels = await recall.Matching<Tag>(tag => ids.Contains(tag.PostId))
+        var labels = await recall.Entities<Tag>()
+            .Matching(tag => ids.Contains(tag.PostId))
             .ToLookupAsync(tag => tag.PostId, tag => tag.Label);
         foreach (var post in
             foundPosts.OrderByDescending(post => post.PostedAt)

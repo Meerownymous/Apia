@@ -38,7 +38,8 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var blob = await memory.Entity<IBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
@@ -66,7 +67,8 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var blob = await memory.Entity<IBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
 
@@ -92,7 +94,8 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var blob = await memory.Entity<IBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
@@ -121,7 +124,8 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var blob = await memory.Entity<IBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         await stream.CopyToAsync(Stream.Null);
@@ -146,7 +150,8 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var blob = await memory.Entity<IBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
@@ -174,7 +179,8 @@ public sealed class BlobTests
 
         Assert.Equal(
             new Poster(id, "Night"),
-            await memory.Entity<IBlob<Poster>>(id)
+            await memory.Entities<IBlob<Poster>>()
+                .Entity(id)
                 .Match(found => found.Details(), _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -205,7 +211,8 @@ public sealed class BlobTests
             )
         );
         await secondBranch.Commit();
-        var blob = await memory.Entity<IBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
@@ -238,7 +245,8 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var blob = await memory.Entity<IBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
@@ -262,7 +270,8 @@ public sealed class BlobTests
                 )
             )
         );
-        var blob = await branch.Entity<IBlob<Poster>>(id)
+        var blob = await branch.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
@@ -298,7 +307,8 @@ public sealed class BlobTests
         Assert.Equal(
             2,
             (
-                await memory.All<IBlob<Poster>>()
+                await memory.Entities<IBlob<Poster>>()
+                    .All()
                     .ToListAsync()
             ).Count
         );
@@ -324,7 +334,8 @@ public sealed class BlobTests
         await branch.Commit();
         var matchCount = 0;
         await foreach (var blob in
-            memory.All<IBlob<Poster>>()
+            memory.Entities<IBlob<Poster>>()
+                .All()
         )
         {
             using var reader = new StreamReader(
@@ -353,7 +364,8 @@ public sealed class BlobTests
             );
 
         Assert.True(
-            await memory.Entity<IBlob<Poster>>(id)
+            await memory.Entities<IBlob<Poster>>()
+                .Entity(id)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -368,7 +380,8 @@ public sealed class BlobTests
         await seedingBranch.Save(user);
         await seedingBranch.Commit();
         var stale = memory.NewBranch();
-        await stale.Entity<User>(user.UserId);
+        await stale.Entities<User>()
+            .Entity(user.UserId);
         var overtakingBranch = memory.NewBranch();
         await overtakingBranch.Save(user with { Username = "Ralph" });
         await overtakingBranch.Commit();
@@ -384,7 +397,8 @@ public sealed class BlobTests
         await stale.Commit();
 
         Assert.True(
-            await memory.Entity<IBlob<Poster>>(id)
+            await memory.Entities<IBlob<Poster>>()
+                .Entity(id)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -410,7 +424,8 @@ public sealed class BlobTests
         await Record.ExceptionAsync(failingBranch.Commit);
 
         Assert.True(
-            await memory.Entity<IBlob<Poster>>(id)
+            await memory.Entities<IBlob<Poster>>()
+                .Entity(id)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -432,7 +447,8 @@ public sealed class BlobTests
         );
         await seedingBranch.Commit();
         var stale = memory.NewBranch();
-        await stale.Entity<IBlob<Poster>>(id);
+        await stale.Entities<IBlob<Poster>>()
+            .Entity(id);
         var overtakingBranch = memory.NewBranch();
         await overtakingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
@@ -470,11 +486,13 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var poster = await memory.Entity<Concert>(concert.ConcertId)
+        var poster = await memory.Entities<Concert>()
+            .Entity(concert.ConcertId)
             .Match(found => found.PosterId, _ => throw new InvalidOperationException("NotFound"));
 
         Assert.True(
-            await memory.Entity<IBlob<Poster>>(poster)
+            await memory.Entities<IBlob<Poster>>()
+                .Entity(poster)
                 .Match(blob => true, _ => false)
         );
     }
@@ -489,7 +507,8 @@ public sealed class BlobTests
         await seedingBranch.Save(user);
         await seedingBranch.Commit();
         var stale = memory.NewBranch();
-        await stale.Entity<User>(user.UserId);
+        await stale.Entities<User>()
+            .Entity(user.UserId);
         var overtakingBranch = memory.NewBranch();
         await overtakingBranch.Save(user with { Username = "Ralph" });
         await overtakingBranch.Commit();
@@ -504,14 +523,16 @@ public sealed class BlobTests
             )
         );
         await stale.Commit();
-        var entity = await memory.Entity<Concert>(concert.ConcertId)
+        var entity = await memory.Entities<Concert>()
+            .Entity(concert.ConcertId)
             .Match(concert => true, _ => false);
 
         Assert.Equal(
             (false, false),
             (
                 entity,
-                await memory.Entity<IBlob<Poster>>(concert.PosterId)
+                await memory.Entities<IBlob<Poster>>()
+                    .Entity(concert.PosterId)
                     .Match(blob => true, _ => false)
             )
         );
@@ -543,7 +564,8 @@ public sealed class BlobTests
         var memory = memories.Memory(new EmptyWarps());
 
         Assert.Throws<InvalidOperationException>(() =>
-            memory.Matching<IBlob<Poster>>(blob => blob.Details().Title == "Night")
+            memory.Entities<IBlob<Poster>>()
+                .Matching(blob => blob.Details().Title == "Night")
         );
     }
 
@@ -555,7 +577,8 @@ public sealed class BlobTests
 
         Assert.Throws<InvalidOperationException>(() =>
             memory.NewBranch()
-                .Matching<IBlob<Poster>>(blob => blob.Details().Title == "Night")
+                .Entities<IBlob<Poster>>()
+                .Matching(blob => blob.Details().Title == "Night")
         );
     }
 
@@ -581,7 +604,8 @@ public sealed class BlobTests
         await deletingBranch.Commit();
 
         Assert.True(
-            await memory.Entity<IBlob<Poster>>(concert.PosterId)
+            await memory.Entities<IBlob<Poster>>()
+                .Entity(concert.PosterId)
                 .Match(blob => true, _ => false)
         );
     }
@@ -607,7 +631,8 @@ public sealed class BlobTests
         await deletingBranch.Commit();
 
         Assert.True(
-            await memory.Entity<IBlob<Poster>>(id)
+            await memory.Entities<IBlob<Poster>>()
+                .Entity(id)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -637,7 +662,8 @@ public sealed class BlobTests
                     .With(
                         new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
                     )
-            ).Entity<IBlob<Scan>>(id)
+            ).Entities<IBlob<Scan>>()
+                .Entity(id)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -667,7 +693,8 @@ public sealed class BlobTests
                     .With(
                         new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
                     )
-            ).Entity<IBlob<Poster>>(id)
+            ).Entities<IBlob<Poster>>()
+                .Entity(id)
                 .Match(blob => true, _ => false)
         );
     }
@@ -884,7 +911,8 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var blob = await memory.Entity<IBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
@@ -917,7 +945,8 @@ public sealed class BlobTests
             )
         );
         await Record.ExceptionAsync(branch.Commit);
-        var blob = await memory.Entity<IBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
@@ -941,7 +970,8 @@ public sealed class BlobTests
         await seedingBranch.Save(user);
         await seedingBranch.Commit();
         var stale = memory.NewBranch();
-        await stale.Entity<User>(user.UserId);
+        await stale.Entities<User>()
+            .Entity(user.UserId);
         var overtakingBranch = memory.NewBranch();
         await overtakingBranch.Save(user with { Username = "Ralph" });
         await overtakingBranch.Commit();
@@ -1127,7 +1157,8 @@ public sealed class BlobTests
         );
         await seedingBranch.Commit();
         var stale = memory.NewBranch();
-        await stale.Entity<IBlob<Poster>>(id);
+        await stale.Entities<IBlob<Poster>>()
+            .Entity(id);
         await stale.Delete<IBlob<Poster>>(id);
         var overtakingBranch = memory.NewBranch();
         await overtakingBranch.Save<IBlob<Poster>>(
@@ -1186,7 +1217,8 @@ public sealed class BlobTests
         );
         await seedingBranch.Commit();
         var stale = memory.NewBranch();
-        await stale.Entity<IBlob<Poster>>(id);
+        await stale.Entities<IBlob<Poster>>()
+            .Entity(id);
         await stale.Save(
             new Concert(Guid.NewGuid(), "Gig", id)
         );
@@ -1236,14 +1268,17 @@ public sealed class BlobTests
         await branch.Commit();
 
         Assert.True(
-            await memory.Projection(
-                new AsProjectionQuery<bool>(async recall =>
-                    await recall.Entity<IBlob<Poster>>(id)
-                        .Match(blob => true, _ => false)
-                    && await recall.Entity<IBlob<Scan>>(id)
-                        .Match(blob => true, _ => false)
+            await memory.Recall()
+                .Projection(
+                    new AsProjectionQuery<bool>(async recall =>
+                        await recall.Entities<IBlob<Poster>>()
+                            .Entity(id)
+                            .Match(blob => true, _ => false)
+                        && await recall.Entities<IBlob<Scan>>()
+                            .Entity(id)
+                            .Match(blob => true, _ => false)
+                    )
                 )
-            )
         );
     }
 
@@ -1264,12 +1299,14 @@ public sealed class BlobTests
         );
 
         Assert.True(
-            await branch.Projection(
-                new AsProjectionQuery<bool>(async recall =>
-                    await recall.Entity<IBlob<Poster>>(id)
-                        .Match(blob => true, _ => false)
+            await branch.Recall()
+                .Projection(
+                    new AsProjectionQuery<bool>(async recall =>
+                        await recall.Entities<IBlob<Poster>>()
+                            .Entity(id)
+                            .Match(blob => true, _ => false)
+                    )
                 )
-            )
         );
     }
 
@@ -1311,7 +1348,8 @@ public sealed class BlobTests
             )
         );
         await Record.ExceptionAsync(branch.Commit);
-        var blob = await memory.Entity<IBlob<Scan>>(id)
+        var blob = await memory.Entities<IBlob<Scan>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
@@ -1383,7 +1421,8 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var blob = await memory.Entity<IBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         await stream.ReadExactlyAsync(new byte[16]);
@@ -1457,7 +1496,8 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             [1, 2, 3]
         );
-        var blob = await memory.Entity<IBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await Commit(
             memory,
@@ -1484,7 +1524,8 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             [1, 2, 3]
         );
-        var blob = await memory.Entity<IBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await Commit(
             memory,
@@ -1526,7 +1567,8 @@ public sealed class BlobTests
                     .With(
                         new OwnerScope<Scan>(scan => scan.OwnerId, owner)
                     )
-            ).Matching<Scan>(scan => scan.ScanId != Guid.Empty)
+            ).Entities<Scan>()
+                .Matching(scan => scan.ScanId != Guid.Empty)
                 .ToListAsync()
         );
     }
@@ -1548,10 +1590,14 @@ public sealed class BlobTests
             [2]
         );
         var raw = new List<byte>();
-        await foreach (var recording in memory.Matching<Recording>(recording => recording.ConcertId == concert))
+        await foreach (var recording in
+            memory.Entities<Recording>()
+                .Matching(recording => recording.ConcertId == concert)
+        )
             raw.AddRange(
                 await Streamed(
-                    await memory.Entity<IBlob<Recording>>(recording.RecordingId)
+                    await memory.Entities<IBlob<Recording>>()
+                        .Entity(recording.RecordingId)
                         .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
                 )
             );
@@ -1577,7 +1623,8 @@ public sealed class BlobTests
         Assert.Equal(
             [7, 8],
             await Streamed(
-                await memory.Entity<IBlob<Recording>>(id)
+                await memory.Entities<IBlob<Recording>>()
+                    .Entity(id)
                     .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
             )
         );
@@ -1603,7 +1650,8 @@ public sealed class BlobTests
         Assert.Equal(
             [1, 2, 3],
             await Streamed(
-                await memory.Entity<IBlob<Poster>>(id)
+                await memory.Entities<IBlob<Poster>>()
+                    .Entity(id)
                     .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
             )
         );

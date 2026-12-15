@@ -18,7 +18,8 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
     private static async IAsyncEnumerable<UserPostSummary> Feed(Terms terms, IRecall recall)
     {
         await foreach (var summary in
-            await recall.Entity<User>(terms.UserId)
+            await recall.Entities<User>()
+                .Entity(terms.UserId)
                 .Match(
                     author => Summaries(author, terms.Limit, recall),
                     _ => AsyncEnumerable.Empty<UserPostSummary>()
@@ -29,10 +30,12 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
 
     private static async IAsyncEnumerable<UserPostSummary> Summaries(User author, int limit, IRecall recall)
     {
-        var posts = await recall.All<Post>()
+        var posts = await recall.Entities<Post>()
+            .All()
             .Where(post => post.AuthorId == author.UserId)
             .ToListAsync();
-        var comments = await recall.All<Comment>()
+        var comments = await recall.Entities<Comment>()
+            .All()
             .ToListAsync();
         foreach (var post in
             posts.OrderByDescending(post => post.CreatedAt)

@@ -39,7 +39,8 @@ public sealed class AllocationDeletionTests
         ).Run(new(managerId, allocationId));
 
         Assert.Empty(
-            await memory.All<Allocation>()
+            await memory.Entities<Allocation>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -68,7 +69,8 @@ public sealed class AllocationDeletionTests
         ).Run(new(managerId, allocationId));
 
         Assert.Empty(
-            await memory.All<Allocation>()
+            await memory.Entities<Allocation>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -153,7 +155,8 @@ public sealed class AllocationDeletionTests
         ).Run(new(managerId, allocationId));
 
         Assert.Single(
-            await memory.All<Allocation>()
+            await memory.Entities<Allocation>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -228,7 +231,8 @@ public sealed class AllocationDeletionTests
 
         Assert.Equal(
             [50],
-            await memory.Matching<Allocation>(allocation => allocation.EmployeeId == ada.EmployeeId)
+            await memory.Entities<Allocation>()
+                .Matching(allocation => allocation.EmployeeId == ada.EmployeeId)
                 .Select(allocation => allocation.CapacityPercent)
                 .ToListAsync()
         );

@@ -36,7 +36,8 @@ public sealed class AllocationCreationTests
 
         Assert.Equal(
             (relaunch.ProjectId, monday, friday, 60),
-            await memory.Matching<Allocation>(allocation => allocation.EmployeeId == ada.EmployeeId)
+            await memory.Entities<Allocation>()
+                .Matching(allocation => allocation.EmployeeId == ada.EmployeeId)
                 .Select(allocation => (allocation.ProjectId, allocation.FirstDay, allocation.LastDay, allocation.CapacityPercent))
                 .SingleAsync()
         );
@@ -448,7 +449,8 @@ public sealed class AllocationCreationTests
 
         Assert.Equal(
             [60],
-            await memory.Matching<Allocation>(allocation => allocation.EmployeeId == ada.EmployeeId)
+            await memory.Entities<Allocation>()
+                .Matching(allocation => allocation.EmployeeId == ada.EmployeeId)
                 .Select(allocation => allocation.CapacityPercent)
                 .ToListAsync()
         );
@@ -550,7 +552,8 @@ public sealed class AllocationCreationTests
         );
 
         Assert.Empty(
-            await memory.All<Allocation>()
+            await memory.Entities<Allocation>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -630,7 +633,8 @@ public sealed class AllocationCreationTests
         );
 
         Assert.Empty(
-            await memory.All<Allocation>()
+            await memory.Entities<Allocation>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -815,7 +819,8 @@ public sealed class AllocationCreationTests
         );
 
         Assert.Empty(
-            await memory.All<Allocation>()
+            await memory.Entities<Allocation>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -918,7 +923,8 @@ public sealed class AllocationCreationTests
 
         Assert.Equal(
             [50],
-            await memory.Matching<Allocation>(allocation => allocation.EmployeeId == ada.EmployeeId)
+            await memory.Entities<Allocation>()
+                .Matching(allocation => allocation.EmployeeId == ada.EmployeeId)
                 .Select(allocation => allocation.CapacityPercent)
                 .ToListAsync()
         );

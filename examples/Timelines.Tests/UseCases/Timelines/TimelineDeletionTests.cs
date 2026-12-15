@@ -61,7 +61,8 @@ public sealed class TimelineDeletionTests
             .Run(new(travel.OwnerId, travel.TimelineId));
 
         Assert.True(
-            await memory.Entity<IBlob<Image>>(imageId)
+            await memory.Entities<IBlob<Image>>()
+                .Entity(imageId)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -133,11 +134,12 @@ public sealed class TimelineDeletionTests
 
         Assert.Equal(
             ["kept"],
-            await memory.Aggregate(
-                new PostsAndLabelsQuery(
-                    new PostsByTimelineQuery(keptTimeline.TimelineId)
-                )
-            ).Select(listed => listed.Post.Text)
+            await memory.Recall()
+                .Aggregate(
+                    new PostsAndLabelsQuery(
+                        new PostsByTimelineQuery(keptTimeline.TimelineId)
+                    )
+                ).Select(listed => listed.Post.Text)
                 .ToListAsync()
         );
     }
@@ -174,7 +176,8 @@ public sealed class TimelineDeletionTests
         ).Run(new(Guid.NewGuid(), travel.TimelineId));
 
         Assert.Single(
-            await memory.All<Timeline>()
+            await memory.Entities<Timeline>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -195,7 +198,8 @@ public sealed class TimelineDeletionTests
         ).Run(new(Guid.NewGuid(), travel.TimelineId));
 
         Assert.Single(
-            await memory.All<Post>()
+            await memory.Entities<Post>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -223,7 +227,8 @@ public sealed class TimelineDeletionTests
             .Run(new(person, travel.TimelineId));
 
         Assert.True(
-            await memory.Entity<IBlob<Image>>(imageId)
+            await memory.Entities<IBlob<Image>>()
+                .Entity(imageId)
                 .Match(blob => true, _ => false)
         );
     }
@@ -277,7 +282,8 @@ public sealed class TimelineDeletionTests
             .Run(new(travel.OwnerId, travel.TimelineId));
 
         Assert.True(
-            await memory.Entity<IBlob<Image>>(imageId)
+            await memory.Entities<IBlob<Image>>()
+                .Entity(imageId)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -300,7 +306,8 @@ public sealed class TimelineDeletionTests
             .Run(new(travel.OwnerId, travel.TimelineId));
 
         Assert.True(
-            await memory.Entity<IBlob<Video>>(videoId)
+            await memory.Entities<IBlob<Video>>()
+                .Entity(videoId)
                 .Match(_ => false, notFound => true)
         );
     }

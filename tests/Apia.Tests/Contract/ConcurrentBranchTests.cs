@@ -29,7 +29,8 @@ public sealed class ConcurrentBranchTests
             await Task.WhenAll(
                 posts.Select(post =>
                     Task.Run(() =>
-                        branch.Entity<Post>(post.PostId)
+                        branch.Entities<Post>()
+                            .Entity(post.PostId)
                             .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
                     )
                 )
@@ -51,7 +52,10 @@ public sealed class ConcurrentBranchTests
         await seedingBranch.Commit();
         var lateBranch = memory.NewBranch();
         await Task.WhenAll(
-            posts.Select(post => Task.Run(() => lateBranch.Entity<Post>(post.PostId)))
+            posts.Select(post => Task.Run(() =>
+                lateBranch.Entities<Post>()
+                    .Entity(post.PostId)
+            ))
         );
         var overtakingBranch = memory.NewBranch();
         foreach (var post in posts)
@@ -90,7 +94,8 @@ public sealed class ConcurrentBranchTests
                 Task.Run(async () =>
                 {
                     await branch.Save(post);
-                    await branch.Entity<Post>(post.PostId);
+                    await branch.Entities<Post>()
+                        .Entity(post.PostId);
                 })
             )
         );
@@ -98,7 +103,8 @@ public sealed class ConcurrentBranchTests
 
         Assert.Equal(
             posts.Count,
-            await memory.All<Post>()
+            await memory.Entities<Post>()
+                .All()
                 .CountAsync()
         );
     }
@@ -114,11 +120,15 @@ public sealed class ConcurrentBranchTests
             await branch.Save(
                 new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
             );
-        await foreach (var post in branch.All<Post>())
+        await foreach (var post in
+            branch.Entities<Post>()
+                .All()
+        )
         {
             count++;
             await branch.Save(post with { PostId = Guid.NewGuid() });
-            await branch.Entity<Post>(post.PostId);
+            await branch.Entities<Post>()
+                .Entity(post.PostId);
         }
 
         Assert.Equal(50, count);
@@ -143,7 +153,8 @@ public sealed class ConcurrentBranchTests
         await branch.Commit();
 
         Assert.Empty(
-            await memory.All<Post>()
+            await memory.Entities<Post>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -173,7 +184,8 @@ public sealed class ConcurrentBranchTests
 
         Assert.Equal(
             100,
-            await memory.All<IBlob<Poster>>()
+            await memory.Entities<IBlob<Poster>>()
+                .All()
                 .CountAsync()
         );
     }

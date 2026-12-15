@@ -49,7 +49,8 @@ public sealed class FileMemoryTests
 
         Assert.Equal(
             measuredMeasurement,
-            await memory.Entity<Measurement>(measuredMeasurement.MeasurementId)
+            await memory.Entities<Measurement>()
+                .Entity(measuredMeasurement.MeasurementId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -72,7 +73,8 @@ public sealed class FileMemoryTests
         try { await branch.Commit(); } catch (ArgumentException) { }
 
         Assert.True(
-            await memory.Entity<User>(user.UserId)
+            await memory.Entities<User>()
+                .Entity(user.UserId)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -246,7 +248,8 @@ public sealed class FileMemoryTests
 
         Assert.Equal(
             user with { Username = "round 49" },
-            await memory.Entity<User>(user.UserId)
+            await memory.Entities<User>()
+                .Entity(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -306,7 +309,8 @@ public sealed class FileMemoryTests
             users.OrderBy(user => user.Key)
                 .Select(user => new User(user.Key, user.Value)),
             (
-                await memory.All<User>()
+                await memory.Entities<User>()
+                    .All()
                     .ToListAsync()
             ).OrderBy(user => user.UserId)
         );
@@ -381,7 +385,8 @@ public sealed class FileMemoryTests
             users.OrderBy(user => user.Key)
                 .Select(user => new User(user.Key, user.Value)),
             (
-                await memory.All<User>()
+                await memory.Entities<User>()
+                    .All()
                     .ToListAsync()
             ).OrderBy(user => user.UserId)
         );
@@ -459,7 +464,8 @@ public sealed class FileMemoryTests
             users.OrderBy(user => user.Key)
                 .Select(user => new User(user.Key, user.Value)),
             (
-                await memory.All<User>()
+                await memory.Entities<User>()
+                    .All()
                     .ToListAsync()
             ).OrderBy(user => user.UserId)
         );
@@ -492,7 +498,8 @@ public sealed class FileMemoryTests
         try
         {
             await foreach (var _ in
-                memory.All<User>()
+                memory.Entities<User>()
+                    .All()
             )
                 count++;
         }
@@ -521,7 +528,8 @@ public sealed class FileMemoryTests
                 )
             );
         await seedingBranch.Commit();
-        await using var reading = memory.All<User>()
+        await using var reading = memory.Entities<User>()
+            .All()
             .GetAsyncEnumerator();
         await reading.MoveNextAsync();
         var changingBranch = memory.NewBranch();
@@ -563,7 +571,8 @@ public sealed class FileMemoryTests
             await seedingBranch.Save(user);
         await seedingBranch.Commit();
         var readUsers = new List<User>();
-        await using (var reading = memory.All<User>()
+        await using (var reading = memory.Entities<User>()
+            .All()
             .GetAsyncEnumerator()
         )
         {
@@ -599,7 +608,8 @@ public sealed class FileMemoryTests
                 new User(Guid.NewGuid(), $"a name that stays, number {number}")
             );
         await seedingBranch.Commit();
-        await using (var reading = memory.All<User>()
+        await using (var reading = memory.Entities<User>()
+            .All()
             .GetAsyncEnumerator()
         )
         {
@@ -640,7 +650,8 @@ public sealed class FileMemoryTests
                 new User(Guid.NewGuid(), $"a name that stays, number {number}")
             );
         await seedingBranch.Commit();
-        await using (var reading = memory.All<User>()
+        await using (var reading = memory.Entities<User>()
+            .All()
             .GetAsyncEnumerator()
         )
         {
@@ -701,7 +712,8 @@ public sealed class FileMemoryTests
         Assert.Equal(
             new[] { "after", "before" },
             (
-                await memory.All<User>()
+                await memory.Entities<User>()
+                    .All()
                     .ToListAsync()
             ).Select(user => user.Username)
                 .Order()
@@ -729,7 +741,8 @@ public sealed class FileMemoryTests
                 ).ToList();
             foreach (var branch in racingMemorizing)
             {
-                await branch.Entity<User>(user.UserId);
+                await branch.Entities<User>()
+                    .Entity(user.UserId);
                 await branch.Save(user with { Username = $"round-{round}" });
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -785,7 +798,8 @@ public sealed class FileMemoryTests
             lateUser,
             await new DeterminismVerifyingMemory(
                 new FileMemory(directory, new ExampleBlueprint())
-            ).Entity<User>(lateUser.UserId)
+            ).Entities<User>()
+                .Entity(lateUser.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -817,7 +831,8 @@ public sealed class FileMemoryTests
 
         Assert.Equal(
             user with { Username = "changed in round 1" },
-            await idleMemory.Entity<User>(user.UserId)
+            await idleMemory.Entities<User>()
+                .Entity(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -830,9 +845,10 @@ public sealed class FileMemoryTests
         await new FileMemory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
             new ExampleBlueprint()
-        ).Projection(
-            new TimesAskedQuery(askings)
-        );
+        ).Recall()
+            .Projection(
+                new TimesAskedQuery(askings)
+            );
 
         Assert.Equal([1], askings);
     }

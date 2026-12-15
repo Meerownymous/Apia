@@ -39,9 +39,10 @@ public sealed class AnswerVerifyingWarpsTests
         Assert.Equal(
             new UserPostSummary(post.PostId, author.Username, post.Content, post.LikeCount, 1, createdAt),
             (
-                await memory.Aggregate(
-                    new UserFeedQuery(author.UserId, 1)
-                ).ToListAsync()
+                await memory.Recall()
+                    .Aggregate(
+                        new UserFeedQuery(author.UserId, 1)
+                    ).ToListAsync()
             ).Single()
         );
     }
@@ -71,9 +72,10 @@ public sealed class AnswerVerifyingWarpsTests
 
         Assert.Equal(
             2,
-            await memory.Projection(
-                new PostCountQuery(author)
-            )
+            await memory.Recall()
+                .Projection(
+                    new PostCountQuery(author)
+                )
         );
     }
 
@@ -101,7 +103,8 @@ public sealed class AnswerVerifyingWarpsTests
         Assert.Equal(
             2,
             (
-                await memory.Aggregate(new AllPostsQuery())
+                await memory.Recall()
+                    .Aggregate(new AllPostsQuery())
                     .ToListAsync()
             ).Count
         );
@@ -119,9 +122,10 @@ public sealed class AnswerVerifyingWarpsTests
                         ),
                         new ExampleBlueprint()
                     )
-                ).Aggregate(
-                    new UserFeedQuery(Guid.NewGuid(), 3)
-                ).ToListAsync()
+                ).Recall()
+                    .Aggregate(
+                        new UserFeedQuery(Guid.NewGuid(), 3)
+                    ).ToListAsync()
         );
 
     [Fact]
@@ -138,9 +142,10 @@ public sealed class AnswerVerifyingWarpsTests
                         ),
                         new ExampleBlueprint()
                     )
-                ).Projection(
-                    new PostCountQuery(Guid.NewGuid())
-                )
+                ).Recall()
+                    .Projection(
+                        new PostCountQuery(Guid.NewGuid())
+                    )
         );
 
     [Fact]
@@ -160,9 +165,10 @@ public sealed class AnswerVerifyingWarpsTests
                                 ),
                                 new ExampleBlueprint()
                             )
-                        ).Projection(
-                            new PostCountQuery(Guid.NewGuid())
-                        )
+                        ).Recall()
+                            .Projection(
+                                new PostCountQuery(Guid.NewGuid())
+                            )
                 )
             ).Message
         );
@@ -183,9 +189,10 @@ public sealed class AnswerVerifyingWarpsTests
                                 ),
                                 new ExampleBlueprint()
                             )
-                        ).Projection(
-                            new PostCountQuery(Guid.NewGuid())
-                        )
+                        ).Recall()
+                            .Projection(
+                                new PostCountQuery(Guid.NewGuid())
+                            )
                 )
             ).Message
         );
@@ -206,7 +213,8 @@ public sealed class AnswerVerifyingWarpsTests
                                 ),
                                 new ExampleBlueprint()
                             )
-                        ).Projection(new PostAndMeasurementCountQuery())
+                        ).Recall()
+                            .Projection(new PostAndMeasurementCountQuery())
                 )
             ).Message
         );
@@ -250,9 +258,10 @@ public sealed class AnswerVerifyingWarpsTests
                             .With(new BlankUserFeedWarp())
                     ),
                     new EmptyScopes()
-                ).Aggregate(
-                    new UserFeedQuery(Guid.NewGuid(), 3)
-                ).ToListAsync()
+                ).Recall()
+                    .Aggregate(
+                        new UserFeedQuery(Guid.NewGuid(), 3)
+                    ).ToListAsync()
         );
 
     [Fact]
@@ -269,9 +278,10 @@ public sealed class AnswerVerifyingWarpsTests
                     ),
                     new ExampleBlueprint()
                 )
-            ).Projection(
-                new PostCountQuery(Guid.NewGuid())
-            )
+            ).Recall()
+                .Projection(
+                    new PostCountQuery(Guid.NewGuid())
+                )
         );
 
     [SkippableTheory]
@@ -315,9 +325,10 @@ public sealed class AnswerVerifyingWarpsTests
                     .With(
                         new OwnerScope<Post>(post => post.AuthorId, reader)
                     )
-            ).Aggregate(
-                new LatestPostsQuery(10)
-            ).Select(post => post.Content)
+            ).Recall()
+                .Aggregate(
+                    new LatestPostsQuery(10)
+                ).Select(post => post.Content)
                 .ToListAsync()
         );
     }
@@ -362,9 +373,10 @@ public sealed class AnswerVerifyingWarpsTests
                     .With(
                         new OwnerScope<Post>(post => post.AuthorId, reader)
                     )
-            ).Aggregate(
-                new LatestPostsQuery(1)
-            ).ToListAsync()
+            ).Recall()
+                .Aggregate(
+                    new LatestPostsQuery(1)
+                ).ToListAsync()
         );
     }
 }

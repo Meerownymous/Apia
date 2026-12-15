@@ -236,7 +236,8 @@ public sealed class ScopedUseCaseTests
                 scopedMemory =>
                     new AsUseCase<Guid, bool>(given =>
                         scopedMemory.Recall()
-                            .Entity<Allocation>(given)
+                            .Entities<Allocation>()
+                            .Entity(given)
                             .Match(allocation => true, _ => false)
                     )
             ).Run(allocationId)

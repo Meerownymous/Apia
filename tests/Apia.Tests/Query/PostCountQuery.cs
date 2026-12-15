@@ -9,7 +9,8 @@ public sealed class PostCountQuery(Guid authorId) : ProjectionQueryEnvelope<int>
     new TermedProjectionQuery<PostCountQuery.Terms, int>(
         new Terms(authorId),
         async (terms, recall) =>
-            await recall.All<Post>()
+            await recall.Entities<Post>()
+                .All()
                 .CountAsync(post => post.AuthorId == terms.AuthorId)
     )
 )

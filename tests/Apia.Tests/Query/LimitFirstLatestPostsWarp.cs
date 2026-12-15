@@ -10,7 +10,8 @@ namespace Apia.Tests.Query;
 /// </summary>
 public sealed class LimitFirstLatestPostsWarp(IMemory memory) : AggregateWarpEnvelope<LatestPostsQuery.Terms, Post>(
     (terms, _, scopes) =>
-        memory.All<Post>()
+        memory.Entities<Post>()
+            .All()
             .OrderByDescending(post => post.CreatedAt)
             .Take(terms.Limit)
             .Where(

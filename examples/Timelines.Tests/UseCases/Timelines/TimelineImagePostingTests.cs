@@ -102,11 +102,12 @@ public sealed class TimelineImagePostingTests
 
         Assert.Equal(
             (ContentKind.Image, "Vienna at night"),
-            await memory.Aggregate(
-                new PostsAndLabelsQuery(
-                    new PostsByTimelineQuery(travel.TimelineId)
-                )
-            ).Select(listed => (listed.Post.Contents.Single().Kind, listed.Post.Text))
+            await memory.Recall()
+                .Aggregate(
+                    new PostsAndLabelsQuery(
+                        new PostsByTimelineQuery(travel.TimelineId)
+                    )
+                ).Select(listed => (listed.Post.Contents.Single().Kind, listed.Post.Text))
                 .SingleAsync()
         );
     }
@@ -179,7 +180,8 @@ public sealed class TimelineImagePostingTests
         ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night", "image/jpeg"));
 
         Assert.Empty(
-            await memory.All<IBlob<Image>>()
+            await memory.Entities<IBlob<Image>>()
+                .All()
                 .ToListAsync()
         );
     }

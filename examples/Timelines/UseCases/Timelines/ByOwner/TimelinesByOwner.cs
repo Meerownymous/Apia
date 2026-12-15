@@ -16,7 +16,8 @@ public sealed class TimelinesByOwner(IRecall recall) : UseCaseEnvelope<Timelines
 
     /// <summary>Every timeline of the person.</summary>
     private static async Task<IReadOnlyList<Timeline>> Owned(IRecall recall, Guid ownerId) => await
-        recall.Matching<Timeline>(timeline => timeline.OwnerId == ownerId)
+        recall.Entities<Timeline>()
+            .Matching(timeline => timeline.OwnerId == ownerId)
             .ToListAsync();
 
     /// <summary>The timelines in the order of their titles.</summary>

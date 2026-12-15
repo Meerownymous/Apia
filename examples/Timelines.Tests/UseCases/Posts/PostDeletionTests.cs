@@ -38,11 +38,12 @@ public sealed class PostDeletionTests
             .Run(new(travel.OwnerId, postId));
 
         Assert.Empty(
-            await memory.Aggregate(
-                new PostsAndLabelsQuery(
-                    new PostsByTimelineQuery(travel.TimelineId)
-                )
-            ).ToListAsync()
+            await memory.Recall()
+                .Aggregate(
+                    new PostsAndLabelsQuery(
+                        new PostsByTimelineQuery(travel.TimelineId)
+                    )
+                ).ToListAsync()
         );
     }
 
@@ -89,7 +90,8 @@ public sealed class PostDeletionTests
             .Run(new(travel.OwnerId, postId));
 
         Assert.True(
-            await memory.Entity<IBlob<Image>>(imageId)
+            await memory.Entities<IBlob<Image>>()
+                .Entity(imageId)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -161,7 +163,8 @@ public sealed class PostDeletionTests
         ).Run(new(Guid.NewGuid(), postId));
 
         Assert.Single(
-            await memory.All<Post>()
+            await memory.Entities<Post>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -189,7 +192,8 @@ public sealed class PostDeletionTests
             .Run(new(person, travelPostId));
 
         Assert.True(
-            await memory.Entity<IBlob<Image>>(imageId)
+            await memory.Entities<IBlob<Image>>()
+                .Entity(imageId)
                 .Match(blob => true, _ => false)
         );
     }
@@ -220,7 +224,8 @@ public sealed class PostDeletionTests
             .Run(new(person, readingPostId));
 
         Assert.True(
-            await memory.Entity<IBlob<Image>>(imageId)
+            await memory.Entities<IBlob<Image>>()
+                .Entity(imageId)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -244,7 +249,8 @@ public sealed class PostDeletionTests
             .Run(new(travel.OwnerId, postId));
 
         Assert.True(
-            await memory.Entity<IBlob<Video>>(videoId)
+            await memory.Entities<IBlob<Video>>()
+                .Entity(videoId)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -311,7 +317,8 @@ public sealed class PostDeletionTests
         ).Run(new(person, postId));
 
         Assert.True(
-            await memory.Entity<IBlob<Image>>(imageId)
+            await memory.Entities<IBlob<Image>>()
+                .Entity(imageId)
                 .Match(blob => true, _ => false)
         );
     }
@@ -340,14 +347,16 @@ public sealed class PostDeletionTests
         ).Plant(memory);
         await new PostDeletion(memory.Memorizing())
             .Run(new(person, postId));
-        var imageGone = await memory.Entity<IBlob<Image>>(imageId)
+        var imageGone = await memory.Entities<IBlob<Image>>()
+            .Entity(imageId)
             .Match(_ => false, notFound => true);
 
         Assert.Equal(
             (true, true),
             (
                 imageGone,
-                await memory.Entity<IBlob<Video>>(videoId)
+                await memory.Entities<IBlob<Video>>()
+                    .Entity(videoId)
                     .Match(_ => false, notFound => true)
             )
         );

@@ -26,9 +26,10 @@ public sealed class WarpedAnswerComparisonTests
                 ),
             memory
         ).NewBranch();
-        await askingBranch.Projection(
-            new PostCountQuery(author)
-        );
+        await askingBranch.Recall()
+            .Projection(
+                new PostCountQuery(author)
+            );
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
             new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
@@ -60,7 +61,8 @@ public sealed class WarpedAnswerComparisonTests
                 ),
             memory
         ).NewBranch();
-        await askingBranch.Aggregate(new AllPostsQuery())
+        await askingBranch.Recall()
+            .Aggregate(new AllPostsQuery())
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
@@ -91,9 +93,10 @@ public sealed class WarpedAnswerComparisonTests
         );
         var author = Guid.NewGuid();
         var askingBranch = memory.NewBranch();
-        await askingBranch.Projection(
-            new PostCountQuery(author)
-        );
+        await askingBranch.Recall()
+            .Projection(
+                new PostCountQuery(author)
+            );
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
             new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
@@ -134,7 +137,8 @@ public sealed class WarpedAnswerComparisonTests
                     new UnrestrictedScope<User>()
                 )
         ).NewBranch();
-        await askingBranch.Aggregate(new AllPostsQuery())
+        await askingBranch.Recall()
+            .Aggregate(new AllPostsQuery())
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
@@ -172,7 +176,8 @@ public sealed class WarpedAnswerComparisonTests
                     new UnrestrictedScope<User>()
                 )
         ).NewBranch();
-        await askingBranch.Aggregate(new AllPostsQuery())
+        await askingBranch.Recall()
+            .Aggregate(new AllPostsQuery())
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
@@ -202,9 +207,10 @@ public sealed class WarpedAnswerComparisonTests
                 ),
             memory
         ).NewBranch();
-        await askingBranch.Projection(
-            new PostCountQuery(author)
-        );
+        await askingBranch.Recall()
+            .Projection(
+                new PostCountQuery(author)
+            );
         var otherBranch = memory.NewBranch();
         await otherBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
@@ -233,9 +239,10 @@ public sealed class WarpedAnswerComparisonTests
                 ),
             memory
         ).NewBranch();
-        await askingBranch.Projection(
-            new PostCountQuery(author)
-        );
+        await askingBranch.Recall()
+            .Projection(
+                new PostCountQuery(author)
+            );
         var otherBranch = memory.NewBranch();
         await otherBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
@@ -261,6 +268,7 @@ public sealed class WarpedAnswerComparisonTests
                 .With(new BlankUserFeedWarp())
         ).NewBranch();
         await askingBranch
+            .Recall()
             .Aggregate(
                 new UserFeedQuery(user.UserId, 3)
             ).ToListAsync();
@@ -285,9 +293,10 @@ public sealed class WarpedAnswerComparisonTests
             memory
         ).NewBranch();
         await askingBranch.Delete<Post>(Guid.Empty);
-        await askingBranch.Projection(
-            new PostCountQuery(author)
-        );
+        await askingBranch.Recall()
+            .Projection(
+                new PostCountQuery(author)
+            );
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
             new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)

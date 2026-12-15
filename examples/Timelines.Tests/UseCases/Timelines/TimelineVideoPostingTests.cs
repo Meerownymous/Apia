@@ -102,11 +102,12 @@ public sealed class TimelineVideoPostingTests
 
         Assert.Equal(
             (ContentKind.Video, "Vienna at night, filmed"),
-            await memory.Aggregate(
-                new PostsAndLabelsQuery(
-                    new PostsByTimelineQuery(travel.TimelineId)
-                )
-            ).Select(listed => (listed.Post.Contents.Single().Kind, listed.Post.Text))
+            await memory.Recall()
+                .Aggregate(
+                    new PostsAndLabelsQuery(
+                        new PostsByTimelineQuery(travel.TimelineId)
+                    )
+                ).Select(listed => (listed.Post.Contents.Single().Kind, listed.Post.Text))
                 .SingleAsync()
         );
     }
@@ -179,7 +180,8 @@ public sealed class TimelineVideoPostingTests
         ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/mp4"));
 
         Assert.Empty(
-            await memory.All<IBlob<Video>>()
+            await memory.Entities<IBlob<Video>>()
+                .All()
                 .ToListAsync()
         );
     }
