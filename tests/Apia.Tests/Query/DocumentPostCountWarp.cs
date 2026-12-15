@@ -10,12 +10,14 @@ namespace Apia.Tests.Query;
 /// counts for in the given list.
 /// </summary>
 public sealed class DocumentPostCountWarp(IDocumentStore documents, List<Guid> authors) : ProjectionWarpEnvelope<PostCountQuery.Terms, int>(
-    async (terms, _) =>
+    async (terms, _, scopes) =>
     {
         authors.Add(terms.AuthorId);
         await using var session = documents.QuerySession();
         return await session.Query<Post>()
-            .CountAsync(post => post.AuthorId == terms.AuthorId);
-    },
-    scopes => scopes.Covers<Post>()
+            .Where(
+                new IsInScope<Post>(scopes)
+                    .Statement()
+            ).CountAsync(post => post.AuthorId == terms.AuthorId);
+    }
 );

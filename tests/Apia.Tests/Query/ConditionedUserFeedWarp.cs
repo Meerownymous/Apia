@@ -6,8 +6,7 @@ namespace Apia.Tests.Query;
 
 /// <summary>A warp of <see cref="UserFeedQuery"/> picking the user's posts by a condition, through its recall.</summary>
 public sealed class ConditionedUserFeedWarp() : AggregateWarpEnvelope<UserFeedQuery.Terms, UserPostSummary>(
-    (terms, recall, _) => Feed(terms, recall),
-    _ => false
+    (terms, recall, _) => Feed(terms, recall)
 )
 {
     private static async IAsyncEnumerable<UserPostSummary> Feed(UserFeedQuery.Terms terms, IRecall recall)

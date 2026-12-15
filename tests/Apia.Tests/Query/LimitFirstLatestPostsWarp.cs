@@ -1,14 +1,21 @@
+using Apia.Memory.Scope;
 using Apia.Memory;
 using Apia.Query;
 using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A warp of <see cref="LatestPostsQuery"/> reading the whole store, its condition left aside.</summary>
+/// <summary>
+/// A warp of <see cref="LatestPostsQuery"/> reading the whole store, narrowed by the scope of posts behind the limit.
+/// </summary>
 public sealed class LimitFirstLatestPostsWarp(IMemory store) : AggregateWarpEnvelope<LatestPostsQuery.Terms, Post>(
-    (terms, _, _) =>
+    (terms, _, scopes) =>
         store.All<Post>()
             .OrderByDescending(post => post.CreatedAt)
-            .Take(terms.Limit),
-    _ => false
+            .Take(terms.Limit)
+            .Where(
+                new IsInScope<Post>(scopes)
+                    .Statement()
+                    .Compile()
+            )
 );

@@ -1,5 +1,4 @@
 using Apia.Memory;
-using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
@@ -11,13 +10,39 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>Warps behind a scope answer where their warp bypasses none of it and the scope can test what they return.</summary>
+/// <summary>
+/// Warps behind a scope answer within it, and the query answers by itself where a warp asks for an entity whose scope
+/// states no condition.
+/// </summary>
 public sealed class ScopedWarpsTests
 {
     [Fact]
-    public void Result_IsNone_WhenTheProjectionsWarpReadsWhatTheScopeCovers() =>
-        Assert.True(
-            new ScopedWarps(
+    public async Task Result_IsTheWarps_WhenTheScopeOfWhatItReadsStatesItsCondition() =>
+        Assert.Equal(
+            41,
+            await new ScopedWarps(
+                new EmptyWarps()
+                    .With(
+                        new GivenPostCountWarp(41)
+                    ),
+                new EmptyScopes()
+                    .With(
+                        new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
+                    )
+            ).Result(
+                new PostCountQuery(Guid.NewGuid()),
+                new DeterminismVerifyingMemory(
+                    new RamMemory(new ExampleBlueprint())
+                ).Recall(),
+                new EmptyScopes()
+            ).Match(result => result, _ => Task.FromResult(-1))
+        );
+
+    [Fact]
+    public async Task Result_IsTheQuerys_WhenTheProjectionsWarpReadsAnEntityWhoseScopeStatesNoCondition() =>
+        Assert.Equal(
+            0,
+            await new ScopedWarps(
                 new EmptyWarps()
                     .With(
                         new GivenPostCountWarp(41)
@@ -30,14 +55,15 @@ public sealed class ScopedWarpsTests
                 new PostCountQuery(Guid.NewGuid()),
                 new DeterminismVerifyingMemory(
                     new RamMemory(new ExampleBlueprint())
-                ).Recall()
-            ).Match(_ => false, none => true)
+                ).Recall(),
+                new EmptyScopes()
+            ).Match(result => result, _ => Task.FromResult(-1))
         );
 
     [Fact]
-    public void Results_AreTheWarps_WhenTheScopeCoversOnlyWhatTheAggregateReturns() =>
-        Assert.True(
-            new ScopedWarps(
+    public async Task Results_LeaveOutWhatTheScopeExcludes_WhenTheWarpNarrowsByIt() =>
+        Assert.Empty(
+            await new ScopedWarps(
                 new EmptyWarps()
                     .With(
                         new GivenAllPostsWarp(
@@ -53,14 +79,15 @@ public sealed class ScopedWarpsTests
                 new DeterminismVerifyingMemory(
                     new RamMemory(new ExampleBlueprint())
                 ).Recall(),
-                new AlwaysTrue<Post>()
-            ).Match(results => true, _ => false)
+                new EmptyScopes()
+            ).Match(results => results, _ => AsyncEnumerable.Empty<Post>())
+                .ToListAsync()
         );
 
     [Fact]
-    public void Results_AreNone_WhenTheScopeOfTheResultsStatesNoCondition() =>
-        Assert.True(
-            new ScopedWarps(
+    public async Task Results_AreTheQuerys_WhenTheScopeOfTheResultsStatesNoCondition() =>
+        Assert.Empty(
+            await new ScopedWarps(
                 new EmptyWarps()
                     .With(
                         new GivenAllPostsWarp(
@@ -76,14 +103,19 @@ public sealed class ScopedWarpsTests
                 new DeterminismVerifyingMemory(
                     new RamMemory(new ExampleBlueprint())
                 ).Recall(),
-                new AlwaysTrue<Post>()
-            ).Match(_ => false, none => true)
+                new EmptyScopes()
+            ).Match(
+                results => results,
+                _ => new[] { new Post(Guid.NewGuid(), Guid.NewGuid(), "no warp", 0, DateTime.UtcNow) }
+                    .ToAsyncEnumerable()
+            ).ToListAsync()
         );
 
     [Fact]
-    public void Results_AreNone_WhenTheAggregatesWarpReadsWhatTheScopeCovers() =>
-        Assert.True(
-            new ScopedWarps(
+    public async Task Results_AreTheQuerys_WhenTheAggregatesWarpReadsAnEntityWhoseScopeStatesNoCondition() =>
+        Assert.Equal(
+            0,
+            await new ScopedWarps(
                 new EmptyWarps()
                     .With(new BlankUserFeedWarp()),
                 new EmptyScopes()
@@ -95,7 +127,8 @@ public sealed class ScopedWarpsTests
                 new DeterminismVerifyingMemory(
                     new RamMemory(new ExampleBlueprint())
                 ).Recall(),
-                new AlwaysTrue<UserPostSummary>()
-            ).Match(_ => false, none => true)
+                new EmptyScopes()
+            ).Match(results => results, _ => AsyncEnumerable.Empty<UserPostSummary>())
+                .CountAsync()
         );
 }

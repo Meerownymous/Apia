@@ -8,8 +8,8 @@ namespace Apia.Memory.Scope;
 /// UnauthorizedAccessException.
 /// </summary>
 /// <remarks>
-/// A warp answers inside the scopes as well: an aggregate warp's results pass the rule of their scope, and a query
-/// whose warp reads a scoped entity past its recall answers by itself. Over a memory that has
+/// A warp answers inside the scopes as well: it is handed them and narrows every entity it reads by their condition,
+/// and a query whose warp asks for an entity whose scope states no condition answers by itself. Over a memory that has
 /// scopes already, a warp reading past its recall reads past those.
 /// </remarks>
 /// <param name="inner">The memory the scopes narrow.</param>

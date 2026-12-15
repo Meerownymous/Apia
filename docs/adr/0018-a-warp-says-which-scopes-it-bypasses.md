@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by [ADR-0049](0049-a-warp-narrows-by-the-scopes-it-is-handed.md)
 ---
 
 # A warp says which scopes it bypasses

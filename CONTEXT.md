@@ -147,8 +147,8 @@ _Avoid_: View
 
 **Warp**:
 A backend-specific implementation of a **Query**, chosen at composition, reaching the same answer by a
-shorter way. Says which **Scopes** it bypasses; within those the **Query** answers itself. A **Query** it answers
-in a **Branch** is a **Question**.
+shorter way. Is handed the **Scopes** it answers within and narrows every entity it reads by them. A **Query** it
+answers in a **Branch** is a **Question**.
 _Avoid_: Override, Boost, Speedup
 
 **Terms**:

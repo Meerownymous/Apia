@@ -1,5 +1,4 @@
 using Apia.Memory;
-using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using OneOf;
 
@@ -16,12 +15,6 @@ public abstract class AggregateQueryEnvelope<T>(IAggregateQuery<T> inner) : IAgg
 
     public IAsyncEnumerable<T> Results(IRecall recall) => inner.Results(recall);
 
-    public OneOf<IAsyncEnumerable<T>, None> Results<TTerms>(
-        IAggregateWarp<TTerms, T> warp,
-        IRecall recall,
-        ICondition<T> condition
-    ) =>
-        inner.Results(warp, recall, condition);
-
-    public bool Bypasses<TTerms>(IAggregateWarp<TTerms, T> warp, IScopes scopes) => inner.Bypasses(warp, scopes);
+    public OneOf<IAsyncEnumerable<T>, None> Results<TTerms>(IAggregateWarp<TTerms, T> warp, IRecall recall, IScopes scopes) =>
+        inner.Results(warp, recall, scopes);
 }

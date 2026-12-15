@@ -6,6 +6,11 @@ namespace Apia.Tests.Query;
 
 /// <summary>A warp of <see cref="MeasurementCountQuery"/> answering the given count.</summary>
 public sealed class GivenMeasurementCountWarp(int count) : ProjectionWarpEnvelope<MeasurementCountQuery.Terms, int>(
-    (_, _) => Task.FromResult(count),
-    scopes => scopes.Covers<Measurement>()
+    (_, _, scopes) =>
+    {
+        // It stands for a statement over measurements, so it asks their scope.
+        new IsInScope<Measurement>(scopes)
+            .Statement();
+        return Task.FromResult(count);
+    }
 );

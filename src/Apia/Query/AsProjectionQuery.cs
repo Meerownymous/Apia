@@ -9,8 +9,6 @@ public sealed class AsProjectionQuery<T>(Func<IRecall, Task<T>> recallAsResult) 
 {
     public async Task<T> Result(IRecall recall) => await recallAsResult(recall);
 
-    public OneOf<Task<T>, None> Result<TTerms>(IProjectionWarp<TTerms, T> warp, IRecall recall) =>
+    public OneOf<Task<T>, None> Result<TTerms>(IProjectionWarp<TTerms, T> warp, IRecall recall, IScopes scopes) =>
         new None(typeof(TTerms));
-
-    public bool Bypasses<TTerms>(IProjectionWarp<TTerms, T> warp, IScopes scopes) => false;
 }

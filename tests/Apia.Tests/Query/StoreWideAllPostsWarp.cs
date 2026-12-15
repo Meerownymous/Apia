@@ -1,14 +1,15 @@
+using Apia.Memory.Scope;
 using Apia.Memory;
 using Apia.Query;
 using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A warp of <see cref="AllPostsQuery"/> reading the whole memory, narrowed by the condition.</summary>
+/// <summary>A warp of <see cref="AllPostsQuery"/> reading the whole memory, narrowed by the scope of posts.</summary>
 public sealed class StoreWideAllPostsWarp(IMemory memory) : AggregateWarpEnvelope<AllPostsQuery.Terms, Post>(
-    (_, _, condition) =>
+    (_, _, scopes) =>
         memory.Matching<Post>(
-            condition.Statement()
-        ),
-    _ => false
+            new IsInScope<Post>(scopes)
+                .Statement()
+        )
 );

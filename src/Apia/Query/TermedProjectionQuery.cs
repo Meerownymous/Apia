@@ -13,13 +13,10 @@ public sealed class TermedProjectionQuery<TTerms, T>(TTerms terms, Func<TTerms, 
 {
     public async Task<T> Result(IRecall recall) => await termsAsResult(terms, recall);
 
-    public OneOf<Task<T>, None> Result<TWarpTerms>(IProjectionWarp<TWarpTerms, T> warp, IRecall recall) =>
+    public OneOf<Task<T>, None> Result<TWarpTerms>(IProjectionWarp<TWarpTerms, T> warp, IRecall recall, IScopes scopes) =>
         terms is TWarpTerms fittingTerms
             ? OneOf<Task<T>, None>.FromT0(
-                warp.Result(fittingTerms, recall)
+                warp.Result(fittingTerms, recall, scopes)
             )
             : new None(typeof(TWarpTerms));
-
-    public bool Bypasses<TWarpTerms>(IProjectionWarp<TWarpTerms, T> warp, IScopes scopes) =>
-        terms is TWarpTerms && warp.Bypasses(scopes);
 }

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Entities;
@@ -48,12 +49,22 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
 
         private static async IAsyncEnumerable<T> Results(IWarps warps, IAggregateQuery<T> query, IRecall recall)
         {
-            await Read(recall, scopes => scopes.Covers<T>() || warps.Bypasses(query, scopes));
-            await foreach (var result in
-                warps.Results(query, recall, new AlwaysTrue<T>())
-                    .Match(results => results, _ => query.Results(recall))
-            )
-                yield return result;
+            var reads = new ConcurrentQueue<Func<Task>>();
+            var readNotingScopes = new ReadNotingScopes(recall, reads);
+            try
+            {
+                await foreach (var result in
+                    warps.Results(query, recall, readNotingScopes)
+                        .Match(results => results, _ => query.Results(recall))
+                )
+                    yield return result;
+            }
+            finally
+            {
+                // The results are entities read as well, whether or not the warp asks its scopes for them.
+                _ = readNotingScopes.Scope<T>();
+                await Read(reads);
+            }
         }
     }
 
@@ -71,19 +82,24 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
 
         private static async Task<T> Result(IWarps warps, IProjectionQuery<T> query, IRecall recall)
         {
-            await Read(recall, scopes => warps.Bypasses(query, scopes));
-            return await warps.Result(query, recall)
-                .Match(result => result, _ => query.Result(recall));
+            var reads = new ConcurrentQueue<Func<Task>>();
+            var result = await warps.Result(
+                query,
+                recall,
+                new ReadNotingScopes(recall, reads)
+            ).Match(warpResult => warpResult, _ => query.Result(recall));
+            await Read(reads);
+            return result;
         }
     }
 
     /// <summary>Scopes that cover no entity, noting a read through the given recall of each one they are asked for.</summary>
-    private sealed class ReadNotingScopes(IRecall recall, ICollection<Func<Task>> reads) : IScopes
+    private sealed class ReadNotingScopes(IRecall recall, ConcurrentQueue<Func<Task>> reads) : IScopes
     {
         public OneOf<IScope<T>, None> Scope<T>()
         {
             // An id of all zeroes identifies nothing, so this reads the entities and fetches none.
-            reads.Add(() => recall.Entity<T>(Guid.Empty));
+            reads.Enqueue(() => recall.Entity<T>(Guid.Empty));
             return new None(typeof(T));
         }
     }
@@ -111,13 +127,9 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
         public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
     }
 
-    /// <summary>Reads through the recall every entity the given function asks scopes for.</summary>
-    private static async Task Read(IRecall recall, Func<IScopes, bool> bypasses)
+    /// <summary>Runs the given reads.</summary>
+    private static async Task Read(IEnumerable<Func<Task>> reads)
     {
-        var reads = new List<Func<Task>>();
-        bypasses(
-            new ReadNotingScopes(recall, reads)
-        );
         foreach (var read in reads)
             await read();
     }
