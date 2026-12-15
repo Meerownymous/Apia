@@ -35,22 +35,10 @@ public sealed class ClassArgumentRule : DiagnosticAnalyzer
     {
         foreach (var argument in ((TypeArgumentListSyntax)context.Node).Arguments)
             if (context.SemanticModel.GetTypeInfo(argument).Type is INamedTypeSymbol { TypeKind: TypeKind.Class, IsRecord: false } named &&
-                IsOfTheCode(named, context.SemanticModel.Compilation)
+                named.ContainingAssembly.IsOfTheCode(context.SemanticModel.Compilation)
             )
                 context.ReportDiagnostic(
                     Diagnostic.Create(descriptor, argument.GetLocation(), named.Name)
                 );
     }
-
-    /// <summary>
-    /// Whether the class is of the code: in the compilation, or in an assembly from neither a package nor the SDK.
-    /// </summary>
-    private static bool IsOfTheCode(INamedTypeSymbol type, Compilation compilation) =>
-        SymbolEqualityComparer.Default.Equals(type.ContainingAssembly, compilation.Assembly) ||
-        compilation.GetMetadataReference(type.ContainingAssembly) is PortableExecutableReference { FilePath: { } path } &&
-        !IsDelivered(path.Replace('\\', '/'));
-
-    /// <summary>Whether the assembly at the path came as a package or with the SDK.</summary>
-    private static bool IsDelivered(string path) =>
-        path.Contains("/.nuget/") || path.Contains("/packs/") || path.Contains("/shared/");
 }
