@@ -22,7 +22,7 @@ public sealed class WarpedAnswerComparisonTests
         var askingBranch = new WarpedMemory(
             new EmptyWarps()
                 .With(
-                    new StoreWidePostCountWarp(memory)
+                    new MemoryWidePostCountWarp(memory)
                 ),
             memory
         ).Branches()
@@ -58,7 +58,7 @@ public sealed class WarpedAnswerComparisonTests
         var askingBranch = new WarpedMemory(
             new EmptyWarps()
                 .With(
-                    new StoreWideAllPostsWarp(memory)
+                    new MemoryWideAllPostsWarp(memory)
                 ),
             memory
         ).Branches()
@@ -129,7 +129,7 @@ public sealed class WarpedAnswerComparisonTests
             memory,
             new EmptyWarps()
                 .With(
-                    new StoreWideAllPostsWarp(memory)
+                    new MemoryWideAllPostsWarp(memory)
                 ),
             new EmptyScopes()
                 .With(
@@ -169,7 +169,7 @@ public sealed class WarpedAnswerComparisonTests
             memory,
             new EmptyWarps()
                 .With(
-                    new StoreWideAllPostsWarp(memory)
+                    new MemoryWideAllPostsWarp(memory)
                 ),
             new EmptyScopes()
                 .With(
@@ -208,7 +208,7 @@ public sealed class WarpedAnswerComparisonTests
         var askingBranch = new WarpedMemory(
             new EmptyWarps()
                 .With(
-                    new StoreWidePostCountWarp(memory)
+                    new MemoryWidePostCountWarp(memory)
                 ),
             memory
         ).Branches()
@@ -241,7 +241,7 @@ public sealed class WarpedAnswerComparisonTests
         var askingBranch = new WarpedMemory(
             new EmptyWarps()
                 .With(
-                    new StoreWidePostCountWarp(memory)
+                    new MemoryWidePostCountWarp(memory)
                 ),
             memory
         ).Branches()
@@ -295,7 +295,7 @@ public sealed class WarpedAnswerComparisonTests
         var askingBranch = new WarpedMemory(
             new EmptyWarps()
                 .With(
-                    new StoreWidePostCountWarp(memory)
+                    new MemoryWidePostCountWarp(memory)
                 ),
             memory
         ).Branches()

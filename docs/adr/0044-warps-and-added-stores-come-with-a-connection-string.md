@@ -36,7 +36,8 @@ with scopes that cover no entity and note, for every entity asked for, the id me
 blueprints name. Marten maps an entity once, on its first use, so an entity a warp reads before any store opened it
 takes its members all the same. A warp asks in its `Bypasses` for every entity it reads past its recall
 ([ADR-0039](0039-a-query-its-warp-answers-is-a-question-too.md)); an entity it leaves out there keeps Marten's
-convention.
+convention. Amended by [ADR-0049](0049-a-warp-narrows-by-the-scopes-it-is-handed.md): the noting scopes are handed to the
+warp, which asks them for every entity it reads ahead of its statement.
 
 The added stores stand inside the noting of id members and indexes, so their entities are laid out from the
 blueprints as well, and `PostgresCommit` writes them in the transaction of the commit as on the document-store path.

@@ -1,9 +1,7 @@
-using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Tests.Identity;
-using Apia.Tests.Scoping;
 using Xunit;
 
 namespace Apia.Tests.Query;
@@ -22,7 +20,7 @@ public sealed class TermedQueryTests
                     new BlankUserFeedWarp(),
                     new RamMemory(new ExampleBlueprint())
                         .Recall(),
-                    new AlwaysTrue<UserPostSummary>()
+                    new EmptyScopes()
                 ).Match(
                     results => results,
                     _ => AsyncEnumerable.Empty<UserPostSummary>()
@@ -39,7 +37,8 @@ public sealed class TermedQueryTests
                 .Result(
                     new GivenPostCountWarp(41),
                     new RamMemory(new ExampleBlueprint())
-                        .Recall()
+                        .Recall(),
+                    new EmptyScopes()
                 ).Match(
                     result => result,
                     _ => Task.FromResult(-1)
@@ -53,21 +52,9 @@ public sealed class TermedQueryTests
                 .Result(
                     new GivenMeasurementCountWarp(41),
                     new RamMemory(new ExampleBlueprint())
-                        .Recall()
-                ).Match(_ => false, _ => true)
-        );
-
-    [Fact]
-    public void Bypasses_IsFalse_ForAWarpMadeForOtherTerms() =>
-        Assert.False(
-            new PostCountQuery(Guid.NewGuid())
-                .Bypasses(
-                    new GivenMeasurementCountWarp(41),
+                        .Recall(),
                     new EmptyScopes()
-                        .With(
-                            new AuthorScope(Guid.NewGuid())
-                        )
-                )
+                ).Match(_ => false, _ => true)
         );
 
     [Fact]
@@ -77,7 +64,8 @@ public sealed class TermedQueryTests
                 .Result(
                     new GivenMeasurementCountWarp(41),
                     new RamMemory(new ExampleBlueprint())
-                        .Recall()
+                        .Recall(),
+                    new EmptyScopes()
                 ).Match(_ => false, _ => true)
         );
 }

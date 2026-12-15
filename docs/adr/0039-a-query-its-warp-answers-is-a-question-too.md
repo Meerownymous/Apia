@@ -12,7 +12,9 @@ A query asked in a branch is asked again through its warp, as a query without on
   ([ADR-0018](0018-a-warp-says-which-scopes-it-bypasses.md)): asked with scopes that cover nothing and note what they are
   asked for, a warp names every entity its own statement reads. The recall reads each under the id of all zeroes, which
   identifies nothing ([ADR-0014](0014-an-id-of-all-zeroes-identifies-nothing.md)), so the commit rests on its revisions
-  and no entity is fetched. The results of an aggregate count along, since `Bypasses` leaves them out.
+  and no entity is fetched. The results of an aggregate count along, since `Bypasses` leaves them out. Amended by
+  [ADR-0049](0049-a-warp-narrows-by-the-scopes-it-is-handed.md): the warp is handed scopes that note what it asks for
+  while it answers, and `Bypasses` is gone.
 - On Postgres a warp is asked again **ahead of the commit's transaction, in a session the warp opens itself**. The
   transaction verifies the revisions its answer rests on ([ADR-0038](0038-a-decision-rests-on-the-revisions-of-its-entities.md)).
 

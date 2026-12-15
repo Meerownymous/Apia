@@ -367,7 +367,7 @@ public sealed class RacingCommitTests
         var warpedMemory = new WarpedMemory(
             new EmptyWarps()
                 .With(
-                    new StoreWidePostCountWarp(memory)
+                    new MemoryWidePostCountWarp(memory)
                 ),
             memory
         );

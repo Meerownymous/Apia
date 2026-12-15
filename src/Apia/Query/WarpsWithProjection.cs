@@ -1,5 +1,4 @@
 using Apia.Memory;
-using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using OneOf;
 
@@ -14,22 +13,15 @@ public sealed class WarpsWithProjection<TTerms, TResult>(
 )
     : IWarps
 {
-    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, ICondition<T> condition) =>
-        inner.Results(query, recall, condition);
+    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>
+        inner.Results(query, recall, scopes);
 
-    public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall) =>
+    public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IScopes scopes) =>
         warp is IProjectionWarp<TTerms, T> fittingWarp
-            ? query.Result(fittingWarp, recall)
+            ? query.Result(fittingWarp, recall, scopes)
                 .Match(
                     OneOf<Task<T>, None>.FromT0,
-                    _ => inner.Result(query, recall)
+                    _ => inner.Result(query, recall, scopes)
                 )
-            : inner.Result(query, recall);
-
-    public bool Bypasses<T>(IAggregateQuery<T> query, IScopes scopes) =>
-        inner.Bypasses(query, scopes);
-
-    public bool Bypasses<T>(IProjectionQuery<T> query, IScopes scopes) =>
-        warp is IProjectionWarp<TTerms, T> fittingWarp && query.Bypasses(fittingWarp, scopes) ||
-        inner.Bypasses(query, scopes);
+            : inner.Result(query, recall, scopes);
 }

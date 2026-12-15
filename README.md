@@ -145,7 +145,7 @@ A query that reads while it streams holds two connections, and the default pool 
 Gather the stream first, or name a wider pool.
 
 Warps that read Postgres and added stores come with the connection string too. The warps are made of the Marten store
-the memory composes, laid out from the blueprints for every entity a warp asks for in its `Bypasses`, and the added
+the memory composes, laid out from the blueprints for every entity a warp asks its scopes for, and the added
 stores keep their entities in the transaction of each commit:
 
 ```csharp
@@ -197,8 +197,8 @@ unchanged on every backend.
 The composition may give a backend a shorter way to a query's answer: a warp. A query keeps its values
 private; one that a warp answers hands them as a record named `Terms`, nested in the query, and a warp is made
 for those terms ([ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md)). A query that asks with
-no values hands an empty `Terms`. A warp says which scopes it bypasses
-([ADR-0018](docs/adr/0018-a-warp-says-which-scopes-it-bypasses.md)). A query without a warp runs its own
+no values hands an empty `Terms`. A warp is handed the scopes it answers within and narrows every entity it reads by
+them ([ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md)). A query without a warp runs its own
 implementation.
 
 ```csharp
@@ -215,8 +215,7 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
 }
 
 public sealed class PostgresUserFeedWarp(IDocumentStore store) : AggregateWarpEnvelope<UserFeedQuery.Terms, UserPostSummary>(
-    (terms, recall, condition) => ...,
-    scopes => scopes.Covers<User>() || scopes.Covers<Post>() || scopes.Covers<Comment>()
+    (terms, recall, scopes) => ... // narrows users, posts and comments by new IsInScope<User>(scopes) and the others
 );
 
 var memory = new PostgresMemory(
@@ -226,18 +225,17 @@ var memory = new PostgresMemory(
     new ShopBlueprint());
 ```
 
-A warp answers inside a scoped memory as well: an aggregate's results pass the scope's inclusion rule, and a
-query whose warp reads a scoped entity past its recall answers through its own implementation there ([ADR-0006](docs/adr/0006-scopes-hold-for-warps.md)). An aggregate warp narrows by the
-condition it is handed before any limit; behind a scope that states no condition for its results,
+A warp answers inside a scoped memory as well: it narrows every entity it reads past its recall by the condition of
+its scope, its results included and ahead of any limit. Where it asks for an entity whose scope states no condition,
 the query answers itself.
 
 A warp answers as its query does, and is deterministic. A query it answered in a branch is asked again where another
-commit wrote an entity the warp read through its recall or asks for in its `Bypasses`, so `Bypasses` asks for every
-entity the warp reads past its recall ([ADR-0039](docs/adr/0039-a-query-its-warp-answers-is-a-question-too.md)).
+commit wrote an entity the warp read through its recall or asked its scopes for, so a warp asks its scopes for every
+entity it reads past its recall ([ADR-0039](docs/adr/0039-a-query-its-warp-answers-is-a-question-too.md)).
 
 An application's tests compose its warps into `AnswerVerifyingWarps`, which answers every warped question by
-the query's own implementation as well and fails when the two answers differ or the warp
-bypasses a scope without saying so.
+the query's own implementation as well and fails when the two answers differ or the query reads an entity the warp
+asks no scope of.
 
 ## Branches
 

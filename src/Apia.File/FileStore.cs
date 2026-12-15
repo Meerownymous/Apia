@@ -10,7 +10,8 @@ namespace Apia.File;
 
 /// <summary>
 /// Entities kept in files; a write is staged in the given change set, reads run beside each other, All streams one state
-/// to its end, and Matching reads only the entities whose values <see cref="IndexedValues{T}"/> finds asked of an index.
+/// to its end, and Matching reads only the entities whose values <see cref="IndexedValues{T}"/> finds asked of an index,
+/// and none where a condition is the constant false.
 /// </summary>
 public sealed class FileStore<T>(
     IIdentity<T> identity,
@@ -48,6 +49,12 @@ public sealed class FileStore<T>(
     }
 
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
+        conditions.Any(condition => condition.Body is ConstantExpression { Value: false })
+            ? AsyncEnumerable.Empty<T>()
+            : Indexed(conditions);
+
+    /// <summary>The entities meeting every condition, read through the first index they ask of, else all of them.</summary>
+    private IAsyncEnumerable<T> Indexed(Expression<Func<T, bool>>[] conditions) =>
         new IndexedValues<T>(indexes, conditions)
             .Select(asked =>
                 (Func<IAsyncEnumerable<T>>)(() =>

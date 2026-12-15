@@ -1,20 +1,16 @@
-using Apia.Memory.Entities;
 using Apia.Memory;
 using Apia.Memory.Scope;
 
 namespace Apia.Query;
 
-/// <summary>An aggregate warp that answers as the given function does and bypasses where the other says so.</summary>
+/// <summary>An aggregate warp that answers as the given function does.</summary>
 public abstract class AggregateWarpEnvelope<TTerms, T>(
-    Func<TTerms, IRecall, ICondition<T>, IAsyncEnumerable<T>> termsAsResults,
-    Func<IScopes, bool> bypasses
+    Func<TTerms, IRecall, IScopes, IAsyncEnumerable<T>> results
 ) : IAggregateWarp<TTerms, T>
 {
     /// <summary>The warp that answers as the one given.</summary>
-    public AggregateWarpEnvelope(IAggregateWarp<TTerms, T> inner) : this(inner.Results, inner.Bypasses) { }
+    public AggregateWarpEnvelope(IAggregateWarp<TTerms, T> inner) : this(inner.Results) { }
 
-    public bool Bypasses(IScopes scopes) => bypasses(scopes);
-
-    public IAsyncEnumerable<T> Results(TTerms terms, IRecall recall, ICondition<T> condition) =>
-        termsAsResults(terms, recall, condition);
+    public IAsyncEnumerable<T> Results(TTerms terms, IRecall recall, IScopes scopes) =>
+        results(terms, recall, scopes);
 }

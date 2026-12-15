@@ -173,8 +173,8 @@ public sealed class AnswerVerifyingWarpsTests
     [Fact]
     public async Task Projection_Result_FailsNamingTheEntityTheWarpLeavesOut() =>
         Assert.Equal(
-            "The warp of PostCountQuery bypasses a scope of Apia.Tests.Entities.Post, which PostCountQuery reads. Have " +
-            "its Bypasses() answer true for every scope of what its own statement reads.",
+            "The warp of PostCountQuery asks no scope of Apia.Tests.Entities.Post, which PostCountQuery reads. Have it " +
+            "narrow every entity it reads past its recall by new IsInScope<T>(scopes).",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
@@ -196,8 +196,8 @@ public sealed class AnswerVerifyingWarpsTests
     [Fact]
     public async Task Projection_Result_FailsNamingTheEntityOfTheQueryItsQueryAsks_WhenTheWarpLeavesItOut() =>
         Assert.Equal(
-            "The warp of PostAndMeasurementCountQuery bypasses a scope of Apia.Tests.Entities.Measurement, which " +
-            "PostAndMeasurementCountQuery reads. Have its Bypasses() answer true for every scope of what its own statement reads.",
+            "The warp of PostAndMeasurementCountQuery asks no scope of Apia.Tests.Entities.Measurement, which " +
+            "PostAndMeasurementCountQuery reads. Have it narrow every entity it reads past its recall by new IsInScope<T>(scopes).",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
@@ -223,7 +223,7 @@ public sealed class AnswerVerifyingWarpsTests
                     new DeterminismVerifyingMemory(
                         new RamMemory(new ExampleBlueprint())
                     ).Recall(),
-                    new AlwaysTrue<Post>()
+                    new EmptyScopes()
                 ).Match(_ => false, none => true)
         );
 
@@ -235,7 +235,8 @@ public sealed class AnswerVerifyingWarpsTests
                     new PostCountQuery(Guid.NewGuid()),
                     new DeterminismVerifyingMemory(
                         new RamMemory(new ExampleBlueprint())
-                    ).Recall()
+                    ).Recall(),
+                    new EmptyScopes()
                 ).Match(_ => false, none => true)
         );
 
@@ -258,39 +259,7 @@ public sealed class AnswerVerifyingWarpsTests
         );
 
     [Fact]
-    public void Bypasses_IsTrue_WhenTheScopesCoverWhatTheProjectionsWarpReads() =>
-        Assert.True(
-            new AnswerVerifyingWarps(
-                new EmptyWarps()
-                    .With(
-                        new GivenPostCountWarp(0)
-                    )
-            ).Bypasses(
-                new PostCountQuery(Guid.NewGuid()),
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(Guid.NewGuid())
-                    )
-            )
-        );
-
-    [Fact]
-    public void Bypasses_IsTrue_WhenTheScopesCoverWhatTheAggregatesWarpReads() =>
-        Assert.True(
-            new AnswerVerifyingWarps(
-                new EmptyWarps()
-                    .With(new BlankUserFeedWarp())
-            ).Bypasses(
-                new UserFeedQuery(Guid.NewGuid(), 3),
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(Guid.NewGuid())
-                    )
-            )
-        );
-
-    [Fact]
-    public async Task Projection_Result_IsTheWarps_WhenTheWarpDeniesEveryScopeOfWhatItsQueryReads() =>
+    public async Task Projection_Result_IsTheWarpAnswer_WhenTheWarpAsksTheScopeOfEverythingItsQueryReads() =>
         Assert.Equal(
             0,
             await new DeterminismVerifyingMemory(

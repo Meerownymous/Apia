@@ -7,6 +7,5 @@ namespace Apia.Tests.Query;
 public sealed class ReversedAllPostsWarp() : AggregateWarpEnvelope<AllPostsQuery.Terms, Post>(
     (_, recall, _) =>
         recall.All<Post>()
-            .Reverse(),
-    _ => false
+            .Reverse()
 );

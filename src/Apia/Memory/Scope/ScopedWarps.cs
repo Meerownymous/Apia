@@ -1,56 +1,156 @@
-using Apia.Memory.Entities;
+using System.Collections.Concurrent;
+using System.Linq.Expressions;
 using Apia.Query;
 using OneOf;
 
 namespace Apia.Memory.Scope;
 
 /// <summary>
-/// Those of the given warps that bypass none of the scopes, as far as the scopes can test what they return, each handed
-/// the condition of the scopes.
+/// The given warps, each handed the given scopes behind the ones it is asked within, answering with its query's own
+/// answer where the warp asks for an entity whose scope keeps its rule outside the condition language.
 /// </summary>
 public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
 {
-    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, ICondition<T> condition) =>
-        TestsResults<T>() && !inner.Bypasses(query, scopes)
-            ? inner.Results(
-                query,
-                recall,
-                new IsInScope<T>(scopes)
-            ).Match(
-                results =>
-                    OneOf<IAsyncEnumerable<T>, None>.FromT0(
-                        Included(results)
-                    ),
-                none => none
+    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes precedingScopes)
+    {
+        var unconditionedEntities = new ConcurrentDictionary<Type, bool>();
+        return inner.Results(
+            query,
+            recall,
+            new UnconditionedEntityForbiddingScopes(
+                new JoinedScopes(precedingScopes, scopes),
+                unconditionedEntities
             )
-            : new None(query.GetType());
+        ).Match(
+            results =>
+                OneOf<IAsyncEnumerable<T>, None>.FromT0(
+                    Answered(
+                        results,
+                        unconditionedEntities,
+                        query.Results(recall)
+                    )
+                ),
+            none => none
+        );
+    }
 
-    public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall) =>
-        inner.Bypasses(query, scopes)
-            ? new None(query.GetType())
-            : inner.Result(query, recall);
+    public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IScopes precedingScopes)
+    {
+        var unconditionedEntities = new ConcurrentDictionary<Type, bool>();
+        return inner.Result(
+            query,
+            recall,
+            new UnconditionedEntityForbiddingScopes(
+                new JoinedScopes(precedingScopes, scopes),
+                unconditionedEntities
+            )
+        ).Match(
+            result =>
+                OneOf<Task<T>, None>.FromT0(
+                    Answered(result, unconditionedEntities, () => query.Result(recall))
+                ),
+            none => none
+        );
+    }
 
-    public bool Bypasses<T>(IAggregateQuery<T> query, IScopes furtherScopes) =>
-        inner.Bypasses(query, furtherScopes);
+    /// <summary>
+    /// The warp's results where every entity it asked for has a scope that states its condition, else the query's.
+    /// </summary>
+    private static async IAsyncEnumerable<T> Answered<T>(
+        IAsyncEnumerable<T> warpResults,
+        IReadOnlyDictionary<Type, bool> unconditionedEntities,
+        IAsyncEnumerable<T> queryResults
+    )
+    {
+        // The warp has asked its scopes once its results are in, so they are read ahead of the choice.
+        await foreach (var result in
+            Answered(
+                await warpResults.ToListAsync(),
+                unconditionedEntities,
+                queryResults
+            )
+        )
+            yield return result;
+    }
 
-    public bool Bypasses<T>(IProjectionQuery<T> query, IScopes furtherScopes) =>
-        inner.Bypasses(query, furtherScopes);
+    /// <summary>
+    /// The given results where every entity the warp asked for has a scope that states its condition, else the query's.
+    /// </summary>
+    private static IAsyncEnumerable<T> Answered<T>(
+        IReadOnlyList<T> warpResults,
+        IReadOnlyDictionary<Type, bool> unconditionedEntities,
+        IAsyncEnumerable<T> queryResults
+    ) =>
+        unconditionedEntities.Count == 0
+            ? warpResults.ToAsyncEnumerable()
+            : queryResults;
 
-    /// <summary>Whether the scope of the results states its condition, as it does where there is none.</summary>
-    private bool TestsResults<T>() =>
-        scopes.Scope<T>()
-            .Match(
-                scope =>
-                    scope.Condition()
-                        .Match(expression => true, _ => false),
-                none => true
-            );
+    /// <summary>
+    /// The warp's result where every entity it asked for has a scope that states its condition, else the query's.
+    /// </summary>
+    private static async Task<T> Answered<T>(
+        Task<T> warpResult,
+        IReadOnlyDictionary<Type, bool> unconditionedEntities,
+        Func<Task<T>> queryResult
+    )
+    {
+        var result = await warpResult;
+        return unconditionedEntities.Count == 0 ? result : await queryResult();
+    }
 
-    /// <summary>The results their scope includes, all of them where no scope covers it.</summary>
-    private IAsyncEnumerable<T> Included<T>(IAsyncEnumerable<T> results) =>
-        scopes.Scope<T>()
-            .Match(
-                scope => results.Where(result => scope.Includes(result)),
-                _ => results
-            );
+    /// <summary>
+    /// Scopes answering for each entity with the scope of the first of the given scopes that covers it, the first
+    /// asked always.
+    /// </summary>
+    private sealed class JoinedScopes(IScopes first, IScopes second) : IScopes
+    {
+        public OneOf<IScope<T>, None> Scope<T>() =>
+            first.Scope<T>()
+                .Match(
+                    OneOf<IScope<T>, None>.FromT0,
+                    _ => second.Scope<T>()
+                );
+    }
+
+    /// <summary>
+    /// The given scopes, answering a scope that includes no entity for each entity whose scope keeps its rule outside
+    /// the condition language, and noting that entity into the given ones.
+    /// </summary>
+    private sealed class UnconditionedEntityForbiddingScopes(
+        IScopes inner,
+        ConcurrentDictionary<Type, bool> unconditionedEntities
+    ) : IScopes
+    {
+        public OneOf<IScope<T>, None> Scope<T>() =>
+            inner.Scope<T>()
+                .Match(
+                    scope =>
+                        scope.Condition()
+                            .Match(
+                                _ => OneOf<IScope<T>, None>.FromT0(scope),
+                                _ => Forbidding<T>(unconditionedEntities)
+                            ),
+                    none => none
+                );
+
+        /// <summary>A scope that includes no entity, the entity noted into the given ones.</summary>
+        private static OneOf<IScope<T>, None> Forbidding<T>(ConcurrentDictionary<Type, bool> unconditionedEntities)
+        {
+            // Its warp reads nothing of the entity then, and its answer gives way to the query's.
+            unconditionedEntities.TryAdd(typeof(T), true);
+            return new ForbiddingScope<T>();
+        }
+    }
+
+    /// <summary>A scope that no entity is in.</summary>
+    private sealed class ForbiddingScope<T> : IScope<T>
+    {
+        public bool Includes(T entity) => false;
+
+        public bool CanWrite(T entity) => false;
+
+        public bool CanDelete(T entity) => false;
+
+        public OneOf<Expression<Func<T, bool>>, None> Condition() => (Expression<Func<T, bool>>)(_ => false);
+    }
 }

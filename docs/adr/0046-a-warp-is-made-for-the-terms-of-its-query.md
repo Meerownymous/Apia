@@ -69,7 +69,9 @@ record of them is pure data, and its values are its public members; the use case
 
 - Only a query that a warp answers declares terms. A query without a warp stays a lambda.
 - The tie of a warp to its query's result moves from a generic constraint to APIA6002.
-- Every warp states what it bypasses; no envelope sets a default.
+- Every warp states what it bypasses; no envelope sets a default. Amended by
+  [ADR-0049](0049-a-warp-narrows-by-the-scopes-it-is-handed.md): a warp is handed the scopes and narrows by them, and
+  each warp envelope takes one lambda.
 - A query made of a lambda hands no terms and answers `None` to every warp. A query that wraps another through the
   lambda of its envelope, as `RecallDecoratingAggregateQuery` does, hands no terms either. One that wears its envelope
   around another query answers as that query, its warps included.

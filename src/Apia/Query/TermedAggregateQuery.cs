@@ -1,5 +1,4 @@
 using Apia.Memory;
-using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using OneOf;
 
@@ -11,22 +10,19 @@ namespace Apia.Query;
 /// </summary>
 public sealed class TermedAggregateQuery<TTerms, T>(
     TTerms terms,
-    Func<TTerms, IRecall, IAsyncEnumerable<T>> termsAsResults
+    Func<TTerms, IRecall, IAsyncEnumerable<T>> results
 ) : IAggregateQuery<T>
 {
-    public IAsyncEnumerable<T> Results(IRecall recall) => termsAsResults(terms, recall);
+    public IAsyncEnumerable<T> Results(IRecall recall) => results(terms, recall);
 
     public OneOf<IAsyncEnumerable<T>, None> Results<TWarpTerms>(
         IAggregateWarp<TWarpTerms, T> warp,
         IRecall recall,
-        ICondition<T> condition
+        IScopes scopes
     ) =>
         terms is TWarpTerms fittingTerms
             ? OneOf<IAsyncEnumerable<T>, None>.FromT0(
-                warp.Results(fittingTerms, recall, condition)
+                warp.Results(fittingTerms, recall, scopes)
             )
             : new None(typeof(TWarpTerms));
-
-    public bool Bypasses<TWarpTerms>(IAggregateWarp<TWarpTerms, T> warp, IScopes scopes) =>
-        terms is TWarpTerms && warp.Bypasses(scopes);
 }
