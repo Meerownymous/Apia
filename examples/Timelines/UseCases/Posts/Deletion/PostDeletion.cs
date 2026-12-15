@@ -13,10 +13,10 @@ using Timelines.UseCases.Videos;
 namespace Timelines.UseCases.Posts.Deletion;
 
 /// <summary>Deletes a post of the person together with its tags, and the images and videos it shows that no other post shows.</summary>
-public sealed class PostDeletion(IBranches branches)
+public sealed class PostDeletion(IMemorizing memorizing)
     : UseCaseEnvelope<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(async (wish, answer) =>
     {
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         var foundPost = await branch.Recall()
             .Entity<Post>(wish.PostId);
         var forgottenPosts = foundPost.Match(post => new[] { post }, _ => []);

@@ -9,5 +9,5 @@ namespace Apia.Memory.Blobs;
 public sealed class BlobMemory<TDetails>(IContents contents, IIdentity<TDetails> identity, IMemory inner)
     : MemoryEnvelope(
         () => new BlobRecall<TDetails>(identity, contents, inner.Recall()),
-        () => new BlobBranches<TDetails>(contents, identity, inner)
+        () => new BlobMemorizing<TDetails>(contents, identity, inner)
     );

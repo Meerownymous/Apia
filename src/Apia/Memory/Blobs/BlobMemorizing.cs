@@ -4,9 +4,9 @@ using Apia.Memory.Branch;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>The branches of the given memory, saving and deleting blobs as well.</summary>
-public sealed class BlobBranches<TDetails>(IContents contents, IIdentity<TDetails> identity, IMemory inner)
-    : BranchesEnvelope(() => Tidied(contents, identity, inner, [], []))
+/// <summary>The memorizing of the given memory, whose branches save and delete blobs as well.</summary>
+public sealed class BlobMemorizing<TDetails>(IContents contents, IIdentity<TDetails> identity, IMemory inner)
+    : MemorizingEnvelope(() => Tidied(contents, identity, inner, [], []))
 {
     /// <summary>
     /// A branch of the memory, noting the raw data it writes and the raw data it leaves without a blob.
@@ -26,8 +26,7 @@ public sealed class BlobBranches<TDetails>(IContents contents, IIdentity<TDetail
                 writtenLocations,
                 unnamedLocations,
                 inner.Recall(),
-                inner.Branches()
-                    .Branch()
+                inner.NewBranch()
             )
         );
 }

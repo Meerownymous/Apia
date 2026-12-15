@@ -54,7 +54,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
     private static Task<IResult> Labelled(IMemory memory, string person, Guid postId, NewTag tag) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
-            owned => new PostTagging(owned.Branches())
+            owned => new PostTagging(owned.Memorizing())
         ).Run(
             new(
                 Id(person),
@@ -102,7 +102,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
     private static Task<IResult> Reposted(IMemory memory, Func<DateTime> now, string person, Guid postId, NewRepost repost) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
-            owned => new TimelineReposting(owned.Branches(), now)
+            owned => new TimelineReposting(owned.Memorizing(), now)
         ).Run(
             new(
                 Id(person),
@@ -121,7 +121,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
     private static Task<IResult> Forgotten(IMemory memory, string person, Guid postId) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
-            owned => new PostDeletion(owned.Branches())
+            owned => new PostDeletion(owned.Memorizing())
         ).Run(
             new(
                 Id(person),

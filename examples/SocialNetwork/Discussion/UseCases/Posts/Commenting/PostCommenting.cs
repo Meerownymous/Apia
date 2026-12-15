@@ -8,10 +8,10 @@ using SocialNetwork.UseCases;
 namespace SocialNetwork.Discussion.UseCases.Posts.Commenting;
 
 /// <summary>Comments on a post in the name of a member.</summary>
-public sealed class PostCommenting(IBranches discussion, Func<DateTime> now)
+public sealed class PostCommenting(IMemorizing discussion, Func<DateTime> now)
     : UseCaseEnvelope<PostCommenting.Wish, OneOf<Comment, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
     {
-        var branch = discussion.Branch();
+        var branch = discussion.NewBranch();
         var known = await branch.Recall()
             .Entity<Post>(wish.PostId)
             .Match(post => true, _ => false);

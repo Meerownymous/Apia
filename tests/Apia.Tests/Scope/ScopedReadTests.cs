@@ -24,8 +24,7 @@ public sealed class ScopedReadTests
         var memory = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
         );
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(
             new Post(Guid.NewGuid(), author, "mine, liked", 7, DateTime.UnixEpoch)
         );

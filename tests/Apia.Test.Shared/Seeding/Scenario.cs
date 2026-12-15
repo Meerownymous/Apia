@@ -16,8 +16,7 @@ public sealed class Scenario(params IPlantable[] parts) : IPlantable
 
     public async Task<OneOf<Committed, Stale>> Plant(IMemory memory)
     {
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await Stage(branch);
         return await branch.Commit();
     }

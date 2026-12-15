@@ -31,7 +31,7 @@ public sealed class CommitComparisonTests
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
         );
-        var branches = new StoreBranches(
+        var memorizing = new StoreMemorizing(
             new TurnTakingStores(guard, stores),
             identities,
             new TurnTakingCommit(
@@ -45,11 +45,11 @@ public sealed class CommitComparisonTests
         var posts = Enumerable.Range(0, read)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seedingBranch = branches.Branch();
+        var seedingBranch = memorizing.NewBranch();
         foreach (var post in posts)
             await seedingBranch.Save(post);
         await seedingBranch.Commit();
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         foreach (var post in posts)
             await branch.Entity<Post>(post.PostId);
         await branch.Save(posts[0] with { Content = "rewritten" });
@@ -75,7 +75,7 @@ public sealed class CommitComparisonTests
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
         );
-        var branches = new StoreBranches(
+        var memorizing = new StoreMemorizing(
             new TurnTakingStores(guard, stores),
             identities,
             new TurnTakingCommit(
@@ -89,14 +89,14 @@ public sealed class CommitComparisonTests
         var posts = Enumerable.Range(0, read)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seedingBranch = branches.Branch();
+        var seedingBranch = memorizing.NewBranch();
         foreach (var post in posts)
             await seedingBranch.Save(post);
         await seedingBranch.Commit();
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         foreach (var post in posts)
             await branch.Entity<Post>(post.PostId);
-        var overtakingBranch = branches.Branch();
+        var overtakingBranch = memorizing.NewBranch();
         await overtakingBranch.Save(posts[0] with { Content = "overtaken" });
         await overtakingBranch.Commit();
         await branch.Save(posts[0] with { Content = "rewritten" });
@@ -112,13 +112,11 @@ public sealed class CommitComparisonTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var askings = new List<Guid>();
-        var askingBranch = memory.Branches()
-            .Branch();
+        var askingBranch = memory.NewBranch();
         await askingBranch.Projection(
             new AuthorNotingPostCountQuery(Guid.NewGuid(), askings)
         );
-        var elsewhere = memory.Branches()
-            .Branch();
+        var elsewhere = memory.NewBranch();
         await elsewhere.Save(
             new User(Guid.NewGuid(), "Ralph")
         );
@@ -138,13 +136,11 @@ public sealed class CommitComparisonTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var askings = new List<Guid>();
-        var askingBranch = memory.Branches()
-            .Branch();
+        var askingBranch = memory.NewBranch();
         await askingBranch.Projection(
             new AuthorNotingPostCountQuery(Guid.NewGuid(), askings)
         );
-        var elsewhere = memory.Branches()
-            .Branch();
+        var elsewhere = memory.NewBranch();
         await elsewhere.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
         );

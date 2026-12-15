@@ -57,7 +57,7 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
             new AsRecall(
                 new AllStoredEntities(verifyingStores)
             ),
-            new StoreBranches(
+            new StoreMemorizing(
                 verifyingStores,
                 identities,
                 new TurnTakingCommit(

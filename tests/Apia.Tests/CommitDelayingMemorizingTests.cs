@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Apia.Tests;
 
-public sealed class CommitDelayingBranchesTests
+public sealed class CommitDelayingMemorizingTests
 {
     [Fact]
     public async Task Commit_IsStale_WhenTheWorkChangesWhatTheBranchRead()
@@ -16,20 +16,18 @@ public sealed class CommitDelayingBranchesTests
             new ExampleBlueprint()
         );
         var ada = new User(Guid.NewGuid(), "ada");
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(ada);
         await seedingBranch.Commit();
-        var branch = new CommitDelayingBranches(
-            memory.Branches(),
+        var branch = new CommitDelayingMemorizing(
+            memory.Memorizing(),
             async () =>
             {
-                var meddlingBranch = memory.Branches()
-                    .Branch();
+                var meddlingBranch = memory.NewBranch();
                 await meddlingBranch.Save(ada with { Username = "grace" });
                 await meddlingBranch.Commit();
             }
-        ).Branch();
+        ).NewBranch();
         await branch.Entity<User>(ada.UserId);
         await branch.Save(ada with { Username = "ada lovelace" });
 
@@ -46,8 +44,8 @@ public sealed class CommitDelayingBranchesTests
             new ExampleBlueprint()
         );
         var ada = new User(Guid.NewGuid(), "ada");
-        var branch = new CommitDelayingBranches(memory.Branches(), () => Task.CompletedTask)
-            .Branch();
+        var branch = new CommitDelayingMemorizing(memory.Memorizing(), () => Task.CompletedTask)
+            .NewBranch();
         await branch.Save(ada);
         await branch.Commit();
 

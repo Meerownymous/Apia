@@ -9,10 +9,10 @@ using SocialNetwork.UseCases;
 namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 
 /// <summary>Lets a member like a post, once at most.</summary>
-public sealed class PostLiking(IBranches discussion)
+public sealed class PostLiking(IMemorizing discussion)
     : UseCaseEnvelope<PostLiking.Wish, OneOf<Like, NoSuchPost, AlreadyLiked>>(async (wish, answer) =>
     {
-        var branch = discussion.Branch();
+        var branch = discussion.NewBranch();
         var like = NewLike(wish);
         var known = await branch.Recall()
             .Entity<Post>(wish.PostId)

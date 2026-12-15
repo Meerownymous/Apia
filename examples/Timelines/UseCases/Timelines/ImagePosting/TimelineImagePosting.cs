@@ -10,10 +10,10 @@ using Timelines.UseCases.Posts;
 namespace Timelines.UseCases.Timelines.ImagePosting;
 
 /// <summary>Posts the given picture into a timeline of the person, as the image that a post with the caption shows.</summary>
-public sealed class TimelineImagePosting(IBranches branches, Func<DateTime> now, IContent picture)
+public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> now, IContent picture)
     : UseCaseEnvelope<TimelineImagePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async (wish, answer) =>
     {
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         var known = await branch.Recall()
             .Entity<Timeline>(wish.TimelineId)
             .Match(timeline => true, _ => false);

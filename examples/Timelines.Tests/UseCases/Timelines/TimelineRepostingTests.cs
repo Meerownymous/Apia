@@ -43,7 +43,7 @@ public sealed class TimelineRepostingTests
         ).Plant(memory);
         var repostId = (
             await new TimelineReposting(
-                memory.Branches(),
+                memory.Memorizing(),
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
             ).Run(new(person, reading.TimelineId, postId, "Again"))
         ).Match(
@@ -84,7 +84,7 @@ public sealed class TimelineRepostingTests
         ).Plant(memory);
         var repostId = (
             await new TimelineReposting(
-                memory.Branches(),
+                memory.Memorizing(),
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
             ).Run(new(person, reading.TimelineId, postId, "Again"))
         ).Match(
@@ -124,7 +124,7 @@ public sealed class TimelineRepostingTests
             new Seed<Timeline>(reading)
         ).Plant(memory);
         await new TimelineReposting(
-            memory.Branches(),
+            memory.Memorizing(),
             () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
         ).Run(new(person, reading.TimelineId, postId, "Again"));
 
@@ -167,7 +167,7 @@ public sealed class TimelineRepostingTests
                     wish => wish.OwnerId,
                     owned =>
                         new TimelineReposting(
-                            owned.Branches(),
+                            owned.Memorizing(),
                             () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
                         )
                 ).Run(new(stranger, strangerTimeline.TimelineId, postId, "Mine now"))
@@ -199,7 +199,7 @@ public sealed class TimelineRepostingTests
                     wish => wish.OwnerId,
                     owned =>
                         new TimelineReposting(
-                            owned.Branches(),
+                            owned.Memorizing(),
                             () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
                         )
                 ).Run(new(person, strangers.TimelineId, postId, "Planted"))
@@ -225,7 +225,7 @@ public sealed class TimelineRepostingTests
 
         Assert.True(
             await new TimelineReposting(
-                memory.Branches(),
+                memory.Memorizing(),
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
             ).Run(new(person, reading.TimelineId, postId, "Again"))
                 .Match(_ => false, _ => false, _ => false, unacceptable => true, _ => false)
@@ -252,10 +252,10 @@ public sealed class TimelineRepostingTests
 
         Assert.True(
             await new TimelineReposting(
-                new CommitDelayingBranches(
-                    memory.Branches(),
+                new CommitDelayingMemorizing(
+                    memory.Memorizing(),
                     () =>
-                        new PostDeletion(memory.Branches())
+                        new PostDeletion(memory.Memorizing())
                             .Run(new(person, postId))
                 ),
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
@@ -282,10 +282,10 @@ public sealed class TimelineRepostingTests
             new Seed<Timeline>(reading)
         ).Plant(memory);
         await new TimelineReposting(
-            new CommitDelayingBranches(
-                memory.Branches(),
+            new CommitDelayingMemorizing(
+                memory.Memorizing(),
                 () =>
-                    new PostDeletion(memory.Branches())
+                    new PostDeletion(memory.Memorizing())
                         .Run(new(person, postId))
             ),
             () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
@@ -317,10 +317,10 @@ public sealed class TimelineRepostingTests
 
         Assert.True(
             await new TimelineReposting(
-                new CommitDelayingBranches(
-                    memory.Branches(),
+                new CommitDelayingMemorizing(
+                    memory.Memorizing(),
                     () =>
-                        new TimelineDeletion(memory.Branches())
+                        new TimelineDeletion(memory.Memorizing())
                             .Run(new(person, reading.TimelineId))
                 ),
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
@@ -350,7 +350,7 @@ public sealed class TimelineRepostingTests
         ).Plant(memory);
         var repostId = (
             await new TimelineReposting(
-                memory.Branches(),
+                memory.Memorizing(),
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
             ).Run(new(person, reading.TimelineId, postId, "Again"))
         ).Match(

@@ -21,8 +21,7 @@ public sealed class ContextScopesTests
                 memories.Memory(),
                 new EmptyWarps(),
                 new ContextScopes(typeof(Follow))
-            ).Branches()
-                .Branch()
+            ).NewBranch()
                 .Save(
                     new Member(Guid.NewGuid(), "ada")
                 )
@@ -43,8 +42,7 @@ public sealed class ContextScopesTests
                 memory,
                 new EmptyWarps(),
                 new ContextScopes(typeof(Follow))
-            ).Branches()
-                .Branch();
+            ).NewBranch();
             await branch.Delete<Member>(ada.MemberId);
             await branch.Commit();
         });
@@ -79,8 +77,7 @@ public sealed class ContextScopesTests
             memory,
             new EmptyWarps(),
             new ContextScopes(typeof(Follow))
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await branch.Save(follow);
         await branch.Commit();
 

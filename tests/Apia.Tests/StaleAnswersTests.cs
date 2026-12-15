@@ -39,14 +39,12 @@ public sealed class StaleAnswersTests
                     .With(
                         new UsernameScope("Ada")
                     )
-            ).Branches()
-                .Branch();
+            ).NewBranch();
         await branch.Aggregate(new AllPostsQuery())
             .ToListAsync();
         await branch.Aggregate(new AllEntitiesQuery<User>())
             .ToListAsync();
-        var meddlingBranch = memory.Branches()
-            .Branch();
+        var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch)
         );

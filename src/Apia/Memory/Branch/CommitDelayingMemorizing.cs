@@ -1,10 +1,10 @@
 namespace Apia.Memory.Branch;
 
-/// <summary>The given branches, each of which runs the work to its end before it commits.</summary>
-public sealed class CommitDelayingBranches(IBranches inner, Func<Task> workAhead)
-    : BranchesEnvelope(() =>
+/// <summary>The given memorizing, whose branches run the work to its end before they commit.</summary>
+public sealed class CommitDelayingMemorizing(IMemorizing inner, Func<Task> workAhead)
+    : MemorizingEnvelope(() =>
         new CommitDelayingBranch(
-            inner.Branch(),
+            inner.NewBranch(),
             workAhead
         )
     )

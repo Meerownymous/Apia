@@ -15,8 +15,7 @@ public sealed class CommitVisibilityTests
         var memory = memories.Memory(new EmptyWarps());
         var userId = Guid.NewGuid();
         var postId = Guid.NewGuid();
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(
             new User(userId, "seeded")
         );
@@ -28,8 +27,7 @@ public sealed class CommitVisibilityTests
         foreach (var round in Enumerable.Range(0, 20))
         {
             var name = $"round-{round}";
-            var writingBranch = memory.Branches()
-                .Branch();
+            var writingBranch = memory.NewBranch();
             await writingBranch.Save(
                 new User(userId, name)
             );

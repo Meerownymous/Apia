@@ -8,6 +8,6 @@ public interface IMemory
     /// <summary>What this memory holds.</summary>
     IRecall Recall();
 
-    /// <summary>The branches that change what this memory holds.</summary>
-    IBranches Branches();
+    /// <summary>The side that changes what this memory holds.</summary>
+    IMemorizing Memorizing();
 }

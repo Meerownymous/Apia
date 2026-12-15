@@ -17,8 +17,7 @@ public sealed class TheoryMemoryTests
         var memory = new EntityBlueprint<User>(user => user.UserId)
             .In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(ada);
         await branch.Commit();
 
@@ -36,8 +35,7 @@ public sealed class TheoryMemoryTests
         var blueprint = new EntityBlueprint<User>(user => user.UserId);
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = blueprint.In(backend)
-            .Branches()
-            .Branch();
+            .NewBranch();
         await branch.Save(ada);
         await branch.Commit();
 

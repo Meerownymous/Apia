@@ -7,10 +7,10 @@ using OneOf;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>The given branches, which read by id alone: a question throws an UnauthorizedAccessException.</summary>
-public sealed class QuestionForbiddingBranches(IBranches inner) : BranchesEnvelope(() =>
+/// <summary>The given memorizing, whose branches read by id alone: a question throws UnauthorizedAccessException.</summary>
+public sealed class QuestionForbiddingMemorizing(IMemorizing inner) : MemorizingEnvelope(() =>
     new QuestionForbiddingBranch(
-        inner.Branch()
+        inner.NewBranch()
     )
 )
 {

@@ -16,7 +16,7 @@ public sealed class TimelineCreationTests
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
-        await new TimelineCreation(memory.Branches())
+        await new TimelineCreation(memory.Memorizing())
             .Run(new(person, "Travel"));
 
         Assert.Equal(
@@ -34,7 +34,7 @@ public sealed class TimelineCreationTests
         Assert.True(
             await new TimelineCreation(
                 memories.Memory()
-                    .Branches()
+                    .Memorizing()
             ).Run(new(Guid.NewGuid(), "  "))
                 .Match(_ => false, unacceptable => true, _ => false)
         );
@@ -44,7 +44,7 @@ public sealed class TimelineCreationTests
     public async Task Run_LeavesNoTimeline_WhenTheTitleIsBlank(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        await new TimelineCreation(memory.Branches())
+        await new TimelineCreation(memory.Memorizing())
             .Run(new(Guid.NewGuid(), "  "));
 
         Assert.Empty(

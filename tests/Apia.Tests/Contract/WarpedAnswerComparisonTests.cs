@@ -25,13 +25,11 @@ public sealed class WarpedAnswerComparisonTests
                     new MemoryWidePostCountWarp(memory)
                 ),
             memory
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await askingBranch.Projection(
             new PostCountQuery(author)
         );
-        var meddlingBranch = memory.Branches()
-            .Branch();
+        var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
             new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
         );
@@ -61,12 +59,10 @@ public sealed class WarpedAnswerComparisonTests
                     new MemoryWideAllPostsWarp(memory)
                 ),
             memory
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await askingBranch.Aggregate(new AllPostsQuery())
             .ToListAsync();
-        var meddlingBranch = memory.Branches()
-            .Branch();
+        var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow)
         );
@@ -94,13 +90,11 @@ public sealed class WarpedAnswerComparisonTests
                 .With(new ConditionedPostCountWarp())
         );
         var author = Guid.NewGuid();
-        var askingBranch = memory.Branches()
-            .Branch();
+        var askingBranch = memory.NewBranch();
         await askingBranch.Projection(
             new PostCountQuery(author)
         );
-        var meddlingBranch = memory.Branches()
-            .Branch();
+        var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
             new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
         );
@@ -139,12 +133,10 @@ public sealed class WarpedAnswerComparisonTests
                 .With(
                     new UnrestrictedScope<User>()
                 )
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await askingBranch.Aggregate(new AllPostsQuery())
             .ToListAsync();
-        var meddlingBranch = memory.Branches()
-            .Branch();
+        var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
             new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
         );
@@ -179,12 +171,10 @@ public sealed class WarpedAnswerComparisonTests
                 .With(
                     new UnrestrictedScope<User>()
                 )
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await askingBranch.Aggregate(new AllPostsQuery())
             .ToListAsync();
-        var meddlingBranch = memory.Branches()
-            .Branch();
+        var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
         );
@@ -211,13 +201,11 @@ public sealed class WarpedAnswerComparisonTests
                     new MemoryWidePostCountWarp(memory)
                 ),
             memory
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await askingBranch.Projection(
             new PostCountQuery(author)
         );
-        var otherBranch = memory.Branches()
-            .Branch();
+        var otherBranch = memory.NewBranch();
         await otherBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
         );
@@ -244,13 +232,11 @@ public sealed class WarpedAnswerComparisonTests
                     new MemoryWidePostCountWarp(memory)
                 ),
             memory
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await askingBranch.Projection(
             new PostCountQuery(author)
         );
-        var otherBranch = memory.Branches()
-            .Branch();
+        var otherBranch = memory.NewBranch();
         await otherBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
         );
@@ -273,8 +259,7 @@ public sealed class WarpedAnswerComparisonTests
         var askingBranch = memories.Memory(
             new EmptyWarps()
                 .With(new BlankUserFeedWarp())
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await askingBranch
             .Aggregate(
                 new UserFeedQuery(user.UserId, 3)
@@ -298,14 +283,12 @@ public sealed class WarpedAnswerComparisonTests
                     new MemoryWidePostCountWarp(memory)
                 ),
             memory
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await askingBranch.Delete<Post>(Guid.Empty);
         await askingBranch.Projection(
             new PostCountQuery(author)
         );
-        var meddlingBranch = memory.Branches()
-            .Branch();
+        var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
             new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
         );

@@ -20,8 +20,7 @@ public sealed class ScopeBoundaryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)
         );
@@ -88,8 +87,7 @@ public sealed class ScopeBoundaryTests
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
         var stranger = new User(Guid.NewGuid(), "Ralph");
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(stranger);
         await branch.Save(
             new Post(Guid.NewGuid(), stranger.UserId, "someone else's", 0, DateTime.UtcNow)
@@ -130,8 +128,7 @@ public sealed class ScopeBoundaryTests
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
         var stranger = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), stranger, "someone else's", 0, DateTime.UtcNow)
         );
@@ -227,8 +224,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
                     )
-            ).Branches()
-                .Branch()
+            ).NewBranch()
                 .Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
@@ -241,8 +237,7 @@ public sealed class ScopeBoundaryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(
                 Guid.NewGuid(),
@@ -327,8 +322,7 @@ public sealed class ScopeBoundaryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(
                 Guid.NewGuid(),
@@ -412,8 +406,7 @@ public sealed class ScopeBoundaryTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
 
@@ -425,8 +418,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(author)
                     )
-            ).Branches()
-                .Branch()
+            ).NewBranch()
                 .Save(post with { AuthorId = author })
         );
     }
@@ -438,8 +430,7 @@ public sealed class ScopeBoundaryTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
         var branch =
@@ -450,11 +441,9 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(author)
                     )
-            ).Branches()
-                .Branch();
+            ).NewBranch();
         await branch.Save(post with { Content = "mine, rewritten" });
-        var meddlingBranch = memory.Branches()
-            .Branch();
+        var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(post with { AuthorId = Guid.NewGuid() });
         await meddlingBranch.Commit();
 
@@ -471,8 +460,7 @@ public sealed class ScopeBoundaryTests
         var memory = memories.Memory(new EmptyWarps());
         var owner = Guid.NewGuid();
         var scan = new Scan(Guid.NewGuid(), Guid.NewGuid());
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save<IBlob<Scan>>(
             new AsBlob<Scan>(
                 scan,
@@ -491,8 +479,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new OwnerScope<Scan>(scan => scan.OwnerId, owner)
                     )
-            ).Branches()
-                .Branch()
+            ).NewBranch()
                 .Save<IBlob<Scan>>(
                     new AsBlob<Scan>(
                         scan with { OwnerId = owner },
@@ -515,8 +502,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            ).Branches()
-                .Branch()
+            ).NewBranch()
                 .Save(
                     new User(Guid.NewGuid(), "uncovered")
                 )
@@ -528,8 +514,7 @@ public sealed class ScopeBoundaryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "uncovered");
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(user);
         await seedingBranch.Commit();
 
@@ -538,8 +523,7 @@ public sealed class ScopeBoundaryTests
                 memory,
                 new EmptyWarps(),
                 new EmptyScopes()
-            ).Branches()
-                .Branch()
+            ).NewBranch()
                 .Delete<User>(user.UserId)
         );
     }
@@ -550,8 +534,7 @@ public sealed class ScopeBoundaryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "uncovered");
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(user);
         await seedingBranch.Commit();
 
@@ -579,8 +562,7 @@ public sealed class ScopeBoundaryTests
                 .With(
                     new UnrestrictedScope<User>()
                 )
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await branch.Save(user);
         await branch.Commit();
 
@@ -599,8 +581,7 @@ public sealed class ScopeBoundaryTests
                 memories.Memory(new EmptyWarps()),
                 new EmptyWarps(),
                 new EmptyScopes()
-            ).Branches()
-                .Branch()
+            ).NewBranch()
                 .Save<IBlob<Scan>>(
                     new AsBlob<Scan>(
                         new Scan(Guid.NewGuid(), Guid.NewGuid()),

@@ -36,8 +36,7 @@ public sealed class PostgresMemoryTests
                     new AsIdentity<Post>(post => post.PostId)
                 )
             )
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         Assert.Contains(
             "new EntityBlueprint<Post>(",
@@ -67,8 +66,7 @@ public sealed class PostgresMemoryTests
                     new BlobFeature(new RamContents())
                 )
             )
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         Assert.Contains(
             "new EntityBlueprint<Poster>(",
@@ -122,8 +120,7 @@ public sealed class PostgresMemoryTests
                     new AsIdentity<Post>(post => post.PostId)
                 )
             )
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await branch.Delete<Post>(Guid.NewGuid()));
     }
@@ -139,8 +136,7 @@ public sealed class PostgresMemoryTests
             new EntityBlueprint<Post>(new PostIdentity())
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(post);
         await branch.Commit();
 
@@ -175,8 +171,7 @@ public sealed class PostgresMemoryTests
             .Projection(
                 new PostCountQuery(author)
             );
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), author, "hello", 0, DateTime.UtcNow)
         );
@@ -215,8 +210,7 @@ public sealed class PostgresMemoryTests
             new EntityBlueprint<Post>(new PostIdentity())
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(post);
         await branch.Commit();
 
@@ -246,8 +240,7 @@ public sealed class PostgresMemoryTests
                 new SemaphoreSlim(1, 1)
             ),
             new EntityBlueprint<Post>(post => post.PostId)
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         Assert.Contains(
             "Post under no member, and its identity names PostId",
@@ -282,8 +275,7 @@ public sealed class PostgresMemoryTests
                 new SemaphoreSlim(1, 1)
             ),
             new EntityBlueprint<Post>(post => post.PostId)
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         Assert.Contains(
             "Post under AuthorId, and its identity names PostId",
@@ -317,8 +309,7 @@ public sealed class PostgresMemoryTests
                     post => new { post.AuthorId, post.CreatedAt }
                 )
             )
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await branch.Save(
             new User(Guid.NewGuid(), "Ada")
         );
@@ -347,8 +338,7 @@ public sealed class PostgresMemoryTests
                 post => post.PostId,
                 new EntityIndexes<Post>(post => post.AuthorId)
             )
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UtcNow)
         );
@@ -376,8 +366,7 @@ public sealed class PostgresMemoryTests
                 new EntityBlueprint<User>(user => user.UserId),
                 new EntityBlueprint<Post>(post => post.PostId)
             )
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await branch.Save(ada);
         await branch.Commit();
         await using var database = NpgsqlDataSource.Create(connection);
@@ -397,8 +386,7 @@ public sealed class PostgresMemoryTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         var seedingBranch = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend)
-            .Branches()
-            .Branch();
+            .NewBranch();
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
 
@@ -425,8 +413,7 @@ public sealed class PostgresMemoryTests
             )
         );
         var id = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(id, Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch)
         );
@@ -453,14 +440,12 @@ public sealed class PostgresMemoryTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         var seedingBranch = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend)
-            .Branches()
-            .Branch();
+            .NewBranch();
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
         var memory = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend);
-        var removingBranch = memory.Branches()
-            .Branch();
+        var removingBranch = memory.NewBranch();
         await removingBranch.Delete<Post>(post.PostId);
         await removingBranch.Commit();
 
@@ -480,8 +465,7 @@ public sealed class PostgresMemoryTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         var seedingBranch = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend)
-            .Branches()
-            .Branch();
+            .NewBranch();
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
         var count = 0;
@@ -519,8 +503,7 @@ public sealed class PostgresMemoryTests
                 new EntityBlueprint<User>(user => user.UserId)
             )
         );
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(
             new User(Guid.NewGuid(), "seed")
         );
@@ -541,8 +524,7 @@ public sealed class PostgresMemoryTests
                     Enumerable.Range(0, 8)
                         .Select(async index =>
                         {
-                            var branch = memory.Branches()
-                                .Branch();
+                            var branch = memory.NewBranch();
                             await branch.Save(
                                 new User(Guid.NewGuid(), $"user-{index}")
                             );
@@ -570,8 +552,7 @@ public sealed class PostgresMemoryTests
                 new EntityBlueprint<User>(user => user.UserId)
             )
         );
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(
             new User(Guid.NewGuid(), "seed")
         );
@@ -587,8 +568,7 @@ public sealed class PostgresMemoryTests
         await command.ExecuteNonQueryAsync();
         foreach (var index in Enumerable.Range(0, 12))
         {
-            var branch = memory.Branches()
-                .Branch();
+            var branch = memory.NewBranch();
             await branch.Save(
                 new User(Guid.NewGuid(), $"user-{index}")
             );
@@ -611,8 +591,7 @@ public sealed class PostgresMemoryTests
                 new EntityBlueprint<User>(user => user.UserId)
             )
         );
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(
             new User(Guid.NewGuid(), "seed")
         );
@@ -661,8 +640,7 @@ public sealed class PostgresMemoryTests
                 ),
                 new ExampleBlueprint()
             )
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await branch.Save(
             new User(Guid.NewGuid(), "Ada")
         );
@@ -680,7 +658,7 @@ public sealed class PostgresMemoryTests
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
         var flight = new List<int>();
-        var branches = new DeterminismVerifyingMemory(
+        var memorizing = new DeterminismVerifyingMemory(
             new PostgresMemory(
                 DocumentStore.For(options =>
                 {
@@ -699,12 +677,12 @@ public sealed class PostgresMemoryTests
                 ),
                 new ExampleBlueprint()
             )
-        ).Branches();
+        ).Memorizing();
         await Task.WhenAll(
             Enumerable.Range(0, 16)
                 .Select(async index =>
                 {
-                    var branch = branches.Branch();
+                    var branch = memorizing.NewBranch();
                     await branch.Save(
                         new User(Guid.NewGuid(), $"user-{index}")
                     );
@@ -723,7 +701,7 @@ public sealed class PostgresMemoryTests
             connection.Length == 0,
             "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
         );
-        var branches = new DeterminismVerifyingMemory(
+        var memorizing = new DeterminismVerifyingMemory(
             new PostgresMemory(
                 DocumentStore.For(options =>
                 {
@@ -740,7 +718,7 @@ public sealed class PostgresMemoryTests
                 ),
                 new ExampleBlueprint()
             )
-        ).Branches();
+        ).Memorizing();
 
         Assert.Equal(
             16,
@@ -749,7 +727,7 @@ public sealed class PostgresMemoryTests
                     Enumerable.Range(0, 16)
                         .Select(async index =>
                         {
-                            var branch = branches.Branch();
+                            var branch = memorizing.NewBranch();
                             await branch.Save(
                                 new User(Guid.NewGuid(), $"user-{index}")
                             );
@@ -785,7 +763,7 @@ public sealed class PostgresMemoryTests
         Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var schema = $"apia_{Guid.NewGuid():N}";
         var author = Guid.NewGuid();
-        var branches = new DeterminismVerifyingMemory(
+        var memorizing = new DeterminismVerifyingMemory(
             new PostgresMemory(
                 $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
                 schema,
@@ -795,17 +773,17 @@ public sealed class PostgresMemoryTests
                     ),
                 new EntityBlueprint<Post>(post => post.PostId)
             )
-        ).Branches();
-        var firstBranch = branches.Branch();
+        ).Memorizing();
+        var firstBranch = memorizing.NewBranch();
         await firstBranch.Save(
             new Post(Guid.NewGuid(), author, "the first", 0, DateTime.UtcNow)
         );
         await firstBranch.Commit();
-        var countingBranch = branches.Branch();
+        var countingBranch = memorizing.NewBranch();
         await countingBranch.Projection(
             new PostCountQuery(author)
         );
-        var postingBranch = branches.Branch();
+        var postingBranch = memorizing.NewBranch();
         await postingBranch.Save(
             new Post(Guid.NewGuid(), author, "the second", 0, DateTime.UtcNow)
         );
@@ -840,26 +818,26 @@ public sealed class PostgresMemoryTests
             options.Schema.For<User>()
                 .Identity(user => user.UserId);
         });
-        var branches = new PostgresMemory(
+        var memorizing = new PostgresMemory(
             store,
             new EmptyWarps(),
             new ProcessGuard(
                 new SemaphoreSlim(1, 1)
             ),
             new ExampleBlueprint()
-        ).Branches();
+        ).Memorizing();
         var formerUser = new User(Guid.NewGuid(), "former");
         var leavingUser = new User(Guid.NewGuid(), "leaving");
         var refusedUser = new User(Guid.NewGuid(), "refused");
-        var seedingBranch = branches.Branch();
+        var seedingBranch = memorizing.NewBranch();
         foreach (var user in new[] { formerUser, leavingUser, refusedUser })
             await seedingBranch.Save(user);
         await seedingBranch.Commit();
         // The second deletion is the one Npgsql prepares.
-        var warmingBranch = branches.Branch();
+        var warmingBranch = memorizing.NewBranch();
         await warmingBranch.Delete<User>(formerUser.UserId);
         await warmingBranch.Commit();
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         await branch.Entity<User>(leavingUser.UserId);
         await branch.Entity<User>(refusedUser.UserId);
         await branch.Delete<User>(leavingUser.UserId);

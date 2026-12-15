@@ -5,10 +5,10 @@ using OneOf;
 namespace Timelines.UseCases.Timelines.Creation;
 
 /// <summary>Gives a person one more timeline.</summary>
-public sealed class TimelineCreation(IBranches branches)
+public sealed class TimelineCreation(IMemorizing memorizing)
     : UseCaseEnvelope<TimelineCreation.Wish, OneOf<Timeline, Unacceptable, Stale>>(async (wish, answer) =>
     {
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         var timeline = new Timeline(Guid.NewGuid(), wish.OwnerId, wish.Title);
         return await answer.Require(
             !string.IsNullOrWhiteSpace(wish.Title),

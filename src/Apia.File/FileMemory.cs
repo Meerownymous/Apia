@@ -67,7 +67,7 @@ public sealed class FileMemory(
             new AsRecall(
                 new AllStoredEntities(verifyingStores)
             ),
-            new StoreBranches(
+            new StoreMemorizing(
                 verifyingStores,
                 identities,
                 new TurnTakingCommit(

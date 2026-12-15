@@ -94,8 +94,7 @@ public sealed class IndexedMemoryTests
                     DateTime.UnixEpoch
                 )
             ).ToList();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         foreach (var post in posts)
             await branch.Save(post);
         await branch.Commit();
@@ -105,15 +104,13 @@ public sealed class IndexedMemoryTests
     /// <summary>Moves some posts to another author and content, and removes some, in two commits.</summary>
     private static async Task Changed(IMemory memory, IReadOnlyList<Post> posts, IReadOnlyList<Guid> authors)
     {
-        var moving = memory.Branches()
-            .Branch();
+        var moving = memory.NewBranch();
         foreach (var post in posts.Take(20))
             await moving.Save(
                 post with { AuthorId = authors[AUTHORS - 1], Content = "moved" }
             );
         await moving.Commit();
-        var removing = memory.Branches()
-            .Branch();
+        var removing = memory.NewBranch();
         foreach (var post in
             posts.Skip(10)
                 .Take(30)

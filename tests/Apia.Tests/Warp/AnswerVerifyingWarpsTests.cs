@@ -28,8 +28,7 @@ public sealed class AnswerVerifyingWarpsTests
                     .With(new ConditionedUserFeedWarp())
             )
         );
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(author);
         await branch.Save(post);
         await branch.Save(
@@ -58,8 +57,7 @@ public sealed class AnswerVerifyingWarpsTests
                     .With(new ConditionedPostCountWarp())
             )
         );
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), author, "counted", 0, DateTime.UtcNow)
         );
@@ -91,8 +89,7 @@ public sealed class AnswerVerifyingWarpsTests
                 new ExampleBlueprint()
             )
         );
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UtcNow)
         );
@@ -283,8 +280,7 @@ public sealed class AnswerVerifyingWarpsTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(
                 Guid.NewGuid(),
@@ -332,8 +328,7 @@ public sealed class AnswerVerifyingWarpsTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(
                 Guid.NewGuid(),
