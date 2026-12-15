@@ -8,7 +8,7 @@ namespace Apia.Tests.Scoping;
 /// <summary>The user of one name, who alone sees, changes and removes their own entry.</summary>
 public sealed class UsernameScope(string username) : IScope<User>
 {
-    public bool Includes(User entity) => entity.Username == username;
+    public bool CanRead(User entity) => entity.Username == username;
 
     public bool CanWrite(User entity) => entity.Username == username;
 

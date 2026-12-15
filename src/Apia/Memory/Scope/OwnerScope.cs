@@ -10,7 +10,7 @@ public sealed class OwnerScope<T>(Expression<Func<T, Guid>> entityAsOwnerId, Gui
     // Interpreted: compiling costs more than testing the few entities a scope lives for.
     private readonly Lazy<Func<T, Guid>> ownerOf = new(() => entityAsOwnerId.Compile(preferInterpretation: true));
 
-    public bool Includes(T entity) => ownerOf.Value(entity) == ownerId;
+    public bool CanRead(T entity) => ownerOf.Value(entity) == ownerId;
 
     public bool CanWrite(T entity) => ownerOf.Value(entity) == ownerId;
 

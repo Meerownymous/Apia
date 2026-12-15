@@ -88,7 +88,7 @@ A noun in front leaves open how it belongs to the noun behind it, and a reader f
 - gives back its collection, one thing more or less → With, Without: `identities.With(member)`, `WithoutRevisions(changes)`
 - makes something else of what it is handed → what it makes: `Summaries(author)`; where only the form changes, AsX: `AsJson(results)`
 - acts → verb, and it stays one where it answers what came of it: `branch.Commit()`, `guard.Run(work)`
-- answers a bool → the fact: `scope.Includes(post)`
+- answers a bool → the fact: `scope.CanRead(post)`
 - a function handed over that makes one thing of another → XasY: `Func<IIdentities, IMemory> identitiesAsMemory`
 - a function that takes nothing or several things → what it gives: `now`, `answer`; that answers a bool → the fact: `bypasses`
 
@@ -150,7 +150,7 @@ Each question has turned a name down before.
 
 ### The constructor takes what stays
 
-- An object takes what it works with in its constructor, and a member takes what differs from call to call: `new AuthorScope(authorId)` answers `Includes(post)`. A type parameter that only carries such a value through other types goes with it.
+- An object takes what it works with in its constructor, and a member takes what differs from call to call: `new AuthorScope(authorId)` answers `CanRead(post)`. A type parameter that only carries such a value through other types goes with it.
 
 ### A member takes only what it uses
 

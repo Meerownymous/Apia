@@ -254,7 +254,7 @@ A scope says which posts someone may read, write and delete:
 public sealed class ConditionedAuthorScope(Guid authorId)
     : IScope<Post>
 {
-    public bool Includes(Post entity) =>
+    public bool CanRead(Post entity) =>
         entity.AuthorId == authorId;
 
     public bool CanWrite(Post entity) =>

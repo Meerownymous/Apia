@@ -60,7 +60,7 @@ build checks; a review holds the rest.
   | --- | --- | --- |
   | `IMemory ___(IMemory)` | what becomes of the memory | `Imprinted`, where `Memory` stood |
   | `Func<IIdentities, IMemory> ___` | what it makes of what | `identitiesAsMemory`, where `plain` stood |
-  | `bool ___(T entity)` | which fact it states | `Includes` |
+  | `bool ___(T entity)` | which fact it states | `CanRead` |
 
 - An object's name says what it is. `Handler`, `Producer` and `Factory` are avoided.
 - An interface is named for how it behaves, whoever uses it: `IGuard` gives each piece of work its turn.
@@ -158,7 +158,7 @@ Queries, use cases, identities and test classes have their shapes under [Query](
 | gives back its collection, one thing more or less | `With`, `Without` | `identities.With(member)`, `WithoutRevisions(changes)` |
 | makes something else of what it is handed | what it makes, and `AsX` where only the form changes | `Summaries(author)`, `AsJson(results)` |
 | acts | verb, and it stays one where it answers what came of it | `branch.Save(post)`, `branch.Commit()`, `guard.Run(work)` |
-| answers a `bool` | the fact it states | `scope.Includes(post)`, `CanWrite(post)` |
+| answers a `bool` | the fact it states | `scope.CanRead(post)`, `CanWrite(post)` |
 | is handed over, and makes one thing of another | `XasY` | `identitiesAsMemory`, `wishAsOwnerId` |
 | is handed over, and takes nothing or several things | what it gives | `now`, `answer` |
 | is handed over, and answers a `bool` | the fact it states | `bypasses` |
@@ -295,7 +295,7 @@ An object takes what it works with in its constructor. A member takes what diffe
 
 ```csharp
 new AuthorScope(authorId)
-    .Includes(post)
+    .CanRead(post)
 ```
 
 - A type parameter that only carries such a value through other types goes with it: `IScope<T>`, `IScopes`,

@@ -14,7 +14,7 @@ public sealed class ScopedEntities<T>(IEntities<T> inner, IScope<T> scope)
     public async Task<OneOf<T, NotFound>> Entity(Guid id) => await
         inner.Entity(id)
             .Match(
-                OneOf<T, NotFound> (entity) => scope.Includes(entity) ? entity : new NotFound(id),
+                OneOf<T, NotFound> (entity) => scope.CanRead(entity) ? entity : new NotFound(id),
                 missing => missing
             );
 
@@ -40,5 +40,5 @@ public sealed class ScopedEntities<T>(IEntities<T> inner, IScope<T> scope)
             );
 
     private IAsyncEnumerable<T> IncludedEntities(IAsyncEnumerable<T> entities) =>
-        entities.Where(entity => scope.Includes(entity));
+        entities.Where(entity => scope.CanRead(entity));
 }

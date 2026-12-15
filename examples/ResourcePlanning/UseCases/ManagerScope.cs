@@ -11,7 +11,7 @@ namespace ResourcePlanning.UseCases;
 /// <summary>The scope of a manager: every allocation visible, those of the given teams' members changeable.</summary>
 public sealed class ManagerScope(IReadOnlyCollection<Team> teams) : IScope<Allocation>
 {
-    public bool Includes(Allocation entity) => true;
+    public bool CanRead(Allocation entity) => true;
 
     public bool CanWrite(Allocation entity) => teams.Any(team => team.MemberIds.Contains(entity.EmployeeId));
 
