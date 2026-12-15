@@ -33,8 +33,6 @@ jobs:
       NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.repository.default_branch }}
       - run: printf '%s' "$BODY" > "$RUNNER_TEMP/body.md"
       - run: |
           if ! scripts/prose-check "$KIND" "$RUNNER_TEMP/body.md" > "$RUNNER_TEMP/faults.txt"; then
