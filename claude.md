@@ -140,8 +140,10 @@ Each question has turned a name down before.
 
 - Every interface has its envelope beside it, and a class wears the envelope by default, in `src`, `tests` and `examples` alike.
 - The wearer hands a composed object or a lambda to the constructor, forwards nothing itself, and keeps its helpers private and static.
-- An envelope takes its interface, and lambdas beside it where lambdas can state the members.
-- Where a member is generic, one class of the interface takes the lambda, and the others hand it to their envelope: `GuardEnvelope(new LambdaGuard(async work => …))`. On a path every read takes, the lambda leaves the work unwrapped: `LambdaPairGuard`.
+- An envelope takes a lambda for each member, or its interface. A decorator hands on the members it leaves alone: `inner.Entity`.
+- A lambda states no generic member. So a class whose interface has one, such as `IRecall` or `IStores`, implements it by itself (docs/adr/0058). APIA1020 holds the build to this.
+- An envelope that every read would make anew is made once and kept: `src/Apia/Memory/AsRecall.cs`.
+- `IGuard` has a class that takes the lambda, so every other guard wears the envelope: `GuardEnvelope(new LambdaGuard(async work => …))`. On a path every read takes, the lambda leaves the work unwrapped: `LambdaPairGuard`.
 
 ### A shared parameter becomes a decorator
 

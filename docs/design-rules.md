@@ -267,9 +267,15 @@ public sealed class IsLiked() : ConditionEnvelope<Post>(() => post => post.LikeC
 - A class wears the envelope by default, in `src`, `tests` and `examples` alike. It hands a composed object or a
   lambda to the constructor, forwards nothing itself, and keeps its helpers private and static: `StoredContent`,
   `TimelineRoutes`.
-- An envelope takes its interface, and lambdas beside it where lambdas can state the members.
-- Where a member is generic, one class of the interface takes the lambda, and the others hand it to their envelope:
+- An envelope takes a lambda for each member, or its interface. A decorator hands on the members it leaves alone:
+  `EntitiesEnvelope<T>(inner.Entity, inner.All, …)`, as
+  `src/Apia/Memory/Entities/ConditionVerifyingEntities.cs` does.
+- A lambda states no generic member. So a class whose interface has one, such as `IRecall` or `IStores`, implements it
+  by itself ([ADR-0058](adr/0058-a-class-wears-the-envelope-of-its-interface.md)).
+- `IGuard` has a class that takes the lambda, so every other guard wears the envelope:
   `GuardEnvelope(new LambdaGuard(async work => …))`, as `src/Apia.File/JoinedGuard.cs` does.
+- An envelope is cheap to call and dearer to make. One that every read would make anew is made once and kept:
+  `src/Apia/Memory/AsRecall.cs`.
 - On a path every read takes, the lambda leaves the work unwrapped: `LambdaPairGuard` in
   `src/Apia/Memory/Store/ProcessGuard.cs`.
 
@@ -633,6 +639,7 @@ to it.
 | APIA1017 | fails | A `OneOf` is answered with `Match`, never through its `IsT`, `AsT` or `TryPickT` members. |
 | APIA1018 | fails | Reflection inspects types: a call that invokes, reads, writes or instantiates through it fails. |
 | APIA1019 | fails | A type argument is an interface or a record; the classes of packages and of the SDK pass ([ADR-0047](adr/0047-a-type-argument-is-an-interface-or-a-record.md)). |
+| APIA1020 | warns | A class wears the envelope of its interface; where a member is generic, it passes until a class of lambdas stands beside the envelope ([ADR-0058](adr/0058-a-class-wears-the-envelope-of-its-interface.md)). |
 | APIA2001 | fails | A `)` stands level with the line that opened its pair. |
 | APIA2002 | warns | A broken chain gives every call behind its first step a line of its own. |
 | APIA2003 | warns | A broken conditional begins a line with `?` and with `:`. |
