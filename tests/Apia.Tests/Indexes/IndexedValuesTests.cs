@@ -126,19 +126,17 @@ public sealed class IndexedValuesTests
     }
 
     /// <summary>No entities, noting every condition they are read by.</summary>
-    private sealed class ConditionNotingEntities(List<Expression<Func<Post, bool>>> noted) : IEntities<Post>
-    {
-        public Task<OneOf<Post, NotFound>> Entity(Guid id) =>
-            Task.FromResult<OneOf<Post, NotFound>>(
-                new NotFound(id)
-            );
-
-        public IAsyncEnumerable<Post> All() => AsyncEnumerable.Empty<Post>();
-
-        public IAsyncEnumerable<Post> Matching(params Expression<Func<Post, bool>>[] conditions)
-        {
-            noted.AddRange(conditions);
-            return AsyncEnumerable.Empty<Post>();
-        }
-    }
+    private sealed class ConditionNotingEntities(List<Expression<Func<Post, bool>>> noted)
+        : EntitiesEnvelope<Post>(
+            id =>
+                Task.FromResult<OneOf<Post, NotFound>>(
+                    new NotFound(id)
+                ),
+            AsyncEnumerable.Empty<Post>,
+            conditions =>
+            {
+                noted.AddRange(conditions);
+                return AsyncEnumerable.Empty<Post>();
+            }
+        );
 }

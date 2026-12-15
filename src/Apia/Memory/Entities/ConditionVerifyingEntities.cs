@@ -8,20 +8,19 @@ namespace Apia.Memory.Entities;
 /// The given entities, read only by conditions in Apia's condition language; a condition outside it throws, naming
 /// the construct.
 /// </summary>
-public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner) : IEntities<T>
+public sealed class ConditionVerifyingEntities<T>(IEntities<T> inner)
+    : EntitiesEnvelope<T>(
+        inner.Entity,
+        inner.All,
+        conditions =>
+            inner.Matching(
+                conditions.Select(condition =>
+                    new LanguageVerifyingCondition(condition)
+                        .Statement()
+                ).ToArray()
+            )
+    )
 {
-    public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);
-
-    public IAsyncEnumerable<T> All() => inner.All();
-
-    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
-        inner.Matching(
-            conditions.Select(condition =>
-                new LanguageVerifyingCondition(condition)
-                    .Statement()
-            ).ToArray()
-        );
-
     /// <summary>
     /// A condition held to Apia's condition language (see <see cref="IEntities{T}.Matching"/>); a construct outside it
     /// stops the read with a message naming the construct.

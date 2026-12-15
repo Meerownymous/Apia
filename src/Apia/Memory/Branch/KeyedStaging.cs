@@ -10,106 +10,132 @@ namespace Apia.Memory.Branch;
 /// <summary>
 /// A staging that keeps each saved entity under the id of its identity; several tasks may stage and read at once.
 /// </summary>
-public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
+public sealed class KeyedStaging<T> : StagingEnvelope<T>
 {
-    private readonly Dictionary<Guid, T> saved = new();
-    private readonly HashSet<Guid> removed = new();
-    private readonly Dictionary<Guid, Guid> foundVersions = new();
-    private readonly HashSet<Guid> absentIds = new();
-
-    public void Save(T entity)
+    /// <summary>A staging by the given identity, with nothing staged.</summary>
+    public KeyedStaging(IIdentity<T> identity)
+        : this(
+            identity,
+            new StagedState(
+                new Dictionary<Guid, T>(),
+                new HashSet<Guid>(),
+                new Dictionary<Guid, Guid>(),
+                new HashSet<Guid>()
+            )
+        )
     {
-        var id = Id(entity);
-        lock (saved)
+    }
+
+    private KeyedStaging(IIdentity<T> identity, StagedState staged)
+        : base(
+            entity => Save(identity, staged, entity),
+            id => Delete(staged, id),
+            store => new StoredAndStagedEntities(identity, staged, store),
+            store => new KeyedStagedChanges(staged, store),
+            () =>
+                new KeyedStaging<T>(
+                    identity,
+                    Copy(staged)
+                )
+        )
+    {
+    }
+
+    /// <summary>Stages the save of the entity.</summary>
+    private static void Save(IIdentity<T> identity, StagedState staged, T entity)
+    {
+        var id = identity.Of(entity);
+        lock (staged.Saved)
         {
-            saved[id] = entity;
-            removed.Remove(id);
+            staged.Saved[id] = entity;
+            staged.Removed.Remove(id);
         }
     }
 
-    public void Delete(Guid id)
+    /// <summary>Stages the removal of this id.</summary>
+    private static void Delete(StagedState staged, Guid id)
     {
-        lock (saved)
+        lock (staged.Saved)
         {
-            saved.Remove(id);
+            staged.Saved.Remove(id);
             // An id of all zeroes identifies nothing.
             if (id != Guid.Empty)
-                removed.Add(id);
+                staged.Removed.Add(id);
         }
     }
 
-    public IEntities<T> Entities(IStore<T> store) => new StoredAndStagedEntities(this, store);
-
-    public IStagedChanges Changes(IStore<T> store) => new KeyedStagedChanges(this, store);
-
-    public IStaging<T> Snapshot()
+    /// <summary>The saves and removals as they stand now, without the reads.</summary>
+    private static StagedState Copy(StagedState staged)
     {
-        var (saves, removals) = StandingChanges();
-        var copy = new KeyedStaging<T>(identity);
-        foreach (var id in removals)
-            copy.Delete(id);
-        foreach (var save in saves)
-            copy.saved[save.Key] = save.Value;
-        return copy;
+        var (saves, removals) = StandingChanges(staged);
+        return new StagedState(saves, removals, new Dictionary<Guid, Guid>(), new HashSet<Guid>());
     }
 
     /// <summary>The staged saves and removals as they stand now, which later changes leave as they are.</summary>
-    private (IReadOnlyDictionary<Guid, T> Saves, IReadOnlySet<Guid> Removals) StandingChanges()
+    private static (Dictionary<Guid, T> Saves, HashSet<Guid> Removals) StandingChanges(StagedState staged)
     {
-        lock (saved)
-            return (new Dictionary<Guid, T>(saved), new HashSet<Guid>(removed));
+        lock (staged.Saved)
+            return (new Dictionary<Guid, T>(staged.Saved), new HashSet<Guid>(staged.Removed));
     }
 
     /// <summary>Whether this id is staged, and the entity saved or the absence it then reads as.</summary>
-    private bool Stages(Guid id, out OneOf<T, NotFound> staged)
+    private static bool Stages(StagedState staged, Guid id, out OneOf<T, NotFound> found)
     {
-        lock (saved)
+        lock (staged.Saved)
         {
-            staged = saved.TryGetValue(id, out var entity) ? entity : new NotFound(id);
-            return saved.ContainsKey(id) || removed.Contains(id);
+            found = staged.Saved.TryGetValue(id, out var entity) ? entity : new NotFound(id);
+            return staged.Saved.ContainsKey(id) || staged.Removed.Contains(id);
         }
     }
 
     /// <summary>The reads noted: each id found, at its version, and each id found absent.</summary>
-    private Reads Reads() => new(foundVersions, absentIds);
-
-    /// <summary>The id of this entity.</summary>
-    private Guid Id(T entity) => identity.Of(entity);
+    private static Reads Reads(StagedState staged) => new(staged.FoundVersions, staged.AbsentIds);
 
     /// <summary>The stored entity, its version noted unless an earlier one is.</summary>
-    private T Noted(Versioned<T> stored)
+    private static T Noted(IIdentity<T> identity, StagedState staged, Versioned<T> stored)
     {
-        var id = Id(stored.Entity);
-        lock (foundVersions)
-            foundVersions.TryAdd(id, stored.Version);
+        var id = identity.Of(stored.Entity);
+        lock (staged.FoundVersions)
+            staged.FoundVersions.TryAdd(id, stored.Version);
         return stored.Entity;
     }
 
     /// <summary>The absence of this id, noted.</summary>
-    private NotFound NotedAbsence(Guid id)
+    private static NotFound NotedAbsence(StagedState staged, Guid id)
     {
-        lock (absentIds)
-            absentIds.Add(id);
+        lock (staged.AbsentIds)
+            staged.AbsentIds.Add(id);
         return new NotFound(id);
     }
 
+    /// <summary>The saves and removals staged, the version of each id found and each id found absent.</summary>
+    private sealed record StagedState(
+        Dictionary<Guid, T> Saved,
+        HashSet<Guid> Removed,
+        Dictionary<Guid, Guid> FoundVersions,
+        HashSet<Guid> AbsentIds
+    );
+
     /// <summary>The entities of the store with what is staged over them; a read by id is noted.</summary>
-    private sealed class StoredAndStagedEntities(KeyedStaging<T> staging, IStore<T> store) : IEntities<T>
+    private sealed class StoredAndStagedEntities(IIdentity<T> identity, StagedState staged, IStore<T> store)
+        : EntitiesEnvelope<T>(
+            async id =>
+                // An absence staged here goes unnoted, so reading a staged removal back leaves the reads as they are.
+                Stages(staged, id, out var found)
+                    ? found
+                    : await store.Entity(id) is { Value: Versioned<T> stored }
+                        ? Noted(identity, staged, stored)
+                        : NotedAbsence(staged, id),
+            () => Overlay(identity, staged, store.All(), _ => true),
+            conditions =>
+                Overlay(
+                    identity,
+                    staged,
+                    store.Matching(conditions),
+                    Satisfying(conditions)
+                )
+        )
     {
-        public async Task<OneOf<T, NotFound>> Entity(Guid id) =>
-            // An absence staged here goes unnoted, so reading a staged removal back leaves the reads as they are.
-            staging.Stages(id, out var staged)
-                ? staged
-                : await store.Entity(id) is { Value: Versioned<T> stored } ? staging.Noted(stored) : staging.NotedAbsence(id);
-
-        public IAsyncEnumerable<T> All() => Overlay(store.All(), _ => true);
-
-        public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
-            Overlay(
-                store.Matching(conditions),
-                Satisfying(conditions)
-            );
-
         /// <summary>The conditions as one test, compiled at its first use.</summary>
         private static Func<T, bool> Satisfying(IReadOnlyCollection<Expression<Func<T, bool>>> conditions)
         {
@@ -120,57 +146,67 @@ public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
             return entity => compiledConditions.Value.All(satisfied => satisfied(entity));
         }
 
-        private async IAsyncEnumerable<T> Overlay(IAsyncEnumerable<T> stored, Func<T, bool> satisfied)
+        /// <summary>The stored entities with the staged saves that satisfy the test over them.</summary>
+        private static async IAsyncEnumerable<T> Overlay(
+            IIdentity<T> identity, StagedState staged, IAsyncEnumerable<T> stored, Func<T, bool> satisfied
+        )
         {
-            var (saves, removals) = staging.StandingChanges();
-            var staged = new Queue<KeyValuePair<Guid, T>>(
+            var (saves, removals) = StandingChanges(staged);
+            var waitingSaves = new Queue<KeyValuePair<Guid, T>>(
                 saves.Where(save => satisfied(save.Value))
                     .OrderBy(save => save.Key)
             );
             // The stored entities come ascending by id, and each staged save joins them at the place of its id.
             await foreach (var entity in stored)
             {
-                var id = staging.Id(entity);
-                while (staged.TryPeek(out var next) && next.Key <= id)
-                    yield return staged.Dequeue().Value;
+                var id = identity.Of(entity);
+                while (waitingSaves.TryPeek(out var next) && next.Key <= id)
+                    yield return waitingSaves.Dequeue().Value;
                 if (!removals.Contains(id) && !saves.ContainsKey(id))
                     yield return entity;
             }
-            foreach (var save in staged)
+            foreach (var save in waitingSaves)
                 yield return save.Value;
         }
     }
 
     /// <summary>What is staged, over one store, which is asked once for every id read.</summary>
-    private sealed class KeyedStagedChanges(KeyedStaging<T> staging, IStore<T> store) : IStagedChanges
+    private sealed class KeyedStagedChanges(StagedState staged, IStore<T> store)
+        : StagedChangesEnvelope(
+            () =>
+                // One question for every id read, and none where nothing was read.
+                HoldsNoRead(staged)
+                    ? Task.FromResult<IReadOnlyCollection<Changed>>([])
+                    : StaleReads(
+                        Reads(staged),
+                        store
+                    ),
+            () =>
+                staged.Saved.Keys
+                    .Concat(staged.Removed)
+                    .Select(id => new Changed(typeof(T), id))
+                    .ToList(),
+            // Writes the saves and the removals on the reads, where anything is staged or read.
+            () =>
+                staged.Saved.Count + staged.Removed.Count == 0 && HoldsNoRead(staged)
+                    ? Task.CompletedTask
+                    : store.Write(
+                        staged.Saved.Values.ToList(),
+                        staged.Removed,
+                        Reads(staged)
+                    )
+        )
     {
-        public async Task<IReadOnlyCollection<Changed>> StaleReads()
-        {
-            // One question for every id read, and none where nothing was read.
-            var ids = new ReadIds(staging.Reads());
-            return ids.Count == 0
-                ? Array.Empty<Changed>()
-                : new StaleIds(
-                    staging.Reads(),
-                    await store.Versions(ids)
-                ).Select(id => new Changed(typeof(T), id))
-                    .ToList();
-        }
+        private static bool HoldsNoRead(StagedState staged) => staged.FoundVersions.Count + staged.AbsentIds.Count == 0;
 
-        public IReadOnlyCollection<Changed> Writes() =>
-            staging.saved.Keys
-                .Concat(staging.removed)
-                .Select(id => new Changed(typeof(T), id))
+        /// <summary>The entities among the reads whose version in the store has moved.</summary>
+        private static async Task<IReadOnlyCollection<Changed>> StaleReads(Reads reads, IStore<T> store) =>
+            new StaleIds(
+                reads,
+                await store.Versions(
+                    new ReadIds(reads)
+                )
+            ).Select(id => new Changed(typeof(T), id))
                 .ToList();
-
-        /// <summary>Writes the saves and the removals on the reads, where anything is staged or read.</summary>
-        public Task Apply() =>
-            staging.saved.Count + staging.removed.Count == 0 && new ReadIds(staging.Reads()).Count == 0
-                ? Task.CompletedTask
-                : store.Write(
-                    staging.saved.Values.ToList(),
-                    staging.removed,
-                    staging.Reads()
-                );
     }
 }

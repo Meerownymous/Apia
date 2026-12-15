@@ -76,15 +76,13 @@ public sealed class QuestionNotingRecall(
         );
 
     /// <summary>The given entities, streamed as queries of the recall.</summary>
-    private sealed class QuestionAskingEntities<T>(IRecall recall, IEntities<T> inner) : IEntities<T>
-    {
-        public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);
-
-        public IAsyncEnumerable<T> All() => recall.Aggregate(new AllEntitiesQuery<T>());
-
-        public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
-            recall.Aggregate(
-                new MatchingEntitiesQuery<T>(conditions)
-            );
-    }
+    private sealed class QuestionAskingEntities<T>(IRecall recall, IEntities<T> inner)
+        : EntitiesEnvelope<T>(
+            inner.Entity,
+            () => recall.Aggregate(new AllEntitiesQuery<T>()),
+            conditions =>
+                recall.Aggregate(
+                    new MatchingEntitiesQuery<T>(conditions)
+                )
+        );
 }

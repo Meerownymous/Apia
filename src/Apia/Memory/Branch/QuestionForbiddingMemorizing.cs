@@ -47,13 +47,10 @@ public sealed class QuestionForbiddingMemorizing(IMemorizing inner) : Memorizing
     }
 
     /// <summary>The given entities, read by id alone: a stream of them throws an UnauthorizedAccessException.</summary>
-    private sealed class QuestionForbiddingEntities<T>(IEntities<T> inner) : IEntities<T>
-    {
-        public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);
-
-        public IAsyncEnumerable<T> All() => throw new UnauthorizedAccessException();
-
-        public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
-            throw new UnauthorizedAccessException();
-    }
+    private sealed class QuestionForbiddingEntities<T>(IEntities<T> inner)
+        : EntitiesEnvelope<T>(
+            inner.Entity,
+            () => throw new UnauthorizedAccessException(),
+            _ => throw new UnauthorizedAccessException()
+        );
 }

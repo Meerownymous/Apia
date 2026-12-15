@@ -14,46 +14,43 @@ public sealed class BlobEntities<TDetails>(
     IEntities<BlobLocation<TDetails>> locations,
     IContents contents
 )
-    : IEntities<IBlob<TDetails>>
-{
-    public async Task<OneOf<IBlob<TDetails>, NotFound>> Entity(Guid id)
-    {
-        // A blob read by id is mostly opened, so its location is read beside its details.
-        var located = locations.Entity(id);
-        return await details.Entity(id) is { Value: TDetails found }
-            ? OneOf<IBlob<TDetails>, NotFound>.FromT0(
-                Blob(id, found, () => located, locations, contents)
-            )
-            : new NotFound(id);
-    }
-
-    public IAsyncEnumerable<IBlob<TDetails>> All() =>
-        details.All()
-            .Select(found =>
-                Blob(
-                    identity.Of(found),
-                    found,
-                    () =>
-                        locations.Entity(
-                            identity.Of(found)
-                        ),
-                    locations,
-                    contents
+    : EntitiesEnvelope<IBlob<TDetails>>(
+        async id =>
+        {
+            // A blob read by id is mostly opened, so its location is read beside its details.
+            var located = locations.Entity(id);
+            return await details.Entity(id) is { Value: TDetails found }
+                ? OneOf<IBlob<TDetails>, NotFound>.FromT0(
+                    Blob(id, found, () => located, locations, contents)
                 )
-            );
-
-    public IAsyncEnumerable<IBlob<TDetails>> Matching(params Expression<Func<IBlob<TDetails>, bool>>[] conditions) =>
-        throw Refusal();
-
+                : new NotFound(id);
+        },
+        () =>
+            details.All()
+                .Select(found =>
+                    Blob(
+                        identity.Of(found),
+                        found,
+                        () =>
+                            locations.Entity(
+                                identity.Of(found)
+                            ),
+                        locations,
+                        contents
+                    )
+                ),
+        _ => throw Refusal()
+    )
+{
     /// <summary>The blob of the given details, its raw data under the location that the function reads.</summary>
-    private static AsBlob<TDetails> Blob(
+    private static IBlob<TDetails> Blob(
         Guid id,
         TDetails found,
         Func<Task<OneOf<BlobLocation<TDetails>, NotFound>>> location,
         IEntities<BlobLocation<TDetails>> locations,
         IContents contents
     ) =>
-        new(
+        new AsBlob<TDetails>(
             found,
             new LocatedContent<TDetails>(id, found, location, locations, contents)
         );
