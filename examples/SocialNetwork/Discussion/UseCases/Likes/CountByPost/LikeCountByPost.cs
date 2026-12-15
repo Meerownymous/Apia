@@ -10,7 +10,8 @@ namespace SocialNetwork.Discussion.UseCases.Likes.CountByPost;
 public sealed class LikeCountByPost(IRecall discussion)
     : UseCaseEnvelope<LikeCountByPost.Wish, OneOf<int, NoSuchPost>>(async wish =>
     {
-        var known = await discussion.Entity<Post>(wish.PostId)
+        var known = await discussion.Entities<Post>()
+            .Entity(wish.PostId)
             .Match(post => true, _ => false);
         return !known
             ? new NoSuchPost(wish.PostId)

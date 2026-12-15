@@ -35,12 +35,13 @@ public sealed class PostLikingTests
         await memory.ScopedUseCase(
             new EmptyWarps(),
             wish => wish.MemberId,
-            discussion => new PostLiking(discussion.Branches())
+            discussion => new PostLiking(discussion.Memorizing())
         ).Run(new(graceId, postId));
 
         Assert.Equal(
             [(graceId, postId)],
-            await memory.All<Like>()
+            await memory.Entities<Like>()
+                .All()
                 .Select(like => (like.MemberId, like.PostId))
                 .ToListAsync()
         );
@@ -63,7 +64,7 @@ public sealed class PostLikingTests
             await memory.ScopedUseCase(
                 new EmptyWarps(),
                 wish => wish.MemberId,
-                discussion => new PostLiking(discussion.Branches())
+                discussion => new PostLiking(discussion.Memorizing())
             ).Run(new(adaId, postId))
                 .Match(like => true, _ => false, _ => false)
         );
@@ -82,7 +83,7 @@ public sealed class PostLikingTests
             await memory.ScopedUseCase(
                 new EmptyWarps(),
                 wish => wish.MemberId,
-                discussion => new PostLiking(discussion.Branches())
+                discussion => new PostLiking(discussion.Memorizing())
             ).Run(new(Guid.NewGuid(), postId))
                 .Match(_ => false, noSuchPost => true, _ => false)
         );
@@ -98,13 +99,13 @@ public sealed class PostLikingTests
             .Plant(memory);
         var liking = new AsMemory(
             memory.Recall(),
-            new QuestionForbiddingBranches(
-                memory.Branches()
+            new QuestionForbiddingMemorizing(
+                memory.Memorizing()
             )
         ).ScopedUseCase(
             new EmptyWarps(),
             wish => wish.MemberId,
-            discussion => new PostLiking(discussion.Branches())
+            discussion => new PostLiking(discussion.Memorizing())
         );
         var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
         await liking.Run(wish);
@@ -126,7 +127,7 @@ public sealed class PostLikingTests
         var liking = memory.ScopedUseCase(
             new EmptyWarps(),
             wish => wish.MemberId,
-            discussion => new PostLiking(discussion.Branches())
+            discussion => new PostLiking(discussion.Memorizing())
         );
         var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
         await liking.Run(wish);
@@ -134,7 +135,8 @@ public sealed class PostLikingTests
 
         Assert.Equal(
             1,
-            await memory.All<Like>()
+            await memory.Entities<Like>()
+                .All()
                 .CountAsync()
         );
     }
@@ -154,7 +156,7 @@ public sealed class PostLikingTests
         var liking = memory.ScopedUseCase(
             new EmptyWarps(),
             wish => wish.MemberId,
-            discussion => new PostLiking(discussion.Branches())
+            discussion => new PostLiking(discussion.Memorizing())
         );
         await liking.Run(new(graceId, postId));
 
@@ -172,7 +174,7 @@ public sealed class PostLikingTests
                 .ScopedUseCase(
                     new EmptyWarps(),
                     wish => wish.MemberId,
-                    discussion => new PostLiking(discussion.Branches())
+                    discussion => new PostLiking(discussion.Memorizing())
                 ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
                 .Match(_ => false, noSuchPost => true, _ => false)
         );
@@ -185,11 +187,12 @@ public sealed class PostLikingTests
         await memory.ScopedUseCase(
             new EmptyWarps(),
             wish => wish.MemberId,
-            discussion => new PostLiking(discussion.Branches())
+            discussion => new PostLiking(discussion.Memorizing())
         ).Run(new(Guid.NewGuid(), Guid.NewGuid()));
 
         Assert.Empty(
-            await memory.All<Like>()
+            await memory.Entities<Like>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -202,8 +205,8 @@ public sealed class PostLikingTests
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(memory);
-        var likings = memory.Branches()
-            .RacingUseCase(branches => ScopedLiking(memory.Recall(), branches));
+        var likings = memory.Memorizing()
+            .RacingUseCase(memorizing => ScopedLiking(memory.Recall(), memorizing));
         var likeCounts = new List<int>();
         foreach (var _ in Enumerable.Range(0, ROUNDS))
         {
@@ -230,8 +233,8 @@ public sealed class PostLikingTests
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(memory);
-        var likings = memory.Branches()
-            .RacingUseCase(branches => ScopedLiking(memory.Recall(), branches));
+        var likings = memory.Memorizing()
+            .RacingUseCase(memorizing => ScopedLiking(memory.Recall(), memorizing));
         var likeCounts = new List<int>();
         foreach (var _ in Enumerable.Range(0, ROUNDS))
         {
@@ -249,12 +252,15 @@ public sealed class PostLikingTests
         Assert.Equal([RACERS], likeCounts.Distinct());
     }
 
-    /// <summary>The liking of a post in the recall and the branches, as the member who wishes it sees them.</summary>
-    private static IUseCase<PostLiking.Wish, OneOf<Like, NoSuchPost, AlreadyLiked>> ScopedLiking(IRecall recall, IBranches branches) =>
-        new AsMemory(recall, branches)
+    /// <summary>The liking of a post in the recall and the memorizing, as the member who wishes it sees them.</summary>
+    private static IUseCase<PostLiking.Wish, OneOf<Like, NoSuchPost, AlreadyLiked>> ScopedLiking(
+        IRecall recall,
+        IMemorizing memorizing
+    ) =>
+        new AsMemory(recall, memorizing)
             .ScopedUseCase(
                 new EmptyWarps(),
                 wish => wish.MemberId,
-                discussion => new PostLiking(discussion.Branches())
+                discussion => new PostLiking(discussion.Memorizing())
             );
 }

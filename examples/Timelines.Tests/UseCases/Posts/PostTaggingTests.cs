@@ -28,7 +28,7 @@ public sealed class PostTaggingTests
             travel,
             new BelongingPost(postId, "Café Central")
         ).Plant(memory);
-        await new PostTagging(memory.Branches())
+        await new PostTagging(memory.Memorizing())
             .Run(new(travel.OwnerId, postId, "coffee"));
 
         Assert.Equal(
@@ -54,9 +54,9 @@ public sealed class PostTaggingTests
             travel,
             new BelongingPost(postId, "Café Central")
         ).Plant(memory);
-        await new PostTagging(memory.Branches())
+        await new PostTagging(memory.Memorizing())
             .Run(new(travel.OwnerId, postId, "vienna"));
-        await new PostTagging(memory.Branches())
+        await new PostTagging(memory.Memorizing())
             .Run(new(travel.OwnerId, postId, "coffee"));
 
         Assert.Equal(
@@ -82,9 +82,9 @@ public sealed class PostTaggingTests
             travel,
             new BelongingPost(postId, "Café Central")
         ).Plant(memory);
-        await new PostTagging(memory.Branches())
+        await new PostTagging(memory.Memorizing())
             .Run(new(travel.OwnerId, postId, "coffee"));
-        await new PostTagging(memory.Branches())
+        await new PostTagging(memory.Memorizing())
             .Run(new(travel.OwnerId, postId, "coffee"));
 
         Assert.Equal(
@@ -113,7 +113,7 @@ public sealed class PostTaggingTests
         Assert.True(
             await memory.OwnedUseCase(
                 wish => wish.OwnerId,
-                owned => new PostTagging(owned.Branches())
+                owned => new PostTagging(owned.Memorizing())
             ).Run(new(Guid.NewGuid(), postId, "stolen"))
                 .Match(_ => false, noSuchPost => true, _ => false, _ => false)
         );
@@ -132,7 +132,7 @@ public sealed class PostTaggingTests
         ).Plant(memory);
 
         Assert.True(
-            await new PostTagging(memory.Branches())
+            await new PostTagging(memory.Memorizing())
                 .Run(new(travel.OwnerId, postId, " "))
                 .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
@@ -149,11 +149,12 @@ public sealed class PostTaggingTests
             travel,
             new BelongingPost(postId, "mine")
         ).Plant(memory);
-        await new PostTagging(memory.Branches())
+        await new PostTagging(memory.Memorizing())
             .Run(new(travel.OwnerId, postId, " "));
 
         Assert.Empty(
-            await memory.All<Tag>()
+            await memory.Entities<Tag>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -170,11 +171,12 @@ public sealed class PostTaggingTests
         ).Plant(memory);
         await memory.OwnedUseCase(
             wish => wish.OwnerId,
-            owned => new PostTagging(owned.Branches())
+            owned => new PostTagging(owned.Memorizing())
         ).Run(new(Guid.NewGuid(), postId, "city"));
 
         Assert.Empty(
-            await memory.All<Tag>()
+            await memory.Entities<Tag>()
+                .All()
                 .ToListAsync()
         );
     }

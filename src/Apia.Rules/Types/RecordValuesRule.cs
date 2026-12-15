@@ -6,8 +6,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Apia.Rules.Types;
 
 /// <summary>
-/// Fails the build where a record or record struct holds an object of an interface the code declares, directly or as an
-/// element; the interfaces of the System namespaces, among them the read-only collections, pass as values.
+/// Fails the build where a record holds an object of an interface the code declares, directly or as an element;
+/// System interfaces pass.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class RecordValuesRule : DiagnosticAnalyzer
@@ -59,7 +59,9 @@ public sealed class RecordValuesRule : DiagnosticAnalyzer
     private static ITypeSymbol Held(ISymbol member) =>
         member is IPropertySymbol property ? property.Type : ((IFieldSymbol)member).Type;
 
-    /// <summary>The first interface of the code within the type, the type itself, its elements and its type arguments.</summary>
+    /// <summary>
+    /// The first interface of the code within the type, the type itself, its elements and its type arguments.
+    /// </summary>
     private static ITypeSymbol? Behaving(ITypeSymbol type) =>
         type switch
         {

@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Apia.Tests.Surface;
 
-/// <summary>The two sides of a memory stay apart: a recall hands out reads, a branch hands out its own recall.</summary>
+/// <summary>The two sides of a memory stay apart: a recall gives reads, a branch gives its own recall.</summary>
 public sealed class RecallSurfaceTests
 {
     [Theory]
@@ -19,7 +19,7 @@ public sealed class RecallSurfaceTests
                     declared
                         .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                         .Where(member => typeof(IBranch).IsAssignableFrom(member.ReturnType) ||
-                                         typeof(IBranches).IsAssignableFrom(member.ReturnType)
+                                         typeof(IMemorizing).IsAssignableFrom(member.ReturnType)
                         ).Select(member => $"{declared.Name}.{member.Name}")
                 )
         );
@@ -34,7 +34,7 @@ public sealed class RecallSurfaceTests
                     declared
                         .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                         .Where(member => typeof(IMemory).IsAssignableFrom(member.ReturnType) ||
-                                         typeof(IBranches).IsAssignableFrom(member.ReturnType)
+                                         typeof(IMemorizing).IsAssignableFrom(member.ReturnType)
                         ).Select(member => $"{declared.Name}.{member.Name}")
                 )
         );

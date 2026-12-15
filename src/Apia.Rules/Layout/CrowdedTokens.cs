@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Apia.Rules.Layout;
 
-/// <summary>Each token under this node that begins a step and shares its line with what stands before it.</summary>
+/// <summary>Each token under this node that begins a step and shares its line with what is before it.</summary>
 public sealed class CrowdedTokens(SyntaxNode root) : IEnumerable<SyntaxToken>
 {
     public IEnumerator<SyntaxToken> GetEnumerator() =>
@@ -90,7 +90,7 @@ public sealed class CrowdedTokens(SyntaxNode root) : IEnumerable<SyntaxToken>
         };
 
     /// <summary>
-    /// How deep steps with arguments stand inside each other: a lambda takes one level off its body, and a target-typed
+    /// How deep steps with arguments lie inside each other: a lambda takes one level off its body, and a target-typed
     /// construction is a value.
     /// </summary>
     private static int Depth(SyntaxNode node) =>

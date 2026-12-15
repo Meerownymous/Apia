@@ -8,6 +8,6 @@ public interface IFeature
     /// <summary>The identities of what this feature stores for an entity.</summary>
     IIdentities Identities<T>();
 
-    /// <summary>The given memory, offering this feature for an entity whose id the given identities state.</summary>
+    /// <summary>The given memory, offering this feature for an entity whose id the identities state.</summary>
     IMemory Imprinted<T>(IIdentities identities, IMemory memory);
 }

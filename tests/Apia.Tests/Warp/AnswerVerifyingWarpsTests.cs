@@ -12,7 +12,7 @@ using Xunit;
 
 namespace Apia.Tests.Warp;
 
-/// <summary>Warps checked against their queries' own implementations: a warped question fails when the answers differ or the query opens entities its warp leaves out.</summary>
+/// <summary>A warped question fails when the answers differ or the query opens entities its warp leaves out.</summary>
 public sealed class AnswerVerifyingWarpsTests
 {
     [SkippableTheory]
@@ -28,8 +28,7 @@ public sealed class AnswerVerifyingWarpsTests
                     .With(new ConditionedUserFeedWarp())
             )
         );
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(author);
         await branch.Save(post);
         await branch.Save(
@@ -58,8 +57,7 @@ public sealed class AnswerVerifyingWarpsTests
                     .With(new ConditionedPostCountWarp())
             )
         );
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), author, "counted", 0, DateTime.UtcNow)
         );
@@ -73,9 +71,10 @@ public sealed class AnswerVerifyingWarpsTests
 
         Assert.Equal(
             2,
-            await memory.Projection(
-                new PostCountQuery(author)
-            )
+            await memory.Recall()
+                .Projection(
+                    new PostCountQuery(author)
+                )
         );
     }
 
@@ -91,8 +90,7 @@ public sealed class AnswerVerifyingWarpsTests
                 new ExampleBlueprint()
             )
         );
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UtcNow)
         );
@@ -141,9 +139,10 @@ public sealed class AnswerVerifyingWarpsTests
                         ),
                         new ExampleBlueprint()
                     )
-                ).Projection(
-                    new PostCountQuery(Guid.NewGuid())
-                )
+                ).Recall()
+                    .Projection(
+                        new PostCountQuery(Guid.NewGuid())
+                    )
         );
 
     [Fact]
@@ -163,9 +162,10 @@ public sealed class AnswerVerifyingWarpsTests
                                 ),
                                 new ExampleBlueprint()
                             )
-                        ).Projection(
-                            new PostCountQuery(Guid.NewGuid())
-                        )
+                        ).Recall()
+                            .Projection(
+                                new PostCountQuery(Guid.NewGuid())
+                            )
                 )
             ).Message
         );
@@ -173,8 +173,8 @@ public sealed class AnswerVerifyingWarpsTests
     [Fact]
     public async Task Projection_Result_FailsNamingTheEntityTheWarpLeavesOut() =>
         Assert.Equal(
-            "The warp of PostCountQuery bypasses a scope of Apia.Tests.Entities.Post, which PostCountQuery reads. Have " +
-            "its Bypasses() answer true for every scope of what its own statement reads.",
+            "The warp of PostCountQuery asks no scope of Apia.Tests.Entities.Post, which PostCountQuery reads. Have it " +
+            "narrow every entity it reads past its recall by new IsInScope<T>(scopes).",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
@@ -186,9 +186,10 @@ public sealed class AnswerVerifyingWarpsTests
                                 ),
                                 new ExampleBlueprint()
                             )
-                        ).Projection(
-                            new PostCountQuery(Guid.NewGuid())
-                        )
+                        ).Recall()
+                            .Projection(
+                                new PostCountQuery(Guid.NewGuid())
+                            )
                 )
             ).Message
         );
@@ -196,8 +197,8 @@ public sealed class AnswerVerifyingWarpsTests
     [Fact]
     public async Task Projection_Result_FailsNamingTheEntityOfTheQueryItsQueryAsks_WhenTheWarpLeavesItOut() =>
         Assert.Equal(
-            "The warp of PostAndMeasurementCountQuery bypasses a scope of Apia.Tests.Entities.Measurement, which " +
-            "PostAndMeasurementCountQuery reads. Have its Bypasses() answer true for every scope of what its own statement reads.",
+            "The warp of PostAndMeasurementCountQuery asks no scope of Apia.Tests.Entities.Measurement, which " +
+            "PostAndMeasurementCountQuery reads. Have it narrow every entity it reads past its recall by new IsInScope<T>(scopes).",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
@@ -209,7 +210,8 @@ public sealed class AnswerVerifyingWarpsTests
                                 ),
                                 new ExampleBlueprint()
                             )
-                        ).Projection(new PostAndMeasurementCountQuery())
+                        ).Recall()
+                            .Projection(new PostAndMeasurementCountQuery())
                 )
             ).Message
         );
@@ -223,7 +225,7 @@ public sealed class AnswerVerifyingWarpsTests
                     new DeterminismVerifyingMemory(
                         new RamMemory(new ExampleBlueprint())
                     ).Recall(),
-                    new AlwaysTrue<Post>()
+                    new EmptyScopes()
                 ).Match(_ => false, none => true)
         );
 
@@ -235,7 +237,8 @@ public sealed class AnswerVerifyingWarpsTests
                     new PostCountQuery(Guid.NewGuid()),
                     new DeterminismVerifyingMemory(
                         new RamMemory(new ExampleBlueprint())
-                    ).Recall()
+                    ).Recall(),
+                    new EmptyScopes()
                 ).Match(_ => false, none => true)
         );
 
@@ -258,39 +261,7 @@ public sealed class AnswerVerifyingWarpsTests
         );
 
     [Fact]
-    public void Bypasses_IsTrue_WhenTheScopesCoverWhatTheProjectionsWarpReads() =>
-        Assert.True(
-            new AnswerVerifyingWarps(
-                new EmptyWarps()
-                    .With(
-                        new GivenPostCountWarp(0)
-                    )
-            ).Bypasses(
-                new PostCountQuery(Guid.NewGuid()),
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(Guid.NewGuid())
-                    )
-            )
-        );
-
-    [Fact]
-    public void Bypasses_IsTrue_WhenTheScopesCoverWhatTheAggregatesWarpReads() =>
-        Assert.True(
-            new AnswerVerifyingWarps(
-                new EmptyWarps()
-                    .With(new BlankUserFeedWarp())
-            ).Bypasses(
-                new UserFeedQuery(Guid.NewGuid(), 3),
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(Guid.NewGuid())
-                    )
-            )
-        );
-
-    [Fact]
-    public async Task Projection_Result_IsTheWarps_WhenTheWarpDeniesEveryScopeOfWhatItsQueryReads() =>
+    public async Task Projection_Result_IsTheWarpAnswer_WhenTheWarpAsksTheScopeOfEverythingItsQueryReads() =>
         Assert.Equal(
             0,
             await new DeterminismVerifyingMemory(
@@ -303,9 +274,10 @@ public sealed class AnswerVerifyingWarpsTests
                     ),
                     new ExampleBlueprint()
                 )
-            ).Projection(
-                new PostCountQuery(Guid.NewGuid())
-            )
+            ).Recall()
+                .Projection(
+                    new PostCountQuery(Guid.NewGuid())
+                )
         );
 
     [SkippableTheory]
@@ -314,8 +286,7 @@ public sealed class AnswerVerifyingWarpsTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(
                 Guid.NewGuid(),
@@ -363,8 +334,7 @@ public sealed class AnswerVerifyingWarpsTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(
                 Guid.NewGuid(),

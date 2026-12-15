@@ -21,8 +21,7 @@ public sealed class PointReadTests
             new FileMemory(directory, new ExampleBlueprint())
         );
         var sought = new User(Guid.NewGuid(), "sought");
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(sought);
         await branch.Save(
             new User(Guid.NewGuid(), "spoiled")
@@ -42,7 +41,8 @@ public sealed class PointReadTests
 
         Assert.Equal(
             sought,
-            await memory.Entity<User>(sought.UserId)
+            await memory.Entities<User>()
+                .Entity(sought.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -56,8 +56,7 @@ public sealed class PointReadTests
         var bodySizes = new List<int>();
         var seedingBranch = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         // Counted from one: an id of all zeroes identifies nothing and no backend stores one, which
         // docs/adr/0014-an-id-of-all-zeroes-identifies-nothing.md states.
         foreach (var index in Enumerable.Range(1, stored))

@@ -5,10 +5,7 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>
-/// Stores in files under one directory, all staging their writes in the given change set, each reading by what the given
-/// indexes name.
-/// </summary>
+/// <summary>Stores in files under one directory, which all stage their writes in the given change set.</summary>
 public sealed class FileStores(
     string directory,
     IIdentities identities,

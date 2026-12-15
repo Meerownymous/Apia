@@ -37,8 +37,8 @@ public sealed class OwnedUseCase<TWish, TOutcome>(
             ).With(
                 new OwnerScope<Tag>(tag => tag.OwnerId, ownerId)
             ).With(
-                new BlobOwnerScope<Image>(image => image.OwnerId, ownerId)
+                new OwnerScope<Image>(image => image.OwnerId, ownerId)
             ).With(
-                new BlobOwnerScope<Video>(video => video.OwnerId, ownerId)
+                new OwnerScope<Video>(video => video.OwnerId, ownerId)
             );
 }

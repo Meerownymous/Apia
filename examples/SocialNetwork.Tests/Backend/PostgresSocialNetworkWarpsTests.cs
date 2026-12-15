@@ -1,6 +1,5 @@
 using Apia;
 using Apia.Memory;
-using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Test.Shared.Seeding;
@@ -104,8 +103,8 @@ public sealed class PostgresSocialNetworkWarpsTests
     /// <summary>The given warps, noting the name of each query one of them answers.</summary>
     private sealed class AnsweredQueryNotingWarps(IWarps inner, ICollection<string> answeredQueryNames) : IWarps
     {
-        public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, ICondition<T> condition) =>
-            inner.Results(query, recall, condition)
+        public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>
+            inner.Results(query, recall, scopes)
                 .Match(
                     results =>
                     {
@@ -115,8 +114,8 @@ public sealed class PostgresSocialNetworkWarpsTests
                     none => none
                 );
 
-        public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall) =>
-            inner.Result(query, recall)
+        public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IScopes scopes) =>
+            inner.Result(query, recall, scopes)
                 .Match(
                     result =>
                     {
@@ -125,9 +124,5 @@ public sealed class PostgresSocialNetworkWarpsTests
                     },
                     none => none
                 );
-
-        public bool Bypasses<T>(IAggregateQuery<T> query, IScopes scopes) => inner.Bypasses(query, scopes);
-
-        public bool Bypasses<T>(IProjectionQuery<T> query, IScopes scopes) => inner.Bypasses(query, scopes);
     }
 }

@@ -11,20 +11,23 @@ using ResourcePlanning.UseCases.Teams;
 namespace ResourcePlanning.UseCases.Allocations.Creation;
 
 /// <summary>Plans an employee the scopes let be planned onto a project, on every day within their capacity.</summary>
-public sealed class AllocationCreation(IBranches branches, IScopes scopes)
+public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
     : UseCaseEnvelope<AllocationCreation.Wish, OneOf<Allocation, NoSuchProject, NotInTeam, Unacceptable, Overbooked, StalePlan>>(async (wish, answer) =>
     {
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         var known = await branch.Recall()
-            .Entity<Project>(wish.ProjectId)
+            .Entities<Project>()
+            .Entity(wish.ProjectId)
             .Match(project => true, _ => false);
         var acceptable = Acceptable(wish);
         var peakPercent = await PeakPercent(branch, wish);
         var allocation = NewAllocation(wish);
-        var inTeam = scopes.CanWrite(allocation);
         return await answer.Require(known, () => new NoSuchProject(wish.ProjectId))
-            .Require(inTeam, () => new NotInTeam(wish.EmployeeId))
-            .Require(acceptable, () => new Unacceptable($"An allocation takes 1 to {FULL_CAPACITY_PERCENT} percent of capacity and ends no earlier than it begins."))
+            .Require(
+                new EntityScope<Allocation>(scopes)
+                    .CanWrite(allocation),
+                () => new NotInTeam(wish.EmployeeId)
+            ).Require(acceptable, () => new Unacceptable($"An allocation takes 1 to {FULL_CAPACITY_PERCENT} percent of capacity and ends no earlier than it begins."))
             .Require(peakPercent <= FULL_CAPACITY_PERCENT, () => new Overbooked(wish.EmployeeId, peakPercent))
             .Then(async () =>
             {

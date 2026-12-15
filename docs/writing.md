@@ -1,0 +1,135 @@
+# Writing
+
+These rules hold for every text of the repo: doc comments, commit messages, issues, pull requests, ADRs, the README
+and every entry in a standing document. `scripts/prose-check` and the analyzer APIA4008 hold the build
+to the forms and the limits.
+
+## Sentences
+
+- A sentence carries one statement and twenty-five words at most.
+- A sentence states a fact in the affirmative. The forms "X, not Y", "X rather than Y" and "X statt Y" are out. Where
+  the excluded half carries information, it is a fact of its own. A quotation keeps its source's words.
+- The simple word wins: "is", "has", "reads", "gives" before "states", "carries", "stands", "hands".
+- An example takes the place of an explanation.
+- A special case stands in its ADR. Every other text links there.
+- The reader is new to the library. A text uses the words of `CONTEXT.md` and explains every other one.
+
+## Forms
+
+| Text | Blocks | Limit |
+| --- | --- | --- |
+| Doc comment | one sentence | 25 words |
+| Commit message | one sentence that states what holds now | 20 words |
+| Issue | Situation, `## Why`, `## Wish`, `## Done when` | 150 words |
+| Pull request | `## What`, `## Why`, `## Verified` | 120 words |
+| ADR | `## Decision`, `## Why`, `## Consequences`, `## Rejected` | 250 words |
+| README section | a user story, text, code, a link to the ADR | 4 sentences in a row, 72 characters in a line of code |
+| Entry in a standing document | | 2 sentences |
+
+Code blocks, tables and links count for nothing. An ADR that describes a format on disk or a measurement keeps that
+in a block `## Format` or `## Measured`, which is free of the limit.
+
+## Doc comment
+
+- A doc comment is one sentence. It says what the object is, in the words of its name.
+- It adds one behaviour at most: the one a caller would expect otherwise.
+- It leaves the parameters out, for the signature shows them. "The given" stands once at most.
+- It describes the object from outside. What runs inside it and who uses it stay out.
+- A method that gives something back is documented as that thing: "The result of the given warp, or None where its
+  terms differ."
+
+| Object | Before | After |
+| --- | --- | --- |
+| `TermedProjectionQuery` | A projection query asked with the given terms, answering as the given function does and handing the terms to a warp made for them. | A projection query with terms, which answers by itself or through a warp made for the same terms. |
+| `ScopedWarps` | The given warps, each handed the given scopes after the ones it is asked within; a query answers by itself where its warp asks for an entity whose scope states no condition. | Warps that answer within the given scopes; where a scope states no condition, the query answers. |
+| `MemoryEnvelope` constructor | The memory that answers as the one the given function composes, once, when it is first asked. | A memory that the given function composes on first use. |
+| `ScopedWarps.Answered` | The warp's results where it asked for no entity whose scope states no condition, else the query's. | The warp's results, or the query's where a scope states no condition. |
+
+## Issue
+
+```markdown
+A warp reads posts past the scope of its memory.
+
+## Why
+
+A reader sees posts of other authors. The scope exists to prevent that.
+
+## Wish
+
+A warp narrows by the scopes it is handed.
+
+## Done when
+
+- A scoped memory answers a warped query with its own posts alone.
+- Ram, File and Postgres answer the same.
+```
+
+## Pull request
+
+```markdown
+## What
+
+A warp narrows by the scopes it is handed.
+
+## Why
+
+A warp read posts past the scope of its memory (#151).
+
+## Verified
+
+- The whole suite ran against Postgres.
+- `ScopedWarpsTests` failed against the old code.
+```
+
+## ADR
+
+```markdown
+# A warp says which scopes it bypasses
+
+## Decision
+
+A warp has `Bypasses(IScopes scopes)`. It answers true where the scopes cover an entity the warp reads past its
+recall. The query then answers by itself.
+
+## Why
+
+Only the warp knows what it reads.
+
+## Consequences
+
+- A query carries its implementation alone.
+- `IScopes` has one method, `Scope<T>()`.
+
+## Rejected
+
+- The warp lists what it reads: the list travelled through every object.
+- A source generator: every query partial, one more project.
+```
+
+## README
+
+- The README sells and teaches. From top to bottom it tells the story of one small application: a use case that
+  reads, a memory, a use case that writes, a test and another backend. Then come queries, a warp and a scope.
+  Reference follows below a line.
+- Each step extends the step before, and its heading carries no number. The page leaves its own build unsaid.
+- A step opens with its user story, one line for the user and one for the developer: "As a user, I want to post."
+- A word is explained where it first stands: a `Wish`, a recall, a branch.
+- Reading comes ahead of writing.
+- A section shows its design in code first. The text around the code says what the reader gains.
+- It praises what the library does and judges no other way of working.
+- A heading says the point of its section: "A warp makes a query fast".
+- Code in a text follows the layout of the code (`claude.md`, Layout): a `)` level with the line that opened its
+  pair, and a line for each step.
+- Code in the README reads on a phone: a line holds 72 characters at most, a conditional breaks at `?` and `:`, and
+  a comment says what a line is about.
+
+```markdown
+## A warp makes a query fast
+
+Some questions deserve one SQL statement. A warp is that shortcut: it answers a query faster than the query answers
+itself.
+
+(code)
+
+Details: [ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md).
+```

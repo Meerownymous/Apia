@@ -8,7 +8,8 @@ public sealed class AuthoredPostIdsQuery(Guid authorId) : ProjectionQueryEnvelop
     async recall =>
         new AuthoredPostIds(
             authorId,
-            await recall.All<Post>()
+            await recall.Entities<Post>()
+                .All()
                 .Where(post => post.AuthorId == authorId)
                 .Select(post => post.PostId)
                 .OrderBy(id => id)

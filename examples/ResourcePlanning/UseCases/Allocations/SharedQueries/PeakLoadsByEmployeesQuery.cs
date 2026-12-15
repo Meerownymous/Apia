@@ -15,7 +15,8 @@ public sealed class PeakLoadsByEmployeesQuery(IReadOnlyCollection<Guid> employee
     )
     {
         var allocations = await recall
-            .Matching<Allocation>(
+            .Entities<Allocation>()
+            .Matching(
                 allocation => employeeIds.Contains(allocation.EmployeeId),
                 allocation => allocation.FirstDay <= lastDay,
                 allocation => allocation.LastDay >= firstDay

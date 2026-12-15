@@ -1,4 +1,4 @@
-using Apia.Memory;
+using Apia;
 using Apia.Memory.Branch;
 using Apia.Test.Shared.Seeding;
 using Npgsql;
@@ -47,8 +47,7 @@ public sealed class LikeCountingStoreTests
             new Seed<Like>(new(likeId, Guid.NewGuid(), postId)),
             new Seed<Like>(new(Guid.NewGuid(), Guid.NewGuid(), postId))
         ).Plant(memory);
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Delete<Like>(likeId);
         await branch.Commit();
 
@@ -75,8 +74,7 @@ public sealed class LikeCountingStoreTests
             new GreetingPost(formerPostId),
             new Seed<Like>(new(likeId, memberId, formerPostId))
         ).Plant(memory);
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Like(likeId, memberId, Guid.NewGuid())
         );

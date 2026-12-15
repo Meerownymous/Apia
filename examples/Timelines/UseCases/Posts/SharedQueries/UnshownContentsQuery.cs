@@ -17,7 +17,8 @@ public sealed class UnshownContentsQuery(IReadOnlyCollection<Post> posts) : Aggr
             .ToList();
         var blobIds = contents.Select(content => content.BlobId)
             .ToHashSet();
-        var shownIds = await recall.Matching<Post>(post => post.Contents.Any(content => blobIds.Contains(content.BlobId)))
+        var shownIds = await recall.Entities<Post>()
+            .Matching(post => post.Contents.Any(content => blobIds.Contains(content.BlobId)))
             .SelectMany(post => post.Contents.ToAsyncEnumerable())
             .Select(content => content.BlobId)
             .ToHashSetAsync();

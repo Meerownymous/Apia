@@ -22,7 +22,8 @@ public sealed class ScopedBranchTests
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch);
         var branch = await AuthorScopedBranch(askedIds, post);
-        await branch.Entity<Post>(post.PostId);
+        await branch.Entities<Post>()
+            .Entity(post.PostId);
         askedIds.Clear();
         await branch.Save(post with { Content = "still mine" });
 
@@ -35,7 +36,8 @@ public sealed class ScopedBranchTests
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch);
         var branch = await AuthorScopedBranch(askedIds, post);
-        await branch.Entity<Post>(post.PostId);
+        await branch.Entities<Post>()
+            .Entity(post.PostId);
         askedIds.Clear();
         await branch.Delete<Post>(post.PostId);
 
@@ -49,8 +51,7 @@ public sealed class ScopedBranchTests
             new RamMemory(new ExampleBlueprint())
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch);
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
         var branch =
@@ -61,9 +62,9 @@ public sealed class ScopedBranchTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            ).Branches()
-                .Branch();
-        await branch.Entity<Post>(post.PostId);
+            ).NewBranch();
+        await branch.Entities<Post>()
+            .Entity(post.PostId);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<Post>(post.PostId));
     }
@@ -83,7 +84,7 @@ public sealed class ScopedBranchTests
         var guard = new ProcessGuard(
             new SemaphoreSlim(1, 1)
         );
-        var branches = new StoreBranches(
+        var memorizing = new StoreMemorizing(
             new TurnTakingStores(guard, stores),
             identities,
             new TurnTakingCommit(
@@ -94,15 +95,15 @@ public sealed class ScopedBranchTests
                 )
             )
         );
-        var seedingBranch = branches.Branch();
+        var seedingBranch = memorizing.NewBranch();
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
-        return new ScopedBranches(
-            branches,
+        return new ScopedMemorizing(
+            memorizing,
             new EmptyScopes()
                 .With(
                     new AuthorScope(post.AuthorId)
                 )
-        ).Branch();
+        ).NewBranch();
     }
 }

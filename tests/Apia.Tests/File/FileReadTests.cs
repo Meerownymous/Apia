@@ -18,8 +18,7 @@ public sealed class FileReadTests
             new FileMemory(directory, new ExampleBlueprint())
         );
         var user = new User(Guid.NewGuid(), "seeded");
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(user);
         await seedingBranch.Commit();
         // The commit turn is taken from outside the memory and held for as long as the read is given to
@@ -30,7 +29,8 @@ public sealed class FileReadTests
             FileAccess.ReadWrite,
             FileShare.None
         );
-        var reading = memory.Entity<User>(user.UserId);
+        var reading = memory.Entities<User>()
+            .Entity(user.UserId);
 
         Assert.Same(
             reading,

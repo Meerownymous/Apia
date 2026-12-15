@@ -11,8 +11,8 @@ public static class RacingUseCaseSmarts
 {
     /// <summary>The use case, racing over these branches.</summary>
     public static IUseCase<IReadOnlyCollection<TWish>, IReadOnlyCollection<TOutcome>> RacingUseCase<TWish, TOutcome>(
-        this IBranches branches,
-        Func<IBranches, IUseCase<TWish, TOutcome>> branchesAsUseCase
+        this IMemorizing memorizing,
+        Func<IMemorizing, IUseCase<TWish, TOutcome>> branchesAsUseCase
     ) =>
-        new RacingUseCase<TWish, TOutcome>(branches, branchesAsUseCase);
+        new RacingUseCase<TWish, TOutcome>(memorizing, branchesAsUseCase);
 }

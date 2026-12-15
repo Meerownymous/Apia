@@ -18,15 +18,14 @@ public interface IStore<T>
     IAsyncEnumerable<T> All();
 
     /// <summary>
-    /// Every stored entity satisfying all given conditions, ascending by id as <see cref="All"/> streams them, every
-    /// one when none is given; the conditions are in Apia's condition language.
+    /// Every stored entity satisfying all given conditions in Apia's condition language, ascending by id; every one
+    /// when none is given.
     /// </summary>
     IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 
     /// <summary>
-    /// Stores the given entities under fresh versions and removes the given ids, all or nothing; where one of the given
-    /// reads has moved, nothing is written and <see cref="System.Data.DBConcurrencyException"/> is thrown, once the
-    /// store writes.
+    /// Stores the given entities under fresh versions and removes the ids, all or nothing; a moved read throws
+    /// <see cref="System.Data.DBConcurrencyException"/>, nothing written.
     /// </summary>
     Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads);
 }

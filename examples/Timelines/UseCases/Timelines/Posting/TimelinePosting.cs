@@ -8,12 +8,13 @@ using Timelines.UseCases.Posts;
 namespace Timelines.UseCases.Timelines.Posting;
 
 /// <summary>Posts a place, a link or a text into a timeline of the person.</summary>
-public sealed class TimelinePosting(IBranches branches, Func<DateTime> now)
+public sealed class TimelinePosting(IMemorizing memorizing, Func<DateTime> now)
     : UseCaseEnvelope<TimelinePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async (wish, answer) =>
     {
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         var known = await branch.Recall()
-            .Entity<Timeline>(wish.TimelineId)
+            .Entities<Timeline>()
+            .Entity(wish.TimelineId)
             .Match(timeline => true, _ => false);
         var post = NewPost(wish, now);
         return await answer.Require(known, () => new NoSuchTimeline(wish.TimelineId))

@@ -1,4 +1,5 @@
 using Apia.Identity;
+using Apia.Memory;
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
@@ -27,9 +28,8 @@ public sealed class BlobTests
             .Select(index => (byte)(index * 7 % 251))
             .ToArray();
         var id = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
-        await branch.Save(
+        var branch = memory.NewBranch();
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -38,7 +38,8 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var blob = await memory.Entity<AsBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
@@ -56,9 +57,8 @@ public sealed class BlobTests
             .Select(index => (byte)(index * 7 % 251))
             .ToArray();
         var id = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
-        await branch.Save(
+        var branch = memory.NewBranch();
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -67,7 +67,8 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var blob = await memory.Entity<AsBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
 
@@ -83,9 +84,8 @@ public sealed class BlobTests
             .Select(index => (byte)(index * 7 % 251))
             .ToArray();
         var id = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
-        await branch.Save(
+        var branch = memory.NewBranch();
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -94,7 +94,8 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var blob = await memory.Entity<AsBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
@@ -113,9 +114,8 @@ public sealed class BlobTests
             .Select(index => (byte)(index * 7 % 251))
             .ToArray();
         var id = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
-        await branch.Save(
+        var branch = memory.NewBranch();
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -124,7 +124,8 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var blob = await memory.Entity<AsBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         await stream.CopyToAsync(Stream.Null);
@@ -141,16 +142,16 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
-        await branch.Save(
+        var branch = memory.NewBranch();
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Blank"),
                 new GivenContent(new MemoryStream())
             )
         );
         await branch.Commit();
-        var blob = await memory.Entity<AsBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
@@ -165,9 +166,8 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
-        await branch.Save(
+        var branch = memory.NewBranch();
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -179,7 +179,8 @@ public sealed class BlobTests
 
         Assert.Equal(
             new Poster(id, "Night"),
-            await memory.Entity<AsBlob<Poster>>(id)
+            await memory.Entities<IBlob<Poster>>()
+                .Entity(id)
                 .Match(found => found.Details(), _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -190,9 +191,8 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var firstBranch = memory.Branches()
-            .Branch();
-        await firstBranch.Save(
+        var firstBranch = memory.NewBranch();
+        await firstBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -201,9 +201,8 @@ public sealed class BlobTests
             )
         );
         await firstBranch.Commit();
-        var secondBranch = memory.Branches()
-            .Branch();
-        await secondBranch.Save(
+        var secondBranch = memory.NewBranch();
+        await secondBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -212,7 +211,8 @@ public sealed class BlobTests
             )
         );
         await secondBranch.Commit();
-        var blob = await memory.Entity<AsBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
@@ -227,9 +227,8 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
-        await branch.Save(
+        var branch = memory.NewBranch();
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -237,7 +236,7 @@ public sealed class BlobTests
                 )
             )
         );
-        await branch.Save(
+        await branch.Save<IBlob<Scan>>(
             new AsBlob<Scan>(
                 new Scan(id, Guid.NewGuid()),
                 new GivenContent(
@@ -246,7 +245,8 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var blob = await memory.Entity<AsBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
@@ -261,9 +261,8 @@ public sealed class BlobTests
     {
         var id = Guid.NewGuid();
         var branch = memories.Memory(new EmptyWarps())
-            .Branches()
-            .Branch();
-        await branch.Save(
+            .NewBranch();
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -271,7 +270,8 @@ public sealed class BlobTests
                 )
             )
         );
-        var blob = await branch.Entity<AsBlob<Poster>>(id)
+        var blob = await branch.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
@@ -285,9 +285,8 @@ public sealed class BlobTests
     public async Task Entities_All_StreamsEveryCommittedBlob(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        var branch = memory.Branches()
-            .Branch();
-        await branch.Save(
+        var branch = memory.NewBranch();
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(Guid.NewGuid(), "Night"),
                 new GivenContent(
@@ -295,7 +294,7 @@ public sealed class BlobTests
                 )
             )
         );
-        await branch.Save(
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(Guid.NewGuid(), "Day"),
                 new GivenContent(
@@ -308,7 +307,8 @@ public sealed class BlobTests
         Assert.Equal(
             2,
             (
-                await memory.All<AsBlob<Poster>>()
+                await memory.Entities<IBlob<Poster>>()
+                    .All()
                     .ToListAsync()
             ).Count
         );
@@ -319,10 +319,9 @@ public sealed class BlobTests
     public async Task Entities_All_StreamsEachBlobItsOwnBytes_WhenOneCommitSavedHundreds(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 200))
-            await branch.Save(
+            await branch.Save<IBlob<Poster>>(
                 new AsBlob<Poster>(
                     new Poster(Guid.NewGuid(), $"poster-{index}"),
                     new GivenContent(
@@ -335,7 +334,8 @@ public sealed class BlobTests
         await branch.Commit();
         var matchCount = 0;
         await foreach (var blob in
-            memory.All<AsBlob<Poster>>()
+            memory.Entities<IBlob<Poster>>()
+                .All()
         )
         {
             using var reader = new StreamReader(
@@ -353,9 +353,8 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await memory.Branches()
-            .Branch()
-            .Save(
+        await memory.NewBranch()
+            .Save<IBlob<Poster>>(
                 new AsBlob<Poster>(
                     new Poster(id, "Night"),
                     new GivenContent(
@@ -365,7 +364,8 @@ public sealed class BlobTests
             );
 
         Assert.True(
-            await memory.Entity<AsBlob<Poster>>(id)
+            await memory.Entities<IBlob<Poster>>()
+                .Entity(id)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -376,19 +376,17 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(user);
         await seedingBranch.Commit();
-        var stale = memory.Branches()
-            .Branch();
-        await stale.Entity<User>(user.UserId);
-        var overtakingBranch = memory.Branches()
-            .Branch();
+        var stale = memory.NewBranch();
+        await stale.Entities<User>()
+            .Entity(user.UserId);
+        var overtakingBranch = memory.NewBranch();
         await overtakingBranch.Save(user with { Username = "Ralph" });
         await overtakingBranch.Commit();
         var id = Guid.NewGuid();
-        await stale.Save(
+        await stale.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -399,7 +397,8 @@ public sealed class BlobTests
         await stale.Commit();
 
         Assert.True(
-            await memory.Entity<AsBlob<Poster>>(id)
+            await memory.Entities<IBlob<Poster>>()
+                .Entity(id)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -410,9 +409,8 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>());
         var id = Guid.NewGuid();
-        var failingBranch = memory.Branches()
-            .Branch();
-        await failingBranch.Save(
+        var failingBranch = memory.NewBranch();
+        await failingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -426,7 +424,8 @@ public sealed class BlobTests
         await Record.ExceptionAsync(failingBranch.Commit);
 
         Assert.True(
-            await memory.Entity<AsBlob<Poster>>(id)
+            await memory.Entities<IBlob<Poster>>()
+                .Entity(id)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -437,9 +436,8 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var seedingBranch = memory.Branches()
-            .Branch();
-        await seedingBranch.Save(
+        var seedingBranch = memory.NewBranch();
+        await seedingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -448,12 +446,11 @@ public sealed class BlobTests
             )
         );
         await seedingBranch.Commit();
-        var stale = memory.Branches()
-            .Branch();
-        await stale.Entity<AsBlob<Poster>>(id);
-        var overtakingBranch = memory.Branches()
-            .Branch();
-        await overtakingBranch.Save(
+        var stale = memory.NewBranch();
+        await stale.Entities<IBlob<Poster>>()
+            .Entity(id);
+        var overtakingBranch = memory.NewBranch();
+        await overtakingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Day"),
                 new GivenContent(
@@ -478,10 +475,9 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var concert = new Concert(Guid.NewGuid(), "Gig", Guid.NewGuid());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(concert);
-        await branch.Save(
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(concert.PosterId, "Gig"),
                 new GivenContent(
@@ -490,11 +486,13 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var poster = await memory.Entity<Concert>(concert.ConcertId)
+        var poster = await memory.Entities<Concert>()
+            .Entity(concert.ConcertId)
             .Match(found => found.PosterId, _ => throw new InvalidOperationException("NotFound"));
 
         Assert.True(
-            await memory.Entity<AsBlob<Poster>>(poster)
+            await memory.Entities<IBlob<Poster>>()
+                .Entity(poster)
                 .Match(blob => true, _ => false)
         );
     }
@@ -505,20 +503,18 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(user);
         await seedingBranch.Commit();
-        var stale = memory.Branches()
-            .Branch();
-        await stale.Entity<User>(user.UserId);
-        var overtakingBranch = memory.Branches()
-            .Branch();
+        var stale = memory.NewBranch();
+        await stale.Entities<User>()
+            .Entity(user.UserId);
+        var overtakingBranch = memory.NewBranch();
         await overtakingBranch.Save(user with { Username = "Ralph" });
         await overtakingBranch.Commit();
         var concert = new Concert(Guid.NewGuid(), "Gig", Guid.NewGuid());
         await stale.Save(concert);
-        await stale.Save(
+        await stale.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(concert.PosterId, "Gig"),
                 new GivenContent(
@@ -527,14 +523,16 @@ public sealed class BlobTests
             )
         );
         await stale.Commit();
-        var entity = await memory.Entity<Concert>(concert.ConcertId)
+        var entity = await memory.Entities<Concert>()
+            .Entity(concert.ConcertId)
             .Match(concert => true, _ => false);
 
         Assert.Equal(
             (false, false),
             (
                 entity,
-                await memory.Entity<AsBlob<Poster>>(concert.PosterId)
+                await memory.Entities<IBlob<Poster>>()
+                    .Entity(concert.PosterId)
                     .Match(blob => true, _ => false)
             )
         );
@@ -546,9 +544,8 @@ public sealed class BlobTests
     {
         var askedCounts = new List<int>();
         await memories.Memory(new EmptyWarps())
-            .Branches()
-            .Branch()
-            .Save(
+            .NewBranch()
+            .Save<IBlob<Poster>>(
                 new AsBlob<Poster>(
                     new Poster(Guid.NewGuid(), "Night"),
                     new GivenContent(
@@ -567,7 +564,8 @@ public sealed class BlobTests
         var memory = memories.Memory(new EmptyWarps());
 
         Assert.Throws<InvalidOperationException>(() =>
-            memory.Matching<AsBlob<Poster>>(blob => blob.Details().Title == "Night")
+            memory.Entities<IBlob<Poster>>()
+                .Matching(blob => blob.Details().Title == "Night")
         );
     }
 
@@ -578,9 +576,9 @@ public sealed class BlobTests
         var memory = memories.Memory(new EmptyWarps());
 
         Assert.Throws<InvalidOperationException>(() =>
-            memory.Branches()
-                .Branch()
-                .Matching<AsBlob<Poster>>(blob => blob.Details().Title == "Night")
+            memory.NewBranch()
+                .Entities<IBlob<Poster>>()
+                .Matching(blob => blob.Details().Title == "Night")
         );
     }
 
@@ -590,10 +588,9 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var concert = new Concert(Guid.NewGuid(), "Gig", Guid.NewGuid());
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(concert);
-        await seedingBranch.Save(
+        await seedingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(concert.PosterId, "Gig"),
                 new GivenContent(
@@ -602,13 +599,13 @@ public sealed class BlobTests
             )
         );
         await seedingBranch.Commit();
-        var deletingBranch = memory.Branches()
-            .Branch();
+        var deletingBranch = memory.NewBranch();
         await deletingBranch.Delete<Concert>(concert.ConcertId);
         await deletingBranch.Commit();
 
         Assert.True(
-            await memory.Entity<AsBlob<Poster>>(concert.PosterId)
+            await memory.Entities<IBlob<Poster>>()
+                .Entity(concert.PosterId)
                 .Match(blob => true, _ => false)
         );
     }
@@ -619,9 +616,8 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var seedingBranch = memory.Branches()
-            .Branch();
-        await seedingBranch.Save(
+        var seedingBranch = memory.NewBranch();
+        await seedingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -630,13 +626,13 @@ public sealed class BlobTests
             )
         );
         await seedingBranch.Commit();
-        var deletingBranch = memory.Branches()
-            .Branch();
-        await deletingBranch.Delete<AsBlob<Poster>>(id);
+        var deletingBranch = memory.NewBranch();
+        await deletingBranch.Delete<IBlob<Poster>>(id);
         await deletingBranch.Commit();
 
         Assert.True(
-            await memory.Entity<AsBlob<Poster>>(id)
+            await memory.Entities<IBlob<Poster>>()
+                .Entity(id)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -647,9 +643,8 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var seedingBranch = memory.Branches()
-            .Branch();
-        await seedingBranch.Save(
+        var seedingBranch = memory.NewBranch();
+        await seedingBranch.Save<IBlob<Scan>>(
             new AsBlob<Scan>(
                 new Scan(id, Guid.NewGuid()),
                 new GivenContent(
@@ -665,9 +660,10 @@ public sealed class BlobTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new BlobOwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
+                        new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
                     )
-            ).Entity<AsBlob<Scan>>(id)
+            ).Entities<IBlob<Scan>>()
+                .Entity(id)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -678,9 +674,8 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var seedingBranch = memory.Branches()
-            .Branch();
-        await seedingBranch.Save(
+        var seedingBranch = memory.NewBranch();
+        await seedingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -696,9 +691,10 @@ public sealed class BlobTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new BlobOwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
+                        new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
                     )
-            ).Entity<AsBlob<Poster>>(id)
+            ).Entities<IBlob<Poster>>()
+                .Entity(id)
                 .Match(blob => true, _ => false)
         );
     }
@@ -712,9 +708,8 @@ public sealed class BlobTests
         var branch = memories.Memory(
             new EmptyWarps(),
             new WriteAndRemovalNotingContents(given, writtenLocations, [])
-        ).Branches()
-            .Branch();
-        await branch.Save(
+        ).NewBranch();
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(Guid.NewGuid(), "Night"),
                 new GivenContent(
@@ -743,10 +738,9 @@ public sealed class BlobTests
             new EmptyWarps(),
             new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed)
         );
-        var savingBranch = memory.Branches()
-            .Branch();
+        var savingBranch = memory.NewBranch();
         foreach (var id in ids)
-            await savingBranch.Save(
+            await savingBranch.Save<IBlob<Poster>>(
                 new AsBlob<Poster>(
                     new Poster(id, "Night"),
                     new GivenContent(
@@ -755,10 +749,9 @@ public sealed class BlobTests
                 )
             );
         await savingBranch.Commit();
-        var replacingBranch = memory.Branches()
-            .Branch();
+        var replacingBranch = memory.NewBranch();
         foreach (var id in ids)
-            await replacingBranch.Save(
+            await replacingBranch.Save<IBlob<Poster>>(
                 new AsBlob<Poster>(
                     new Poster(id, "Night"),
                     new GivenContent(
@@ -786,9 +779,8 @@ public sealed class BlobTests
             new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed)
         );
         var id = Guid.NewGuid();
-        var seedingBranch = memory.Branches()
-            .Branch();
-        await seedingBranch.Save(
+        var seedingBranch = memory.NewBranch();
+        await seedingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -797,12 +789,11 @@ public sealed class BlobTests
             )
         );
         await seedingBranch.Commit();
-        var replacingBranches = new List<IBranch>();
+        var replacingMemorizing = new List<IBranch>();
         for (var number = 0; number < 16; number++)
         {
-            var branch = memory.Branches()
-                .Branch();
-            await branch.Save(
+            var branch = memory.NewBranch();
+            await branch.Save<IBlob<Poster>>(
                 new AsBlob<Poster>(
                     new Poster(id, "Day"),
                     new GivenContent(
@@ -810,10 +801,10 @@ public sealed class BlobTests
                     )
                 )
             );
-            replacingBranches.Add(branch);
+            replacingMemorizing.Add(branch);
         }
         await Task.WhenAll(
-            replacingBranches.Select(branch => Task.Run(branch.Commit))
+            replacingMemorizing.Select(branch => Task.Run(branch.Commit))
         );
 
         Assert.Single(
@@ -829,9 +820,8 @@ public sealed class BlobTests
             new EmptyWarps()
         );
         var id = Guid.NewGuid();
-        var lateBranch = memory.Branches()
-            .Branch();
-        await lateBranch.Save(
+        var lateBranch = memory.NewBranch();
+        await lateBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -839,9 +829,8 @@ public sealed class BlobTests
                 )
             )
         );
-        var overtakingBranch = memory.Branches()
-            .Branch();
-        await overtakingBranch.Save(
+        var overtakingBranch = memory.NewBranch();
+        await overtakingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -865,9 +854,8 @@ public sealed class BlobTests
             new EmptyWarps()
         );
         var id = Guid.NewGuid();
-        var seedingBranch = memory.Branches()
-            .Branch();
-        await seedingBranch.Save(
+        var seedingBranch = memory.NewBranch();
+        await seedingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -876,12 +864,10 @@ public sealed class BlobTests
             )
         );
         await seedingBranch.Commit();
-        var lateBranch = memory.Branches()
-            .Branch();
-        await lateBranch.Delete<AsBlob<Poster>>(id);
-        var overtakingBranch = memory.Branches()
-            .Branch();
-        await overtakingBranch.Save(
+        var lateBranch = memory.NewBranch();
+        await lateBranch.Delete<IBlob<Poster>>(id);
+        var overtakingBranch = memory.NewBranch();
+        await overtakingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -905,9 +891,8 @@ public sealed class BlobTests
             new EmptyWarps()
         );
         var id = Guid.NewGuid();
-        var seedingBranch = memory.Branches()
-            .Branch();
-        await seedingBranch.Save(
+        var seedingBranch = memory.NewBranch();
+        await seedingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -916,10 +901,9 @@ public sealed class BlobTests
             )
         );
         await seedingBranch.Commit();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await Record.ExceptionAsync(() =>
-            branch.Save(
+            branch.Save<IBlob<Poster>>(
                 new AsBlob<Poster>(
                     new Poster(id, "Day"),
                     new StoredContent(new RamContents(), Guid.NewGuid())
@@ -927,7 +911,8 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var blob = await memory.Entity<AsBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
@@ -950,9 +935,8 @@ public sealed class BlobTests
             )
         );
         var id = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
-        await branch.Save(
+        var branch = memory.NewBranch();
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -961,7 +945,8 @@ public sealed class BlobTests
             )
         );
         await Record.ExceptionAsync(branch.Commit);
-        var blob = await memory.Entity<AsBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
@@ -981,18 +966,16 @@ public sealed class BlobTests
             new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed)
         );
         var user = new User(Guid.NewGuid(), "Ada");
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(user);
         await seedingBranch.Commit();
-        var stale = memory.Branches()
-            .Branch();
-        await stale.Entity<User>(user.UserId);
-        var overtakingBranch = memory.Branches()
-            .Branch();
+        var stale = memory.NewBranch();
+        await stale.Entities<User>()
+            .Entity(user.UserId);
+        var overtakingBranch = memory.NewBranch();
         await overtakingBranch.Save(user with { Username = "Ralph" });
         await overtakingBranch.Commit();
-        await stale.Save(
+        await stale.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(Guid.NewGuid(), "Night"),
                 new GivenContent(
@@ -1015,9 +998,8 @@ public sealed class BlobTests
             new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed),
             new AsIdentity<Poster>(poster => poster.PosterId),
             memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>())
-        ).Branches()
-            .Branch();
-        await failingBranch.Save(
+        ).NewBranch();
+        await failingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(Guid.NewGuid(), "Night"),
                 new GivenContent(
@@ -1044,9 +1026,8 @@ public sealed class BlobTests
             new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed)
         );
         var id = Guid.NewGuid();
-        var seedingBranch = memory.Branches()
-            .Branch();
-        await seedingBranch.Save(
+        var seedingBranch = memory.NewBranch();
+        await seedingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -1055,9 +1036,8 @@ public sealed class BlobTests
             )
         );
         await seedingBranch.Commit();
-        var replacingBranch = memory.Branches()
-            .Branch();
-        await replacingBranch.Save(
+        var replacingBranch = memory.NewBranch();
+        await replacingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Day"),
                 new GivenContent(
@@ -1081,9 +1061,8 @@ public sealed class BlobTests
             new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed)
         );
         var id = Guid.NewGuid();
-        var seedingBranch = memory.Branches()
-            .Branch();
-        await seedingBranch.Save(
+        var seedingBranch = memory.NewBranch();
+        await seedingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -1092,9 +1071,8 @@ public sealed class BlobTests
             )
         );
         await seedingBranch.Commit();
-        var deletingBranch = memory.Branches()
-            .Branch();
-        await deletingBranch.Delete<AsBlob<Poster>>(id);
+        var deletingBranch = memory.NewBranch();
+        await deletingBranch.Delete<IBlob<Poster>>(id);
         await deletingBranch.Commit();
 
         Assert.Equal(writtenLocations, removed);
@@ -1110,9 +1088,8 @@ public sealed class BlobTests
         var branch = memories.Memory(
             new EmptyWarps(),
             new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed)
-        ).Branches()
-            .Branch();
-        await branch.Save(
+        ).NewBranch();
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -1120,7 +1097,7 @@ public sealed class BlobTests
                 )
             )
         );
-        await branch.Save(
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Day"),
                 new GivenContent(
@@ -1143,9 +1120,8 @@ public sealed class BlobTests
         var branch = memories.Memory(
             new EmptyWarps(),
             new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed)
-        ).Branches()
-            .Branch();
-        await branch.Save(
+        ).NewBranch();
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -1153,7 +1129,7 @@ public sealed class BlobTests
                 )
             )
         );
-        await branch.Delete<AsBlob<Poster>>(id);
+        await branch.Delete<IBlob<Poster>>(id);
         await branch.Commit();
 
         Assert.Equal(writtenLocations, removed);
@@ -1170,9 +1146,8 @@ public sealed class BlobTests
             new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed)
         );
         var id = Guid.NewGuid();
-        var seedingBranch = memory.Branches()
-            .Branch();
-        await seedingBranch.Save(
+        var seedingBranch = memory.NewBranch();
+        await seedingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -1181,13 +1156,12 @@ public sealed class BlobTests
             )
         );
         await seedingBranch.Commit();
-        var stale = memory.Branches()
-            .Branch();
-        await stale.Entity<AsBlob<Poster>>(id);
-        await stale.Delete<AsBlob<Poster>>(id);
-        var overtakingBranch = memory.Branches()
-            .Branch();
-        await overtakingBranch.Save(
+        var stale = memory.NewBranch();
+        await stale.Entities<IBlob<Poster>>()
+            .Entity(id);
+        await stale.Delete<IBlob<Poster>>(id);
+        var overtakingBranch = memory.NewBranch();
+        await overtakingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Day"),
                 new GivenContent(
@@ -1207,9 +1181,8 @@ public sealed class BlobTests
     {
         var id = Guid.NewGuid();
         var branch = memories.Memory(new EmptyWarps())
-            .Branches()
-            .Branch();
-        await branch.Save(
+            .NewBranch();
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -1220,7 +1193,7 @@ public sealed class BlobTests
 
         Assert.Equal(
             [
-                new Changed(typeof(AsBlob<Poster>), id)
+                new Changed(typeof(IBlob<Poster>), id)
             ],
             await branch.Commit()
                 .Match(committed => committed.Changes, stale => stale.Changes)
@@ -1233,9 +1206,8 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var seedingBranch = memory.Branches()
-            .Branch();
-        await seedingBranch.Save(
+        var seedingBranch = memory.NewBranch();
+        await seedingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -1244,15 +1216,14 @@ public sealed class BlobTests
             )
         );
         await seedingBranch.Commit();
-        var stale = memory.Branches()
-            .Branch();
-        await stale.Entity<AsBlob<Poster>>(id);
+        var stale = memory.NewBranch();
+        await stale.Entities<IBlob<Poster>>()
+            .Entity(id);
         await stale.Save(
             new Concert(Guid.NewGuid(), "Gig", id)
         );
-        var overtakingBranch = memory.Branches()
-            .Branch();
-        await overtakingBranch.Save(
+        var overtakingBranch = memory.NewBranch();
+        await overtakingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Day"),
                 new GivenContent(
@@ -1264,7 +1235,7 @@ public sealed class BlobTests
 
         Assert.Equal(
             [
-                new Changed(typeof(AsBlob<Poster>), id)
+                new Changed(typeof(IBlob<Poster>), id)
             ],
             await stale.Commit()
                 .Match(_ => [], outcome => outcome.Changes)
@@ -1277,9 +1248,8 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
-        await branch.Save(
+        var branch = memory.NewBranch();
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -1287,7 +1257,7 @@ public sealed class BlobTests
                 )
             )
         );
-        await branch.Save(
+        await branch.Save<IBlob<Scan>>(
             new AsBlob<Scan>(
                 new Scan(id, Guid.NewGuid()),
                 new GivenContent(
@@ -1298,14 +1268,17 @@ public sealed class BlobTests
         await branch.Commit();
 
         Assert.True(
-            await memory.Projection(
-                new AsProjectionQuery<bool>(async recall =>
-                    await recall.Entity<AsBlob<Poster>>(id)
-                        .Match(blob => true, _ => false)
-                    && await recall.Entity<AsBlob<Scan>>(id)
-                        .Match(blob => true, _ => false)
+            await memory.Recall()
+                .Projection(
+                    new AsProjectionQuery<bool>(async recall =>
+                        await recall.Entities<IBlob<Poster>>()
+                            .Entity(id)
+                            .Match(blob => true, _ => false)
+                        && await recall.Entities<IBlob<Scan>>()
+                            .Entity(id)
+                            .Match(blob => true, _ => false)
+                    )
                 )
-            )
         );
     }
 
@@ -1315,9 +1288,8 @@ public sealed class BlobTests
     {
         var id = Guid.NewGuid();
         var branch = memories.Memory(new EmptyWarps())
-            .Branches()
-            .Branch();
-        await branch.Save(
+            .NewBranch();
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -1327,12 +1299,14 @@ public sealed class BlobTests
         );
 
         Assert.True(
-            await branch.Projection(
-                new AsProjectionQuery<bool>(async recall =>
-                    await recall.Entity<AsBlob<Poster>>(id)
-                        .Match(blob => true, _ => false)
+            await branch.Recall()
+                .Projection(
+                    new AsProjectionQuery<bool>(async recall =>
+                        await recall.Entities<IBlob<Poster>>()
+                            .Entity(id)
+                            .Match(blob => true, _ => false)
+                    )
                 )
-            )
         );
     }
 
@@ -1347,9 +1321,8 @@ public sealed class BlobTests
             )
         );
         var id = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
-        await branch.Save(
+        var branch = memory.NewBranch();
+        await branch.Save<IBlob<Scan>>(
             new AsBlob<Scan>(
                 new Scan(id, Guid.NewGuid()),
                 new GivenContent(
@@ -1358,7 +1331,7 @@ public sealed class BlobTests
             )
         );
         // The second save replaces the raw data of the first, which the commit then removes.
-        await branch.Save(
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -1366,7 +1339,7 @@ public sealed class BlobTests
                 )
             )
         );
-        await branch.Save(
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Day"),
                 new GivenContent(
@@ -1375,7 +1348,8 @@ public sealed class BlobTests
             )
         );
         await Record.ExceptionAsync(branch.Commit);
-        var blob = await memory.Entity<AsBlob<Scan>>(id)
+        var blob = await memory.Entities<IBlob<Scan>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
@@ -1394,9 +1368,8 @@ public sealed class BlobTests
             new FirstRemovalFailingContents(
                 new RamContents()
             )
-        ).Branches()
-            .Branch();
-        await branch.Save(
+        ).NewBranch();
+        await branch.Save<IBlob<Scan>>(
             new AsBlob<Scan>(
                 new Scan(id, Guid.NewGuid()),
                 new GivenContent(
@@ -1405,7 +1378,7 @@ public sealed class BlobTests
             )
         );
         // The second save replaces the raw data of the first, which the commit then removes.
-        await branch.Save(
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -1413,7 +1386,7 @@ public sealed class BlobTests
                 )
             )
         );
-        await branch.Save(
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Day"),
                 new GivenContent(
@@ -1438,9 +1411,8 @@ public sealed class BlobTests
             new ReadSizeNotingContents(new RamContents(), askedCounts)
         );
         var id = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
-        await branch.Save(
+        var branch = memory.NewBranch();
+        await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(
@@ -1449,7 +1421,8 @@ public sealed class BlobTests
             )
         );
         await branch.Commit();
-        var blob = await memory.Entity<AsBlob<Poster>>(id)
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
         await using var stream = await blob.Stream();
         await stream.ReadExactlyAsync(new byte[16]);
@@ -1467,13 +1440,12 @@ public sealed class BlobTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new BlobOwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
+                        new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
                     )
-            ).Branches()
-                .Branch();
+            ).NewBranch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
-            await branch.Save(
+            await branch.Save<IBlob<Scan>>(
                 new AsBlob<Scan>(
                     new Scan(Guid.NewGuid(), Guid.NewGuid()),
                     new GivenContent(
@@ -1490,9 +1462,8 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var seedingBranch = memory.Branches()
-            .Branch();
-        await seedingBranch.Save(
+        var seedingBranch = memory.NewBranch();
+        await seedingBranch.Save<IBlob<Scan>>(
             new AsBlob<Scan>(
                 new Scan(id, Guid.NewGuid()),
                 new GivenContent(
@@ -1507,11 +1478,259 @@ public sealed class BlobTests
                 new EmptyWarps(),
                 new EmptyScopes()
                     .With(
-                        new BlobOwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
+                        new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
                     )
-            ).Branches()
-                .Branch();
+            ).NewBranch();
 
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<AsBlob<Scan>>(id));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<IBlob<Scan>>(id));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Blob_Stream_Throws_WhenACommitReplacedItsDetailsSinceItWasRead(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await Commit(
+            memory,
+            new Poster(id, "Night"),
+            [1, 2, 3]
+        );
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await Commit(
+            memory,
+            new Poster(id, "Day"),
+            [4, 5, 6]
+        );
+
+        Assert.Contains(
+            "Read the blob again",
+            (await Assert.ThrowsAsync<InvalidOperationException>(blob.Stream)).Message
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Blob_Stream_GivesTheLaterBytes_WhenACommitReplacedOnlyItsRawDataSinceItWasRead(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await Commit(
+            memory,
+            new Poster(id, "Night"),
+            [1, 2, 3]
+        );
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await Commit(
+            memory,
+            new Poster(id, "Night"),
+            [4, 5, 6]
+        );
+        await using var stream = await blob.Stream();
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy);
+
+        Assert.Equal([4, 5, 6], copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task ScopedRecall_Matching_FindsTheDetailsOfTheBlobsTheScopeIncludes(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var owner = Guid.NewGuid();
+        var owned = new Scan(Guid.NewGuid(), owner);
+        var branch = memory.NewBranch();
+        foreach (var scan in new[] { owned, new Scan(Guid.NewGuid(), Guid.NewGuid()) })
+            await branch.Save(
+                new AsBlob<Scan>(
+                    scan,
+                    new GivenContent(
+                        new MemoryStream([1])
+                    )
+                )
+            );
+        await branch.Commit();
+
+        Assert.Equal(
+            [owned],
+            await new ScopedMemory(
+                memory,
+                new EmptyWarps(),
+                new EmptyScopes()
+                    .With(
+                        new OwnerScope<Scan>(scan => scan.OwnerId, owner)
+                    )
+            ).Entities<Scan>()
+                .Matching(scan => scan.ScanId != Guid.Empty)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Memory_KeepsSeveralBlobs_OfOneEntity(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var concert = Guid.NewGuid();
+        await Commit(
+            memory,
+            new Recording(Guid.NewGuid(), concert, DateTime.UnixEpoch, 60m, ["Ada"]),
+            [1]
+        );
+        await Commit(
+            memory,
+            new Recording(Guid.NewGuid(), concert, DateTime.UnixEpoch, 90m, ["Ada"]),
+            [2]
+        );
+        var raw = new List<byte>();
+        await foreach (var recording in
+            memory.Entities<Recording>()
+                .Matching(recording => recording.ConcertId == concert)
+        )
+            raw.AddRange(
+                await Streamed(
+                    await memory.Entities<IBlob<Recording>>()
+                        .Entity(recording.RecordingId)
+                        .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                )
+            );
+
+        Assert.Equal(
+            new byte[] { 1, 2 },
+            raw.Order()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Blob_Stream_GivesItsBytes_ForDetailsHoldingATimeADecimalAndAnArray(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await Commit(
+            memory,
+            new Recording(id, Guid.NewGuid(), DateTime.UtcNow, 61.50m, ["Ada", "Grace"]),
+            [7, 8]
+        );
+
+        Assert.Equal(
+            [7, 8],
+            await Streamed(
+                await memory.Entities<IBlob<Recording>>()
+                    .Entity(id)
+                    .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+            )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Blob_Stream_GivesItsBytes_AfterItsDetailsAloneWereSaved(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await Commit(
+            memory,
+            new Poster(id, "Night"),
+            [1, 2, 3]
+        );
+        var branch = memory.NewBranch();
+        await branch.Save(
+            new Poster(id, "Day")
+        );
+        await branch.Commit();
+
+        Assert.Equal(
+            [1, 2, 3],
+            await Streamed(
+                await memory.Entities<IBlob<Poster>>()
+                    .Entity(id)
+                    .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+            )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Branch_Save_Throws_ForDetailsWithoutABlob(IFreshMemories memories)
+    {
+        var branch = memories.Memory(new EmptyWarps())
+            .NewBranch();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            branch.Save(
+                new Poster(Guid.NewGuid(), "Night")
+            )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Branch_Commit_RemovesTheRawData_WhenTheDetailsAloneWereDeleted(IFreshMemories memories)
+    {
+        var writtenLocations = new List<Guid>();
+        var removed = new List<Guid>();
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            new WriteAndRemovalNotingContents(new RamContents(), writtenLocations, removed)
+        );
+        var id = Guid.NewGuid();
+        await Commit(
+            memory,
+            new Poster(id, "Night"),
+            [1]
+        );
+        var branch = memory.NewBranch();
+        await branch.Delete<Poster>(id);
+        await branch.Commit();
+
+        Assert.Equal(writtenLocations, removed);
+    }
+
+    [Fact]
+    public void ScopesWith_Scope_KeepsTheRuleGivenForBlobs_OverTheRuleOfTheirDetails()
+    {
+        var blobs = new OwnerScope<IBlob<Scan>>(blob => blob.Details().OwnerId, Guid.NewGuid());
+
+        Assert.Same(
+            blobs,
+            new EmptyScopes()
+                .With(blobs)
+                .With(
+                    new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
+                ).Scope<IBlob<Scan>>()
+                .Match(scope => scope, _ => throw new InvalidOperationException("None"))
+        );
+    }
+
+    /// <summary>The bytes the given blob streams.</summary>
+    private static async Task<byte[]> Streamed<TDetails>(IBlob<TDetails> blob)
+    {
+        await using var stream = await blob.Stream();
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy);
+        return copy.ToArray();
+    }
+
+    /// <summary>Commits a blob of the given details and raw data.</summary>
+    private static async Task Commit<TDetails>(IMemory memory, TDetails details, byte[] raw)
+    {
+        var branch = memory.NewBranch();
+        await branch.Save<IBlob<TDetails>>(
+            new AsBlob<TDetails>(
+                details,
+                new GivenContent(
+                    new MemoryStream(raw)
+                )
+            )
+        );
+        await branch.Commit();
     }
 }

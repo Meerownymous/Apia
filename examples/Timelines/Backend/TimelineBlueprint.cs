@@ -9,10 +9,7 @@ using Timelines.UseCases.Videos;
 
 namespace Timelines.Backend;
 
-/// <summary>
-/// The timeline entities, timelines by their owners, posts by their owners and by their timelines, tags by their owners
-/// and labels and by their posts, the pictures of images and the footage of videos in the given contents.
-/// </summary>
+/// <summary>The timelines, posts, tags, images and videos, with pictures and footage kept in the given contents.</summary>
 public sealed class TimelineBlueprint(IContents contents) : BlueprintEnvelope(
     new EntityBlueprint<Timeline>(
         new TimelineIdentity(),

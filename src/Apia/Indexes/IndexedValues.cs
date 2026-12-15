@@ -6,9 +6,7 @@ using Apia.Memory.Store;
 namespace Apia.Indexes;
 
 /// <summary>
-/// The values each of the given conditions asks the first member of one of the given indexes for, by == or by Contains
-/// over an array or a list, in the order the conditions ask; a part joined by || or under ! asks none, and neither does a
-/// member whose values equal otherwise than by Equals.
+/// The values the given conditions ask of an index's first member by == or Contains; a part under || or ! asks none.
 /// </summary>
 public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnumerable<Expression<Func<T, bool>>> conditions)
     : ReadOnlyCollectionEnvelope<MemberValues>(() =>
@@ -40,10 +38,7 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
             _ => []
         };
 
-    /// <summary>
-    /// The values asked of the member, where it is one of the members, its values equal by Equals as by ==, and the values
-    /// are an array or a list of its own kind; none otherwise.
-    /// </summary>
+    /// <summary>The values asked of the member, where it is indexed and compares by Equals; none otherwise.</summary>
     private static IEnumerable<MemberValues> Asked(Expression member, IEnumerable values, IReadOnlySet<MemberInfo> members) =>
         member is MemberExpression { Expression: ParameterExpression } own && members.Contains(own.Member) && IsPlainValue(own.Type) && AreOwnValues(values, own.Type)
             ? [

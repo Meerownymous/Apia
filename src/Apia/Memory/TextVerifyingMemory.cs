@@ -7,19 +7,19 @@ using System.Text.Json.Serialization;
 namespace Apia.Memory;
 
 /// <summary>
-/// The given memory, whose branches take the entities with storable texts alone; a save of any other throws
-/// InvalidOperationException naming the entity and where in it the text stands.
+/// The given memory, where the save of an entity with an unstorable text throws InvalidOperationException naming the
+/// entity and the text's place.
 /// </summary>
 public sealed class TextVerifyingMemory(IMemory inner)
     : MemoryEnvelope(() =>
         new AsMemory(
             inner.Recall(),
-            new TextVerifyingBranches(inner.Branches())
+            new TextVerifyingMemorizing(inner.Memorizing())
         )
     )
 {
-    /// <summary>The given branches, each taking storable texts alone.</summary>
-    private sealed class TextVerifyingBranches(IBranches inner) : IBranches
+    /// <summary>The given memorizing, whose branches take storable texts alone.</summary>
+    private sealed class TextVerifyingMemorizing(IMemorizing inner) : IMemorizing
     {
         // System.Text.Json keeps what it learns of an entity in these options, so all branches share them.
         private readonly JsonSerializerOptions options = new()
@@ -32,7 +32,7 @@ public sealed class TextVerifyingMemory(IMemory inner)
             }
         };
 
-        public IBranch Branch() => new TextVerifyingBranch(inner.Branch(), options);
+        public IBranch NewBranch() => new TextVerifyingBranch(inner.NewBranch(), options);
     }
 
     /// <summary>The given branch, taking the entities whose texts pass the converters of the options.</summary>
@@ -93,7 +93,10 @@ public sealed class TextVerifyingMemory(IMemory inner)
         private string StorableText(T value)
         {
             var text = valueAsText(value);
-            return text.IsStorable() ? text : throw new JsonException($"The text of this {typeof(T).Name} is not storable.");
+            return new IsStorable(text)
+                .Holds()
+                    ? text
+                    : throw new JsonException($"The text of this {typeof(T).Name} is not storable.");
         }
     }
 #pragma warning restore APIA1003

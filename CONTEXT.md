@@ -31,7 +31,7 @@ the id is one. It changes only how fast a **Memory** answers.
 _Avoid_: Lookup, key
 
 **Memory**:
-The one object an application's state goes through, handed out as a **Recall** or as **Branches**
+The one object an application's state goes through, handed out as a **Recall** or as a **Memorizing**
 (`IMemory`; `RamMemory`, `FileMemory`, `PostgresMemory`).
 _Avoid_: Repository, context, store
 
@@ -91,7 +91,11 @@ _Avoid_: Specialised store, targeted store, change set store
 
 **Branch**:
 A unit of work and the way to write: reads through it see its staged changes, and a commit makes them
-real (`IBranches` hands them out).
+real (`IMemorizing` gives a new one).
+
+**Memorizing**:
+The side of a **Memory** that takes changes: it gives a new **Branch** for each unit of work (`IMemorizing`).
+_Avoid_: Branches, entry, writing
 
 **Turn**:
 The use of a memory's stores for one piece of work, shared by as many pieces as the medium carries
@@ -147,9 +151,14 @@ _Avoid_: View
 
 **Warp**:
 A backend-specific implementation of a **Query**, chosen at composition, reaching the same answer by a
-shorter way. Says which **Scopes** it bypasses; within those the **Query** answers itself. A **Query** it answers
-in a **Branch** is a **Question**.
+shorter way. Is handed the **Scopes** it answers within and narrows every entity it reads by them. A **Query** it
+answers in a **Branch** is a **Question**.
 _Avoid_: Override, Boost, Speedup
+
+**Terms**:
+The values a **Query** asks with, as a record nested in it, handed to the **Warp** made for them; empty where the
+**Query** asks with no values. A **Query** that no **Warp** answers has none ([ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md)).
+_Avoid_: Parameters, Arguments, Wish (the request of a use case)
 
 **Scope**:
 The rule deciding which entities are visible, writable and deletable, such as those of the signed-in user. An entity

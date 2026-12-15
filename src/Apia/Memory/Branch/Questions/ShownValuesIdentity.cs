@@ -11,8 +11,8 @@ using OneOf;
 namespace Apia.Memory.Branch.Questions;
 
 /// <summary>
-/// An identity of results by the values they show, each value as what it is at run time; a result that shows none, or
-/// that JSON refuses, gets a fresh id each time.
+/// An identity of results by the values they show; a result that shows none, or that JSON refuses, gets a fresh id
+/// each time.
 /// </summary>
 public sealed class ShownValuesIdentity<T> : IIdentity<T>
 {
@@ -55,7 +55,10 @@ public sealed class ShownValuesIdentity<T> : IIdentity<T>
         return values;
     }
 
-    /// <summary>Writes the values this one shows: a union the outcome it holds, a collection its elements, an object its members.</summary>
+    /// <summary>
+    /// Writes the values this one shows: a union the outcome it holds, a collection its elements, an object its
+    /// members.
+    /// </summary>
     private void WriteValue(Utf8JsonWriter json, object? value)
     {
         if (IsAbsent(value))

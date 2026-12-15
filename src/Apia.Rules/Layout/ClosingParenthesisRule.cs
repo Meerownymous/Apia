@@ -8,8 +8,7 @@ using Microsoft.CodeAnalysis.Text;
 namespace Apia.Rules.Layout;
 
 /// <summary>
-/// Reports a ")" closing a pair that spans lines, unless it begins its line, behind at most other closing signs, at the
-/// indentation of the line holding its "(".
+/// Reports a ")" of a pair that spans lines, unless it begins its line at the indentation of the line of its "(".
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ClosingParenthesisRule : DiagnosticAnalyzer
@@ -55,7 +54,7 @@ public sealed class ClosingParenthesisRule : DiagnosticAnalyzer
     private static bool IsClosing(SyntaxToken token) =>
         token.IsKind(SyntaxKind.CloseParenToken) && !token.IsMissing;
 
-    /// <summary>Whether the pair stands on one line, or its ")" begins a line indented as the line of its "(".</summary>
+    /// <summary>Whether the pair is on one line, or its ")" begins a line indented as the line of its "(".</summary>
     private static bool IsLevel(SourceText text, SyntaxToken openingSign, SyntaxToken closingSign) =>
         SharesLine(
             text.Lines.GetLineFromPosition(openingSign.SpanStart),
@@ -72,7 +71,7 @@ public sealed class ClosingParenthesisRule : DiagnosticAnalyzer
     private static bool SharesLine(TextLine openingLine, TextLine closingLine) =>
         openingLine.LineNumber == closingLine.LineNumber;
 
-    /// <summary>Whether nothing but closing signs stands before the token on its line.</summary>
+    /// <summary>Whether nothing but closing signs is before the token on its line.</summary>
     private static bool BeginsItsLine(SourceText text, SyntaxToken closingSign) =>
         text.ToString(
             TextSpan.FromBounds(

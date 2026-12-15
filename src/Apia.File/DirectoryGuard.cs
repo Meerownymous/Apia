@@ -3,11 +3,9 @@ using Apia.Memory.Store;
 namespace Apia.File;
 
 /// <summary>
-/// A turn on a directory held by one caller at a time across memories and processes, apart from a <see
-/// cref="SharedDirectoryGuard"/> of the same name; a process that dies releases it, and a waiting caller throws
-/// TimeoutException after thirty seconds.
+/// A turn on a directory that one caller holds at a time, across memories and processes; a wait of thirty seconds
+/// throws TimeoutException.
 /// </summary>
-/// <param name="directory">The directory the turn is taken on.</param>
 /// <param name="name">The lock file the turn is taken through.</param>
 /// <param name="gate">The permits for callers inside this process.</param>
 public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim gate) : IGuard

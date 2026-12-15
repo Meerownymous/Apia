@@ -6,7 +6,7 @@ using SocialNetwork.UseCases;
 namespace SocialNetwork.Discussion;
 
 /// <summary>
-/// Comments and likes unrestricted, posts as the given member sees them who follows the given authors, every other
+/// Comments and likes unrestricted, posts as the given member sees them who follows the authors, every other
 /// entity read only.
 /// </summary>
 public sealed class DiscussionScopes(Guid memberId, IReadOnlyCollection<Guid> followedIds) : ScopesEnvelope(

@@ -6,8 +6,8 @@ using Xunit;
 namespace SocialNetwork.Tests.Surface;
 
 /// <summary>
-/// A use case is handed the branches or the recall of the memory, once at most, and never the whole memory; one that
-/// runs another use case in a memory it narrows is handed the memory.
+/// A use case takes the memorizing or the recall once at most, and the memory where it runs another use case in a
+/// narrowed one.
 /// </summary>
 public sealed class UseCaseSurfaceTests
 {
@@ -18,7 +18,7 @@ public sealed class UseCaseSurfaceTests
                 .SelectMany(useCase => useCase.GetConstructors()),
             constructor =>
                 constructor.GetParameters()
-                    .Count(parameter => parameter.ParameterType == typeof(IBranches) || parameter.ParameterType == typeof(IRecall)) > 1
+                    .Count(parameter => parameter.ParameterType == typeof(IMemorizing) || parameter.ParameterType == typeof(IRecall)) > 1
         );
 
     [Fact]

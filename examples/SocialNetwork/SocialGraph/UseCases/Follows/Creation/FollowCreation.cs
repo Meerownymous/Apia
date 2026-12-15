@@ -9,17 +9,19 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 
-/// <summary>Lets a member follow another one; one member follows another once.</summary>
-public sealed class FollowCreation(IBranches socialGraph)
+/// <summary>Lets a member follow another one, once at most.</summary>
+public sealed class FollowCreation(IMemorizing socialGraph)
     : UseCaseEnvelope<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(async (wish, answer) =>
     {
-        var branch = socialGraph.Branch();
+        var branch = socialGraph.NewBranch();
         var follow = NewFollow(wish);
         var known = await branch.Recall()
-            .Entity<Member>(wish.FollowedId)
+            .Entities<Member>()
+            .Entity(wish.FollowedId)
             .Match(member => true, _ => false);
         var unfollowed = await branch.Recall()
-            .Entity<Follow>(follow.FollowId)
+            .Entities<Follow>()
+            .Entity(follow.FollowId)
             .Match(_ => false, notFound => true);
         return await answer.Require(known, () => new NoSuchMember(wish.FollowedId))
             .Require(wish.FollowerId != wish.FollowedId, () => new Unacceptable("A member follows others."))

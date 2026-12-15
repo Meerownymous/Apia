@@ -5,5 +5,6 @@ namespace Timelines.UseCases.Posts.SharedQueries;
 
 /// <summary>Every post in the timeline, in no particular order.</summary>
 public sealed class PostsByTimelineQuery(Guid timelineId) : AggregateQueryEnvelope<Post>(recall =>
-        recall.Matching<Post>(post => post.TimelineId == timelineId)
+        recall.Entities<Post>()
+            .Matching(post => post.TimelineId == timelineId)
 );

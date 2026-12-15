@@ -1,26 +1,20 @@
 using Apia;
-using Apia.Memory;
-using Apia.Memory.Scope;
 using Apia.Query;
 using SocialNetwork.SocialGraph.UseCases.Follows;
 
 namespace SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
 
 /// <summary>The number of members who follow the given one.</summary>
-public sealed class FollowerCountByMemberQuery(Guid memberId) : ProjectionQueryEnvelope<int>(recall =>
-    recall.Matching<Follow>(follow => follow.FollowedId == memberId)
-        .CountAsync()
-        .AsTask()
+public sealed class FollowerCountByMemberQuery(Guid memberId) : ProjectionQueryEnvelope<int>(
+    new TermedProjectionQuery<FollowerCountByMemberQuery.Terms, int>(
+        new Terms(memberId),
+        async (terms, recall) =>
+            await recall.Entities<Follow>()
+                .Matching(follow => follow.FollowedId == terms.MemberId)
+                .CountAsync()
+    )
 )
 {
-    private readonly Guid memberId = memberId;
-
-    /// <summary>A warp of <see cref="FollowerCountByMemberQuery"/>, handed the member the query asks about.</summary>
-    public abstract class WarpEnvelope(Func<Guid, IRecall, Task<int>> answer, Func<IScopes, bool> bypasses)
-        : IProjectionWarp<FollowerCountByMemberQuery, int>
-    {
-        public bool Bypasses(IScopes scopes) => bypasses(scopes);
-
-        public Task<int> Result(FollowerCountByMemberQuery query, IRecall recall) => answer(query.memberId, recall);
-    }
+    /// <summary>The member whose followers the query counts.</summary>
+    public sealed record Terms(Guid MemberId);
 }

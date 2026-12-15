@@ -1,5 +1,4 @@
 using Apia.Memory;
-using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Tests.Entities;
 
@@ -7,24 +6,15 @@ namespace Apia.Tests.Query;
 
 /// <summary>How many posts one author has written.</summary>
 public sealed class PostCountQuery(Guid authorId) : ProjectionQueryEnvelope<int>(
-    async recall =>
-        await recall.All<Post>()
-            .CountAsync(post => post.AuthorId == authorId)
+    new TermedProjectionQuery<PostCountQuery.Terms, int>(
+        new Terms(authorId),
+        async (terms, recall) =>
+            await recall.Entities<Post>()
+                .All()
+                .CountAsync(post => post.AuthorId == terms.AuthorId)
+    )
 )
 {
-    private readonly Guid authorId = authorId;
-
-    /// <summary>A warp of <see cref="PostCountQuery"/>, handed the author the query asks about.</summary>
-    public abstract class WarpEnvelope(Func<Guid, IRecall, Task<int>> answer, Func<IScopes, bool> bypasses)
-        : IProjectionWarp<PostCountQuery, int>
-    {
-        /// <summary>A warp that bypasses no scope.</summary>
-        public WarpEnvelope(Func<Guid, IRecall, Task<int>> answer) : this(answer, _ => false)
-        {
-        }
-
-        public bool Bypasses(IScopes scopes) => bypasses(scopes);
-
-        public Task<int> Result(PostCountQuery query, IRecall recall) => answer(query.authorId, recall);
-    }
+    /// <summary>The author whose posts the query counts.</summary>
+    public sealed record Terms(Guid AuthorId);
 }

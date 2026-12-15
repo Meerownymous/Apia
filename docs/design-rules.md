@@ -15,6 +15,8 @@ build checks; a review holds the rest.
 - A constructor composes and runs no code: it stores what it is given and wraps it in new objects. A call, a
   computation or a check happens on first use, as `ReadIds` defers its set.
 - A record is pure data, and its values are its public members. Whatever has behaviour is a class.
+- A type argument is an interface or a record. A class of the code, abstract or not, is named by the interface it
+  implements: `IEntities<IBlob<Poster>>`, where `AsBlob<Poster>` stood. The classes of packages and of the SDK pass.
 - A record holds values. An interface of the code stands for an object with behaviour, so a record holds none, directly
   or as an element. The interfaces of the System namespaces pass as values: `Reads` holds an
   `IReadOnlyDictionary<Guid, Guid>`.
@@ -69,7 +71,7 @@ build checks; a review holds the rest.
   `IBlueprints`, broke both halves: the bare name says nothing special, and the one class had the plural's interface.
   It became `EntityBlueprint<T>`, an `IBlueprint`.
 - The pillars of the library are pictures and carry its story: `Memory`, `Recall`, `Blueprint`, `Branch`, `Warp`. Each
-  lends its picture to the names around it: a blueprint imprints, a warp bypasses. Every other word is meant literally.
+  lends its picture to the names around it: a memory memorizes, a blueprint imprints, a warp bypasses. Every other word is meant literally.
 - A method and a function have their own shapes ([Methods and functions](#methods-and-functions)).
 - A private static method is named like an object, for what it represents: `WithoutRevisions`. Its doc comment describes
   that, the mechanism left to the code.
@@ -127,6 +129,7 @@ noting sets it apart: `LocationNotingContents`.
 | turns what it is given into an `X` and adds nothing | `AsX` | `AsIdentity`, `AsMemory` |
 | answers with what it is given | `Given`, noun | `GivenContent`, `GivenPostCountWarp` |
 | is a condition | the fact it states about an entity | `AlwaysTrue`, `IsInScope` |
+| is a fact | what holds | `IsStorable` |
 | is an outcome | what came of it | `Committed`, `Stale`, `NoSuchPost` |
 | is an extension class | the one thing it composes, singular, `Smarts` | `IdentitySmarts`, `ScopeSmarts` |
 
@@ -240,9 +243,9 @@ new ScopedMemory(                // shows what its owner may see
 - Before a new interface, name the standing one whose access it gives: what reads and writes is an `IMemory`.
 - Every type saved is one a reader need not learn. An object that no name fits is a sign that another one holds its
   work already.
-- A smart wraps: its body is one constructor call, or one call to a method that wraps.
+- A smart wraps: its body is one constructor call, or one call to a method that wraps. OutcomeSmarts alone awaits what it extends and passes one call on. A smart that would answer by logic of its own is an object: `new IsStorable(text).Holds()`, `new EntityScope<Post>(scopes).CanWrite(post)`.
 - A decorator, a scope or a test fixture that a second project would write again stands once, in the library or in
-  `tests/Apia.Test.Shared`: `CommitDelayingBranches`, `OwnerScope`, `ChangeForbiddingScope`, and the fresh memories of
+  `tests/Apia.Test.Shared`: `CommitDelayingMemorizing`, `OwnerScope`, `ChangeForbiddingScope`, and the fresh memories of
   every backend in `Apia.Test.Shared.Backends`. A project keeps what speaks its own domain.
 
 ### Envelope
@@ -304,7 +307,7 @@ A member is handed the one thing it uses, ready to use. A warp takes the conditi
 
 ```csharp
 public IAsyncEnumerable<Post> Results(AllPostsQuery query, IRecall recall, ICondition<Post> condition) =>
-    store.Matching<Post>(
+    store.Entities<Post>().Matching(
         condition.Statement()
     );
 ```
@@ -332,7 +335,7 @@ new AsMemory(
     new AsRecall(
         new AllStoredEntities(stores)
     ),
-    new StoreBranches(
+    new StoreMemorizing(
         stores,
         identities,
         commit
@@ -347,8 +350,15 @@ new AsMemory(
 
 - A query is a class that wears `AggregateQueryEnvelope` or `ProjectionQueryEnvelope`, and its name ends in `Query`.
 - A warp's name ends in `Warp`: `GivenPostCountWarp`.
-- A query keeps the values it asks with private. For its warps it nests a `WarpEnvelope` that hands them over:
-  `tests/Apia.Tests/Query/LatestPostsQuery.cs`.
+- A query keeps the values it asks with private. A query that a warp answers hands them as a record named `Terms`,
+  nested in the query, to the `TermedAggregateQuery` or `TermedProjectionQuery` it is made of:
+  `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
+- A query that a warp answers and that asks with no values hands an empty `Terms`: `AllPostsQuery`.
+- A warp wears `AggregateWarpEnvelope` or `ProjectionWarpEnvelope`, made for the `Terms` of its query:
+  `NarrowFirstLatestPostsWarp`, `GivenAllPostsWarp`. It names those `Terms`; only an abstract warp leaves them open as a
+  type parameter. It narrows every entity it reads past its recall, its results included and ahead of any limit, by the
+  scopes it is handed: `new IsInScope<Post>(scopes)`. Where it asks for an entity whose scope states no condition, the
+  query answers itself.
 
 ## Patterns of an application
 
@@ -357,12 +367,13 @@ new AsMemory(
 The body shows the whole flow: what it reads, what it refuses, what it saves and where it commits.
 
 ```csharp
-public sealed class PostTagging(IBranches branches)
+public sealed class PostTagging(IMemorizing memorizing)
     : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
     {
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         var known = await branch.Recall()
-            .Entity<Post>(wish.PostId)
+            .Entities<Post>()
+            .Entity(wish.PostId)
             .Match(post => true, _ => false);
         var labelled = !string.IsNullOrWhiteSpace(wish.Label);
         var tag = NewTag(wish);
@@ -389,7 +400,8 @@ public sealed class PostTagging(IBranches branches)
   the chain, since an expression carries one await.
 - The first requirement that fails answers with its refusal and the body of `Then` stays unrun, so the memory is as it
   was. A test holds each refusal to that.
-- A read that a decision rests on goes by id through the recall of the branch, so the commit protects it. A read of
+- A use case that writes reads through its branch alone, so one reading of it shows what the commit protects. A
+  read that a decision rests on goes by id through the recall of the branch, so the commit protects it. A read of
   another context's entity goes the same way, for an application keeps one memory and a bounded context is a scope over
   it (README, Modelling): `examples/SocialNetwork/SocialGraph/UseCases/Follows/Creation/FollowCreation.cs`.
 - A bounded context is a `ScopedMemory` whose scopes let its use cases save and remove their own entities and read
@@ -406,10 +418,11 @@ public sealed class PostTagging(IBranches branches)
 
 ### Reading
 
-- `EntitySmarts` reads entities of a recall, a branch or a memory in one call, and is the preferred way:
-  `recall.Entity<Post>(id)`, `recall.All<Post>()`, `recall.Matching<Post>(post => post.TimelineId == timelineId)`.
-  `Entities<T>()` serves where the entities themselves are handed on or wrapped.
-- `QuerySmarts` asks a query in one call: `branch.Aggregate(new TagsByPostsQuery(postIds))`, and `Projection` likewise.
+- A read goes through the entities: `recall.Entities<Post>().Entity(id)`, `.All()`,
+  `.Matching(post => post.TimelineId == timelineId)`. `EntitySmarts` gives the entities of a branch and of a memory the
+  same way: `branch.Entities<Post>()` is a `BranchEntities<Post>`.
+- An aggregate query is asked of a branch or a memory: `branch.Aggregate(new TagsByPostsQuery(postIds))` is a
+  `BranchAggregate`. A projection is asked of a recall: `branch.Recall().Projection(…)`.
 
 ### Folders
 
@@ -501,7 +514,7 @@ await new Seed<Timeline>(
   save, a stored entity and the staged saves left at the end; joining them in one `yield return` made a stream for each
   element and cost a tenth more ([ADR-0041](adr/0041-a-read-streams-entities-in-the-order-of-their-ids.md)).
 - An expression carries one await. `OutcomeSmarts` chains and matches what is still on its way:
-  `await recall.Entity<Post>(id).Match(post => post.OwnerId == ownerId, _ => false)`.
+  `await recall.Entities<Post>().Entity(id).Match(post => post.OwnerId == ownerId, _ => false)`.
 - A union is spelled once, where it is declared. Where `Match` cannot infer its result from its cases, a conditional
   takes its place and is typed by its target: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
 - Long blocks break into well-named private static methods, and control flow stays flat.
@@ -533,7 +546,7 @@ await new Seed<Timeline>(
 
 ```csharp
 public async Task<bool> Includes(Guid id) => await
-    recall.Entity<Post>(id)
+    recall.Entities<Post>().Entity(id)
         .Match(post => post.OwnerId == ownerId, _ => false);
 ```
 
@@ -548,22 +561,32 @@ await recall
 
 ## Prose
 
-- A sentence states a fact in the affirmative and carries only what holds. Where an excluded half carries information,
-  it is a fact of its own: "A record, where the other outcomes are record structs". A quotation keeps its source's words.
-- This holds for doc comments, commit messages, ADR headings and reports alike.
-- A doc comment is one sentence where one will do.
-- A doc comment describes its object by itself: what it is and how it behaves, in terms of its own constructor
-  parameters and members. Whoever reads a flow meets its objects there, and looks at the comment of one to learn what it
-  does. Someone who has this one object before them, and knows none of its callers, understands every word:
+[`docs/writing.md`](writing.md) holds the rules, the form and the limit of every text: doc comment, commit message,
+issue, pull request, ADR, README and an entry in a standing document. `scripts/prose-check` and APIA4008 hold the build
+to it.
+
+- A sentence carries one statement and twenty-five words at most, in the affirmative. Where an excluded half carries
+  information, it is a fact of its own: "A record, where the other outcomes are record structs". A quotation keeps its
+  source's words.
+- The simple word wins, and an example takes the place of an explanation.
+- A doc comment is one sentence. It says what the object is, in the words of its name, and adds one behaviour at
+  most: the one a caller would expect otherwise. It leaves the parameters out, for the signature shows them.
+
+  | Object | A comment that lists what it is given | A comment that says what it is |
+  | --- | --- | --- |
+  | `TermedProjectionQuery` | A projection query asked with the given terms, answering as the given function does and handing the terms to a warp made for them. | A projection query with terms, which answers by itself or through a warp made for the same terms. |
+  | `ScopedWarps` | The given warps, each handed the given scopes after the ones it is asked within; a query answers by itself where its warp asks for an entity whose scope states no condition. | Warps that answer within the given scopes; where a scope states no condition, the query answers. |
+
+- Someone who has this one object before them, and knows none of its callers, understands every word:
 
   | Object | A comment that needs the flow | A comment that describes the object |
   | --- | --- | --- |
-  | `AllStoredAndStagedEntities` | The entities a branch's recall reads: each one's staging over what its store holds. | The entities of the given stores with the staged changes applied: a staged save replaces the stored entity, a staged removal leaves it out. |
+  | `AllStoredAndStagedEntities` | The entities a branch's recall reads: each one's staging over what its store holds. | The stored entities with the staged changes applied. |
   | `EmptyWarps` | Warps holding nothing yet: the start of every composition. | Warps that answer no query. |
   | `IFileChangeSet.Discard` | Deletes the files of the change set; a failed commit calls it. | Deletes the files of the change set and leaves every other as it stands. |
 
-- A doc comment that places its object in a flow is forbidden: who uses it, what another object does with it, what comes
-  before or after, and why it is needed there. The reason a step needs stands in the body, as a `//` at that step:
+- A doc comment describes its object from outside. What runs inside it, who uses it and what comes before or after
+  stay out. The reason a step needs stands in the body, as a `//` at that step:
 
   | Object | Forbidden | Became |
   | --- | --- | --- |
@@ -571,8 +594,10 @@ await recall
   | `Erasure` | Bytes of a file that no index names any longer, overwritten with spaces once the readers of the states that named them have finished. | Bytes of a file to be overwritten, and the readers they wait for. |
   | `None` | …the entity type of an identity, a store or a scope, the query type of a warp. | The answer of a lookup that found nothing, naming what it was about. |
 
-- What a caller has to heed stands there as behaviour, as the answer or the exception it meets: "An id of all zeroes
-  throws InvalidOperationException". Advice on how to use the library stands in the [README](../README.md).
+- An issue states its situation, then `## Why`, `## Wish` and `## Done when`. A pull request states `## What`,
+  `## Why` and `## Verified`. An ADR states `## Decision`, `## Why`, `## Consequences` and `## Rejected`.
+- A special case stands in its ADR, and every other text links there. Advice on how to use the library stands in the
+  [README](../README.md).
 
 ## Working on a change
 
@@ -592,7 +617,7 @@ await recall
 | APIA1005 | fails | An interface member is declared without a body. |
 | APIA1006 | fails | An interface declares members. |
 | APIA1007 | fails | Types and members are public or private; a primary constructor passes. |
-| APIA1008 | warns | A type carries data or behaviour. |
+| APIA1008 | warns | A type carries data or behaviour; the empty `Terms` of a query passes. |
 | APIA1009 | warns | A record is pure data. |
 | APIA1010 | fails | A public member is one an interface defines, and an interface declares no property. |
 | APIA1011 | fails | A record holds values. |
@@ -603,6 +628,7 @@ await recall
 | APIA1016 | fails | The code holds no `null` literal; a statement at the border of a third-party API passes behind `#pragma warning disable APIA1016`. |
 | APIA1017 | fails | A `OneOf` is answered with `Match`, never through its `IsT`, `AsT` or `TryPickT` members. |
 | APIA1018 | fails | Reflection inspects types: a call that invokes, reads, writes or instantiates through it fails. |
+| APIA1019 | fails | A type argument is an interface or a record; the classes of packages and of the SDK pass ([ADR-0047](adr/0047-a-type-argument-is-an-interface-or-a-record.md)). |
 | APIA2001 | fails | A `)` stands level with the line that opened its pair. |
 | APIA2002 | warns | A broken chain gives every call behind its first step a line of its own. |
 | APIA2003 | warns | A broken conditional begins a line with `?` and with `:`. |
@@ -611,12 +637,16 @@ await recall
 | APIA2006 | warns | A call follows the closing line before it. |
 | APIA3001 | warns | A method, accessor, local function or lambda holds one return statement. |
 | APIA3002 | warns | A local that a declaration gives a value and that is read once is written where it is read, wherever its value can stand there. |
-| APIA4001 | fails | A class carries a word of its own and the noun of its interface, in the interface's number; conditions, use cases and what an interface in -able describes pass. |
+| APIA4001 | fails | A class carries a word of its own and the noun of its interface, in the interface's number; conditions, facts, use cases and what an interface in -able describes pass. |
 | APIA4002 | fails | A `const` is written in capitals, and it alone. |
 | APIA4003 | fails | A doc comment speaks of the entity and leaves out the word type; a media type passes. |
 | APIA4004 | fails | A name leaves out the word type; a media type and the members of an interface pass. |
 | APIA4005 | fails | A function that makes one thing of another is named for both, `identitiesAsMemory`. |
 | APIA4006 | fails | A method that gives back what it is handed is named for the change: `Imprinted(memory)`. |
 | APIA4007 | fails | A type is not named Handler, Producer or Factory. |
+| APIA4008 | fails | A doc comment is one sentence of twenty-five words at most, and says "the given" once at most. |
 | APIA5001 | fails | A test class holds tests; a private static helper, a private nested type and a private constant pass. |
 | APIA5002 | fails | A test asserts once; a helper that asserts and `Assert.Multiple` count, and an assertion that only hands its value to another one does not. |
+| APIA6001 | fails | A query is made of terms that are a record named `Terms`, nested in that query. |
+| APIA6002 | fails | A warp is made for the `Terms` of a query of its own kind and result; only an abstract warp leaves them open as a type parameter. |
+| APIA6003 | fails | A query that declares `Terms` is made of a termed query of them. |

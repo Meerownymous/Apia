@@ -8,8 +8,8 @@ using Microsoft.CodeAnalysis.Text;
 namespace Apia.Rules.Layout;
 
 /// <summary>
-/// Reports a "?" or ":" of a conditional spanning lines unless it begins a line one level under the line the conditional
-/// starts on, two levels where the condition holds a broken chain.
+/// Reports a "?" or ":" of a broken conditional unless it begins a line one level deeper, two where the condition is
+/// a broken chain.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ConditionalLineRule : DiagnosticAnalyzer

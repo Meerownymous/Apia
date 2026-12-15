@@ -107,22 +107,20 @@ The implementation is written in C#, against the recall it is handed, using the 
 
 ```csharp
 public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
-    recall => Feed(userId, limit, recall)
+    new TermedAggregateQuery<UserFeedQuery.Terms, UserPostSummary>(
+        new Terms(userId, limit),
+        Feed
+    )
 )
 {
-    private readonly Guid userId = userId;
-    private readonly int limit = limit;
+    // what the query asks with, handed to a warp made for it
+    public sealed record Terms(Guid UserId, int Limit);
 
-    public abstract class WarpEnvelope : IAggregateWarp<UserFeedQuery, UserPostSummary>
-    {
-        // takes the answer a warp gives and hands it userId and limit
-    }
-
-    private static async IAsyncEnumerable<UserPostSummary> Feed(Guid userId, int limit, IRecall recall)
+    private static async IAsyncEnumerable<UserPostSummary> Feed(Terms terms, IRecall recall)
     {
         await foreach (var summary in
-            await recall.Entity<User>(userId).Match(
-                author => Summaries(author, limit, recall),
+            await recall.Entity<User>(terms.UserId).Match(
+                author => Summaries(author, terms.Limit, recall),
                 _      => AsyncEnumerable.Empty<UserPostSummary>()
             )
         )
@@ -207,10 +205,10 @@ most workloads, that is the right amount of machinery. When production says othe
 supplies a warp for that one query: the backend's own, shorter way to the same answer.
 
 ```csharp
-public sealed class PostgresUserFeedWarp(IDocumentStore store) : UserFeedQuery.WarpEnvelope(
-    // one statement, joined and grouped in the database, for the user and the limit the query hands over
-    (userId, limit, recall, conditions) => ...,
-    typeof(User), typeof(Post), typeof(Comment)
+public sealed class PostgresUserFeedWarp(IDocumentStore store) : AggregateWarpEnvelope<UserFeedQuery.Terms, UserPostSummary>(
+    // one statement, joined and grouped in the database, for the user and the limit of the terms
+    (terms, recall, condition) => ...,
+    scopes => scopes.Covers<User>() || scopes.Covers<Post>() || scopes.Covers<Comment>()
 );
 
 var memory = new PostgresMemory(
@@ -224,11 +222,13 @@ The use case still calls `memory.Aggregate(new UserFeedQuery(userId, 20))`. It n
 cannot tell which implementation answered. The tests keep running against `RamMemory`, where the query
 answers itself.
 
-A warp is handed the query object, and the query tells it what was asked: the values stay private, and
-the envelope nested in the query hands them to the warp that wears it.
+A warp is made for the terms of its query: the record of the values the query asks with. The query hands
+its terms to a warp made for them and to no other, so its values stay inside it. Only a query that a warp
+answers declares terms; every other query stays a lambda.
 
-The constraint tying a query to its result type lives on the `With` method, so supplying a warp
-for the wrong result type is a build error. Supplying none is not an error at all.
+An analyzer of the repository ties a warp to its query: terms that are not a record named `Terms`, nested
+in the query that hands them, fail the build, and so does a warp of the wrong result type. Supplying none
+is not an error at all.
 
 A warp answers within every scope, exactly as the query it replaces would. Its results pass the
 scope's inclusion rule, it narrows by the scope's condition before any limit, behind a scope that states none the

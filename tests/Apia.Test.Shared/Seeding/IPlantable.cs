@@ -12,8 +12,8 @@ public interface IPlantable
     Task Stage(IBranch branch);
 
     /// <summary>
-    /// Saves the entities into the memory in one commit and answers its outcome: <see cref="Committed"/>, or
-    /// <see cref="Stale"/> where staging read an entity by id that changed before the commit, with nothing written.
+    /// The outcome of saving the entities in one commit: <see cref="Committed"/>, or <see cref="Stale"/> with nothing
+    /// written.
     /// </summary>
     Task<OneOf<Committed, Stale>> Plant(IMemory memory);
 }

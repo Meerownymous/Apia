@@ -3,7 +3,7 @@ using SocialNetwork.Discussion.UseCases.Posts;
 
 namespace SocialNetwork.Tests.Scenarios;
 
-/// <summary>A post that says hello, under the given id, by the given author for the given audience.</summary>
+/// <summary>A post that says hello, under the given id, by its author for its audience.</summary>
 public sealed class GreetingPost(Guid postId, Guid authorId, Audience audience, params IBelonging<Post>[] belongings)
     : PlantableEnvelope(() =>
         new Seed<Post>(

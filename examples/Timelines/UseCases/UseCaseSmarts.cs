@@ -4,7 +4,7 @@ namespace Timelines.UseCases;
 
 /// <summary>
 /// Fluent composition of <see cref="IUseCase{TRequest, TOutcome}"/>, wish and outcome taken from the use case:
-/// <c>memory.OwnedUseCase(wish => wish.OwnerId, owned => new PostTagging(owned.Branches()))</c>.
+/// <c>memory.OwnedUseCase(wish => wish.OwnerId, owned => new PostTagging(owned.Memorizing()))</c>.
 /// </summary>
 public static class UseCaseSmarts
 {

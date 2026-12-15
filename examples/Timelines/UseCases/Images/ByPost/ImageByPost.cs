@@ -8,9 +8,10 @@ namespace Timelines.UseCases.Images.ByPost;
 
 /// <summary>The first image that a post shows, as a blob.</summary>
 public sealed class ImageByPost(IRecall recall)
-    : UseCaseEnvelope<ImageByPost.Wish, OneOf<AsBlob<Image>, NoSuchImage>>(async wish =>
+    : UseCaseEnvelope<ImageByPost.Wish, OneOf<IBlob<Image>, NoSuchImage>>(async wish =>
     {
-        var imageIds = await recall.Entity<Post>(wish.PostId)
+        var imageIds = await recall.Entities<Post>()
+            .Entity(wish.PostId)
             .Match(
                 post =>
                     post.Contents.Where(content => content.Kind == ContentKind.Image)
@@ -18,9 +19,10 @@ public sealed class ImageByPost(IRecall recall)
                         .ToArray(),
                 _ => []
             );
-        return imageIds is [var imageId, ..] && await recall.Entity<AsBlob<Image>>(imageId) is { Value: AsBlob<Image> image }
-            ? image
-            : new NoSuchImage(wish.PostId);
+        return imageIds is [var imageId, ..] && await recall.Entities<IBlob<Image>>()
+            .Entity(imageId) is { Value: IBlob<Image> image }
+                ? OneOf<IBlob<Image>, NoSuchImage>.FromT0(image)
+                : new NoSuchImage(wish.PostId);
     })
 {
     /// <summary>A person's wish to see the picture of one of their image posts.</summary>

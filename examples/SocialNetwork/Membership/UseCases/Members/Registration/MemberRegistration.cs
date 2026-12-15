@@ -9,13 +9,14 @@ using System.Text;
 namespace SocialNetwork.Membership.UseCases.Members.Registration;
 
 /// <summary>Makes a person a member under a username, whatever its capitals and surrounding blanks.</summary>
-public sealed class MemberRegistration(IBranches membership)
+public sealed class MemberRegistration(IMemorizing membership)
     : UseCaseEnvelope<MemberRegistration.Wish, OneOf<Member, Unacceptable, UsernameTaken>>(async (wish, answer) =>
     {
-        var branch = membership.Branch();
+        var branch = membership.NewBranch();
         var member = NewMember(wish);
         var free = await branch.Recall()
-            .Entity<Member>(member.MemberId)
+            .Entities<Member>()
+            .Entity(member.MemberId)
             .Match(_ => false, notFound => true);
         return await answer.Require(member.Username.Length > 0, () => new Unacceptable("A member needs a username."))
             .Require(free, () => new UsernameTaken(member.Username))

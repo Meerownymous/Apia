@@ -32,8 +32,7 @@ public sealed class ScopedUseCaseTests
                     scopedMemory =>
                         new AsUseCase<Allocation, bool>(async given =>
                         {
-                            await scopedMemory.Branches()
-                                .Branch()
+                            await scopedMemory.NewBranch()
                                 .Save(given);
                             return true;
                         })
@@ -62,8 +61,7 @@ public sealed class ScopedUseCaseTests
                     scopedMemory =>
                         new AsUseCase<Allocation, bool>(async given =>
                         {
-                            await scopedMemory.Branches()
-                                .Branch()
+                            await scopedMemory.NewBranch()
                                 .Save(given);
                             return true;
                         })
@@ -91,8 +89,7 @@ public sealed class ScopedUseCaseTests
                     scopedMemory =>
                         new AsUseCase<Team, bool>(async given =>
                         {
-                            await scopedMemory.Branches()
-                                .Branch()
+                            await scopedMemory.NewBranch()
                                 .Save(given);
                             return true;
                         })
@@ -120,8 +117,7 @@ public sealed class ScopedUseCaseTests
                     scopedMemory =>
                         new AsUseCase<Team, bool>(async given =>
                         {
-                            await scopedMemory.Branches()
-                                .Branch()
+                            await scopedMemory.NewBranch()
                                 .Save(given);
                             return true;
                         })
@@ -158,8 +154,7 @@ public sealed class ScopedUseCaseTests
                     scopedMemory =>
                         new AsUseCase<Guid, bool>(async given =>
                         {
-                            await scopedMemory.Branches()
-                                .Branch()
+                            await scopedMemory.NewBranch()
                                 .Delete<Allocation>(given);
                             return true;
                         })
@@ -186,8 +181,7 @@ public sealed class ScopedUseCaseTests
                     scopedMemory =>
                         new AsUseCase<Guid, bool>(async given =>
                         {
-                            await scopedMemory.Branches()
-                                .Branch()
+                            await scopedMemory.NewBranch()
                                 .Delete<Team>(given);
                             return true;
                         })
@@ -216,8 +210,7 @@ public sealed class ScopedUseCaseTests
                     scopedMemory =>
                         new AsUseCase<Guid, bool>(async given =>
                         {
-                            await scopedMemory.Branches()
-                                .Branch()
+                            await scopedMemory.NewBranch()
                                 .Delete<Allocation>(given);
                             return true;
                         })
@@ -243,7 +236,8 @@ public sealed class ScopedUseCaseTests
                 scopedMemory =>
                     new AsUseCase<Guid, bool>(given =>
                         scopedMemory.Recall()
-                            .Entity<Allocation>(given)
+                            .Entities<Allocation>()
+                            .Entity(given)
                             .Match(allocation => true, _ => false)
                     )
             ).Run(allocationId)

@@ -4,7 +4,9 @@ status: accepted
 
 # A memory is composed of blueprints
 
-A memory takes one `EntityBlueprint<T>` for each entity type, which names the type's id and the features it has:
+## Decision
+
+A memory takes one `EntityBlueprint<T>` for each entity. The blueprint names the entity's id and its features.
 
 ```csharp
 var blobs = new BlobFeature(new FileContents("shop/pictures"));
@@ -17,37 +19,29 @@ new FileMemory(
 );
 ```
 
-`IFeature` adds to a memory what a type has beyond being stored. `EntityBlueprint<T>` hands its type on as a type
-argument, so a feature serves any type and is shared between blueprints. `BlobFeature` is the first: it lays a
-`BlobMemory<T>` of [ADR-0025](0025-a-blob-streams-its-own-raw-data.md) inside the memory, and the type is saved and
-read as `AsBlob<T>`.
+`IFeature` adds to a memory what an entity has beyond being stored. One feature serves any entity and is shared between
+blueprints. `BlobFeature` is the first: it lays a `BlobMemory<T>` of
+[ADR-0025](0025-a-blob-streams-its-own-raw-data.md) inside the memory.
 
 ## Why
 
-What a type is and what it can do stand in one place, and the caller composes one memory. A `BlobMemory` around a
-memory asked for the warps twice, for the identity of `BlobHead<T>` and for one wrapping per blob type.
+What an entity is and what it can do are in one place, and the caller composes one memory. A `BlobMemory` around a
+memory asked for the warps twice, for the identity of `BlobHead<T>` and for one wrapping per blob.
 
 ## Consequences
 
-- `IBlueprint` is one entity type, as an `EntityBlueprint<T>`, or several, as a `JoinedBlueprint`, and a class wearing `BlueprintEnvelope` lists
-  those of an application for every backend.
+- `IBlueprint` is one entity, as an `EntityBlueprint<T>`, or several, as a `JoinedBlueprint`.
+- A class wearing `BlueprintEnvelope` lists the blueprints of an application for every backend.
 - Blueprints stand last, behind the warps and the added stores.
-- The details of a blob hold its id, as every entity does: `new Poster(id, "Night")`, and `AsBlob<T>` takes the
-  details and the content.
-- The contents of a feature lie wherever the composition puts them, each type's in its own place. The entities of
-  a memory lie in that memory alone, since its commit is one transaction; raw data becomes reachable with the head
-  that names it, so it needs no part in that transaction.
-- `RamContents` beside a durable memory lose the raw data with the process, while the heads naming it stay.
-- `IIdentities` is what a backend reads the ids from, and blueprints state it.
-- Amends [ADR-0003](0003-memory-is-constructed.md) and
-  [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md): a memory takes blueprints where it
-  took identities. Amends [ADR-0032](0032-what-only-tests-use-stands-in-apia-test-shared.md): `ITheoryMemory` builds
-  a memory from `IBlueprint`, and the tests' own `Blueprint` is gone.
+- The details of a blob hold its id, as every entity does.
+- `RamContents` beside a durable memory lose the raw data with the process, and the heads that name it stay.
+- Amends [ADR-0003](0003-memory-is-constructed.md),
+  [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md) and
+  [ADR-0032](0032-what-only-tests-use-stands-in-apia-test-shared.md).
 
-## Considered Options
+## Rejected
 
-- Contents that name the blob types, `new FileContents("shop/pictures").With<Poster>()` — an interface of three
-  members that serves blobs alone.
-- Contents alone — the type behind `AsBlob<T>` would have to be found by reflection.
-- Features of the second kind settled now, such as a search by place — every backend answers it in its own way, as
-  a warp does, and one example is too few to shape the interface by.
+- Contents that name the blobs, `new FileContents("shop/pictures").With<Poster>()`: three members that serve blobs
+  alone.
+- Contents alone: the entity behind `AsBlob<T>` would be found by reflection.
+- A second kind of feature settled now: one example is too few to shape the interface by.

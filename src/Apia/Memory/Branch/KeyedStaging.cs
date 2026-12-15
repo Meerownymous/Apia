@@ -7,7 +7,9 @@ using OneOf;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>A staging that keeps each saved entity under the id its identity gives; several tasks may stage and read at once.</summary>
+/// <summary>
+/// A staging that keeps each saved entity under the id of its identity; several tasks may stage and read at once.
+/// </summary>
 public sealed class KeyedStaging<T>(IIdentity<T> identity) : IStaging<T>
 {
     private readonly Dictionary<Guid, T> saved = new();

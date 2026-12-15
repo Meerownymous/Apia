@@ -10,8 +10,8 @@ using OneOf;
 namespace Apia.Memory.Branch;
 
 /// <summary>
-/// A branch over the given stores, writing through the given commit; a commit that asks its questions again takes a
-/// turn of the guard.
+/// A branch over the given stores, writing through the commit; a commit that asks its questions again takes a turn of
+/// the guard.
 /// </summary>
 public sealed class StoreBranch(
     IStores stores,
@@ -61,7 +61,8 @@ public sealed class StoreBranch(
 
     public Task Delete<T>(Guid id)
     {
-        identities.KnownIdentity<T>();
+        new KnownIdentity<T>(identities)
+            .Statement();
         staged.Staging<T>()
             .Delete(id);
         Renew<T>();
@@ -149,7 +150,7 @@ public sealed class StoreBranch(
                 changedAnswers
             );
 
-    /// <summary>The questions answered differently now, the revisions their answers rest on noted in these stagings.</summary>
+    /// <summary>The questions answered differently now, their revisions noted in these stagings.</summary>
     private async Task<IReadOnlyCollection<ChangedAnswer>> ChangedAnswers(IStagings revisionReads)
     {
         var changedAnswers = new List<ChangedAnswer>();

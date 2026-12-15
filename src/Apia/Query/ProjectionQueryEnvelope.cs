@@ -1,12 +1,20 @@
 using Apia.Memory;
+using Apia.Memory.Scope;
+using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>A projection query that answers as the given function does.</summary>
-public abstract class ProjectionQueryEnvelope<T>(Func<IRecall, Task<T>> recallAsResult) : IProjectionQuery<T>
+/// <summary>A projection query that answers as the one given.</summary>
+public abstract class ProjectionQueryEnvelope<T>(IProjectionQuery<T> inner) : IProjectionQuery<T>
 {
-    /// <summary>The query that answers as the one given.</summary>
-    public ProjectionQueryEnvelope(IProjectionQuery<T> inner) : this(inner.Result) { }
+    /// <summary>A query that answers as the given function does; no warp answers it.</summary>
+    public ProjectionQueryEnvelope(Func<IRecall, Task<T>> recallAsResult)
+        : this(
+            new AsProjectionQuery<T>(recallAsResult)
+        ) { }
 
-    public async Task<T> Result(IRecall recall) => await recallAsResult(recall);
+    public Task<T> Result(IRecall recall) => inner.Result(recall);
+
+    public OneOf<Task<T>, None> Result<TTerms>(IProjectionWarp<TTerms, T> warp, IRecall recall, IScopes scopes) =>
+        inner.Result(warp, recall, scopes);
 }

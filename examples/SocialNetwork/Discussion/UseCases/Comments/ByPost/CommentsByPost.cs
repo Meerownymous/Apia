@@ -10,11 +10,13 @@ namespace SocialNetwork.Discussion.UseCases.Comments.ByPost;
 public sealed class CommentsByPost(IRecall discussion)
     : UseCaseEnvelope<CommentsByPost.Wish, OneOf<IReadOnlyList<Comment>, NoSuchPost>>(async wish =>
     {
-        var known = await discussion.Entity<Post>(wish.PostId)
+        var known = await discussion.Entities<Post>()
+            .Entity(wish.PostId)
             .Match(post => true, _ => false);
         return !known
             ? new NoSuchPost(wish.PostId)
-            : await discussion.Matching<Comment>(comment => comment.PostId == wish.PostId)
+            : await discussion.Entities<Comment>()
+                .Matching(comment => comment.PostId == wish.PostId)
                 .OrderBy(comment => comment.CommentedAt)
                 .ThenBy(comment => comment.CommentId)
                 .ToListAsync();

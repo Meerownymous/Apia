@@ -5,7 +5,9 @@ using OneOf;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>The given entities as far as the scope includes them; an id outside it reads as <see cref="NotFound"/>.</summary>
+/// <summary>
+/// The given entities as far as the scope includes them; an id outside it reads as <see cref="NotFound"/>.
+/// </summary>
 public sealed class ScopedEntities<T>(IEntities<T> inner, IScope<T> scope)
     : IEntities<T>
 {

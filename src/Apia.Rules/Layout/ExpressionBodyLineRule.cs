@@ -8,7 +8,7 @@ using Microsoft.CodeAnalysis.Text;
 namespace Apia.Rules.Layout;
 
 /// <summary>
-/// Reports an expression body whose "=&gt;" begins a line, whose "await" stands below its "=&gt;", or whose broken chain or
+/// Reports an expression body whose "=&gt;" begins a line, whose "await" is below its "=&gt;", or whose broken chain or
 /// conditional begins behind the "=&gt;".
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]

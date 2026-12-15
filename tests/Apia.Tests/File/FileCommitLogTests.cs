@@ -20,16 +20,14 @@ public sealed class FileCommitLogTests
         var users = Enumerable.Range(0, 1000)
             .Select(index => new User(Guid.NewGuid(), $"seeded {index}"))
             .ToList();
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         foreach (var user in users)
             await seedingBranch.Save(user);
         await seedingBranch.Commit();
         var indexedBytes = await System.IO.File.ReadAllBytesAsync(
             Path.Combine(directory, "User.index")
         );
-        var changingBranch = memory.Branches()
-            .Branch();
+        var changingBranch = memory.NewBranch();
         await changingBranch.Save(users[500] with { Username = "changed" });
         await changingBranch.Commit();
 
@@ -48,8 +46,7 @@ public sealed class FileCommitLogTests
         var user = new User(Guid.NewGuid(), "committed");
         var committingBranch = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await committingBranch.Save(user);
         await committingBranch.Commit();
         var log = Directory.EnumerateFiles(directory, ".apia.*.log")
@@ -57,8 +54,7 @@ public sealed class FileCommitLogTests
         var wholeBytes = await System.IO.File.ReadAllBytesAsync(log);
         var cut = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await cut.Save(user with { Username = "cut short" });
         await cut.Commit();
         // The system stopped while the frame was written: only its first half reached the disk, and nothing the
@@ -70,7 +66,8 @@ public sealed class FileCommitLogTests
             user,
             await new DeterminismVerifyingMemory(
                 new FileMemory(directory, new ExampleBlueprint())
-            ).Entity<User>(user.UserId)
+            ).Entities<User>()
+                .Entity(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -82,8 +79,7 @@ public sealed class FileCommitLogTests
         var user = new User(Guid.NewGuid(), "committed");
         var committingBranch = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await committingBranch.Save(user);
         await committingBranch.Commit();
         var log = Directory.EnumerateFiles(directory, ".apia.*.log")
@@ -91,8 +87,7 @@ public sealed class FileCommitLogTests
         var wholeBytes = await System.IO.File.ReadAllBytesAsync(log);
         var spoiledBranch = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await spoiledBranch.Save(user with { Username = "spoiled" });
         await spoiledBranch.Commit();
         // The frame stands at its full length, but the disk holds other bytes than the ones written, and nothing
@@ -113,7 +108,8 @@ public sealed class FileCommitLogTests
             user,
             await new DeterminismVerifyingMemory(
                 new FileMemory(directory, new ExampleBlueprint())
-            ).Entity<User>(user.UserId)
+            ).Entities<User>()
+                .Entity(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -124,8 +120,7 @@ public sealed class FileCommitLogTests
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var before = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await before.Save(
             new User(Guid.NewGuid(), "before")
         );
@@ -135,8 +130,7 @@ public sealed class FileCommitLogTests
         var wholeBytes = await System.IO.File.ReadAllBytesAsync(log);
         var cut = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await cut.Save(
             new User(Guid.NewGuid(), "cut short")
         );
@@ -146,8 +140,7 @@ public sealed class FileCommitLogTests
         // The next commit goes on from the last whole frame.
         var after = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         await after.Save(
             new User(Guid.NewGuid(), "after")
         );
@@ -158,7 +151,8 @@ public sealed class FileCommitLogTests
             (
                 await new DeterminismVerifyingMemory(
                     new FileMemory(directory, new ExampleBlueprint())
-                ).All<User>()
+                ).Entities<User>()
+                    .All()
                     .ToListAsync()
             ).Select(user => user.Username)
                 .Order()
@@ -176,28 +170,27 @@ public sealed class FileCommitLogTests
             new FileMemory(directory, new ExampleBlueprint())
         );
         var user = new User(Guid.NewGuid(), "first");
-        var seedingBranch = writingMemory.Branches()
-            .Branch();
+        var seedingBranch = writingMemory.NewBranch();
         await seedingBranch.Save(user);
         await seedingBranch.Commit();
-        await readingMemory.Entity<User>(user.UserId);
+        await readingMemory.Entities<User>()
+            .Entity(user.UserId);
         // More changes than the log holds: the other memory merges the log into the index and starts a new one.
-        var mergingBranch = writingMemory.Branches()
-            .Branch();
+        var mergingBranch = writingMemory.NewBranch();
         await mergingBranch.Save(user with { Username = "merged" });
         foreach (var index in Enumerable.Range(0, 300))
             await mergingBranch.Save(
                 new User(Guid.NewGuid(), $"beside {index}")
             );
         await mergingBranch.Commit();
-        var laterBranch = writingMemory.Branches()
-            .Branch();
+        var laterBranch = writingMemory.NewBranch();
         await laterBranch.Save(user with { Username = "latest" });
         await laterBranch.Commit();
 
         Assert.Equal(
             user with { Username = "latest" },
-            await readingMemory.Entity<User>(user.UserId)
+            await readingMemory.Entities<User>()
+                .Entity(user.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }

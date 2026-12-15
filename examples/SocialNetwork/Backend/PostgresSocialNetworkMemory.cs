@@ -24,7 +24,7 @@ public sealed class PostgresSocialNetworkMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>The social network in the given schema, its like count table created once, by the given creation.</summary>
+    /// <summary>The social network in the given schema, whose like count table the creation makes once.</summary>
     private PostgresSocialNetworkMemory(string connection, string schema, Lazy<Task> likeCountTableCreation)
         : base(
             new PostgresMemory(

@@ -25,7 +25,8 @@ public sealed class SeedTests
 
         Assert.Equal(
             ["Bye", "Hello"],
-            await memory.Matching<Post>(post => post.AuthorId == ada.UserId)
+            await memory.Entities<Post>()
+                .Matching(post => post.AuthorId == ada.UserId)
                 .Select(post => post.Content)
                 .OrderBy(content => content)
                 .ToListAsync()

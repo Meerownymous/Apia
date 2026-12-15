@@ -1,4 +1,3 @@
-using Apia.Memory;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Tests.Entities;
@@ -6,12 +5,14 @@ using Apia.Tests.Entities;
 namespace Apia.Tests.Query;
 
 /// <summary>
-/// A warp of <see cref="PostAndMeasurementCountQuery"/> answering zero, which bypasses a scope of
-/// measurements unsaid.
+/// A warp of <see cref="PostAndMeasurementCountQuery"/> answering zero, which asks the scope of posts and leaves
+/// measurements out.
 /// </summary>
-public sealed class LeakingPostAndMeasurementCountWarp : IProjectionWarp<PostAndMeasurementCountQuery, int>
-{
-    public bool Bypasses(IScopes scopes) => scopes.Covers<Post>();
-
-    public Task<int> Result(PostAndMeasurementCountQuery query, IRecall recall) => Task.FromResult(0);
-}
+public sealed class LeakingPostAndMeasurementCountWarp() : ProjectionWarpEnvelope<PostAndMeasurementCountQuery.Terms, int>(
+    (_, _, scopes) =>
+    {
+        new IsInScope<Post>(scopes)
+            .Statement();
+        return Task.FromResult(0);
+    }
+);

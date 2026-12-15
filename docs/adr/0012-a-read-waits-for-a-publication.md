@@ -4,29 +4,42 @@ status: accepted
 
 # A read waits for a publication
 
-On the file backend a read waits for a commit's moves alone:
+Amended by [ADR-0024](0024-an-added-store-streams-past-the-readers-turn.md): an added store streams past the readers' turn.
 
-- A **commit** takes the directory's turn, alone, across its comparison and its write (ADR-0009).
+## Decision
+
+On the file backend a read waits for a commit's moves alone.
+
+- A **commit** takes the directory's turn, alone, across its comparison and its write
+  ([ADR-0009](0009-the-one-commit-step-is-the-mediums-own.md)).
 - A **publication** takes a second turn, alone, across the moves that make a commit visible.
 - A **read** takes the second turn, shared with every other read.
 
 ## Why
 
-Each move is indivisible, so a reader can only land between the several moves of one commit. With reads
-on the commit turn, point reads beside a commit stream over 50 000 entities took 6027 ms, against 474 ms
-idle and 174 ms on Postgres.
+Each move is indivisible. A reader can only land between the several moves of one commit. Reads on the commit turn
+were slow beside commits.
 
 ## Consequences
 
 - Reads of one directory run side by side. The second turn is the lock file `.apia.visible`.
 - A commit takes both turns in a fixed order: its own first, the publication's within it.
-- An added store reads inside the readers' turn, its streams up to their first entity
-  ([ADR-0024](0024-an-added-store-streams-past-the-readers-turn.md)), so it is made in a publication its
-  caller has resumed already: a resume inside the turn waits on that turn. `PublicationFinishingStoreTests` holds it.
-- Ram keeps reads on the commit turn, since its writes are the moves themselves.
+- An added store reads inside the readers' turn. So the store is made in a publication its
+  caller has already resumed (`PublicationFinishingStoreTests`).
+- Ram keeps reads on the commit turn: its writes are the moves themselves.
 - `CommitVisibilityTests` holds all three backends to commit visibility.
 
-## Considered Options
+## Rejected
 
-- An unguarded read — it lands between a commit's moves.
-- One directory swapped by a symbolic link — symbolic links need privileges on Windows.
+- An unguarded read: it lands between a commit's moves.
+- One directory swapped by a symbolic link: symbolic links need privileges on Windows.
+
+## Measured
+
+Point reads beside a stream of commits, 50 000 entities:
+
+| Setup | Milliseconds |
+| --- | --- |
+| File, reads on the commit turn | 6027 |
+| File, idle | 474 |
+| Postgres | 174 |

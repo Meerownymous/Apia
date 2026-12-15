@@ -16,8 +16,7 @@ public sealed class TextTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<Note>(note => note.NoteId)
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
             branch.Save(
@@ -32,8 +31,7 @@ public sealed class TextTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<Note>(note => note.NoteId)
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
             branch.Save(
@@ -48,8 +46,7 @@ public sealed class TextTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<Note>(note => note.NoteId)
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
             branch.Save(
@@ -64,8 +61,7 @@ public sealed class TextTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<Sign>(sign => sign.SignId)
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
             branch.Save(
@@ -80,8 +76,7 @@ public sealed class TextTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<Sign>(sign => sign.SignId)
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
             branch.Save(
@@ -99,11 +94,10 @@ public sealed class TextTests
                 note => note.NoteId,
                 new BlobFeature(new RamContents())
             )
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
-            branch.Save(
+            branch.Save<IBlob<Note>>(
                 new AsBlob<Note>(
                     new Note(Guid.NewGuid(), "a\0b"),
                     new GivenContent(new MemoryStream())
@@ -118,8 +112,7 @@ public sealed class TextTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<Note>(note => note.NoteId)
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         Assert.Contains(
             "The Note holds a text at $.Text",
@@ -141,14 +134,14 @@ public sealed class TextTests
             new EntityBlueprint<Note>(note => note.NoteId)
         );
         var smile = new Note(Guid.NewGuid(), "a\U0001F600b");
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(smile);
         await branch.Commit();
 
         Assert.Equal(
             smile,
-            await memory.Entity<Note>(smile.NoteId)
+            await memory.Entities<Note>()
+                .Entity(smile.NoteId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -162,7 +155,8 @@ public sealed class TextTests
         );
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
-            memory.Matching<Note>(note => note.Text == "a\0b")
+            memory.Entities<Note>()
+                .Matching(note => note.Text == "a\0b")
                 .ToListAsync()
         );
     }
@@ -176,7 +170,8 @@ public sealed class TextTests
         );
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
-            memory.Matching<Note>(note => note.Text.Contains("a\ud800b"))
+            memory.Entities<Note>()
+                .Matching(note => note.Text.Contains("a\ud800b"))
                 .ToListAsync()
         );
     }
@@ -191,7 +186,8 @@ public sealed class TextTests
         var texts = new[] { "hello", "a\0b" };
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
-            memory.Matching<Note>(note => texts.Contains(note.Text))
+            memory.Entities<Note>()
+                .Matching(note => texts.Contains(note.Text))
                 .ToListAsync()
         );
     }

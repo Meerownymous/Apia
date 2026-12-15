@@ -14,12 +14,13 @@ using Timelines.UseCases.Videos;
 namespace Timelines.UseCases.Timelines.Deletion;
 
 /// <summary>Deletes a timeline of the person together with its posts, their tags, and the images and videos that no other post shows.</summary>
-public sealed class TimelineDeletion(IBranches branches)
+public sealed class TimelineDeletion(IMemorizing memorizing)
     : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(async (wish, answer) =>
     {
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         var known = await branch.Recall()
-            .Entity<Timeline>(wish.TimelineId)
+            .Entities<Timeline>()
+            .Entity(wish.TimelineId)
             .Match(timeline => true, _ => false);
         return await answer.Require(known, () => new NoSuchTimeline(wish.TimelineId))
             .Then(async () =>
@@ -74,8 +75,8 @@ public sealed class TimelineDeletion(IBranches branches)
         )
             await (
                 content.Kind == ContentKind.Image
-                    ? branch.Delete<AsBlob<Image>>(content.BlobId)
-                    : branch.Delete<AsBlob<Video>>(content.BlobId)
+                    ? branch.Delete<IBlob<Image>>(content.BlobId)
+                    : branch.Delete<IBlob<Video>>(content.BlobId)
             );
     }
 }

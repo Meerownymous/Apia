@@ -46,14 +46,12 @@ public sealed class PostgresStoreTests
                 new ExampleBlueprint()
             )
         );
-        var warmingBranch = memory.Branches()
-            .Branch();
+        var warmingBranch = memory.NewBranch();
         await warmingBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch)
         );
         await warmingBranch.Commit();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 1000))
             await branch.Save(
                 new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
@@ -257,8 +255,7 @@ public sealed class PostgresStoreTests
                 new ExampleBlueprint()
             )
         );
-        var warmingBranch = memory.Branches()
-            .Branch();
+        var warmingBranch = memory.NewBranch();
         await warmingBranch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch)
         );
@@ -271,8 +268,7 @@ public sealed class PostgresStoreTests
         )
         )
             await command.ExecuteNonQueryAsync();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 1500))
             await branch.Save(
                 new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
@@ -306,8 +302,7 @@ public sealed class PostgresStoreTests
                 ),
                 new ExampleBlueprint()
             )
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         foreach (var index in Enumerable.Range(0, 100))
             await branch.Save(
                 new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
@@ -357,15 +352,15 @@ public sealed class PostgresStoreTests
                 new ExampleBlueprint()
             )
         );
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 200))
             await branch.Save(
                 new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
             );
         await branch.Commit();
         readEntities.Clear();
-        await using var posts = memory.All<Post>()
+        await using var posts = memory.Entities<Post>()
+            .All()
             .GetAsyncEnumerator();
         await posts.MoveNextAsync();
 
@@ -401,15 +396,15 @@ public sealed class PostgresStoreTests
                 new ExampleBlueprint()
             )
         );
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 200))
             await branch.Save(
                 new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
             );
         await branch.Commit();
         readEntities.Clear();
-        await using var posts = memory.Matching<Post>(post => post.LikeCount >= 0)
+        await using var posts = memory.Entities<Post>()
+            .Matching(post => post.LikeCount >= 0)
             .GetAsyncEnumerator();
         await posts.MoveNextAsync();
 
@@ -448,13 +443,11 @@ public sealed class PostgresStoreTests
         var posts = Enumerable.Range(0, 1000)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         foreach (var post in posts)
             await seedingBranch.Save(post);
         await seedingBranch.Commit();
-        var removingBranch = memory.Branches()
-            .Branch();
+        var removingBranch = memory.NewBranch();
         foreach (var post in posts)
             await removingBranch.Delete<Post>(post.PostId);
         statements.Clear();

@@ -26,12 +26,13 @@ public sealed class PostCommentingTests
         await memory.ScopedUseCase(
             new EmptyWarps(),
             wish => wish.AuthorId,
-            discussion => new PostCommenting(discussion.Branches(), () => noon)
+            discussion => new PostCommenting(discussion.Memorizing(), () => noon)
         ).Run(new(graceId, postId, "Welcome"));
 
         Assert.Equal(
             [(postId, graceId, "Welcome", noon)],
-            await memory.All<Comment>()
+            await memory.Entities<Comment>()
+                .All()
                 .Select(comment => (comment.PostId, comment.AuthorId, comment.Text, comment.CommentedAt))
                 .ToListAsync()
         );
@@ -46,7 +47,7 @@ public sealed class PostCommentingTests
                     new EmptyWarps(),
                     wish => wish.AuthorId,
                     discussion => new PostCommenting(
-                        discussion.Branches(),
+                        discussion.Memorizing(),
                         () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
                     )
                 ).Run(new(Guid.NewGuid(), Guid.NewGuid(), "Welcome"))
@@ -67,7 +68,7 @@ public sealed class PostCommentingTests
                 new EmptyWarps(),
                 wish => wish.AuthorId,
                 discussion => new PostCommenting(
-                    discussion.Branches(),
+                    discussion.Memorizing(),
                     () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
                 )
             ).Run(new(Guid.NewGuid(), postId, "Welcome"))
@@ -84,13 +85,14 @@ public sealed class PostCommentingTests
             new EmptyWarps(),
             wish => wish.AuthorId,
             discussion => new PostCommenting(
-                discussion.Branches(),
+                discussion.Memorizing(),
                 () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
             )
         ).Run(new(Guid.NewGuid(), Guid.NewGuid(), "Welcome"));
 
         Assert.Empty(
-            await memory.All<Comment>()
+            await memory.Entities<Comment>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -109,7 +111,7 @@ public sealed class PostCommentingTests
                 new EmptyWarps(),
                 wish => wish.AuthorId,
                 discussion => new PostCommenting(
-                    discussion.Branches(),
+                    discussion.Memorizing(),
                     () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
                 )
             ).Run(new(Guid.NewGuid(), postId, " "))
@@ -129,13 +131,14 @@ public sealed class PostCommentingTests
             new EmptyWarps(),
             wish => wish.AuthorId,
             discussion => new PostCommenting(
-                discussion.Branches(),
+                discussion.Memorizing(),
                 () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
             )
         ).Run(new(Guid.NewGuid(), postId, " "));
 
         Assert.Empty(
-            await memory.All<Comment>()
+            await memory.Entities<Comment>()
+                .All()
                 .ToListAsync()
         );
     }

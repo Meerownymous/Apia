@@ -25,9 +25,9 @@ public sealed class RawDataRemovingBranch<TDetails>(
     public async Task Save<T>(T entity)
     {
         await inner.Save(entity);
-        if (entity is BlobHead<TDetails> head)
+        if (entity is BlobLocation<TDetails> location)
             lock (saved)
-                saved[head.Id] = head.Location;
+                saved[location.Id] = location.Location;
     }
 
     public Task Delete<T>(Guid id) => inner.Delete<T>(id);
@@ -91,8 +91,9 @@ public sealed class RawDataRemovingBranch<TDetails>(
     {
         var stands = false;
         foreach (var (id, location) in saved)
-            stands = stands || await committedRecall.Entity<BlobHead<TDetails>>(id)
-                .Match(head => head.Location == location, _ => false);
+            stands = stands || await committedRecall.Entities<BlobLocation<TDetails>>()
+                .Entity(id)
+                .Match(stored => stored.Location == location, _ => false);
         return stands;
     }
 }

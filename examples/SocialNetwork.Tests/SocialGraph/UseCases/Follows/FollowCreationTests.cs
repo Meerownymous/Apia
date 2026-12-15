@@ -29,12 +29,13 @@ public sealed class FollowCreationTests
         var graceId = Guid.NewGuid();
         await new Seed<Member>(ada)
             .Plant(memory);
-        await new FollowCreation(socialGraph.Branches())
+        await new FollowCreation(socialGraph.Memorizing())
             .Run(new(graceId, ada.MemberId));
 
         Assert.Equal(
             [(graceId, ada.MemberId)],
-            await socialGraph.All<Follow>()
+            await socialGraph.Entities<Follow>()
+                .All()
                 .Select(follow => (follow.FollowerId, follow.FollowedId))
                 .ToListAsync()
         );
@@ -49,9 +50,9 @@ public sealed class FollowCreationTests
         await new Seed<Member>(ada)
             .Plant(memory);
         var creation = new FollowCreation(
-            new QuestionForbiddingBranches(
+            new QuestionForbiddingMemorizing(
                 new ScopedMemory(memory, new EmptyWarps(), new SocialGraphScopes())
-                    .Branches()
+                    .Memorizing()
             )
         );
         var wish = new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId);
@@ -76,7 +77,7 @@ public sealed class FollowCreationTests
         ).Plant(memory);
         var creation = new FollowCreation(
             new ScopedMemory(memory, new EmptyWarps(), new SocialGraphScopes())
-                .Branches()
+                .Memorizing()
         );
         await creation.Run(new(ada.MemberId, grace.MemberId));
 
@@ -92,7 +93,7 @@ public sealed class FollowCreationTests
         Assert.True(
             await new FollowCreation(
                 new ScopedMemory(memories.Memory(), new EmptyWarps(), new SocialGraphScopes())
-                    .Branches()
+                    .Memorizing()
             ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
                 .Match(_ => false, noSuchMember => true, _ => false, _ => false)
         );
@@ -102,11 +103,12 @@ public sealed class FollowCreationTests
     public async Task Run_LeavesNoFollow_WhenNobodyHasTheId(IFreshMemories memories)
     {
         var socialGraph = new ScopedMemory(memories.Memory(), new EmptyWarps(), new SocialGraphScopes());
-        await new FollowCreation(socialGraph.Branches())
+        await new FollowCreation(socialGraph.Memorizing())
             .Run(new(Guid.NewGuid(), Guid.NewGuid()));
 
         Assert.Empty(
-            await socialGraph.All<Follow>()
+            await socialGraph.Entities<Follow>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -123,7 +125,7 @@ public sealed class FollowCreationTests
         Assert.True(
             await new FollowCreation(
                 new ScopedMemory(memory, new EmptyWarps(), new SocialGraphScopes())
-                    .Branches()
+                    .Memorizing()
             ).Run(new(ada.MemberId, ada.MemberId))
                 .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
@@ -138,11 +140,12 @@ public sealed class FollowCreationTests
         var ada = new Member(Guid.NewGuid(), "ada");
         await new Seed<Member>(ada)
             .Plant(memory);
-        await new FollowCreation(socialGraph.Branches())
+        await new FollowCreation(socialGraph.Memorizing())
             .Run(new(ada.MemberId, ada.MemberId));
 
         Assert.Empty(
-            await socialGraph.All<Follow>()
+            await socialGraph.Entities<Follow>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -156,14 +159,15 @@ public sealed class FollowCreationTests
         var ada = new Member(Guid.NewGuid(), "ada");
         await new Seed<Member>(ada)
             .Plant(memory);
-        var creation = new FollowCreation(socialGraph.Branches());
+        var creation = new FollowCreation(socialGraph.Memorizing());
         var wish = new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId);
         await creation.Run(wish);
         await creation.Run(wish);
 
         Assert.Equal(
             1,
-            await socialGraph.All<Follow>()
+            await socialGraph.Entities<Follow>()
+                .All()
                 .CountAsync()
         );
     }
@@ -177,8 +181,8 @@ public sealed class FollowCreationTests
         await new Seed<Member>(ada)
             .Plant(memory);
         var creations = new ScopedMemory(memory, new EmptyWarps(), new SocialGraphScopes())
-            .Branches()
-            .RacingUseCase(branches => new FollowCreation(branches));
+            .Memorizing()
+            .RacingUseCase(memorizing => new FollowCreation(memorizing));
         var followCounts = new List<int>();
         foreach (var _ in Enumerable.Range(0, ROUNDS))
         {
@@ -206,8 +210,8 @@ public sealed class FollowCreationTests
         await new Seed<Member>(ada)
             .Plant(memory);
         var creations = new ScopedMemory(memory, new EmptyWarps(), new SocialGraphScopes())
-            .Branches()
-            .RacingUseCase(branches => new FollowCreation(branches));
+            .Memorizing()
+            .RacingUseCase(memorizing => new FollowCreation(memorizing));
         var followCounts = new List<int>();
         foreach (var _ in Enumerable.Range(0, ROUNDS))
         {

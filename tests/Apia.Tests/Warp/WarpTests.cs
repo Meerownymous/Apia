@@ -26,8 +26,7 @@ public sealed class WarpTests
                 new ExampleBlueprint()
             )
         );
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "from the store", 0, DateTime.UtcNow)
         );
@@ -49,8 +48,7 @@ public sealed class WarpTests
             new RamMemory(new ExampleBlueprint())
         );
         var stored = new Post(Guid.NewGuid(), Guid.NewGuid(), "from the store", 0, DateTime.UtcNow);
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(stored);
         await branch.Commit();
 
@@ -96,9 +94,10 @@ public sealed class WarpTests
                         ),
                     new ExampleBlueprint()
                 )
-            ).Projection(
-                new PostCountQuery(Guid.NewGuid())
-            )
+            ).Recall()
+                .Projection(
+                    new PostCountQuery(Guid.NewGuid())
+                )
         );
 
     [Fact]
@@ -117,7 +116,8 @@ public sealed class WarpTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            ).Projection(new MeasurementCountQuery())
+            ).Recall()
+                .Projection(new MeasurementCountQuery())
         );
 
     [Fact]
@@ -139,8 +139,9 @@ public sealed class WarpTests
                     .With(
                         new AuthorScope(Guid.NewGuid())
                     )
-            ).Projection(
-                new PostCountQuery(Guid.NewGuid())
-            )
+            ).Recall()
+                .Projection(
+                    new PostCountQuery(Guid.NewGuid())
+                )
         );
 }

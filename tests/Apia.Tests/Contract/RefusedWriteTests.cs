@@ -7,8 +7,7 @@ using Xunit;
 namespace Apia.Tests.Contract;
 
 /// <summary>
-/// A commit is all or nothing across the stores of its memory, an added store among them: when one store
-/// refuses its write, every other store stands as it did, on every backend.
+/// A commit is all or nothing across the stores of its memory, an added store among them, on every backend.
 /// </summary>
 public sealed class RefusedWriteTests
 {
@@ -17,8 +16,7 @@ public sealed class RefusedWriteTests
     public async Task Commit_Throws_WhenAStoreRefusesItsWrite(IFreshMemories memories)
     {
         var branch = memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>())
-            .Branches()
-            .Branch();
+            .NewBranch();
         await branch.Save(
             new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "refused", DateTime.UnixEpoch)
         );
@@ -32,8 +30,7 @@ public sealed class RefusedWriteTests
     {
         var memory = memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "written first", 0, DateTime.UnixEpoch);
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(post);
         await branch.Save(
             new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "refused", DateTime.UnixEpoch)
@@ -41,7 +38,8 @@ public sealed class RefusedWriteTests
         try { await branch.Commit(); } catch (IOException) { }
 
         Assert.True(
-            await memory.Entity<Post>(post.PostId)
+            await memory.Entities<Post>()
+                .Entity(post.PostId)
                 .Match(_ => false, notFound => true)
         );
     }
@@ -51,8 +49,7 @@ public sealed class RefusedWriteTests
     public async Task Entities_All_StreamsNothing_WhenAnotherStoreRefusedTheCommit(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new User(Guid.NewGuid(), "Ada")
         );
@@ -65,7 +62,8 @@ public sealed class RefusedWriteTests
         try { await branch.Commit(); } catch (IOException) { }
 
         Assert.Empty(
-            await memory.All<User>()
+            await memory.Entities<User>()
+                .All()
                 .ToListAsync()
         );
     }

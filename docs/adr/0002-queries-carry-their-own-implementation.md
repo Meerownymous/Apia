@@ -1,14 +1,28 @@
 # Queries carry their own implementation
 
-A query holds the question and a storage-agnostic answer that reads through the memory it is handed: `IAggregateQuery<T>.Results(IMemory)` for many results, `IProjectionQuery<T>.Result(IMemory)` for one. The composition may add a backend-specific warp, chosen at composition time and invisible to a use case.
+Amended by [ADR-0046](0046-a-warp-is-made-for-the-terms-of-its-query.md): a warp is made for the `Terms` of its query.
+
+## Decision
+
+A query has the question and an answer that works on every backend. It reads through the memory it is given:
+`IAggregateQuery<T>.Results(IMemory)` gives many results, `IProjectionQuery<T>.Result(IMemory)` gives one. A
+composition may add a warp for one backend. A use case sees no warp.
 
 ## Why
 
-With a registry, a forgotten registration fails at runtime. A missing warp falls back to the query's own implementation. A query states its result type, so the compiler rejects a mismatched pair.
+A query without a warp answers by itself. A query names its result, so the build rejects a warp for another result
+([ADR-0046](0046-a-warp-is-made-for-the-terms-of-its-query.md)).
 
 ## Consequences
 
-- Memory construction becomes one step (ADR-0003). A query reads through the memory it was asked through, so a branch's overlay and a scope reach inside it. A scope holds for warps as well ([ADR-0006](0006-scopes-hold-for-warps.md)).
-- A warp receives the query object. A query keeps its values private and nests an envelope for its warps, which hands them over. A query is a class wearing its envelope, and a record is pure data.
-- The #12 leak, a registered source handed the unscoped memory, is gone with the registry.
-- The contract suite compares each query with and without its warp on every backend and asserts scopes inside a query's own implementation. The test project asserts that published members take only typed values and that only a memory or a warp names a query.
+- A memory is constructed in one step ([ADR-0003](0003-memory-is-constructed.md)).
+- A query reads through the memory it was asked through. A branch's staged changes and a scope reach inside it.
+- A scope holds for warps too ([ADR-0006](0006-scopes-hold-for-warps.md)).
+- A query keeps its values private and gives them as `Terms` to its warp. A query without values gives an empty one.
+- A registered source once got the unscoped memory (#12). That leak is gone with the registry.
+- The contract suite compares each query with and without its warp on every backend.
+- The test project asserts that only a memory or a warp names a query.
+
+## Rejected
+
+- A registry of query implementations: a forgotten registration fails at runtime.

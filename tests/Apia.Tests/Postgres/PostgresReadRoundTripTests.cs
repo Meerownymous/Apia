@@ -44,14 +44,13 @@ public sealed class PostgresReadRoundTripTests
             )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         statements.Clear();
-        await branch.Entity<Post>(post.PostId);
+        await branch.Entities<Post>()
+            .Entity(post.PostId);
 
         Assert.Single(statements);
     }

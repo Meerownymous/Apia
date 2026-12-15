@@ -4,29 +4,37 @@ status: accepted
 
 # A namespace is named for its folder
 
-Each file declares the namespace its folder spells, so a type's namespace leads to its file: `Apia`
-(holding `None`), `Apia.Identity`, `Apia.Query`, `Apia.Memory`, `Apia.Memory.Blobs`, `Apia.Memory.Blueprint`,
-`Apia.Memory.Branch` with its `Commit`, `Questions` and `Revisions`, `Apia.Memory.Entities`, `Apia.Memory.Scope`,
-`Apia.Memory.Store`.
+## Decision
 
-A folder is named for what its classes belong to.
+Each file declares the namespace its folder spells. So the namespace of a class leads to its file.
 
-A folder under a published root carries a name that no type reaches unqualified, in this repo or in a
-consumer's file, the BCL's names first.
+```
+Apia                      (has None)
+Apia.Identity
+Apia.Query
+Apia.Memory
+Apia.Memory.Blobs
+Apia.Memory.Blueprint
+Apia.Memory.Branch        (with Commit, Questions and Revisions)
+Apia.Memory.Entities
+Apia.Memory.Scope
+Apia.Memory.Store
+```
 
-In `examples`, the folder of a domain entity is named in the plural, `Timelines` for `Timeline`: a namespace
-`Timeline` would hide the record. A use case's folder there is named for what it does, `Posts/Tagging` for
-`PostTagging`, which leaves the class's name free.
+A folder is named for what its classes belong to. A folder under a published root has a name that no class,
+record or interface is reached by unqualified. That holds for this repo, a consumer's file and the BCL.
+
+In `examples`, the folder of a domain entity is plural: `Timelines` for `Timeline`. A namespace `Timeline` would
+hide the record. The folder of a use case is named for what it does: `Posts/Tagging` for `PostTagging`.
 
 ## Why
 
-C# name lookup walks the enclosing namespaces from the innermost outwards and considers each one's
-members before the compilation unit's using directives. A folder named `Assembly` made `Apia.Assembly`,
-which shadows `System.Reflection.Assembly` in every file under `Apia` (CS0118), and
-`using Assembly = System.Reflection.Assembly;` leaves the error standing.
+C# looks a name up from the innermost namespace outwards, ahead of the using directives. A folder `Assembly` made
+`Apia.Assembly`. It hid `System.Reflection.Assembly` in every file under `Apia` (CS0118). A using alias leaves the
+error in place.
 
 ## Consequences
 
-- A consumer names `Apia.Memory.Blueprint`, `Apia.Identity`, `Apia.Memory` and `Apia.Query`. A store or entities
-  implementer names `Apia.Memory.Store` or `Apia.Memory.Entities`.
-- Moving a type to another folder breaks a consumer's using block.
+- A consumer names `Apia.Memory.Blueprint`, `Apia.Identity`, `Apia.Memory` and `Apia.Query`.
+- An implementer of a store or of entities names `Apia.Memory.Store` or `Apia.Memory.Entities`.
+- A class moved to another folder breaks a consumer's using block.

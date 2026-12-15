@@ -18,8 +18,7 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), author, "mine", 7, DateTime.UnixEpoch)
         );
@@ -30,7 +29,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "mine" },
-            await memory.Matching<Post>(post => post.AuthorId == author)
+            await memory.Entities<Post>()
+                .Matching(post => post.AuthorId == author)
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -43,8 +43,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
         );
@@ -55,7 +54,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "liked" },
-            await memory.Matching<Post>(post => post.LikeCount != 0)
+            await memory.Entities<Post>()
+                .Matching(post => post.LikeCount != 0)
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -68,8 +68,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
         );
@@ -80,7 +79,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "unliked" },
-            await memory.Matching<Post>(post => post.LikeCount <= 3)
+            await memory.Entities<Post>()
+                .Matching(post => post.LikeCount <= 3)
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -94,8 +94,7 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), author, "mine, liked", 7, DateTime.UnixEpoch)
         );
@@ -109,7 +108,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "mine, liked" },
-            await memory.Matching<Post>(post => post.AuthorId == author && post.LikeCount > 3)
+            await memory.Entities<Post>()
+                .Matching(post => post.AuthorId == author && post.LikeCount > 3)
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -122,8 +122,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
         );
@@ -138,7 +137,8 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             2,
             (
-                await memory.Matching<Post>(post => post.LikeCount > 3 || post.Content == "named")
+                await memory.Entities<Post>()
+                    .Matching(post => post.LikeCount > 3 || post.Content == "named")
                     .ToListAsync()
             ).Count
         );
@@ -151,8 +151,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
         );
@@ -163,7 +162,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "unliked" },
-            await memory.Matching<Post>(post => !(post.LikeCount > 3))
+            await memory.Entities<Post>()
+                .Matching(post => !(post.LikeCount > 3))
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -176,8 +176,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
         );
@@ -188,7 +187,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "liked" },
-            await memory.Matching<Post>(post => post.Content.Contains("ike"))
+            await memory.Entities<Post>()
+                .Matching(post => post.Content.Contains("ike"))
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -201,8 +201,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
         );
@@ -213,7 +212,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "liked" },
-            await memory.Matching<Post>(post => post.Content.StartsWith("li"))
+            await memory.Entities<Post>()
+                .Matching(post => post.Content.StartsWith("li"))
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -226,8 +226,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
         );
@@ -238,7 +237,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "liked" },
-            await memory.Matching<Post>(post => post.Content.EndsWith("ked"))
+            await memory.Entities<Post>()
+                .Matching(post => post.Content.EndsWith("ked"))
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -252,8 +252,7 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var wantedId = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), wantedId, "wanted", 7, DateTime.UnixEpoch)
         );
@@ -264,9 +263,10 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "wanted" },
-            await memory.Matching<Post>(post => new[] { wantedId }
-                .Contains(post.AuthorId)
-            ).Select(post => post.Content)
+            await memory.Entities<Post>()
+                .Matching(post => new[] { wantedId }
+                    .Contains(post.AuthorId)
+                ).Select(post => post.Content)
                 .ToListAsync()
         );
     }
@@ -278,7 +278,7 @@ public sealed class ConditionLanguageTests
     ) =>
         Assert.Equal(
             "A condition on Post uses MemberAccess in post.Content.Length, which Apia's condition language " +
-            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
+            "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
@@ -286,7 +286,8 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Matching<Post>(post => post.Content.Length > 5)
+                        .Entities<Post>()
+                        .Matching(post => post.Content.Length > 5)
             ).Message
         );
 
@@ -295,7 +296,7 @@ public sealed class ConditionLanguageTests
     public void Entities_Matching_NamesTheConstruct_WhenTheConditionCountsOnAMember(IFreshMemories memories) =>
         Assert.Equal(
             "A condition on Post uses Add in (post.LikeCount + 1), which Apia's condition language " +
-            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
+            "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
@@ -303,7 +304,8 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Matching<Post>(post => post.LikeCount + 1 > 4)
+                        .Entities<Post>()
+                        .Matching(post => post.LikeCount + 1 > 4)
             ).Message
         );
 
@@ -314,7 +316,7 @@ public sealed class ConditionLanguageTests
     ) =>
         Assert.Equal(
             "A condition on Post uses String.ToUpper in post.Content.ToUpper(), which Apia's condition language " +
-            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
+            "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
@@ -322,7 +324,8 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Matching<Post>(post => post.Content.ToUpper() == "LIKED")
+                        .Entities<Post>()
+                        .Matching(post => post.Content.ToUpper() == "LIKED")
             ).Message
         );
 
@@ -334,7 +337,7 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             "A condition on Post uses Enumerable.Any in value(System.String[]).Any(content => " +
             "(content == post.Content)), which Apia's condition language " +
-            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
+            "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
@@ -342,7 +345,8 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Matching<Post>(post => new[] { "liked" }
+                        .Entities<Post>()
+                        .Matching(post => new[] { "liked" }
                             .Any(content => content == post.Content)
                         )
             ).Message
@@ -355,7 +359,7 @@ public sealed class ConditionLanguageTests
     ) =>
         Assert.Equal(
             "A condition on Post uses String.ToUpper in post.Content.ToUpper(), which Apia's condition language " +
-            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
+            "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
@@ -369,7 +373,8 @@ public sealed class ConditionLanguageTests
                             .With(
                                 new MethodCallingAuthorScope(Guid.NewGuid())
                             )
-                    ).All<Post>()
+                    ).Entities<Post>()
+                        .All()
             ).Message
         );
 
@@ -381,8 +386,7 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         long liked = 7;
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
         );
@@ -393,7 +397,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "liked" },
-            await memory.Matching<Post>(post => post.LikeCount == liked)
+            await memory.Entities<Post>()
+                .Matching(post => post.LikeCount == liked)
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -407,8 +412,7 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var sharedId = Guid.NewGuid();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(sharedId, sharedId, "its own author", 0, DateTime.UnixEpoch)
         );
@@ -419,7 +423,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "its own author" },
-            await memory.Matching<Post>(post => post.PostId == post.AuthorId)
+            await memory.Entities<Post>()
+                .Matching(post => post.PostId == post.AuthorId)
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -436,7 +441,7 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             "A condition on Post uses Enumerable.First in value(System.Guid[]).First(named => " +
             "(named != 00000000-0000-0000-0000-000000000000)), which Apia's condition language " +
-            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
+            "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
@@ -444,7 +449,8 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Matching<Post>(post => post.AuthorId == authors.First(named => named != Guid.Empty))
+                        .Entities<Post>()
+                        .Matching(post => post.AuthorId == authors.First(named => named != Guid.Empty))
             ).Message
         );
     }
@@ -459,8 +465,7 @@ public sealed class ConditionLanguageTests
         var author = Guid.NewGuid();
         var wantedIds = new List<Guid> { author };
         var alsoWanted = new HashSet<Guid> { author };
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), author, "wanted", 0, DateTime.UnixEpoch)
         );
@@ -471,10 +476,11 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             new[] { "wanted" },
-            await memory.Matching<Post>(
-                post => wantedIds.Contains(post.AuthorId),
-                post => alsoWanted.Contains(post.AuthorId)
-            ).Select(post => post.Content)
+            await memory.Entities<Post>()
+                .Matching(
+                    post => wantedIds.Contains(post.AuthorId),
+                    post => alsoWanted.Contains(post.AuthorId)
+                ).Select(post => post.Content)
                 .ToListAsync()
         );
     }
@@ -487,7 +493,7 @@ public sealed class ConditionLanguageTests
         Assert.Equal(
             "A condition on Post uses String.StartsWith in post.Content.StartsWith(\"li\", Ordinal), " +
             "which Apia's condition language " +
-            "does not hold. The language is written down on IEntities<T>.Matching: it holds a member of " +
+            "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
@@ -495,7 +501,8 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Matching<Post>(post => post.Content.StartsWith("li", StringComparison.Ordinal))
+                        .Entities<Post>()
+                        .Matching(post => post.Content.StartsWith("li", StringComparison.Ordinal))
             ).Message
         );
 
@@ -508,8 +515,7 @@ public sealed class ConditionLanguageTests
         var memory = memories.Memory(new EmptyWarps());
         var trackId = Guid.NewGuid();
         var wantedIds = new HashSet<Guid> { trackId };
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Album(
                 Guid.NewGuid(),
@@ -535,7 +541,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             ["wanted"],
-            await memory.Matching<Album>(album => album.Tracks.Any(track => wantedIds.Contains(track.TrackId)))
+            await memory.Entities<Album>()
+                .Matching(album => album.Tracks.Any(track => wantedIds.Contains(track.TrackId)))
                 .Select(album => album.Title)
                 .ToListAsync()
         );
@@ -549,8 +556,7 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var names = new[] { "Dawn" };
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Album(
                 Guid.NewGuid(),
@@ -568,7 +574,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             ["empty"],
-            await memory.Matching<Album>(album => !album.Tracks.Any(track => names.Contains(track.Name)))
+            await memory.Entities<Album>()
+                .Matching(album => !album.Tracks.Any(track => names.Contains(track.Name)))
                 .Select(album => album.Title)
                 .ToListAsync()
         );
@@ -584,7 +591,8 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Matching<Album>(album => album.Tracks.Any(track => track.Name == "Dawn"))
+                        .Entities<Album>()
+                        .Matching(album => album.Tracks.Any(track => track.Name == "Dawn"))
             ).Message
         );
 
@@ -598,7 +606,8 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Matching<Album>(album => album.Tracks.Any(_ => new[] { "Dawn" }
+                        .Entities<Album>()
+                        .Matching(album => album.Tracks.Any(_ => new[] { "Dawn" }
                             .Contains(album.Title)
                         ))
             ).Message
@@ -612,8 +621,7 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var days = new HashSet<DayOfWeek> { DayOfWeek.Friday, DayOfWeek.Sunday };
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Album(Guid.NewGuid(), "friday", [], DayOfWeek.Friday)
         );
@@ -624,7 +632,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             ["friday"],
-            await memory.Matching<Album>(album => days.Contains(album.Released))
+            await memory.Entities<Album>()
+                .Matching(album => days.Contains(album.Released))
                 .Select(album => album.Title)
                 .ToListAsync()
         );
@@ -639,8 +648,7 @@ public sealed class ConditionLanguageTests
         var memory = memories.Memory(new EmptyWarps());
         var instant = new DateTime(2026, 5, 1, 12, 0, 0, DateTimeKind.Utc);
         var instants = new HashSet<DateTime> { instant };
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "then", 0, instant)
         );
@@ -657,7 +665,8 @@ public sealed class ConditionLanguageTests
 
         Assert.Equal(
             ["then"],
-            await memory.Matching<Post>(post => instants.Contains(post.CreatedAt))
+            await memory.Entities<Post>()
+                .Matching(post => instants.Contains(post.CreatedAt))
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -669,15 +678,15 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var days = new HashSet<DayOfWeek>();
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(
             new Album(Guid.NewGuid(), "friday", [], DayOfWeek.Friday)
         );
         await branch.Commit();
 
         Assert.Empty(
-            await memory.Matching<Album>(album => days.Contains(album.Released))
+            await memory.Entities<Album>()
+                .Matching(album => days.Contains(album.Released))
                 .ToListAsync()
         );
     }

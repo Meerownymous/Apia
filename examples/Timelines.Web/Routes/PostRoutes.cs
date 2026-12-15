@@ -19,7 +19,7 @@ using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;
 
-/// <summary>A visitor's posts across all timelines: find them by label, label one, see the image or the video of one, post one again into another timeline and forget one.</summary>
+/// <summary>A visitor's posts across all timelines: find by label, label one, see its image or video, repost it and forget it.</summary>
 public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
     : RoutesEnvelope(application =>
         Mapped(
@@ -29,7 +29,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
         )
     )
 {
-    /// <summary>Maps each route of the group onto its handler, every handler handed the memory.</summary>
+    /// <summary>Maps each route of the group onto its handler.</summary>
     private static void Mapped(RouteGroupBuilder posts, IMemory memory, Func<DateTime> now)
     {
         posts.MapGet("", (string person, string label) => Tagged(memory, person, label));
@@ -54,7 +54,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
     private static Task<IResult> Labelled(IMemory memory, string person, Guid postId, NewTag tag) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
-            owned => new PostTagging(owned.Branches())
+            owned => new PostTagging(owned.Memorizing())
         ).Run(
             new(
                 Id(person),
@@ -102,7 +102,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
     private static Task<IResult> Reposted(IMemory memory, Func<DateTime> now, string person, Guid postId, NewRepost repost) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
-            owned => new TimelineReposting(owned.Branches(), now)
+            owned => new TimelineReposting(owned.Memorizing(), now)
         ).Run(
             new(
                 Id(person),
@@ -121,7 +121,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
     private static Task<IResult> Forgotten(IMemory memory, string person, Guid postId) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
-            owned => new PostDeletion(owned.Branches())
+            owned => new PostDeletion(owned.Memorizing())
         ).Run(
             new(
                 Id(person),

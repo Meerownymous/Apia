@@ -4,10 +4,10 @@ using Timelines.UseCases.Videos;
 
 namespace Timelines.Tests.Scenarios;
 
-/// <summary>An MP4 video of the given raw data, kept under the given id for the given owner.</summary>
+/// <summary>An MP4 video of the given raw data, with an id and an owner.</summary>
 public sealed class Mp4Video(Guid videoId, Guid ownerId, params byte[] raw)
     : PlantableEnvelope(() =>
-        new Seed<AsBlob<Video>>(
+        new Seed<IBlob<Video>>(
             new AsBlob<Video>(
                 new Video(videoId, ownerId, "video/mp4"),
                 new GivenContent(

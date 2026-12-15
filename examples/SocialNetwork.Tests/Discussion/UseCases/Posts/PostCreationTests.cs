@@ -21,12 +21,13 @@ public sealed class PostCreationTests
         await memory.ScopedUseCase(
             new EmptyWarps(),
             wish => wish.AuthorId,
-            discussion => new PostCreation(discussion.Branches(), () => noon)
+            discussion => new PostCreation(discussion.Memorizing(), () => noon)
         ).Run(new(adaId, "Hello", Audience.Everyone));
 
         Assert.Equal(
             [(adaId, "Hello", noon)],
-            await memory.All<Post>()
+            await memory.Entities<Post>()
+                .All()
                 .Select(post => (post.AuthorId, post.Text, post.PostedAt))
                 .ToListAsync()
         );
@@ -41,14 +42,15 @@ public sealed class PostCreationTests
             new EmptyWarps(),
             wish => wish.AuthorId,
             discussion => new PostCreation(
-                discussion.Branches(),
+                discussion.Memorizing(),
                 () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
             )
         ).Run(new(Guid.NewGuid(), "Among us", Audience.Followers));
 
         Assert.Equal(
             [Audience.Followers],
-            await memory.All<Post>()
+            await memory.Entities<Post>()
+                .All()
                 .Select(post => post.Audience)
                 .ToListAsync()
         );
@@ -63,7 +65,7 @@ public sealed class PostCreationTests
             new EmptyWarps(),
             wish => wish.AuthorId,
             discussion => new PostCreation(
-                discussion.Branches(),
+                discussion.Memorizing(),
                 () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
             )
         );
@@ -73,7 +75,8 @@ public sealed class PostCreationTests
 
         Assert.Equal(
             2,
-            await memory.All<Post>()
+            await memory.Entities<Post>()
+                .All()
                 .CountAsync()
         );
     }
@@ -87,7 +90,7 @@ public sealed class PostCreationTests
                     new EmptyWarps(),
                     wish => wish.AuthorId,
                     discussion => new PostCreation(
-                        discussion.Branches(),
+                        discussion.Memorizing(),
                         () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
                     )
                 ).Run(new(Guid.NewGuid(), " ", Audience.Everyone))
@@ -103,13 +106,14 @@ public sealed class PostCreationTests
             new EmptyWarps(),
             wish => wish.AuthorId,
             discussion => new PostCreation(
-                discussion.Branches(),
+                discussion.Memorizing(),
                 () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
             )
         ).Run(new(Guid.NewGuid(), " ", Audience.Everyone));
 
         Assert.Empty(
-            await memory.All<Post>()
+            await memory.Entities<Post>()
+                .All()
                 .ToListAsync()
         );
     }

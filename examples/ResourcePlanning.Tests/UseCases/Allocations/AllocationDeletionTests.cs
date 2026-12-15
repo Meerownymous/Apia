@@ -35,11 +35,12 @@ public sealed class AllocationDeletionTests
         ).Plant(memory);
         await memory.ScopedUseCase(
             wish => wish.ManagerId,
-            (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Branches(), scopes)
+            (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Memorizing(), scopes)
         ).Run(new(managerId, allocationId));
 
         Assert.Empty(
-            await memory.All<Allocation>()
+            await memory.Entities<Allocation>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -64,11 +65,12 @@ public sealed class AllocationDeletionTests
         ).Plant(memory);
         await memory.ScopedUseCase(
             wish => wish.ManagerId,
-            (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Branches(), scopes)
+            (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Memorizing(), scopes)
         ).Run(new(managerId, allocationId));
 
         Assert.Empty(
-            await memory.All<Allocation>()
+            await memory.Entities<Allocation>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -82,7 +84,7 @@ public sealed class AllocationDeletionTests
                 await memories.Memory()
                     .ScopedUseCase(
                         wish => wish.ManagerId,
-                        (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Branches(), scopes)
+                        (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Memorizing(), scopes)
                     ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
             ).Value
         );
@@ -117,7 +119,7 @@ public sealed class AllocationDeletionTests
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
-                    (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Branches(), scopes)
+                    (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Memorizing(), scopes)
                 ).Run(new(managerId, allocationId))
             ).Value
         );
@@ -149,11 +151,12 @@ public sealed class AllocationDeletionTests
         ).Plant(memory);
         await memory.ScopedUseCase(
             wish => wish.ManagerId,
-            (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Branches(), scopes)
+            (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Memorizing(), scopes)
         ).Run(new(managerId, allocationId));
 
         Assert.Single(
-            await memory.All<Allocation>()
+            await memory.Entities<Allocation>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -180,8 +183,8 @@ public sealed class AllocationDeletionTests
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) =>
                         new AllocationDeletion(
-                            new CommitDelayingBranches(
-                                scopedMemory.Branches(),
+                            new CommitDelayingMemorizing(
+                                scopedMemory.Memorizing(),
                                 () =>
                                     new Seed<Employee>(
                                         ada,
@@ -214,8 +217,8 @@ public sealed class AllocationDeletionTests
             wish => wish.ManagerId,
             (scopedMemory, scopes) =>
                 new AllocationDeletion(
-                    new CommitDelayingBranches(
-                        scopedMemory.Branches(),
+                    new CommitDelayingMemorizing(
+                        scopedMemory.Memorizing(),
                         () =>
                             new Seed<Employee>(
                                 ada,
@@ -228,7 +231,8 @@ public sealed class AllocationDeletionTests
 
         Assert.Equal(
             [50],
-            await memory.Matching<Allocation>(allocation => allocation.EmployeeId == ada.EmployeeId)
+            await memory.Entities<Allocation>()
+                .Matching(allocation => allocation.EmployeeId == ada.EmployeeId)
                 .Select(allocation => allocation.CapacityPercent)
                 .ToListAsync()
         );
@@ -260,8 +264,8 @@ public sealed class AllocationDeletionTests
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) =>
                         new AllocationDeletion(
-                            new CommitDelayingBranches(
-                                scopedMemory.Branches(),
+                            new CommitDelayingMemorizing(
+                                scopedMemory.Memorizing(),
                                 () =>
                                     new Seed<Team>(
                                         new Team(teamId, managerId, "Development", [])

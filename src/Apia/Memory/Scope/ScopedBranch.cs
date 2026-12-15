@@ -6,13 +6,10 @@ using OneOf;
 namespace Apia.Memory.Scope;
 
 /// <summary>
-/// The given branch within the scopes: its recall gives back what they include, and a save or removal they forbid
-/// throws UnauthorizedAccessException, as does every save and removal of an entity no scope covers.
+/// The given branch within the scopes: its recall gives back what they include, and a change they forbid throws
+/// UnauthorizedAccessException.
 /// </summary>
-/// <remarks>
-/// A save is held to the entity it replaces as well, and a removal to the one it removes; each reads that entity
-/// through the given branch, and the commit rests on the read. An entity no scope covers reads as it is stored.
-/// </remarks>
+/// <remarks>Every save and removal of an entity no scope covers throws UnauthorizedAccessException as well.</remarks>
 public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
 {
     public IRecall Recall() =>
@@ -56,15 +53,17 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
 
     /// <summary>Whether the scope forbids writing the entity that this one replaces.</summary>
     private Task<bool> ForbidsReplacing<T>(IScope<T> scope, T entity) =>
-        inner.Entity<T>(
-            inner.Id(entity)
-        ).Match(replaced => !scope.CanWrite(replaced), _ => false);
+        inner.Entities<T>()
+            .Entity(
+                inner.Id(entity)
+            ).Match(replaced => !scope.CanWrite(replaced), _ => false);
 
     /// <summary>Throws where the scope forbids removing the entity with this id.</summary>
     private async Task VerifyRemoval<T>(IScope<T> scope, Guid id)
     {
         if (
-            !await inner.Entity<T>(id)
+            !await inner.Entities<T>()
+                .Entity(id)
                 .Match(removed => scope.CanDelete(removed), notFound => true)
         )
             throw new UnauthorizedAccessException(

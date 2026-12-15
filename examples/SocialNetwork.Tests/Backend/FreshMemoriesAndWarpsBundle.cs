@@ -6,8 +6,8 @@ using Xunit;
 namespace SocialNetwork.Tests.Backend;
 
 /// <summary>
-/// Fresh memories on every backend, each beside the warps that answer its queries there: none on
-/// RAM and in files, and on Postgres the social network's own, each verifying its answer against the one of its query.
+/// Fresh memories on every backend beside their warps: none on RAM and in files, and the social network's own on
+/// Postgres, each verifying its answer.
 /// </summary>
 public sealed class FreshMemoriesAndWarpsBundle : TheoryData<IFreshMemories, IWarps>
 {

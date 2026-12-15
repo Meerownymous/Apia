@@ -14,7 +14,8 @@ public sealed class ScopesWithTests
             new EmptyScopes()
                 .With(
                     new AuthorScope(Guid.NewGuid())
-                ).Covers<Post>()
+                ).Scope<Post>()
+                .Match(scope => true, _ => false)
         );
 
     [Fact]
@@ -23,6 +24,7 @@ public sealed class ScopesWithTests
             new EmptyScopes()
                 .With(
                     new AuthorScope(Guid.NewGuid())
-                ).Covers<User>()
+                ).Scope<User>()
+                .Match(scope => true, _ => false)
         );
 }

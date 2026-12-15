@@ -8,8 +8,8 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// The given identities, where the document store keeps each entity under the member its identity names; for any
-/// other entity it throws InvalidOperationException naming the entity, that member and the mapping the store needs.
+/// The given identities; an entity the document store keeps under another member than its identity names throws
+/// InvalidOperationException.
 /// </summary>
 public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentities inner) : IIdentities
 {
@@ -27,7 +27,7 @@ public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentitie
                 none => none
             );
 
-    /// <summary>The name of the member the document store keeps the entity under, or "no member" where it names none.</summary>
+    /// <summary>The name of the member the document store keeps the entity under, or "no member".</summary>
     private string StoredIdMember<T>()
     {
         var name = "no member";

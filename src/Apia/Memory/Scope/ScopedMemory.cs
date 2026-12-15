@@ -7,14 +7,7 @@ namespace Apia.Memory.Scope;
 /// The given memory within the scopes: an id outside them reads as NotFound, and a save or removal they forbid throws
 /// UnauthorizedAccessException.
 /// </summary>
-/// <remarks>
-/// A warp answers inside the scopes as well: an aggregate warp's results pass the rule of their scope, and a query
-/// whose warp reads past its recall an entity that a scope leaves out answers by itself. Over a memory that has
-/// scopes already, a warp reading past its recall reads past those.
-/// </remarks>
-/// <param name="inner">The memory the scopes narrow.</param>
-/// <param name="warps">The answers to queries, held to the scopes.</param>
-/// <param name="scopes">The rules, one for each entity that needs one.</param>
+/// <remarks>Over a memory that has scopes already, a warp reading past its recall reads past those.</remarks>
 public sealed class ScopedMemory(
     IMemory inner,
     IWarps warps,
@@ -31,6 +24,6 @@ public sealed class ScopedMemory(
     private sealed class UnwarpedMemory(IMemory inner, IScopes scopes)
         : MemoryEnvelope(
             () => new ScopedRecall(inner.Recall(), scopes),
-            () => new ScopedBranches(inner.Branches(), scopes)
+            () => new ScopedMemorizing(inner.Memorizing(), scopes)
         );
 }

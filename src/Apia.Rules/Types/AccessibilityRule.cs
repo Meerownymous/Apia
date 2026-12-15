@@ -7,9 +7,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Apia.Rules.Types;
 
 /// <summary>
-/// Reports a type or member that is internal or protected, an accessor included. A top-level type without a modifier is
-/// internal. A member that redeclares an inherited one passes, since it repeats that member's accessibility, and so does
-/// a primary constructor, whose accessibility the language sets.
+/// Reports anything declared internal or protected, an accessor included; a redeclared inherited member and a
+/// primary constructor pass.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class AccessibilityRule : DiagnosticAnalyzer
@@ -59,12 +58,14 @@ public sealed class AccessibilityRule : DiagnosticAnalyzer
         !IsPrimaryConstructor(symbol) &&
         symbol is not IMethodSymbol { AssociatedSymbol: not null };
 
-    /// <summary>Whether the symbol is a constructor declared in the head of its type, where an abstract class makes it protected.</summary>
+    /// <summary>Whether the symbol is a primary constructor, which an abstract class makes protected.</summary>
     private static bool IsPrimaryConstructor(ISymbol symbol) =>
         symbol is IMethodSymbol { MethodKind: MethodKind.Constructor } constructor
             && constructor.DeclaringSyntaxReferences.Any(reference => reference.GetSyntax() is TypeDeclarationSyntax);
 
-    /// <summary>The first internal or protected accessibility of the symbol and its accessors, NotApplicable where none is.</summary>
+    /// <summary>
+    /// The first internal or protected accessibility of the symbol and its accessors, NotApplicable where none is.
+    /// </summary>
     private static Accessibility Hidden(ISymbol symbol) =>
         IsHidden(symbol.DeclaredAccessibility)
             ? symbol.DeclaredAccessibility

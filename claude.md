@@ -10,6 +10,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - A class declares four private fields at most; constants and the parameters of its primary constructor come on top. The rest it composes into an object of its own.
 - A constructor composes and runs no code: it stores and wraps. A call, a computation or a check happens on first use.
 - A record is pure data, and its values are its public members. Whatever has behaviour is a class.
+- A type argument is an interface or a record: a class of the code, abstract or not, is named by its interface, `IBlob<Poster>` where `AsBlob<Poster>` stood. The classes of packages and of the SDK pass (APIA1019).
 - A record holds values: no member of it is an interface of the code, directly or as an element. The interfaces of the System namespaces pass.
 - A class takes what it is made of through its primary constructor, wherever one will do; its further constructors chain to it.
 - No getters, no setters.
@@ -39,7 +40,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - An interface is named for how it behaves, whoever uses it: IGuard.
 - A class is named for what is special about it, and the name says what that is: ChangeStagingStores stage changes, where SpecialisedStores says only that something is different. Special, Custom, Plain and Default leave the same question open.
 - A class carries the noun of its interface in the number the interface has, and a word of its own: never `Blueprint` for an IBlueprints.
-- The pillars of the library are pictures and carry its story: Memory, Recall, Blueprint, Branch, Warp. Each lends its picture to the names around it: a blueprint imprints, a warp bypasses. Every other word is meant literally.
+- The pillars of the library are pictures and carry its story: Memory, Recall, Blueprint, Branch, Warp. Each lends its picture to the names around it: a memory memorizes, a blueprint imprints, a warp bypasses. Every other word is meant literally.
 - A method and a function have their own shapes (Methods and functions).
 - A private static method is named like an object, for what it represents: WithoutRevisions. Its doc comment describes that, the mechanism left to the code.
 - An adjective needs its noun, for a name read alone answers "what?": `Plain()` → `StoreMemory()`. A participle takes its noun from the argument: `Imprinted(memory)`. This holds for parameters and locals too: `rested` → `revisionReads`. The standing adjectives (Words) stand alone, and so does a bool, for it states a fact: `known`.
@@ -74,6 +75,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - turns what it is given into an X and adds nothing → AsX: AsIdentity
 - answers with what it is given → Given, noun: GivenContent
 - is a condition → the fact it states about an entity: AlwaysTrue, IsInScope
+- is a fact → what holds: IsStorable
 - is an outcome → what came of it: Committed, NoSuchPost
 - is an extension class → the one thing it composes, singular, Smarts: IdentitySmarts
 
@@ -131,8 +133,8 @@ Each question has turned a name down before.
 - Small objects, composed. Something new joins what the library already has: a decorator of a standing interface extends it, and a composition assembles it.
 - Before a new interface, name the standing one whose access it gives: what reads and writes is an IMemory.
 - Every type saved is one a reader need not learn. An object that no name fits is a sign that another one holds its work already.
-- A smart wraps: its body is one constructor call, or one call to a method that wraps.
-- A decorator, a scope or a test fixture that a second project would write again stands once, in the library or in `tests/Apia.Test.Shared`: `CommitDelayingBranches`, `OwnerScope`, `ChangeForbiddingScope`, `Apia.Test.Shared.Backends`. A project keeps what speaks its own domain.
+- A smart wraps: its body is one constructor call, or one call to a method that wraps. OutcomeSmarts alone awaits what it extends and passes one call on. A smart that would answer by logic of its own is an object: `new IsStorable(text).Holds()`, `new EntityScope<Post>(scopes).CanWrite(post)`.
+- A decorator, a scope or a test fixture that a second project would write again stands once, in the library or in `tests/Apia.Test.Shared`: `CommitDelayingMemorizing`, `OwnerScope`, `ChangeForbiddingScope`, `Apia.Test.Shared.Backends`. A project keeps what speaks its own domain.
 
 ### Envelope
 
@@ -159,13 +161,14 @@ Each question has turned a name down before.
 
 ### One composition for every backend
 
-- The memory of every backend is composed of `AsMemory`, `AsRecall` and `StoreBranches`, with an `ImprintedMemory` around them; a backend brings its stores and its commit.
+- The memory of every backend is composed of `AsMemory`, `AsRecall` and `StoreMemorizing`, with an `ImprintedMemory` around them; a backend brings its stores and its commit.
 
 ### Query
 
 - A query is a class that wears AggregateQueryEnvelope or ProjectionQueryEnvelope, and its name ends in `Query`.
 - A warp's name ends in `Warp`: GivenPostCountWarp.
-- A query keeps the values it asks with private. For its warps it nests a WarpEnvelope that hands them over: `tests/Apia.Tests/Query/LatestPostsQuery.cs`.
+- A query keeps the values it asks with private. A query that a warp answers hands them as a record named `Terms`, nested in the query, to the TermedAggregateQuery or TermedProjectionQuery it is made of: `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
+- A query that a warp answers and that asks with no values hands an empty `Terms`. A warp wears AggregateWarpEnvelope or ProjectionWarpEnvelope, made for the `Terms` of its query. It names those `Terms`; only an abstract warp leaves them open as a type parameter. It narrows every entity it reads past its recall by the scopes it is handed: `new IsInScope<Post>(scopes)`. APIA6001 to APIA6003 hold the build to this.
 
 ## Patterns of an application
 
@@ -178,7 +181,7 @@ Each question has turned a name down before.
 - A use case that writes states what it requires, `answer.Require(known, () => new NoSuchPost(wish.PostId))` for each requirement, and then what it does, `.Then(…)`, whose body saves or deletes, commits and answers. `UseCaseEnvelope` hands it the `IAnswer`.
 - A requirement is stated in the affirmative, and one that awaits is named in a variable above the chain: `known`.
 - The first requirement that fails answers with its refusal and `Then` stays unrun. A test holds each refusal to that.
-- A read that a decision rests on goes by id through the recall of the branch: `branch.Recall().Entity<Post>(wish.PostId)`. A read of another context's entity goes the same way, for an application keeps one memory and a bounded context is a scope over it (README, Modelling).
+- A use case that writes reads through its branch alone. A read that a decision rests on goes by id through the recall of the branch: `branch.Recall().Entities<Post>().Entity(wish.PostId)`. A read of another context's entity goes the same way, for an application keeps one memory and a bounded context is a scope over it (README, Modelling).
 - A bounded context is a `ScopedMemory` whose scopes let its use cases save and remove their own entities and read every other one: `examples/SocialNetwork/UseCases/ContextScopes.cs`. An entity kept in another system gets a store of its own in the one memory.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScope` per entity names the owner.
 - An application declares two interfaces of its own, `IUseCase` and `IAnswer`. A step that several use cases take is a private method in each.
@@ -186,8 +189,8 @@ Each question has turned a name down before.
 
 ### Reading
 
-- EntitySmarts reads in one call and is the preferred way: `recall.Entity<Post>(id)`, `recall.All<Post>()`, `recall.Matching<Post>(…)`. `Entities<T>()` serves where the entities are handed on or wrapped.
-- QuerySmarts asks a query in one call: `branch.Aggregate(new TagsByPostsQuery(postIds))`, and `Projection` likewise.
+- A read goes through the entities: `recall.Entities<Post>().Entity(id)`, `.All()`, `.Matching(…)`. EntitySmarts gives the entities of a branch and of a memory the same way: `branch.Entities<Post>()` is a `BranchEntities<Post>`.
+- An aggregate query is asked of a branch or a memory: `branch.Aggregate(new TagsByPostsQuery(postIds))` is a `BranchAggregate`. A projection is asked of a recall: `branch.Recall().Projection(…)`.
 
 ### Folders
 
@@ -214,7 +217,7 @@ Each question has turned a name down before.
 ### Flow
 
 - A method, an accessor, a local function and a lambda hold one return statement. A conditional, a switch expression or a Match chooses the value, one line for each case; where a try, a loop or a catch finds it, a local carries it to the return. An iterator yields where its elements come from, in as many places as it streams from: joining two streams in one `yield return` made a stream for each element and cost a tenth more (docs/adr/0041).
-- An expression carries one await. OutcomeSmarts chains what is still on its way: `await recall.Entity<Post>(id).Match(…)`.
+- An expression carries one await. OutcomeSmarts chains what is still on its way: `await recall.Entities<Post>().Entity(id).Match(…)`.
 - A union is spelled once, where it is declared. Where Match cannot infer its result, a conditional takes its place: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
 - Long blocks break into well-named private static methods, and control flow stays flat.
 - A local is declared where it is read twice, or where its value cannot stand where it is read. A local declared only to say once what its value is goes, and its value stands where it is read: APIA3002 warns of it.
@@ -235,12 +238,14 @@ In every file, tests and examples included; the analyzers APIA2001 to APIA2006 c
 
 ## Prose
 
-- A sentence states a fact in the affirmative and carries only what holds. The forms "X, not Y", "X rather than Y" and "X statt Y" are out. Where the excluded half carries information, say it as a fact of its own. A quotation keeps its source's words.
-- This holds for doc comments, commit messages, ADR headings and reports alike.
-- A doc comment is one sentence where one will do.
-- A doc comment describes its object by itself: what it is and how it behaves, in terms of its own constructor parameters and members. Someone who knows none of its callers understands it. "The entities a branch's recall reads" became "The entities of the given stores with the staged changes applied".
-- A doc comment that places its object in a flow is forbidden: who uses it, what another object does with it, what comes before or after, and why it is needed there. "The state of all entities T; every commit that writes one renews it" became "The state of all entities". The reason a step needs stands in the body, as a `//` at that step. `/naming-review` reads every doc comment for this.
-- What a caller has to heed stands there as behaviour, as the answer or the exception it meets. Advice on how to use the library stands in `README.md`.
+`docs/writing.md` holds the rules, the form and the limit of every text: doc comment, commit message, issue, pull request, ADR, README and an entry in a standing document. Read it before writing one. `scripts/prose-check` and APIA4008 hold the build to it.
+
+- A sentence carries one statement and twenty-five words at most, in the affirmative. The forms "X, not Y", "X rather than Y" and "X statt Y" are out. A quotation keeps its source's words.
+- The simple word wins, and an example takes the place of an explanation.
+- A doc comment is one sentence. It says what the object is, in the words of its name, and adds one behaviour at most: the one a caller would expect otherwise. It leaves the parameters out, for the signature shows them.
+- A doc comment describes its object from outside. What runs inside it, who uses it and what comes before or after stay out. The reason a step needs stands in the body, as a `//` at that step. `/naming-review` reads every doc comment for this.
+- An issue states its situation, then `## Why`, `## Wish` and `## Done when`. A pull request states `## What`, `## Why` and `## Verified`. An ADR states `## Decision`, `## Why`, `## Consequences` and `## Rejected`.
+- A special case stands in its ADR, and every other text links there. Advice on how to use the library stands in `README.md`.
 
 ## Working on a change
 

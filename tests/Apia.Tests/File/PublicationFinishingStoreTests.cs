@@ -52,14 +52,13 @@ public sealed class PublicationFinishingStoreTests
             )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "read beside a publication", 0, DateTime.UnixEpoch);
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
-        var reading = memory.Entity<Post>(post.PostId);
+        var reading = memory.Entities<Post>()
+            .Entity(post.PostId);
         // More users than the log holds, so the commit merges them into the index and records its moves.
-        var mergingBranch = memory.Branches()
-            .Branch();
+        var mergingBranch = memory.NewBranch();
         foreach (var number in Enumerable.Range(0, 300))
             await mergingBranch.Save(
                 new User(Guid.NewGuid(), $"user {number}")
@@ -107,15 +106,15 @@ public sealed class PublicationFinishingStoreTests
                 new ExampleBlueprint()
             )
         );
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         foreach (var number in Enumerable.Range(0, 2))
             await seedingBranch.Save(
                 new Post(Guid.NewGuid(), Guid.NewGuid(), $"seeded {number}", 0, DateTime.UnixEpoch)
             );
         await seedingBranch.Commit();
         // The read holds its first post and reads on only once the commit has gone out.
-        var reading = memory.All<Post>()
+        var reading = memory.Entities<Post>()
+            .All()
             .ToListAsync()
             .AsTask();
         await begun.Task.WaitAsync(
@@ -123,8 +122,7 @@ public sealed class PublicationFinishingStoreTests
         );
         // More users than the log holds, so the commit merges them into the index and moves its files while
         // readers wait.
-        var mergingBranch = memory.Branches()
-            .Branch();
+        var mergingBranch = memory.NewBranch();
         foreach (var number in Enumerable.Range(0, 300))
             await mergingBranch.Save(
                 new User(Guid.NewGuid(), $"user {number}")

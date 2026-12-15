@@ -43,7 +43,7 @@ public sealed class RetryingUseCaseTests
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) =>
                         new AllocationCreation(
-                            new CommitDelayingBranches(scopedMemory.Branches(), () => arrival.Value),
+                            new CommitDelayingMemorizing(scopedMemory.Memorizing(), () => arrival.Value),
                             scopes
                         )
                 ).RetryingOnStale()
@@ -75,7 +75,7 @@ public sealed class RetryingUseCaseTests
             wish => wish.ManagerId,
             (scopedMemory, scopes) =>
                 new AllocationCreation(
-                    new CommitDelayingBranches(scopedMemory.Branches(), () => arrival.Value),
+                    new CommitDelayingMemorizing(scopedMemory.Memorizing(), () => arrival.Value),
                     scopes
                 )
         ).RetryingOnStale()
@@ -83,7 +83,8 @@ public sealed class RetryingUseCaseTests
 
         Assert.Equal(
             [30, 50],
-            await memory.Matching<Allocation>(allocation => allocation.EmployeeId == ada.EmployeeId)
+            await memory.Entities<Allocation>()
+                .Matching(allocation => allocation.EmployeeId == ada.EmployeeId)
                 .Select(allocation => allocation.CapacityPercent)
                 .OrderBy(percent => percent)
                 .ToListAsync()
@@ -120,7 +121,7 @@ public sealed class RetryingUseCaseTests
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) =>
                         new AllocationCreation(
-                            new CommitDelayingBranches(scopedMemory.Branches(), () => leaving.Value),
+                            new CommitDelayingMemorizing(scopedMemory.Memorizing(), () => leaving.Value),
                             scopes
                         )
                 ).RetryingOnStale()
@@ -157,8 +158,8 @@ public sealed class RetryingUseCaseTests
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) =>
                         new AllocationCreation(
-                            new CommitDelayingBranches(
-                                scopedMemory.Branches(),
+                            new CommitDelayingMemorizing(
+                                scopedMemory.Memorizing(),
                                 () =>
                                     new Seed<Employee>(
                                         ada,
@@ -199,14 +200,15 @@ public sealed class RetryingUseCaseTests
             wish => wish.ManagerId,
             (scopedMemory, scopes) =>
                 new AllocationDeletion(
-                    new CommitDelayingBranches(scopedMemory.Branches(), () => change.Value),
+                    new CommitDelayingMemorizing(scopedMemory.Memorizing(), () => change.Value),
                     scopes
                 )
         ).RetryingOnStale()
             .Run(new(managerId, allocationId));
 
         Assert.Empty(
-            await memory.All<Allocation>()
+            await memory.Entities<Allocation>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -243,7 +245,7 @@ public sealed class RetryingUseCaseTests
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) =>
                         new AllocationDeletion(
-                            new CommitDelayingBranches(scopedMemory.Branches(), () => leaving.Value),
+                            new CommitDelayingMemorizing(scopedMemory.Memorizing(), () => leaving.Value),
                             scopes
                         )
                 ).RetryingOnStale()

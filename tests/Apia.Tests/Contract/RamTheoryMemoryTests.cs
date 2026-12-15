@@ -15,14 +15,14 @@ public sealed class RamTheoryMemoryTests
         var backend = new RamTheoryMemory();
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = blueprint.In(backend)
-            .Branches()
-            .Branch();
+            .NewBranch();
         await branch.Save(ada);
         await branch.Commit();
 
         Assert.True(
             await blueprint.In(backend)
-                .Entity<User>(ada.UserId)
+                .Entities<User>()
+                .Entity(ada.UserId)
                 .Match(_ => false, notFound => true)
         );
     }

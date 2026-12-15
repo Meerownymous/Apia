@@ -9,13 +9,14 @@ using Timelines.UseCases.Videos;
 
 namespace Timelines.UseCases.Timelines.VideoPosting;
 
-/// <summary>Posts the given footage into a timeline of the person, its caption as the post and the footage as the video that the post shows.</summary>
-public sealed class TimelineVideoPosting(IBranches branches, Func<DateTime> now, IContent footage)
+/// <summary>Posts the given footage into a timeline of the person, as the video that a post with the caption shows.</summary>
+public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> now, IContent footage)
     : UseCaseEnvelope<TimelineVideoPosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async (wish, answer) =>
     {
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         var known = await branch.Recall()
-            .Entity<Timeline>(wish.TimelineId)
+            .Entities<Timeline>()
+            .Entity(wish.TimelineId)
             .Match(timeline => true, _ => false);
         var video = NewVideo(wish, footage);
         var post = NewPost(wish, video.Details().VideoId, now);
@@ -51,8 +52,8 @@ public sealed class TimelineVideoPosting(IBranches branches, Func<DateTime> now,
         );
 
     /// <summary>The video of the wish, its footage the given one.</summary>
-    private static AsBlob<Video> NewVideo(Wish wish, IContent footage) =>
-        new(
+    private static IBlob<Video> NewVideo(Wish wish, IContent footage) =>
+        new AsBlob<Video>(
             new Video(Guid.NewGuid(), wish.OwnerId, wish.MediaType),
             footage
         );

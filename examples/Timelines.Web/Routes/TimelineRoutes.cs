@@ -33,7 +33,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
     private const long GIBIBYTE_BYTES = 1024L * 1024 * 1024;
     private const long MAX_UPLOAD_BYTES = 4 * GIBIBYTE_BYTES;
 
-    /// <summary>Maps each route of the group onto its handler, every handler handed the memory.</summary>
+    /// <summary>Maps each route of the group onto its handler.</summary>
     private static void Mapped(RouteGroupBuilder timelines, IMemory memory, Func<DateTime> now)
     {
         timelines.MapGet("", (string person) => Owned(memory, person));
@@ -58,7 +58,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
     private static Task<IResult> Started(IMemory memory, string person, NewTimeline timeline) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
-            owned => new TimelineCreation(owned.Branches())
+            owned => new TimelineCreation(owned.Memorizing())
         ).Run(
             new(
                 Id(person),
@@ -87,7 +87,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
     private static Task<IResult> Posted(IMemory memory, Func<DateTime> now, string person, Guid timelineId, NewPost post) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
-            owned => new TimelinePosting(owned.Branches(), now)
+            owned => new TimelinePosting(owned.Memorizing(), now)
         ).Run(
             new(
                 Id(person),
@@ -108,7 +108,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
             wish => wish.OwnerId,
             owned =>
                 new TimelineImagePosting(
-                    owned.Branches(),
+                    owned.Memorizing(),
                     now,
                     new GivenContent(request.Body)
                 )
@@ -132,7 +132,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
             wish => wish.OwnerId,
             owned =>
                 new TimelineVideoPosting(
-                    owned.Branches(),
+                    owned.Memorizing(),
                     now,
                     new GivenContent(request.Body)
                 )
@@ -153,7 +153,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
     private static Task<IResult> Forgotten(IMemory memory, string person, Guid timelineId) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
-            owned => new TimelineDeletion(owned.Branches())
+            owned => new TimelineDeletion(owned.Memorizing())
         ).Run(
             new(
                 Id(person),

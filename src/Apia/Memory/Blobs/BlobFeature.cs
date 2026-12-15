@@ -5,15 +5,15 @@ using Apia.Memory.Branch.Revisions;
 namespace Apia.Memory.Blobs;
 
 /// <summary>
-/// The feature of raw data beside an entity, kept in the given contents: an entity with it is saved and read as
-/// <see cref="AsBlob{TDetails}"/> under the id of its details, and any number of features share the contents.
+/// The feature of raw data beside an entity, which is saved and read as <see cref="IBlob{TDetails}"/> under the id of
+/// its details.
 /// </summary>
 public sealed class BlobFeature(IContents contents) : IFeature
 {
     public IIdentities Identities<T>() =>
         new EmptyIdentities()
-            .With<BlobHead<T>>(head => head.Id)
-            .With<Revision<BlobHead<T>>>(revision => revision.Id);
+            .With<BlobLocation<T>>(location => location.Id)
+            .With<Revision<BlobLocation<T>>>(revision => revision.Id);
 
     public IMemory Imprinted<T>(IIdentities identities, IMemory memory) =>
         new BlobMemory<T>(

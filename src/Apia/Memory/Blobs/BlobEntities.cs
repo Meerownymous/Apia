@@ -1,40 +1,67 @@
 using System.Linq.Expressions;
-using Apia.Memory.Store;
+using Apia.Identity;
 using Apia.Memory.Entities;
+using Apia.Memory.Store;
 using OneOf;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>
-/// Blobs, their details from the given entities and their raw data from the given
-/// contents; a read by condition throws InvalidOperationException.
-/// </summary>
-public sealed class BlobEntities<TDetails>(IEntities<BlobHead<TDetails>> details, IContents contents)
-    : IEntities<AsBlob<TDetails>>
+/// <summary>Blobs, their details from the given entities and their raw data from the contents.</summary>
+/// <remarks>A read by condition throws InvalidOperationException.</remarks>
+public sealed class BlobEntities<TDetails>(
+    IIdentity<TDetails> identity,
+    IEntities<TDetails> details,
+    IEntities<BlobLocation<TDetails>> locations,
+    IContents contents
+)
+    : IEntities<IBlob<TDetails>>
 {
-    public async Task<OneOf<AsBlob<TDetails>, NotFound>> Entity(Guid id) =>
-        await details.Entity(id) is { Value: BlobHead<TDetails> head }
-            ? AsBlob(head, contents)
+    public async Task<OneOf<IBlob<TDetails>, NotFound>> Entity(Guid id)
+    {
+        // A blob read by id is mostly opened, so its location is read beside its details.
+        var located = locations.Entity(id);
+        return await details.Entity(id) is { Value: TDetails found }
+            ? OneOf<IBlob<TDetails>, NotFound>.FromT0(
+                Blob(id, found, () => located, locations, contents)
+            )
             : new NotFound(id);
+    }
 
-    public IAsyncEnumerable<AsBlob<TDetails>> All() =>
+    public IAsyncEnumerable<IBlob<TDetails>> All() =>
         details.All()
-            .Select(head => AsBlob(head, contents));
+            .Select(found =>
+                Blob(
+                    identity.Of(found),
+                    found,
+                    () =>
+                        locations.Entity(
+                            identity.Of(found)
+                        ),
+                    locations,
+                    contents
+                )
+            );
 
-    public IAsyncEnumerable<AsBlob<TDetails>> Matching(params Expression<Func<AsBlob<TDetails>, bool>>[] conditions) =>
+    public IAsyncEnumerable<IBlob<TDetails>> Matching(params Expression<Func<IBlob<TDetails>, bool>>[] conditions) =>
         throw Refusal();
 
-    private static AsBlob<TDetails> AsBlob(BlobHead<TDetails> head, IContents contents) =>
+    /// <summary>The blob of the given details, its raw data under the location that the function reads.</summary>
+    private static AsBlob<TDetails> Blob(
+        Guid id,
+        TDetails found,
+        Func<Task<OneOf<BlobLocation<TDetails>, NotFound>>> location,
+        IEntities<BlobLocation<TDetails>> locations,
+        IContents contents
+    ) =>
         new(
-            head.Details,
-            new StoredContent(contents, head.Location)
+            found,
+            new LocatedContent<TDetails>(id, found, location, locations, contents)
         );
 
     /// <summary>The refusal of a read by condition.</summary>
     private static InvalidOperationException Refusal() =>
         new(
-            $"AsBlob<{typeof(TDetails).Name}> was read with a condition. A blob is read by id or as a whole: keep "
-            + "what a use case searches by in an entity that refers to the blob by id, and let a scope over a "
-            + "blob answer None for its condition, so that it decides by Includes."
+            $"IBlob<{typeof(TDetails).Name}> was read with a condition. A blob is read by id or as a whole: read "
+            + $"its details by condition with Matching<{typeof(TDetails).Name}>, and each blob by their id."
         );
 }

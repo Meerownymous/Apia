@@ -1,6 +1,4 @@
 using Apia.Memory;
-using Apia.Memory.Entities;
-using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Tests.Entities;
 
@@ -8,33 +6,22 @@ namespace Apia.Tests.Query;
 
 /// <summary>The user's feed: their posts, most recent first, with comment counts.</summary>
 public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
-    recall => Feed(userId, limit, recall)
+    new TermedAggregateQuery<UserFeedQuery.Terms, UserPostSummary>(
+        new Terms(userId, limit),
+        Feed
+    )
 )
 {
-    private readonly Guid userId = userId;
-    private readonly int limit = limit;
+    /// <summary>The user whose posts the feed holds, and how many it holds at most.</summary>
+    public sealed record Terms(Guid UserId, int Limit);
 
-    /// <summary>A warp of <see cref="UserFeedQuery"/>, handed the user and the limit the query asks with.</summary>
-    public abstract class WarpEnvelope(Func<Guid, int, IRecall, ICondition<UserPostSummary>, IAsyncEnumerable<UserPostSummary>> answer, Func<IScopes, bool> bypasses)
-        : IAggregateWarp<UserFeedQuery, UserPostSummary>
-    {
-        /// <summary>A warp that bypasses no scope.</summary>
-        public WarpEnvelope(Func<Guid, int, IRecall, ICondition<UserPostSummary>, IAsyncEnumerable<UserPostSummary>> answer) : this(answer, _ => false)
-        {
-        }
-
-        public bool Bypasses(IScopes scopes) => bypasses(scopes);
-
-        public IAsyncEnumerable<UserPostSummary> Results(UserFeedQuery query, IRecall recall, ICondition<UserPostSummary> condition) =>
-            answer(query.userId, query.limit, recall, condition);
-    }
-
-    private static async IAsyncEnumerable<UserPostSummary> Feed(Guid userId, int limit, IRecall recall)
+    private static async IAsyncEnumerable<UserPostSummary> Feed(Terms terms, IRecall recall)
     {
         await foreach (var summary in
-            await recall.Entity<User>(userId)
+            await recall.Entities<User>()
+                .Entity(terms.UserId)
                 .Match(
-                    author => Summaries(author, limit, recall),
+                    author => Summaries(author, terms.Limit, recall),
                     _ => AsyncEnumerable.Empty<UserPostSummary>()
                 )
         )
@@ -43,10 +30,12 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
 
     private static async IAsyncEnumerable<UserPostSummary> Summaries(User author, int limit, IRecall recall)
     {
-        var posts = await recall.All<Post>()
+        var posts = await recall.Entities<Post>()
+            .All()
             .Where(post => post.AuthorId == author.UserId)
             .ToListAsync();
-        var comments = await recall.All<Comment>()
+        var comments = await recall.Entities<Comment>()
+            .All()
             .ToListAsync();
         foreach (var post in
             posts.OrderByDescending(post => post.CreatedAt)

@@ -12,8 +12,7 @@ using Npgsql;
 namespace Apia.Tests.Backend;
 
 /// <summary>
-/// Memories in Postgres at the given connection, each in a schema and a small pool of its own, committing as widely
-/// as that pool, with the given added stores.
+/// Memories in Postgres, each in a schema and a small pool of its own, committing as widely as that pool.
 /// </summary>
 public sealed class FreshPostgresMemories(string connection, int pool, IChangeStagingStores<IDocumentSession> changeStagingStores)
     : IFreshMemories
@@ -95,6 +94,12 @@ public sealed class FreshPostgresMemories(string connection, int pool, IChangeSt
                 .Identity(concert => concert.ConcertId);
             options.Schema.For<Album>()
                 .Identity(album => album.AlbumId);
+            options.Schema.For<Poster>()
+                .Identity(poster => poster.PosterId);
+            options.Schema.For<Scan>()
+                .Identity(scan => scan.ScanId);
+            options.Schema.For<Recording>()
+                .Identity(recording => recording.RecordingId);
         });
 
     private static string Pooled(string connection, int pool) =>

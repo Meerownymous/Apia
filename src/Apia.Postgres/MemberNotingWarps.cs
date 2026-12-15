@@ -10,8 +10,7 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// The given warps, noting, ahead of each answer, the id member and the members of each index of every entity the warp
-/// asks for in its bypasses, as the blueprint names them.
+/// The given warps, noting the id member and the index members of every entity a warp asks its scopes for.
 /// </summary>
 public sealed class MemberNotingWarps(
     IBlueprint blueprint,
@@ -21,38 +20,28 @@ public sealed class MemberNotingWarps(
 )
     : IWarps
 {
-    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, ICondition<T> condition)
-    {
-        // A warp reads past the stores, so its entities take their members before Marten maps them.
-        _ = inner.Value.Bypasses(
+    // A warp reads past the stores, so its entities take their members before Marten maps them.
+    public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>
+        inner.Value.Results(
             query,
-            new MemberNotingScopes(blueprint, idMembers, indexMembers)
+            recall,
+            new MemberNotingScopes(blueprint, idMembers, indexMembers, scopes)
         );
-        return inner.Value.Results(query, recall, condition);
-    }
 
-    public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall)
-    {
-        // A warp reads past the stores, so its entities take their members before Marten maps them.
-        _ = inner.Value.Bypasses(
+    // A warp reads past the stores, so its entities take their members before Marten maps them.
+    public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IScopes scopes) =>
+        inner.Value.Result(
             query,
-            new MemberNotingScopes(blueprint, idMembers, indexMembers)
+            recall,
+            new MemberNotingScopes(blueprint, idMembers, indexMembers, scopes)
         );
-        return inner.Value.Result(query, recall);
-    }
 
-    public bool Bypasses<T>(IAggregateQuery<T> query, IScopes scopes) => inner.Value.Bypasses(query, scopes);
-
-    public bool Bypasses<T>(IProjectionQuery<T> query, IScopes scopes) => inner.Value.Bypasses(query, scopes);
-
-    /// <summary>
-    /// Scopes covering no entity, noting the id member and the members of each index of every entity asked for, as the
-    /// blueprint names them.
-    /// </summary>
+    /// <summary>The given scopes, noting the id member and the index members of every entity asked for.</summary>
     private sealed class MemberNotingScopes(
         IBlueprint blueprint,
         IDictionary<Type, MemberInfo> idMembers,
-        IDictionary<Type, IReadOnlyCollection<IReadOnlyList<MemberInfo>>> indexMembers
+        IDictionary<Type, IReadOnlyCollection<IReadOnlyList<MemberInfo>>> indexMembers,
+        IScopes inner
     )
         : IScopes
     {
@@ -75,7 +64,7 @@ public sealed class MemberNotingWarps(
                         },
                         _ => { }
                     );
-            return new None();
+            return inner.Scope<T>();
         }
     }
 }

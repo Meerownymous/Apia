@@ -5,8 +5,8 @@ using Marten;
 namespace Apia.Postgres;
 
 /// <summary>
-/// The stores of one Marten session, the change set of them all: the change staging store of each entity that has one,
-/// Marten's document table for every other.
+/// The stores of one Marten session: the change staging store of each entity that has one, Marten's document table
+/// for every other.
 /// </summary>
 public sealed class PostgresStores(
     IDocumentSession session, IIdentities identities, IChangeStagingStores<IDocumentSession> changeStagingStores

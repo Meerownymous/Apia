@@ -181,10 +181,7 @@ public sealed class PostgresWriteOrderTests
         );
     }
 
-    /// <summary>
-    /// How many deadlocks Postgres detects while pairs of commits race in a database of their own, each pair once the
-    /// seeding has gone through.
-    /// </summary>
+    /// <summary>How many deadlocks Postgres detects while pairs of commits race in a database of their own.</summary>
     private static async Task<long> DeadlockCount(
         Func<IBranch, Task> seeding, Func<IBranch, Task> firstStaging, Func<IBranch, Task> secondStaging
     )
@@ -223,8 +220,7 @@ public sealed class PostgresWriteOrderTests
     }
 
     /// <summary>
-    /// The deadlocks Postgres counted in the database, once every other backend of it has ended and so handed over its
-    /// statistics.
+    /// The deadlocks Postgres counted in the database, read once every other backend of it has ended.
     /// </summary>
     private static async Task<long> Deadlocks(string connection)
     {
@@ -283,8 +279,7 @@ public sealed class PostgresWriteOrderTests
     /// <summary>Whether a branch of the memory commits what is staged there.</summary>
     private static async Task<bool> Committed(IMemory memory, Func<IBranch, Task> staging)
     {
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await staging(branch);
         return await branch.Commit()
             .Match(committed => true, _ => false);

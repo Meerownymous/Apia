@@ -7,8 +7,8 @@ using Apia.Rules.Types;
 namespace Apia.Rules.Testing;
 
 /// <summary>
-/// Reports a member of a test class that is no test. A private static helper, a private type nested in the class and a
-/// private constant stand beside the tests.
+/// Reports a member of a test class that is no test; private static helpers, private nested classes and private
+/// constants pass.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TestClassRule : DiagnosticAnalyzer
@@ -43,7 +43,7 @@ public sealed class TestClassRule : DiagnosticAnalyzer
                 );
     }
 
-    /// <summary>Whether the member an author wrote is neither a test nor what stands beside the tests.</summary>
+    /// <summary>Whether the member an author wrote is neither a test nor a helper beside the tests.</summary>
     private static bool IsNoTestNorHelper(ISymbol member) =>
         !member.IsImplicitlyDeclared &&
         !member.IsTest() &&

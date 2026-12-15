@@ -7,8 +7,8 @@ using SocialNetwork.Discussion.UseCases.Posts;
 namespace SocialNetwork.Discussion;
 
 /// <summary>
-/// Posts as the given member sees them who follows the given authors: those for everyone, their own and those of the
-/// authors they follow, each saved and removed by its author alone.
+/// Posts as the given member sees them: those for everyone, their own and those of the authors they follow, each
+/// changed by its author.
 /// </summary>
 public sealed class FollowerScope(Guid memberId, IReadOnlyCollection<Guid> followedIds) : IScope<Post>
 {

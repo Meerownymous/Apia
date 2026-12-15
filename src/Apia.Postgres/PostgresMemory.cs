@@ -18,12 +18,7 @@ namespace Apia.Postgres;
 
 /// <summary>A memory in Postgres, kept through a Marten store.</summary>
 /// <remarks>
-/// Composed from a connection string it brings its own settings and a connection pool of its own, keeps each entity
-/// under the member its identity names and indexes the members of every index of the blueprints; its warps are made of
-/// that store. Composed from a document store it keeps that store's settings and indexes, throws
-/// InvalidOperationException for an entity the store keeps under another member than its identity names, and the guard
-/// sets how many commits run at once. Reads see committed state and run outside the guard. A commit is one transaction. Entities
-/// the change staging stores hold are kept there. A blueprint naming a <see cref="BlobFeature"/> keeps blobs.
+/// A document store that keeps an entity under another member than its identity names throws InvalidOperationException.
 /// </remarks>
 public sealed class PostgresMemory : MemoryEnvelope
 {
@@ -34,30 +29,26 @@ public sealed class PostgresMemory : MemoryEnvelope
     private const int DEFAULT_PREPARED_STATEMENTS = 32;
 
     /// <summary>
-    /// A memory of the blueprint in the database at the connection string, in Marten's default schema, which it
-    /// creates and updates as Marten does.
+    /// A memory in the database at the connection string, in the public schema, which it creates and updates.
     /// </summary>
     public PostgresMemory(string connection, params IBlueprint[] blueprints)
         : this(connection, "public", blueprints)
     {
     }
 
-    /// <summary>The memory of the connection string and the blueprint, keeping its tables in the given schema.</summary>
+    /// <summary>A memory in the given schema of the database at the connection string.</summary>
     public PostgresMemory(string connection, string schema, params IBlueprint[] blueprints)
         : this(connection, schema, new EmptyWarps(), blueprints)
     {
     }
 
-    /// <summary>The memory of the connection string in the given schema, with the warps for its queries.</summary>
+    /// <summary>A memory in the given schema that answers queries through the warps.</summary>
     public PostgresMemory(string connection, string schema, IWarps warps, params IBlueprint[] blueprints)
         : this(connection, schema, _ => warps, blueprints)
     {
     }
 
-    /// <summary>
-    /// The memory of the connection string in the given schema, answering its queries through the warps made of the
-    /// Marten store it keeps its entities in.
-    /// </summary>
+    /// <summary>A memory in the given schema that answers queries through warps made of its Marten store.</summary>
     public PostgresMemory(
         string connection, string schema, Func<IDocumentStore, IWarps> documentsAsWarps, params IBlueprint[] blueprints
     )
@@ -66,9 +57,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     }
 
     /// <summary>
-    /// The memory of the connection string in the given schema, answering its queries through the warps made of the
-    /// Marten store it keeps its entities in, and in which the given change staging stores keep their entities, each
-    /// made for a session, the change set of its writes, queued there as Store, Delete and QueueSqlCommand do.
+    /// A memory in the given schema, with change staging stores that keep their entities through a Marten session.
     /// </summary>
     public PostgresMemory(
         string connection,
@@ -96,8 +85,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     }
 
     /// <summary>
-    /// A memory over the Marten store, in which the given change staging stores keep their entities, each made for a
-    /// session, the change set of its writes, queued there as Store, Delete and QueueSqlCommand do.
+    /// A memory over the Marten store, with change staging stores that keep their entities through a Marten session.
     /// </summary>
     public PostgresMemory(
         IDocumentStore store,
@@ -125,8 +113,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     }
 
     /// <summary>
-    /// The memory of the settings in the given schema, its Marten store keeping the documents under the id members and
-    /// indexing the members noted for them.
+    /// The memory of the settings in the given schema, whose Marten store keeps documents under the noted id members.
     /// </summary>
     private PostgresMemory(
         Lazy<NpgsqlConnectionStringBuilder> settings,
@@ -149,10 +136,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>
-    /// The memory in the given Marten store, its commits as wide as the pool of the settings, answering its queries
-    /// through the warps made of that store.
-    /// </summary>
+    /// <summary>The memory in the given Marten store, its commits as wide as the pool of the settings.</summary>
     private PostgresMemory(
         Lazy<NpgsqlConnectionStringBuilder> settings,
         Lazy<IDocumentStore> documents,
@@ -198,8 +182,8 @@ public sealed class PostgresMemory : MemoryEnvelope
     }
 
     /// <summary>
-    /// A Marten store over the schema, which keeps its documents under the id members noted for them and indexes the
-    /// members of each index noted for them.
+    /// A Marten store over the schema, which keeps documents under the noted id members and indexes the noted index
+    /// members.
     /// </summary>
     private static IDocumentStore Documents(
         string connection,
@@ -228,8 +212,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         });
 
     /// <summary>
-    /// The memory of the stores in the Marten store, its commits as wide as the pool of the settings, noting for each
-    /// entity the id member and the index members that the identities and the indexes name.
+    /// The memory of the stores in the Marten store, its commits as wide as the pool of the settings.
     /// </summary>
     private static IMemory StoreMemory(
         IDocumentStore documents,
@@ -273,7 +256,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             new AsRecall(
                 new AllStoredEntities(stores)
             ),
-            new StoreBranches(
+            new StoreMemorizing(
                 stores,
                 identities,
                 new RetryingCommit(

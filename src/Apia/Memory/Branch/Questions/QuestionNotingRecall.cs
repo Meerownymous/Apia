@@ -6,10 +6,7 @@ using OneOf;
 
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>
-/// The given recall, which answers every query and every stream of entities over the given stores with what is staged
-/// over them, and notes whether the answer is still the same as a question, with what was staged then.
-/// </summary>
+/// <summary>The given recall, which notes every query and every stream of entities it answers as a question.</summary>
 public sealed class QuestionNotingRecall(
     IRecall inner,
     IStores stores,
@@ -78,7 +75,7 @@ public sealed class QuestionNotingRecall(
             new AllStoredAndStagedEntities(stores, snapshot)
         );
 
-    /// <summary>The given entities, streamed as queries of the given recall.</summary>
+    /// <summary>The given entities, streamed as queries of the recall.</summary>
     private sealed class QuestionAskingEntities<T>(IRecall recall, IEntities<T> inner) : IEntities<T>
     {
         public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);

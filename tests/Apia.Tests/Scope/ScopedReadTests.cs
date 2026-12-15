@@ -9,7 +9,9 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>A narrowed read behind a scope returns the matches the scope includes, whichever shape the scope states its rule in.</summary>
+/// <summary>
+/// A narrowed read behind a scope returns the matches the scope includes, whichever shape its rule has.
+/// </summary>
 public sealed class ScopedReadTests
 {
     [Theory]
@@ -22,8 +24,7 @@ public sealed class ScopedReadTests
         var memory = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
         );
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(
             new Post(Guid.NewGuid(), author, "mine, liked", 7, DateTime.UnixEpoch)
         );

@@ -7,8 +7,7 @@ using SocialNetwork.Discussion.UseCases.Likes;
 namespace SocialNetwork.Backend;
 
 /// <summary>
-/// The given store of likes, queuing in the given session the change each write brings to the like count of each post,
-/// which the given table keeps and the given creation makes.
+/// A store of likes that queues, in the given session, the change of each post's like count that a write brings.
 /// </summary>
 public sealed class LikeCountingStore(
     IDocumentSession session, string table, Lazy<Task> tableCreation, IStore<Like> inner

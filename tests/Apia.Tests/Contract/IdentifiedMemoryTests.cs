@@ -16,14 +16,14 @@ public sealed class IdentifiedMemoryTests
             new EntityBlueprint<User>(user => user.UserId)
         );
         var ada = new User(Guid.NewGuid(), "Ada");
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(ada);
         await branch.Commit();
 
         Assert.Equal(
             ada,
-            await memory.Entity<User>(ada.UserId)
+            await memory.Entities<User>()
+                .Entity(ada.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -43,14 +43,14 @@ public sealed class IdentifiedMemoryTests
             0,
             new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
         );
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(post);
         await branch.Commit();
 
         Assert.Equal(
             post,
-            await memory.Entity<Post>(post.PostId)
+            await memory.Entities<Post>()
+                .Entity(post.PostId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -63,14 +63,14 @@ public sealed class IdentifiedMemoryTests
             new EntityBlueprint<Photo>(photo => photo.MediumId)
         );
         var photo = new Photo(Guid.NewGuid());
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         await branch.Save(photo);
         await branch.Commit();
 
         Assert.Equal(
             photo,
-            await memory.Entity<Photo>(photo.MediumId)
+            await memory.Entities<Photo>()
+                .Entity(photo.MediumId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
     }
@@ -83,15 +83,13 @@ public sealed class IdentifiedMemoryTests
             new EntityBlueprint<User>(user => user.UserId)
         );
         var ada = new User(Guid.NewGuid(), "Ada");
-        var seedingBranch = memory.Branches()
-            .Branch();
+        var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(ada);
         await seedingBranch.Commit();
-        var readingBranch = memory.Branches()
-            .Branch();
-        await readingBranch.Entity<User>(ada.UserId);
-        var writingBranch = memory.Branches()
-            .Branch();
+        var readingBranch = memory.NewBranch();
+        await readingBranch.Entities<User>()
+            .Entity(ada.UserId);
+        var writingBranch = memory.NewBranch();
         await writingBranch.Save(ada with { Username = "Grace" });
         await writingBranch.Commit();
         await readingBranch.Save(ada with { Username = "Ralph" });
@@ -108,8 +106,7 @@ public sealed class IdentifiedMemoryTests
     {
         var branch = memories.Memory(
             new EntityBlueprint<User>(user => user.UserId)
-        ).Branches()
-            .Branch();
+        ).NewBranch();
 
         Assert.Contains(
             "No identity was given for Note",
@@ -136,7 +133,10 @@ public sealed class IdentifiedMemoryTests
         Assert.Contains(
             "No identity was given for Note",
             (
-                await Assert.ThrowsAsync<InvalidOperationException>(async () => await memory.Entity<Note>(Guid.NewGuid()))
+                await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                    await memory.Entities<Note>()
+                        .Entity(Guid.NewGuid())
+                )
             ).Message
         );
     }
@@ -153,7 +153,8 @@ public sealed class IdentifiedMemoryTests
             "No identity was given for Note",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(async () => await
-                    memory.Matching<Note>(note => note.Text == "hello")
+                    memory.Entities<Note>()
+                        .Matching(note => note.Text == "hello")
                         .ToListAsync()
                 )
             ).Message
@@ -172,9 +173,9 @@ public sealed class IdentifiedMemoryTests
             "No identity was given for Note",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(async () => await
-                    memory.Branches()
-                        .Branch()
-                        .Entity<Note>(Guid.NewGuid())
+                    memory.NewBranch()
+                        .Entities<Note>()
+                        .Entity(Guid.NewGuid())
                 )
             ).Message
         );
@@ -192,8 +193,7 @@ public sealed class IdentifiedMemoryTests
             "No identity was given for Note",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(async () => await
-                    memory.Branches()
-                        .Branch()
+                    memory.NewBranch()
                         .Delete<Note>(Guid.NewGuid())
                 )
             ).Message

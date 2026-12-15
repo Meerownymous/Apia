@@ -14,14 +14,14 @@ public sealed class EntitySmartsTests
     {
         var branch = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "staged", 0, DateTime.UnixEpoch);
         await branch.Save(post);
 
         Assert.Equal(
             "staged",
-            await branch.Entity<Post>(post.PostId)
+            await branch.Entities<Post>()
+                .Entity(post.PostId)
                 .Match(found => found.Content, _ => "NotFound")
         );
     }
@@ -31,14 +31,14 @@ public sealed class EntitySmartsTests
     {
         var branch = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "staged", 0, DateTime.UnixEpoch);
         await branch.Save(post);
 
         Assert.Equal(
             [post],
-            await branch.All<Post>()
+            await branch.Entities<Post>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -48,8 +48,7 @@ public sealed class EntitySmartsTests
     {
         var branch = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
-        ).Branches()
-            .Branch();
+        ).NewBranch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "met", 0, DateTime.UnixEpoch);
         await branch.Save(post);
         await branch.Save(
@@ -58,7 +57,8 @@ public sealed class EntitySmartsTests
 
         Assert.Equal(
             [post],
-            await branch.Matching<Post>(each => each.AuthorId == post.AuthorId)
+            await branch.Entities<Post>()
+                .Matching(each => each.AuthorId == post.AuthorId)
                 .ToListAsync()
         );
     }
@@ -68,7 +68,8 @@ public sealed class EntitySmartsTests
         Assert.True(
             await new DeterminismVerifyingMemory(
                 new RamMemory(new ExampleBlueprint())
-            ).Entity<Post>(Guid.NewGuid())
+            ).Entities<Post>()
+                .Entity(Guid.NewGuid())
                 .Match(_ => false, notFound => true)
         );
 
@@ -77,7 +78,8 @@ public sealed class EntitySmartsTests
         Assert.Empty(
             await new DeterminismVerifyingMemory(
                 new RamMemory(new ExampleBlueprint())
-            ).All<Post>()
+            ).Entities<Post>()
+                .All()
                 .ToListAsync()
         );
 
@@ -86,7 +88,8 @@ public sealed class EntitySmartsTests
         Assert.Empty(
             await new DeterminismVerifyingMemory(
                 new RamMemory(new ExampleBlueprint())
-            ).Matching<Post>(post => post.LikeCount == 0)
+            ).Entities<Post>()
+                .Matching(post => post.LikeCount == 0)
                 .ToListAsync()
         );
 
@@ -96,8 +99,7 @@ public sealed class EntitySmartsTests
         var memory = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
         );
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "committed", 0, DateTime.UnixEpoch);
         await branch.Save(post);
         await branch.Commit();
@@ -105,7 +107,8 @@ public sealed class EntitySmartsTests
         Assert.Equal(
             "committed",
             await memory.Recall()
-                .Entity<Post>(post.PostId)
+                .Entities<Post>()
+                .Entity(post.PostId)
                 .Match(found => found.Content, _ => "NotFound")
         );
     }
@@ -116,8 +119,7 @@ public sealed class EntitySmartsTests
         var memory = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
         );
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "committed", 0, DateTime.UnixEpoch);
         await branch.Save(post);
         await branch.Commit();
@@ -125,7 +127,8 @@ public sealed class EntitySmartsTests
         Assert.Equal(
             [post],
             await memory.Recall()
-                .All<Post>()
+                .Entities<Post>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -136,8 +139,7 @@ public sealed class EntitySmartsTests
         var memory = new DeterminismVerifyingMemory(
             new RamMemory(new ExampleBlueprint())
         );
-        var branch = memory.Branches()
-            .Branch();
+        var branch = memory.NewBranch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 3, DateTime.UnixEpoch);
         await branch.Save(post);
         await branch.Save(post with { PostId = Guid.NewGuid(), LikeCount = 0 });
@@ -146,7 +148,8 @@ public sealed class EntitySmartsTests
         Assert.Equal(
             [post],
             await memory.Recall()
-                .Matching<Post>(each => each.AuthorId == post.AuthorId, each => each.LikeCount > 0)
+                .Entities<Post>()
+                .Matching(each => each.AuthorId == post.AuthorId, each => each.LikeCount > 0)
                 .ToListAsync()
         );
     }

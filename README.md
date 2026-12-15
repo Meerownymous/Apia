@@ -1,244 +1,293 @@
 # Apia
 
-A storage abstraction for .NET 9. A use case is written against `IMemory`, and the composition picks the
-backend: RAM, files or Postgres.
+Write a use case once. Run it in RAM, on files or on Postgres.
 
-A memory has two sides. A reading use case gets `IRecall`, a writing use case gets `IBranches` and reads
-through its branch ([ADR-0007](docs/adr/0007-writing-has-its-own-entry.md)).
+Apia is a storage library for .NET 9, built of small objects that you compose.
+
+## Read with a use case
+
+> **Ada:** As a user, I want to see my posts.\
+> **Dev:** As a developer, I want to read them, wherever they are stored.
+
+A use case is one thing a user wants done. What the user asks for is its `Wish`:
 
 ```csharp
-public interface IMemory
+public sealed class PostsByAuthor(IRecall recall)
+    : IUseCase<PostsByAuthor.Wish, IReadOnlyList<Post>>
 {
-    IRecall   Recall();
-    IBranches Branches();
+    // What Ada asks for: the posts of one author.
+    public sealed record Wish(Guid AuthorId);
+
+    public async Task<IReadOnlyList<Post>> Run(Wish wish) =>
+        await recall.Entities<Post>()
+            .Matching(post => post.AuthorId == wish.AuthorId)
+            .ToListAsync();
 }
 ```
 
-## Reading
+A recall reads entities. `Matching` reads those that meet a condition, `Entity` reads one by id, and `All` reads
+every one. The use case names no database, no table and no SQL.
+
+`IUseCase` is two lines of your own, as in [`examples/Timelines`](examples/Timelines/UseCases/IUseCase.cs).
+
+## Give it a memory
+
+A memory is where entities live. Its `Recall()` is the side that reads:
 
 ```csharp
-public interface IRecall
+var memory = new RamMemory(
+    // A post is an entity, and PostId is its id.
+    new EntityBlueprint<Post>(post => post.PostId)
+);
+
+var posts = await new PostsByAuthor(memory.Recall())
+    .Run(
+        new PostsByAuthor.Wish(ada)
+    );
+```
+
+The blueprint names the entity and its id. That is the whole setup.
+
+## Write with a use case
+
+> **Ada:** As a user, I want to post.\
+> **Dev:** As a developer, I want the post stored, whole or never.
+
+A memory has a second side, `Memorizing()`, and it writes. It hands out a branch. A branch collects changes, and
+`Commit` writes them all at once:
+
+```csharp
+public sealed class PostCreation(IMemorizing memorizing)
+    : IUseCase<PostCreation.Wish, OneOf<Post, Stale>>
 {
-    IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query);
-    Task<T>             Projection<T>(IProjectionQuery<T> query);
-    IEntities<T>        Entities<T>();
-}
+    // What Ada asks for: her text, posted under her name.
+    public sealed record Wish(Guid AuthorId, string Content);
 
-public interface IEntities<T>
+    public async Task<OneOf<Post, Stale>> Run(Wish wish)
+    {
+        // Nothing is stored until the branch commits.
+        var branch = memorizing.NewBranch();
+        var post = new Post(
+            Guid.NewGuid(),
+            wish.AuthorId,
+            wish.Content,
+            0,
+            DateTime.UtcNow
+        );
+        await branch.Save(post);
+        return await branch.Commit() is { Value: Stale stale }
+            ? stale
+            : post;
+    }
+}
+```
+
+Until the commit, nobody else sees the post. A use case that saves three things commits them as one.
+
+## Test both
+
+The two use cases make a test. It runs in milliseconds and needs no database:
+
+```csharp
+[Fact]
+public async Task Run_GivesThePostsOfTheAuthor()
 {
-    Task<OneOf<T, NotFound>> Entity(Guid id);
-    IAsyncEnumerable<T>      All();
-    IAsyncEnumerable<T>      Matching(params Expression<Func<T, bool>>[] conditions);
+    var ada = Guid.NewGuid();
+    var memory = new RamMemory(
+        new EntityBlueprint<Post>(post => post.PostId)
+    );
+
+    await new PostCreation(memory.Memorizing())
+        .Run(
+            new PostCreation.Wish(ada, "Hello")
+        );
+
+    Assert.Single(
+        await new PostsByAuthor(memory.Recall())
+            .Run(
+                new PostsByAuthor.Wish(ada)
+            )
+    );
 }
 ```
 
-`Entity` answers `OneOf<T, NotFound>`, unpacked with `Match`. `Matching` streams the entities that meet
-every condition. A condition is made of entity members, values, comparisons, `&&`, `||`, `!`, string
-`Contains`/`StartsWith`/`EndsWith`, `Contains` over a collection, and `Any` over a member array asking such a
-`Contains` of an item's `Guid` or `string`
-([ADR-0016](docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md)): compute the rest before the read,
-or give the query a warp. `All` reads every entity, so ask a query for anything large. Both stream ascending by id
-on every backend ([ADR-0041](docs/adr/0041-a-read-streams-entities-in-the-order-of-their-ids.md)); a list shown in another order
-is sorted by the use case.
+## Ship it on another backend
 
-`recall.Entity<User>(id)`, `recall.All<User>()` and `recall.Matching<User>(user => …)` read through the entities
-in one call, and a branch and a memory take the same three. This is the preferred way to read.
-
-```csharp
-var greeting = await recall.Entity<User>(id).Match(
-    user => $"Hello, {user.Username}",
-    _    => "Nobody here by that id");
-```
-
-## Composing a memory
-
-A memory is ready once constructed. It takes one blueprint for each entity, which names its id and
-the features it has:
-
-```csharp
-var blobs = new BlobFeature(new FileContents("/var/lib/myapp/pictures"));
-
-var memory = new FileMemory(
-    "/var/lib/myapp",
-    new EntityBlueprint<User>(user => user.UserId),
-    new EntityBlueprint<Post>(post => post.PostId),
-    new EntityBlueprint<Poster>(poster => poster.PosterId, blobs));
-```
-
-Every backend takes the same blueprints, and a class wearing `BlueprintEnvelope` joins them into one:
+The use cases stay as they are. Only the composition changes:
 
 ```csharp
 public sealed class ShopBlueprint() : BlueprintEnvelope(
     new EntityBlueprint<User>(user => user.UserId),
-    new EntityBlueprint<Post>(post => post.PostId));
-
-var prototype  = new RamMemory(new ShopBlueprint());
-var onDisk     = new FileMemory("/var/lib/myapp", new ShopBlueprint());
-var inPostgres = new PostgresMemory("Host=db;Database=app;Username=app;Password=…", new ShopBlueprint());
-```
-
-An identity written as a class wears `IdentityEnvelope<T>` and names the member that holds the id:
-`public sealed class LikeIdentity() : IdentityEnvelope<Like>(like => like.LikeId)`. An id computed by hand is an
-`AsIdentity<T>`, as in `new EntityBlueprint<Like>(new AsIdentity<Like>(like => Computed(like)))`. Ram and File take it as
-it is; Postgres takes it with a document store of your own, below. Postgres reads the id member from the blueprint
-([ADR-0031](docs/adr/0031-an-identity-reaches-a-backend-as-an-expression.md)).
-
-### Indexes
-
-Index every member a condition narrows by. The blueprint names the indexes of an entity beside its id, a member or
-several together as an anonymous object, in the order of their columns:
-
-```csharp
-new EntityBlueprint<Follow>(
-    follow => follow.FollowId,
-    new EntityIndexes<Follow>(
-        follow => follow.FollowedId,
-        follow => new { follow.FollowerId, follow.FollowedId }));
-```
-
-A memory answers the same with an index or without it, and faster with it. Postgres lays each index out in its
-table. Ram and File find the entities of an `==` or a `Contains` over an array or a list on the first member of an
-index without reading the others; File finds the values of a member once for each state of its files and reads them
-afresh after its log was taken in. An index that is no member of the entity throws `ArgumentException`
-([ADR-0043](docs/adr/0043-an-index-stands-in-the-blueprint-beside-the-id.md)).
-
-### Blobs
-
-An entity with a `BlobFeature` carries raw data of any size. It is saved and read as `AsBlob<T>`, under the id of its
-details:
-
-```csharp
-await branch.Save(new AsBlob<Poster>(poster, new GivenContent(picture)));
-
-var found = await recall.Entity<AsBlob<Poster>>(poster.PosterId);
-```
-
-The raw data lies in the contents the feature names, wherever the memory keeps its entities: `RamContents`,
-`FileContents`, `PostgresContents` or an `IContents` of your own, each entity in its own place or several in one. Raw
-data under a location that no committed blob names is reached by nobody, so an object store serves as well. The
-entities of one memory stay together, so a commit holds for all of them
-([ADR-0033](docs/adr/0033-a-memory-is-composed-of-blueprints.md)).
-
-Each memory over Postgres opens a pool of its own, so build one per process. An id derived by hand works on Ram
-and File.
-
-## Postgres
-
-`new PostgresMemory(connection, blueprints)` configures Marten from the blueprints, creates and updates its
-tables in Marten's default schema, and takes another schema as a second argument ahead of the blueprints. Make
-one per process.
-
-It lays out the indexes the blueprints name.
-
-It runs on a pool of 20 connections with as many commits at once, and keeps 32 statements prepared. A
-connection string naming `Maximum Pool Size` or `Max Auto Prepare` sets its own
-([ADR-0027](docs/adr/0027-a-postgres-memory-is-composed-from-a-connection-string.md)).
-
-A query that reads while it streams holds two connections, and the default pool carries 16 of those at once.
-Gather the stream first, or name a wider pool.
-
-Warps that read Postgres and added stores come with the connection string too. The warps are made of the Marten store
-the memory composes, laid out from the blueprints for every entity a warp asks for in its `Bypasses`, and the added
-stores keep their entities in the transaction of each commit:
-
-```csharp
-var inPostgres = new PostgresMemory(
-    connection,
-    "shop",
-    documents => new EmptyWarps().With(new PostgresUserFeedWarp(documents)),
-    new EmptyChangeStagingStores<IDocumentSession>().With(session => new AuditStore(session)),
-    new ShopBlueprint());
-```
-
-Marten settings of your own take a document store and a guard:
-
-```csharp
-var inPostgres = new PostgresMemory(
-    documentStore,
-    new EmptyWarps(),
-    new ProcessGuard(new SemaphoreSlim(20, 20)),
-    new ShopBlueprint());
-```
-
-That store keeps each entity under the member its identity names, `options.Schema.For<Post>().Identity(post =>
-post.PostId)`; the memory holds it to that at the first use of an entity and throws InvalidOperationException naming
-the mapping where the store keeps the entity under another member or none. Lay out its indexes there; the indexes of
-the blueprints serve the memory of a connection string. The guard admits as many commits at
-once as its connection pool carries, and fewer where commits of one entity race
-([ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)). Give its connection
-string `Max Auto Prepare=32`, which made point reads 14 % faster and commits 6 % faster
-([ADR-0021](docs/adr/0021-a-postgres-store-streams-and-saves-many-entities-at-once.md)).
-
-## Queries
-
-A query carries its own implementation. An aggregate yields many results, a projection one.
-
-```csharp
-public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
-    recall => ...
+    new EntityBlueprint<Post>(post => post.PostId)
 );
 
-await foreach (var summary in memory.Aggregate(new UserFeedQuery(userId, 20)))
+var prototype = new RamMemory(
+    new ShopBlueprint()
+);
+var onDisk = new FileMemory(
+    "/var/lib/myapp",
+    new ShopBlueprint()
+);
+var inPostgres = new PostgresMemory(
+    "Host=db;Database=app;Username=app;Password=…",
+    new ShopBlueprint()
+);
+```
+
+| Backend | Use for |
+|---|---|
+| `RamMemory` | Tests, prototypes, single-process state |
+| `FileMemory` | Small apps, CLIs, dev environments, offline tools |
+| `PostgresMemory` | Production, multi-instance deployments |
+
+Every backend behaves the same ([ADR-0005](docs/adr/0005-every-backend-behaves-the-same.md)). So the test above
+holds for Postgres too.
+
+## Ask a bigger question with a query
+
+> **Ada:** As a user, I want a feed of posts with their authors.\
+> **Dev:** As a developer, I want to ask for it in one place.
+
+A feed needs posts, authors and comment counts together. Such a question becomes a class of its own, a query. An
+**aggregate** gives many results:
+
+```csharp
+public sealed class UserFeedQuery(Guid userId, int limit)
+    : AggregateQueryEnvelope<UserPostSummary>(
+        recall => ...
+    );
+
+await foreach (var summary in
+    memory.Aggregate(
+        new UserFeedQuery(userId, 20)
+    )
+)
     Console.WriteLine(summary.Content);
 ```
 
-The full query is [`tests/Apia.Tests/Query/UserFeedQuery.cs`](tests/Apia.Tests/Query/UserFeedQuery.cs). It runs
-unchanged on every backend.
-
-## Warps
-
-The composition may give a backend a shorter way to a query's answer: a warp. A query keeps its values
-private and nests an envelope for its warps, which hands them over. A warp says which scopes it bypasses
-([ADR-0018](docs/adr/0018-a-warp-says-which-scopes-it-bypasses.md)). A query without a warp runs its own
-implementation.
+A **projection** gives one result:
 
 ```csharp
-public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(...)
-{
-    private readonly Guid userId = userId;
-    private readonly int limit = limit;
+public sealed class PostCountQuery(Guid authorId)
+    : ProjectionQueryEnvelope<int>(
+        async recall =>
+            await recall.Entities<Post>()
+                .All()
+                .CountAsync(post => post.AuthorId == authorId)
+    );
 
-    public abstract class WarpEnvelope(
-        Func<Guid, int, IRecall, ICondition<UserPostSummary>, IAsyncEnumerable<UserPostSummary>> answer,
-        Func<IScopes, bool> bypasses
+var count = await memory.Recall()
+    .Projection(
+        new PostCountQuery(authorId)
+    );
+```
+
+A query is plain C# over the recall. So it runs on every backend, and a test in RAM can ask it.
+
+## Make the query fast with a warp
+
+> **Ada:** As a user, I want my feed at once.\
+> **Dev:** As a developer, I want one SQL statement on Postgres, and my query kept.
+
+A warp is that shortcut: it answers a query faster than the query answers itself.
+
+The query stays as it is and gives its values to the warp as `Terms`:
+
+```csharp
+public sealed class UserFeedQuery(Guid userId, int limit)
+    : AggregateQueryEnvelope<UserPostSummary>(
+        new TermedAggregateQuery<UserFeedQuery.Terms, UserPostSummary>(
+            new Terms(userId, limit),
+            Feed
+        )
     )
-        : IAggregateWarp<UserFeedQuery, UserPostSummary>
-    {
-        public bool Bypasses(IScopes scopes) => bypasses(scopes);
+{
+    // The values the query asks with, handed to its warp.
+    public sealed record Terms(Guid UserId, int Limit);
 
-        public IAsyncEnumerable<UserPostSummary> Results(UserFeedQuery query, IRecall recall, ICondition<UserPostSummary> condition) =>
-            answer(query.userId, query.limit, recall, condition);
-    }
+    private static IAsyncEnumerable<UserPostSummary> Feed(
+        Terms terms,
+        IRecall recall
+    ) => ...;
 }
 
-public sealed class PostgresUserFeedWarp(IDocumentStore store) : UserFeedQuery.WarpEnvelope(
-    (userId, limit, recall, condition) => ...,
-    scopes => scopes.Covers<User>() || scopes.Covers<Post>() || scopes.Covers<Comment>()
-);
+public sealed class PostgresUserFeedWarp(IDocumentStore store)
+    : AggregateWarpEnvelope<UserFeedQuery.Terms, UserPostSummary>(
+        // Narrows what it reads by new IsInScope<User>(scopes).
+        (terms, recall, scopes) => ...
+    );
 
 var memory = new PostgresMemory(
     connection,
     "shop",
-    documents => new EmptyWarps().With(new PostgresUserFeedWarp(documents)),
-    new ShopBlueprint());
+    documents =>
+        new EmptyWarps()
+            .With(
+                new PostgresUserFeedWarp(documents)
+            ),
+    new ShopBlueprint()
+);
 ```
 
-A warp answers inside a scoped memory as well: an aggregate's results pass the scope's inclusion rule, and a
-query whose warp reads past its recall an entity that a scope leaves out answers through its own implementation there ([ADR-0006](docs/adr/0006-scopes-hold-for-warps.md)). A scope that includes every entity, as a bounded context's scope of another context's entities does, leaves the warp answering ([ADR-0049](docs/adr/0049-a-scope-that-includes-every-entity-leaves-a-warp-answering.md)); an application hands its warps to each context's `ScopedMemory`. An aggregate warp narrows by the
-condition it is handed before any limit; behind a scope that states no condition for its results,
-the query answers itself.
+The use case asks the same query as before. In tests, `AnswerVerifyingWarps` checks that warp and query agree.
+Details: [ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md),
+[ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md).
 
-A warp answers as its query does, and is deterministic. A query it answered in a branch is asked again where another
-commit wrote an entity the warp read through its recall or asks for in its `Bypasses`, so `Bypasses` asks for every
-entity the warp reads past its recall ([ADR-0039](docs/adr/0039-a-query-its-warp-answers-is-a-question-too.md)).
+## Keep Ada to her own posts with a scope
 
-An application's tests compose its warps into `AnswerVerifyingWarps`, which answers every warped question by
-the query's own implementation as well and fails when the two answers differ or the warp
-bypasses a scope without saying so.
+> **Ada:** As a user, I want my posts to be mine alone.\
+> **Dev:** As a developer, I want to say so once, for every use case.
 
-## Branches
+A scope says what a memory may read and change. A `ScopedMemory` wraps the memory you have:
 
-A branch is a unit of work. Its `Recall()` shows the staged changes over the committed state.
+```csharp
+public sealed class ConditionedAuthorScope(Guid authorId)
+    : IScope<Post>
+{
+    public bool Includes(Post entity) =>
+        entity.AuthorId == authorId;
+
+    public bool CanWrite(Post entity) =>
+        entity.AuthorId == authorId;
+
+    public bool CanDelete(Post entity) =>
+        entity.AuthorId == authorId;
+
+    // The same rule as a condition, for a backend to filter by.
+    public OneOf<Expression<Func<Post, bool>>, None> Condition() =>
+        (Expression<Func<Post, bool>>)(post =>
+            post.AuthorId == authorId
+        );
+}
+
+var scoped = new ScopedMemory(
+    memory,
+    new EmptyWarps(),
+    new EmptyScopes()
+        .With(
+            new ConditionedAuthorScope(signedInUserId)
+        )
+);
+```
+
+`new PostCreation(scoped.Memorizing())` is the use case from above, unchanged. A post outside the scope reads as
+`NotFound`, and a save outside it throws `UnauthorizedAccessException`. Queries and warps answer within the scope too
+([ADR-0036](docs/adr/0036-a-scope-carries-what-it-decides-by.md)).
+
+## Let two people write at once
+
+> **Ada and Bob:** As users, we want to like the same post at the same moment.\
+> **Dev:** As a developer, I want neither like lost.
+
+`PostCreation` answers `Stale`, and here is why. A commit is `Stale` when something the branch read has changed
+since. The stores then stay as they were, and the use case runs again on a new branch. Details:
+[ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md).
+
+---
+
+## Branches and stale commits
+
+A branch is a unit of work.
 
 ```csharp
 public interface IBranch
@@ -252,178 +301,233 @@ public interface IBranch
 ```
 
 ```csharp
-var branch = memory.Branches().Branch();
+var branch = memory.NewBranch();
 await branch.Save(post with { LikeCount = post.LikeCount + 1 });
 
-await branch.Commit().Switch(
-    committed => Log("saved"),
-    stale     => Log(string.Join(", ", stale.Changes.Select(c => $"{c.Entity.Name} {c.Id}"))));
+await branch.Commit()
+    .Switch(
+        committed => Log("saved"),
+        stale => Log(
+            string.Join(
+                ", ",
+                stale.Changes.Select(change =>
+                    $"{change.Entity.Name} {change.Id}"
+                )
+            )
+        )
+    );
 ```
 
-A commit is `Stale` when an entity the branch read by id has changed since, an id it read as empty now holds one, or a
-stream through `All` or `Matching` or a query, answered by itself or its warp, would now answer differently;
-`stale.Answers` names each such question by its query, and `stale.AnswerChanged(query)` tells whether it is this one.
-The commit asks a question again only where another commit wrote an entity it opened, beside the branch's own changes
-as they stood when it asked, and a stale commit leaves the stores as they were
-([ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md),
-[ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md)). A query is deterministic: one that
-reads a clock or a random number answers Stale whenever it is asked again. Two answers are the same where they show
-the same values, so an answer that shows none, such as a query's blob, answers Stale once another commit wrote its
-entities.
-
-Every commit is all or nothing. Two branches racing over one entity, or deciding on one answer, end as one
-`Committed` and one `Stale` ([ADR-0009](docs/adr/0009-the-one-commit-step-is-the-mediums-own.md)).
+A commit is `Stale` when something the branch read has changed since. The stores then stay as they were. Of two
+branches racing over one entity, one is `Committed` and one is `Stale`. Details:
+[ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md),
+[ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md).
 
 ## Modelling
 
-- **A decision** rests on entities read by id through the branch, which the commit protects.
-- **A bounded context** is a scope over the one memory of the application: its use cases save and remove their own
-  entities and read every other one, and a decision on another context's entity reads it by id through the branch like
-  any other, so the commit protects it. `ContextScopes` in
-  [`examples/SocialNetwork`](examples/SocialNetwork/UseCases/ContextScopes.cs) states such a scope
-  ([ADR-0045](docs/adr/0045-an-application-keeps-one-memory-and-a-context-is-a-scope.md)).
-- **A rule that must hold**, such as seats left or a unique name, gets an entity of its own that every writer reads by
-  id and saves: the concert with its booked seats, the claim on the name. Racing writers meet on it.
-- **A fact that exists once** derives its id from its natural key: a like from the user and the post, a username from
-  its text. Saving it twice is one entity, and of two commits racing to add it one is `Stale`.
-- **A statistic** is a projection over facts: one entity per event, counted by a query. A counter that every writer
-  updates makes all racing writers but one `Stale`.
-- **After `Stale`**, run the use case again from a new branch, a bounded number of times, or tell the caller what
-  changed. A branch commits once.
-- **A blob** stands on its own: entities refer to it by id, and it goes when it is deleted itself. What you search by
-  stands in an entity that refers to it.
-- **A text** is kept by every backend where it holds no NUL and no half of a surrogate pair; a save or a condition with
-  any other throws InvalidOperationException.
-- **An application** has one memory, composed once, whose blueprints name all its entities: reading one that they
-  leave out throws InvalidOperationException, on every backend. An entity kept in another system gets a store of its
-  own in that memory, which commits with the others.
+| You have | Model it as |
+|---|---|
+| A decision | Read its entities by id through the branch. The commit protects them. |
+| A bounded context | A scope over the one memory ([ADR-0045](docs/adr/0045-an-application-keeps-one-memory-and-a-context-is-a-scope.md)). |
+| A rule that must hold | An entity of its own, which every writer reads by id and saves. |
+| A fact that exists once | An entity whose id is derived from its natural key. |
+| A statistic | A query that counts facts. |
+| A `Stale` commit | Run the use case again on a new branch. |
+| An application | One memory, composed once, with a blueprint for every entity. |
 
-## Scopes
+### Hot entities
 
-A scope states what is visible, writable and deletable, such as the posts of the signed-in user, whose id it carries.
+An entity is hot when many writers decide on it at once. All but one are `Stale`. Spread the writers over many
+entities:
+
+| You have | Model it as |
+|---|---|
+| A limited supply | One entity per unit: 100 seats are 100 entities. |
+| A unique name | A claim whose id is derived from the name. |
+| A count without a limit | One fact per event, and a query that counts them. |
+
+## Blueprints
+
+A class joins the blueprints of an application into one:
 
 ```csharp
-public sealed class ConditionedAuthorScope(Guid authorId) : IScope<Post>
-{
-    public bool Includes(Post entity)  => entity.AuthorId == authorId;
-    public bool CanWrite(Post entity)  => entity.AuthorId == authorId;
-    public bool CanDelete(Post entity) => entity.AuthorId == authorId;
-
-    public OneOf<Expression<Func<Post, bool>>, None> Condition() =>
-        (Expression<Func<Post, bool>>)(post => post.AuthorId == authorId);
-}
-
-var scoped = new ScopedMemory(
-    memory, new EmptyWarps(), new EmptyScopes().With(new ConditionedAuthorScope(signedInUserId)));
+public sealed class ShopBlueprint() : BlueprintEnvelope(
+    new EntityBlueprint<User>(user => user.UserId),
+    new EntityBlueprint<Post>(post => post.PostId)
+);
 ```
 
-Make one `ScopedMemory` per signed-in user over the shared memory, holding every rule. Where an entity answers to two
-rules, such as tenant and author, one scope states both.
+Details: [ADR-0033](docs/adr/0033-a-memory-is-composed-of-blueprints.md),
+[ADR-0031](docs/adr/0031-an-identity-reaches-a-backend-as-an-expression.md).
 
-`Condition` hands the rule to the backend as an expression, or answers `None`. An id outside the scope reads as
-`NotFound`. A branch throws `UnauthorizedAccessException` when it stages a save or delete the scope
-denies, and a save is held to the entity it replaces as well. `scopes.CanWrite(post)` and `scopes.CanDelete(post)` ask
-ahead.
 
-An entity no scope covers is visible to everyone, and a scoped branch refuses every save and removal of it. An entity
-that everyone may change states so through `UnrestrictedScope<T>`.
+### Indexes
 
-A scope may decide by what the memory holds, such as the teams of a manager. Ask that of a branch and lay the scopes
-around the same branch, through `AsBranches`; its commit is `Stale` where the answer changes
-(`examples/ResourcePlanning/UseCases/ScopedUseCase.cs`).
+Index every member a condition narrows by.
 
-## Backends
+```csharp
+new EntityBlueprint<Follow>(
+    follow => follow.FollowId,
+    new EntityIndexes<Follow>(
+        follow => follow.FollowedId,
+        follow => new { follow.FollowerId, follow.FollowedId }
+    )
+);
+```
 
-| Backend | Use for |
-|---|---|
-| `Apia.Ram` | Tests, prototypes, single-process state |
-| `Apia.File` | Small apps, CLIs, dev environments, offline tools |
-| `Apia.Postgres` | Production, multi-instance deployments |
+An index makes a read faster. The answer stays the same. Details:
+[ADR-0043](docs/adr/0043-an-index-stands-in-the-blueprint-beside-the-id.md).
 
-Use cases stay the same from one to the next. Ram keeps entities as the instances saved, so make them immutable.
+### Blobs
+
+A blob is an entity with raw data of any size. Its entity is called the details.
+
+```csharp
+await branch.Save<IBlob<Poster>>(
+    new AsBlob<Poster>(
+        poster,
+        new GivenContent(picture)
+    )
+);
+
+var found = await recall.Entities<IBlob<Poster>>()
+    .Entity(poster.PosterId);
+var nightly = recall.Entities<Poster>()
+    .Matching(each => each.Title == "Night");
+```
+
+The details are read and searched like every other entity. The `BlobFeature` names where the raw data lies. Details:
+[ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md).
+
+## Postgres
+
+`new PostgresMemory(connection, blueprints)` creates its tables and indexes. Make one per process.
+
+It takes warps and stores of your own as well:
+
+```csharp
+var inPostgres = new PostgresMemory(
+    connection,
+    "shop",
+    documents =>
+        new EmptyWarps()
+            .With(
+                new PostgresUserFeedWarp(documents)
+            ),
+    new EmptyChangeStagingStores<IDocumentSession>()
+        .With(session => new AuditStore(session)),
+    new ShopBlueprint()
+);
+```
+
+It also takes a Marten store of your own:
+
+```csharp
+var inPostgres = new PostgresMemory(
+    documentStore,
+    new EmptyWarps(),
+    new ProcessGuard(
+        new SemaphoreSlim(20, 20)
+    ),
+    new ShopBlueprint()
+);
+```
+
+Pool sizes and settings: [ADR-0027](docs/adr/0027-a-postgres-memory-is-composed-from-a-connection-string.md),
+[ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md).
 
 ## Testing
 
-A use case under test takes a `RamMemory`. A `DeterminismVerifyingMemory` around it asks every query twice and throws,
-naming the query, where the two answers differ; it works around the memory of every backend:
+Test a use case on a `RamMemory`. `DeterminismVerifyingMemory` fails where a query answers differently the second
+time.
 
 ```csharp
 var memory = new DeterminismVerifyingMemory(
     new RamMemory(
-        new EntityBlueprint<User>(user => user.UserId)));
-var branch = memory.Branches().Branch();
-await branch.Save(new User(userId, "alice"));
+        new EntityBlueprint<User>(user => user.UserId)
+    )
+);
+var branch = memory.NewBranch();
+await branch.Save(
+    new User(userId, "alice")
+);
 await branch.Commit();
 ```
 
-A test starts from a situation built of objects, which `Apia.Test.Shared` holds for every test project of the
-repository. A `Seed` is one entity, a `Scenario` is seeds and smaller
-scenarios, and `Plant` saves the whole in one commit, on every backend:
+A test starts from entities planted into the memory. A `Seed` is one entity, a `Scenario` is several.
 
 ```csharp
 var ada = new User(Guid.NewGuid(), "Ada");
 var adaGreets = new Scenario(
     new Seed<User>(ada),
-    new Seed<Post>(new Post(Guid.NewGuid(), ada.UserId, "Hello", 0, DateTime.UtcNow)));
+    new Seed<Post>(
+        new Post(
+            Guid.NewGuid(),
+            ada.UserId,
+            "Hello",
+            0,
+            DateTime.UtcNow
+        )
+    )
+);
 
 await adaGreets.Plant(memory);
 ```
 
-What belongs to an entity is handed to its seed, so the situation reads as one tree. A class of yours says how it
-belongs, and takes from its owner what it needs:
+What belongs to an entity goes into its seed:
 
 ```csharp
-public sealed class BelongingPost(string content) : IBelonging<User>
+public sealed class BelongingPost(string content)
+    : IBelonging<User>
 {
     public IPlantable Of(User user) =>
-        new Seed<Post>(new Post(Guid.NewGuid(), user.UserId, content, 0, DateTime.UtcNow));
+        new Seed<Post>(
+            new Post(
+                Guid.NewGuid(),
+                user.UserId,
+                content,
+                0,
+                DateTime.UtcNow
+            )
+        );
 }
 
-await new Seed<User>(ada, new BelongingPost("Hello"), new BelongingPost("Bye")).Plant(memory);
+await new Seed<User>(
+    ada,
+    new BelongingPost("Hello"),
+    new BelongingPost("Bye")
+).Plant(memory);
 ```
 
-A situation that comes up often gets a name by wearing `PlantableEnvelope`:
+A situation that comes up often gets a name:
 
 ```csharp
-public sealed class GreetingUser(User user) : PlantableEnvelope(new Seed<User>(user, new BelongingPost("Hello")));
+public sealed class GreetingUser(User user) : PlantableEnvelope(
+    new Seed<User>(
+        user,
+        new BelongingPost("Hello")
+    )
+);
 ```
 
-A seed replaces what is stored under its id, so plant into a durable memory only what may be reset
-([ADR-0029](docs/adr/0029-a-scenario-is-planted-beside-the-blueprint.md)).
-
-The library's contract suite, [`MemoryTests`](tests/Apia.Tests/Contract/MemoryTests.cs), runs every
-promise above on all three backends. Set `APIA_POSTGRES_CONNECTION` to include Postgres; an unreachable
-backend is reported as skipped by name.
+A seed replaces what is stored under its id. Details:
+[ADR-0029](docs/adr/0029-a-scenario-is-planted-beside-the-blueprint.md).
 
 ## Examples
 
-[`examples/Timelines`](examples/Timelines) is a personal timelines application: people create timelines and
-post places, links and texts into them, tag them and find them again by tag. It uses Apia's public surface
-alone, composes a memory for RAM, File and Postgres, and
-[`examples/Timelines.Tests`](examples/Timelines.Tests) runs every use case against all three.
+| Example | Shows |
+|---|---|
+| [`examples/Timelines`](examples/Timelines) | Timelines with posts and tags, and a web page over every use case. |
+| [`examples/ResourcePlanning`](examples/ResourcePlanning) | Managers plan employees, with scopes that read the memory. |
+| [`examples/SocialNetwork`](examples/SocialNetwork) | Three bounded contexts in one memory. |
 
-[`examples/Timelines.Web`](examples/Timelines.Web) puts every use case on one page at `http://127.0.0.1:5080`.
-It takes every visitor's name on trust, so it is a demonstration for your own machine.
+Each has a test project that runs every use case on RAM, File and Postgres.
 
 ```bash
 dotnet run --project examples/Timelines.Web
 ```
 
-That keeps the timelines in RAM. Add `-- --files <directory>` or `-- --postgres "<connection string>"` to
-keep them.
-
-[`examples/ResourcePlanning`](examples/ResourcePlanning) plans the employees of a department: a manager allocates
-the members of their teams to projects for a period, an employee is planned up to their full capacity on every
-day, and two managers planning one employee at the same moment end with one plan. A manager sees the whole
-department and changes the allocations of their own teams; an employee sees their own allocations.
-[`examples/ResourcePlanning.Tests`](examples/ResourcePlanning.Tests) runs every use case on RAM, File and Postgres.
-
-[`examples/SocialNetwork`](examples/SocialNetwork) is a social network in one memory, cut into three bounded contexts,
-each a folder with a scope of its own: `Membership`, where members register under usernames that stay unique,
-`SocialGraph`, where members follow each other, and `Discussion`, where they post, comment and like. A use case writes
-the entities of its own context and reads the others: a follow checks the member in the same commit, and the feed reads
-the follows and the posts. [`examples/SocialNetwork.Tests`](examples/SocialNetwork.Tests) runs every use case against RAM, File
-and Postgres.
+The page is at `http://127.0.0.1:5080` and keeps its data in RAM. It trusts every name, so run it on your own machine.
 
 ## More
 

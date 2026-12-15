@@ -1,21 +1,21 @@
 namespace Apia.Identity;
 
 /// <summary>
-/// The identity the given identities state for an entity; where they state none, and for an entity whose
-/// id is all zeroes, it throws InvalidOperationException naming the entity.
+/// The identity of an entity among the given identities, which throws InvalidOperationException where none is known
+/// or an id is all zeroes.
 /// </summary>
 public sealed class IdVerifyingIdentity<T>(IIdentities identities)
     : IdentityEnvelope<T>(() =>
         VerifyingIdentity(
-            identities.KnownIdentity<T>()
+            new KnownIdentity<T>(identities)
         )
     )
 {
     /// <summary>The identity that gives the id, checking it for each entity.</summary>
-    private static IIdentity<T> VerifyingIdentity(EntityId<T> id) =>
+    private static IIdentity<T> VerifyingIdentity(IIdentity<T> identity) =>
         new AsIdentity<T>(entity =>
             Identified(
-                id.EntityAsId(entity)
+                identity.Of(entity)
             )
         );
 

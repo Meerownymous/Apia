@@ -139,8 +139,8 @@ public sealed class RacingAllocationTests
                 given => given.ManagerId,
                 (scopedMemory, scopes) =>
                     new AllocationCreation(
-                        new CommitDelayingBranches(
-                            scopedMemory.Branches(),
+                        new CommitDelayingMemorizing(
+                            scopedMemory.Memorizing(),
                             workAhead
                         ),
                         scopes

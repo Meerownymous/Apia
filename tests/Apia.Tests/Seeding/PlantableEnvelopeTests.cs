@@ -21,7 +21,8 @@ public sealed class PlantableEnvelopeTests
 
         Assert.Equal(
             "Ada",
-            await memory.Entity<User>(ada.UserId)
+            await memory.Entities<User>()
+                .Entity(ada.UserId)
                 .Match(found => found.Username, _ => "NotFound")
         );
     }
@@ -38,12 +39,12 @@ public sealed class PlantableEnvelopeTests
         await new GreetingUser(
             new User(userId, "Ada")
         ).Stage(
-            memory.Branches()
-                .Branch()
+            memory.NewBranch()
         );
 
         Assert.True(
-            await memory.Entity<User>(userId)
+            await memory.Entities<User>()
+                .Entity(userId)
                 .Match(_ => false, notFound => true)
         );
     }

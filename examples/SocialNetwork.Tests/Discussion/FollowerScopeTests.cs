@@ -73,7 +73,7 @@ public sealed class FollowerScopeTests
                 )
         );
 
-    /// <summary>A post that says hello, by the given author for the given audience.</summary>
+    /// <summary>A post that says hello, by the given author for the audience.</summary>
     private static Post Greeting(Guid authorId, Audience audience) =>
         new(
             Guid.NewGuid(),

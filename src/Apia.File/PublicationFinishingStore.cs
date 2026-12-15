@@ -5,10 +5,8 @@ using OneOf;
 namespace Apia.File;
 
 /// <summary>
-/// The given store, read under the guard once an interrupted publication of the given change set is finished; All
-/// and Matching let the guard go at their first entity.
+/// The given store, which finishes an interrupted publication of its change set and then reads under the guard.
 /// </summary>
-/// <remarks>The given store takes the state it streams by its first entity, and resumes nothing itself.</remarks>
 public sealed class PublicationFinishingStore<T>(IFileChangeSet changeSet, IGuard guard, IStore<T> inner) : IStore<T>
 {
     public async Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id)
@@ -37,8 +35,7 @@ public sealed class PublicationFinishingStore<T>(IFileChangeSet changeSet, IGuar
     }
 
     /// <summary>
-    /// The stream, begun under the guard once the publication stands whole, and read on past its first entity after
-    /// the guard is let go.
+    /// The stream, begun under the guard once the publication is whole and read on after the guard is let go.
     /// </summary>
     private async IAsyncEnumerable<T> Begun(IAsyncEnumerable<T> entities)
     {

@@ -9,13 +9,14 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Timelines.ImagePosting;
 
-/// <summary>Posts the given picture into a timeline of the person, its caption as the post and the picture as the image that the post shows.</summary>
-public sealed class TimelineImagePosting(IBranches branches, Func<DateTime> now, IContent picture)
+/// <summary>Posts the given picture into a timeline of the person, as the image that a post with the caption shows.</summary>
+public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> now, IContent picture)
     : UseCaseEnvelope<TimelineImagePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async (wish, answer) =>
     {
-        var branch = branches.Branch();
+        var branch = memorizing.NewBranch();
         var known = await branch.Recall()
-            .Entity<Timeline>(wish.TimelineId)
+            .Entities<Timeline>()
+            .Entity(wish.TimelineId)
             .Match(timeline => true, _ => false);
         var image = NewImage(wish, picture);
         var post = NewPost(wish, image.Details().ImageId, now);
@@ -51,8 +52,8 @@ public sealed class TimelineImagePosting(IBranches branches, Func<DateTime> now,
         );
 
     /// <summary>The image of the wish, its picture the given one.</summary>
-    private static AsBlob<Image> NewImage(Wish wish, IContent picture) =>
-        new(
+    private static IBlob<Image> NewImage(Wish wish, IContent picture) =>
+        new AsBlob<Image>(
             new Image(Guid.NewGuid(), wish.OwnerId, wish.MediaType),
             picture
         );

@@ -39,6 +39,12 @@ public sealed class EmptyTypeRuleTests
         );
 
     [Fact]
+    public void Rule_PassesTheEmptyTermsOfAQuery() =>
+        Assert.Empty(
+            new ReportedIds(new EmptyTypeRule(), "public sealed class CountQuery { public int Count() => 0; public sealed record Terms; }")
+        );
+
+    [Fact]
     public void Rule_Warns() =>
         Assert.Equal(
             DiagnosticSeverity.Warning,

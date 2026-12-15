@@ -21,12 +21,13 @@ public sealed class MemberRegistrationTests
     public async Task Run_MakesThePersonAMember(IFreshMemories memories)
     {
         var membership = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes());
-        await new MemberRegistration(membership.Branches())
+        await new MemberRegistration(membership.Memorizing())
             .Run(new("ada"));
 
         Assert.Equal(
             ["ada"],
-            await membership.All<Member>()
+            await membership.Entities<Member>()
+                .All()
                 .Select(member => member.Username)
                 .ToListAsync()
         );
@@ -37,12 +38,13 @@ public sealed class MemberRegistrationTests
     public async Task Run_AnswersTheMember(IFreshMemories memories)
     {
         var membership = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes());
-        var memberId = await new MemberRegistration(membership.Branches())
+        var memberId = await new MemberRegistration(membership.Memorizing())
             .Run(new("ada"))
             .Match(member => member.MemberId, _ => Guid.Empty, _ => Guid.Empty);
 
         Assert.True(
-            await membership.Entity<Member>(memberId)
+            await membership.Entities<Member>()
+                .Entity(memberId)
                 .Match(member => true, _ => false)
         );
     }
@@ -52,12 +54,13 @@ public sealed class MemberRegistrationTests
     public async Task Run_KeepsTheUsernameAsItWasSpelled_LessTheBlanksAround(IFreshMemories memories)
     {
         var membership = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes());
-        await new MemberRegistration(membership.Branches())
+        await new MemberRegistration(membership.Memorizing())
             .Run(new(" Ada Lovelace "));
 
         Assert.Equal(
             ["Ada Lovelace"],
-            await membership.All<Member>()
+            await membership.Entities<Member>()
+                .All()
                 .Select(member => member.Username)
                 .ToListAsync()
         );
@@ -69,7 +72,7 @@ public sealed class MemberRegistrationTests
     {
         var registration = new MemberRegistration(
             new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
-                .Branches()
+                .Memorizing()
         );
         await registration.Run(new("ada"));
 
@@ -85,7 +88,7 @@ public sealed class MemberRegistrationTests
     {
         var registration = new MemberRegistration(
             new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
-                .Branches()
+                .Memorizing()
         );
         await registration.Run(new("ada"));
 
@@ -101,7 +104,7 @@ public sealed class MemberRegistrationTests
     {
         var registration = new MemberRegistration(
             new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
-                .Branches()
+                .Memorizing()
         );
         await registration.Run(new("νίκος"));
 
@@ -117,7 +120,7 @@ public sealed class MemberRegistrationTests
     {
         var registration = new MemberRegistration(
             new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
-                .Branches()
+                .Memorizing()
         );
         await registration.Run(new("ada"));
 
@@ -132,13 +135,14 @@ public sealed class MemberRegistrationTests
     public async Task Run_KeepsTheMemberAsTheyAre_WhenAnotherAsksForTheirUsername(IFreshMemories memories)
     {
         var membership = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes());
-        var registration = new MemberRegistration(membership.Branches());
+        var registration = new MemberRegistration(membership.Memorizing());
         await registration.Run(new("ada"));
         await registration.Run(new("ADA"));
 
         Assert.Equal(
             ["ada"],
-            await membership.All<Member>()
+            await membership.Entities<Member>()
+                .All()
                 .Select(member => member.Username)
                 .ToListAsync()
         );
@@ -150,7 +154,7 @@ public sealed class MemberRegistrationTests
     {
         var registration = new MemberRegistration(
             new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
-                .Branches()
+                .Memorizing()
         );
         await registration.Run(new("ada"));
 
@@ -166,7 +170,7 @@ public sealed class MemberRegistrationTests
         Assert.True(
             await new MemberRegistration(
                 new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
-                    .Branches()
+                    .Memorizing()
             ).Run(new(" "))
                 .Match(_ => false, unacceptable => true, _ => false)
         );
@@ -176,11 +180,12 @@ public sealed class MemberRegistrationTests
     public async Task Run_LeavesNoMember_WhenTheUsernameIsBlank(IFreshMemories memories)
     {
         var membership = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes());
-        await new MemberRegistration(membership.Branches())
+        await new MemberRegistration(membership.Memorizing())
             .Run(new(" "));
 
         Assert.Empty(
-            await membership.All<Member>()
+            await membership.Entities<Member>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -190,8 +195,8 @@ public sealed class MemberRegistrationTests
     public async Task Run_AnswersOneMember_WhenManyRaceForOneUsername(IFreshMemories memories)
     {
         var registrations = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
-            .Branches()
-            .RacingUseCase(branches => new MemberRegistration(branches));
+            .Memorizing()
+            .RacingUseCase(memorizing => new MemberRegistration(memorizing));
         var memberCounts = new List<int>();
         foreach (var round in Enumerable.Range(0, ROUNDS))
         {
@@ -215,8 +220,8 @@ public sealed class MemberRegistrationTests
     public async Task Run_AnswersUsernameTakenToEveryOther_WhenManyRaceForOneUsername(IFreshMemories memories)
     {
         var registrations = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
-            .Branches()
-            .RacingUseCase(branches => new MemberRegistration(branches));
+            .Memorizing()
+            .RacingUseCase(memorizing => new MemberRegistration(memorizing));
         var refusalCounts = new List<int>();
         foreach (var round in Enumerable.Range(0, ROUNDS))
         {
@@ -240,8 +245,8 @@ public sealed class MemberRegistrationTests
     public async Task Run_AnswersOneMember_WhenManyRaceForOneUsernameInDifferentSpellings(IFreshMemories memories)
     {
         var registrations = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
-            .Branches()
-            .RacingUseCase(branches => new MemberRegistration(branches));
+            .Memorizing()
+            .RacingUseCase(memorizing => new MemberRegistration(memorizing));
         var memberCounts = new List<int>();
         foreach (var round in Enumerable.Range(0, ROUNDS))
         {
@@ -267,8 +272,8 @@ public sealed class MemberRegistrationTests
     public async Task Run_KeepsTheMemberItAnswers_WhenManyRaceForOneUsernameInDifferentSpellings(IFreshMemories memories)
     {
         var membership = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes());
-        var registrations = membership.Branches()
-            .RacingUseCase(branches => new MemberRegistration(branches));
+        var registrations = membership.Memorizing()
+            .RacingUseCase(memorizing => new MemberRegistration(memorizing));
         var answeredUsernames = new List<string>();
         foreach (var round in Enumerable.Range(0, ROUNDS))
         {
@@ -288,7 +293,8 @@ public sealed class MemberRegistrationTests
 
         Assert.Equal(
             answeredUsernames.Order(),
-            await membership.All<Member>()
+            await membership.Entities<Member>()
+                .All()
                 .Select(member => member.Username)
                 .OrderBy(username => username)
                 .ToListAsync()
@@ -300,8 +306,8 @@ public sealed class MemberRegistrationTests
     public async Task Run_AnswersEveryMember_WhenManyRegisterDistinctUsernamesAtOnce(IFreshMemories memories)
     {
         var registrations = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
-            .Branches()
-            .RacingUseCase(branches => new MemberRegistration(branches));
+            .Memorizing()
+            .RacingUseCase(memorizing => new MemberRegistration(memorizing));
         var memberCounts = new List<int>();
         foreach (var round in Enumerable.Range(0, ROUNDS))
         {
