@@ -108,11 +108,14 @@ Only the warp knows what it reads.
 
 ## README
 
-- The README sells and teaches. Its order: the memory and the swap of its backend, then queries as aggregates and
-  projections, then warps, then scopes. Reference follows below a line.
+- The README sells and teaches. From top to bottom it tells the story of one small application: it starts with a
+  use case, gives it a memory, tests it and swaps its backend. Then it reads, asks queries as aggregates and
+  projections, adds a warp and a scope. Each step extends the step before. Reference follows below a line.
 - A section shows its design in code first. The text around the code says what the reader gains.
 - It praises what the library does and judges no other way of working.
 - A heading says the point of its section: "A warp makes a query fast".
+- Code in a text follows the layout of the code (`claude.md`, Layout): a `)` level with the line that opened its
+  pair, and a line for each step.
 
 ```markdown
 ## A warp makes a query fast
