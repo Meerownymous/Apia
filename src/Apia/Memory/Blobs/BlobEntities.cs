@@ -8,7 +8,8 @@ namespace Apia.Memory.Blobs;
 
 /// <summary>
 /// Blobs, their details from the given entities and their raw data from the given contents, under the location the
-/// given locations keep for each; a read by condition throws InvalidOperationException.
+/// given locations keep for each: a blob read by id reads its location beside its details, a blob read as a whole when
+/// it is opened. A read by condition throws InvalidOperationException.
 /// </summary>
 public sealed class BlobEntities<TDetails>(
     IIdentity<TDetails> identity,
@@ -18,12 +19,16 @@ public sealed class BlobEntities<TDetails>(
 )
     : IEntities<IBlob<TDetails>>
 {
-    public async Task<OneOf<IBlob<TDetails>, NotFound>> Entity(Guid id) =>
-        await details.Entity(id) is { Value: TDetails found }
+    public async Task<OneOf<IBlob<TDetails>, NotFound>> Entity(Guid id)
+    {
+        // A blob read by id is mostly opened, so its location is read beside its details.
+        var located = locations.Entity(id);
+        return await details.Entity(id) is { Value: TDetails found }
             ? OneOf<IBlob<TDetails>, NotFound>.FromT0(
-                Blob(id, found, locations, contents)
+                Blob(id, found, () => located, locations, contents)
             )
             : new NotFound(id);
+    }
 
     public IAsyncEnumerable<IBlob<TDetails>> All() =>
         details.All()
@@ -31,6 +36,10 @@ public sealed class BlobEntities<TDetails>(
                 Blob(
                     identity.Of(found),
                     found,
+                    () =>
+                        locations.Entity(
+                            identity.Of(found)
+                        ),
                     locations,
                     contents
                 )
@@ -39,16 +48,17 @@ public sealed class BlobEntities<TDetails>(
     public IAsyncEnumerable<IBlob<TDetails>> Matching(params Expression<Func<IBlob<TDetails>, bool>>[] conditions) =>
         throw Refusal();
 
-    /// <summary>The blob of the given details, its raw data located when it is first opened.</summary>
+    /// <summary>The blob of the given details, its raw data under the location the given function reads.</summary>
     private static AsBlob<TDetails> Blob(
         Guid id,
         TDetails found,
+        Func<Task<OneOf<BlobLocation<TDetails>, NotFound>>> location,
         IEntities<BlobLocation<TDetails>> locations,
         IContents contents
     ) =>
         new(
             found,
-            new LocatedContent<TDetails>(id, found, locations, contents)
+            new LocatedContent<TDetails>(id, found, location, locations, contents)
         );
 
     /// <summary>The refusal of a read by condition.</summary>

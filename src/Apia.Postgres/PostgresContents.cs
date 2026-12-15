@@ -63,11 +63,16 @@ public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<str
             await Copy(connection, location, raw, buffer);
     }
 
-    public async Task<Stream> Stream(Guid location) =>
-        new SeekableRawDataStream(
-            await Length(location),
-            part => Streamed(location, part)
+    public async Task<Stream> Stream(Guid location)
+    {
+        // The first part comes with the length, so opening raw data takes one round trip.
+        var first = await Streamed(location, 0);
+        return new SeekableRawDataStream(
+            first.Length,
+            first.Data,
+            async part => (await Streamed(location, part)).Data
         );
+    }
 
     public async Task Remove(IReadOnlyCollection<Guid> locations)
     {
@@ -86,17 +91,8 @@ public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<str
         }
     }
 
-    /// <summary>The number of bytes of the raw data under the location.</summary>
-    private async Task<long> Length(Guid location)
-    {
-        await using var connection = await Opened();
-        var query = new NpgsqlCommand($"select sum(octet_length(data))::bigint from {Table()} where id = @id", connection);
-        query.Parameters.AddWithValue("id", location);
-        return await query.ExecuteScalarAsync() is long length ? length : throw MissingRawData(location);
-    }
-
     /// <summary>The raw data under the location from the given part on, as a stream that owns its connection.</summary>
-    private async Task<Stream> Streamed(Guid location, int part)
+    private async Task<RawDataPart> Streamed(Guid location, int part)
     {
         var connection = await Opened();
         try
@@ -111,10 +107,11 @@ public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<str
     }
 
     /// <summary>The raw data from the given part on, pumped through a pipe by the rows that read it.</summary>
-    private async Task<Stream> Pumped(NpgsqlConnection connection, Guid location, int part)
+    private async Task<RawDataPart> Pumped(NpgsqlConnection connection, Guid location, int part)
     {
         var query = new NpgsqlCommand(
-            $"select data from {Table()} where id = @id and part >= @part order by part",
+            $"select (select sum(octet_length(data))::bigint from {Table()} where id = @id), data "
+            + $"from {Table()} where id = @id and part >= @part order by part",
             connection
         );
         query.Parameters.AddWithValue("id", location);
@@ -128,8 +125,13 @@ public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<str
         var pipe = new Pipe(
             new PipeOptions(pauseWriterThreshold: 4 * PART_BYTES, resumeWriterThreshold: 2 * PART_BYTES)
         );
+        // Read in the order of its columns, the length ahead of the bytes.
+        var length = rows.GetInt64(0);
         _ = Pump(connection, rows, pipe.Writer);
-        return pipe.Reader.AsStream();
+        return new RawDataPart(
+            length,
+            pipe.Reader.AsStream()
+        );
     }
 
     /// <summary>The refusal that no raw data lies under the location.</summary>
@@ -252,7 +254,7 @@ public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<str
             var reading = true;
             do
             {
-                var part = await rows.GetFieldValueAsync<byte[]>(0);
+                var part = await rows.GetFieldValueAsync<byte[]>(1);
                 reading = !(await pipe.WriteAsync(part)).IsCompleted;
             } while (reading && await rows.ReadAsync());
             await pipe.CompleteAsync();
@@ -268,15 +270,19 @@ public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<str
         }
     }
 
+    /// <summary>The length of raw data, and its bytes from one part on.</summary>
+    private sealed record RawDataPart(long Length, Stream Data);
+
     /// <summary>
-    /// Raw data of the given length, read from the parts that the given function opens. A seek to another offset
-    /// opens the part that offset lies in and passes over the bytes before it.
+    /// Raw data of the given length, read from its first byte on through the given stream, and from the parts that
+    /// the given function opens. A seek to another offset opens the part that offset lies in and passes over the bytes
+    /// before it.
     /// </summary>
-    private sealed class SeekableRawDataStream(long length, Func<int, Task<Stream>> partAsStream) : Stream
+    private sealed class SeekableRawDataStream(long length, Stream first, Func<int, Task<Stream>> partAsStream) : Stream
     {
         private long position;
-        private long readerPosition = -1;
-        private Stream reader = Null;
+        private long readerPosition;
+        private Stream reader = first;
 
         public override bool CanRead => true;
 

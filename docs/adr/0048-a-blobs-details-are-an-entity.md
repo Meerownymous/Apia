@@ -14,7 +14,8 @@ Amends [ADR-0025](0025-a-blob-streams-its-own-raw-data.md). A store keeps a blob
 A branch writes both in one commit, so a blob stays atomic as ADR-0025 states. Raw data still lies under a location of
 its own, which the committed location reaches.
 
-A blob is read as `IBlob<T>`. The read fetches the details, and `Stream()` fetches the location. A location saved with
+A blob is read as `IBlob<T>`. A read by id fetches the details and the location side by side; a read of all blobs
+fetches the details, and `Stream()` the location of each. A location saved with
 other details than the blob holds throws `InvalidOperationException` naming "Read the blob again"; one saved with the
 same details streams its raw data.
 
@@ -42,6 +43,11 @@ carry a condition like every entity.
 | Postgres | 2 044 → 2 230 | 1 083 → 1 000 | 1 772 → 2 883 |
 
 A read for the details costs what it cost; opening the raw data costs one read of the location more.
+
+A streamed read by id on Postgres then took three round trips one after another: the details, the location, and the
+length of the raw data ahead of its bytes. The location is now read beside the details, and the raw data answers with
+its length in its first row. 2 000 blobs of 1 KiB, each read by id and streamed: 3 335 → 1 974 ms; opening and reading
+the raw data alone: 1 677 → 918 ms.
 
 ## Consequences
 
