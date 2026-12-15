@@ -39,10 +39,9 @@ public sealed class AnswerVerifyingWarpsTests
         Assert.Equal(
             new UserPostSummary(post.PostId, author.Username, post.Content, post.LikeCount, 1, createdAt),
             (
-                await memory.Recall()
-                    .Aggregate(
-                        new UserFeedQuery(author.UserId, 1)
-                    ).ToListAsync()
+                await memory.Aggregate(
+                    new UserFeedQuery(author.UserId, 1)
+                ).ToListAsync()
             ).Single()
         );
     }
@@ -103,8 +102,7 @@ public sealed class AnswerVerifyingWarpsTests
         Assert.Equal(
             2,
             (
-                await memory.Recall()
-                    .Aggregate(new AllPostsQuery())
+                await memory.Aggregate(new AllPostsQuery())
                     .ToListAsync()
             ).Count
         );
@@ -122,10 +120,9 @@ public sealed class AnswerVerifyingWarpsTests
                         ),
                         new ExampleBlueprint()
                     )
-                ).Recall()
-                    .Aggregate(
-                        new UserFeedQuery(Guid.NewGuid(), 3)
-                    ).ToListAsync()
+                ).Aggregate(
+                    new UserFeedQuery(Guid.NewGuid(), 3)
+                ).ToListAsync()
         );
 
     [Fact]
@@ -258,10 +255,9 @@ public sealed class AnswerVerifyingWarpsTests
                             .With(new BlankUserFeedWarp())
                     ),
                     new EmptyScopes()
-                ).Recall()
-                    .Aggregate(
-                        new UserFeedQuery(Guid.NewGuid(), 3)
-                    ).ToListAsync()
+                ).Aggregate(
+                    new UserFeedQuery(Guid.NewGuid(), 3)
+                ).ToListAsync()
         );
 
     [Fact]
@@ -325,10 +321,9 @@ public sealed class AnswerVerifyingWarpsTests
                     .With(
                         new OwnerScope<Post>(post => post.AuthorId, reader)
                     )
-            ).Recall()
-                .Aggregate(
-                    new LatestPostsQuery(10)
-                ).Select(post => post.Content)
+            ).Aggregate(
+                new LatestPostsQuery(10)
+            ).Select(post => post.Content)
                 .ToListAsync()
         );
     }
@@ -373,10 +368,9 @@ public sealed class AnswerVerifyingWarpsTests
                     .With(
                         new OwnerScope<Post>(post => post.AuthorId, reader)
                     )
-            ).Recall()
-                .Aggregate(
-                    new LatestPostsQuery(1)
-                ).ToListAsync()
+            ).Aggregate(
+                new LatestPostsQuery(1)
+            ).ToListAsync()
         );
     }
 }

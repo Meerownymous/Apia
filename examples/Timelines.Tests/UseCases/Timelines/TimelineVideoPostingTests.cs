@@ -102,12 +102,11 @@ public sealed class TimelineVideoPostingTests
 
         Assert.Equal(
             (ContentKind.Video, "Vienna at night, filmed"),
-            await memory.Recall()
-                .Aggregate(
-                    new PostsAndLabelsQuery(
-                        new PostsByTimelineQuery(travel.TimelineId)
-                    )
-                ).Select(listed => (listed.Post.Contents.Single().Kind, listed.Post.Text))
+            await memory.Aggregate(
+                new PostsAndLabelsQuery(
+                    new PostsByTimelineQuery(travel.TimelineId)
+                )
+            ).Select(listed => (listed.Post.Contents.Single().Kind, listed.Post.Text))
                 .SingleAsync()
         );
     }

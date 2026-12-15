@@ -60,7 +60,6 @@ public sealed class AnswerComparisonTests
         await seedingBranch.Commit();
         var askingBranch = memory.NewBranch();
         await askingBranch
-            .Recall()
             .Aggregate(
                 new UserFeedQuery(author.UserId, 10)
             ).ToListAsync();
@@ -454,7 +453,6 @@ public sealed class AnswerComparisonTests
                 )
         ).NewBranch();
         await askingBranch
-            .Recall()
             .Aggregate(new AllPostsQuery())
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
@@ -493,7 +491,6 @@ public sealed class AnswerComparisonTests
                 )
         ).NewBranch();
         await askingBranch
-            .Recall()
             .Aggregate(new AllPostsQuery())
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();

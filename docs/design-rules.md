@@ -421,7 +421,8 @@ public sealed class PostTagging(IMemorizing memorizing)
 - A read goes through the entities: `recall.Entities<Post>().Entity(id)`, `.All()`,
   `.Matching(post => post.TimelineId == timelineId)`. `EntitySmarts` gives the entities of a branch and of a memory the
   same way: `branch.Entities<Post>()` is a `BranchEntities<Post>`.
-- A query is asked of a recall: `branch.Recall().Aggregate(new TagsByPostsQuery(postIds))`, and `Projection` likewise.
+- An aggregate query is asked of a branch or a memory: `branch.Aggregate(new TagsByPostsQuery(postIds))` is a
+  `BranchAggregate`. A projection is asked of a recall: `branch.Recall().Projection(…)`.
 
 ### Folders
 

@@ -130,12 +130,11 @@ public sealed class TimelineRepostingTests
 
         Assert.Equal(
             ["Again"],
-            await memory.Recall()
-                .Aggregate(
-                    new PostsAndLabelsQuery(
-                        new PostsByTimelineQuery(reading.TimelineId)
-                    )
-                ).Select(listed => listed.Post.Text)
+            await memory.Aggregate(
+                new PostsAndLabelsQuery(
+                    new PostsByTimelineQuery(reading.TimelineId)
+                )
+            ).Select(listed => listed.Post.Text)
                 .ToListAsync()
         );
     }

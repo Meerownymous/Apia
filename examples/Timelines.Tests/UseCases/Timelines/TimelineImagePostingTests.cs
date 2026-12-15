@@ -102,12 +102,11 @@ public sealed class TimelineImagePostingTests
 
         Assert.Equal(
             (ContentKind.Image, "Vienna at night"),
-            await memory.Recall()
-                .Aggregate(
-                    new PostsAndLabelsQuery(
-                        new PostsByTimelineQuery(travel.TimelineId)
-                    )
-                ).Select(listed => (listed.Post.Contents.Single().Kind, listed.Post.Text))
+            await memory.Aggregate(
+                new PostsAndLabelsQuery(
+                    new PostsByTimelineQuery(travel.TimelineId)
+                )
+            ).Select(listed => (listed.Post.Contents.Single().Kind, listed.Post.Text))
                 .SingleAsync()
         );
     }

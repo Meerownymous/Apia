@@ -35,8 +35,7 @@ public sealed class WarpTests
         Assert.Equal(
             answer,
             (
-                await memory.Recall()
-                    .Aggregate(new AllPostsQuery())
+                await memory.Aggregate(new AllPostsQuery())
                     .ToListAsync()
             ).Single()
         );
@@ -56,8 +55,7 @@ public sealed class WarpTests
         Assert.Equal(
             stored,
             (
-                await memory.Recall()
-                    .Aggregate(new AllPostsQuery())
+                await memory.Aggregate(new AllPostsQuery())
                     .ToListAsync()
             ).Single()
         );
@@ -77,10 +75,9 @@ public sealed class WarpTests
                             .With(new BlankUserFeedWarp()),
                         new ExampleBlueprint()
                     )
-                ).Recall()
-                    .Aggregate(
-                        new UserFeedQuery(user, 3)
-                    ).ToListAsync()
+                ).Aggregate(
+                    new UserFeedQuery(user, 3)
+                ).ToListAsync()
             ).Select(summary => summary.AuthorName)
         );
     }

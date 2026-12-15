@@ -37,7 +37,6 @@ public sealed class DeterminismVerifyingMemoryTests
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
                     await VerifyingMemory()
-                        .Recall()
                         .Aggregate(
                             new TimesAskedResultsQuery([])
                         ).ToListAsync()
@@ -73,7 +72,6 @@ public sealed class DeterminismVerifyingMemoryTests
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
                     await VerifyingMemory()
                         .NewBranch()
-                        .Recall()
                         .Aggregate(
                             new TimesAskedResultsQuery([])
                         ).ToListAsync()
@@ -156,7 +154,6 @@ public sealed class DeterminismVerifyingMemoryTests
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
                     await VerifyingMemory()
-                        .Recall()
                         .Aggregate(
                             new AsAggregateQuery<int>(_ =>
                             {
@@ -240,8 +237,7 @@ public sealed class DeterminismVerifyingMemoryTests
 
         Assert.Equal(
             [post],
-            await memory.Recall()
-                .Aggregate(new AllPostsQuery())
+            await memory.Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
     }
@@ -257,14 +253,13 @@ public sealed class DeterminismVerifyingMemoryTests
 
         Assert.Equal(
             [post],
-            await memory.Recall()
-                .Aggregate(
-                    new AsAggregateQuery<Post>(recall =>
-                        recall.Entities<Post>()
-                            .All()
-                            .Select(stored => stored with { })
-                    )
-                ).ToListAsync()
+            await memory.Aggregate(
+                new AsAggregateQuery<Post>(recall =>
+                    recall.Entities<Post>()
+                        .All()
+                        .Select(stored => stored with { })
+                )
+            ).ToListAsync()
         );
     }
 
@@ -276,7 +271,6 @@ public sealed class DeterminismVerifyingMemoryTests
         Assert.Equal(
             [1, 2],
             await VerifyingMemory()
-                .Recall()
                 .Aggregate(
                     new AsAggregateQuery<int>(_ =>
                     {
@@ -323,13 +317,12 @@ public sealed class DeterminismVerifyingMemoryTests
         await branch.Commit();
 
         Assert.Single(
-            await memory.Recall()
-                .Aggregate(
-                    new AsAggregateQuery<IBlob<Poster>>(recall =>
-                        recall.Entities<IBlob<Poster>>()
-                            .All()
-                    )
-                ).ToListAsync()
+            await memory.Aggregate(
+                new AsAggregateQuery<IBlob<Poster>>(recall =>
+                    recall.Entities<IBlob<Poster>>()
+                        .All()
+                )
+            ).ToListAsync()
         );
     }
 

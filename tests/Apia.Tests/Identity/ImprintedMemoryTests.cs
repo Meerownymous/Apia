@@ -34,8 +34,7 @@ public sealed class ImprintedMemoryTests
                     poster => poster.PosterId,
                     new BlobFeature(new RamContents())
                 )
-            ).Recall()
-                .Aggregate(new AllPostsQuery())
+            ).Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
     }

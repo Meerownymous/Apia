@@ -61,8 +61,7 @@ public sealed class WarpedAnswerComparisonTests
                 ),
             memory
         ).NewBranch();
-        await askingBranch.Recall()
-            .Aggregate(new AllPostsQuery())
+        await askingBranch.Aggregate(new AllPostsQuery())
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
@@ -137,8 +136,7 @@ public sealed class WarpedAnswerComparisonTests
                     new UnrestrictedScope<User>()
                 )
         ).NewBranch();
-        await askingBranch.Recall()
-            .Aggregate(new AllPostsQuery())
+        await askingBranch.Aggregate(new AllPostsQuery())
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
@@ -176,8 +174,7 @@ public sealed class WarpedAnswerComparisonTests
                     new UnrestrictedScope<User>()
                 )
         ).NewBranch();
-        await askingBranch.Recall()
-            .Aggregate(new AllPostsQuery())
+        await askingBranch.Aggregate(new AllPostsQuery())
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
@@ -268,7 +265,6 @@ public sealed class WarpedAnswerComparisonTests
                 .With(new BlankUserFeedWarp())
         ).NewBranch();
         await askingBranch
-            .Recall()
             .Aggregate(
                 new UserFeedQuery(user.UserId, 3)
             ).ToListAsync();

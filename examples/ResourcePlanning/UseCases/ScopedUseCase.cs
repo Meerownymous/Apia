@@ -39,10 +39,9 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
     private static async Task<IScopes> EmployeeScopes(IBranch branch, Guid employeeId)
     {
         // Asked of the branch the use case commits, which protects the answer.
-        var teams = await branch.Recall()
-            .Aggregate(
-                new TeamsByManagerQuery(employeeId)
-            ).ToListAsync();
+        var teams = await branch.Aggregate(
+            new TeamsByManagerQuery(employeeId)
+        ).ToListAsync();
         return teams.Count > 0
             ? new EmptyScopes()
                 .With(

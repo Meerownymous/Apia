@@ -21,8 +21,7 @@ public sealed class QueryAskingTests
 
         Assert.Equal(
             [post],
-            await branch.Recall()
-                .Aggregate(new AllPostsQuery())
+            await branch.Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
     }
@@ -52,8 +51,7 @@ public sealed class QueryAskingTests
         Assert.Empty(
             await new DeterminismVerifyingMemory(
                 new RamMemory(new ExampleBlueprint())
-            ).Recall()
-                .Aggregate(new AllPostsQuery())
+            ).Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
 

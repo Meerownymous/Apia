@@ -121,10 +121,9 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
 );
 
 await foreach (var summary in
-    memory.Recall()
-        .Aggregate(
-            new UserFeedQuery(userId, 20)
-        )
+    memory.Aggregate(
+        new UserFeedQuery(userId, 20)
+    )
 )
     Console.WriteLine(summary.Content);
 ```

@@ -41,7 +41,8 @@ public sealed class QuerySurfaceTests
                 .Where(declared => !typeof(IRecall).IsAssignableFrom(declared) && !typeof(IWarps).IsAssignableFrom(declared))
                 .Where(declared => declared != typeof(IAggregateWarp<,>) && declared != typeof(IProjectionWarp<,>))
                 .Where(declared => declared != typeof(AggregateWarpEnvelope<,>) && declared != typeof(ProjectionWarpEnvelope<,>))
-                .Where(declared => declared != typeof(WarpSmarts))
+                .Where(declared => declared != typeof(WarpSmarts) && declared != typeof(AggregateSmarts))
+                .Where(declared => declared != typeof(BranchAggregate<>) && declared != typeof(MemoryAggregate<>))
                 .Where(declared =>
                     !declared.GetInterfaces()
                         .Where(answered => answered.IsGenericType)

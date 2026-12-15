@@ -37,8 +37,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new OwnerScope<Post>(post => post.AuthorId, author)
                     )
-            ).Recall()
-                .Aggregate(new AllPostsQuery())
+            ).Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
                 .ToListAsync(),
             await new ScopedMemory(
@@ -51,8 +50,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new OwnerScope<Post>(post => post.AuthorId, author)
                     )
-            ).Recall()
-                .Aggregate(new AllPostsQuery())
+            ).Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -76,8 +74,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
                     )
-            ).Recall()
-                .Aggregate(new AllPostsQuery())
+            ).Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
 
@@ -105,10 +102,9 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(reader)
                     )
-            ).Recall()
-                .Aggregate(
-                    new UserFeedQuery(stranger.UserId, 20)
-                ).CountAsync(),
+            ).Aggregate(
+                new UserFeedQuery(stranger.UserId, 20)
+            ).CountAsync(),
             await new ScopedMemory(
                 memory,
                 new EmptyWarps()
@@ -117,10 +113,9 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(reader)
                     )
-            ).Recall()
-                .Aggregate(
-                    new UserFeedQuery(stranger.UserId, 20)
-                ).CountAsync()
+            ).Aggregate(
+                new UserFeedQuery(stranger.UserId, 20)
+            ).CountAsync()
         );
     }
 
@@ -210,8 +205,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
                     )
-            ).Recall()
-                .Aggregate(new AllPostsQuery())
+            ).Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
 
@@ -234,7 +228,6 @@ public sealed class ScopeBoundaryTests
                         new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
                     )
             ).NewBranch()
-                .Recall()
                 .Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
@@ -303,10 +296,9 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(reader)
                     )
-            ).Recall()
-                .Aggregate(
-                    new LatestPostsQuery(2)
-                ).Select(post => post.Content)
+            ).Aggregate(
+                new LatestPostsQuery(2)
+            ).Select(post => post.Content)
                 .ToListAsync(),
             await new ScopedMemory(
                 memory,
@@ -318,10 +310,9 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new AuthorScope(reader)
                     )
-            ).Recall()
-                .Aggregate(
-                    new LatestPostsQuery(2)
-                ).Select(post => post.Content)
+            ).Aggregate(
+                new LatestPostsQuery(2)
+            ).Select(post => post.Content)
                 .ToListAsync()
         );
     }
@@ -390,10 +381,9 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new OwnerScope<Post>(post => post.AuthorId, reader)
                     )
-            ).Recall()
-                .Aggregate(
-                    new LatestPostsQuery(2)
-                ).Select(post => post.Content)
+            ).Aggregate(
+                new LatestPostsQuery(2)
+            ).Select(post => post.Content)
                 .ToListAsync(),
             await new ScopedMemory(
                 memory,
@@ -405,10 +395,9 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new OwnerScope<Post>(post => post.AuthorId, reader)
                     )
-            ).Recall()
-                .Aggregate(
-                    new LatestPostsQuery(2)
-                ).Select(post => post.Content)
+            ).Aggregate(
+                new LatestPostsQuery(2)
+            ).Select(post => post.Content)
                 .ToListAsync()
         );
     }

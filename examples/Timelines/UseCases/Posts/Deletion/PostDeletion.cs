@@ -40,10 +40,9 @@ public sealed class PostDeletion(IMemorizing memorizing)
     private static async Task DeleteTags(IBranch branch, Guid postId)
     {
         await foreach (var tag in
-            branch.Recall()
-                .Aggregate(
-                    new TagsByPostsQuery([postId])
-                )
+            branch.Aggregate(
+                new TagsByPostsQuery([postId])
+            )
         )
             await branch.Delete<Tag>(tag.TagId);
     }
@@ -53,10 +52,9 @@ public sealed class PostDeletion(IMemorizing memorizing)
     {
         // The posts are deleted already, so the query finds the posts that stay.
         await foreach (var content in
-            branch.Recall()
-                .Aggregate(
-                    new UnshownContentsQuery(forgottenPosts)
-                )
+            branch.Aggregate(
+                new UnshownContentsQuery(forgottenPosts)
+            )
         )
             await (
                 content.Kind == ContentKind.Image
