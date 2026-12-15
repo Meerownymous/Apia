@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Apia.Memory;
 using Apia.Memory.Scope;
 using Apia.Query;
@@ -11,13 +12,13 @@ using Xunit;
 namespace Apia.Tests.Scope;
 
 /// <summary>
-/// Warps behind a scope answer within it, and the query answers by itself where a warp asks for an entity whose scope
-/// states no condition.
+/// Warps behind a scope answer within it, and the query's own answer stands where a warp asks for an entity whose scope
+/// keeps its rule outside the condition language.
 /// </summary>
 public sealed class ScopedWarpsTests
 {
     [Fact]
-    public async Task Result_IsTheWarps_WhenTheScopeOfWhatItReadsStatesItsCondition() =>
+    public async Task Result_IsTheWarpAnswer_WhenTheScopeOfWhatItReadsStatesItsCondition() =>
         Assert.Equal(
             41,
             await new ScopedWarps(
@@ -39,7 +40,7 @@ public sealed class ScopedWarpsTests
         );
 
     [Fact]
-    public async Task Result_IsTheQuerys_WhenTheProjectionsWarpReadsAnEntityWhoseScopeStatesNoCondition() =>
+    public async Task Result_IsTheQueryAnswer_WhenTheWarpAsksForAnEntityWhoseScopeKeepsItsRuleOutsideTheConditionLanguage() =>
         Assert.Equal(
             0,
             await new ScopedWarps(
@@ -85,7 +86,7 @@ public sealed class ScopedWarpsTests
         );
 
     [Fact]
-    public async Task Results_AreTheQuerys_WhenTheScopeOfTheResultsStatesNoCondition() =>
+    public async Task Results_AreTheQueryAnswer_WhenTheScopeOfTheResultsKeepsItsRuleOutsideTheConditionLanguage() =>
         Assert.Empty(
             await new ScopedWarps(
                 new EmptyWarps()
@@ -112,7 +113,7 @@ public sealed class ScopedWarpsTests
         );
 
     [Fact]
-    public async Task Results_AreTheQuerys_WhenTheAggregatesWarpReadsAnEntityWhoseScopeStatesNoCondition() =>
+    public async Task Results_AreTheQueryAnswer_WhenTheWarpAsksForAnEntityWhoseScopeKeepsItsRuleOutsideTheConditionLanguage() =>
         Assert.Equal(
             0,
             await new ScopedWarps(
@@ -131,4 +132,35 @@ public sealed class ScopedWarpsTests
             ).Match(results => results, _ => AsyncEnumerable.Empty<UserPostSummary>())
                 .CountAsync()
         );
+
+    [Fact]
+    public async Task Results_HandTheWarpAStatementNoPostMeets_WhenTheScopeOfPostsKeepsItsRuleOutsideTheConditionLanguage()
+    {
+        var statements = new List<Expression<Func<Post, bool>>>();
+        var author = Guid.NewGuid();
+        await new ScopedWarps(
+            new EmptyWarps()
+                .With(
+                    new StatementNotingAllPostsWarp(statements)
+                ),
+            new EmptyScopes()
+                .With(
+                    new AuthorScope(author)
+                )
+        ).Results(
+            new AllPostsQuery(),
+            new DeterminismVerifyingMemory(
+                new RamMemory(new ExampleBlueprint())
+            ).Recall(),
+            new EmptyScopes()
+        ).Match(results => results, _ => AsyncEnumerable.Empty<Post>())
+            .ToListAsync();
+
+        Assert.False(
+            statements.Single()
+                .Compile()(
+                    new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)
+                )
+        );
+    }
 }

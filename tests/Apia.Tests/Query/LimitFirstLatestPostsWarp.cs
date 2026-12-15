@@ -6,11 +6,11 @@ using Apia.Tests.Entities;
 namespace Apia.Tests.Query;
 
 /// <summary>
-/// A warp of <see cref="LatestPostsQuery"/> reading the whole store, narrowed by the scope of posts behind the limit.
+/// A warp of <see cref="LatestPostsQuery"/> reading the whole memory, narrowed by the scope of posts behind the limit.
 /// </summary>
-public sealed class LimitFirstLatestPostsWarp(IMemory store) : AggregateWarpEnvelope<LatestPostsQuery.Terms, Post>(
+public sealed class LimitFirstLatestPostsWarp(IMemory memory) : AggregateWarpEnvelope<LatestPostsQuery.Terms, Post>(
     (terms, _, scopes) =>
-        store.All<Post>()
+        memory.All<Post>()
             .OrderByDescending(post => post.CreatedAt)
             .Take(terms.Limit)
             .Where(

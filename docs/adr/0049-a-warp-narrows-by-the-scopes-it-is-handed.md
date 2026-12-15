@@ -29,10 +29,13 @@ public sealed class DocumentPostCountWarp(IDocumentStore documents) : Projection
 `Bypasses` leaves the warps, the queries and `IWarps`; each warp interface keeps the one method that answers. What it
 did is done by the scopes a warp asks, since a warp asks them for every entity it reads:
 
-- `ScopedWarps` hands the warp its scopes behind the ones it is asked within. Where the warp asks for an entity whose
-  scope states no condition, the query answers by itself, and the warp's answer is dropped.
-- `WarpedMemory` hands scopes that note each entity asked for and read it through the recall under the id of all
-  zeroes, so the question rests on its revisions ([ADR-0039](0039-a-query-its-warp-answers-is-a-question-too.md)).
+- `ScopedWarps` hands the warp its scopes behind the ones it is asked within. For an entity whose scope keeps its rule
+  outside the condition language, the warp is handed a scope that includes no entity, so it reads none of them, and
+  the query's own answer stands in place of the warp's.
+- `WarpedMemory` hands a branch's warps scopes that note each entity asked for and read it once through the branch's
+  recall under the id of all zeroes, so the question rests on its revisions
+  ([ADR-0039](0039-a-query-its-warp-answers-is-a-question-too.md)). A memory's own recall asks no question and reads
+  nothing more.
 - `MemberNotingWarps` hands scopes that note the id member and the index members of each entity asked for
   ([ADR-0044](0044-warps-and-added-stores-come-with-a-connection-string.md)).
 - `AnswerVerifyingWarps` hands scopes that note each entity asked for, and fails where the query reads an entity that
@@ -58,13 +61,17 @@ envelope of one lambda.
   query, and an entity that is no result passes unfiltered.
 - A scopes object that throws where a scope states no condition, caught by `ScopedWarps` — an exception carries the
   choice, and a warp that streams may have answered in part when it throws.
+- The warp reads with a condition that holds for every entity where the scope states none, and its answer is dropped
+  — the first form of this decision. It read the whole of the entity for nothing: 2 to 4 times the query's own read on
+  every backend, 983 against 379 ms on Postgres at 50 000 posts.
 
 ## Consequences
 
 - A warp that forgets to ask the scopes of an entity reads it past every scope and changes unnoticed in a branch.
   `AnswerVerifyingWarps` finds it on the data a test reaches, as it found a forgotten entity in `Bypasses`.
-- Behind a scope that states no condition for an entity a warp reads, the warp runs and its answer is dropped. A scope
-  over details states its condition, so a warp reading blobs by their details keeps its speed.
+- Behind a scope that keeps its rule outside the condition language, the warp runs its statement over no entity, and
+  the query answers. A scope over details states its condition, so a warp reading blobs by their details keeps its
+  speed.
 - An aggregate warp's results are gathered ahead of the choice between its answer and the query's.
 - Amends [ADR-0039](0039-a-query-its-warp-answers-is-a-question-too.md),
   [ADR-0044](0044-warps-and-added-stores-come-with-a-connection-string.md) and

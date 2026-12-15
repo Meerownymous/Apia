@@ -6,7 +6,7 @@ using Apia.Tests.Entities;
 namespace Apia.Tests.Query;
 
 /// <summary>A warp of <see cref="AllPostsQuery"/> reading the whole memory, narrowed by the scope of posts.</summary>
-public sealed class StoreWideAllPostsWarp(IMemory memory) : AggregateWarpEnvelope<AllPostsQuery.Terms, Post>(
+public sealed class MemoryWideAllPostsWarp(IMemory memory) : AggregateWarpEnvelope<AllPostsQuery.Terms, Post>(
     (_, _, scopes) =>
         memory.Matching<Post>(
             new IsInScope<Post>(scopes)

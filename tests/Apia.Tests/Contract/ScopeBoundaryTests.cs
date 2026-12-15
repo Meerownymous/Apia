@@ -45,7 +45,7 @@ public sealed class ScopeBoundaryTests
                 memory,
                 new EmptyWarps()
                     .With(
-                        new StoreWideAllPostsWarp(memory)
+                        new MemoryWideAllPostsWarp(memory)
                     ),
                 new EmptyScopes()
                     .With(
@@ -392,7 +392,7 @@ public sealed class ScopeBoundaryTests
                 memory,
                 new EmptyWarps()
                     .With(
-                        new NarrowedLatestPostsWarp(memory)
+                        new NarrowFirstLatestPostsWarp(memory)
                     ),
                 new EmptyScopes()
                     .With(

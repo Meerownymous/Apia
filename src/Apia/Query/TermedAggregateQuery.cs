@@ -10,10 +10,10 @@ namespace Apia.Query;
 /// </summary>
 public sealed class TermedAggregateQuery<TTerms, T>(
     TTerms terms,
-    Func<TTerms, IRecall, IAsyncEnumerable<T>> termsAsResults
+    Func<TTerms, IRecall, IAsyncEnumerable<T>> results
 ) : IAggregateQuery<T>
 {
-    public IAsyncEnumerable<T> Results(IRecall recall) => termsAsResults(terms, recall);
+    public IAsyncEnumerable<T> Results(IRecall recall) => results(terms, recall);
 
     public OneOf<IAsyncEnumerable<T>, None> Results<TWarpTerms>(
         IAggregateWarp<TWarpTerms, T> warp,

@@ -259,7 +259,7 @@ public sealed class AnswerVerifyingWarpsTests
         );
 
     [Fact]
-    public async Task Projection_Result_IsTheWarps_WhenTheWarpAsksTheScopeOfEverythingItsQueryReads() =>
+    public async Task Projection_Result_IsTheWarpAnswer_WhenTheWarpAsksTheScopeOfEverythingItsQueryReads() =>
         Assert.Equal(
             0,
             await new DeterminismVerifyingMemory(

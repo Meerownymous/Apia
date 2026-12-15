@@ -9,21 +9,21 @@ namespace Apia.Query;
 
 /// <summary>
 /// The given warps, failing where a warp's answer differs from its query's own, or where the query opens an entity
-/// that the warp neither reads through its recall nor asks its scopes for.
+/// beyond those the warp reads through its recall or asks its scopes for.
 /// </summary>
 public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes)
     {
-        var readEntities = new ConcurrentDictionary<Type, bool>();
+        var reachedEntities = new ConcurrentDictionary<Type, bool>();
         return inner.Results(
             query,
-            new EntityNotingRecall(recall, readEntities),
-            new EntityNotingScopes(scopes, readEntities)
+            new EntityNotingRecall(recall, reachedEntities),
+            new EntityNotingScopes(scopes, reachedEntities)
         ).Match(
             warpResults =>
                 OneOf<IAsyncEnumerable<T>, None>.FromT0(
-                    Verified(query, warpResults, recall, readEntities)
+                    Verified(query, warpResults, recall, reachedEntities)
                 ),
             none => none
         );
@@ -31,15 +31,15 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IScopes scopes)
     {
-        var readEntities = new ConcurrentDictionary<Type, bool>();
+        var reachedEntities = new ConcurrentDictionary<Type, bool>();
         return inner.Result(
             query,
-            new EntityNotingRecall(recall, readEntities),
-            new EntityNotingScopes(scopes, readEntities)
+            new EntityNotingRecall(recall, reachedEntities),
+            new EntityNotingScopes(scopes, reachedEntities)
         ).Match(
             warpResult =>
                 OneOf<Task<T>, None>.FromT0(
-                    Verified(query, warpResult, recall, readEntities)
+                    Verified(query, warpResult, recall, reachedEntities)
                 ),
             none => none
         );
@@ -50,7 +50,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         IAggregateQuery<T> query,
         IAsyncEnumerable<T> warpResults,
         IRecall recall,
-        IReadOnlyDictionary<Type, bool> readEntities
+        IReadOnlyDictionary<Type, bool> reachedEntities
     )
     {
         var answer = await warpResults.ToListAsync();
@@ -63,7 +63,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
                     new EntityNotingRecall(recall, openedEntities)
                 ).ToListAsync()
             ),
-            Unread(openedEntities, readEntities)
+            UnreachedEntities(openedEntities, reachedEntities)
         );
         foreach (var result in answer)
             yield return result;
@@ -74,7 +74,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         IProjectionQuery<T> query,
         Task<T> warpResult,
         IRecall recall,
-        IReadOnlyDictionary<Type, bool> readEntities
+        IReadOnlyDictionary<Type, bool> reachedEntities
     )
     {
         var answer = await warpResult;
@@ -87,19 +87,19 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
                     new EntityNotingRecall(recall, openedEntities)
                 )
             ),
-            Unread(openedEntities, readEntities)
+            UnreachedEntities(openedEntities, reachedEntities)
         );
         return answer;
     }
 
-    /// <summary>Throws where the two answers differ or the warp reads an entity without asking its scopes for it.</summary>
-    private static void Verify(Type query, string warpAnswer, string queryAnswer, IEnumerable<Type> unaskedEntities)
+    /// <summary>Throws where the two answers differ or where entities the warp never reached are given.</summary>
+    private static void Verify(Type query, string warpAnswer, string queryAnswer, IEnumerable<Type> unreachedEntities)
     {
         if (warpAnswer != queryAnswer)
             throw new InvalidOperationException(
                 $"The warp of {query.Name} answers {warpAnswer} where {query.Name} itself answers {queryAnswer}."
             );
-        var names = unaskedEntities.Select(entity => $"{entity}")
+        var names = unreachedEntities.Select(entity => $"{entity}")
             .Order(StringComparer.Ordinal)
             .ToList();
         if (names.Count > 0)
@@ -109,12 +109,12 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             );
     }
 
-    /// <summary>The entities the query opened and the warp neither recalled nor asked its scopes for.</summary>
-    private static IEnumerable<Type> Unread(
+    /// <summary>The entities the query opened beyond those the warp reached.</summary>
+    private static IEnumerable<Type> UnreachedEntities(
         IReadOnlyDictionary<Type, bool> openedEntities,
-        IReadOnlyDictionary<Type, bool> readEntities
+        IReadOnlyDictionary<Type, bool> reachedEntities
     ) =>
-        openedEntities.Keys.Where(entity => !readEntities.ContainsKey(entity));
+        openedEntities.Keys.Where(entity => !reachedEntities.ContainsKey(entity));
 
     /// <summary>The given value as JSON.</summary>
     private static string AsJson<T>(T value) => JsonSerializer.Serialize(value);
@@ -123,7 +123,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
     private static string AsSortedJson<T>(IEnumerable<T> results) =>
         $"[{string.Join(",", results.Select(result => JsonSerializer.Serialize(result)).Order(StringComparer.Ordinal))}]";
 
-    /// <summary>The given recall, noting every entity opened through it; a query asked within answers by itself.</summary>
+    /// <summary>The given recall, noting every entity opened through it and answering every query by the query's own implementation.</summary>
     private sealed class EntityNotingRecall(IRecall inner, ConcurrentDictionary<Type, bool> openedEntities) : IRecall
     {
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => query.Results(this);

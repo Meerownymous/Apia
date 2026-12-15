@@ -354,7 +354,7 @@ new AsMemory(
   `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
 - A query that a warp answers and that asks with no values hands an empty `Terms`: `AllPostsQuery`.
 - A warp wears `AggregateWarpEnvelope` or `ProjectionWarpEnvelope`, made for the `Terms` of its query:
-  `NarrowedLatestPostsWarp`, `GivenAllPostsWarp`. It names those `Terms`; only an abstract warp leaves them open as a
+  `NarrowFirstLatestPostsWarp`, `GivenAllPostsWarp`. It names those `Terms`; only an abstract warp leaves them open as a
   type parameter. It narrows every entity it reads past its recall, its results included and ahead of any limit, by the
   scopes it is handed: `new IsInScope<Post>(scopes)`. Where it asks for an entity whose scope states no condition, the
   query answers itself.
