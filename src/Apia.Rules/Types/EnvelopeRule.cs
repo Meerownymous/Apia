@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -49,24 +48,20 @@ public sealed class EnvelopeRule : DiagnosticAnalyzer
         type.IsAbstract && type.Name == $"{contract.Name.Substring(1)}Envelope" && Implements(type, contract);
 
     /// <summary>
-    /// Whether the class answers a generic member, which no lambda states, and the interface has no other class for it.
+    /// Whether the class answers a generic member, which no lambda states, and the interface has no class of lambdas
+    /// for it.
     /// </summary>
     private static bool DoesGenericWork(
         INamedTypeSymbol type,
         INamedTypeSymbol contract,
         INamedTypeSymbol envelope,
         ImmutableArray<INamedTypeSymbol> classes
-    )
-    {
-        var lambdaClasses = classes.Where(candidate => IsLambdaClass(candidate, contract, envelope))
-            .ToList();
-        return contract.GetMembers().OfType<IMethodSymbol>().Any(member => member.IsGenericMethod)
-            && (
-                lambdaClasses.Count > 0
-                    ? lambdaClasses.Contains(type.OriginalDefinition, SymbolEqualityComparer.Default)
-                    : !Parameters(type).Any(parameter => Gives(parameter.Type, contract))
-            );
-    }
+    ) =>
+        contract.GetMembers().OfType<IMethodSymbol>().Any(member => member.IsGenericMethod)
+        && (
+            IsLambdaClass(type, contract, envelope)
+            || !classes.Any(candidate => IsLambdaClass(candidate, contract, envelope))
+        );
 
     /// <summary>Whether the class stands beside the envelope and is made of lambdas alone.</summary>
     private static bool IsLambdaClass(INamedTypeSymbol type, INamedTypeSymbol contract, INamedTypeSymbol envelope) =>
@@ -75,25 +70,11 @@ public sealed class EnvelopeRule : DiagnosticAnalyzer
         && SymbolEqualityComparer.Default.Equals(type.ContainingSymbol, envelope.ContainingSymbol)
         && type.InstanceConstructors.All(constructor =>
             constructor.Parameters.Length > 0
-            && constructor.Parameters.All(parameter =>
-                parameter.Type.TypeKind == TypeKind.Delegate && !Gives(parameter.Type, contract)
-            )
+            && constructor.Parameters.All(parameter => parameter.Type.TypeKind == TypeKind.Delegate)
         );
 
     private static bool Implements(INamedTypeSymbol type, INamedTypeSymbol contract) =>
         type.Interfaces.Any(implemented =>
             SymbolEqualityComparer.Default.Equals(implemented.OriginalDefinition, contract)
-        );
-
-    private static IEnumerable<IParameterSymbol> Parameters(INamedTypeSymbol type) =>
-        type.InstanceConstructors.SelectMany(constructor => constructor.Parameters);
-
-    /// <summary>Whether the parameter is an object of the interface, or a function or a Lazy that gives one.</summary>
-    private static bool Gives(ITypeSymbol parameter, INamedTypeSymbol contract) =>
-        parameter is INamedTypeSymbol named
-        && (
-            SymbolEqualityComparer.Default.Equals(named.OriginalDefinition, contract)
-            || named.Name == "Lazy" && Gives(named.TypeArguments[0], contract)
-            || named.DelegateInvokeMethod is { } invoked && Gives(invoked.ReturnType, contract)
         );
 }

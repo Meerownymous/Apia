@@ -91,32 +91,6 @@ public sealed class EnvelopeRuleTests
         );
 
     [Fact]
-    public void Rule_ReportsAClassThatIsGivenItsInterface() =>
-        Assert.Contains(
-            "APIA1020",
-            new ReportedIds(
-                new EnvelopeRule(),
-                STORES +
-                """
-                public sealed class NotingStores(IStores inner) : IStores { public T Store<T>() => inner.Store<T>(); }
-                """
-            )
-        );
-
-    [Fact]
-    public void Rule_ReportsAClassThatIsGivenItsInterfaceByAFunction() =>
-        Assert.Contains(
-            "APIA1020",
-            new ReportedIds(
-                new EnvelopeRule(),
-                STORES +
-                """
-                public sealed class LateStores(System.Func<IStores> inner) : IStores { public T Store<T>() => inner().Store<T>(); }
-                """
-            )
-        );
-
-    [Fact]
     public void Rule_ReportsAClassBesideTheClassOfLambdas() =>
         Assert.Contains(
             "APIA1020",
@@ -174,6 +148,18 @@ public sealed class EnvelopeRuleTests
                 STORES +
                 """
                 public sealed class EmptyStores : IStores { public T Store<T>() => throw new System.InvalidOperationException(); }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesADecoratorOfAGenericMember() =>
+        Assert.Empty(
+            new ReportedIds(
+                new EnvelopeRule(),
+                STORES +
+                """
+                public sealed class NotingStores(IStores inner) : IStores { public T Store<T>() => inner.Store<T>(); }
                 """
             )
         );
