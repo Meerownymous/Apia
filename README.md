@@ -390,6 +390,18 @@ The same use cases, 50 000 posts, eight at work at once:
 The warp answers the count a hundred times faster, and the use case asks as before. A file commit costs one flush
 to disk, so File commits are the slowest.
 
+It holds as the posts grow. Postgres, eight at work at once:
+
+| A second | 50 000 posts | 1 million | 5 million |
+|---|---|---|---|
+| Reads of one post by id | 10 900 | 7 160 | 6 530 |
+| Commits of one new post | 2 600 | 2 560 | 2 410 |
+| Read a post, change it, commit | 1 610 | 2 250 | 2 030 |
+| A count through its warp | 3 670 | 1 930 | 774 |
+
+A query by itself reads every post: the count takes 2 s at a million and 10 s at five. So a query that is asked
+often gets a warp.
+
 One run on a laptop: Release, Postgres 16 in Docker on macOS. The decisions behind the numbers:
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md),
 [ADR-0021](docs/adr/0021-a-postgres-store-streams-and-saves-many-entities-at-once.md),
@@ -458,6 +470,15 @@ entities:
 | A limited supply | One entity per unit: 100 seats are 100 entities. |
 | A unique name | A claim whose id is derived from the name. |
 | A count without a limit | One fact per event, and a query that counts them. |
+
+Measured on Postgres, likes a second on one post against likes as facts of their own:
+
+| Writers | 1 | 8 | 64 |
+|---|---|---|---|
+| All change the one post | 622 | 316 | 27 |
+| Each saves a fact | 731 | 2 617 | 2 709 |
+
+No like was lost on the hot post. At 64 writers, 98 of 100 commits were `Stale` and ran again.
 
 ## Blueprints
 
