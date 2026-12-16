@@ -16,5 +16,6 @@ public sealed class JoinedBlueprint(params IBlueprint[] given)
                 given.Select(each => each.Indexes())
                     .ToArray()
             ),
-        memory => given.Aggregate(memory, (imprinted, each) => each.Imprinted(imprinted))
+        memory => given.Aggregate(memory, (imprinted, each) => each.Imprinted(imprinted)),
+        (stores, counts) => given.Aggregate(stores, (decorated, each) => each.Decorated(decorated, counts))
     );

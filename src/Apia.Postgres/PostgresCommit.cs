@@ -29,7 +29,8 @@ public sealed class PostgresCommit(
             SessionOptions.ForTransaction(transaction)
         );
         var outcome = await new StoreCommit(
-            new PostgresStores(session, identities, changeStagingStores)
+            new PostgresStores(session, identities, changeStagingStores),
+            new PostgresCommitCounts(session)
         ).Write(staged);
         // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.
         return await outcome.Match(

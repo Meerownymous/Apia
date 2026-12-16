@@ -1,3 +1,4 @@
+using Apia.Memory.Blueprint;
 using Apia.Memory.Blobs;
 using Apia.Memory.Store;
 using Apia.Memory;
@@ -39,34 +40,43 @@ public sealed class FreshPostgresMemories(
     {
     }
 
-    public IMemory Memory(IWarps warps) => Composed(warps, changeStagingStores, documents => new PostgresContents(documents));
+    public IMemory Memory(IWarps warps) =>
+        Composed(warps, changeStagingStores, documents => new PostgresContents(documents), []);
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
         Composed(
             warps,
             changeStagingStores.With(_ => store),
-            documents => new PostgresContents(documents)
+            documents => new PostgresContents(documents),
+            []
         );
 
-    public IMemory Memory(IWarps warps, IContents contents) => Composed(warps, changeStagingStores, _ => contents);
+    public IMemory Memory(IWarps warps, IContents contents) =>
+        Composed(warps, changeStagingStores, _ => contents, []);
+
+    public IMemory Memory(IWarps warps, IFeature[] postFeatures) =>
+        Composed(warps, changeStagingStores, documents => new PostgresContents(documents), postFeatures);
 
     private IMemory Composed(
         IWarps warps,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
-        Func<IDocumentStore, IContents> documentsAsContents
+        Func<IDocumentStore, IContents> documentsAsContents,
+        IFeature[] postFeatures
     ) =>
         Composed(
             Documents(),
             warps,
             changeStagingStores,
-            documentsAsContents
+            documentsAsContents,
+            postFeatures
         );
 
     private IMemory Composed(
         IDocumentStore documents,
         IWarps warps,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
-        Func<IDocumentStore, IContents> documentsAsContents
+        Func<IDocumentStore, IContents> documentsAsContents,
+        IFeature[] postFeatures
     ) =>
         new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -78,7 +88,8 @@ public sealed class FreshPostgresMemories(
                 ),
                 changeStagingStores,
                 new ExampleBlueprint(
-                    documentsAsContents(documents)
+                    documentsAsContents(documents),
+                    postFeatures
                 )
             )
         );

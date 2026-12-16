@@ -1,3 +1,4 @@
+using Apia.Memory.Blueprint;
 using Apia.Memory.Blobs;
 using Apia.Memory;
 using Apia.Memory.Store;
@@ -18,4 +19,7 @@ public interface IFreshMemories
     /// A fresh memory that answers through the warps and keeps the raw data of its blobs in the given contents.
     /// </summary>
     IMemory Memory(IWarps warps, IContents contents);
+
+    /// <summary>A fresh memory that answers through the warps, its posts with the given features.</summary>
+    IMemory Memory(IWarps warps, IFeature[] postFeatures);
 }

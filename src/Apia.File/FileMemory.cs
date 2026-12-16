@@ -19,7 +19,14 @@ public sealed class FileMemory(
     : MemoryEnvelope(
         new ImprintedMemory(
             warps,
-            (identities, indexes) => StoreMemory(directory, identities, indexes, changeStagingStores),
+            (identities, indexes) =>
+                StoreMemory(
+                    directory,
+                    identities,
+                    indexes,
+                    changeStagingStores,
+                    new JoinedBlueprint(blueprints)
+                ),
             blueprints
         )
     )
@@ -44,7 +51,8 @@ public sealed class FileMemory(
         string directory,
         IIdentities identities,
         IIndexes indexes,
-        IChangeStagingStores<IFileChangeSet> changeStagingStores
+        IChangeStagingStores<IFileChangeSet> changeStagingStores,
+        IBlueprint blueprint
     )
     {
         var commits = new DirectoryGuard(
@@ -78,12 +86,17 @@ public sealed class FileMemory(
         var addedStores = new RememberingChangeStagingStores<IFileChangeSet>(
             new PublicationFinishingStagingStores(changeStagingStores, readers)
         );
-        var verifyingStores = new IdentityVerifyingStores(
-            identities,
-            new OwnAndAddedStores<IFileChangeSet>(
-                new FileStores(directory, identities, indexes, changeSet, readers),
-                addedStores,
-                changeSet
+        var verifyingStores = blueprint.Decorated(
+            new IdentityVerifyingStores(
+                identities,
+                new OwnAndAddedStores<IFileChangeSet>(
+                    new FileStores(directory, identities, indexes, changeSet, readers),
+                    addedStores,
+                    changeSet
+                )
+            ),
+            new StoreCommitCounts(
+                CountStore(directory, changeSet, readers)
             )
         );
         return new AsMemory(
@@ -118,6 +131,15 @@ public sealed class FileMemory(
                                     ),
                                     addedStores,
                                     changeSet
+                                ),
+                                new StoreCommitCounts(
+                                    CountStore(
+                                        directory,
+                                        changeSet,
+                                        new ProcessGuard(
+                                            new SemaphoreSlim(1, 1)
+                                        )
+                                    )
                                 )
                             )
                         )
@@ -126,4 +148,13 @@ public sealed class FileMemory(
             )
         );
     }
+
+    /// <summary>The store of the commit counts under the directory.</summary>
+    private static IStore<CommitCount> CountStore(string directory, IFileChangeSet changeSet, IGuard guard) =>
+        new FileStore<CommitCount>(
+            new AsIdentity<CommitCount>(count => count.Id),
+            changeSet,
+            guard,
+            new IndexedEntityFiles<CommitCount>(directory, new SystemTextEntityJson<CommitCount>())
+        );
 }

@@ -1,6 +1,7 @@
 using Apia.Identity;
 using Apia.Memory.Blueprint;
 using Apia.Memory.Branch.Revisions;
+using Apia.Memory.Store;
 
 namespace Apia.Memory.Blobs;
 
@@ -21,4 +22,6 @@ public sealed class BlobFeature(IContents contents) : IFeature
             new IdVerifyingIdentity<T>(identities),
             memory
         );
+
+    public IStores Decorated<T>(IStores stores, ICommitCounts counts) => stores;
 }

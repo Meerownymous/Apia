@@ -1,3 +1,4 @@
+using Apia.Memory.Blueprint;
 using Apia.File;
 using Apia.Memory.Blobs;
 using Apia.Memory.Store;
@@ -17,23 +18,38 @@ public sealed class FreshFileMemories : IFreshMemories
             warps,
             Contents(),
             new EmptyChangeStagingStores<IFileChangeSet>()
-                .With(_ => store)
+                .With(_ => store),
+            []
         );
 
     public IMemory Memory(IWarps warps, IContents contents) =>
         Composed(
             warps,
             contents,
-            new EmptyChangeStagingStores<IFileChangeSet>()
+            new EmptyChangeStagingStores<IFileChangeSet>(),
+            []
         );
 
-    private static IMemory Composed(IWarps warps, IContents contents, IChangeStagingStores<IFileChangeSet> changeStagingStores) =>
+    public IMemory Memory(IWarps warps, IFeature[] postFeatures) =>
+        Composed(
+            warps,
+            Contents(),
+            new EmptyChangeStagingStores<IFileChangeSet>(),
+            postFeatures
+        );
+
+    private static IMemory Composed(
+        IWarps warps,
+        IContents contents,
+        IChangeStagingStores<IFileChangeSet> changeStagingStores,
+        IFeature[] postFeatures
+    ) =>
         new DeterminismVerifyingMemory(
             new FileMemory(
                 Fresh(),
                 warps,
                 changeStagingStores,
-                new ExampleBlueprint(contents)
+                new ExampleBlueprint(contents, postFeatures)
             )
         );
 

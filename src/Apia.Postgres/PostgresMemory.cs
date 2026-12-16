@@ -143,7 +143,8 @@ public sealed class PostgresMemory : MemoryEnvelope
                             )
                         ),
                         commits,
-                        changeStagingStores
+                        changeStagingStores,
+                        new JoinedBlueprint(blueprints)
                     ),
                 blueprints
             )
@@ -201,7 +202,8 @@ public sealed class PostgresMemory : MemoryEnvelope
                         indexes,
                         idMembers,
                         indexMembers,
-                        changeStagingStores
+                        changeStagingStores,
+                        blueprint
                     ),
                 blueprint
             )
@@ -260,7 +262,8 @@ public sealed class PostgresMemory : MemoryEnvelope
         IIndexes indexes,
         IDictionary<Type, MemberInfo> members,
         IDictionary<Type, IReadOnlyCollection<IReadOnlyList<MemberInfo>>> indexMembers,
-        IChangeStagingStores<IDocumentSession> changeStagingStores
+        IChangeStagingStores<IDocumentSession> changeStagingStores,
+        IBlueprint blueprint
     ) =>
         StoreMemory(
             documents,
@@ -277,7 +280,8 @@ public sealed class PostgresMemory : MemoryEnvelope
                     indexMembers,
                     changeStagingStores
                 )
-            )
+            ),
+            blueprint
         );
 
     /// <summary>
@@ -289,7 +293,8 @@ public sealed class PostgresMemory : MemoryEnvelope
         IDocumentStore memorizingDocuments,
         IIdentities identities,
         IGuard commits,
-        IChangeStagingStores<IDocumentSession> changeStagingStores
+        IChangeStagingStores<IDocumentSession> changeStagingStores,
+        IBlueprint blueprint
     )
     {
         // A decision rests on what the branch reads, so the branch reads where it commits, and a stale commit asks its
@@ -298,18 +303,29 @@ public sealed class PostgresMemory : MemoryEnvelope
         return new AsMemory(
             new AsRecall(
                 new AllStoredEntities(
-                    // A replica takes no table, so the primary creates each missing one, and replication carries it over.
-                    ReadOnlyStores(recallDocuments, memorizingDocuments, identities, changeStagingStores)
+                    // The counts are read where the stores read, so a lagging replica answers with the counts it holds.
+                    blueprint.Decorated(
+                        // A replica takes no table, so the primary creates each missing one, and replication carries it
+                        // over.
+                        ReadOnlyStores(recallDocuments, memorizingDocuments, identities, changeStagingStores),
+                        new RaiseForbiddingCommitCounts(recallDocuments)
+                    )
                 )
             ),
             new StoreMemorizing(
-                stores,
+                blueprint.Decorated(
+                    stores,
+                    new RaiseForbiddingCommitCounts(memorizingDocuments)
+                ),
                 identities,
                 new RetryingCommit(
                     stores,
                     new TurnTakingCommit(
                         commits,
-                        new PostgresCommit(memorizingDocuments, identities, changeStagingStores)
+                        new CountTableCreatingCommit(
+                            memorizingDocuments,
+                            new PostgresCommit(memorizingDocuments, identities, changeStagingStores)
+                        )
                     )
                 )
             )

@@ -1,3 +1,4 @@
+using Apia.Memory.Blueprint;
 using Apia.Memory.Blobs;
 using Apia.Memory;
 using Apia.Memory.Store;
@@ -13,4 +14,6 @@ public abstract class FreshMemoriesEnvelope(IFreshMemories inner) : IFreshMemori
     public IMemory Memory<T>(IWarps warps, IStore<T> store) => inner.Memory(warps, store);
 
     public IMemory Memory(IWarps warps, IContents contents) => inner.Memory(warps, contents);
+
+    public IMemory Memory(IWarps warps, IFeature[] postFeatures) => inner.Memory(warps, postFeatures);
 }

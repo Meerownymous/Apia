@@ -135,6 +135,11 @@ Stands for everything stored of one **Entity** (`Revision<Post>` for all posts),
 writes one; a **Question** is asked again where a revision of its entities moved
 ([ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md)).
 
+**Commit count**:
+How many commits have written one **Entity**, raised by each of them in its one step (`ICommitCounts`)
+([ADR-0064](docs/adr/0064-a-commit-counts-the-commits-of-each-entity.md)).
+_Avoid_: Counter, version of the whole
+
 **Absent**:
 An id a branch read as empty, remembered so that an entity arriving under it makes the commit **Stale**.
 _Avoid_: Missing, empty, not found (NotFound is a read's answer)

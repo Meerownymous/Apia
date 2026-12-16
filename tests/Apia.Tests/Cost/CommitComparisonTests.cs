@@ -1,3 +1,4 @@
+using Apia.Identity;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Branch;
 using Apia.Memory.Store;
@@ -38,7 +39,15 @@ public sealed class CommitComparisonTests
                 guard,
                 new WritingPublishingCommit(
                     changeSet,
-                    new StoreCommit(stores)
+                    new StoreCommit(
+                        stores,
+                        new StoreCommitCounts(
+                            new RamStore<CommitCount>(
+                                new AsIdentity<CommitCount>(count => count.Id),
+                                changeSet
+                            )
+                        )
+                    )
                 )
             )
         );
@@ -83,7 +92,15 @@ public sealed class CommitComparisonTests
                 guard,
                 new WritingPublishingCommit(
                     changeSet,
-                    new StoreCommit(stores)
+                    new StoreCommit(
+                        stores,
+                        new StoreCommitCounts(
+                            new RamStore<CommitCount>(
+                                new AsIdentity<CommitCount>(count => count.Id),
+                                changeSet
+                            )
+                        )
+                    )
                 )
             )
         );

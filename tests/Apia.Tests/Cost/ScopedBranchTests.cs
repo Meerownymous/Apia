@@ -1,3 +1,4 @@
+using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
@@ -89,7 +90,15 @@ public sealed class ScopedBranchTests
                 guard,
                 new WritingPublishingCommit(
                     changeSet,
-                    new StoreCommit(stores)
+                    new StoreCommit(
+                        stores,
+                        new StoreCommitCounts(
+                            new RamStore<CommitCount>(
+                                new AsIdentity<CommitCount>(count => count.Id),
+                                changeSet
+                            )
+                        )
+                    )
                 )
             )
         );

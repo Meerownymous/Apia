@@ -17,7 +17,13 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
     : MemoryEnvelope(
         new ImprintedMemory(
             warps,
-            (identities, indexes) => StoreMemory(identities, indexes, changeStagingStores),
+            (identities, indexes) =>
+                StoreMemory(
+                    identities,
+                    indexes,
+                    changeStagingStores,
+                    new JoinedBlueprint(blueprints)
+                ),
             blueprints
         )
     )
@@ -38,7 +44,8 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
     private static IMemory StoreMemory(
         IIdentities identities,
         IIndexes indexes,
-        IChangeStagingStores<IWritingChangeSet> changeStagingStores
+        IChangeStagingStores<IWritingChangeSet> changeStagingStores,
+        IBlueprint blueprint
     )
     {
         var publication = new StrongBox<Task>(Task.CompletedTask);
@@ -51,17 +58,29 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
         var commits = new ProcessGuard(
             new SemaphoreSlim(1, 1)
         );
+        var countStore = new RamStore<CommitCount>(
+            new AsIdentity<CommitCount>(count => count.Id),
+            changeSet
+        );
         // The stores of the memory itself change in a publication alone. An added store may change at any point of a
         // commit, so its reads take the turn of the commits.
-        var verifyingStores = new IdentityVerifyingStores(
-            identities,
-            new OwnAndAddedStores<IWritingChangeSet>(
-                new TurnTakingStores(
+        var verifyingStores = blueprint.Decorated(
+            new IdentityVerifyingStores(
+                identities,
+                new OwnAndAddedStores<IWritingChangeSet>(
+                    new TurnTakingStores(
+                        new PublicationAwaitingGuard(publication),
+                        ownStores
+                    ),
+                    new TurnTakingStagingStores<IWritingChangeSet>(commits, addedStores),
+                    changeSet
+                )
+            ),
+            new StoreCommitCounts(
+                new TurnTakingStore<CommitCount>(
                     new PublicationAwaitingGuard(publication),
-                    ownStores
-                ),
-                new TurnTakingStagingStores<IWritingChangeSet>(commits, addedStores),
-                changeSet
+                    countStore
+                )
             )
         );
         return new AsMemory(
@@ -76,7 +95,8 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
                     new WritingPublishingCommit(
                         changeSet,
                         new StoreCommit(
-                            new OwnAndAddedStores<IWritingChangeSet>(ownStores, addedStores, changeSet)
+                            new OwnAndAddedStores<IWritingChangeSet>(ownStores, addedStores, changeSet),
+                            new StoreCommitCounts(countStore)
                         )
                     )
                 )

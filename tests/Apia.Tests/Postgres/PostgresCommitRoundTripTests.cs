@@ -107,7 +107,7 @@ public sealed class PostgresCommitRoundTripTests
         statements.Clear();
         await branch.Commit();
 
-        Assert.Equal(new[] { "batch of 6" }, statements);
+        Assert.Equal(new[] { "batch of 7" }, statements);
     }
 
     [SkippableFact]
@@ -156,7 +156,7 @@ public sealed class PostgresCommitRoundTripTests
         statements.Clear();
         await branch.Commit();
 
-        Assert.Equal(new[] { "batch of 7" }, statements);
+        Assert.Equal(new[] { "batch of 9" }, statements);
     }
 
     [SkippableFact]
@@ -206,7 +206,7 @@ public sealed class PostgresCommitRoundTripTests
         statements.Clear();
         await branch.Commit();
 
-        Assert.Equal(new[] { "batch of 9" }, statements);
+        Assert.Equal(new[] { "batch of 11" }, statements);
     }
 
     [SkippableFact]
@@ -253,7 +253,7 @@ public sealed class PostgresCommitRoundTripTests
         await branch.Commit();
 
         // Marten logs the refusal of the batch as a command without text.
-        Assert.Equal(new[] { "batch of 6", "" }, statements);
+        Assert.Equal(new[] { "batch of 7", "" }, statements);
     }
 
     [SkippableFact]
