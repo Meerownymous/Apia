@@ -137,7 +137,8 @@ package. `AGENTS.md` is a copy from the day the project began.
 - A step opens with its user story, one line for the user and one for the developer: "As a user, I want to post."
 - A word is explained where it first stands: a `Wish`, a recall, a branch.
 - Reading comes ahead of writing.
-- A section shows its design in code first. The text around the code says what the reader gains.
+- A section shows its design in code, and a picture of its concept stands ahead of the code. The text
+  around the code says what the reader gains.
 - It praises what the library does and may show another way of working beside it. No specific backend is judged.
 - A heading says the point of its section: "A warp makes a query fast".
 - A picture is an SVG in `docs/images`, animated by CSS alone, for GitHub runs no script in it. Violet is the business

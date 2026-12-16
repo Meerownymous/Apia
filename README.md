@@ -127,13 +127,20 @@ public async Task Run_GivesThePostsOfTheAuthor()
 
 ## Ship it on another storage backend
 
-A backend is where a memory keeps its entities: in RAM, in files or in a database. The use cases stay as they are, and
-the composition alone changes:
+A backend is where a memory keeps its entities: in RAM, in files or in a database. The use cases stay as they are
+when it is swapped:
+
+![The storage is swapped: storage-specific use cases are rewritten, use cases with Apia stay](docs/images/swap.svg)
+
+A new storage leaves storage-specific use cases with parts that no longer fit. With Apia the swap itself is the whole
+work.
+
+### RAM, files or Postgres
 
 ![The same use case and the same memory above RAM, files and Postgres](docs/images/backends.svg)
 
 Each storage brings technology of its own, and the memory takes the data out of it. All three use cases receive the same
-entities.
+entities. The composition alone changes:
 
 ```csharp
 public sealed class ShopBlueprint() : BlueprintEnvelope(
@@ -162,11 +169,6 @@ var inPostgres = new PostgresMemory(
 
 Every backend behaves the same ([ADR-0005](docs/adr/0005-every-backend-behaves-the-same.md)). So the test above
 holds for Postgres too.
-
-![The storage is swapped: storage-specific use cases are rewritten, use cases with Apia stay](docs/images/swap.svg)
-
-A new storage leaves storage-specific use cases with parts that no longer fit. With Apia the swap itself is the whole
-work.
 
 ## Ask a bigger question with a query
 
@@ -326,6 +328,11 @@ await new PostCreation(scoped.Memorizing())
 
 ### Several entities, several roles
 
+![One use case over one memory: a user reads own posts, a supervisor those of the team, an admin every post](docs/images/scope.svg)
+
+A user, a supervisor and an admin share one use case and one memory. A scope lets through the posts a person may read,
+and the others burst at it.
+
 A scoped memory holds one scope for each entity. Scopes that belong together make a bundle:
 
 ```csharp
@@ -339,14 +346,7 @@ public sealed class UserScopes(Guid userId) : ScopesEnvelope(
 );
 ```
 
-An admin, a supervisor and a user are three bundles.
-
-![One use case over one memory: a user reads own posts, a supervisor those of the team, an admin every post](docs/images/scope.svg)
-
-The use case and the memory are the same for all three. A scope lets through the posts a person may read, and the others
-burst at it.
-
-One class picks the bundle of the person signed in:
+An admin, a supervisor and a user are three bundles. One class picks the bundle of the person signed in:
 
 ```csharp
 public sealed class SignedInMemory(IMemory memory, User user)
