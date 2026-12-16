@@ -3,12 +3,20 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>Stagings that answer as the ones given.</summary>
-public abstract class StagingsEnvelope(IStagings inner) : IStagings
+/// <summary>The given stagings, whose changes and snapshot the functions give.</summary>
+public abstract class StagingsEnvelope(
+    IStagings inner,
+    Func<IStores, IStagedChanges> storesAsChanges,
+    Func<IStagings> snapshot
+)
+    : IStagings
 {
+    /// <summary>The stagings that answer as the ones given.</summary>
+    public StagingsEnvelope(IStagings inner) : this(inner, inner.Changes, inner.Snapshot) { }
+
     public IStaging<T> Staging<T>() => inner.Staging<T>();
 
-    public IStagedChanges Changes(IStores stores) => inner.Changes(stores);
+    public IStagedChanges Changes(IStores stores) => storesAsChanges(stores);
 
-    public IStagings Snapshot() => inner.Snapshot();
+    public IStagings Snapshot() => snapshot();
 }

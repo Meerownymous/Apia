@@ -2,7 +2,6 @@ using System.Buffers;
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq.Expressions;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Apia.Identity;
@@ -14,18 +13,30 @@ namespace Apia.Memory.Branch.Questions;
 /// An identity of results by the values they show; a result that shows none, or that JSON refuses, gets a fresh id
 /// each time.
 /// </summary>
-public sealed class ShownValuesIdentity<T> : IIdentity<T>
+public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
 {
-    private readonly Lazy<JsonSerializerOptions> jsonOptions = new(JsonOptions);
-    private readonly ConcurrentDictionary<JsonTypeInfo, bool> plainShapes = new();
+    /// <summary>An identity of results by the values they show.</summary>
+    public ShownValuesIdentity()
+        : this(
+            new Lazy<JsonSerializerOptions>(JsonOptions),
+            new ConcurrentDictionary<JsonTypeInfo, bool>()
+        )
+    {
+    }
 
-    public Guid Of(T entity) =>
-        new BytesIdentity()
-            .Of(
-                ShownValues(entity)
-            );
-
-    public Expression<Func<T, Guid>> Statement() => entity => Of(entity);
+    private ShownValuesIdentity(
+        Lazy<JsonSerializerOptions> jsonOptions, ConcurrentDictionary<JsonTypeInfo, bool> plainShapes
+    )
+        : base(
+            new AsIdentity<T>(result =>
+                new BytesIdentity()
+                    .Of(
+                        ShownValues(jsonOptions, plainShapes, result)
+                    )
+            )
+        )
+    {
+    }
 
     /// <summary>The options of JSON, fields counting beside properties.</summary>
     private static JsonSerializerOptions JsonOptions()
@@ -37,14 +48,16 @@ public sealed class ShownValuesIdentity<T> : IIdentity<T>
     }
 
     /// <summary>The values the result shows.</summary>
-    private byte[] ShownValues(object? result)
+    private static byte[] ShownValues(
+        Lazy<JsonSerializerOptions> jsonOptions, ConcurrentDictionary<JsonTypeInfo, bool> plainShapes, object? result
+    )
     {
         var shownValues = new ArrayBufferWriter<byte>();
         byte[] values;
         try
         {
             using (var json = new Utf8JsonWriter(shownValues))
-                WriteValue(json, result);
+                WriteValue(jsonOptions, plainShapes, json, result);
             values = shownValues.WrittenSpan.ToArray();
         }
         catch (Exception)
@@ -59,14 +72,18 @@ public sealed class ShownValuesIdentity<T> : IIdentity<T>
     /// Writes the values this one shows: a union the outcome it holds, a collection its elements, an object its
     /// members.
     /// </summary>
-    private void WriteValue(Utf8JsonWriter json, object? value)
+    private static void WriteValue(
+        Lazy<JsonSerializerOptions> jsonOptions, ConcurrentDictionary<JsonTypeInfo, bool> plainShapes, Utf8JsonWriter json, object? value
+    )
     {
         if (IsAbsent(value))
             json.WriteNullValue();
         else if (value is IOneOf union)
-            WriteElements(json, new[] { union.Index, union.Value });
+            WriteElements(jsonOptions, plainShapes, json, new[] { union.Index, union.Value });
         else
             WriteValue(
+                jsonOptions,
+                plainShapes,
                 json,
                 value,
                 jsonOptions.Value.GetTypeInfo(
@@ -75,19 +92,23 @@ public sealed class ShownValuesIdentity<T> : IIdentity<T>
             );
     }
 
-    private void WriteValue(Utf8JsonWriter json, object value, JsonTypeInfo shape)
+    private static void WriteValue(
+        Lazy<JsonSerializerOptions> jsonOptions, ConcurrentDictionary<JsonTypeInfo, bool> plainShapes, Utf8JsonWriter json, object value, JsonTypeInfo shape
+    )
     {
         if (plainShapes.GetOrAdd(shape, IsPlain, jsonOptions.Value))
             JsonSerializer.Serialize(json, value, shape);
         else if (shape.Kind == JsonTypeInfoKind.Object && shape.Properties.Any(HasGetter))
-            WriteMembers(json, value, shape);
+            WriteMembers(jsonOptions, plainShapes, json, value, shape);
         else if (shape.Kind != JsonTypeInfoKind.Object && value is IEnumerable elements && !IsGrouping(shape.Type))
-            WriteElements(json, elements);
+            WriteElements(jsonOptions, plainShapes, json, elements);
         else
             WriteFreshValue(json);
     }
 
-    private void WriteMembers(Utf8JsonWriter json, object value, JsonTypeInfo shape)
+    private static void WriteMembers(
+        Lazy<JsonSerializerOptions> jsonOptions, ConcurrentDictionary<JsonTypeInfo, bool> plainShapes, Utf8JsonWriter json, object value, JsonTypeInfo shape
+    )
     {
         json.WriteStartObject();
         foreach (var member in shape.Properties)
@@ -95,6 +116,8 @@ public sealed class ShownValuesIdentity<T> : IIdentity<T>
             {
                 json.WritePropertyName(member.Name);
                 WriteValue(
+                    jsonOptions,
+                    plainShapes,
                     json,
                     read(value)
                 );
@@ -102,11 +125,13 @@ public sealed class ShownValuesIdentity<T> : IIdentity<T>
         json.WriteEndObject();
     }
 
-    private void WriteElements(Utf8JsonWriter json, IEnumerable elements)
+    private static void WriteElements(
+        Lazy<JsonSerializerOptions> jsonOptions, ConcurrentDictionary<JsonTypeInfo, bool> plainShapes, Utf8JsonWriter json, IEnumerable elements
+    )
     {
         json.WriteStartArray();
         foreach (var element in elements)
-            WriteValue(json, element);
+            WriteValue(jsonOptions, plainShapes, json, element);
         json.WriteEndArray();
     }
 

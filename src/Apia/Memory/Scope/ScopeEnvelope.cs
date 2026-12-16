@@ -3,14 +3,29 @@ using OneOf;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>A scope that answers as the one given.</summary>
-public abstract class ScopeEnvelope<T>(IScope<T> inner) : IScope<T>
+/// <summary>A scope that answers as the given functions do.</summary>
+public abstract class ScopeEnvelope<T>(
+    Func<T, bool> canRead,
+    Func<T, bool> canWrite,
+    Func<T, bool> canDelete,
+    Func<OneOf<Expression<Func<T, bool>>, None>> condition
+)
+    : IScope<T>
 {
-    public bool CanRead(T entity) => inner.CanRead(entity);
+    /// <summary>The scope that answers as the one given.</summary>
+    public ScopeEnvelope(IScope<T> inner) : this(inner.CanRead, inner.CanWrite, inner.CanDelete, inner.Condition) { }
 
-    public bool CanWrite(T entity) => inner.CanWrite(entity);
+    /// <summary>A scope whose entities may be read, saved and removed alike.</summary>
+    public ScopeEnvelope(Func<T, bool> holds, Func<OneOf<Expression<Func<T, bool>>, None>> condition)
+        : this(holds, holds, holds, condition)
+    {
+    }
 
-    public bool CanDelete(T entity) => inner.CanDelete(entity);
+    public bool CanRead(T entity) => canRead(entity);
 
-    public OneOf<Expression<Func<T, bool>>, None> Condition() => inner.Condition();
+    public bool CanWrite(T entity) => canWrite(entity);
+
+    public bool CanDelete(T entity) => canDelete(entity);
+
+    public OneOf<Expression<Func<T, bool>>, None> Condition() => condition();
 }

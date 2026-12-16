@@ -15,21 +15,15 @@ public sealed class QuestionForbiddingMemorizing(IMemorizing inner) : Memorizing
 )
 {
     /// <summary>The given branch, whose recall reads by id alone.</summary>
-    private sealed class QuestionForbiddingBranch(IBranch inner) : IBranch
-    {
-        public IRecall Recall() =>
-            new QuestionForbiddingRecall(
-                inner.Recall()
-            );
-
-        public Task Save<T>(T entity) => inner.Save(entity);
-
-        public Task Delete<T>(Guid id) => inner.Delete<T>(id);
-
-        public Guid Id<T>(T entity) => inner.Id(entity);
-
-        public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
-    }
+    private sealed class QuestionForbiddingBranch(IBranch inner)
+        : BranchEnvelope(
+            inner,
+            () =>
+                new QuestionForbiddingRecall(
+                    inner.Recall()
+                ),
+            inner.Commit
+        );
 
     /// <summary>
     /// The given recall, which reads by id alone: a query or a stream of entities throws UnauthorizedAccessException.
@@ -47,13 +41,10 @@ public sealed class QuestionForbiddingMemorizing(IMemorizing inner) : Memorizing
     }
 
     /// <summary>The given entities, read by id alone: a stream of them throws an UnauthorizedAccessException.</summary>
-    private sealed class QuestionForbiddingEntities<T>(IEntities<T> inner) : IEntities<T>
-    {
-        public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);
-
-        public IAsyncEnumerable<T> All() => throw new UnauthorizedAccessException();
-
-        public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
-            throw new UnauthorizedAccessException();
-    }
+    private sealed class QuestionForbiddingEntities<T>(IEntities<T> inner)
+        : EntitiesEnvelope<T>(
+            inner.Entity,
+            () => throw new UnauthorizedAccessException(),
+            _ => throw new UnauthorizedAccessException()
+        );
 }

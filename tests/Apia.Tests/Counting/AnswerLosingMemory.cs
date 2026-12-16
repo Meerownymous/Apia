@@ -20,20 +20,14 @@ public sealed class AnswerLosingMemory(IMemory inner) : MemoryEnvelope(
         )
     );
 
-    private sealed class AnswerLosingBranch(IBranch inner) : IBranch
-    {
-        public IRecall Recall() => inner.Recall();
-
-        public Task Save<T>(T entity) => inner.Save(entity);
-
-        public Task Delete<T>(Guid id) => inner.Delete<T>(id);
-
-        public Guid Id<T>(T entity) => inner.Id(entity);
-
-        public async Task<OneOf<Committed, Stale>> Commit()
-        {
-            await inner.Commit();
-            throw new IOException("The answer was lost.");
-        }
-    }
+    private sealed class AnswerLosingBranch(IBranch inner)
+        : BranchEnvelope(
+            inner,
+            inner.Recall,
+            async () =>
+            {
+                await inner.Commit();
+                throw new IOException("The answer was lost.");
+            }
+        );
 }

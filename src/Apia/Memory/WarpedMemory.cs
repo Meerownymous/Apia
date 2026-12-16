@@ -148,23 +148,17 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
         );
 
     /// <summary>The given branch, whose recall answers a query through its warp.</summary>
-    private sealed class WarpedBranch(IWarps warps, IBranch inner) : IBranch
-    {
-        public IRecall Recall() =>
-            new WarpedRecall(
-                warps,
-                inner.Recall(),
-                (recall, reads) => new ReadNotingEmptyScopes(recall, reads)
-            );
-
-        public Task Save<T>(T entity) => inner.Save(entity);
-
-        public Task Delete<T>(Guid id) => inner.Delete<T>(id);
-
-        public Guid Id<T>(T entity) => inner.Id(entity);
-
-        public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
-    }
+    private sealed class WarpedBranch(IWarps warps, IBranch inner)
+        : BranchEnvelope(
+            inner,
+            () =>
+                new WarpedRecall(
+                    warps,
+                    inner.Recall(),
+                    (recall, reads) => new ReadNotingEmptyScopes(recall, reads)
+                ),
+            inner.Commit
+        );
 
     /// <summary>The given reads, run one after another.</summary>
     private static async Task Sequenced(IEnumerable<Func<Task>> reads)

@@ -1,9 +1,12 @@
 namespace Apia.Memory.Blobs;
 
-/// <summary>A blob that answers as the one given.</summary>
-public abstract class BlobEnvelope<TDetails>(IBlob<TDetails> inner) : IBlob<TDetails>
+/// <summary>A blob whose details and raw data the given functions give.</summary>
+public abstract class BlobEnvelope<TDetails>(Func<TDetails> details, Func<Task<Stream>> stream) : IBlob<TDetails>
 {
-    public TDetails Details() => inner.Details();
+    /// <summary>The blob that answers as the one given.</summary>
+    public BlobEnvelope(IBlob<TDetails> inner) : this(inner.Details, inner.Stream) { }
 
-    public Task<Stream> Stream() => inner.Stream();
+    public TDetails Details() => details();
+
+    public Task<Stream> Stream() => stream();
 }

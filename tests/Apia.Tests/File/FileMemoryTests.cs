@@ -139,7 +139,7 @@ public sealed class FileMemoryTests
         // Every rewrite leaves the earlier bytes behind, so these commits outgrow the live entities many
         // times over and their file is compacted along the way. Each one changes more entities than the
         // log holds, so each one is merged into the index.
-        var otherIds = Enumerable.Range(0, 300)
+        var otherIds = Enumerable.Range(0, 1100)
             .Select(_ => Guid.NewGuid())
             .ToList();
         foreach (var round in Enumerable.Range(0, 8))
@@ -369,7 +369,7 @@ public sealed class FileMemoryTests
         // More changes than the log holds: this commit merges the log, the changes at the borders among them,
         // into the index.
         var mergingBranch = memory.NewBranch();
-        foreach (var index in Enumerable.Range(1000, 300))
+        foreach (var index in Enumerable.Range(1000, 1100))
         {
             users[Guid.ParseExact($"{2 * index + 2:x32}", "N")] = $"merged {index}";
             await mergingBranch.Save(
@@ -448,7 +448,7 @@ public sealed class FileMemoryTests
         // More changes than the log holds: this commit merges the log, the changes at the borders among them,
         // into the index.
         var mergingBranch = memory.NewBranch();
-        foreach (var index in Enumerable.Range(1000, 300))
+        foreach (var index in Enumerable.Range(1000, 1100))
         {
             users[Guid.ParseExact($"{2 * index + 2:x32}", "N")] = $"merged {index}";
             await mergingBranch.Save(
@@ -779,11 +779,11 @@ public sealed class FileMemoryTests
             new User(Guid.NewGuid(), "early")
         );
         await earlyBranch.Commit();
-        // A commit of more than 256 entities merges the log at once, so each round starts a log of its own.
+        // A commit of more than 1024 entities merges the log at once, so each round starts a log of its own.
         foreach (var round in Enumerable.Range(0, 2))
         {
             var mergingBranch = busyMemory.NewBranch();
-            foreach (var index in Enumerable.Range(0, 257))
+            foreach (var index in Enumerable.Range(0, 1025))
                 await mergingBranch.Save(
                     new User(Guid.NewGuid(), $"round {round} {index}")
                 );
@@ -822,7 +822,7 @@ public sealed class FileMemoryTests
         {
             var mergingBranch = busyMemory.NewBranch();
             await mergingBranch.Save(user with { Username = $"changed in round {round}" });
-            foreach (var index in Enumerable.Range(0, 256))
+            foreach (var index in Enumerable.Range(0, 1024))
                 await mergingBranch.Save(
                     new User(Guid.NewGuid(), $"round {round} {index}")
                 );

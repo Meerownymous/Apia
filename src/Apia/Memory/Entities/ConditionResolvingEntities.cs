@@ -5,20 +5,19 @@ using OneOf;
 namespace Apia.Memory.Entities;
 
 /// <summary>The given entities, read by conditions whose values are evaluated beforehand.</summary>
-public sealed class ConditionResolvingEntities<T>(IEntities<T> inner) : IEntities<T>
+public sealed class ConditionResolvingEntities<T>(IEntities<T> inner)
+    : EntitiesEnvelope<T>(
+        inner.Entity,
+        inner.All,
+        conditions =>
+            inner.Matching(
+                conditions.Select(condition =>
+                    new ValueResolvingCondition(condition)
+                        .Statement()
+                ).ToArray()
+            )
+    )
 {
-    public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);
-
-    public IAsyncEnumerable<T> All() => inner.All();
-
-    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
-        inner.Matching(
-            conditions.Select(condition =>
-                new ValueResolvingCondition(condition)
-                    .Statement()
-            ).ToArray()
-        );
-
     /// <summary>
     /// A condition whose every piece free of the entity is the value it evaluates to;
     /// <c>post.CreatedAt &gt; DateTime.UtcNow</c> names one instant per read.

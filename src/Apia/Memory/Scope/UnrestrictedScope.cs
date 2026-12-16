@@ -1,19 +1,12 @@
-using System.Linq.Expressions;
 using Apia.Memory.Entities;
-using OneOf;
 
 namespace Apia.Memory.Scope;
 
 /// <summary>Entities that everyone sees, changes and removes.</summary>
-public sealed class UnrestrictedScope<T> : IScope<T>
-{
-    public bool CanRead(T entity) => true;
-
-    public bool CanWrite(T entity) => true;
-
-    public bool CanDelete(T entity) => true;
-
-    public OneOf<Expression<Func<T, bool>>, None> Condition() =>
-        new AlwaysTrue<T>()
-            .Statement();
-}
+public sealed class UnrestrictedScope<T>()
+    : ScopeEnvelope<T>(
+        _ => true,
+        () =>
+            new AlwaysTrue<T>()
+                .Statement()
+    );

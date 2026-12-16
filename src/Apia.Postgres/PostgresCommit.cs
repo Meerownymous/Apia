@@ -71,10 +71,15 @@ public sealed class PostgresCommit(
     )
     {
         OneOf<Committed, Stale> outcome;
+        // Where Marten has a say after the batch, the transaction waits for it and takes a round trip more.
+        var commitsInBatch = new IsDecidedByTheDatabase(session)
+            .Holds();
+        var writesInBulk = session.PendingChanges.Operations()
+            .Any(operation => operation is ChunkUpsertOperation);
         // Marten repeats a batch that failed with a deadlock inside the transaction the deadlock has aborted, and throws
         // what comes of that.
         session.QueueOperation(
-            new DeadlockTransformOperation()
+            commitsInBatch ? new BatchCommittingTransformOperation() : new DeadlockTransformOperation()
         );
         try
         {
@@ -92,23 +97,26 @@ public sealed class PostgresCommit(
         }
         catch
         {
-            await Discard(connection, transaction);
+            await transaction.DisposeAsync();
+            // A batch in bulk may fail between two rows of one statement, and so may one of an added store.
+            if (!commitsInBatch || writesInBulk)
+                Forget(connection);
             throw;
         }
-        await outcome.Match(_ => transaction.CommitAsync(), _ => Task.CompletedTask);
+        await outcome.Match(
+            _ => commitsInBatch ? Task.CompletedTask : transaction.CommitAsync(),
+            _ => Task.CompletedTask
+        );
         return outcome;
     }
 
-    /// <summary>Rolls the transaction back, and lets its connection forget every statement it has prepared.</summary>
-    private static async Task Discard(NpgsqlConnection connection, NpgsqlTransaction transaction)
+    /// <summary>Lets the connection forget every statement it has prepared.</summary>
+    private static void Forget(NpgsqlConnection connection)
     {
-        if (connection.State == ConnectionState.Open)
-        {
-            await transaction.RollbackAsync();
-            // Npgsql goes on to count a statement as prepared whose batch failed, and a pooled connection keeps the error.
-            if (!Multiplexes(connection))
-                connection.UnprepareAll();
-        }
+        // Npgsql goes on to count the later statements of a batch as prepared where it fails between two rows, and a
+        // pooled connection keeps the error.
+        if (connection.State == ConnectionState.Open && !Multiplexes(connection))
+            connection.UnprepareAll();
     }
 
     /// <summary>Whether the connection shares its physical ones with others, as Npgsql's multiplexing has it.</summary>

@@ -19,20 +19,30 @@ public sealed class TextVerifyingMemory(IMemory inner)
     )
 {
     /// <summary>The given memorizing, whose branches take storable texts alone.</summary>
-    private sealed class TextVerifyingMemorizing(IMemorizing inner) : IMemorizing
+    private sealed class TextVerifyingMemorizing : MemorizingEnvelope
     {
-        // System.Text.Json keeps what it learns of an entity in these options, so all branches share them.
-        private readonly JsonSerializerOptions options = new()
+        /// <summary>The given memorizing, its branches verifying texts.</summary>
+        public TextVerifyingMemorizing(IMemorizing inner)
+            : this(
+                inner,
+                new JsonSerializerOptions
+                {
+                    NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals,
+                    Converters =
+                    {
+                        new TextVerifyingConverter<string>(text => text),
+                        new TextVerifyingConverter<char>(letter => $"{letter}")
+                    }
+                }
+            )
         {
-            NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals,
-            Converters =
-            {
-                new TextVerifyingConverter<string>(text => text),
-                new TextVerifyingConverter<char>(letter => $"{letter}")
-            }
-        };
+        }
 
-        public IBranch NewBranch() => new TextVerifyingBranch(inner.NewBranch(), options);
+        // System.Text.Json keeps what it learns of an entity in these options, so all branches share them.
+        private TextVerifyingMemorizing(IMemorizing inner, JsonSerializerOptions options)
+            : base(() => new TextVerifyingBranch(inner.NewBranch(), options))
+        {
+        }
     }
 
     /// <summary>The given branch, taking the entities whose texts pass the converters of the options.</summary>

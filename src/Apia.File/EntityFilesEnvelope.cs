@@ -4,16 +4,29 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>An entity file that answers as the one given.</summary>
-public abstract class EntityFilesEnvelope<T>(IEntityFiles<T> inner) : IEntityFiles<T>
+/// <summary>Entity files that answer as the given functions do.</summary>
+public abstract class EntityFilesEnvelope<T>(
+    Func<Guid, LogState, Task<OneOf<Versioned<T>, NotFound>>> entity,
+    Func<IReadOnlyCollection<Guid>, LogState, Task<IReadOnlyDictionary<Guid, Guid>>> versions,
+    Func<LogState, Task<IAsyncEnumerable<Versioned<T>>>> logStateAsEntities,
+    Func<MemberValues, LogState, Task<IAsyncEnumerable<Versioned<T>>>> holdingEntities,
+    Func<IReadOnlyDictionary<Guid, Versioned<T>>, IReadOnlyCollection<Guid>, LogState, Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>>> changes
+)
+    : IEntityFiles<T>
 {
-    public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id, LogState logState) => inner.Entity(id, logState);
+    /// <summary>The entity files that answer as the ones given.</summary>
+    public EntityFilesEnvelope(IEntityFiles<T> inner)
+        : this(inner.Entity, inner.Versions, inner.Entities, inner.Holding, inner.Changes)
+    {
+    }
 
-    public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids, LogState logState) => inner.Versions(ids, logState);
+    public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id, LogState logState) => entity(id, logState);
 
-    public Task<IAsyncEnumerable<Versioned<T>>> Entities(LogState logState) => inner.Entities(logState);
+    public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids, LogState logState) => versions(ids, logState);
 
-    public Task<IReadOnlyCollection<Versioned<T>>> Holding(MemberValues asked, LogState logState) => inner.Holding(asked, logState);
+    public Task<IAsyncEnumerable<Versioned<T>>> Entities(LogState logState) => logStateAsEntities(logState);
 
-    public Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>> Changes(IReadOnlyDictionary<Guid, Versioned<T>> saved, IReadOnlyCollection<Guid> removed, LogState logState) => inner.Changes(saved, removed, logState);
+    public Task<IAsyncEnumerable<Versioned<T>>> Holding(MemberValues asked, LogState logState) => holdingEntities(asked, logState);
+
+    public Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>> Changes(IReadOnlyDictionary<Guid, Versioned<T>> saved, IReadOnlyCollection<Guid> removed, LogState logState) => changes(saved, removed, logState);
 }

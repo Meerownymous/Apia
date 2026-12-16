@@ -1,11 +1,19 @@
 namespace Apia.Memory.Blobs;
 
-/// <summary>Contents that keep raw data as the ones given.</summary>
-public abstract class ContentsEnvelope(IContents inner) : IContents
+/// <summary>Contents that answer as the given functions do.</summary>
+public abstract class ContentsEnvelope(
+    Func<Guid, Stream, Task> write,
+    Func<Guid, Task<Stream>> locationAsStream,
+    Func<IReadOnlyCollection<Guid>, Task> remove
+)
+    : IContents
 {
-    public Task Write(Guid location, Stream raw) => inner.Write(location, raw);
+    /// <summary>The contents that answer as the ones given.</summary>
+    public ContentsEnvelope(IContents inner) : this(inner.Write, inner.Stream, inner.Remove) { }
 
-    public Task<Stream> Stream(Guid location) => inner.Stream(location);
+    public Task Write(Guid location, Stream raw) => write(location, raw);
 
-    public Task Remove(IReadOnlyCollection<Guid> locations) => inner.Remove(locations);
+    public Task<Stream> Stream(Guid location) => locationAsStream(location);
+
+    public Task Remove(IReadOnlyCollection<Guid> locations) => remove(locations);
 }

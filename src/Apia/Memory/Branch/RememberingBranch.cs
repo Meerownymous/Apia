@@ -36,7 +36,8 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
     /// <summary>The given recall, its entities answering a repeated read by id with the entity it read before.</summary>
     private sealed class RememberingRecall(IRecall inner) : IRecall
     {
-        private readonly ConcurrentDictionary<Type, object> entities = new();
+        // Made for each branch, and a branch reads few kinds of entities.
+        private readonly ConcurrentDictionary<Type, object> entities = new(1, 2);
 
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => inner.Aggregate(query);
 
@@ -51,14 +52,25 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
     }
 
     /// <summary>The given entities, answering a repeated read by id with the entity it read before.</summary>
-    private sealed class RememberingEntities<T>(IEntities<T> inner) : IEntities<T>
+    private sealed class RememberingEntities<T> : EntitiesEnvelope<T>
     {
-        private readonly ConcurrentDictionary<Guid, Task<OneOf<T, NotFound>>> answers = new();
+        /// <summary>The given entities, with no answer yet.</summary>
+        public RememberingEntities(IEntities<T> inner)
+            : this(
+                inner,
+                inner.Entity,
+                new ConcurrentDictionary<Guid, Task<OneOf<T, NotFound>>>(1, 2)
+            )
+        {
+        }
 
-        public Task<OneOf<T, NotFound>> Entity(Guid id) => answers.GetOrAdd(id, inner.Entity);
-
-        public IAsyncEnumerable<T> All() => inner.All();
-
-        public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) => inner.Matching(conditions);
+        private RememberingEntities(
+            IEntities<T> inner,
+            Func<Guid, Task<OneOf<T, NotFound>>> idAsEntity,
+            ConcurrentDictionary<Guid, Task<OneOf<T, NotFound>>> answers
+        )
+            : base(id => answers.GetOrAdd(id, idAsEntity), inner.All, inner.Matching)
+        {
+        }
     }
 }

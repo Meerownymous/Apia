@@ -1,13 +1,11 @@
 namespace Apia;
 
 /// <summary>The fact that every backend gives the text back as it is: it has no NUL and no half of a surrogate pair.</summary>
-public sealed class IsStorable(string text) : IFact
+public sealed class IsStorable(string text) : FactEnvelope(() => !text.Contains(NUL) && PairsEverySurrogate(text))
 {
     private const char NUL = '\0';
     private const char FIRST_SURROGATE = '\ud800';
     private const char LAST_SURROGATE = '\udfff';
-
-    public bool Holds() => !text.Contains(NUL) && PairsEverySurrogate(text);
 
     /// <summary>Whether every surrogate of the text stands in a pair.</summary>
     private static bool PairsEverySurrogate(string text) =>

@@ -9,36 +9,36 @@ namespace Apia.Memory.Scope;
 /// The given entities as far as the scope includes them; an id outside it reads as <see cref="NotFound"/>.
 /// </summary>
 public sealed class ScopedEntities<T>(IEntities<T> inner, IScope<T> scope)
-    : IEntities<T>
+    : EntitiesEnvelope<T>(
+        async id => await
+            inner.Entity(id)
+                .Match(
+                    OneOf<T, NotFound> (entity) => scope.CanRead(entity) ? entity : new NotFound(id),
+                    missing => missing
+                ),
+        () =>
+            scope.Condition()
+                .Match(
+                    condition => inner.Matching(condition),
+                    _ => IncludedEntities(scope, inner.All())
+                ),
+        conditions =>
+            scope.Condition()
+                .Match(
+                    stated =>
+                        inner.Matching(
+                            conditions.Append(stated)
+                                .ToArray()
+                        ),
+                    _ =>
+                        IncludedEntities(
+                            scope,
+                            inner.Matching(conditions)
+                        )
+                )
+    )
 {
-    public async Task<OneOf<T, NotFound>> Entity(Guid id) => await
-        inner.Entity(id)
-            .Match(
-                OneOf<T, NotFound> (entity) => scope.CanRead(entity) ? entity : new NotFound(id),
-                missing => missing
-            );
-
-    public IAsyncEnumerable<T> All() =>
-        scope.Condition()
-            .Match(
-                condition => inner.Matching(condition),
-                _ => IncludedEntities(inner.All())
-            );
-
-    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
-        scope.Condition()
-            .Match(
-                stated =>
-                    inner.Matching(
-                        conditions.Append(stated)
-                            .ToArray()
-                    ),
-                _ =>
-                    IncludedEntities(
-                        inner.Matching(conditions)
-                    )
-            );
-
-    private IAsyncEnumerable<T> IncludedEntities(IAsyncEnumerable<T> entities) =>
+    /// <summary>The entities that the scope includes.</summary>
+    private static IAsyncEnumerable<T> IncludedEntities(IScope<T> scope, IAsyncEnumerable<T> entities) =>
         entities.Where(entity => scope.CanRead(entity));
 }
