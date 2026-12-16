@@ -96,23 +96,41 @@ public sealed class RamStore<T>(IIdentity<T> identity, IReadOnlyList<EntityIndex
     /// <summary>What is stored now, sorted.</summary>
     private StoredState State()
     {
+        var sequence = Volatile.Read(ref log.Value!).Sequence;
         var found = Volatile.Read(ref sorted.Value!);
-        var asked = Volatile.Read(ref log.Value!);
-        return found.Sequence >= asked.Sequence
-            ? found
-            : Remembered(
-                found.Sequence >= asked.Start
-                    ? Changed(
-                        found,
-                        asked.Sequence,
-                        LastChanges(
-                            asked.Changes.TakeWhile(change => change.Sequence > found.Sequence)
-                        ),
-                        indexedMembers.Value
-                    )
-                    : SortedAnew(asked.Sequence)
-            );
+        return found.Sequence >= sequence ? found : SharedState(sequence);
     }
+
+    /// <summary>The state at the commit of this sequence or a later one, sorted once for all streams that wait for it.</summary>
+    private StoredState SharedState(long sequence)
+    {
+        // Streams that sort side by side leave a tree each to the garbage collector, and its pauses hold up the commits.
+        lock (sorted)
+        {
+            var found = Volatile.Read(ref sorted.Value!);
+            return found.Sequence >= sequence
+                ? found
+                : Remembered(
+                    SortedState(
+                        found,
+                        Volatile.Read(ref log.Value!)
+                    )
+                );
+        }
+    }
+
+    /// <summary>The state at the end of this log, sorted from the given one where the log reaches back to it.</summary>
+    private StoredState SortedState(StoredState found, ChangeLog reached) =>
+        found.Sequence >= reached.Start
+            ? Changed(
+                found,
+                reached.Sequence,
+                LastChanges(
+                    reached.Changes.TakeWhile(change => change.Sequence > found.Sequence)
+                ),
+                indexedMembers.Value
+            )
+            : SortedAnew(reached.Sequence);
 
     /// <summary>The latest entities, sorted, at the commit of this sequence or a later one.</summary>
     private StoredState SortedAnew(long sequence)
@@ -162,12 +180,10 @@ public sealed class RamStore<T>(IIdentity<T> identity, IReadOnlyList<EntityIndex
                 ids => ids.ToImmutableSortedSet()
             );
 
-    /// <summary>The given state, kept for the next stream where it is later than the one kept.</summary>
+    /// <summary>The given state, kept for the next stream.</summary>
     private StoredState Remembered(StoredState state)
     {
-        // Two streams may both get here, and the next one sorts from whichever state stays.
-        if (state.Sequence > Volatile.Read(ref sorted.Value!).Sequence)
-            Volatile.Write(ref sorted.Value, state);
+        Volatile.Write(ref sorted.Value, state);
         return state;
     }
 

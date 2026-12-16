@@ -44,7 +44,7 @@ Report these as confirmations, or as regressions against their bound.
   second — bound: 238 / 1 216 / 2 684 at 1 / 8 / 64 writers, 646 beside 8 point readers, 248 beside 8 counts. A flush is
   4 ms. Two memories over one directory commit 43 a second beside readers.
 - **[ADR-0056](../adr/0056-a-ram-read-goes-on-in-the-state-it-began-with.md), Measured** Ram — bound: 79 212 /
-  90 481 / 83 282 commits a second at 1 / 8 / 64 writers, 10 734 565 point reads for 8 readers, 14 838 commits beside
+  90 481 / 83 282 commits a second at 1 / 8 / 64 writers, 10 734 565 point reads for 8 readers, 36 421 commits beside
   8 counts.
 - **[ADR-0057](../adr/0057-a-postgres-commit-goes-out-with-its-batch.md), Measured** a Postgres commit is one round
   trip — bound: 1 248 / 3 884 / 3 412 commits a second at 1 / 8 / 64 writers.
