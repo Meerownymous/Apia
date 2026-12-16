@@ -263,6 +263,8 @@ The use case asks the same query as before. In tests, `AnswerVerifyingWarps` che
 Details: [ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md),
 [ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md).
 
+### Swapping the storage never breaks your use cases
+
 ![The storage of an optimized use case is swapped: three steps for a storage-specific use case, two with Apia](docs/images/swap-optimized.svg)
 
 On a new storage the use case works at once, for the query answers by itself, and a new warp makes it fast again.
