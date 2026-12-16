@@ -99,7 +99,9 @@ public sealed class PostgresSocialNetworkWarpsTests
         Assert.Equal([nameof(FollowerCountByMemberQuery)], answeredQueryNames);
     }
 
-    /// <summary>The connection string APIA_POSTGRES_CONNECTION holds, a SkipException where it holds none.</summary>
+    /// <summary>
+    /// The connection string in APIA_POSTGRES_CONNECTION, which skips the test where the variable is empty.
+    /// </summary>
     private static string Connection()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
@@ -107,7 +109,7 @@ public sealed class PostgresSocialNetworkWarpsTests
         return connection;
     }
 
-    /// <summary>The given warps, noting the name of each query one of them answers.</summary>
+    /// <summary>Warps that note the name of each query they answer.</summary>
     private sealed class AnsweredQueryNotingWarps(IWarps inner, ICollection<string> answeredQueryNames) : IWarps
     {
         public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>

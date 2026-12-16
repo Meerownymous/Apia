@@ -90,7 +90,9 @@ public sealed class LikeCountingStoreTests
         );
     }
 
-    /// <summary>The connection string APIA_POSTGRES_CONNECTION holds, a SkipException where it holds none.</summary>
+    /// <summary>
+    /// The connection string in APIA_POSTGRES_CONNECTION, which skips the test where the variable is empty.
+    /// </summary>
     private static string Connection()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
@@ -101,7 +103,7 @@ public sealed class LikeCountingStoreTests
     /// <summary>The table that keeps the like count of each post.</summary>
     private const string LIKE_COUNT_TABLE = "like_count";
 
-    /// <summary>The like count of the post that the table of the schema keeps, none where it keeps no row of it.</summary>
+    /// <summary>The like count the table keeps for the post, or none where it has no row for it.</summary>
     private static async Task<int> LikeCount(string connection, string schema, Guid postId)
     {
         await using var database = new NpgsqlConnection(connection);

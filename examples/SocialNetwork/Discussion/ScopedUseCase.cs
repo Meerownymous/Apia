@@ -6,10 +6,7 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Discussion;
 
-/// <summary>
-/// A use case run as the wishing member sees the memory, where a post for followers shows to its author and their
-/// followers alone.
-/// </summary>
+/// <summary>A use case that runs as the wishing member sees the memory.</summary>
 public sealed class ScopedUseCase<TWish, TOutcome>(
     IMemory memory,
     Func<TWish, Guid> wishAsMemberId,
@@ -27,7 +24,7 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
         ).Run(wish);
     })
 {
-    /// <summary>The scopes of the member, who follows the authors the recall names.</summary>
+    /// <summary>The scopes of the member, read from their follows.</summary>
     private static async Task<IScopes> MemberScopes(IRecall recall, Guid memberId) =>
         new DiscussionScopes(
             memberId,

@@ -3,10 +3,12 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Discussion;
 
-/// <summary>Fluent composition of <see cref="ScopedUseCase{TWish, TOutcome}"/>, wish and outcome taken from the use case.</summary>
+/// <summary>
+/// Fluent composition of <see cref="ScopedUseCase{TWish, TOutcome}"/>: <c>memory.ScopedUseCase(…)</c>.
+/// </summary>
 public static class UseCaseSmarts
 {
-    /// <summary>The use case, run as the member the wish names sees this memory.</summary>
+    /// <summary>The use case, run as the member who wishes it sees this memory.</summary>
     public static IUseCase<TWish, TOutcome> ScopedUseCase<TWish, TOutcome>(
         this IMemory memory,
         Func<TWish, Guid> wishAsMemberId,

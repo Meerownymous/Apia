@@ -9,10 +9,7 @@ using SocialNetwork.SocialGraph.UseCases.Follows;
 
 namespace SocialNetwork.Backend;
 
-/// <summary>
-/// A warp of <see cref="FeedByMemberQuery"/> reading the follows of the member and the posts they lead to in one
-/// statement on a Postgres schema.
-/// </summary>
+/// <summary>A warp of <see cref="FeedByMemberQuery"/> that reads the feed in one Postgres statement.</summary>
 public sealed class PostgresFeedByMemberWarp(string connection, string schema)
     : AggregateWarpEnvelope<FeedByMemberQuery.Terms, Post>(
         (terms, _, scopes) =>
@@ -25,7 +22,9 @@ public sealed class PostgresFeedByMemberWarp(string connection, string schema)
             )
     )
 {
-    /// <summary>The posts in their scope by the authors the member follows within the scope of follows, newest first.</summary>
+    /// <summary>
+    /// The posts by the authors the member follows, newest first, each post and follow within its scope.
+    /// </summary>
     private static async IAsyncEnumerable<Post> Feed(
         string connection,
         string schema,
@@ -34,7 +33,7 @@ public sealed class PostgresFeedByMemberWarp(string connection, string schema)
         ICondition<Post> postInScope
     )
     {
-        // Both follows and posts are read past the recall, so each stands within its own scope.
+        // Both follows and posts are read past the recall, so each is narrowed by its own scope.
         var followIncluded = followInScope.Statement()
             .Compile();
         var postIncluded = postInScope.Statement()
@@ -49,10 +48,7 @@ public sealed class PostgresFeedByMemberWarp(string connection, string schema)
             yield return post;
     }
 
-    /// <summary>
-    /// Each post by an author the member follows, beside the follow it comes by, none where no post or no follow was
-    /// ever stored.
-    /// </summary>
+    /// <summary>Each stored post by an author the member follows, with the follow it comes by.</summary>
     private static async Task<IReadOnlyList<(Follow Follow, Post Post)>> FollowedPosts(
         string connection,
         string schema,

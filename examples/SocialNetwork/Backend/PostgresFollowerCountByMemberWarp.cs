@@ -8,10 +8,7 @@ using SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
 
 namespace SocialNetwork.Backend;
 
-/// <summary>
-/// A warp of <see cref="FollowerCountByMemberQuery"/> counting the followers of the member by statements on a Postgres
-/// schema.
-/// </summary>
+/// <summary>A warp of <see cref="FollowerCountByMemberQuery"/> that counts the followers in Postgres.</summary>
 public sealed class PostgresFollowerCountByMemberWarp(string connection, string schema)
     : ProjectionWarpEnvelope<FollowerCountByMemberQuery.Terms, int>(
         (terms, _, scopes) =>
@@ -24,7 +21,7 @@ public sealed class PostgresFollowerCountByMemberWarp(string connection, string 
             )
     )
 {
-    /// <summary>The number of followers of the member whose follows are in scope.</summary>
+    /// <summary>The number of followers of the member, counted within the scope of follows.</summary>
     private static async Task<int> FollowerCount(
         string connection,
         string schema,
@@ -37,7 +34,7 @@ public sealed class PostgresFollowerCountByMemberWarp(string connection, string 
             : (await FollowsOfMember(connection, schema, memberId))
                 .Count(followInScope.Compile());
 
-    /// <summary>The number of stored follows of the member, none where no follow was ever stored.</summary>
+    /// <summary>The number of stored follows of the member.</summary>
     private static async Task<int> StoredFollowerCount(string connection, string schema, Guid memberId)
     {
         var count = 0;
@@ -59,7 +56,7 @@ public sealed class PostgresFollowerCountByMemberWarp(string connection, string 
         return count;
     }
 
-    /// <summary>The stored follows of the member, none where no follow was ever stored.</summary>
+    /// <summary>The stored follows of the member.</summary>
     private static async Task<IReadOnlyList<Follow>> FollowsOfMember(string connection, string schema, Guid memberId)
     {
         var follows = new List<Follow>();

@@ -8,16 +8,13 @@ using SocialNetwork.Discussion.UseCases.Likes;
 
 namespace SocialNetwork.Backend;
 
-/// <summary>
-/// The social network kept in a Postgres schema, which keeps the like count of each post and answers its feed and
-/// counts by statements.
-/// </summary>
+/// <summary>The social network in a Postgres schema, which keeps a like count for each post.</summary>
 public sealed class PostgresSocialNetworkMemory : MemoryEnvelope
 {
     /// <summary>The table that keeps the like count of each post.</summary>
     private const string LIKE_COUNT_TABLE = "like_count";
 
-    /// <summary>The social network in the given schema of the database at the connection string.</summary>
+    /// <summary>The social network in a schema of a Postgres database, with its own warps.</summary>
     public PostgresSocialNetworkMemory(string connection, string schema)
         : this(
             connection,
@@ -27,7 +24,7 @@ public sealed class PostgresSocialNetworkMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>The social network in the given schema, which answers queries through the warps.</summary>
+    /// <summary>The social network in a schema of a Postgres database, whose queries the warps answer.</summary>
     public PostgresSocialNetworkMemory(string connection, string schema, IWarps warps)
         : this(
             connection,
@@ -38,7 +35,7 @@ public sealed class PostgresSocialNetworkMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>The social network in the given schema, whose like count table the creation makes once.</summary>
+    /// <summary>The social network in a schema, whose like count table is made once.</summary>
     private PostgresSocialNetworkMemory(string connection, string schema, IWarps warps, Lazy<Task> likeCountTableCreation)
         : base(
             new PostgresMemory(

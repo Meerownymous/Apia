@@ -9,8 +9,8 @@ using SocialNetwork.Discussion.UseCases.Likes.CountByPost;
 namespace SocialNetwork.Backend;
 
 /// <summary>
-/// A warp of <see cref="LikeCountByPostQuery"/> that reads the post's like count from a Postgres table, or counts the
-/// post's likes where their scope narrows them.
+/// A warp of <see cref="LikeCountByPostQuery"/> that reads the like count table, and counts the likes where a scope
+/// narrows them.
 /// </summary>
 public sealed class PostgresLikeCountByPostWarp(string connection, string schema)
     : ProjectionWarpEnvelope<LikeCountByPostQuery.Terms, int>(
@@ -27,7 +27,7 @@ public sealed class PostgresLikeCountByPostWarp(string connection, string schema
     /// <summary>The table that keeps the like count of each post.</summary>
     private const string LIKE_COUNT_TABLE = "like_count";
 
-    /// <summary>The number of likes of the post that are in scope.</summary>
+    /// <summary>The number of likes of the post, counted within the scope of likes.</summary>
     private static async Task<int> LikeCount(
         string connection,
         string schema,
@@ -40,7 +40,7 @@ public sealed class PostgresLikeCountByPostWarp(string connection, string schema
             : (await LikesOfPost(connection, schema, postId))
                 .Count(likeInScope.Compile());
 
-    /// <summary>The like count of the post that the table keeps, none where no like of it was ever stored.</summary>
+    /// <summary>The like count the table keeps for the post.</summary>
     private static async Task<int> KeptLikeCount(string connection, string schema, Guid postId)
     {
         var count = 0;
@@ -55,14 +55,14 @@ public sealed class PostgresLikeCountByPostWarp(string connection, string schema
             statement.Parameters.AddWithValue("post", postId);
             count = await statement.ExecuteScalarAsync() is int counted ? counted : 0;
         }
-        // The table stands from the first like stored; before that, there are none.
+        // The table exists from the first like stored; before that, there are none.
         catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UndefinedTable)
         {
         }
         return count;
     }
 
-    /// <summary>The stored likes of the post, none where no like was ever stored.</summary>
+    /// <summary>The stored likes of the post.</summary>
     private static async Task<IReadOnlyList<Like>> LikesOfPost(string connection, string schema, Guid postId)
     {
         var likes = new List<Like>();

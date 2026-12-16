@@ -6,8 +6,7 @@ using Xunit;
 namespace SocialNetwork.Tests.Surface;
 
 /// <summary>
-/// A use case takes the memorizing or the recall once at most, and the memory where it runs another use case in a
-/// narrowed one.
+/// A use case takes the memorizing or the recall once at most, and a memory only to run another use case within scopes.
 /// </summary>
 public sealed class UseCaseSurfaceTests
 {
@@ -31,7 +30,7 @@ public sealed class UseCaseSurfaceTests
             parameter => parameter.ParameterType == typeof(IMemory)
         );
 
-    /// <summary>Whether the use case is handed a function that makes another use case of a memory.</summary>
+    /// <summary>Whether the use case takes a function that makes another use case of a memory.</summary>
     private static bool RunsAnotherUseCase(Type useCase) =>
         useCase.GetConstructors()
             .SelectMany(constructor => constructor.GetParameters())
@@ -43,7 +42,7 @@ public sealed class UseCaseSurfaceTests
                 && IsUseCase(parameter.GetGenericArguments()[1])
             );
 
-    /// <summary>Whether the declared is the interface of a use case, of any wish and outcome.</summary>
+    /// <summary>Whether the declared interface is a use case, for any wish and outcome.</summary>
     private static bool IsUseCase(Type declared) =>
         declared.IsGenericType && declared.GetGenericTypeDefinition() == typeof(IUseCase<,>);
 

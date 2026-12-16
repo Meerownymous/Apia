@@ -20,6 +20,6 @@ public sealed class LikeCountByPost(IRecall discussion)
             );
     })
 {
-    /// <summary>A member's wish to see how many like a post.</summary>
+    /// <summary>A member's wish to know how many members like a post.</summary>
     public sealed record Wish(Guid MemberId, Guid PostId);
 }

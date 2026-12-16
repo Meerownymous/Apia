@@ -4,13 +4,10 @@ using SocialNetwork.Discussion.UseCases.Posts;
 
 namespace SocialNetwork.Discussion;
 
-/// <summary>
-/// Posts as the given member sees them: those for everyone, their own and those of the authors they follow, each
-/// changed by its author.
-/// </summary>
+/// <summary>Posts as a member sees them: those for everyone, their own and those of the authors they follow.</summary>
 public sealed class FollowerScope : ScopeEnvelope<Post>
 {
-    /// <summary>The posts as the member sees them who follows the authors of the given ids.</summary>
+    /// <summary>Posts as the member sees them who follows these authors.</summary>
     public FollowerScope(Guid memberId, IReadOnlyCollection<Guid> followedIds)
         : this(
             memberId,
@@ -39,7 +36,7 @@ public sealed class FollowerScope : ScopeEnvelope<Post>
     {
     }
 
-    /// <summary>The posts that the member sees who follows the authors.</summary>
+    /// <summary>The statement a post meets where the member who follows these authors sees it.</summary>
     private static Expression<Func<Post, bool>> SeenByMember(Guid memberId, IReadOnlyCollection<Guid> followedIds) =>
         post => post.Audience == Audience.Everyone || post.AuthorId == memberId || followedIds.Contains(post.AuthorId);
 }

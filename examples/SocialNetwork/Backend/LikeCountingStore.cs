@@ -5,7 +5,7 @@ using SocialNetwork.Discussion.UseCases.Likes;
 namespace SocialNetwork.Backend;
 
 /// <summary>
-/// A store of likes that queues, in the given session, the change of each post's like count that a write brings.
+/// A store of likes that keeps the like count of each post in the same transaction as the likes.
 /// </summary>
 public sealed class LikeCountingStore(
     IDocumentSession session, string table, Lazy<Task> tableCreation, IStore<Like> inner
@@ -18,9 +18,7 @@ public sealed class LikeCountingStore(
         (saved, removed, reads) => LikeCountingWrite(session, table, tableCreation, inner, saved, removed, reads)
     )
 {
-    /// <summary>
-    /// The write of the likes to the inner store, with the change of each post's like count queued in the session.
-    /// </summary>
+    /// <summary>The write of the likes, with the change of each post's like count.</summary>
     private static async Task LikeCountingWrite(
         IDocumentSession session,
         string table,
@@ -36,7 +34,7 @@ public sealed class LikeCountingStore(
             await Replaced(inner, saved, removed)
         );
         await inner.Write(saved, removed, reads);
-        // Created on a connection of its own, the table stands ahead of the transaction that writes to it.
+        // Created on a connection of its own, the table exists before the transaction that writes to it.
         await tableCreation.Value;
         if (changes.Count > 0)
             session.QueueSqlCommand(
@@ -63,10 +61,7 @@ public sealed class LikeCountingStore(
                 .ToListAsync();
     }
 
-    /// <summary>
-    /// The change of each post's like count, the saved likes counted in and the replaced ones out, sorted as Postgres
-    /// sorts their post ids.
-    /// </summary>
+    /// <summary>The change of each post's like count, in the order Postgres sorts the post ids.</summary>
     private static SortedDictionary<Guid, int> LikeCountChanges(IEnumerable<Like> saved, IEnumerable<Like> replaced) =>
         new(
             saved.Select(like => (like.PostId, Change: 1))

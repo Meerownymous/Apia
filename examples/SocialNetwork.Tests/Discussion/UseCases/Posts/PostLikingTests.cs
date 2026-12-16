@@ -243,7 +243,7 @@ public sealed class PostLikingTests
         Assert.Equal([RACERS], likeCounts.Distinct());
     }
 
-    /// <summary>The liking of a post in the recall and the memorizing, as the member who wishes it sees them.</summary>
+    /// <summary>The liking of a post, run as the member who wishes it sees the memory.</summary>
     private static IUseCase<PostLiking.Wish, OneOf<Like, NoSuchPost, AlreadyLiked>> ScopedLiking(
         IRecall recall,
         IMemorizing memorizing
