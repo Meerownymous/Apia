@@ -7,7 +7,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Apia\Apia.csproj" />
+      <!-- The analyzer of Apia reaches whoever uses this package alone. -->
+      <ProjectReference Include="..\Apia\Apia.csproj" PrivateAssets="contentfiles;build" />
     </ItemGroup>
 
 </Project>

@@ -21,6 +21,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\src\Apia.Rules\Apia.Rules.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
+        <ProjectReference Include="..\..\src\Apia.Modelling\Apia.Modelling.csproj" />
     </ItemGroup>
 
 </Project>

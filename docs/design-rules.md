@@ -425,6 +425,9 @@ public sealed class PostTagging(IMemorizing memorizing)
   read that a decision rests on goes by id through the recall of the branch, so the commit protects it. A read of
   another context's entity goes the same way, for an application keeps one memory and a bounded context is a scope over
   it (README, Modelling): `examples/SocialNetwork/SocialGraph/UseCases/Follows/Creation/FollowCreation.cs`.
+- What many may change at once is an entity for each event or each unit. A query counts them. A like is a `Like`, where
+  `post with { Likes = post.Likes + 1 }` stood. APIA7001 warns of the latter
+  ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
 - A bounded context is a memory scoped, `memory.Scoped(new DiscussionScopes())`, whose scopes let its use cases save and remove their own entities and read
   every other one: `examples/SocialNetwork/UseCases/ContextScopes.cs`. An entity kept in another system gets a store
   of its own in the one memory.
@@ -673,3 +676,10 @@ to it.
 | APIA6001 | fails | A query is made of terms that are a record named `Terms`, nested in that query. |
 | APIA6002 | fails | A warp is made for the `Terms` of a query of its own kind and result; only an abstract warp leaves them open as a type parameter. |
 | APIA6003 | fails | A query that declares `Terms` is made of a termed query of them. |
+
+`Apia.Modelling` goes out with the package of Apia. It runs on every project here, the analyzers and their tests
+excepted ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
+
+| ID | Build | Rule |
+| --- | --- | --- |
+| APIA7001 | warns | A saved entity gets no number and no collection made from its own old value. |
