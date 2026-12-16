@@ -251,6 +251,7 @@ In every file, tests and examples included; the analyzers APIA2001 to APIA2006 c
 - The simple word wins, and an example takes the place of an explanation.
 - A doc comment is one sentence. It says what the object is, in the words of its name, and adds one behaviour at most: the one a caller would expect otherwise. It leaves the parameters out, for the signature shows them.
 - A doc comment describes its object from outside. What runs inside it, who uses it and what comes before or after stay out. The reason a step needs stands in the body, as a `//` at that step. `/naming-review` reads every doc comment for this.
+- The title of an issue is an order and begins with its verb: "Add a dotnet template that sets up a use case".
 - An issue states its situation, then `## Why`, `## Wish` and `## Done when`. A pull request states `## What`, `## Why` and `## Verified`. An ADR states `## Decision`, `## Why`, `## Consequences` and `## Rejected`.
 - A special case stands in its ADR, and every other text links there. Advice on how to use the library stands in `README.md`.
 

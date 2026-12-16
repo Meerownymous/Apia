@@ -23,7 +23,8 @@ jobs:
       - run: scripts/prose-check readme README.md
 
   description:
-    if: github.event_name != 'push'
+    # An edit of the title alone leaves the text as it was, so it is checked no second time.
+    if: github.event_name != 'push' && (github.event.action != 'edited' || github.event.changes.body)
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
