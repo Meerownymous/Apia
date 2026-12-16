@@ -142,7 +142,8 @@ package. `AGENTS.md` is a copy from the day the project began.
 - A heading says the point of its section: "A warp makes a query fast".
 - A picture is an SVG in `docs/images`, animated by CSS alone, for GitHub runs no script in it. Violet is the business
   logic, teal the use case and its memory, orange the storage; data is a light dot, and an orange diamond of
-  storage technology carries it until the memory. A backend that is replaced is a muted orange.
+  storage technology carries it until the memory. A storage that is replaced is a muted orange, and a picture
+  says storage where the text says backend.
 - One or two sentences below a picture say what it shows.
 - Code in a text follows the layout of the code (`claude.md`, Layout): a `)` level with the line that opened its
   pair, and a line for each step.

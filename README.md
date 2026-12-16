@@ -125,9 +125,10 @@ public async Task Run_GivesThePostsOfTheAuthor()
 }
 ```
 
-## Ship it on another backend
+## Ship it on another storage backend
 
-The use cases stay as they are. Only the composition changes:
+A backend is where a memory keeps its entities: in RAM, in files or in a database. The use cases stay as they are, and
+the composition alone changes:
 
 ![The same use case and the same memory above RAM, files and Postgres](docs/images/backends.svg)
 
@@ -162,9 +163,9 @@ var inPostgres = new PostgresMemory(
 Every backend behaves the same ([ADR-0005](docs/adr/0005-every-backend-behaves-the-same.md)). So the test above
 holds for Postgres too.
 
-![A backend is swapped: storage-specific use cases are rewritten, use cases with Apia stay](docs/images/swap.svg)
+![The storage is swapped: storage-specific use cases are rewritten, use cases with Apia stay](docs/images/swap.svg)
 
-A new backend leaves storage-specific use cases with parts that no longer fit. With Apia the swap itself is the whole
+A new storage leaves storage-specific use cases with parts that no longer fit. With Apia the swap itself is the whole
 work.
 
 ## Ask a bigger question with a query
@@ -262,9 +263,9 @@ The use case asks the same query as before. In tests, `AnswerVerifyingWarps` che
 Details: [ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md),
 [ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md).
 
-![An optimized backend is swapped: three steps for a storage-specific use case, two with Apia](docs/images/swap-optimized.svg)
+![The storage of an optimized use case is swapped: three steps for a storage-specific use case, two with Apia](docs/images/swap-optimized.svg)
 
-On a new backend the use case works at once, for the query answers by itself, and a new warp makes it fast again.
+On a new storage the use case works at once, for the query answers by itself, and a new warp makes it fast again.
 
 ## Keep Ada to her own posts with a scope
 

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" width="680" height="350" role="img">
-<title>One use case on three backends</title>
+<title>One use case on three storage backends</title>
 <desc>The same use case rests on the same memory three times: above RAM, above files and above Postgres. Data passes the memory, and storage technology ends in it.</desc>
 <style>
 text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:18px;font-weight:500;fill:#fff;text-anchor:middle;dominant-baseline:central}
