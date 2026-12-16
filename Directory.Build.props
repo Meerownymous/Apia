@@ -36,4 +36,11 @@
                           ReferenceOutputAssembly="false" />
     </ItemGroup>
 
+    <!-- Apia.Modelling goes out with the package of Apia and warns of hot models; the code here is held to it too. -->
+    <ItemGroup Condition="'$(MSBuildProjectName)' != 'Apia.Rules' And '$(MSBuildProjectName)' != 'Apia.Rules.Tests' And '$(MSBuildProjectName)' != 'Apia.Modelling' And '$(MSBuildProjectName)' != 'Apia.Modelling.Tests'">
+        <ProjectReference Include="$(MSBuildThisFileDirectory)src/Apia.Modelling/Apia.Modelling.csproj"
+                          OutputItemType="Analyzer"
+                          ReferenceOutputAssembly="false" />
+    </ItemGroup>
+
 </Project>

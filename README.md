@@ -477,6 +477,15 @@ entities:
 | A unique name | A claim whose id is derived from the name. |
 | A count without a limit | One fact per event, and a query that counts them. |
 
+The package brings an analyzer that finds such an entity in your build. APIA7001 warns of this line:
+
+```csharp
+await branch.Save(post with { Likes = post.Likes + 1 });
+```
+
+A cart that only its owner fills is fine as it is. Suppress the warning there and say why. Details:
+[ADR-0062](docs/adr/0062-the-package-warns-of-a-hot-model.md).
+
 Measured on Postgres, likes a second on one post against likes as facts of their own:
 
 | Writers | 1 | 8 | 64 |

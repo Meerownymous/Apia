@@ -38,6 +38,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SocialNetwork", "examples\S
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SocialNetwork.Tests", "examples\SocialNetwork.Tests\SocialNetwork.Tests.csproj", "{7319181B-D469-46BC-846C-D2145B5C0180}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apia.Modelling", "src\Apia.Modelling\Apia.Modelling.csproj", "{962CC809-3E14-4B4A-A2BF-5961BE98AB6D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apia.Modelling.Tests", "tests\Apia.Modelling.Tests\Apia.Modelling.Tests.csproj", "{BC2F340D-E464-4F61-A0C4-C4C616B1FF95}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -104,6 +108,14 @@ Global
 		{7319181B-D469-46BC-846C-D2145B5C0180}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7319181B-D469-46BC-846C-D2145B5C0180}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7319181B-D469-46BC-846C-D2145B5C0180}.Release|Any CPU.Build.0 = Release|Any CPU
+		{962CC809-3E14-4B4A-A2BF-5961BE98AB6D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{962CC809-3E14-4B4A-A2BF-5961BE98AB6D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{962CC809-3E14-4B4A-A2BF-5961BE98AB6D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{962CC809-3E14-4B4A-A2BF-5961BE98AB6D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BC2F340D-E464-4F61-A0C4-C4C616B1FF95}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BC2F340D-E464-4F61-A0C4-C4C616B1FF95}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BC2F340D-E464-4F61-A0C4-C4C616B1FF95}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BC2F340D-E464-4F61-A0C4-C4C616B1FF95}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{843CFF1B-5326-4B99-A134-2E21CFC37213} = {0DB07B76-A82D-4940-A29F-109F8F9A80F6}

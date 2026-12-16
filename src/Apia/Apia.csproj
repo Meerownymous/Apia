@@ -11,4 +11,12 @@
         <PackageReference Include="System.Linq.Async" Version="6.*" />
     </ItemGroup>
 
+    <!-- The package hands its analyzer to every project that uses it. Directory.Build.props builds it first. -->
+    <ItemGroup>
+        <None Include="..\Apia.Modelling\bin\$(Configuration)\netstandard2.0\Apia.Modelling.dll"
+              Pack="true"
+              PackagePath="analyzers/dotnet/cs"
+              Visible="false" />
+    </ItemGroup>
+
 </Project>

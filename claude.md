@@ -188,6 +188,7 @@ Each question has turned a name down before.
 - A requirement is stated in the affirmative, and one that awaits is named in a variable above the chain: `known`.
 - The first requirement that fails answers with its refusal and `Then` stays unrun. A test holds each refusal to that.
 - A use case that writes reads through its branch alone. A read that a decision rests on goes by id through the recall of the branch: `branch.Recall().Entities<Post>().Entity(wish.PostId)`. A read of another context's entity goes the same way, for an application keeps one memory and a bounded context is a scope over it (README, Modelling).
+- What many may change at once is an entity of its own for each event or each unit, and a query counts them: a like is a `Like`, where `post with { Likes = post.Likes + 1 }` stood. APIA7001 warns of the latter (docs/adr/0062).
 - A bounded context is a memory scoped, `memory.Scoped(new DiscussionScopes())`, whose scopes let its use cases save and remove their own entities and read every other one: `examples/SocialNetwork/UseCases/ContextScopes.cs`. An entity kept in another system gets a store of its own in the one memory.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScope` per entity names the owner.
 - An application declares two interfaces of its own, `IUseCase` and `IAnswer`. A step that several use cases take is a private method in each.

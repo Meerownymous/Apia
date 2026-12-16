@@ -1,0 +1,45 @@
+---
+status: accepted
+---
+
+# The package warns of a hot model
+
+## Decision
+
+The package of Apia brings the analyzer `Apia.Modelling`. APIA7001 warns where a `with` gives a saved entity a number
+or a collection made from its own old value:
+
+```csharp
+post with { Likes = post.Likes + 1 }
+post with { LikedBy = [..post.LikedBy, reader] }
+```
+
+The message names both ways out: one entity for each event, or one for each unit of a limited supply.
+
+## Why
+
+A hot entity is a matter of the model, and every backend answers it with `Stale`. The build is the one text that every
+developer and every agent reads.
+
+## Consequences
+
+- It is a warning. A cart that its owner alone fills is right as it is, and the project suppresses the warning there.
+- The analyzer sees the shape alone. A status that many set at once passes.
+- The backends hand the analyzer on, so a project that names `Apia.Postgres` alone gets it.
+
+## Rejected
+
+- Hot entities named at the composition: the marker would make the hot model official, and a kind of entity is never
+  hot as a whole.
+- The rule in `Apia.Rules`: that project holds the style of this repo.
+- An error: the analyzer cannot count the writers.
+
+## Measured
+
+Three language models wrote nine use cases each, from the README without its section on modelling.
+
+| What they wrote | Warnings |
+| --- | --- |
+| Five hot changes: likes up and down, three times a stock | 5 |
+| Two carts with one writer each | 2 |
+| Every other change, such as a rename or a task done | 0 |
