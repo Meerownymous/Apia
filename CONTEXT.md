@@ -150,6 +150,10 @@ A **Query** returning many results.
 A **Query** returning one computed result.
 _Avoid_: View
 
+**Hot entity**:
+An **Entity** many writers decide on at once, so all but one are **Stale**. A vote, like or stock movement is an
+**Entity** of its own, and its count is a **Projection** answered through a **Warp**.
+
 **Warp**:
 A backend-specific implementation of a **Query**, chosen at composition, reaching the same answer by a
 shorter way. Is handed the **Scopes** it answers within and narrows every entity it reads by them. A **Query** it
