@@ -260,6 +260,7 @@ In every file, tests and examples included; the analyzers APIA2001 to APIA2006 c
 
 - A pattern or a bad spot that is pointed out is applied to every place, and written down here and in `docs/design-rules.md`.
 - A crash found on the way is fixed in the same change.
+- A report asks as a decision only what the user has to choose, with the choices. What is settled, chosen already or a limit stands as a note.
 
 ## Agent skills
 
