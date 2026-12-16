@@ -26,11 +26,9 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_Fails_ForAnIdentityNamingNoMember()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
-                $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+                $"{RequiredConnection()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
                 $"apia_{Guid.NewGuid():N}",
                 new EntityBlueprint<Post>(
                     new AsIdentity<Post>(post => post.PostId)
@@ -55,11 +53,9 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_Fails_ForABlobWhoseDetailsAnIdentityNamingNoMemberIdentifies()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
-                $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+                $"{RequiredConnection()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
                 $"apia_{Guid.NewGuid():N}",
                 new EntityBlueprint<Poster>(
                     new AsIdentity<Poster>(poster => poster.PosterId),
@@ -90,8 +86,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Entity_Fails_ForAnIdentityNamingNoMember()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var connection = RequiredConnection();
 
         await Assert.ThrowsAsync<InvalidOperationException>(
             () =>
@@ -111,11 +106,9 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Delete_Fails_ForAnIdentityNamingNoMember()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
-                $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+                $"{RequiredConnection()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
                 $"apia_{Guid.NewGuid():N}",
                 new EntityBlueprint<Post>(
                     new AsIdentity<Post>(post => post.PostId)
@@ -129,10 +122,8 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Entity_Finds_AnEntityWhoseIdentityClassNamesAMember()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var memory = new PostgresMemory(
-            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"{RequiredConnection()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
             new EntityBlueprint<Post>(new PostIdentity())
         );
@@ -152,12 +143,10 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Recall_Projection_AnswersThroughAWarpOfItsDocumentStore_AsTheFirstThingAskedAndAfter()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var authors = new List<Guid>();
         var author = Guid.NewGuid();
         var memory = new PostgresMemory(
-            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"{RequiredConnection()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
             documents =>
                 new EmptyWarps()
@@ -195,11 +184,9 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Entity_Answers_ThroughTheAddedStore_OfAMemoryOfAConnectionString()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var memory = new PostgresMemory(
-            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"{RequiredConnection()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
             _ => new EmptyWarps(),
             new EmptyChangeStagingStores<IDocumentSession>()
@@ -230,8 +217,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_Throws_WhereTheDocumentStoreNamesNoIdMember()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var connection = RequiredConnection();
         var branch = new PostgresMemory(
             DocumentStore.For(options =>
             {
@@ -263,8 +249,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_Throws_WhereTheDocumentStoreNamesAnotherIdMember()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var connection = RequiredConnection();
         var branch = new PostgresMemory(
             DocumentStore.For(options =>
             {
@@ -298,8 +283,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_IndexesTheMembers_WhereTheBlueprintNamesThem()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var connection = RequiredConnection();
         var schema = $"apia_{Guid.NewGuid():N}";
         var branch = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
@@ -331,8 +315,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Matching_ReadsTheIndex_ForAConditionOnAnIndexedMember()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var connection = RequiredConnection();
         var schema = $"apia_{Guid.NewGuid():N}";
         var branch = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
@@ -360,8 +343,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_WritesToMartensDefaultSchema()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var connection = RequiredConnection();
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -383,9 +365,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Entity_Finds_WhatAnotherMemorySaved_AsTheFirstThingAsked()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
-        var backend = new PostgresTheoryMemory(connection);
+        var backend = new PostgresTheoryMemory(RequiredConnection());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         var seedingBranch = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend)
@@ -406,8 +386,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Matching_ReadsThePrimaryKey_ForAConditionOnTheIdMember()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var connection = RequiredConnection();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -439,9 +418,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_Removes_AsTheFirstThingAskedOfAMemory()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
-        var backend = new PostgresTheoryMemory(connection);
+        var backend = new PostgresTheoryMemory(RequiredConnection());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         var seedingBranch = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend)
@@ -465,9 +442,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Entity_Answers_WhenManyReadsAreTheFirstThingAsked()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
-        var backend = new PostgresTheoryMemory(connection);
+        var backend = new PostgresTheoryMemory(RequiredConnection());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         var seedingBranch = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend)
@@ -500,8 +475,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_WaitsForItsTurn_WhereThePoolIsTaken()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var connection = RequiredConnection();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -549,8 +523,7 @@ public sealed class PostgresMemoryTests
         string setting, bool prepared
     )
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var connection = RequiredConnection();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -589,11 +562,9 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_All_HoldsNoMoreConnectionsThanTheBoundedPool()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
-                $"{connection};Timeout=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
+                $"{RequiredConnection()};Timeout=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
                 $"apia_{Guid.NewGuid():N}",
                 new EntityBlueprint<User>(user => user.UserId)
             )
@@ -624,11 +595,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_RunsThroughTheTurnItWasGiven()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = RequiredConnection();
         var flight = new List<int>();
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -661,11 +628,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_OpensNoMoreTransactionsAtOnce_ThanTheTurnAdmits()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = RequiredConnection();
         var flight = new List<int>();
         var memorizing = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -705,11 +668,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_CreatesTheTablesItNeeds_WhenTheTurnIsAsWideAsThePool()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = RequiredConnection();
         var memorizing = new DeterminismVerifyingMemory(
             new PostgresMemory(
                 DocumentStore.For(options =>
@@ -750,12 +709,10 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Recall_Projection_AsksTheQueryOnce()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
         var askings = new List<int>();
 
         await new PostgresMemory(
-            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"{RequiredConnection()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
             new ExampleBlueprint()
         ).Recall()
@@ -769,8 +726,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_IsStale_WhenAPostWasStoredThatAWarpCountsByAStatement()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var connection = RequiredConnection();
         var schema = $"apia_{Guid.NewGuid():N}";
         var author = Guid.NewGuid();
         var memorizing = new DeterminismVerifyingMemory(
@@ -816,11 +772,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_IsCommitted_AfterARefusalBetweenTwoRows()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = RequiredConnection();
         var schema = $"apia_{Guid.NewGuid():N}";
         var store = DocumentStore.For(options =>
         {
@@ -888,6 +840,167 @@ public sealed class PostgresMemoryTests
                 .Match(committed => true, _ => false)
         );
     }
+
+    [SkippableFact]
+    public async Task Entities_Entity_AnswersFromTheRecallDocuments()
+    {
+        var connection = RequiredConnection();
+        var recallDocuments = FreshSchemaDocuments(connection);
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
+        await Commit(
+            new PostgresMemory(recallDocuments, new EmptyWarps(), Guard(), new ExampleBlueprint()),
+            post
+        );
+
+        Assert.True(
+            await new PostgresMemory(
+                recallDocuments,
+                FreshSchemaDocuments(connection),
+                new EmptyWarps(),
+                Guard(),
+                new ExampleBlueprint()
+            ).Entities<Post>()
+                .Entity(post.PostId)
+                .Match(_ => true, _ => false)
+        );
+    }
+
+    [SkippableFact]
+    public async Task Branch_Commit_ReachesTheMemorizingDocumentsAlone()
+    {
+        var connection = RequiredConnection();
+        var recallDocuments = FreshSchemaDocuments(connection);
+        var memorizingDocuments = FreshSchemaDocuments(connection);
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
+        await Commit(
+            new PostgresMemory(recallDocuments, memorizingDocuments, new EmptyWarps(), Guard(), new ExampleBlueprint()),
+            post
+        );
+        var memorizingHolds = await Holds(memorizingDocuments, post);
+
+        Assert.Equal(
+            (true, false),
+            (memorizingHolds, await Holds(recallDocuments, post))
+        );
+    }
+
+    [SkippableFact]
+    public async Task Branch_Entities_ReadTheMemorizingDocuments()
+    {
+        var connection = RequiredConnection();
+        var memorizingDocuments = FreshSchemaDocuments(connection);
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
+        await Commit(
+            new PostgresMemory(memorizingDocuments, new EmptyWarps(), Guard(), new ExampleBlueprint()),
+            post
+        );
+
+        Assert.True(
+            await new PostgresMemory(
+                FreshSchemaDocuments(connection),
+                memorizingDocuments,
+                new EmptyWarps(),
+                Guard(),
+                new ExampleBlueprint()
+            ).NewBranch()
+                .Entities<Post>()
+                .Entity(post.PostId)
+                .Match(_ => true, _ => false)
+        );
+    }
+
+    [SkippableFact]
+    public async Task Entities_Entity_FindsNothing_ThroughRecallDocumentsThatOnlyRead_BeforeAnyTableStands()
+    {
+        var connection = RequiredConnection();
+        var schema = $"apia_{Guid.NewGuid():N}";
+
+        Assert.True(
+            await new PostgresMemory(
+                Documents(
+                    new NpgsqlConnectionStringBuilder(connection)
+                    {
+                        Options = "-c default_transaction_read_only=on"
+                    }.ConnectionString,
+                    schema
+                ),
+                Documents(connection, schema),
+                new EmptyWarps(),
+                Guard(),
+                new ExampleBlueprint()
+            ).Entities<Post>()
+                .Entity(Guid.NewGuid())
+                .Match(_ => false, notFound => true)
+        );
+    }
+
+    [SkippableFact]
+    public async Task Branch_Entities_FindWhatTheBranchStaged_WhereTheRecallHasDocumentsOfItsOwn()
+    {
+        var connection = RequiredConnection();
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
+        var branch = new PostgresMemory(
+            FreshSchemaDocuments(connection),
+            FreshSchemaDocuments(connection),
+            new EmptyWarps(),
+            Guard(),
+            new ExampleBlueprint()
+        ).NewBranch();
+        await branch.Save(post);
+
+        Assert.True(
+            await branch.Entities<Post>()
+                .Entity(post.PostId)
+                .Match(_ => true, _ => false)
+        );
+    }
+
+    /// <summary>The connection string the environment names, which skips the test where it names none.</summary>
+    private static string RequiredConnection()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(
+            connection.Length == 0,
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
+        return connection;
+    }
+
+    /// <summary>A Marten store over a fresh schema of the database, keeping posts under their ids.</summary>
+    private static IDocumentStore FreshSchemaDocuments(string connection) =>
+        Documents(connection, $"apia_{Guid.NewGuid():N}");
+
+    /// <summary>A Marten store over the schema of the database, keeping posts under their ids.</summary>
+    private static IDocumentStore Documents(string connection, string schema) =>
+        DocumentStore.For(options =>
+        {
+            options.Connection(connection);
+            options.AutoCreateSchemaObjects = AutoCreate.All;
+            options.DatabaseSchemaName = schema;
+            options.Schema.For<Post>()
+                .Identity(post => post.PostId);
+        });
+
+    /// <summary>A guard that admits four commits at once.</summary>
+    private static IGuard Guard() =>
+        new ProcessGuard(
+            new SemaphoreSlim(4, 4)
+        );
+
+    /// <summary>Commits the post through a new branch of the memory.</summary>
+    private static async Task Commit(IMemory memory, Post post)
+    {
+        var branch = memory.NewBranch();
+        await branch.Save(post);
+        await branch.Commit();
+    }
+
+    /// <summary>Whether a memory over the Marten store finds the post.</summary>
+    private static async Task<bool> Holds(IDocumentStore documents, Post post) => await
+        new PostgresMemory(documents, new EmptyWarps(), Guard(), new ExampleBlueprint())
+            .Entities<Post>()
+            .Entity(post.PostId)
+            .Match(_ => true, _ => false);
 
     /// <summary>
     /// The plan of Postgres for the posts of the author, with a scan of the whole table ruled out where another way is
