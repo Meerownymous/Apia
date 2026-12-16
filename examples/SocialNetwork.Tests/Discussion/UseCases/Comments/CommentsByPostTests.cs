@@ -17,7 +17,8 @@ public sealed class CommentsByPostTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_ListsTheCommentsOnThePost_OldestFirst(IFreshMemories memories)
     {
-        var discussion = new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes());
+        var discussion = memories.Memory()
+            .Scoped(new DiscussionScopes());
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         var postId = Guid.NewGuid();
         await new Scenario(
@@ -51,7 +52,8 @@ public sealed class CommentsByPostTests
     public async Task Run_AnswersNoSuchPost_WhenThereIsNone(IFreshMemories memories) =>
         Assert.True(
             await new CommentsByPost(
-                new ScopedMemory(memories.Memory(), new EmptyWarps(), new DiscussionScopes())
+                memories.Memory()
+                    .Scoped(new DiscussionScopes())
                     .Recall()
             ).Run(new(Guid.NewGuid()))
                 .Match(_ => false, noSuchPost => true)

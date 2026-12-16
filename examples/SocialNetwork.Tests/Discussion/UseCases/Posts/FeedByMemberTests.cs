@@ -57,7 +57,7 @@ public sealed class FeedByMemberTests
             ["newest", "between", "oldest"],
             (
                 await new FeedByMember(
-                    new ScopedMemory(memory, new EmptyWarps(), new DiscussionScopes())
+                    memory.Scoped(new DiscussionScopes())
                         .Recall()
                 ).Run(new(adaId))
             ).Select(post => post.Text)
@@ -84,7 +84,7 @@ public sealed class FeedByMemberTests
 
         Assert.Empty(
             await new FeedByMember(
-                new ScopedMemory(memory, new EmptyWarps(), new DiscussionScopes())
+                memory.Scoped(new DiscussionScopes())
                     .Recall()
             ).Run(new(adaId))
         );
@@ -100,7 +100,7 @@ public sealed class FeedByMemberTests
 
         Assert.Empty(
             await new FeedByMember(
-                new ScopedMemory(memory, new EmptyWarps(), new DiscussionScopes())
+                memory.Scoped(new DiscussionScopes())
                     .Recall()
             ).Run(new(Guid.NewGuid()))
         );

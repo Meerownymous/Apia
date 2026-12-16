@@ -974,9 +974,7 @@ public sealed class MemoryTests
         await branch.Commit();
 
         Assert.True(
-            await new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            await memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new AuthorScope(Guid.NewGuid())
@@ -1008,9 +1006,7 @@ public sealed class MemoryTests
         Assert.Equal(
             2,
             (
-                await new ScopedMemory(
-                    memory,
-                    new EmptyWarps(),
+                await memory.Scoped(
                     new EmptyScopes()
                         .With(
                             new AuthorScope(author)
@@ -1040,9 +1036,7 @@ public sealed class MemoryTests
         Assert.Equal(
             "mine",
             (
-                await new ScopedMemory(
-                    memory,
-                    new EmptyWarps(),
+                await memory.Scoped(
                     new EmptyScopes()
                         .With(
                             new AuthorScope(author)
@@ -1071,9 +1065,7 @@ public sealed class MemoryTests
         await branch.Commit();
 
         Assert.Empty(
-            await new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            await memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new AuthorScope(reader)
@@ -1099,9 +1091,7 @@ public sealed class MemoryTests
         );
         await seedingBranch.Commit();
         var branch =
-            new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new AuthorScope(author)
@@ -1138,9 +1128,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             0,
-            await new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            await memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new AuthorScope(Guid.NewGuid())
@@ -1174,9 +1162,7 @@ public sealed class MemoryTests
 
         Assert.Equal(
             0,
-            await new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            await memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new AuthorScope(author)
@@ -1206,9 +1192,7 @@ public sealed class MemoryTests
         Assert.Equal(
             "mine",
             (
-                await new ScopedMemory(
-                    memory,
-                    new EmptyWarps(),
+                await memory.Scoped(
                     new EmptyScopes()
                         .With(
                             new OwnerScope<Post>(post => post.AuthorId, author)

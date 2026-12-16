@@ -32,9 +32,7 @@ public sealed class StaleAnswersTests
     {
         IMemory memory = new RamMemory(new ExampleBlueprint());
         var branch =
-            new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new UsernameScope("Ada")

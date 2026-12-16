@@ -7,11 +7,11 @@ namespace Apia.Tests.Scope;
 public sealed class ChangeForbiddingScopeTests
 {
     [Fact]
-    public void Includes_IsTrue_WhereTheGivenScopeIncludesTheEntity() =>
+    public void CanRead_IsTrue_WhereTheGivenScopeLetsTheEntityBeRead() =>
         Assert.True(
             new ChangeForbiddingScope<Post>(
                 new UnrestrictedScope<Post>()
-            ).Includes(
+            ).CanRead(
                 new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch)
             )
         );

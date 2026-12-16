@@ -7,9 +7,9 @@ namespace Apia.Memory.Blobs;
 /// </summary>
 public sealed class BlobScope<TDetails, TBlob>(IScope<TDetails> details)
     : ScopeEnvelope<TBlob>(
-        entity => entity is IBlob<TDetails> blob && details.Includes(blob.Details()),
+        entity => entity is IBlob<TDetails> blob && details.CanRead(blob.Details()),
         entity => entity is IBlob<TDetails> blob && details.CanWrite(blob.Details()),
         entity => entity is IBlob<TDetails> blob && details.CanDelete(blob.Details()),
-        // A blob refuses every read by condition, so its scope decides by Includes.
+        // A blob refuses every read by condition, so its scope decides by CanRead.
         () => new None(typeof(TBlob))
     );

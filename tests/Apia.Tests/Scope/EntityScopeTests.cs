@@ -56,10 +56,10 @@ public sealed class EntityScopeTests
         );
 
     [Fact]
-    public void Includes_IsTrue_WhereNoScopeCoversTheEntity() =>
+    public void CanRead_IsTrue_WhereNoScopeCoversTheEntity() =>
         Assert.True(
             new EntityScope<Post>(new EmptyScopes())
-                .Includes(
+                .CanRead(
                     new Post(Guid.NewGuid(), Guid.NewGuid(), "anyone's", 0, DateTime.UnixEpoch)
                 )
         );

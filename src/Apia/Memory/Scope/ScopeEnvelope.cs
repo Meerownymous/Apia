@@ -5,7 +5,7 @@ namespace Apia.Memory.Scope;
 
 /// <summary>A scope that answers as the given functions do.</summary>
 public abstract class ScopeEnvelope<T>(
-    Func<T, bool> includes,
+    Func<T, bool> canRead,
     Func<T, bool> canWrite,
     Func<T, bool> canDelete,
     Func<OneOf<Expression<Func<T, bool>>, None>> condition
@@ -13,7 +13,7 @@ public abstract class ScopeEnvelope<T>(
     : IScope<T>
 {
     /// <summary>The scope that answers as the one given.</summary>
-    public ScopeEnvelope(IScope<T> inner) : this(inner.Includes, inner.CanWrite, inner.CanDelete, inner.Condition) { }
+    public ScopeEnvelope(IScope<T> inner) : this(inner.CanRead, inner.CanWrite, inner.CanDelete, inner.Condition) { }
 
     /// <summary>A scope whose entities may be read, saved and removed alike.</summary>
     public ScopeEnvelope(Func<T, bool> holds, Func<OneOf<Expression<Func<T, bool>>, None>> condition)
@@ -21,7 +21,7 @@ public abstract class ScopeEnvelope<T>(
     {
     }
 
-    public bool Includes(T entity) => includes(entity);
+    public bool CanRead(T entity) => canRead(entity);
 
     public bool CanWrite(T entity) => canWrite(entity);
 

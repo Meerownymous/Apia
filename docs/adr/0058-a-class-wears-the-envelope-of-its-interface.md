@@ -52,7 +52,7 @@ Release, 2 000 posts, the mean of two runs each, before and after in turn. "Afte
 | `IAllEntities.Entities`, which a recall asks once for an entity | 24 ns, 120 B | 35 ns, 256 B |
 | `IIdentities.Identity` | 12 ns, 40 B | 12 ns, 40 B |
 | `IScopes.Scope` | 5 ns, 0 B | 5 ns, 0 B |
-| `IScope.Includes` of an `OwnerScope` | 37 ns, 184 B | 37 ns, 184 B |
+| `IScope.CanRead` of an `OwnerScope` | 37 ns, 184 B | 37 ns, 184 B |
 | `IGuard.Run` | 18 ns, 0 B | 18 ns, 0 B |
 | File, point read | 69 µs, 12,9 kB | 59 µs, 9,8 kB |
 | Postgres, point read | 234 µs | 232 µs |

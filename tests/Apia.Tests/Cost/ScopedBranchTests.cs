@@ -55,9 +55,7 @@ public sealed class ScopedBranchTests
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
         var branch =
-            new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new AuthorScope(Guid.NewGuid())

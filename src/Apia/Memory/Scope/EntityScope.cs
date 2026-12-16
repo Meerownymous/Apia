@@ -8,7 +8,7 @@ public sealed class EntityScope<T>(IScopes scopes)
     : ScopeEnvelope<T>(
         entity =>
             scopes.Scope<T>()
-                .Match(scope => scope.Includes(entity), _ => true),
+                .Match(scope => scope.CanRead(entity), _ => true),
         entity =>
             scopes.Scope<T>()
                 .Match(scope => scope.CanWrite(entity), _ => false),

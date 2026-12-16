@@ -16,7 +16,8 @@ public sealed class FollowerCountByMemberTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_CountsEveryFollowerOfTheMember(IFreshMemories memories)
     {
-        var socialGraph = new ScopedMemory(memories.Memory(), new EmptyWarps(), new SocialGraphScopes());
+        var socialGraph = memories.Memory()
+            .Scoped(new SocialGraphScopes());
         var adaId = Guid.NewGuid();
         await new Scenario(
             new Seed<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), adaId)),
@@ -34,7 +35,8 @@ public sealed class FollowerCountByMemberTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesOutWhomTheMemberFollows(IFreshMemories memories)
     {
-        var socialGraph = new ScopedMemory(memories.Memory(), new EmptyWarps(), new SocialGraphScopes());
+        var socialGraph = memories.Memory()
+            .Scoped(new SocialGraphScopes());
         var adaId = Guid.NewGuid();
         await new Seed<Follow>(new(Guid.NewGuid(), adaId, Guid.NewGuid()))
             .Plant(socialGraph);
