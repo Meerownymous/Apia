@@ -13,7 +13,7 @@ the count moved, it forgets everything and asks the inner store.
 - Each read asks the count first, so an answer is never older than its count.
 - A read of all entities is remembered once it was read to its end.
 - `Versions`, `Matching` and `Write` go to the inner store.
-- An entity takes it with its blueprint: `new EntityBlueprint<Post>(post => post.PostId, new SeldomWrittenFeature())`.
+- An entity takes it with its blueprint: `new EntityBlueprint<Post>(post => post.PostId).SeldomWritten()`.
 
 ## Why
 

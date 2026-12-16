@@ -7,7 +7,7 @@ namespace Apia.Memory.Blueprint;
 
 /// <summary>
 /// A blueprint of one entity: <c>new EntityBlueprint&lt;Follow&gt;(follow => follow.FollowId, new
-/// EntityIndexes&lt;Follow&gt;(follow => follow.FollowedId), new BlobFeature(contents))</c>.
+/// EntityIndexes&lt;Follow&gt;(follow => follow.FollowedId)).WithBlobs(contents)</c>.
 /// </summary>
 public sealed class EntityBlueprint<T> : BlueprintEnvelope
 {
@@ -39,6 +39,29 @@ public sealed class EntityBlueprint<T> : BlueprintEnvelope
             new IdentitiesWith<T>(new EmptyIdentities(), identity),
             indexes,
             features
+        )
+    {
+    }
+
+    /// <summary>The given blueprint of the entity, with the feature as well.</summary>
+    public EntityBlueprint(EntityBlueprint<T> blueprint, IFeature feature)
+        : base(
+            () =>
+                new JoinedIdentities(
+                    blueprint.Identities(),
+                    feature.Identities<T>()
+                ),
+            blueprint.Indexes,
+            memory =>
+                feature.Imprinted<T>(
+                    blueprint.Identities(),
+                    blueprint.Imprinted(memory)
+                ),
+            (stores, counts) =>
+                feature.Decorated<T>(
+                    blueprint.Decorated(stores, counts),
+                    counts
+                )
         )
     {
     }

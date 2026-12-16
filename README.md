@@ -419,10 +419,8 @@ across regions or shards, stay outside one memory ([ADR-0008](docs/adr/0008-four
 Posts are read all day and written now and then. A memory answers their reads again, until a commit writes a post:
 
 ```csharp
-new EntityBlueprint<Post>(
-    post => post.PostId,
-    new SeldomWrittenFeature()
-)
+new EntityBlueprint<Post>(post => post.PostId)
+    .SeldomWritten()
 ```
 
 A read first asks how many commits wrote posts. A read of all 1 000 posts then takes 0.4 ms on Postgres, where it

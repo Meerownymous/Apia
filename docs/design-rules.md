@@ -255,6 +255,8 @@ new ScopedMemory(                // shows what its owner may see
 - Every type saved is one a reader need not learn. An object that no name fits is a sign that another one holds its
   work already.
 - A smart wraps: its body is one constructor call, or one call to a method that wraps. OutcomeSmarts alone awaits what it extends and passes one call on. A smart that would answer by logic of its own is an object: `new IsStorable(text).Holds()`, `new EntityScope<Post>(scopes).CanWrite(post)`.
+- What a memory does for one entity beyond storing it is a feature of that entity's blueprint (`IFeature`): `BlobFeature`, `SeldomWrittenFeature`. A new option of a memory looks there before it adds a constructor parameter.
+- A feature has a smart that hands it to the blueprint of its entity: `.SeldomWritten()`, `.WithBlobs(contents)`. The array of features in the constructor stays beside it.
 - A decorator, a scope or a test fixture that a second project would write again stands once, in the library or in
   `tests/Apia.Test.Shared`: `CommitDelayingMemorizing`, `OwnerScope`, `ChangeForbiddingScope`, and the fresh memories of
   every backend in `Apia.Test.Shared.Backends`. A project keeps what speaks its own domain.

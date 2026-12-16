@@ -1,6 +1,7 @@
 using Apia.Identity;
 using Apia.Memory.Blobs;
 using Apia.Memory.Blueprint;
+using Apia.Memory.Store;
 using Apia.Ram;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Counting;
@@ -63,6 +64,51 @@ public sealed class EntityBlueprintTests
         await branch.Commit();
 
         Assert.Single(posters);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Memory_KeepsTheRawDataOfABlob_InTheContentsItsSmartNames(ITheoryMemory backend)
+    {
+        var posters = new List<Guid>();
+        var branch = new EntityBlueprint<Poster>(poster => poster.PosterId)
+            .WithBlobs(
+                new RWChangeNotingContents(new RamContents(), posters, [])
+            ).In(backend)
+            .NewBranch();
+        await branch.Save<IBlob<Poster>>(
+            new AsBlob<Poster>(
+                new Poster(Guid.NewGuid(), "Night"),
+                new GivenContent(
+                    new MemoryStream([1])
+                )
+            )
+        );
+        await branch.Commit();
+
+        Assert.Single(posters);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Memory_AsksTheStoreOfPostsOnce_WhenTheirBlueprintIsSeldomWritten(ITheoryMemory backend)
+    {
+        var askedIds = new List<IReadOnlyCollection<Guid>>();
+        var memory = new EntityBlueprint<Post>(
+            post => post.PostId,
+            new IdNotingFeature(askedIds)
+        ).SeldomWritten()
+            .In(backend);
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
+        var branch = memory.NewBranch();
+        await branch.Save(post);
+        await branch.Commit();
+        askedIds.Clear();
+        foreach (var _ in Enumerable.Range(0, 3))
+            await memory.Entities<Post>()
+                .Entity(post.PostId);
+
+        Assert.Single(askedIds, ids => ids.Contains(post.PostId));
     }
 
     [SkippableTheory]
