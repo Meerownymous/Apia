@@ -7,7 +7,7 @@ namespace Apia.File;
 /// The given change staging stores, each store finishing an interrupted publication of its change set before it
 /// reads or writes.
 /// </summary>
-public sealed class PublicationFinishingChangeStagingStores(IChangeStagingStores<IFileChangeSet> inner, IGuard guard) : IChangeStagingStores<IFileChangeSet>
+public sealed class PublicationFinishingStagingStores(IChangeStagingStores<IFileChangeSet> inner, IGuard guard) : IChangeStagingStores<IFileChangeSet>
 {
     public OneOf<IStore<T>, None> Store<T>(IFileChangeSet changeSet) =>
         inner.Store<T>(

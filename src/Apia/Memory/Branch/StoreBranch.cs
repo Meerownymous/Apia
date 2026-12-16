@@ -44,7 +44,7 @@ public sealed class StoreBranch(
 
     public IRecall Recall() =>
         new QuestionNotingRecall(
-            new AllStoredAndStagedEntities(stores, staged),
+            new AllStoredStagedEntities(stores, staged),
             revisionNotingStores,
             staged,
             (question, snapshot) => questions.Push((question, snapshot))
@@ -158,7 +158,7 @@ public sealed class StoreBranch(
         {
             if (!await question.Result(
                 new AsRecall(
-                    new AllStoredAndStagedEntities(currentStores, snapshot)
+                    new AllStoredStagedEntities(currentStores, snapshot)
                 )
             ))
                 changedAnswers.Add(

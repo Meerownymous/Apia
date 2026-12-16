@@ -298,7 +298,7 @@ public sealed class ScopedUseCaseTests
                     new AsUseCase<Guid, IReadOnlyList<int>>(async _ =>
                         await scopedMemory.NewBranch()
                             .Aggregate(
-                                new PeakLoadsByEmployeesQuery([ada.EmployeeId, grace.EmployeeId], monday, monday)
+                                new PeakLoadsQuery([ada.EmployeeId, grace.EmployeeId], monday, monday)
                             ).Select(peakLoad => peakLoad.CapacityPercent)
                             .ToListAsync()
                     )

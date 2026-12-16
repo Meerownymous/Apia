@@ -10,7 +10,7 @@ using Apia.Tests.Identity;
 namespace Apia.Tests.Backend;
 
 /// <summary>Memories in files, each under a directory of its own, posts kept by a store of their own in a folder beside.</summary>
-public sealed class FreshFileMemoriesWithPostStore : IFreshMemories
+public sealed class PostStoreFileMemories : IFreshMemories
 {
     public IMemory Memory(IWarps warps) => Memory(warps, Contents());
 
@@ -24,13 +24,13 @@ public sealed class FreshFileMemoriesWithPostStore : IFreshMemories
         string directory,
         IWarps warps,
         IContents contents,
-        Func<IChangeStagingStores<IFileChangeSet>, IChangeStagingStores<IFileChangeSet>> postStoreAsAllStores
+        Func<IChangeStagingStores<IFileChangeSet>, IChangeStagingStores<IFileChangeSet>> postStoreAsStores
     ) =>
         new DeterminismVerifyingMemory(
             new FileMemory(
                 directory,
                 warps,
-                postStoreAsAllStores(
+                postStoreAsStores(
                     PostStore(directory)
                 ),
                 new ExampleBlueprint(contents)

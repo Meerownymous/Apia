@@ -45,7 +45,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - A method and a function have their own shapes (Methods and functions).
 - A private static method is named like an object, for what it represents: WithoutRevisions. Its doc comment describes that, the mechanism left to the code.
 - An adjective needs its noun, for a name read alone answers "what?": `Plain()` → `StoreMemory()`. A participle takes its noun from the argument: `Imprinted(memory)`. This holds for parameters and locals too: `rested` → `revisionReads`. The standing adjectives (Words) stand alone, and so does a bool, for it states a fact: `known`.
-- The analyzers APIA4001 and APIA4002 hold the build to the noun of the interface and capitals to constants alone. The rest is held by the questions below, ahead of the first build: a name that fails one is never shown.
+- The analyzers APIA4001 and APIA4002 hold the build to the noun of the interface and capitals to constants alone. APIA4009 warns of a name of more than four words. The rest is held by the questions below, ahead of the first build: a name that fails one is never shown.
 - A constant is written in capitals and named for the quantity or the thing it is, its unit included: MAX_LOG_BYTES, TURN_FILE_NAME. A constant is a `const`, and it alone is written in capitals. A number that stands for something is a constant, and one built from others spells the sum: LONG_DIGITS + 1.
 - A name leaves the word Type out, and so does every sentence about the domain: a doc comment, the glossary, a report. They speak of the entity, where the signature already says `<T>`: "The store of one entity" stands for "The store of entities of type T". What an `IBlueprint[]` hands over are `blueprints`. The analyzers APIA4003 and APIA4004 hold doc comments and names to it.
 - What an object belongs to is shown by the folder it stands in, and by where that folder stands. Its name and its doc comment leave it out.
@@ -119,7 +119,7 @@ Each question has turned a name down before.
 - Is the adjective true of its noun? TranslatableEntities → ConditionVerifyingEntities
 - Does it say which kind of object it is? GivenPostCount → GivenPostCountWarp, LabelsOfPost → BelongingTags
 - Does its noun belong to an interface it implements? AuthorScopes → AuthorScopeBundle
-- Does it name all the object gives? AllStagedEntities → AllStoredAndStagedEntities
+- Does it name all the object gives? AllStagedEntities → AllStoredStagedEntities
 - Does it tell the object from what it holds? EveryEntity → AlwaysTrue
 - Does it say what the object is, its making and mechanism left to the code? HandWrittenPostCount → GivenPostCountWarp
 - Does every word add something? FileEntityStore → FileStore

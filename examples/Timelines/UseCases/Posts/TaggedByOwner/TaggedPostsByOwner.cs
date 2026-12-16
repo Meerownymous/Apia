@@ -1,15 +1,15 @@
 using Apia.Memory;
 using Timelines.UseCases.Posts.SharedQueries;
 
-namespace Timelines.UseCases.Posts.ByOwnerAndTag;
+namespace Timelines.UseCases.Posts.TaggedByOwner;
 
 /// <summary>Lists the posts of the person that have a label across all their timelines, newest first.</summary>
-public sealed class PostsByOwnerAndTag(IRecall recall) : UseCaseEnvelope<PostsByOwnerAndTag.Wish, IReadOnlyList<PostAndLabels>>(
+public sealed class TaggedPostsByOwner(IRecall recall) : UseCaseEnvelope<TaggedPostsByOwner.Wish, IReadOnlyList<PostAndLabels>>(
     async wish =>
         await recall
             .Aggregate(
                 new PostsAndLabelsQuery(
-                    new PostsByOwnerAndTagQuery(wish.OwnerId, wish.Label)
+                    new TaggedPostsQuery(wish.OwnerId, wish.Label)
                 )
             ).ToListAsync()
 )

@@ -40,14 +40,14 @@ public sealed class FollowCreation(IMemorizing socialGraph)
     /// <summary>The follow the wish asks for.</summary>
     private static Follow NewFollow(Wish wish) =>
         new(
-            new FollowIdentityFromFollowerAndFollowed()
+            new FollowPairIdentity()
                 .Of(wish),
             wish.FollowerId,
             wish.FollowedId
         );
 
     /// <summary>The identity of a follow, one for each follower and followed, in that order.</summary>
-    private sealed class FollowIdentityFromFollowerAndFollowed() : IdentityEnvelope<Wish>(
+    private sealed class FollowPairIdentity() : IdentityEnvelope<Wish>(
         new AsIdentity<Wish>(wish =>
             new BytesIdentity()
                 .Of([..wish.FollowerId.ToByteArray(), ..wish.FollowedId.ToByteArray()])

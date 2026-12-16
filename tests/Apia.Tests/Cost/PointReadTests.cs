@@ -82,7 +82,7 @@ public sealed class PointReadTests
             new SharedDirectoryGuard(directory, ".apia.visible"),
             new IndexedEntityFiles<User>(
                 directory,
-                new BodySizeNotingEntityJson<User>(new SystemTextEntityJson<User>(), bodySizes)
+                new BodySizeNotingJson<User>(new SystemTextEntityJson<User>(), bodySizes)
             )
         ).Entity(
             Guid.ParseExact($"{stored:x32}", "N")

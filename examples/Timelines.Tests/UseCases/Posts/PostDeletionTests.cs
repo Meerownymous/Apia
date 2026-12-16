@@ -11,7 +11,7 @@ using Timelines.Tests.Scenarios;
 using Timelines.UseCases;
 using Timelines.UseCases.Images;
 using Timelines.UseCases.Posts;
-using Timelines.UseCases.Posts.ByOwnerAndTag;
+using Timelines.UseCases.Posts.TaggedByOwner;
 using Timelines.UseCases.Posts.Deletion;
 using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Timelines;
@@ -65,7 +65,7 @@ public sealed class PostDeletionTests
             .Run(new(travel.OwnerId, postId));
 
         Assert.Empty(
-            await new PostsByOwnerAndTag(memory.Recall())
+            await new TaggedPostsByOwner(memory.Recall())
                 .Run(new(travel.OwnerId, "city"))
         );
     }
@@ -120,7 +120,7 @@ public sealed class PostDeletionTests
         Assert.Equal(
             ["kept"],
             (
-                await new PostsByOwnerAndTag(memory.Recall())
+                await new TaggedPostsByOwner(memory.Recall())
                     .Run(new(travel.OwnerId, "city"))
             ).Select(listed => listed.Post.Text)
         );

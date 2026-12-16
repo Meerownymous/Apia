@@ -5,9 +5,9 @@ using Apia.Query;
 namespace ResourcePlanning.UseCases.Allocations.SharedQueries;
 
 /// <summary>The peak load of each of the employees from the first day through the last, both included.</summary>
-public sealed class PeakLoadsByEmployeesQuery(IReadOnlyCollection<Guid> employeeIds, DateOnly firstDay, DateOnly lastDay)
+public sealed class PeakLoadsQuery(IReadOnlyCollection<Guid> employeeIds, DateOnly firstDay, DateOnly lastDay)
     : AggregateQueryEnvelope<PeakLoad>(
-        new TermedAggregateQuery<PeakLoadsByEmployeesQuery.Terms, PeakLoad>(
+        new TermedAggregateQuery<PeakLoadsQuery.Terms, PeakLoad>(
             new Terms(employeeIds, firstDay, lastDay),
             (terms, recall) =>
                 PeakLoads(recall, terms.EmployeeIds.ToHashSet(), terms.FirstDay, terms.LastDay)

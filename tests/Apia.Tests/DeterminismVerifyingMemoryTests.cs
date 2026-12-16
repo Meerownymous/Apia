@@ -92,7 +92,7 @@ public sealed class DeterminismVerifyingMemoryTests
                         new RamMemory(
                             new EmptyWarps()
                                 .With(
-                                    new TimesAskedPostCountWarp([])
+                                    new AskCountWarp([])
                                 ),
                             new ExampleBlueprint()
                         )
@@ -439,7 +439,7 @@ public sealed class DeterminismVerifyingMemoryTests
             0,
             await memory.Recall()
                 .Projection(
-                    new AskReportingPostCountQuery(
+                    new AskReportingCountQuery(
                         author,
                         [],
                         async asked =>
@@ -469,7 +469,7 @@ public sealed class DeterminismVerifyingMemoryTests
             0,
             await branch.Recall()
                 .Projection(
-                    new AskReportingPostCountQuery(
+                    new AskReportingCountQuery(
                         author,
                         [],
                         async asked =>
@@ -498,7 +498,7 @@ public sealed class DeterminismVerifyingMemoryTests
             1,
             await branch.Recall()
                 .Projection(
-                    new AskReportingPostCountQuery(
+                    new AskReportingCountQuery(
                         post.AuthorId,
                         [],
                         async asked =>

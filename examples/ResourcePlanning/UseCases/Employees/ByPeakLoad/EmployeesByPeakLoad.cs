@@ -12,7 +12,7 @@ public sealed class EmployeesByPeakLoad(IRecall recall)
             .All()
             .ToDictionaryAsync(employee => employee.EmployeeId);
         return await recall.Aggregate(
-            new PeakLoadsByEmployeesQuery(employees.Keys, wish.FirstDay, wish.LastDay)
+            new PeakLoadsQuery(employees.Keys, wish.FirstDay, wish.LastDay)
         ).Select(peakLoad => new EmployeeAndPeakLoad(employees[peakLoad.EmployeeId], peakLoad))
             .OrderByDescending(loadedEmployee => loadedEmployee.PeakLoad.CapacityPercent)
             .ThenBy(loadedEmployee => loadedEmployee.Employee.Name)

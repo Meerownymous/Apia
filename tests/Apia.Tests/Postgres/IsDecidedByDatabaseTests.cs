@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-public sealed class IsDecidedByTheDatabaseTests
+public sealed class IsDecidedByDatabaseTests
 {
     [Fact]
     public void Holds_WhereTheSessionStoresAPlainDocument() =>
@@ -68,7 +68,7 @@ public sealed class IsDecidedByTheDatabaseTests
         session.Store(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch)
         );
-        return new IsDecidedByTheDatabase(session);
+        return new IsDecidedByDatabase(session);
     }
 
     private sealed class IdleListener : DocumentSessionListenerBase;

@@ -731,7 +731,7 @@ public sealed class MemoryTests
         Assert.Equal(
             3,
             await memory.Recall()
-                .Projection(new PostAndMeasurementCountQuery())
+                .Projection(new TotalCountQuery())
         );
     }
 

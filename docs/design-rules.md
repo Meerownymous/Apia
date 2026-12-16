@@ -29,7 +29,7 @@ build checks; a review holds the rest.
   is a `const`: `IdVerifyingIdentity` kept its compiled ids in a static table, and `EntityIdentities` now holds the one
   it compiles.
 - A helper that one class alone uses, and whose object stays inside it, is a private type nested in that class:
-  `PostTagging` holds its `TagIdentityFromPostAndLabel`.
+  `PostTagging` holds its `TagPairIdentity`.
 - Reflection is limited to type inspection.
 
 ### Interfaces
@@ -218,7 +218,7 @@ Each question has turned a name down before.
 | Is the adjective true of its noun? Conditions are translatable, and entities are read. | `TranslatableEntities`, `IndelibleAuthorScope` | `ConditionVerifyingEntities`, `DeletionForbiddingAuthorScope` |
 | Does it say which kind of object it is? | `GivenPostCount`, `LabelsOfPost` | `GivenPostCountWarp`, `BelongingTags` |
 | Does its noun belong to an interface it implements? | `AuthorScopes`, `IndexedEntities` | `AuthorScopeBundle`, `IndexedBodies` |
-| Does it name all the object gives? | `AllStagedEntities` | `AllStoredAndStagedEntities` |
+| Does it name all the object gives? | `AllStagedEntities` | `AllStoredStagedEntities` |
 | Does it tell the object from what the object holds? | `EveryEntity`, a condition | `AlwaysTrue` |
 | Does it say what the object is, its making and mechanism left to the code? | `HandWrittenPostCount`, `EntitiesByType` | `GivenPostCountWarp`, `AllEntities` |
 | Does every word add something? | `FileEntityStore`, `RetryingCommitStep` | `FileStore`, `RetryingCommit` |
@@ -376,7 +376,7 @@ new AsMemory(
   `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
 - A query that a warp answers and that asks with no values hands an empty `Terms`: `AllPostsQuery`.
 - A warp wears `AggregateWarpEnvelope` or `ProjectionWarpEnvelope`, made for the `Terms` of its query:
-  `NarrowFirstLatestPostsWarp`, `GivenAllPostsWarp`. It names those `Terms`; only an abstract warp leaves them open as a
+  `NarrowFirstPostsWarp`, `GivenAllPostsWarp`. It names those `Terms`; only an abstract warp leaves them open as a
   type parameter. It narrows every entity it reads past its recall, its results included and ahead of any limit, by the
   scopes it is handed: `new IsInScope<Post>(scopes)`. Where it asks for an entity whose scope states no condition, the
   query answers itself.
@@ -464,7 +464,7 @@ UseCases/
 │   └── ByPost/             VideoByPost
 ├── Posts/
 │   ├── Post, PostKind, PostContent, ContentKind, PostIdentity, NoSuchPost
-│   ├── ByOwnerAndTag/      PostsByOwnerAndTag, PostsByOwnerAndTagQuery
+│   ├── TaggedByOwner/      TaggedPostsByOwner, TaggedPostsQuery
 │   ├── ByTimeline/         PostsByTimeline
 │   ├── Deletion/           PostDeletion
 │   ├── Tagging/            PostTagging
@@ -575,7 +575,7 @@ public async Task<bool> Includes(Guid id) => await
 await recall
     .Aggregate(
         new PostsAndLabelsQuery(
-            new PostsByOwnerAndTagQuery(wish.OwnerId, wish.Label)
+            new TaggedPostsQuery(wish.OwnerId, wish.Label)
         )
     ).ToListAsync()
 ```
@@ -602,7 +602,7 @@ to it.
 
   | Object | A comment that needs the flow | A comment that describes the object |
   | --- | --- | --- |
-  | `AllStoredAndStagedEntities` | The entities a branch's recall reads: each one's staging over what its store holds. | The stored entities with the staged changes applied. |
+  | `AllStoredStagedEntities` | The entities a branch's recall reads: each one's staging over what its store holds. | The stored entities with the staged changes applied. |
   | `EmptyWarps` | Warps holding nothing yet: the start of every composition. | Warps that answer no query. |
   | `IFileChangeSet.Discard` | Deletes the files of the change set; a failed commit calls it. | Deletes the files of the change set and leaves every other as it stands. |
 
@@ -667,6 +667,7 @@ to it.
 | APIA4006 | fails | A method that gives back what it is handed is named for the change: `Imprinted(memory)`. |
 | APIA4007 | fails | A type is not named Handler, Producer or Factory. |
 | APIA4008 | fails | A doc comment is one sentence of twenty-five words at most, and says "the given" once at most. |
+| APIA4009 | warns | A name holds four words at most; a test, the `Tests` of a test class and a name taken from a base or an interface pass. |
 | APIA5001 | fails | A test class holds tests; a private static helper, a private nested type and a private constant pass. |
 | APIA5002 | fails | A test asserts once; a helper that asserts and `Assert.Multiple` count, and an assertion that only hands its value to another one does not. |
 | APIA6001 | fails | A query is made of terms that are a record named `Terms`, nested in that query. |

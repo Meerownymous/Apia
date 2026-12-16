@@ -6,7 +6,7 @@ using Marten.Services;
 namespace Apia.Postgres;
 
 /// <summary>The fact that the database alone can refuse what the session has queued.</summary>
-public sealed class IsDecidedByTheDatabase(IDocumentSession session)
+public sealed class IsDecidedByDatabase(IDocumentSession session)
     : FactEnvelope(() =>
         // A listener may queue more behind the last operation, and an event stream brings operations of its own.
         session.Listeners.Count == 0

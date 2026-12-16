@@ -56,7 +56,7 @@ public sealed class PostgresCommit(
             new PostgresStores(
                 session,
                 identities,
-                new AbsenceNotingChangeStagingStores(changeStagingStores, documents)
+                new AbsenceNotingStagingStores(changeStagingStores, documents)
             )
         ).Writes();
         foreach (var document in documents)
@@ -72,7 +72,7 @@ public sealed class PostgresCommit(
     {
         OneOf<Committed, Stale> outcome;
         // Where Marten has a say after the batch, the transaction waits for it and takes a round trip more.
-        var commitsInBatch = new IsDecidedByTheDatabase(session)
+        var commitsInBatch = new IsDecidedByDatabase(session)
             .Holds();
         var writesInBulk = session.PendingChanges.Operations()
             .Any(operation => operation is ChunkUpsertOperation);
@@ -140,7 +140,7 @@ public sealed class PostgresCommit(
         };
 
     /// <summary>The given change staging stores, noting every entity they hold none for.</summary>
-    private sealed class AbsenceNotingChangeStagingStores(IChangeStagingStores<IDocumentSession> inner, ICollection<Type> documents)
+    private sealed class AbsenceNotingStagingStores(IChangeStagingStores<IDocumentSession> inner, ICollection<Type> documents)
         : IChangeStagingStores<IDocumentSession>
     {
         public OneOf<IStore<T>, None> Store<T>(IDocumentSession session) =>

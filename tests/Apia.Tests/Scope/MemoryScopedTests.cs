@@ -155,7 +155,7 @@ public sealed class MemoryScopedTests
             memories.Memory(
                 new EmptyWarps()
                     .With(
-                        new StatementNotingAllPostsWarp(statements)
+                        new StatementNotingPostsWarp(statements)
                     )
             )
         ).Scoped(
@@ -183,7 +183,7 @@ public sealed class MemoryScopedTests
         await memories.Memory(
             new EmptyWarps()
                 .With(
-                    new StatementNotingAllPostsWarp(statements)
+                    new StatementNotingPostsWarp(statements)
                 )
         ).Scoped(
             new EmptyScopes()

@@ -76,7 +76,7 @@ public sealed class FileMemory(
             new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME)
         );
         var addedStores = new RememberingChangeStagingStores<IFileChangeSet>(
-            new PublicationFinishingChangeStagingStores(changeStagingStores, readers)
+            new PublicationFinishingStagingStores(changeStagingStores, readers)
         );
         var verifyingStores = new IdentityVerifyingStores(
             identities,

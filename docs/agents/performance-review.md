@@ -6,9 +6,9 @@ The repo's profile for the `performance-review` skill.
 
 | Backend | Infrastructure | Start | Skip signal |
 |---|---|---|---|
-| Ram (`FreshRamMemories`, `FreshRamMemoriesWithPostStore`) | none | — | — |
-| File (`FreshFileMemories`, `FreshFileMemoriesWithPostStore`) | a temp directory | — | — |
-| Postgres (`FreshPostgresMemories`, `FreshPostgresMemoriesWithPostStore`) | Postgres 16, container `apia-pg` | From the Terminal panel: `colima start`, then `docker start apia-pg`; the `docker run` in [build-and-test.md](build-and-test.md) only where the container is missing. Set `APIA_POSTGRES_CONNECTION`. | `Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set…`; a full run reports `Skipped: 0` |
+| Ram (`FreshRamMemories`, `PostStoreRamMemories`) | none | — | — |
+| File (`FreshFileMemories`, `PostStoreFileMemories`) | a temp directory | — | — |
+| Postgres (`FreshPostgresMemories`, `PostStorePostgresMemories`) | Postgres 16, container `apia-pg` | From the Terminal panel: `colima start`, then `docker start apia-pg`; the `docker run` in [build-and-test.md](build-and-test.md) only where the container is missing. Set `APIA_POSTGRES_CONNECTION`. | `Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set…`; a full run reports `Skipped: 0` |
 
 The `WithPostStore` row of each backend keeps `Post` in a store of its own: it measures the store seam of
 ADR-0008 on every backend.

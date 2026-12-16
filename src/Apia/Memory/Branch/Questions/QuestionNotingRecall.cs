@@ -74,7 +74,7 @@ public sealed class QuestionNotingRecall(
     /// <summary>The stores with these stagings over them.</summary>
     private IRecall Recall(IStagings snapshot) =>
         new AsRecall(
-            new AllStoredAndStagedEntities(stores, snapshot)
+            new AllStoredStagedEntities(stores, snapshot)
         );
 
     /// <summary>The given entities, streamed as queries of the recall.</summary>

@@ -60,7 +60,7 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
                     new PublicationAwaitingGuard(publication),
                     ownStores
                 ),
-                new TurnTakingChangeStagingStores<IWritingChangeSet>(commits, addedStores),
+                new TurnTakingStagingStores<IWritingChangeSet>(commits, addedStores),
                 changeSet
             )
         );

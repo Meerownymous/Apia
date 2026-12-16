@@ -35,7 +35,7 @@ public sealed class EntityBlueprintTests
             new EntityBlueprint<Poster>(
                 poster => poster.PosterId,
                 new BlobFeature(
-                    new WriteAndRemovalNotingContents(new RamContents(), posters, [])
+                    new RWChangeNotingContents(new RamContents(), posters, [])
                 )
             ),
             new EntityBlueprint<Scan>(
@@ -66,7 +66,7 @@ public sealed class EntityBlueprintTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(MemberlessIdentityTheoryMemoryBundle))]
+    [ClassData(typeof(MemberlessIdentityMemoryBundle))]
     public async Task Memory_FindsABlob_UnderTheIdAHandWrittenIdentityDerives(ITheoryMemory backend)
     {
         var memory = new EntityBlueprint<Poster>(

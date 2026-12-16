@@ -2,13 +2,13 @@ using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
 using Timelines.Tests.Backend;
 using Timelines.Tests.Scenarios;
-using Timelines.UseCases.Posts.ByOwnerAndTag;
+using Timelines.UseCases.Posts.TaggedByOwner;
 using Timelines.UseCases.Timelines;
 using Xunit;
 
 namespace Timelines.Tests.UseCases.Posts;
 
-public sealed class PostsByOwnerAndTagTests
+public sealed class TaggedPostsByOwnerTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
@@ -42,7 +42,7 @@ public sealed class PostsByOwnerAndTagTests
         Assert.Equal(
             ["Sachertorte", "Café Central"],
             (
-                await new PostsByOwnerAndTag(memory.Recall())
+                await new TaggedPostsByOwner(memory.Recall())
                     .Run(new(person, "vienna"))
             ).Select(listed => listed.Post.Text)
         );
@@ -74,7 +74,7 @@ public sealed class PostsByOwnerAndTagTests
         Assert.Equal(
             ["mine"],
             (
-                await new PostsByOwnerAndTag(memory.Recall())
+                await new TaggedPostsByOwner(memory.Recall())
                     .Run(new(person, "x"))
             ).Select(listed => listed.Post.Text)
         );
@@ -92,7 +92,7 @@ public sealed class PostsByOwnerAndTagTests
         ).Plant(memory);
 
         Assert.Empty(
-            await new PostsByOwnerAndTag(memory.Recall())
+            await new TaggedPostsByOwner(memory.Recall())
                 .Run(new(travel.OwnerId, "city"))
         );
     }

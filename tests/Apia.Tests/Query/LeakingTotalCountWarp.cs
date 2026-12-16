@@ -5,10 +5,10 @@ using Apia.Tests.Entities;
 namespace Apia.Tests.Query;
 
 /// <summary>
-/// A warp of <see cref="PostAndMeasurementCountQuery"/> answering zero, which asks the scope of posts and leaves
+/// A warp of <see cref="TotalCountQuery"/> answering zero, which asks the scope of posts and leaves
 /// measurements out.
 /// </summary>
-public sealed class LeakingPostAndMeasurementCountWarp() : ProjectionWarpEnvelope<PostAndMeasurementCountQuery.Terms, int>(
+public sealed class LeakingTotalCountWarp() : ProjectionWarpEnvelope<TotalCountQuery.Terms, int>(
     (_, _, scopes) =>
     {
         new IsInScope<Post>(scopes)
