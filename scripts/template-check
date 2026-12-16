@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Packs the library and its templates, starts a project from each template and runs the tests of the new project.
+set -euo pipefail
+
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+version="0.0.0-check"
+
+for project in src/Apia src/Apia.Ram templates/Apia.Templates.csproj; do
+    dotnet pack "$repo/$project" --configuration Release --output "$work/packages" -p:Version="$version"
+done
+
+# A cache of its own keeps the packages of this check out of the cache of the machine.
+cat > "$work/nuget.config" <<CONFIG
+<configuration>
+    <config><add key="globalPackagesFolder" value="$work/cache" /></config>
+    <packageSources><add key="check" value="$work/packages" /></packageSources>
+</configuration>
+CONFIG
+
+dotnet new install "$work/packages/Apia.Templates.$version.nupkg" --debug:custom-hive "$work/hive"
+cd "$work"
+dotnet new apia-agents --output Existing --debug:custom-hive "$work/hive"
+
+# The advice a project already has stays as it is.
+echo "ours" > Existing/AGENTS.md
+if dotnet new apia-agents --output Existing --debug:custom-hive "$work/hive"; then
+    echo "apia-agents wrote over an AGENTS.md" >&2
+    exit 1
+fi
+grep -qx "ours" Existing/AGENTS.md
+
+# A name with a dot or a dash is one that C# does not take as it is.
+for name in Shop My.Shop my-shop; do
+    dotnet new apia --name "$name" --apiaVersion "$version" --debug:custom-hive "$work/hive"
+    dotnet test "$name" -warnaserror
+done

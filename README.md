@@ -610,6 +610,30 @@ asks its queries again ([ADR-0061](docs/adr/0061-a-postgres-memory-reads-on-a-re
 Pool sizes and settings: [ADR-0027](docs/adr/0027-a-postgres-memory-is-composed-from-a-connection-string.md),
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md).
 
+## Start a project
+
+Two templates in `templates` start you off:
+
+| Command | Gives |
+|---|---|
+| `dotnet new apia -n Shop` | Two use cases, their tests and an `AGENTS.md` |
+| `dotnet new apia-agents` | The `AGENTS.md` alone, for a project that exists |
+
+The templates and the packages are packed from this repository:
+
+```bash
+for project in Apia Apia.Ram; do
+    dotnet pack src/$project -o packages
+done
+dotnet pack templates/Apia.Templates.csproj -o packages
+dotnet nuget add source "$PWD/packages" --name apia
+dotnet new install packages/Apia.Templates.1.0.0.nupkg
+```
+
+An agent reads `AGENTS.md` and copies the code beside it. An `AGENTS.md` that a project already has stays as it is.
+Details:
+[ADR-0063](docs/adr/0063-a-project-starts-from-a-template.md).
+
 ## Testing
 
 Test a use case on a `RamMemory`. `DeterminismVerifyingMemory` fails where a query answers differently the second

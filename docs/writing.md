@@ -26,6 +26,7 @@ to the forms and the limits.
 | ADR | `## Decision`, `## Why`, `## Consequences`, `## Rejected` | 250 words |
 | README section | a user story, text, code, a link to the ADR | 4 sentences in a row, 72 characters in a line of code |
 | Entry in a standing document | | 2 sentences |
+| Entry in `templates/apia/AGENTS.md` | a question or a rule, a table or code where one helps | 2 sentences |
 
 Code blocks, tables and links count for nothing. An ADR that describes a format on disk or a measurement keeps that
 in a block `## Format` or `## Measured`, which is free of the limit.
@@ -115,6 +116,17 @@ Only the warp knows what it reads.
 - The warp lists what it reads: the list travelled through every object.
 - A source generator: every query partial, one more project.
 ```
+
+## AGENTS.md of the template
+
+`templates/apia/AGENTS.md` goes into the projects of others. It is the one place where advice for their agents is
+collected. An entry stands there when all of this holds:
+
+- A language model made the mistake, in a probe or at work. The pull request that adds the entry names it.
+- The build leaves it open. A warning comes once the model is written, and a missing name leaves out its namespace.
+
+What the build can say by itself is a rule in `Apia.Modelling`, for a rule reaches a project with every update of the
+package. `AGENTS.md` is a copy from the day the project began.
 
 ## README
 

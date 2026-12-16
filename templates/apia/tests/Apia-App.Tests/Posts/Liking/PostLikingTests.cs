@@ -1,0 +1,88 @@
+using Apia;
+using Apia.Memory;
+using Apia.Memory.Branch;
+using Apia.Ram;
+using Apia_App.Likes.CountByPost;
+using Apia_App.Posts;
+using Apia_App.Posts.Liking;
+using Xunit;
+
+namespace Apia_App.Tests.Posts.Liking;
+
+public sealed class PostLikingTests
+{
+    [Fact]
+    public async Task Run_SavesTheLike()
+    {
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "Hello");
+        var memory = await MemoryWith(post);
+        await new PostLiking(memory.Memorizing())
+            .Run(new(Guid.NewGuid(), post.PostId));
+        Assert.Equal(
+            1,
+            await LikeCount(memory, post)
+        );
+    }
+
+    [Fact]
+    public async Task Run_SavesOneLikeForEachReader()
+    {
+        var adaId = Guid.NewGuid();
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "Hello");
+        var memory = await MemoryWith(post);
+        var liking = new PostLiking(memory.Memorizing());
+        await liking.Run(new(adaId, post.PostId));
+        await liking.Run(new(adaId, post.PostId));
+        Assert.Equal(
+            1,
+            await LikeCount(memory, post)
+        );
+    }
+
+    [Fact]
+    public async Task Run_RefusesAPostThatNobodyWrote() =>
+        Assert.True(
+            await new PostLiking(
+                new RamMemory(new ApplicationBlueprint())
+                    .Memorizing()
+            ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
+                .Match(_ => false, noSuchPost => true, _ => false)
+        );
+
+    [Fact]
+    public async Task Run_SavesTheLikesOfTwoReadersAtOnce()
+    {
+        var adaId = Guid.NewGuid();
+        var bobId = Guid.NewGuid();
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "Hello");
+        var memory = await MemoryWith(post);
+        await new PostLiking(
+            // Bob's like runs whole between the reads and the commit of Ada's.
+            new CommitDelayingMemorizing(
+                memory.Memorizing(),
+                () =>
+                    new PostLiking(memory.Memorizing())
+                        .Run(new(bobId, post.PostId))
+            )
+        ).Run(new(adaId, post.PostId));
+        Assert.Equal(
+            2,
+            await LikeCount(memory, post)
+        );
+    }
+
+    /// <summary>A memory that holds the post.</summary>
+    private static async Task<IMemory> MemoryWith(Post post)
+    {
+        var memory = new RamMemory(new ApplicationBlueprint());
+        var branch = memory.NewBranch();
+        await branch.Save(post);
+        await branch.Commit();
+        return memory;
+    }
+
+    /// <summary>The number of likes the memory holds of the post.</summary>
+    private static Task<int> LikeCount(IMemory memory, Post post) =>
+        new LikeCountByPost(memory.Recall())
+            .Run(new(post.PostId));
+}
