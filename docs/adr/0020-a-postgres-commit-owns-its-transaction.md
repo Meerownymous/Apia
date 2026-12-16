@@ -4,6 +4,8 @@ status: accepted
 
 # A Postgres commit owns its transaction
 
+Amended by [ADR-0057](0057-a-postgres-commit-goes-out-with-its-batch.md): the batch has the `COMMIT`.
+
 ## Decision
 
 A commit on Postgres opens its serializable transaction itself. It gives the transaction to the Marten session and

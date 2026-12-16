@@ -4,6 +4,9 @@ status: accepted
 
 # File commits that wait together share one flush
 
+Amended by [ADR-0055](0055-a-flushed-file-commit-settles-what-its-log-replaced.md): replaced bytes are erased
+after the flush.
+
 ## Decision
 
 On the file backend a commit appends its frame inside its turn and flushes the log after it.

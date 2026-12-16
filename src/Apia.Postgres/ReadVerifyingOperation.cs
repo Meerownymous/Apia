@@ -16,54 +16,84 @@ namespace Apia.Postgres;
 /// </summary>
 public sealed class ReadVerifyingOperation(IDocumentType mapping, Reads reads) : IStorageOperation
 {
+    // BatchCommittingTransformOperation asks the setting, which says yes for the rest of the transaction.
+    private const string MOVED_READ_SETTING = "apia.moved_read";
+
     // Marten's interface asks for the property; it names the entities whose table is asked.
     public Type DocumentType => mapping.DocumentType;
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
     {
+        // The stored rows are read through the key ahead of the comparison, so the transaction depends on them alone.
         builder.Append(
-            $"select d.id, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d where d.id = any("
+            $"with stored as materialized (select d.id, d.{mapping.Metadata.Version.Name} as version "
+            + $"from {mapping.TableName.QualifiedName} d where d.id = any("
         );
         builder.AppendParameter(
             new ReadIds(reads)
                 .ToArray()
         );
         builder.Append(")");
-        if (mapping.TenancyStyle != TenancyStyle.Conjoined)
-            return;
-        builder.Append($" and d.{mapping.Metadata.TenantId.Name} = ");
-        builder.AppendParameter(session.TenantId);
+        if (mapping.TenancyStyle == TenancyStyle.Conjoined)
+        {
+            builder.Append($" and d.{mapping.Metadata.TenantId.Name} = ");
+            builder.AppendParameter(session.TenantId);
+        }
+        // The answer is one row: Npgsql loses count of its prepared statements where a batch fails between two rows.
+        builder.Append(
+            ") select coalesce(array_agg(r.id), '{}'), "
+            + $"case when count(*) > 0 then set_config('{MOVED_READ_SETTING}', 'yes', true) end from unnest("
+        );
+        builder.AppendParameter(
+            reads.Found.Keys.Concat(reads.Absent)
+                .ToArray()
+        );
+        builder.Append(", ");
+        // The version of all zeroes stands for an absent entity.
+        builder.AppendParameter(
+            reads.Found.Values.Concat(
+                reads.Absent.Select(_ => Guid.Empty)
+            ).ToArray()
+        );
+        builder.Append(
+            ") as r(id, version) left join stored on stored.id = r.id "
+            + $"where coalesce(stored.version, '{Guid.Empty}') <> r.version"
+        );
     }
 
     public void Postprocess(DbDataReader reader, IList<Exception> exceptions)
     {
-        var stored = new Dictionary<Guid, Guid>();
-        while (reader.Read())
-            stored[reader.GetGuid(0)] = reader.GetGuid(1);
-        Report(stored, exceptions);
+        reader.Read();
+        Report(
+            reader.GetFieldValue<Guid[]>(0),
+            exceptions
+        );
     }
 
     public async Task PostprocessAsync(DbDataReader reader, IList<Exception> exceptions, CancellationToken token)
     {
-        var stored = new Dictionary<Guid, Guid>();
-        while (await reader.ReadAsync(token))
-            stored[reader.GetGuid(0)] = reader.GetGuid(1);
-        Report(stored, exceptions);
+        await reader.ReadAsync(token);
+        Report(
+            await reader.GetFieldValueAsync<Guid[]>(0, token),
+            exceptions
+        );
     }
 
     public OperationRole Role() => OperationRole.Other;
 
-    /// <summary>Adds the refusal to the batch's exceptions where the stored versions contradict a read.</summary>
-    private void Report(IReadOnlyDictionary<Guid, Guid> stored, IList<Exception> exceptions)
+    /// <summary>Adds the refusal to the batch's exceptions where a read has moved.</summary>
+    private void Report(Guid[] movedIds, IList<Exception> exceptions)
     {
-        var movedReads = new StaleIds(reads, stored)
-            .Select(id => new Changed(mapping.DocumentType, id))
-            .ToList();
-        if (movedReads.Count > 0)
+        if (movedIds.Length > 0)
             exceptions.Add(
                 new DBConcurrencyException($"A read of {mapping.DocumentType.Name} has moved since the branch made it.")
                 {
-                    Data = { [typeof(Changed)] = movedReads }
+                    Data =
+                    {
+                        [typeof(Changed)] = movedIds.Distinct()
+                            .Select(id => new Changed(mapping.DocumentType, id))
+                            .ToList()
+                    }
                 }
             );
     }

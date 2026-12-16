@@ -26,7 +26,7 @@ public sealed class StoreBranch(
     // A branch lives for one request, so what it keeps begins as small as it can.
     private readonly IStores revisionNotingStores = new RevisionNotingStores(stores, identities, revisions);
     private readonly ConcurrentStack<(IProjectionQuery<bool> Question, IStagings Snapshot)> questions = new();
-    private readonly ConcurrentDictionary<Type, Action<IStagings>> renewals = new(1, 1);
+    private readonly ConcurrentDictionary<Type, Action<IStagings>> renewals = new(1, 2);
     private readonly Lazy<Guid> revisionId = new(RandomRevisionId);
 
     /// <summary>The branch that stages its entities under the ids of these identities.</summary>

@@ -32,46 +32,47 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
         (
             Logged(logState).Entries
                 .TryGetValue(id, out var entry)
-                    ? entry.Match<Task<OneOf<Versioned<T>, NotFound>>>(
-                        async place =>
-                            new Versioned<T>(
-                                json.Entity(
-                                    await Bytes(place)
-                                ),
-                                place.Version
-                            ),
-                        _ =>
-                            Task.FromResult<OneOf<Versioned<T>, NotFound>>(
-                                new NotFound(id)
-                            )
+                    ? Task.FromResult(
+                        entry.Match<OneOf<Versioned<T>, NotFound>>(
+                            place => StoredEntity(place),
+                            _ => new NotFound(id)
+                        )
                     )
                     : Indexed(id)
         );
 
     /// <summary>The entity as the index holds it under this id.</summary>
-    private async Task<OneOf<Versioned<T>, NotFound>> Indexed(Guid id)
+    private async Task<OneOf<Versioned<T>, NotFound>> Indexed(Guid id) =>
+        (await idIndex.Value.Places([id])).Places
+            .TryGetValue(id, out var stored)
+                ? StoredEntity(stored)
+                : new NotFound(id);
+
+    /// <summary>The entity lying at a place.</summary>
+    private Versioned<T> StoredEntity(StoredPlace place)
     {
-        var indexState = await idIndex.Value.Places([id]);
-        return indexState.Places.TryGetValue(id, out var stored)
-            ? new Versioned<T>(
-                json.Entity(
-                    await Bytes(stored)
-                ),
-                stored.Version
-            )
-            : new NotFound(id);
+        using var held = Handle(place.File);
+        return StoredEntity(held, place);
     }
+
+    /// <summary>The entity lying at a place of the file held open.</summary>
+    private Versioned<T> StoredEntity(SafeFileHandle held, StoredPlace place) =>
+        new(
+            json.Entity(
+                Bytes(held, place)
+            ),
+            place.Version
+        );
 
     public async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids, LogState logState)
     {
         var entries = Logged(logState).Entries;
-        var versions = (
-            await idIndex.Value.Places(
-                ids.Where(id => !entries.ContainsKey(id))
-                    .ToList()
-            )
-        ).Places
-            .ToDictionary(place => place.Key, place => place.Value.Version);
+        var indexedIds = ids.Where(id => !entries.ContainsKey(id))
+            .ToList();
+        var versions = indexedIds.Count == 0
+            ? new Dictionary<Guid, Guid>()
+            : (await idIndex.Value.Places(indexedIds)).Places
+                .ToDictionary(place => place.Key, place => place.Value.Version);
         foreach (var id in ids.Where(entries.ContainsKey))
             entries[id].Switch(place => versions[id] = place.Version, _ => { });
         return versions;
@@ -81,17 +82,47 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
     {
         var entries = Logged(logState);
         var indexState = await idIndex.Value.Entities();
+        return Marked(
+            entries,
+            indexState.Generation,
+            logState,
+            (marks, log) => Streamed(indexState.Entities, entries, marks, log)
+        );
+    }
+
+    public async Task<IAsyncEnumerable<Versioned<T>>> Holding(MemberValues asked, LogState logState)
+    {
+        var entries = Logged(logState);
+        var generation = (await idIndex.Value.Places([])).Generation;
+        OneOf<MemberIds, IndexedBodies> index = memberIds.TryGetValue(asked.Member, out var known) && known.Generation == generation
+            ? known
+            : await idIndex.Value.Entities();
+        return Marked(
+            entries,
+            generation,
+            logState,
+            (marks, log) => Held(asked, index, entries, marks, log)
+        );
+    }
+
+    /// <summary>
+    /// The stream over a state that marks show as being read; its bytes stay as they are until the marks are let go.
+    /// </summary>
+    private IAsyncEnumerable<Versioned<T>> Marked(
+        EntityLog entries,
+        long generation,
+        LogState logState,
+        Func<IReadOnlyList<IDisposable>, OneOf<SafeFileHandle, None>, IAsyncEnumerable<Versioned<T>>> entities
+    )
+    {
         Directory.CreateDirectory(directory);
-        // The marks show that this state is still read, the index's own and the log's, and its bytes stay as they are
-        // until the marks are let go. Opened for reading, they are locked on every file system .NET locks at all.
+        // Opened for reading, the marks are locked on every file system .NET locks at all.
         var marks = new List<IDisposable> { Mark(
-            Path.Combine(directory, $"{name.Value}.{Math.Max(entries.Sequence, indexState.Generation)}.reading")
+            Path.Combine(directory, $"{name.Value}.{Math.Max(entries.Sequence, generation)}.reading")
         ) };
         try
         {
-            return Streamed(
-                indexState.Entities,
-                entries,
+            return entities(
                 marks,
                 entries.Entries.Count == 0 ? new None(typeof(SafeFileHandle)) : MarkedLog(logState, marks)
             );
@@ -103,20 +134,59 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
         }
     }
 
-    public async Task<IReadOnlyCollection<Versioned<T>>> Holding(MemberValues asked, LogState logState)
+    /// <summary>
+    /// The entities whose member holds one of the values asked, ascending by id; the marks and the log are let go at the
+    /// end.
+    /// </summary>
+    private async IAsyncEnumerable<Versioned<T>> Held(
+        MemberValues asked,
+        OneOf<MemberIds, IndexedBodies> index,
+        EntityLog entries,
+        IReadOnlyList<IDisposable> marks,
+        OneOf<SafeFileHandle, None> log
+    )
     {
-        var entries = Logged(logState);
-        var known = await Known(asked.Member, entries);
+        try
+        {
+            var known = await index.Match(
+                Task.FromResult,
+                bodies => Gathered(asked.Member, bodies, entries)
+            );
+            memberIds.AddOrUpdate(
+                asked.Member,
+                known,
+                (_, present) => present.Generation > known.Generation ? present : known
+            );
+            var held = Indexed(asked, known, entries);
+            // What the log saved is read entity by entity, as the index of the member holds none of it.
+            foreach (var saved in Saved(entries))
+            {
+                var entity = SavedEntity(saved.Value, log);
+                if (known.EntityAsValue(entity.Entity) is { } value && asked.Values.Contains(value))
+                    held.Add(
+                        KeyValuePair.Create(saved.Key, entity)
+                    );
+            }
+            foreach (var entity in held.OrderBy(entity => entity.Key))
+                yield return entity.Value;
+        }
+        finally
+        {
+            log.Switch(opened => opened.Dispose(), _ => { });
+            foreach (var mark in marks)
+                mark.Dispose();
+        }
+    }
+
+    /// <summary>The entities the index of the member names under the values asked, without the ids the log holds.</summary>
+    private List<KeyValuePair<Guid, Versioned<T>>> Indexed(MemberValues asked, MemberIds known, EntityLog entries)
+    {
         var held = new List<KeyValuePair<Guid, Versioned<T>>>();
         // Each file of bodies is opened once for all the places in it.
         foreach (var file in
-            (
-                await idIndex.Value.Places(
-                    asked.Values.SelectMany(value => known.Ids.TryGetValue(value, out var ids) ? ids : [])
-                        .Where(id => !entries.Entries.ContainsKey(id))
-                        .ToList()
-                )
-            ).Places
+            asked.Values
+                .SelectMany(value => known.Places.TryGetValue(value, out var places) ? places : [])
+                .Where(place => !entries.Entries.ContainsKey(place.Key))
                 .GroupBy(place => place.Value.File)
         )
         {
@@ -125,49 +195,19 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
                 held.Add(
                     KeyValuePair.Create(
                         place.Key,
-                        new Versioned<T>(
-                            json.Entity(
-                                await Bytes(opened, place.Value)
-                            ),
-                            place.Value.Version
-                        )
+                        StoredEntity(opened, place.Value)
                     )
                 );
         }
-        // What the log saved is read entity by entity, as the index of the member holds none of it.
-        foreach (var saved in Saved(entries))
-        {
-            var entity = json.Entity(
-                await Bytes(saved.Value)
-            );
-            if (known.EntityAsValue(entity) is { } value && asked.Values.Contains(value))
-                held.Add(
-                    KeyValuePair.Create(
-                        saved.Key,
-                        new Versioned<T>(entity, saved.Value.Version)
-                    )
-                );
-        }
-        return held.OrderBy(entity => entity.Key.ToString("N"), StringComparer.Ordinal)
-            .Select(entity => entity.Value)
-            .ToList();
-    }
-
-    /// <summary>The ids by value of the member in the present index of ids, without the ids the log holds.</summary>
-    private async Task<MemberIds> Known(MemberInfo member, EntityLog entries)
-    {
-        var generation = (await idIndex.Value.Places([])).Generation;
-        if (!memberIds.TryGetValue(member, out var known) || known.Generation != generation)
-            known = memberIds[member] = await Gathered(member, entries);
-        return known;
+        return held;
     }
 
     /// <summary>
-    /// The ids by value of the member, of every entity the index of ids names and the log holds no entry of.
+    /// The places by value of the member, of every entity the bodies name and the log holds no entry of.
     /// </summary>
     // An entry stays in the log until the index of ids takes it in under a new generation, so leaving it out here holds
     // for every read of this generation; the bytes the index names for it may be overwritten already.
-    private async Task<MemberIds> Gathered(MemberInfo member, EntityLog entries)
+    private async Task<MemberIds> Gathered(MemberInfo member, IndexedBodies bodies, EntityLog entries)
     {
         var entity = Expression.Parameter(typeof(T), "entity");
         var entityAsValue = Expression.Lambda<Func<T, object?>>(
@@ -177,28 +217,29 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
             ),
             entity
         ).Compile();
-        var ids = new Dictionary<object, List<Guid>>();
-        var bodies = await idIndex.Value.Entities();
+        var places = new Dictionary<object, List<KeyValuePair<Guid, StoredPlace>>>();
         await foreach (var stored in bodies.Entities)
             if (!entries.Entries.ContainsKey(stored.Id))
                 Note(
-                    ids,
+                    places,
                     entityAsValue(
                         json.Entity(stored.Body)
                     ),
-                    stored.Id
+                    stored
                 );
-        return new MemberIds(bodies.Generation, entityAsValue, ids);
+        return new MemberIds(bodies.Generation, entityAsValue, places);
     }
 
-    /// <summary>Notes the id under the value, where there is one.</summary>
-    private static void Note(Dictionary<object, List<Guid>> ids, object? value, Guid id)
+    /// <summary>Notes the place of the entity under the value, where there is one.</summary>
+    private static void Note(Dictionary<object, List<KeyValuePair<Guid, StoredPlace>>> places, object? value, StoredEntity stored)
     {
         if (value is { } present)
         {
-            ids.TryAdd(present, []);
-            ids[present]
-                .Add(id);
+            places.TryAdd(present, []);
+            places[present]
+                .Add(
+                    KeyValuePair.Create(stored.Id, stored.Place)
+                );
         }
     }
 
@@ -350,14 +391,14 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
                     continue;
                 // An entity the log saved under a lower id goes first, so the stream stays in index order.
                 while (saved.TryPeek(out var next) && next.Key < stored.Id)
-                    yield return await SavedEntity(saved.Dequeue().Value, log);
+                    yield return SavedEntity(saved.Dequeue().Value, log);
                 yield return new Versioned<T>(
                     json.Entity(stored.Body),
-                    stored.Version
+                    stored.Place.Version
                 );
             }
             foreach (var place in saved)
-                yield return await SavedEntity(place.Value, log);
+                yield return SavedEntity(place.Value, log);
         }
         finally
         {
@@ -379,48 +420,41 @@ public sealed class IndexedEntityFiles<T>(string directory, IEntityJson<T> json)
             );
 
     /// <summary>The entity the log saved at a place, read through the held log where there is one.</summary>
-    private async Task<Versioned<T>> SavedEntity(StoredPlace place, OneOf<SafeFileHandle, None> log) =>
-        new(
-            json.Entity(
-                await log.Match(held => Bytes(held, place), _ => Bytes(place))
-            ),
-            place.Version
+    private Versioned<T> SavedEntity(StoredPlace place, OneOf<SafeFileHandle, None> log) =>
+        log.Match(
+            held => StoredEntity(held, place),
+            _ => StoredEntity(place)
         );
 
-    /// <summary>The bytes lying at a place.</summary>
-    private async Task<byte[]> Bytes(StoredPlace place)
-    {
-        using var held = Handle(place.File);
-        return await Bytes(held, place);
-    }
-
     /// <summary>The bytes lying at a place, read from the file it names, held open.</summary>
-    private async Task<byte[]> Bytes(SafeFileHandle held, StoredPlace place)
+    // A file opened for asynchronous reads brings these few bytes through another thread, which takes longer than the
+    // read itself.
+    private byte[] Bytes(SafeFileHandle held, StoredPlace place)
     {
         var body = new byte[place.Length];
         var readBytes = 0;
         while (readBytes < body.Length)
-            readBytes += await Brought(
+            readBytes += Brought(
                 held,
-                body.AsMemory(readBytes),
+                body.AsSpan(readBytes),
                 place.Offset + readBytes
             );
         return body;
     }
 
     /// <summary>How many bytes one read brought; a file that ends before them throws.</summary>
-    private async Task<int> Brought(SafeFileHandle file, Memory<byte> into, long offset)
+    private int Brought(SafeFileHandle file, Span<byte> into, long offset)
     {
-        var readBytes = await RandomAccess.ReadAsync(file, into, offset);
+        var readBytes = RandomAccess.Read(file, into, offset);
         return readBytes > 0
             ? readBytes
             : throw new EndOfStreamException($"The files of {name.Value} end before the bytes their index or log names.");
     }
 
-    /// <summary>The ids of the entities by the value their member holds, in one state of the index of ids.</summary>
+    /// <summary>The places of the entities by the value their member holds, in one state of the index of ids.</summary>
     private sealed record MemberIds(
         long Generation,
         Func<T, object?> EntityAsValue,
-        IReadOnlyDictionary<object, List<Guid>> Ids
+        IReadOnlyDictionary<object, List<KeyValuePair<Guid, StoredPlace>>> Places
     );
 }

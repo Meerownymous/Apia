@@ -36,7 +36,8 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
     /// <summary>The given recall, its entities answering a repeated read by id with the entity it read before.</summary>
     private sealed class RememberingRecall(IRecall inner) : IRecall
     {
-        private readonly ConcurrentDictionary<Type, object> entities = new();
+        // Made for each branch, and a branch reads few kinds of entities.
+        private readonly ConcurrentDictionary<Type, object> entities = new(1, 2);
 
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => inner.Aggregate(query);
 
@@ -58,7 +59,7 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
             : this(
                 inner,
                 inner.Entity,
-                new ConcurrentDictionary<Guid, Task<OneOf<T, NotFound>>>()
+                new ConcurrentDictionary<Guid, Task<OneOf<T, NotFound>>>(1, 2)
             )
         {
         }

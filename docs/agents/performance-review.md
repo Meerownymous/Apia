@@ -35,17 +35,19 @@ Report these as confirmations, or as regressions against their bound.
   asks again." — bound: guardrail 4, a question is asked again only for types written since it was first
   asked.
 - **[ADR-0009](../adr/0009-the-one-commit-step-is-the-mediums-own.md), Consequences** "Ram and File
-  commits wait for each other whatever types they touch" — bound: on Ram a commit beside a reader of a
-  whole type keeps 0,33–0,38× its idle rate; one commit waits 2,66 / 3,33 / 49,93 ms over 5 000 / 50 000 /
-  200 000 entities. Open in #75.
+  commits wait for each other whatever types they touch" — bound: on Ram a read takes
+  no turn of the commits ([ADR-0056](../adr/0056-a-ram-read-goes-on-in-the-state-it-began-with.md)).
 - **[ADR-0012](../adr/0012-a-read-waits-for-a-publication.md), Why** point reads beside a commit stream on
   File took 6027 ms against 474 ms idle before the change — bound: File reads wait for a publication alone
   and run side by side.
-- **[ADR-0053](../adr/0053-a-waiting-publication-comes-ahead-of-later-reads.md), Measured** File commits
-  beside 8 point readers that never pause fell to 2 a second — bound: 180 a second against 229 idle; beside
-  counts of a growing post 44 a second.
-- **[ADR-0054](../adr/0054-file-commits-that-wait-together-share-one-flush.md), Measured** a flush is 4 ms
-  of a File commit — bound: 211 / 689 / 992 commits a second at 1 / 8 / 64 writers; 1 050 with no flush at all.
+- **[ADR-0055](../adr/0055-a-flushed-file-commit-settles-what-its-log-replaced.md), Measured** File commits a
+  second — bound: 238 / 1 216 / 2 684 at 1 / 8 / 64 writers, 646 beside 8 point readers, 248 beside 8 counts. A flush is
+  4 ms. Two memories over one directory commit 43 a second beside readers.
+- **[ADR-0056](../adr/0056-a-ram-read-goes-on-in-the-state-it-began-with.md), Measured** Ram — bound: 79 212 /
+  90 481 / 83 282 commits a second at 1 / 8 / 64 writers, 10 734 565 point reads for 8 readers, 14 838 commits beside
+  8 counts.
+- **[ADR-0057](../adr/0057-a-postgres-commit-goes-out-with-its-batch.md), Measured** a Postgres commit is one round
+  trip — bound: 1 248 / 3 884 / 3 412 commits a second at 1 / 8 / 64 writers.
 - **[ADR-0013](../adr/0013-a-point-read-costs-the-index-and-the-entity.md), What was measured** "A point
   read costs the index and the entity" — bound: 200 point reads take 8 ms at 50 000 entities and 6 ms at
   500 000; a commit comparing 50 ids takes 198 ms; `All()` stays linear.

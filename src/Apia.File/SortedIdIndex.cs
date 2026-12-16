@@ -56,10 +56,12 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
     private async Task<IndexedPlaces> Located(IReadOnlyCollection<Guid> ids)
     {
         await using var stream = Opened(IndexFile());
-        var head = await Heading(stream);
+        var head = Heading(stream);
         return new IndexedPlaces(
             head.Generation,
-            await (ids.Count > MAX_SEARCHED_IDS ? Walked(stream, head, ids) : Halved(stream, head, ids))
+            ids.Count > MAX_SEARCHED_IDS
+                ? await Walked(stream, head, ids)
+                : Halved(stream, head, ids)
         );
     }
 
@@ -69,7 +71,7 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
         var stream = Opened(IndexFile());
         try
         {
-            var head = await Heading(stream);
+            var head = Heading(stream);
             return new IndexedBodies(
                 head.Generation,
                 Streamed(
@@ -109,7 +111,7 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
     )
     {
         await using var oldIndex = Opened(IndexFile());
-        var head = await Heading(oldIndex);
+        var head = Heading(oldIndex);
         // Rewrites leave the bytes they replaced behind; once those outweigh the live entities, the bodies
         // are copied afresh, byte for byte, which keeps the cost of a change constant on average.
         return await (
@@ -186,6 +188,7 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
     {
         try
         {
+            var bodies = Bodies(head.BodiesGeneration);
             var room = new byte[CHUNK_BYTES];
             await foreach (var block in Blocks(stream, head.Count))
             {
@@ -195,7 +198,11 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
                     var runBytes = Room(room, run.Length);
                     await Fill(held, run.Offset, runBytes);
                     foreach (var (place, body) in Sliced(places, run, runBytes))
-                        yield return new StoredEntity(place.Id, place.Version, body);
+                        yield return new StoredEntity(
+                            place.Id,
+                            new StoredPlace(bodies, place.Version, place.Offset, place.Length),
+                            body
+                        );
                 }
             }
         }
@@ -207,11 +214,12 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
     }
 
     /// <summary>The head of the index as its first line says.</summary>
-    private async Task<IndexHead> Heading(Stream file)
+    // Its few bytes are read on this thread, as an index line is: handing them to another one takes longer.
+    private IndexHead Heading(Stream file)
     {
         var head = new byte[HEAD_BYTES];
         file.Seek(0, SeekOrigin.Begin);
-        await file.ReadExactlyAsync(head);
+        file.ReadExactly(head);
         return new IndexHead(
             Number(
                 head.AsSpan(0, LONG_DIGITS)
@@ -229,11 +237,11 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
     }
 
     /// <summary>Where the index says each of these ids lies, found by binary search, for the ids it names.</summary>
-    private async Task<IReadOnlyDictionary<Guid, StoredPlace>> Halved(Stream file, IndexHead head, IReadOnlyCollection<Guid> ids)
+    private IReadOnlyDictionary<Guid, StoredPlace> Halved(Stream file, IndexHead head, IReadOnlyCollection<Guid> ids)
     {
         var places = new Dictionary<Guid, StoredPlace>();
         foreach (var id in ids.Distinct())
-            await Halved(file, head, id)
+            Halved(file, head, id)
                 .Switch(place => places.Add(id, place), _ => { });
         return places;
     }
@@ -278,7 +286,7 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
     }
 
     /// <summary>Where the index says this id lies, found by binary search, or <see cref="NotFound"/>.</summary>
-    private async Task<OneOf<StoredPlace, NotFound>> Halved(Stream file, IndexHead head, Guid id)
+    private OneOf<StoredPlace, NotFound> Halved(Stream file, IndexHead head, Guid id)
     {
         var wantedId = Encoding.ASCII.GetBytes(
             id.ToString("N")
@@ -291,7 +299,7 @@ public sealed class SortedIdIndex(string directory, string entity) : IIdIndex
         {
             var middle = (firstLine + lastLine) / 2;
             file.Seek(HEAD_BYTES + ENTRY_BYTES * middle, SeekOrigin.Begin);
-            await file.ReadExactlyAsync(line);
+            file.ReadExactly(line);
             var against = line.AsSpan(0, ID_DIGITS)
                 .SequenceCompareTo(wantedId);
             if (against == 0)
