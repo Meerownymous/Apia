@@ -4,7 +4,7 @@ Write a use case once. Run it in RAM, on files or on Postgres.
 
 Apia is a storage library for .NET 9, built of small objects that you compose.
 
-![A use case drawn as a cell: it rests on a memory, and RAM, files or Postgres stay beneath](docs/images/use-case.svg)
+![A use case drawn as a cell: its data comes through a memory, from RAM, files or Postgres](docs/images/use-case.svg)
 
 ## A memory
 
@@ -321,7 +321,11 @@ public sealed class UserScopes(Guid userId) : ScopesEnvelope(
 );
 ```
 
-An admin, a supervisor and a user are three bundles. One class picks the bundle of the person signed in:
+An admin, a supervisor and a user are three bundles.
+
+![One use case over one memory: a user reads own posts, a supervisor those of the team, an admin every post](docs/images/scope.svg)
+
+One class picks the bundle of the person signed in:
 
 ```csharp
 public sealed class SignedInMemory(IMemory memory, User user)

@@ -141,7 +141,7 @@ package. `AGENTS.md` is a copy from the day the project began.
 - It praises what the library does and judges no other way of working.
 - A heading says the point of its section: "A warp makes a query fast".
 - A picture is an SVG in `docs/images`, animated by CSS alone, for GitHub runs no script in it. Violet is the business
-  logic, teal the use case and its memory, orange the storage.
+  logic, teal the use case and its memory, orange the storage; data turns from orange to light teal in the memory.
 - Code in a text follows the layout of the code (`claude.md`, Layout): a `)` level with the line that opened its
   pair, and a line for each step.
 - Code in the README reads on a phone: a line holds 72 characters at most, a conditional breaks at `?` and `:`, and
