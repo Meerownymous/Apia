@@ -128,7 +128,7 @@ noting sets it apart: `LocationNotingContents`.
 | keeps its data in a medium | medium, noun | `RamMemory`, `FileStore`, `PostgresContents` |
 | is made of another object | noun of that object, noun | `StoreCommit`, `StoreBranch`, `StoreMemory()` |
 | does something of its own in a call it passes on | what it acts on, verb in -ing, noun | `ConditionVerifyingEntities`, `TurnTakingStore`, `RetryingCommit` |
-| does something of its own in a call it passes on, by what the call hands it | verb in -ing, `By`, what it goes by, noun | `SiftingByConditionStores` |
+| sorts what passes by something the call hands it | verb in -ing, `By`, that thing, noun | `SiftingByConditionStores` |
 | gives back what another one holds, selected or changed | participle, noun | `ScopedRecall`, `WarpedMemory`, `ImprintedMemory`, `StoredEntities` |
 | is several as one | `Joined`, noun | `JoinedIdentities`, `JoinedBlueprint` |
 | is everything of a kind | `All` ahead of every other word | `AllStoredEntities`, `AllBlobEntities` |

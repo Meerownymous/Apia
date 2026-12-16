@@ -67,7 +67,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - keeps its data in a medium → medium, noun: RamMemory, FileStore
 - is made of another object → its noun, noun: StoreCommit
 - does something of its own in a call it passes on → what it acts on, verb in -ing, noun: ConditionVerifyingEntities, TurnTakingStore, RetryingCommit
-- does something of its own in a call it passes on, by what the call hands it → verb in -ing, By, what it goes by, noun: SiftingByConditionStores
+- sorts what passes by something the call hands it → verb in -ing, By, that thing, noun: SiftingByConditionStores
 - gives back what another one holds, selected or changed → participle, noun: ScopedRecall, WarpedMemory, ImprintedMemory
 - is several as one → Joined, noun: JoinedIdentities
 - is everything of a kind → All ahead of every other word: AllBlobEntities
