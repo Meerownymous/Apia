@@ -2,7 +2,7 @@
 status: accepted
 ---
 
-# The package warns of a hot model
+# The package warns of a hot entity
 
 ## Decision
 
@@ -24,12 +24,13 @@ developer and every agent reads.
 ## Consequences
 
 - It is a warning. A cart that its owner alone fills is right as it is, and the project suppresses the warning there.
-- The analyzer sees the shape alone. A status that many set at once passes.
+- The analyzer sees the shape of a `with` alone. A status that many set at once passes, and so does a copy through
+  `new Post(…)`.
 - The backends hand the analyzer on, so a project that names `Apia.Postgres` alone gets it.
 
 ## Rejected
 
-- Hot entities named at the composition: the marker would make the hot model official, and a kind of entity is never
+- Hot entities named at the composition: the marker would make the hot entity official, and a kind of entity is never
   hot as a whole.
 - The rule in `Apia.Rules`: that project holds the style of this repo.
 - An error: the analyzer cannot count the writers.

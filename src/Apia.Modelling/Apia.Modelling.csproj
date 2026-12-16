@@ -8,8 +8,8 @@
         <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
         <!-- The package of Apia carries this analyzer, so it has no package of its own. -->
         <IsPackable>false</IsPackable>
-        <!-- Roslyn loads an analyzer by its base class, so it implements no interface. -->
-        <NoWarn>$(NoWarn);APIA1003</NoWarn>
+        <!-- Roslyn loads an analyzer by its base class, so it implements no interface, and its rule is about types. -->
+        <NoWarn>$(NoWarn);APIA1003;APIA4004</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>
