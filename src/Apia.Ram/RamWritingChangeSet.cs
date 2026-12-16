@@ -1,28 +1,37 @@
 namespace Apia.Ram;
 
 /// <summary>A change set kept in the process, for one task at a time.</summary>
-public sealed class RamWritingChangeSet : IWritingChangeSet
+public sealed class RamWritingChangeSet : WritingChangeSetEnvelope
 {
-    private readonly List<IWriting> writings = new();
-
-    public void Stage(IWriting writing) => writings.Add(writing);
-
-    public async Task Publish()
+    /// <summary>A change set with nothing staged.</summary>
+    public RamWritingChangeSet()
+        : this(
+            new List<IWriting>()
+        )
     {
-        try
-        {
-            foreach (var writing in writings)
-                await writing.Write();
-        }
-        finally
-        {
-            writings.Clear();
-        }
     }
 
-    public Task Discard()
+    private RamWritingChangeSet(List<IWriting> writings)
+        : base(
+            writings.Add,
+            async () =>
+            {
+                try
+                {
+                    foreach (var writing in writings)
+                        await writing.Write();
+                }
+                finally
+                {
+                    writings.Clear();
+                }
+            },
+            () =>
+            {
+                writings.Clear();
+                return Task.CompletedTask;
+            }
+        )
     {
-        writings.Clear();
-        return Task.CompletedTask;
     }
 }

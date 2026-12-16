@@ -1,7 +1,6 @@
 using Apia;
 using Apia.Memory;
 using Apia.Memory.Branch;
-using Apia.Query;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
 using OneOf;
@@ -33,7 +32,6 @@ public sealed class PostLikingTests
         await new GreetingPost(postId)
             .Plant(memory);
         await memory.ScopedUseCase(
-            new EmptyWarps(),
             wish => wish.MemberId,
             discussion => new PostLiking(discussion.Memorizing())
         ).Run(new(graceId, postId));
@@ -62,7 +60,6 @@ public sealed class PostLikingTests
 
         Assert.True(
             await memory.ScopedUseCase(
-                new EmptyWarps(),
                 wish => wish.MemberId,
                 discussion => new PostLiking(discussion.Memorizing())
             ).Run(new(adaId, postId))
@@ -81,7 +78,6 @@ public sealed class PostLikingTests
 
         Assert.True(
             await memory.ScopedUseCase(
-                new EmptyWarps(),
                 wish => wish.MemberId,
                 discussion => new PostLiking(discussion.Memorizing())
             ).Run(new(Guid.NewGuid(), postId))
@@ -103,7 +99,6 @@ public sealed class PostLikingTests
                 memory.Memorizing()
             )
         ).ScopedUseCase(
-            new EmptyWarps(),
             wish => wish.MemberId,
             discussion => new PostLiking(discussion.Memorizing())
         );
@@ -125,7 +120,6 @@ public sealed class PostLikingTests
         await new GreetingPost(postId)
             .Plant(memory);
         var liking = memory.ScopedUseCase(
-            new EmptyWarps(),
             wish => wish.MemberId,
             discussion => new PostLiking(discussion.Memorizing())
         );
@@ -154,7 +148,6 @@ public sealed class PostLikingTests
         ).Plant(memory);
         var graceId = Guid.NewGuid();
         var liking = memory.ScopedUseCase(
-            new EmptyWarps(),
             wish => wish.MemberId,
             discussion => new PostLiking(discussion.Memorizing())
         );
@@ -172,7 +165,6 @@ public sealed class PostLikingTests
         Assert.True(
             await memories.Memory()
                 .ScopedUseCase(
-                    new EmptyWarps(),
                     wish => wish.MemberId,
                     discussion => new PostLiking(discussion.Memorizing())
                 ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
@@ -185,7 +177,6 @@ public sealed class PostLikingTests
     {
         var memory = memories.Memory();
         await memory.ScopedUseCase(
-            new EmptyWarps(),
             wish => wish.MemberId,
             discussion => new PostLiking(discussion.Memorizing())
         ).Run(new(Guid.NewGuid(), Guid.NewGuid()));
@@ -259,7 +250,6 @@ public sealed class PostLikingTests
     ) =>
         new AsMemory(recall, memorizing)
             .ScopedUseCase(
-                new EmptyWarps(),
                 wish => wish.MemberId,
                 discussion => new PostLiking(discussion.Memorizing())
             );

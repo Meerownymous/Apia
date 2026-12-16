@@ -1,5 +1,4 @@
 using Apia;
-using Apia.Query;
 using Apia.Test.Shared.Backends;
 using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Posts;
@@ -19,7 +18,6 @@ public sealed class PostCreationTests
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         var adaId = Guid.NewGuid();
         await memory.ScopedUseCase(
-            new EmptyWarps(),
             wish => wish.AuthorId,
             discussion => new PostCreation(discussion.Memorizing(), () => noon)
         ).Run(new(adaId, "Hello", Audience.Everyone));
@@ -39,7 +37,6 @@ public sealed class PostCreationTests
     {
         var memory = memories.Memory();
         await memory.ScopedUseCase(
-            new EmptyWarps(),
             wish => wish.AuthorId,
             discussion => new PostCreation(
                 discussion.Memorizing(),
@@ -62,7 +59,6 @@ public sealed class PostCreationTests
     {
         var memory = memories.Memory();
         var creation = memory.ScopedUseCase(
-            new EmptyWarps(),
             wish => wish.AuthorId,
             discussion => new PostCreation(
                 discussion.Memorizing(),
@@ -87,7 +83,6 @@ public sealed class PostCreationTests
         Assert.True(
             await memories.Memory()
                 .ScopedUseCase(
-                    new EmptyWarps(),
                     wish => wish.AuthorId,
                     discussion => new PostCreation(
                         discussion.Memorizing(),
@@ -103,7 +98,6 @@ public sealed class PostCreationTests
     {
         var memory = memories.Memory();
         await memory.ScopedUseCase(
-            new EmptyWarps(),
             wish => wish.AuthorId,
             discussion => new PostCreation(
                 discussion.Memorizing(),

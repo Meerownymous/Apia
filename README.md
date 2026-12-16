@@ -4,12 +4,28 @@ Write a use case once. Run it in RAM, on files or on Postgres.
 
 Apia is a storage library for .NET 9, built of small objects that you compose.
 
+## A memory
+
+A memory is where entities live. It has two sides:
+
+```csharp
+public interface IMemory
+{
+    // For reading alone.
+    IRecall Recall();
+
+    // For changing, and for reading on the way.
+    IMemorizing Memorizing();
+}
+```
+
 ## Read with a use case
 
 > **Ada:** As a user, I want to see my posts.\
 > **Dev:** As a developer, I want to read them, wherever they are stored.
 
-A use case is one thing a user wants done. What the user asks for is its `Wish`:
+A use case is one thing a user wants done. This one reads posts and writes nothing. So it gets an `IRecall` from us.
+What the user asks for is its `Wish`:
 
 ```csharp
 public sealed class PostsByAuthor(IRecall recall)
@@ -32,7 +48,7 @@ every one. The use case names no database, no table and no SQL.
 
 ## Give it a memory
 
-A memory is where entities live. Its `Recall()` is the side that reads:
+A `RamMemory` keeps its entities in RAM. Its `Recall()` goes to the use case:
 
 ```csharp
 var memory = new RamMemory(
@@ -41,9 +57,7 @@ var memory = new RamMemory(
 );
 
 var posts = await new PostsByAuthor(memory.Recall())
-    .Run(
-        new PostsByAuthor.Wish(ada)
-    );
+    .Run(new(ada));
 ```
 
 The blueprint names the entity and its id. That is the whole setup.
@@ -53,8 +67,8 @@ The blueprint names the entity and its id. That is the whole setup.
 > **Ada:** As a user, I want to post.\
 > **Dev:** As a developer, I want the post stored, whole or never.
 
-A memory has a second side, `Memorizing()`, and it writes. It hands out a branch. A branch collects changes, and
-`Commit` writes them all at once:
+This use case changes something. So it gets an `IMemorizing` from us, which hands out a branch. A branch collects
+changes, and `Commit` writes them all at once:
 
 ```csharp
 public sealed class PostCreation(IMemorizing memorizing)
@@ -82,7 +96,7 @@ public sealed class PostCreation(IMemorizing memorizing)
 }
 ```
 
-Until the commit, nobody else sees the post. A use case that saves three things commits them as one.
+Until the commit, the post is not stored. A use case that saves three things commits them as one.
 
 ## Test both
 
@@ -98,15 +112,11 @@ public async Task Run_GivesThePostsOfTheAuthor()
     );
 
     await new PostCreation(memory.Memorizing())
-        .Run(
-            new PostCreation.Wish(ada, "Hello")
-        );
+        .Run(new(ada, "Hello"));
 
     Assert.Single(
         await new PostsByAuthor(memory.Recall())
-            .Run(
-                new PostsByAuthor.Wish(ada)
-            )
+            .Run(new(ada))
     );
 }
 ```
@@ -238,13 +248,13 @@ Details: [ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md),
 > **Ada:** As a user, I want my posts to be mine alone.\
 > **Dev:** As a developer, I want to say so once, for every use case.
 
-A scope says what a memory may read and change. A `ScopedMemory` wraps the memory you have:
+A scope says which posts someone may read, write and delete:
 
 ```csharp
 public sealed class ConditionedAuthorScope(Guid authorId)
     : IScope<Post>
 {
-    public bool Includes(Post entity) =>
+    public bool CanRead(Post entity) =>
         entity.AuthorId == authorId;
 
     public bool CanWrite(Post entity) =>
@@ -259,20 +269,95 @@ public sealed class ConditionedAuthorScope(Guid authorId)
             post.AuthorId == authorId
         );
 }
+```
 
-var scoped = new ScopedMemory(
-    memory,
-    new EmptyWarps(),
+`Scoped` gives the memory you have, within the scopes:
+
+```csharp
+var scoped = memory.Scoped(
     new EmptyScopes()
         .With(
-            new ConditionedAuthorScope(signedInUserId)
+            new ConditionedAuthorScope(ada)
         )
 );
 ```
 
-`new PostCreation(scoped.Memorizing())` is the use case from above, unchanged. A post outside the scope reads as
-`NotFound`, and a save outside it throws `UnauthorizedAccessException`. Queries and warps answer within the scope too
-([ADR-0036](docs/adr/0036-a-scope-carries-what-it-decides-by.md)).
+It is a memory. So the use cases stay as they are and get it where they got the memory:
+
+```csharp
+// Ada reads her own posts.
+var own = await new PostsByAuthor(scoped.Recall())
+    .Run(new(ada));
+
+// Bob's posts are outside the scope: this gives none.
+var foreign = await new PostsByAuthor(scoped.Recall())
+    .Run(new(bob));
+
+// A post under Bob's name throws UnauthorizedAccessException.
+await new PostCreation(scoped.Memorizing())
+    .Run(new(bob, "Hello"));
+```
+
+### Several entities, several roles
+
+A scoped memory holds one scope for each entity. Scopes that belong together make a bundle:
+
+```csharp
+public sealed class UserScopes(Guid userId) : ScopesEnvelope(
+    new EmptyScopes()
+        .With(
+            new ConditionedAuthorScope(userId)
+        ).With(
+            new CommenterScope(userId)
+        )
+);
+```
+
+An admin, a supervisor and a user are three bundles. One class picks the bundle of the person signed in:
+
+```csharp
+public sealed class SignedInMemory(IMemory memory, User user)
+    : MemoryEnvelope(() =>
+        memory.Scoped(
+            user.Role switch
+            {
+                Role.Admin => new AdminScopes(),
+                Role.Supervisor => new SupervisorScopes(user.TeamId),
+                _ => new UserScopes(user.UserId)
+            }
+        )
+    );
+```
+
+Every use case gets this memory, where a request comes in:
+
+```csharp
+app.MapGet("/posts", async (User user) =>
+    await new PostsByAuthor(
+        new SignedInMemory(memory, user)
+            .Recall()
+    ).Run(new(user.UserId))
+);
+
+app.MapPost("/posts", async (User user, string text) =>
+    await new PostCreation(
+        new SignedInMemory(memory, user)
+            .Memorizing()
+    ).Run(new(user.UserId, text))
+);
+```
+
+`Scoped` stands in one place. The use cases know no role: `PostsByAuthor` is the same for all three, and it
+reads more for an admin than for a user. A new use case is a new route, and a new role is a new line in the `switch`.
+
+### Warps within a scope
+
+A warp reads past the recall, and a scope sits on the recall. So a scoped memory hands each of its warps the scopes
+to narrow by.
+
+You name the warps once, where the memory is built. `Scoped` takes them along
+([ADR-0051](docs/adr/0051-a-memory-scopes-itself-and-takes-its-warps-along.md),
+[ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md)).
 
 ## Let two people write at once
 
@@ -282,6 +367,46 @@ var scoped = new ScopedMemory(
 `PostCreation` answers `Stale`, and here is why. A commit is `Stale` when something the branch read has changed
 since. The stores then stay as they were, and the use case runs again on a new branch. Details:
 [ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md).
+
+## Carry the load
+
+> **Ada, and many like her:** As users, we want our posts at once.\
+> **Dev:** As a developer, I want numbers.
+
+The same use cases, 50 000 posts, eight at work at once:
+
+| A second | RAM | File | Postgres |
+|---|---|---|---|
+| Reads of one post by id | 401 000 | 22 800 | 10 900 |
+| Commits of one new post | 74 000 | 230 | 2 600 |
+| Read a post, change it, commit | 49 100 | 204 | 1 610 |
+
+| Once | RAM | File | Postgres |
+|---|---|---|---|
+| One commit of 50 000 posts | 122 ms | 427 ms | 981 ms |
+| A count over all posts, the query by itself | 28 ms | 114 ms | 103 ms |
+| The same count through a warp | | | 0.9 ms |
+
+The warp answers the count a hundred times faster, and the use case asks as before. A file commit costs one flush
+to disk, so File commits are the slowest.
+
+It holds as the posts grow. Postgres, eight at work at once:
+
+| A second | 50 000 posts | 1 million | 5 million |
+|---|---|---|---|
+| Reads of one post by id | 10 900 | 7 160 | 6 530 |
+| Commits of one new post | 2 600 | 2 560 | 2 410 |
+| Read a post, change it, commit | 1 610 | 2 250 | 2 030 |
+| A count through its warp | 3 670 | 1 930 | 774 |
+
+A query by itself reads every post: the count takes 2 s at a million and 10 s at five. So a query that is asked
+often gets a warp.
+
+One run on a laptop: Release, Postgres 16 in Docker on macOS. The decisions behind the numbers:
+[ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md),
+[ADR-0021](docs/adr/0021-a-postgres-store-streams-and-saves-many-entities-at-once.md),
+[ADR-0023](docs/adr/0023-a-file-commit-is-one-frame-of-the-directorys-log.md),
+[ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md).
 
 ---
 
@@ -345,6 +470,16 @@ entities:
 | A limited supply | One entity per unit: 100 seats are 100 entities. |
 | A unique name | A claim whose id is derived from the name. |
 | A count without a limit | One fact per event, and a query that counts them. |
+
+Measured on Postgres, likes a second on one post against likes as facts of their own:
+
+| Writers | 1 | 8 | 64 |
+|---|---|---|---|
+| All change the one post | 622 | 316 | 27 |
+| Each saves a fact | 419 | 1 843 | 1 880 |
+
+No like was lost either way. On the one post, 98 of 100 commits were `Stale` at 64 writers and ran again. As facts,
+no commit was `Stale`, and a warp counts them 1 067 times a second.
 
 ## Blueprints
 

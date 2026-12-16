@@ -1,5 +1,6 @@
 using System.Data;
 using System.IO.Pipelines;
+using System.Runtime.CompilerServices;
 using Apia.Memory.Blobs;
 using Marten;
 using Npgsql;
@@ -10,11 +11,22 @@ namespace Apia.Postgres;
 /// <summary>
 /// Contents in a table of the given schema, one row per bounded part; an open stream holds a connection.
 /// </summary>
-public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<string> schema) : IContents
+public sealed class PostgresContents : ContentsEnvelope
 {
     private const int PART_BYTES = 64 * 1024;
-    private readonly SemaphoreSlim creation = new(1, 1);
-    private bool created;
+
+    /// <summary>The contents in a schema, through the connections that the function gives.</summary>
+    public PostgresContents(Func<NpgsqlConnection> connection, Func<string> schema)
+        : this(
+            new ContentsTable(
+                connection,
+                schema,
+                new SemaphoreSlim(1, 1),
+                new StrongBox<bool>()
+            )
+        )
+    {
+    }
 
     /// <summary>The contents in the schema of the Marten store, through its connections.</summary>
     public PostgresContents(IDocumentStore store)
@@ -44,43 +56,54 @@ public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<str
     {
     }
 
-    public async Task Write(Guid location, Stream raw)
+    private PostgresContents(ContentsTable table)
+        : base(
+            (location, raw) => Write(table, location, raw),
+            location => SeekableStream(table, location),
+            locations => locations.Count == 0 ? Task.CompletedTask : Remove(table, locations)
+        )
+    {
+    }
+
+    /// <summary>Writes the raw data under the location, part by part.</summary>
+    private static async Task Write(ContentsTable table, Guid location, Stream raw)
     {
         var buffer = new byte[PART_BYTES];
         // The first part is read ahead of the connection, so a slow upload of a small blob holds none.
         var filledBytes = await Filled(raw, buffer);
-        await using var connection = await Opened();
+        await using var connection = await Opened(table);
         // Raw data of one part takes one insert; longer raw data streams through one copy statement.
         // Every raw data holds a first part, so empty raw data reads back apart from raw data that is gone.
         if (filledBytes < PART_BYTES)
             await Insert(
+                table,
                 connection,
                 location,
                 new ArraySegment<byte>(buffer, 0, filledBytes)
             );
         else
-            await Copy(connection, location, raw, buffer);
+            await Copy(table, connection, location, raw, buffer);
     }
 
-    public async Task<Stream> Stream(Guid location)
+    /// <summary>The raw data under the location, as a stream that seeks.</summary>
+    private static async Task<Stream> SeekableStream(ContentsTable table, Guid location)
     {
         // The first part comes with the length, so opening raw data takes one round trip.
-        var first = await Streamed(location, 0);
+        var first = await Streamed(table, location, 0);
         return new SeekableRawDataStream(
             first.Length,
             first.Data,
-            async part => (await Streamed(location, part)).Data
+            async part => (await Streamed(table, location, part)).Data
         );
     }
 
-    public async Task Remove(IReadOnlyCollection<Guid> locations)
+    /// <summary>Removes the raw data under the locations, as far as the database lets go of it.</summary>
+    private static async Task Remove(ContentsTable table, IReadOnlyCollection<Guid> locations)
     {
-        if (locations.Count == 0)
-            return;
         try
         {
-            await using var connection = await Opened();
-            var removal = new NpgsqlCommand($"delete from {Table()} where id = any(@ids)", connection);
+            await using var connection = await Opened(table);
+            var removal = new NpgsqlCommand($"delete from {Table(table)} where id = any(@ids)", connection);
             removal.Parameters.AddWithValue("ids", locations.ToArray());
             await removal.ExecuteNonQueryAsync();
         }
@@ -91,12 +114,12 @@ public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<str
     }
 
     /// <summary>The raw data under the location from the given part on, as a stream that owns its connection.</summary>
-    private async Task<RawDataPart> Streamed(Guid location, int part)
+    private static async Task<RawDataPart> Streamed(ContentsTable table, Guid location, int part)
     {
-        var connection = await Opened();
+        var connection = await Opened(table);
         try
         {
-            return await Pumped(connection, location, part);
+            return await Pumped(table, connection, location, part);
         }
         catch
         {
@@ -106,11 +129,11 @@ public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<str
     }
 
     /// <summary>The raw data from the given part on, pumped through a pipe by the rows that read it.</summary>
-    private async Task<RawDataPart> Pumped(NpgsqlConnection connection, Guid location, int part)
+    private static async Task<RawDataPart> Pumped(ContentsTable table, NpgsqlConnection connection, Guid location, int part)
     {
         var query = new NpgsqlCommand(
-            $"select (select sum(octet_length(data))::bigint from {Table()} where id = @id), data "
-            + $"from {Table()} where id = @id and part >= @part order by part",
+            $"select (select sum(octet_length(data))::bigint from {Table(table)} where id = @id), data "
+            + $"from {Table(table)} where id = @id and part >= @part order by part",
             connection
         );
         query.Parameters.AddWithValue("id", location);
@@ -141,47 +164,47 @@ public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<str
         );
 
     /// <summary>The table of the raw data, in the given schema.</summary>
-    private string Table() => $"{schema()}.apia_contents";
+    private static string Table(ContentsTable table) => $"{table.Schema()}.apia_contents";
 
     /// <summary>An open connection, the table created first where it is missing.</summary>
-    private async Task<NpgsqlConnection> Opened()
+    private static async Task<NpgsqlConnection> Opened(ContentsTable table)
     {
-        var opened = connection();
+        var opened = table.Connection();
         await opened.OpenAsync();
-        await Ensure(opened);
+        await Ensure(table, opened);
         return opened;
     }
 
-    private async Task Ensure(NpgsqlConnection connection)
+    private static async Task Ensure(ContentsTable table, NpgsqlConnection connection)
     {
-        if (!created)
-            await Settle(connection);
+        if (!table.Created.Value)
+            await Settle(table, connection);
     }
 
     /// <summary>Creates the table once, while no other caller creates it.</summary>
-    private async Task Settle(NpgsqlConnection connection)
+    private static async Task Settle(ContentsTable table, NpgsqlConnection connection)
     {
-        await creation.WaitAsync();
+        await table.Creation.WaitAsync();
         try
         {
-            if (!created)
-                await Create(connection);
-            created = true;
+            if (!table.Created.Value)
+                await Create(table, connection);
+            table.Created.Value = true;
         }
         finally
         {
-            creation.Release();
+            table.Creation.Release();
         }
     }
 
     /// <summary>Creates the schema and the table, letting the same creation from elsewhere stand.</summary>
-    private async Task Create(NpgsqlConnection connection)
+    private static async Task Create(ContentsTable table, NpgsqlConnection connection)
     {
         try
         {
             await new NpgsqlCommand(
-                $"create schema if not exists {schema()}; "
-                + $"create table if not exists {Table()} "
+                $"create schema if not exists {table.Schema()}; "
+                + $"create table if not exists {Table(table)} "
                 + "(id uuid not null, part integer not null, data bytea not null, primary key (id, part))",
                 connection
             ).ExecuteNonQueryAsync();
@@ -195,9 +218,9 @@ public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<str
         }
     }
 
-    private async Task Insert(NpgsqlConnection connection, Guid location, ArraySegment<byte> data)
+    private static async Task Insert(ContentsTable table, NpgsqlConnection connection, Guid location, ArraySegment<byte> data)
     {
-        var insertion = new NpgsqlCommand($"insert into {Table()} (id, part, data) values (@id, 0, @data)", connection);
+        var insertion = new NpgsqlCommand($"insert into {Table(table)} (id, part, data) values (@id, 0, @data)", connection);
         insertion.Parameters.AddWithValue("id", location);
         insertion.Parameters.Add(
             new NpgsqlParameter<ArraySegment<byte>>("data", NpgsqlDbType.Bytea) { TypedValue = data }
@@ -209,10 +232,10 @@ public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<str
     /// Copies the raw data in part by part with one statement and without a transaction, the buffer holding its full
     /// first part.
     /// </summary>
-    private async Task Copy(NpgsqlConnection connection, Guid location, Stream raw, byte[] buffer)
+    private static async Task Copy(ContentsTable table, NpgsqlConnection connection, Guid location, Stream raw, byte[] buffer)
     {
         await using var import = await connection.BeginBinaryImportAsync(
-            $"copy {Table()} (id, part, data) from stdin (format binary)"
+            $"copy {Table(table)} (id, part, data) from stdin (format binary)"
         );
         var part = 0;
         var filledBytes = buffer.Length;
@@ -268,6 +291,14 @@ public sealed class PostgresContents(Func<NpgsqlConnection> connection, Func<str
             await connection.DisposeAsync();
         }
     }
+
+    /// <summary>The table of the contents: its schema, the connections to it, and whether it is created.</summary>
+    private sealed record ContentsTable(
+        Func<NpgsqlConnection> Connection,
+        Func<string> Schema,
+        SemaphoreSlim Creation,
+        StrongBox<bool> Created
+    );
 
     /// <summary>The length of raw data, and its bytes from one part on.</summary>
     private sealed record RawDataPart(long Length, Stream Data);

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using SocialNetwork.UseCases;
@@ -22,21 +23,32 @@ public sealed class RacingUseCase<TWish, TOutcome>(
     })
 {
     /// <summary>A memorizing whose branches hold every commit until as many as the given count have come.</summary>
-    private sealed class CommitHoldingMemorizing(IMemorizing inner, int count) : IMemorizing
+    private sealed class CommitHoldingMemorizing : MemorizingEnvelope
     {
         private const int MAX_WAIT_SECONDS = 60;
 
-        private readonly TaskCompletionSource gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        private int arrivals;
-
-        public IBranch NewBranch() =>
-            new CommitDelayingMemorizing(inner, Arrive)
-                .NewBranch();
-
-        /// <summary>Counts one commit more, and ends when all have come.</summary>
-        private Task Arrive()
+        /// <summary>The given memorizing, no commit of which has come yet.</summary>
+        public CommitHoldingMemorizing(IMemorizing inner, int count)
+            : this(
+                inner,
+                count,
+                new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously),
+                new StrongBox<int>()
+            )
         {
-            if (Interlocked.Increment(ref arrivals) == count)
+        }
+
+        private CommitHoldingMemorizing(IMemorizing inner, int count, TaskCompletionSource gate, StrongBox<int> arrivals)
+            : base(
+                new CommitDelayingMemorizing(inner, () => Arrival(count, gate, arrivals))
+            )
+        {
+        }
+
+        /// <summary>One commit more, which ends when all have come.</summary>
+        private static Task Arrival(int count, TaskCompletionSource gate, StrongBox<int> arrivals)
+        {
+            if (Interlocked.Increment(ref arrivals.Value) == count)
                 gate.SetResult();
             return gate.Task.WaitAsync(
                 TimeSpan.FromSeconds(MAX_WAIT_SECONDS)

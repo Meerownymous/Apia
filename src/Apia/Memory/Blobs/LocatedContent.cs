@@ -14,14 +14,15 @@ public sealed class LocatedContent<TDetails>(
     IEntities<BlobLocation<TDetails>> locations,
     IContents contents
 )
-    : IContent
-{
-    public async Task<Stream> Stream()
+    : ContentEnvelope(async () =>
     {
         Stream opened;
         try
         {
             opened = await Opened(
+                id,
+                details,
+                contents,
                 await location()
             );
         }
@@ -29,15 +30,20 @@ public sealed class LocatedContent<TDetails>(
         {
             // A commit since the location was read may have replaced the raw data alone, which the stored location names.
             opened = await Opened(
+                id,
+                details,
+                contents,
                 await locations.Entity(id)
             );
         }
         return opened;
-    }
-
+    })
+{
     /// <summary>The raw data under the given location, where it was saved with these details.</summary>
     // A location saved with other details belongs to a blob committed after these details were read.
-    private Task<Stream> Opened(OneOf<BlobLocation<TDetails>, NotFound> located) =>
+    private static Task<Stream> Opened(
+        Guid id, TDetails details, IContents contents, OneOf<BlobLocation<TDetails>, NotFound> located
+    ) =>
         located.Match(
             location => location.DetailsFingerprint == Fingerprint(details)
                 ? contents.Stream(location.Location)

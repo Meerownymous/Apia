@@ -1,7 +1,5 @@
-using System.Linq.Expressions;
 using Apia.Memory.Store;
 using Marten;
-using OneOf;
 using SocialNetwork.Discussion.UseCases.Likes;
 
 namespace SocialNetwork.Backend;
@@ -12,21 +10,30 @@ namespace SocialNetwork.Backend;
 public sealed class LikeCountingStore(
     IDocumentSession session, string table, Lazy<Task> tableCreation, IStore<Like> inner
 )
-    : IStore<Like>
+    : StoreEnvelope<Like>(
+        inner.Entity,
+        inner.Versions,
+        inner.All,
+        inner.Matching,
+        (saved, removed, reads) => LikeCountingWrite(session, table, tableCreation, inner, saved, removed, reads)
+    )
 {
-    public Task<OneOf<Versioned<Like>, NotFound>> Entity(Guid id) => inner.Entity(id);
-
-    public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids) => inner.Versions(ids);
-
-    public IAsyncEnumerable<Like> All() => inner.All();
-
-    public IAsyncEnumerable<Like> Matching(params Expression<Func<Like, bool>>[] conditions) => inner.Matching(conditions);
-
-    public async Task Write(IReadOnlyCollection<Like> saved, IReadOnlyCollection<Guid> removed, Reads reads)
+    /// <summary>
+    /// The write of the likes to the inner store, with the change of each post's like count queued in the session.
+    /// </summary>
+    private static async Task LikeCountingWrite(
+        IDocumentSession session,
+        string table,
+        Lazy<Task> tableCreation,
+        IStore<Like> inner,
+        IReadOnlyCollection<Like> saved,
+        IReadOnlyCollection<Guid> removed,
+        Reads reads
+    )
     {
         var changes = LikeCountChanges(
             saved,
-            await Replaced(saved, removed)
+            await Replaced(inner, saved, removed)
         );
         await inner.Write(saved, removed, reads);
         // Created on a connection of its own, the table stands ahead of the transaction that writes to it.
@@ -41,7 +48,11 @@ public sealed class LikeCountingStore(
     }
 
     /// <summary>The stored likes that the saved ones replace and the removed ones name.</summary>
-    private async Task<IReadOnlyCollection<Like>> Replaced(IReadOnlyCollection<Like> saved, IReadOnlyCollection<Guid> removed)
+    private static async Task<IReadOnlyCollection<Like>> Replaced(
+        IStore<Like> inner,
+        IReadOnlyCollection<Like> saved,
+        IReadOnlyCollection<Guid> removed
+    )
     {
         var touchedIds = saved.Select(like => like.LikeId)
             .Concat(removed)

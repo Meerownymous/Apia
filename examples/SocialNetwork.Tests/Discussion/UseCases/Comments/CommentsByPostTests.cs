@@ -1,5 +1,4 @@
 using Apia;
-using Apia.Query;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
 using SocialNetwork.Discussion;
@@ -41,7 +40,6 @@ public sealed class CommentsByPostTests
         Assert.Equal(
             ["first", "second"],
             await memory.ScopedUseCase(
-                new EmptyWarps(),
                 wish => wish.MemberId,
                 discussion => new CommentsByPost(discussion.Recall())
             ).Run(new(Guid.NewGuid(), postId))
@@ -55,7 +53,6 @@ public sealed class CommentsByPostTests
         Assert.True(
             await memories.Memory()
                 .ScopedUseCase(
-                    new EmptyWarps(),
                     wish => wish.MemberId,
                     discussion => new CommentsByPost(discussion.Recall())
                 ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
@@ -80,7 +77,6 @@ public sealed class CommentsByPostTests
 
         Assert.True(
             await memory.ScopedUseCase(
-                new EmptyWarps(),
                 wish => wish.MemberId,
                 discussion => new CommentsByPost(discussion.Recall())
             ).Run(new(Guid.NewGuid(), postId))

@@ -2,12 +2,20 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>An index of ids that answers as the one given.</summary>
-public abstract class IdIndexEnvelope(IIdIndex inner) : IIdIndex
+/// <summary>An index of ids that answers as the given functions do.</summary>
+public abstract class IdIndexEnvelope(
+    Func<IReadOnlyCollection<Guid>, Task<IndexedPlaces>> idsAsPlaces,
+    Func<Task<IndexedBodies>> entities,
+    Func<IEnumerable<OneOf<EntitySave, EntityRemoval>>, long, long, Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>>> mergeSteps
+)
+    : IIdIndex
 {
-    public Task<IndexedPlaces> Places(IReadOnlyCollection<Guid> ids) => inner.Places(ids);
+    /// <summary>The index of ids that answers as the one given.</summary>
+    public IdIndexEnvelope(IIdIndex inner) : this(inner.Places, inner.Entities, inner.MergeSteps) { }
 
-    public Task<IndexedBodies> Entities() => inner.Entities();
+    public Task<IndexedPlaces> Places(IReadOnlyCollection<Guid> ids) => idsAsPlaces(ids);
 
-    public Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> MergeSteps(IEnumerable<OneOf<EntitySave, EntityRemoval>> changes, long sequence, long waited) => inner.MergeSteps(changes, sequence, waited);
+    public Task<IndexedBodies> Entities() => entities();
+
+    public Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> MergeSteps(IEnumerable<OneOf<EntitySave, EntityRemoval>> changes, long sequence, long waited) => mergeSteps(changes, sequence, waited);
 }

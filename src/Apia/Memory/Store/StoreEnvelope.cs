@@ -3,16 +3,31 @@ using OneOf;
 
 namespace Apia.Memory.Store;
 
-/// <summary>A store that answers as the one given.</summary>
-public abstract class StoreEnvelope<T>(IStore<T> inner) : IStore<T>
+/// <summary>A store that answers as the given functions do.</summary>
+public abstract class StoreEnvelope<T>(
+    Func<Guid, Task<OneOf<Versioned<T>, NotFound>>> idAsEntity,
+    Func<IReadOnlyCollection<Guid>, Task<IReadOnlyDictionary<Guid, Guid>>> idsAsVersions,
+    Func<IAsyncEnumerable<T>> all,
+    Func<Expression<Func<T, bool>>[], IAsyncEnumerable<T>> conditionsAsEntities,
+    Func<IReadOnlyCollection<T>, IReadOnlyCollection<Guid>, Reads, Task> write
+)
+    : IStore<T>
 {
-    public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => inner.Entity(id);
+    /// <summary>The store that answers as the one given.</summary>
+    public StoreEnvelope(IStore<T> inner)
+        : this(inner.Entity, inner.Versions, inner.All, inner.Matching, inner.Write)
+    {
+    }
 
-    public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids) => inner.Versions(ids);
+    public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => idAsEntity(id);
 
-    public IAsyncEnumerable<T> All() => inner.All();
+    public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids) => idsAsVersions(ids);
 
-    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) => inner.Matching(conditions);
+    public IAsyncEnumerable<T> All() => all();
 
-    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads) => inner.Write(saved, removed, reads);
+    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
+        conditionsAsEntities(conditions);
+
+    public Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads) =>
+        write(saved, removed, reads);
 }

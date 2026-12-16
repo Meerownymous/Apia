@@ -7,45 +7,45 @@ namespace SocialNetwork.Tests.Discussion;
 public sealed class FollowerScopeTests
 {
     [Fact]
-    public void Includes_IsTrue_ForAPostForEveryone() =>
+    public void CanRead_IsTrue_ForAPostForEveryone() =>
         Assert.True(
             new FollowerScope(Guid.NewGuid(), [])
-                .Includes(
+                .CanRead(
                     Greeting(Guid.NewGuid(), Audience.Everyone)
                 )
         );
 
     [Fact]
-    public void Includes_IsTrue_ForAPostForTheFollowersOfAnAuthorTheMemberFollows()
+    public void CanRead_IsTrue_ForAPostForTheFollowersOfAnAuthorTheMemberFollows()
     {
         var graceId = Guid.NewGuid();
 
         Assert.True(
             new FollowerScope(Guid.NewGuid(), [graceId])
-                .Includes(
+                .CanRead(
                     Greeting(graceId, Audience.Followers)
                 )
         );
     }
 
     [Fact]
-    public void Includes_IsTrue_ForAPostForTheFollowersOfTheMember()
+    public void CanRead_IsTrue_ForAPostForTheFollowersOfTheMember()
     {
         var adaId = Guid.NewGuid();
 
         Assert.True(
             new FollowerScope(adaId, [])
-                .Includes(
+                .CanRead(
                     Greeting(adaId, Audience.Followers)
                 )
         );
     }
 
     [Fact]
-    public void Includes_IsFalse_ForAPostForTheFollowersOfAnAuthorTheMemberDoesNotFollow() =>
+    public void CanRead_IsFalse_ForAPostForTheFollowersOfAnAuthorTheMemberDoesNotFollow() =>
         Assert.False(
             new FollowerScope(Guid.NewGuid(), [Guid.NewGuid()])
-                .Includes(
+                .CanRead(
                     Greeting(Guid.NewGuid(), Audience.Followers)
                 )
         );

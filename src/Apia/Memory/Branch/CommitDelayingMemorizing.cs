@@ -13,6 +13,7 @@ public sealed class CommitDelayingMemorizing(IMemorizing inner, Func<Task> workA
     private sealed class CommitDelayingBranch(IBranch inner, Func<Task> workAhead)
         : BranchEnvelope(
             inner,
+            inner.Recall,
             async () =>
             {
                 await workAhead();

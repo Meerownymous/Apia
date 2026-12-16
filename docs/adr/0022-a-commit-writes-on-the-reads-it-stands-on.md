@@ -4,6 +4,8 @@ status: accepted
 
 # A commit writes on the reads it stands on
 
+Amended by [ADR-0057](0057-a-postgres-commit-goes-out-with-its-batch.md): the database compares the versions.
+
 ## Decision
 
 `IStore.Write(saved, removed, read)` stages a writing that rests on what the commit read from that store. A moved

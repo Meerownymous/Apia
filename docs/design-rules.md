@@ -60,7 +60,7 @@ build checks; a review holds the rest.
   | --- | --- | --- |
   | `IMemory ___(IMemory)` | what becomes of the memory | `Imprinted`, where `Memory` stood |
   | `Func<IIdentities, IMemory> ___` | what it makes of what | `identitiesAsMemory`, where `plain` stood |
-  | `bool ___(T entity)` | which fact it states | `Includes` |
+  | `bool ___(T entity)` | which fact it states | `CanRead` |
 
 - An object's name says what it is. `Handler`, `Producer` and `Factory` are avoided.
 - An interface is named for how it behaves, whoever uses it: `IGuard` gives each piece of work its turn.
@@ -158,7 +158,7 @@ Queries, use cases, identities and test classes have their shapes under [Query](
 | gives back its collection, one thing more or less | `With`, `Without` | `identities.With(member)`, `WithoutRevisions(changes)` |
 | makes something else of what it is handed | what it makes, and `AsX` where only the form changes | `Summaries(author)`, `AsJson(results)` |
 | acts | verb, and it stays one where it answers what came of it | `branch.Save(post)`, `branch.Commit()`, `guard.Run(work)` |
-| answers a `bool` | the fact it states | `scope.Includes(post)`, `CanWrite(post)` |
+| answers a `bool` | the fact it states | `scope.CanRead(post)`, `CanWrite(post)` |
 | is handed over, and makes one thing of another | `XasY` | `identitiesAsMemory`, `wishAsOwnerId` |
 | is handed over, and takes nothing or several things | what it gives | `now`, `answer` |
 | is handed over, and answers a `bool` | the fact it states | `bypasses` |
@@ -264,10 +264,20 @@ public sealed class IsLiked() : ConditionEnvelope<Post>(() => post => post.LikeC
 ```
 
 - Every interface has its envelope beside it: `IStore` has `StoreEnvelope`, `IRoutes` has `RoutesEnvelope`.
-- A class that fits an envelope wears it, in `src`, `tests` and `examples` alike. It hands a composed object or a
+- A class wears the envelope by default, in `src`, `tests` and `examples` alike. It hands a composed object or a
   lambda to the constructor, forwards nothing itself, and keeps its helpers private and static: `StoredContent`,
   `TimelineRoutes`.
-- An envelope takes its interface, and lambdas beside it where lambdas can state the members.
+- An envelope takes a lambda for each member, or its interface. A decorator hands on the members it leaves alone:
+  `EntitiesEnvelope<T>(inner.Entity, inner.All, …)`, as
+  `src/Apia/Memory/Entities/ConditionVerifyingEntities.cs` does.
+- A lambda states no generic member. So a class whose interface has one, such as `IRecall` or `IStores`, implements it
+  by itself ([ADR-0058](adr/0058-a-class-wears-the-envelope-of-its-interface.md)).
+- `IGuard` has a class that takes the lambda, so every other guard wears the envelope:
+  `GuardEnvelope(new LambdaGuard(async work => …))`, as `src/Apia.File/JoinedGuard.cs` does.
+- An envelope is cheap to call and dearer to make. One that every read would make anew is made once and kept:
+  `src/Apia/Memory/AsRecall.cs`.
+- On a path every read takes, the lambda leaves the work unwrapped: `LambdaPairGuard` in
+  `src/Apia/Memory/Store/ProcessGuard.cs`.
 
 ### A shared parameter becomes a decorator
 
@@ -286,6 +296,8 @@ new WarpedMemory(                // answers queries through the warps
 - Where the order of two decorators decides what a caller may see, the library composes it, and the doc comment names
   the order: `ScopedMemory` lays `WarpedMemory` around what its scopes let through
   ([ADR-0037](adr/0037-warps-stand-around-a-memory.md)).
+- A memory is scoped by itself, `memory.Scoped(scopes)`, and takes its warps along. `ScopedMemory` is for a memory that
+  is handed warps of its own ([ADR-0051](adr/0051-a-memory-scopes-itself-and-takes-its-warps-along.md)).
 
 ### The constructor takes what stays
 
@@ -293,7 +305,7 @@ An object takes what it works with in its constructor. A member takes what diffe
 
 ```csharp
 new AuthorScope(authorId)
-    .Includes(post)
+    .CanRead(post)
 ```
 
 - A type parameter that only carries such a value through other types goes with it: `IScope<T>`, `IScopes`,
@@ -404,7 +416,7 @@ public sealed class PostTagging(IMemorizing memorizing)
   read that a decision rests on goes by id through the recall of the branch, so the commit protects it. A read of
   another context's entity goes the same way, for an application keeps one memory and a bounded context is a scope over
   it (README, Modelling): `examples/SocialNetwork/SocialGraph/UseCases/Follows/Creation/FollowCreation.cs`.
-- A bounded context is a `ScopedMemory` whose scopes let its use cases save and remove their own entities and read
+- A bounded context is a memory scoped, `memory.Scoped(new DiscussionScopes())`, whose scopes let its use cases save and remove their own entities and read
   every other one: `examples/SocialNetwork/UseCases/ContextScopes.cs`. An entity kept in another system gets a store
   of its own in the one memory.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it, so whatever another person owns reads
@@ -629,6 +641,7 @@ to it.
 | APIA1017 | fails | A `OneOf` is answered with `Match`, never through its `IsT`, `AsT` or `TryPickT` members. |
 | APIA1018 | fails | Reflection inspects types: a call that invokes, reads, writes or instantiates through it fails. |
 | APIA1019 | fails | A type argument is an interface or a record; the classes of packages and of the SDK pass ([ADR-0047](adr/0047-a-type-argument-is-an-interface-or-a-record.md)). |
+| APIA1020 | fails | A class wears the envelope of its interface; where a member is generic, it passes until a class of lambdas stands beside the envelope ([ADR-0058](adr/0058-a-class-wears-the-envelope-of-its-interface.md)). |
 | APIA2001 | fails | A `)` stands level with the line that opened its pair. |
 | APIA2002 | warns | A broken chain gives every call behind its first step a line of its own. |
 | APIA2003 | warns | A broken conditional begins a line with `?` and with `:`. |

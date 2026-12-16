@@ -8,7 +8,10 @@ using SocialNetwork.Discussion.UseCases.Likes;
 
 namespace SocialNetwork.Backend;
 
-/// <summary>The social network kept in a Postgres schema, its likes in a store that keeps the like count of each post.</summary>
+/// <summary>
+/// The social network kept in a Postgres schema, which keeps the like count of each post and answers its feed and
+/// counts by statements.
+/// </summary>
 public sealed class PostgresSocialNetworkMemory : MemoryEnvelope
 {
     /// <summary>The table that keeps the like count of each post.</summary>
@@ -19,18 +22,29 @@ public sealed class PostgresSocialNetworkMemory : MemoryEnvelope
         : this(
             connection,
             schema,
+            new PostgresSocialNetworkWarps(connection, schema)
+        )
+    {
+    }
+
+    /// <summary>The social network in the given schema, which answers queries through the warps.</summary>
+    public PostgresSocialNetworkMemory(string connection, string schema, IWarps warps)
+        : this(
+            connection,
+            schema,
+            warps,
             new Lazy<Task>(() => LikeCountTableCreation(connection, schema))
         )
     {
     }
 
     /// <summary>The social network in the given schema, whose like count table the creation makes once.</summary>
-    private PostgresSocialNetworkMemory(string connection, string schema, Lazy<Task> likeCountTableCreation)
+    private PostgresSocialNetworkMemory(string connection, string schema, IWarps warps, Lazy<Task> likeCountTableCreation)
         : base(
             new PostgresMemory(
                 connection,
                 schema,
-                _ => new EmptyWarps(),
+                _ => warps,
                 new EmptyChangeStagingStores<IDocumentSession>()
                     .With(
                         session =>

@@ -17,11 +17,9 @@ public sealed class ScopeTests
     {
         var author = Guid.NewGuid();
         var branch =
-            new ScopedMemory(
-                new DeterminismVerifyingMemory(
-                    new RamMemory(new ExampleBlueprint())
-                ),
-                new EmptyWarps(),
+            new DeterminismVerifyingMemory(
+                new RamMemory(new ExampleBlueprint())
+            ).Scoped(
                 new EmptyScopes()
                     .With(
                         new ChangeForbiddingScope<Post>(
@@ -43,11 +41,9 @@ public sealed class ScopeTests
     {
         var author = Guid.NewGuid();
         var branch =
-            new ScopedMemory(
-                new DeterminismVerifyingMemory(
-                    new RamMemory(new ExampleBlueprint())
-                ),
-                new EmptyWarps(),
+            new DeterminismVerifyingMemory(
+                new RamMemory(new ExampleBlueprint())
+            ).Scoped(
                 new EmptyScopes()
                     .With(
                         new AuthorScope(author)
@@ -77,9 +73,7 @@ public sealed class ScopeTests
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
         var branch =
-            new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new ChangeForbiddingScope<Post>(
@@ -102,9 +96,7 @@ public sealed class ScopeTests
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
         var branch =
-            new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new AuthorScope(Guid.NewGuid())
@@ -119,11 +111,9 @@ public sealed class ScopeTests
     {
         var author = Guid.NewGuid();
         var branch =
-            new ScopedMemory(
-                new DeterminismVerifyingMemory(
-                    new RamMemory(new ExampleBlueprint())
-                ),
-                new EmptyWarps(),
+            new DeterminismVerifyingMemory(
+                new RamMemory(new ExampleBlueprint())
+            ).Scoped(
                 new EmptyScopes()
                     .With(
                         new DeletionForbiddingAuthorScope(author)
@@ -163,9 +153,7 @@ public sealed class ScopeTests
         );
         await seedingBranch.Commit();
         var recall =
-            new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new AuthorScope(author)
@@ -199,9 +187,7 @@ public sealed class ScopeTests
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
         var branch =
-            new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new DeletionForbiddingAuthorScope(author)

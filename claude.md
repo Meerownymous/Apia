@@ -88,7 +88,7 @@ A noun in front leaves open how it belongs to the noun behind it, and a reader f
 - gives back its collection, one thing more or less → With, Without: `identities.With(member)`, `WithoutRevisions(changes)`
 - makes something else of what it is handed → what it makes: `Summaries(author)`; where only the form changes, AsX: `AsJson(results)`
 - acts → verb, and it stays one where it answers what came of it: `branch.Commit()`, `guard.Run(work)`
-- answers a bool → the fact: `scope.Includes(post)`
+- answers a bool → the fact: `scope.CanRead(post)`
 - a function handed over that makes one thing of another → XasY: `Func<IIdentities, IMemory> identitiesAsMemory`
 - a function that takes nothing or several things → what it gives: `now`, `answer`; that answers a bool → the fact: `bypasses`
 
@@ -138,18 +138,22 @@ Each question has turned a name down before.
 
 ### Envelope
 
-- Every interface has its envelope beside it, and a class that fits an envelope wears it, in `src`, `tests` and `examples` alike.
+- Every interface has its envelope beside it, and a class wears the envelope by default, in `src`, `tests` and `examples` alike.
 - The wearer hands a composed object or a lambda to the constructor, forwards nothing itself, and keeps its helpers private and static.
-- An envelope takes its interface, and lambdas beside it where lambdas can state the members.
+- An envelope takes a lambda for each member, or its interface. A decorator hands on the members it leaves alone: `inner.Entity`.
+- A lambda states no generic member. So a class whose interface has one, such as `IRecall` or `IStores`, implements it by itself (docs/adr/0058). APIA1020 holds the build to this.
+- An envelope that every read would make anew is made once and kept: `src/Apia/Memory/AsRecall.cs`.
+- `IGuard` has a class that takes the lambda, so every other guard wears the envelope: `GuardEnvelope(new LambdaGuard(async work => …))`. On a path every read takes, the lambda leaves the work unwrapped: `LambdaPairGuard`.
 
 ### A shared parameter becomes a decorator
 
 - A parameter that several types only hand on marks a missing decorator, which takes it and stands around the finished composition: WarpedMemory.
 - Where the order of two decorators decides what a caller may see, the library composes it, and the doc comment names the order.
+- A memory is scoped by itself, `memory.Scoped(scopes)`, and takes its warps along. `ScopedMemory` is for a memory that is handed warps of its own (docs/adr/0051).
 
 ### The constructor takes what stays
 
-- An object takes what it works with in its constructor, and a member takes what differs from call to call: `new AuthorScope(authorId)` answers `Includes(post)`. A type parameter that only carries such a value through other types goes with it.
+- An object takes what it works with in its constructor, and a member takes what differs from call to call: `new AuthorScope(authorId)` answers `CanRead(post)`. A type parameter that only carries such a value through other types goes with it.
 
 ### A member takes only what it uses
 
@@ -182,7 +186,7 @@ Each question has turned a name down before.
 - A requirement is stated in the affirmative, and one that awaits is named in a variable above the chain: `known`.
 - The first requirement that fails answers with its refusal and `Then` stays unrun. A test holds each refusal to that.
 - A use case that writes reads through its branch alone. A read that a decision rests on goes by id through the recall of the branch: `branch.Recall().Entities<Post>().Entity(wish.PostId)`. A read of another context's entity goes the same way, for an application keeps one memory and a bounded context is a scope over it (README, Modelling).
-- A bounded context is a `ScopedMemory` whose scopes let its use cases save and remove their own entities and read every other one: `examples/SocialNetwork/UseCases/ContextScopes.cs`. An entity kept in another system gets a store of its own in the one memory.
+- A bounded context is a memory scoped, `memory.Scoped(new DiscussionScopes())`, whose scopes let its use cases save and remove their own entities and read every other one: `examples/SocialNetwork/UseCases/ContextScopes.cs`. An entity kept in another system gets a store of its own in the one memory.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScope` per entity names the owner.
 - An application declares two interfaces of its own, `IUseCase` and `IAnswer`. A step that several use cases take is a private method in each.
 - A use case whose commit goes stale runs once more, decided afresh on a fresh branch with fresh scopes, and answers as that run does; a second stale commit answers the refusal. A decorator around the whole run does it: `memory.ScopedUseCase(…).RetryingOnStale()`.

@@ -47,22 +47,45 @@ public sealed class FileMemory(
         IChangeStagingStores<IFileChangeSet> changeStagingStores
     )
     {
+        var commits = new DirectoryGuard(
+            directory,
+            TURN_FILE_NAME,
+            new SemaphoreSlim(1, 1)
+        );
+        var log = new FileCommitLog(directory);
+        var arrivals = new SemaphoreSlim(1, 1);
+        var room = new SemaphoreSlim(1, 1);
+        // A publication keeps the arrivals while it waits for the room, so the reads that arrive after it wait for it.
         var changeSet = new DirectoryFileChangeSet(
             directory,
-            new DirectoryGuard(
-                directory,
-                VISIBLE_FILE_NAME,
-                new SemaphoreSlim(1, 1)
+            new JoinedGuard(
+                new JoinedGuard(
+                    new ProcessGuard(arrivals),
+                    new ProcessGuard(room)
+                ),
+                new DirectoryGuard(
+                    directory,
+                    VISIBLE_FILE_NAME,
+                    new SemaphoreSlim(1, 1)
+                )
             ),
-            new FileCommitLog(directory)
+            log
         );
-        var readers = new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME);
-        var stores = new OwnAndAddedStores<IFileChangeSet>(
-            new FileStores(directory, identities, indexes, changeSet, readers),
-            new PublicationFinishingChangeStagingStores(changeStagingStores, readers),
-            changeSet
+        var readers = new JoinedGuard(
+            new SharedProcessGuard(arrivals, room),
+            new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME)
         );
-        var verifyingStores = new IdentityVerifyingStores(identities, stores);
+        var addedStores = new RememberingChangeStagingStores<IFileChangeSet>(
+            new PublicationFinishingChangeStagingStores(changeStagingStores, readers)
+        );
+        var verifyingStores = new IdentityVerifyingStores(
+            identities,
+            new OwnAndAddedStores<IFileChangeSet>(
+                new FileStores(directory, identities, indexes, changeSet, readers),
+                addedStores,
+                changeSet
+            )
+        );
         return new AsMemory(
             new AsRecall(
                 new AllStoredEntities(verifyingStores)
@@ -70,15 +93,34 @@ public sealed class FileMemory(
             new StoreMemorizing(
                 verifyingStores,
                 identities,
-                new TurnTakingCommit(
-                    new DirectoryGuard(
-                        directory,
-                        TURN_FILE_NAME,
-                        new SemaphoreSlim(1, 1)
+                // The flush takes a turn of its own behind the commits that wait, so they share one.
+                new LogFlushingCommit(
+                    new FlushSharingCommitLog(
+                        commits,
+                        new ChangeSettlingCommitLog(changeSet, log)
                     ),
-                    new FilePublishingCommit(
-                        changeSet,
-                        new StoreCommit(stores)
+                    new TurnTakingCommit(
+                        commits,
+                        new FilePublishingCommit(
+                            changeSet,
+                            // A commit holds the directory alone, and every publication runs within one. So its own
+                            // stores read without the turn of the readers: the guard they get is theirs alone.
+                            new StoreCommit(
+                                new OwnAndAddedStores<IFileChangeSet>(
+                                    new FileStores(
+                                        directory,
+                                        identities,
+                                        indexes,
+                                        changeSet,
+                                        new ProcessGuard(
+                                            new SemaphoreSlim(1, 1)
+                                        )
+                                    ),
+                                    addedStores,
+                                    changeSet
+                                )
+                            )
+                        )
                     )
                 )
             )

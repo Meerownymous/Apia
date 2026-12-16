@@ -37,4 +37,14 @@ public static class SymbolSmarts
     /// <summary>Whether the type is a record named Terms, nested in another type.</summary>
     public static bool IsNestedTerms(this ITypeSymbol type) =>
         type.IsRecord && type.Name == "Terms" && type.ContainingType is not null;
+
+    /// <summary>Whether the assembly is the compilation itself, or came from neither a package nor the SDK.</summary>
+    public static bool IsOfTheCode(this IAssemblySymbol assembly, Compilation compilation) =>
+        SymbolEqualityComparer.Default.Equals(assembly, compilation.Assembly) ||
+        compilation.GetMetadataReference(assembly) is PortableExecutableReference { FilePath: { } path } &&
+        !IsDelivered(path.Replace('\\', '/'));
+
+    /// <summary>Whether the assembly at the path came as a package or with the SDK.</summary>
+    private static bool IsDelivered(string path) =>
+        path.Contains("/.nuget/") || path.Contains("/packs/") || path.Contains("/shared/");
 }

@@ -24,19 +24,22 @@ public sealed class PostgresSocialNetworkWarpsTests
     {
         var connection = Connection();
         var schema = $"apia_{Guid.NewGuid():N}";
-        var memory = new PostgresSocialNetworkMemory(connection, schema);
+        var answeredQueryNames = new List<string>();
+        var memory = new PostgresSocialNetworkMemory(
+            connection,
+            schema,
+            new AnsweredQueryNotingWarps(
+                new PostgresSocialNetworkWarps(connection, schema),
+                answeredQueryNames
+            )
+        );
         var adaId = Guid.NewGuid();
         var graceId = Guid.NewGuid();
         await new Scenario(
             new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
             new GreetingPost(Guid.NewGuid(), graceId, Audience.Followers)
         ).Plant(memory);
-        var answeredQueryNames = new List<string>();
         await memory.ScopedUseCase(
-            new AnsweredQueryNotingWarps(
-                new PostgresSocialNetworkWarps(connection, schema),
-                answeredQueryNames
-            ),
             wish => wish.MemberId,
             discussion => new FeedByMember(discussion.Recall())
         ).Run(new(adaId));
@@ -49,18 +52,21 @@ public sealed class PostgresSocialNetworkWarpsTests
     {
         var connection = Connection();
         var schema = $"apia_{Guid.NewGuid():N}";
-        var memory = new PostgresSocialNetworkMemory(connection, schema);
+        var answeredQueryNames = new List<string>();
+        var memory = new PostgresSocialNetworkMemory(
+            connection,
+            schema,
+            new AnsweredQueryNotingWarps(
+                new PostgresSocialNetworkWarps(connection, schema),
+                answeredQueryNames
+            )
+        );
         var postId = Guid.NewGuid();
         await new GreetingPost(
             postId,
             new BelongingLikes(2)
         ).Plant(memory);
-        var answeredQueryNames = new List<string>();
         await memory.ScopedUseCase(
-            new AnsweredQueryNotingWarps(
-                new PostgresSocialNetworkWarps(connection, schema),
-                answeredQueryNames
-            ),
             wish => wish.MemberId,
             discussion => new LikeCountByPost(discussion.Recall())
         ).Run(new(Guid.NewGuid(), postId));
@@ -73,20 +79,21 @@ public sealed class PostgresSocialNetworkWarpsTests
     {
         var connection = Connection();
         var schema = $"apia_{Guid.NewGuid():N}";
-        var memory = new PostgresSocialNetworkMemory(connection, schema);
+        var answeredQueryNames = new List<string>();
+        var memory = new PostgresSocialNetworkMemory(
+            connection,
+            schema,
+            new AnsweredQueryNotingWarps(
+                new PostgresSocialNetworkWarps(connection, schema),
+                answeredQueryNames
+            )
+        );
         var adaId = Guid.NewGuid();
         await new Seed<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), adaId))
             .Plant(memory);
-        var answeredQueryNames = new List<string>();
         await new FollowerCountByMember(
-            new ScopedMemory(
-                memory,
-                new AnsweredQueryNotingWarps(
-                    new PostgresSocialNetworkWarps(connection, schema),
-                    answeredQueryNames
-                ),
-                new SocialGraphScopes()
-            ).Recall()
+            memory.Scoped(new SocialGraphScopes())
+                .Recall()
         ).Run(new(adaId));
 
         Assert.Equal([nameof(FollowerCountByMemberQuery)], answeredQueryNames);

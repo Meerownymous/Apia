@@ -9,7 +9,7 @@ using OneOf;
 namespace Apia.Memory;
 
 /// <summary>The given memory, where a query answers through its warp among the warps, or by itself.</summary>
-/// <remarks>Over a scoped memory, the warps read past its scopes.</remarks>
+/// <remarks>Scoped, its warps answer within the scopes; built over a scoped memory, they read past its scopes.</remarks>
 public sealed class WarpedMemory(IWarps warps, IMemory inner)
     : MemoryEnvelope(
         () =>
@@ -18,7 +18,12 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
                 inner.Recall(),
                 (_, _) => new EmptyScopes()
             ),
-        () => new WarpedMemorizing(warps, inner.Memorizing())
+        () => new WarpedMemorizing(warps, inner.Memorizing()),
+        scopes =>
+            new WarpedMemory(
+                new ScopedWarps(warps, scopes),
+                inner.Scoped(scopes)
+            )
     )
 {
     /// <summary>The given recall, where a query answers through its warp within the scopes made for it.</summary>
@@ -143,23 +148,17 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
         );
 
     /// <summary>The given branch, whose recall answers a query through its warp.</summary>
-    private sealed class WarpedBranch(IWarps warps, IBranch inner) : IBranch
-    {
-        public IRecall Recall() =>
-            new WarpedRecall(
-                warps,
-                inner.Recall(),
-                (recall, reads) => new ReadNotingEmptyScopes(recall, reads)
-            );
-
-        public Task Save<T>(T entity) => inner.Save(entity);
-
-        public Task Delete<T>(Guid id) => inner.Delete<T>(id);
-
-        public Guid Id<T>(T entity) => inner.Id(entity);
-
-        public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
-    }
+    private sealed class WarpedBranch(IWarps warps, IBranch inner)
+        : BranchEnvelope(
+            inner,
+            () =>
+                new WarpedRecall(
+                    warps,
+                    inner.Recall(),
+                    (recall, reads) => new ReadNotingEmptyScopes(recall, reads)
+                ),
+            inner.Commit
+        );
 
     /// <summary>The given reads, run one after another.</summary>
     private static async Task Sequenced(IEnumerable<Func<Task>> reads)

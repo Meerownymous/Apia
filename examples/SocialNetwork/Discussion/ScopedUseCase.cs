@@ -1,7 +1,6 @@
 using Apia;
 using Apia.Memory;
 using Apia.Memory.Scope;
-using Apia.Query;
 using SocialNetwork.SocialGraph.UseCases.Follows;
 using SocialNetwork.UseCases;
 
@@ -13,7 +12,6 @@ namespace SocialNetwork.Discussion;
 /// </summary>
 public sealed class ScopedUseCase<TWish, TOutcome>(
     IMemory memory,
-    IWarps warps,
     Func<TWish, Guid> wishAsMemberId,
     Func<IMemory, IUseCase<TWish, TOutcome>> memoryAsUseCase
 )
@@ -25,7 +23,7 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
             wishAsMemberId(wish)
         );
         return await memoryAsUseCase(
-            new ScopedMemory(memory, warps, scopes)
+            memory.Scoped(scopes)
         ).Run(wish);
     })
 {

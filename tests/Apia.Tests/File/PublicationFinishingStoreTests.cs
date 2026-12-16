@@ -59,7 +59,7 @@ public sealed class PublicationFinishingStoreTests
             .Entity(post.PostId);
         // More users than the log holds, so the commit merges them into the index and records its moves.
         var mergingBranch = memory.NewBranch();
-        foreach (var number in Enumerable.Range(0, 300))
+        foreach (var number in Enumerable.Range(0, 1100))
             await mergingBranch.Save(
                 new User(Guid.NewGuid(), $"user {number}")
             );
@@ -123,7 +123,7 @@ public sealed class PublicationFinishingStoreTests
         // More users than the log holds, so the commit merges them into the index and moves its files while
         // readers wait.
         var mergingBranch = memory.NewBranch();
-        foreach (var number in Enumerable.Range(0, 300))
+        foreach (var number in Enumerable.Range(0, 1100))
             await mergingBranch.Save(
                 new User(Guid.NewGuid(), $"user {number}")
             );

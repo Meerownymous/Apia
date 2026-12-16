@@ -130,14 +130,9 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
     }
 
     /// <summary>A scope that no entity is in.</summary>
-    private sealed class ForbiddingScope<T> : IScope<T>
-    {
-        public bool Includes(T entity) => false;
-
-        public bool CanWrite(T entity) => false;
-
-        public bool CanDelete(T entity) => false;
-
-        public OneOf<Expression<Func<T, bool>>, None> Condition() => (Expression<Func<T, bool>>)(_ => false);
-    }
+    private sealed class ForbiddingScope<T>()
+        : ScopeEnvelope<T>(
+            _ => false,
+            () => (Expression<Func<T, bool>>)(_ => false)
+        );
 }

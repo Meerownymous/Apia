@@ -3,11 +3,16 @@ using Apia.Memory.Blobs;
 namespace Apia.File;
 
 /// <summary>Contents in one file per location under the given directory.</summary>
-public sealed class FileContents(string directory) : IContents
+public sealed class FileContents(string directory)
+    : ContentsEnvelope(
+        (location, raw) => Write(directory, location, raw),
+        location => Stream(directory, location),
+        locations => Remove(directory, locations)
+    )
 {
     private const int CHUNK_BYTES = 80 * 1024;
 
-    public async Task Write(Guid location, Stream raw)
+    private static async Task Write(string directory, Guid location, Stream raw)
     {
         Directory.CreateDirectory(directory);
         var chunk = new byte[CHUNK_BYTES];
@@ -16,7 +21,7 @@ public sealed class FileContents(string directory) : IContents
         // Longer raw data is flushed once, behind its last chunk.
         var through = filledBytes is > 0 and < CHUNK_BYTES;
         await using var file = new FileStream(
-            Placed(location),
+            Placed(directory, location),
             FileMode.CreateNew,
             FileAccess.Write,
             FileShare.None,
@@ -34,13 +39,13 @@ public sealed class FileContents(string directory) : IContents
             file.Flush(flushToDisk: true);
     }
 
-    public Task<Stream> Stream(Guid location)
+    private static Task<Stream> Stream(string directory, Guid location)
     {
         try
         {
             return Task.FromResult<Stream>(
                 new FileStream(
-                    Placed(location),
+                    Placed(directory, location),
                     FileMode.Open,
                     FileAccess.Read,
                     FileShare.Read | FileShare.Delete,
@@ -59,16 +64,16 @@ public sealed class FileContents(string directory) : IContents
         }
     }
 
-    public Task Remove(IReadOnlyCollection<Guid> locations)
+    private static Task Remove(string directory, IReadOnlyCollection<Guid> locations)
     {
         foreach (var location in locations)
             Delete(
-                Placed(location)
+                Placed(directory, location)
             );
         return Task.CompletedTask;
     }
 
-    private string Placed(Guid location) => Path.Combine(directory, $"{location:N}.content");
+    private static string Placed(string directory, Guid location) => Path.Combine(directory, $"{location:N}.content");
 
     private static void Delete(string path)
     {

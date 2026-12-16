@@ -30,9 +30,7 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            await memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new OwnerScope<Post>(post => post.AuthorId, author)
@@ -95,9 +93,7 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            await memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new AuthorScope(reader)
@@ -138,9 +134,7 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            await memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new AuthorScope(reader)
@@ -191,16 +185,14 @@ public sealed class ScopeBoundaryTests
         IFreshMemories memories
     ) =>
         Assert.Empty(
-            await new ScopedMemory(
-                memories.Memory(
-                    new EmptyWarps()
-                        .With(
-                            new GivenAllPostsWarp(
-                                new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch)
-                            )
+            await memories.Memory(
+                new EmptyWarps()
+                    .With(
+                        new GivenAllPostsWarp(
+                            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch)
                         )
-                ),
-                new EmptyWarps(),
+                    )
+            ).Scoped(
                 new EmptyScopes()
                     .With(
                         new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
@@ -289,9 +281,7 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            await memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new AuthorScope(reader)
@@ -374,9 +364,7 @@ public sealed class ScopeBoundaryTests
         await branch.Commit();
 
         Assert.Equal(
-            await new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            await memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new OwnerScope<Post>(post => post.AuthorId, reader)
@@ -414,9 +402,7 @@ public sealed class ScopeBoundaryTests
         await seedingBranch.Commit();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
-            await new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            await memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new AuthorScope(author)
@@ -437,9 +423,7 @@ public sealed class ScopeBoundaryTests
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
         var branch =
-            new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new AuthorScope(author)
@@ -475,9 +459,7 @@ public sealed class ScopeBoundaryTests
         await seedingBranch.Commit();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
-            await new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            await memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new OwnerScope<Scan>(scan => scan.OwnerId, owner)
@@ -498,14 +480,13 @@ public sealed class ScopeBoundaryTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Branch_Save_Throws_WhereNoScopeCoversTheEntity(IFreshMemories memories) => await
         Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
-            await new ScopedMemory(
-                memories.Memory(new EmptyWarps()),
-                new EmptyWarps(),
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(Guid.NewGuid())
-                    )
-            ).NewBranch()
+            await memories.Memory(new EmptyWarps())
+                .Scoped(
+                    new EmptyScopes()
+                        .With(
+                            new AuthorScope(Guid.NewGuid())
+                        )
+                ).NewBranch()
                 .Save(
                     new User(Guid.NewGuid(), "uncovered")
                 )
@@ -522,9 +503,7 @@ public sealed class ScopeBoundaryTests
         await seedingBranch.Commit();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
-            await new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            await memory.Scoped(
                 new EmptyScopes()
             ).NewBranch()
                 .Delete<User>(user.UserId)
@@ -543,9 +522,7 @@ public sealed class ScopeBoundaryTests
 
         Assert.Equal(
             user,
-            await new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            await memory.Scoped(
                 new EmptyScopes()
             ).Entities<User>()
                 .Entity(user.UserId)
@@ -559,9 +536,7 @@ public sealed class ScopeBoundaryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "everyone's");
-        var branch = new ScopedMemory(
-            memory,
-            new EmptyWarps(),
+        var branch = memory.Scoped(
             new EmptyScopes()
                 .With(
                     new UnrestrictedScope<User>()
@@ -582,11 +557,10 @@ public sealed class ScopeBoundaryTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Branch_Save_Throws_WhereNoScopeCoversTheBlob(IFreshMemories memories) => await
         Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
-            await new ScopedMemory(
-                memories.Memory(new EmptyWarps()),
-                new EmptyWarps(),
-                new EmptyScopes()
-            ).NewBranch()
+            await memories.Memory(new EmptyWarps())
+                .Scoped(
+                    new EmptyScopes()
+                ).NewBranch()
                 .Save<IBlob<Scan>>(
                     new AsBlob<Scan>(
                         new Scan(Guid.NewGuid(), Guid.NewGuid()),

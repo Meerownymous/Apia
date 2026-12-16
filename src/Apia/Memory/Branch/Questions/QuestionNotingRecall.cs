@@ -6,9 +6,9 @@ using OneOf;
 
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>The given recall, which notes every query and every stream of entities it answers as a question.</summary>
+/// <summary>The recall of the given entities, which notes every query and every stream of entities it answers as a question.</summary>
 public sealed class QuestionNotingRecall(
-    IRecall inner,
+    IAllEntities all,
     IStores stores,
     IStagings staged,
     Action<IProjectionQuery<bool>, IStagings> note
@@ -54,7 +54,7 @@ public sealed class QuestionNotingRecall(
             new ConditionVerifyingEntities<T>(
                 new QuestionAskingEntities<T>(
                     this,
-                    inner.Entities<T>()
+                    all.Entities<T>()
                 )
             )
         );
@@ -64,7 +64,9 @@ public sealed class QuestionNotingRecall(
         note(
             new SameAnswerQuery<UInt128>(
                 query,
-                await answeredQuery.Result(inner)
+                await answeredQuery.Result(
+                    Recall(snapshot)
+                )
             ),
             snapshot
         );
@@ -76,15 +78,13 @@ public sealed class QuestionNotingRecall(
         );
 
     /// <summary>The given entities, streamed as queries of the recall.</summary>
-    private sealed class QuestionAskingEntities<T>(IRecall recall, IEntities<T> inner) : IEntities<T>
-    {
-        public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);
-
-        public IAsyncEnumerable<T> All() => recall.Aggregate(new AllEntitiesQuery<T>());
-
-        public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
-            recall.Aggregate(
-                new MatchingEntitiesQuery<T>(conditions)
-            );
-    }
+    private sealed class QuestionAskingEntities<T>(IRecall recall, IEntities<T> inner)
+        : EntitiesEnvelope<T>(
+            inner.Entity,
+            () => recall.Aggregate(new AllEntitiesQuery<T>()),
+            conditions =>
+                recall.Aggregate(
+                    new MatchingEntitiesQuery<T>(conditions)
+                )
+        );
 }

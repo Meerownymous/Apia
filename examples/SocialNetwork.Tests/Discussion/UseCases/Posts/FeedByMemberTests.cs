@@ -1,4 +1,3 @@
-using Apia.Query;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
 using SocialNetwork.Discussion;
@@ -14,8 +13,8 @@ namespace SocialNetwork.Tests.Discussion.UseCases.Posts;
 public sealed class FeedByMemberTests
 {
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesAndWarpsBundle))]
-    public async Task Run_ListsThePostsOfEveryoneTheMemberFollows_NewestFirst(IFreshMemories memories, IWarps warps)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_ListsThePostsOfEveryoneTheMemberFollows_NewestFirst(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var adaId = Guid.NewGuid();
@@ -59,7 +58,6 @@ public sealed class FeedByMemberTests
             ["newest", "between", "oldest"],
             (
                 await memory.ScopedUseCase(
-                    warps,
                     wish => wish.MemberId,
                     discussion => new FeedByMember(discussion.Recall())
                 ).Run(new(adaId))
@@ -68,8 +66,8 @@ public sealed class FeedByMemberTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesAndWarpsBundle))]
-    public async Task Run_LeavesOutThePostsOfEveryoneElse(IFreshMemories memories, IWarps warps)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_LeavesOutThePostsOfEveryoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
@@ -87,7 +85,6 @@ public sealed class FeedByMemberTests
 
         Assert.Empty(
             await memory.ScopedUseCase(
-                warps,
                 wish => wish.MemberId,
                 discussion => new FeedByMember(discussion.Recall())
             ).Run(new(adaId))
@@ -95,8 +92,8 @@ public sealed class FeedByMemberTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesAndWarpsBundle))]
-    public async Task Run_ListsAPostForFollowers_WhenTheMemberFollowsItsAuthor(IFreshMemories memories, IWarps warps)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_ListsAPostForFollowers_WhenTheMemberFollowsItsAuthor(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var adaId = Guid.NewGuid();
@@ -111,7 +108,6 @@ public sealed class FeedByMemberTests
             [postId],
             (
                 await memory.ScopedUseCase(
-                    warps,
                     wish => wish.MemberId,
                     discussion => new FeedByMember(discussion.Recall())
                 ).Run(new(adaId))
@@ -120,8 +116,8 @@ public sealed class FeedByMemberTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesAndWarpsBundle))]
-    public async Task Run_ListsNothing_WhenTheMemberFollowsNobody(IFreshMemories memories, IWarps warps)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_ListsNothing_WhenTheMemberFollowsNobody(IFreshMemories memories)
     {
         var memory = memories.Memory();
         await new GreetingPost(Guid.NewGuid())
@@ -129,7 +125,6 @@ public sealed class FeedByMemberTests
 
         Assert.Empty(
             await memory.ScopedUseCase(
-                warps,
                 wish => wish.MemberId,
                 discussion => new FeedByMember(discussion.Recall())
             ).Run(new(Guid.NewGuid()))

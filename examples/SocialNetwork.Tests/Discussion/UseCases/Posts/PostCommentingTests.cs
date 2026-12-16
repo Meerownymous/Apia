@@ -1,5 +1,4 @@
 using Apia;
-using Apia.Query;
 using Apia.Test.Shared.Backends;
 using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Comments;
@@ -24,7 +23,6 @@ public sealed class PostCommentingTests
         await new GreetingPost(postId)
             .Plant(memory);
         await memory.ScopedUseCase(
-            new EmptyWarps(),
             wish => wish.AuthorId,
             discussion => new PostCommenting(discussion.Memorizing(), () => noon)
         ).Run(new(graceId, postId, "Welcome"));
@@ -44,7 +42,6 @@ public sealed class PostCommentingTests
         Assert.True(
             await memories.Memory()
                 .ScopedUseCase(
-                    new EmptyWarps(),
                     wish => wish.AuthorId,
                     discussion => new PostCommenting(
                         discussion.Memorizing(),
@@ -65,7 +62,6 @@ public sealed class PostCommentingTests
 
         Assert.True(
             await memory.ScopedUseCase(
-                new EmptyWarps(),
                 wish => wish.AuthorId,
                 discussion => new PostCommenting(
                     discussion.Memorizing(),
@@ -82,7 +78,6 @@ public sealed class PostCommentingTests
     {
         var memory = memories.Memory();
         await memory.ScopedUseCase(
-            new EmptyWarps(),
             wish => wish.AuthorId,
             discussion => new PostCommenting(
                 discussion.Memorizing(),
@@ -108,7 +103,6 @@ public sealed class PostCommentingTests
 
         Assert.True(
             await memory.ScopedUseCase(
-                new EmptyWarps(),
                 wish => wish.AuthorId,
                 discussion => new PostCommenting(
                     discussion.Memorizing(),
@@ -128,7 +122,6 @@ public sealed class PostCommentingTests
         await new GreetingPost(postId)
             .Plant(memory);
         await memory.ScopedUseCase(
-            new EmptyWarps(),
             wish => wish.AuthorId,
             discussion => new PostCommenting(
                 discussion.Memorizing(),

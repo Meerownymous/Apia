@@ -1,5 +1,3 @@
-using Apia.Memory.Scope;
-using Apia.Query;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
 using SocialNetwork.SocialGraph;
@@ -13,8 +11,8 @@ namespace SocialNetwork.Tests.SocialGraph.UseCases.Follows;
 public sealed class FollowerCountByMemberTests
 {
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesAndWarpsBundle))]
-    public async Task Run_CountsEveryFollowerOfTheMember(IFreshMemories memories, IWarps warps)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_CountsEveryFollowerOfTheMember(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var adaId = Guid.NewGuid();
@@ -26,15 +24,15 @@ public sealed class FollowerCountByMemberTests
         Assert.Equal(
             2,
             await new FollowerCountByMember(
-                new ScopedMemory(memory, warps, new SocialGraphScopes())
+                memory.Scoped(new SocialGraphScopes())
                     .Recall()
             ).Run(new(adaId))
         );
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesAndWarpsBundle))]
-    public async Task Run_LeavesOutWhomTheMemberFollows(IFreshMemories memories, IWarps warps)
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_LeavesOutWhomTheMemberFollows(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var adaId = Guid.NewGuid();
@@ -44,7 +42,7 @@ public sealed class FollowerCountByMemberTests
         Assert.Equal(
             0,
             await new FollowerCountByMember(
-                new ScopedMemory(memory, warps, new SocialGraphScopes())
+                memory.Scoped(new SocialGraphScopes())
                     .Recall()
             ).Run(new(adaId))
         );

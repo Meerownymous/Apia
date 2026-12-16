@@ -30,7 +30,13 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
     private DeterminismVerifyingMemory(IMemory inner, StrongBox<long> startedWrites, StrongBox<long> finishedWrites)
         : base(
             () => new DeterminismVerifyingRecall(startedWrites, finishedWrites, inner.Recall()),
-            () => new DeterminismVerifyingMemorizing(startedWrites, finishedWrites, inner.Memorizing())
+            () => new DeterminismVerifyingMemorizing(startedWrites, finishedWrites, inner.Memorizing()),
+            scopes =>
+                new DeterminismVerifyingMemory(
+                    inner.Scoped(scopes),
+                    startedWrites,
+                    finishedWrites
+                )
         )
     {
     }
@@ -213,19 +219,19 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
     }
 
     /// <summary>A guard that lets every work run at once, counting it as it starts and as it finishes.</summary>
-    private sealed class WriteCountingGuard(StrongBox<long> startedWrites, StrongBox<long> finishedWrites) : IGuard
-    {
-        public async Task<TOutcome> Run<TOutcome>(Func<Task<TOutcome>> work)
-        {
-            Interlocked.Increment(ref startedWrites.Value);
-            try
+    private sealed class WriteCountingGuard(StrongBox<long> startedWrites, StrongBox<long> finishedWrites)
+        : GuardEnvelope(
+            new LambdaGuard(async work =>
             {
-                return await work();
-            }
-            finally
-            {
-                Interlocked.Increment(ref finishedWrites.Value);
-            }
-        }
-    }
+                Interlocked.Increment(ref startedWrites.Value);
+                try
+                {
+                    await work();
+                }
+                finally
+                {
+                    Interlocked.Increment(ref finishedWrites.Value);
+                }
+            })
+        );
 }

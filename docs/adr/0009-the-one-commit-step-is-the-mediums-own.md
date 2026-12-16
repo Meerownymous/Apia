@@ -4,6 +4,8 @@ status: accepted
 
 # The one commit step is the medium's own
 
+Amended by [ADR-0056](0056-a-ram-read-goes-on-in-the-state-it-began-with.md): a Ram read takes no turn.
+
 ## Decision
 
 A commit compares and writes in one step. The backend makes that step indivisible.

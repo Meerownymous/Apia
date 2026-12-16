@@ -1,7 +1,5 @@
-using Apia.Memory.Store;
-using Apia.Memory.Entities;
-using OneOf;
 using System.Linq.Expressions;
+using Apia.Memory.Entities;
 
 namespace Apia.Tests.Counting;
 
@@ -10,15 +8,12 @@ public sealed class ConditionNotingEntities<T>(
     IEntities<T> inner,
     List<IReadOnlyCollection<Expression<Func<T, bool>>>> askedConditions
 )
-    : IEntities<T>
-{
-    public Task<OneOf<T, NotFound>> Entity(Guid id) => inner.Entity(id);
-
-    public IAsyncEnumerable<T> All() => inner.All();
-
-    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
-    {
-        askedConditions.Add(conditions);
-        return inner.Matching(conditions);
-    }
-}
+    : EntitiesEnvelope<T>(
+        inner.Entity,
+        inner.All,
+        conditions =>
+        {
+            askedConditions.Add(conditions);
+            return inner.Matching(conditions);
+        }
+    );
