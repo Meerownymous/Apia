@@ -6,6 +6,9 @@ Apia is a storage library for .NET 9, built of small objects that you compose.
 
 ![Storage technology settles in a storage-specific use case; with Apia, data alone passes the memory](docs/images/comparison.svg)
 
+Storage technology, the orange diamonds, settles in the use case on the left; with Apia it releases the data, the light
+dots, in the memory.
+
 ## A memory
 
 A memory is where entities live. It has two sides:
@@ -129,6 +132,9 @@ The use cases stay as they are. Only the composition changes:
 
 ![The same use case and the same memory above RAM, files and Postgres](docs/images/backends.svg)
 
+Each storage brings technology of its own, and the memory takes the data out of it. All three use cases receive the same
+entities.
+
 ```csharp
 public sealed class ShopBlueprint() : BlueprintEnvelope(
     new EntityBlueprint<User>(user => user.UserId),
@@ -207,7 +213,8 @@ A warp is that shortcut: it answers a query faster than the query answers itself
 
 ![A count of 50,000 posts on Postgres: 103 ms by the query itself, 0.9 ms through a warp](docs/images/warp.svg)
 
-The measurement stands in [Carry the load](#carry-the-load).
+On the left every post travels to the use case, on the right the finished count alone. The rings show both times in slow
+motion, measured in [Carry the load](#carry-the-load).
 
 The query stays as it is and gives its values to the warp as `Terms`:
 
@@ -324,6 +331,9 @@ public sealed class UserScopes(Guid userId) : ScopesEnvelope(
 An admin, a supervisor and a user are three bundles.
 
 ![One use case over one memory: a user reads own posts, a supervisor those of the team, an admin every post](docs/images/scope.svg)
+
+The use case and the memory are the same for all three. A scope lets through the posts a person may read, and the others
+burst at it.
 
 One class picks the bundle of the person signed in:
 

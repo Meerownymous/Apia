@@ -143,6 +143,7 @@ package. `AGENTS.md` is a copy from the day the project began.
 - A picture is an SVG in `docs/images`, animated by CSS alone, for GitHub runs no script in it. Violet is the business
   logic, teal the use case and its memory, orange the storage; data is a light dot, and an orange diamond of
   storage technology carries it until the memory.
+- One or two sentences below a picture say what it shows.
 - Code in a text follows the layout of the code (`claude.md`, Layout): a `)` level with the line that opened its
   pair, and a line for each step.
 - Code in the README reads on a phone: a line holds 72 characters at most, a conditional breaks at `?` and `:`, and
