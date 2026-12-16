@@ -4,6 +4,8 @@ Write a use case once. Run it in RAM, on files or on Postgres.
 
 Apia is a storage library for .NET 9, built of small objects that you compose.
 
+![A use case drawn as a cell: it rests on a memory, and RAM, files or Postgres stay beneath](docs/images/use-case.svg)
+
 ## A memory
 
 A memory is where entities live. It has two sides:
@@ -125,6 +127,8 @@ public async Task Run_GivesThePostsOfTheAuthor()
 
 The use cases stay as they are. Only the composition changes:
 
+![The same use case and the same memory above RAM, files and Postgres](docs/images/backends.svg)
+
 ```csharp
 public sealed class ShopBlueprint() : BlueprintEnvelope(
     new EntityBlueprint<User>(user => user.UserId),
@@ -200,6 +204,10 @@ A query is plain C# over the recall. So it runs on every backend, and a test in 
 > **Dev:** As a developer, I want one SQL statement on Postgres, and my query kept.
 
 A warp is that shortcut: it answers a query faster than the query answers itself.
+
+![A count of 50,000 posts on Postgres: 103 ms by the query itself, 0.9 ms through a warp](docs/images/warp.svg)
+
+The measurement stands in [Carry the load](#carry-the-load).
 
 The query stays as it is and gives its values to the warp as `Terms`:
 
