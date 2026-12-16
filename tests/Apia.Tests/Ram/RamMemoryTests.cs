@@ -88,6 +88,29 @@ public sealed class RamMemoryTests
     }
 
     [Fact]
+    public async Task Entities_All_ReturnsTheSavedText_AfterSeveralStreamsOfTheStateBefore()
+    {
+        var memory = new RamMemory(
+            new EntityBlueprint<User>(user => user.UserId)
+        );
+        var user = new User(Guid.NewGuid(), "Ada");
+        await CommitUser(memory, user);
+        foreach (var _ in Enumerable.Range(0, 3))
+            await memory.Entities<User>()
+                .All()
+                .CountAsync();
+        await CommitUser(memory, user with { Username = "Grace" });
+
+        Assert.Equal(
+            ["Grace"],
+            await memory.Entities<User>()
+                .All()
+                .Select(stored => stored.Username)
+                .ToListAsync()
+        );
+    }
+
+    [Fact]
     public async Task Entities_All_ReturnsEveryEntity_WhereManyCommitsWentByUnread()
     {
         var memory = new RamMemory(
@@ -117,6 +140,13 @@ public sealed class RamMemoryTests
         await branch.Save(
             new Post(Guid.NewGuid(), authorId, "second", 0, DateTime.UnixEpoch)
         );
+        await branch.Commit();
+    }
+
+    private static async Task CommitUser(IMemory memory, User user)
+    {
+        var branch = memory.NewBranch();
+        await branch.Save(user);
         await branch.Commit();
     }
 }

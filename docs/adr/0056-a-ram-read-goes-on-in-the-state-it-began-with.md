@@ -26,6 +26,7 @@ were slower than one.
 
 - The first stream after a commit sorts its changes, and every other one waits for that state.
 - A log that has a quarter of the stored entities begins anew, and the next stream sorts all entities.
+- A state that 16 streams have read is listed, and later ones read the list. It holds a reference to each entity.
 
 ## Rejected
 
@@ -67,3 +68,5 @@ Counts, median of seven runs on a busier machine, each count giving its thread b
 - Writers beside readers that never pause share the processor with 54 times as many reads.
 - A commit of one entity allocated 18 600 bytes before and 13 800 after.
 - An immutable state at each commit: 23 µs for an insert, against 10 µs with the entities of before.
+- A stream over 2 000 posts of one state takes 36 µs from the list. The tree takes 70 to 200 µs.
+- One writer beside 4 streams commits 70 000 a second with the list and without it.

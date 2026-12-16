@@ -33,34 +33,37 @@ states no `Entities<T>()`.
 
 ## Measured
 
-Release, 2 000 posts, the median of several runs; on Postgres the mean of two such medians.
+Release, 2 000 posts, the mean of two runs each, before and after in turn. "After" holds
+[ADR-0056](0056-a-ram-read-goes-on-in-the-state-it-began-with.md) and
+[ADR-0057](0057-a-postgres-commit-goes-out-with-its-batch.md) too.
 
 | A call | Before | After |
 | --- | --- | --- |
-| Ram, point read | 154 ns, 760 B | 123 ns, 624 B |
-| Ram, point read within a scope | 231 ns, 1 288 B | 202 ns, 1 272 B |
-| Ram, read in a new branch | 963 ns, 7 232 B | 847 ns, 5 872 B |
-| Ram, new branch | 268 ns, 3 752 B | 138 ns, 1 312 B |
-| Ram, save in a new branch | 846 ns, 6 504 B | 676 ns, 4 408 B |
-| Ram, save in a new branch within a scope | 1 889 ns, 11 792 B | 1 805 ns, 11 240 B |
-| `IStores.Store` | 20 ns, 96 B | 8 ns, 0 B |
-| `IStore.Entity` | 65 ns, 424 B | 53 ns, 328 B |
-| `IRecall.Entities` | 49 ns, 176 B | 30 ns, 40 B |
-| `IAllEntities.Entities`, which a recall asks once for an entity | 24 ns, 120 B | 34 ns, 256 B |
-| `IIdentities.Identity` | 12 ns, 40 B | 11 ns, 40 B |
+| Ram, point read | 160 ns, 760 B | 101 ns, 464 B |
+| Ram, point read within a scope | 236 ns, 1 288 B | 181 ns, 1 112 B |
+| Ram, read in a new branch | 1 012 ns, 7 232 B | 885 ns, 5 680 B |
+| Ram, new branch | 295 ns, 3 752 B | 150 ns, 1 312 B |
+| Ram, save in a new branch | 886 ns, 6 504 B | 740 ns, 4 408 B |
+| Ram, save in a new branch within a scope | 1 988 ns, 11 792 B | 1 784 ns, 9 864 B |
+| Ram, matching all posts | 78 µs, 88 kB | 38 µs, 8 kB |
+| `IStores.Store` | 21 ns, 96 B | 12 ns, 0 B |
+| `IStore.Entity` | 63 ns, 424 B | 58 ns, 328 B |
+| `IRecall.Entities` | 52 ns, 176 B | 29 ns, 40 B |
+| `IAllEntities.Entities`, which a recall asks once for an entity | 24 ns, 120 B | 35 ns, 256 B |
+| `IIdentities.Identity` | 12 ns, 40 B | 12 ns, 40 B |
 | `IScopes.Scope` | 5 ns, 0 B | 5 ns, 0 B |
-| `IScope.Includes` of an `OwnerScope` | 37 ns, 184 B | 34 ns, 184 B |
+| `IScope.Includes` of an `OwnerScope` | 37 ns, 184 B | 37 ns, 184 B |
 | `IGuard.Run` | 18 ns, 0 B | 18 ns, 0 B |
-| File, point read | 72 µs | 69 µs |
-| Postgres, point read | 249 µs | 240 µs |
-| Postgres, matching | 336 µs | 349 µs |
-| Postgres, save and commit | 592 µs | 590 µs |
+| File, point read | 69 µs, 12,9 kB | 59 µs, 9,8 kB |
+| Postgres, point read | 234 µs | 232 µs |
+| Postgres, matching | 335 µs | 337 µs |
+| Postgres, save and commit | 591 µs | 401 µs |
 
 | Point reads a second | Before | After |
 | --- | --- | --- |
-| Ram, 1 reader | 6 483 000 | 7 541 000 |
-| Ram, 8 readers | 1 009 000 | 1 093 000 |
-| File, 1 reader | 15 300 | 15 400 |
-| File, 8 readers | 30 800 | 33 300 |
-| Postgres, 1 reader | 4 110 | 4 100 |
-| Postgres, 8 readers | 16 700 | 16 800 |
+| Ram, 1 reader | 5 870 000 | 9 060 000 |
+| Ram, 8 readers | 910 000 | 27 900 000 |
+| File, 1 reader | 17 300 | 23 600 |
+| File, 8 readers | 38 300 | 39 000 |
+| Postgres, 1 reader | 4 260 | 4 310 |
+| Postgres, 8 readers | 17 200 | 17 300 |

@@ -14,7 +14,7 @@ public sealed class EnvelopeRule : DiagnosticAnalyzer
         "A class wears the envelope of its interface",
         "'{0}' implements {1} by itself. Derive it from {2} and hand that a composed object or lambdas.",
         "Types",
-        DiagnosticSeverity.Warning,
+        DiagnosticSeverity.Error,
         isEnabledByDefault: true
     );
 
