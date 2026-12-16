@@ -577,6 +577,9 @@ var inPostgres = new PostgresMemory(
 );
 ```
 
+Leave the store's connection lifetime at Marten's default, for the memory reads side by side through one session
+([ADR-0060](docs/adr/0060-a-point-read-on-postgres-sends-one-command.md)).
+
 Pool sizes and settings: [ADR-0027](docs/adr/0027-a-postgres-memory-is-composed-from-a-connection-string.md),
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md).
 

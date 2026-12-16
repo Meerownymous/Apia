@@ -39,7 +39,7 @@ public sealed class PostgresCommit(
 
     })
 {
-    /// <summary>Creates the document tables of these changes.</summary>
+    /// <summary>Creates the tables of the staged documents and of every document the Marten store maps.</summary>
     private static async Task CreateTables(
         IDocumentStore store,
         IIdentities identities,
@@ -48,7 +48,10 @@ public sealed class PostgresCommit(
     )
     {
         // Marten looks up a table for StorageFeatures too, where an operation is about no entity.
-        var documents = new HashSet<Type> { typeof(StorageFeatures) };
+        var documents = new HashSet<Type>(
+            store.Options.AllKnownDocumentTypes()
+                .Select(mapped => mapped.DocumentType)
+        ) { typeof(StorageFeatures) };
         await using var session = store.LightweightSession();
         // Asking for the changes notes each kind of document. Naming them throws for an entity no id can be read
         // from, ahead of anything Marten would say about it.

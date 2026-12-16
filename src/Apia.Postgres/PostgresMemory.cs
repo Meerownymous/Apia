@@ -250,7 +250,14 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
         var stores = new IdentityVerifyingStores(
             identities,
-            new SessionOpeningStores(store, identities, changeStagingStores)
+            new TableCreatingStores(
+                store,
+                new WriteForbiddingPostgresStores(
+                    store.LightweightSession(),
+                    identities,
+                    changeStagingStores
+                )
+            )
         );
         return new AsMemory(
             new AsRecall(
@@ -268,5 +275,46 @@ public sealed class PostgresMemory : MemoryEnvelope
                 )
             )
         );
+    }
+
+    /// <summary>The given stores, which create each missing table the Marten store maps ahead of every read.</summary>
+    private sealed class TableCreatingStores(IDocumentStore documents, IStores inner) : IStores
+    {
+        public IStore<T> Store<T>() =>
+            new TableCreatingStore<T>(
+                documents,
+                inner.Store<T>()
+            );
+
+        /// <summary>The given store, which creates each missing table the Marten store maps ahead of every read.</summary>
+        private sealed class TableCreatingStore<T>(IDocumentStore documents, IStore<T> inner)
+            : StoreEnvelope<T>(
+                id =>
+                    TablesCreated(documents, inner)
+                        .Then(() => inner.Entity(id)),
+                ids =>
+                    TablesCreated(documents, inner)
+                        .Then(() => inner.Versions(ids)),
+                () =>
+                    TablesCreated(documents, inner)
+                        .ToAsyncEnumerable()
+                        .SelectMany(store => store.All()),
+                conditions =>
+                    TablesCreated(documents, inner)
+                        .ToAsyncEnumerable()
+                        .SelectMany(store => store.Matching(conditions)),
+                inner.Write
+            )
+        {
+            /// <summary>The given store, once each missing table the Marten store maps stands.</summary>
+            private static async Task<IStore<T>> TablesCreated(IDocumentStore documents, IStore<T> inner)
+            {
+                // Every mapped table stands after the first read, so the first read of another entity creates none. An
+                // entity the store maps on first use takes its id member there, so its own read creates its table.
+                foreach (var mapped in documents.Options.AllKnownDocumentTypes())
+                    await documents.Storage.Database.EnsureStorageExistsAsync(mapped.DocumentType);
+                return inner;
+            }
+        }
     }
 }
