@@ -1,3 +1,5 @@
+using Apia.Memory.Branch.Counts;
+
 namespace Apia.Memory.Store;
 
 /// <summary>The given stores, whose store of the entity remembers its answers while its commit count stands.</summary>

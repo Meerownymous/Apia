@@ -11,6 +11,7 @@ using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Scoping;
 using Xunit;
+using Apia.Memory.Branch.Counts;
 
 namespace Apia.Tests.Cost;
 

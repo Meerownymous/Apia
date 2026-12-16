@@ -8,6 +8,7 @@ using Apia.Memory.Entities;
 using Apia.Memory.Store;
 using Apia.Memory;
 using Apia.Query;
+using Apia.Memory.Branch.Counts;
 
 namespace Apia.File;
 
@@ -86,7 +87,7 @@ public sealed class FileMemory(
         var addedStores = new RememberingChangeStagingStores<IFileChangeSet>(
             new PublicationFinishingStagingStores(changeStagingStores, readers)
         );
-        var verifyingStores = blueprint.Decorated(
+        var verifyingStores = blueprint.Imprinted(
             new IdentityVerifyingStores(
                 identities,
                 new OwnAndAddedStores<IFileChangeSet>(

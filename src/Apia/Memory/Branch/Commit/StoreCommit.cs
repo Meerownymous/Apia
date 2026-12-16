@@ -2,10 +2,11 @@ using System.Data;
 using Apia.Memory.Branch.Revisions;
 using Apia.Memory.Store;
 using OneOf;
+using Apia.Memory.Branch.Counts;
 
 namespace Apia.Memory.Branch.Commit;
 
-/// <summary>A commit into the given stores, which raises the count of each entity it writes and answers Stale where a store refuses the write.</summary>
+/// <summary>A commit into the given stores, which answers Stale where a store refuses the write.</summary>
 public sealed class StoreCommit(IStores stores, ICommitCounts counts)
     : CommitEnvelope(async staged =>
     {

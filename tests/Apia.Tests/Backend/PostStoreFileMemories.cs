@@ -16,15 +16,15 @@ public sealed class PostStoreFileMemories : IFreshMemories
     public IMemory Memory(IWarps warps) => Memory(warps, Contents());
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
-        Composed(Fresh(), warps, Contents(), posts => posts.With(_ => store), []);
+        ExampleMemory(Fresh(), warps, Contents(), posts => posts.With(_ => store), []);
 
     public IMemory Memory(IWarps warps, IContents contents) =>
-        Composed(Fresh(), warps, contents, posts => posts, []);
+        ExampleMemory(Fresh(), warps, contents, posts => posts, []);
 
-    public IMemory Memory(IWarps warps, IFeature[] postFeatures) => Composed(Fresh(), warps, Contents(), posts => posts, postFeatures);
+    public IMemory Memory(IWarps warps, IFeature[] postFeatures) => ExampleMemory(Fresh(), warps, Contents(), posts => posts, postFeatures);
 
     /// <summary>A memory under the directory, its added stores made of the post store and its stores decorated.</summary>
-    private static IMemory Composed(
+    private static IMemory ExampleMemory(
         string directory,
         IWarps warps,
         IContents contents,

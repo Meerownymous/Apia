@@ -3,8 +3,8 @@ using Xunit;
 namespace Apia.Tests.Backend;
 
 /// <summary>
-/// Fresh memories over every backend, on their own stores and with posts in a store of their own, and on a Postgres
-/// replica.
+/// Fresh memories over every backend: on their own stores, with posts in a store of their own or seldom written, and
+/// on a Postgres replica.
 /// </summary>
 public sealed class FreshMemoriesBundle : TheoryData<IFreshMemories>
 {
@@ -14,6 +14,8 @@ public sealed class FreshMemoriesBundle : TheoryData<IFreshMemories>
         Add(new PostStoreRamMemories());
         Add(new FreshFileMemories());
         Add(new PostStoreFileMemories());
+        Add(new RememberedPostRamMemories());
+        Add(new RememberedPostFileMemories());
         Add(
             Postgres(Connection(), connection => new FreshPostgresMemories(connection))
         );
@@ -22,6 +24,9 @@ public sealed class FreshMemoriesBundle : TheoryData<IFreshMemories>
         );
         Add(
             Postgres(Connection(), connection => new ReplicaPostgresMemories(connection))
+        );
+        Add(
+            Postgres(Connection(), connection => new RememberedPostPostgresMemories(connection))
         );
     }
 

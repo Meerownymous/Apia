@@ -5,7 +5,7 @@ using Npgsql;
 
 namespace Apia.Postgres;
 
-/// <summary>A commit that first creates the table of commit counts in the schema of a Marten store, where it is missing.</summary>
+/// <summary>A commit that creates the table of commit counts in the schema of a Marten store, where it is missing.</summary>
 public sealed class CountTableCreatingCommit : CommitEnvelope
 {
     private const string TABLE_NAME = "apia_commit_counts";

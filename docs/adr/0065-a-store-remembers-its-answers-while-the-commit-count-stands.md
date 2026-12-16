@@ -31,7 +31,6 @@ A memory that serves the same entities again and again reads them once.
 ## Rejected
 
 - Decorators handed to the memory beside the blueprints: a reader learns a second way to shape an entity.
-
 - A remembered answer without a count: a commit of another memory would stay unseen.
 - A read of all entities that remembers while it streams: a reader that stops early would leave half the entities.
 

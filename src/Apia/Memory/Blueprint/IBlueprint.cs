@@ -1,6 +1,7 @@
 using Apia.Identity;
 using Apia.Indexes;
 using Apia.Memory.Store;
+using Apia.Memory.Branch.Counts;
 
 namespace Apia.Memory.Blueprint;
 
@@ -16,6 +17,6 @@ public interface IBlueprint
     /// <summary>The given memory, offering the features of these entities as well.</summary>
     IMemory Imprinted(IMemory memory);
 
-    /// <summary>The given stores, the store of each entity decorated as its features need it.</summary>
-    IStores Decorated(IStores stores, ICommitCounts counts);
+    /// <summary>The given stores, the store of each entity imprinted with its features.</summary>
+    IStores Imprinted(IStores stores, ICommitCounts counts);
 }

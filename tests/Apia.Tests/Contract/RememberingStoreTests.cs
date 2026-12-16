@@ -161,7 +161,7 @@ public sealed class RememberingStoreTests
         );
     }
 
-    /// <summary>A fresh memory whose posts are seldom written, noting each question to the inner store.</summary>
+    /// <summary>A fresh memory whose posts are seldom written, noting each read of the inner store.</summary>
     private static IMemory RememberingMemory(IFreshMemories memories, List<IReadOnlyCollection<Guid>> askedIds) =>
         memories.Memory(
             new EmptyWarps(),
@@ -171,7 +171,7 @@ public sealed class RememberingStoreTests
             ]
         );
 
-    /// <summary>The number of questions among the given ones that asked for the id.</summary>
+    /// <summary>The number of the given reads that asked for the id.</summary>
     private static int AskCount(IEnumerable<IReadOnlyCollection<Guid>> askedIds, Guid id) =>
         askedIds.Count(ids => ids.Contains(id));
 

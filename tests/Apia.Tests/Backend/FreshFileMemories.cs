@@ -8,37 +8,42 @@ using Apia.Tests.Identity;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>Memories in files, each under a directory of its own.</summary>
-public sealed class FreshFileMemories : IFreshMemories
+/// <summary>Memories in files, each under a directory of its own, their posts with the given features.</summary>
+public sealed class FreshFileMemories(IFeature[] features) : IFreshMemories
 {
+    /// <summary>Memories in files, each under a directory of its own.</summary>
+    public FreshFileMemories() : this([])
+    {
+    }
+
     public IMemory Memory(IWarps warps) => Memory(warps, Contents());
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
-        Composed(
+        ExampleMemory(
             warps,
             Contents(),
             new EmptyChangeStagingStores<IFileChangeSet>()
                 .With(_ => store),
-            []
+            features
         );
 
     public IMemory Memory(IWarps warps, IContents contents) =>
-        Composed(
+        ExampleMemory(
             warps,
             contents,
             new EmptyChangeStagingStores<IFileChangeSet>(),
-            []
+            features
         );
 
     public IMemory Memory(IWarps warps, IFeature[] postFeatures) =>
-        Composed(
+        ExampleMemory(
             warps,
             Contents(),
             new EmptyChangeStagingStores<IFileChangeSet>(),
-            postFeatures
+            [.. features, .. postFeatures]
         );
 
-    private static IMemory Composed(
+    private static IMemory ExampleMemory(
         IWarps warps,
         IContents contents,
         IChangeStagingStores<IFileChangeSet> changeStagingStores,

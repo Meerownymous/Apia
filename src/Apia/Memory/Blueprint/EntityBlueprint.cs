@@ -58,8 +58,8 @@ public sealed class EntityBlueprint<T> : BlueprintEnvelope
                     blueprint.Imprinted(memory)
                 ),
             (stores, counts) =>
-                feature.Decorated<T>(
-                    blueprint.Decorated(stores, counts),
+                feature.Imprinted<T>(
+                    blueprint.Imprinted(stores, counts),
                     counts
                 )
         )
@@ -79,7 +79,7 @@ public sealed class EntityBlueprint<T> : BlueprintEnvelope
             memory =>
                 features.Aggregate(memory, (imprinted, feature) => feature.Imprinted<T>(identities, imprinted)),
             (stores, counts) =>
-                features.Aggregate(stores, (decorated, feature) => feature.Decorated<T>(decorated, counts))
+                features.Aggregate(stores, (imprintedStores, feature) => feature.Imprinted<T>(imprintedStores, counts))
         )
     {
     }

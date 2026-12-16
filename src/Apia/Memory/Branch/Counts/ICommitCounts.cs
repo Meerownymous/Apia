@@ -1,4 +1,4 @@
-namespace Apia.Memory.Store;
+namespace Apia.Memory.Branch.Counts;
 
 /// <summary>Counts of the commits that have written each entity.</summary>
 public interface ICommitCounts

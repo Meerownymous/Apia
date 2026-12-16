@@ -16,7 +16,7 @@ step, along with the writes.
 - Ram and File keep each count as a `CommitCount` entity in a store of their own (`StoreCommitCounts`).
 - Postgres keeps the counts in the table `apia_commit_counts`, each spread over 64 rows. A raise is an upsert of a row
   picked at random, in the batch of the commit.
-- A memory hands its stores and the counts to the features of each entity (`IFeature.Decorated`).
+- A memory hands its stores and the counts to the features of each entity (`IFeature.Imprinted`).
 
 ## Why
 

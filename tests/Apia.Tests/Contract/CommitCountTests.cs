@@ -6,6 +6,7 @@ using Apia.Tests.Backend;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Xunit;
+using Apia.Memory.Branch.Counts;
 
 namespace Apia.Tests.Contract;
 
@@ -20,7 +21,7 @@ public sealed class CommitCountTests
         var memory = memories.Memory(
             new EmptyWarps(),
             [
-                new CountNotingFeature(notedCounts)
+                new CommitCountsNotingFeature(notedCounts)
             ]
         );
         var post = AnyPost();
@@ -39,7 +40,7 @@ public sealed class CommitCountTests
         await memories.Memory(
             new EmptyWarps(),
             [
-                new CountNotingFeature(notedCounts)
+                new CommitCountsNotingFeature(notedCounts)
             ]
         ).Entities<Post>()
             .Entity(Guid.NewGuid());
@@ -55,7 +56,7 @@ public sealed class CommitCountTests
         var memory = memories.Memory(
             new EmptyWarps(),
             [
-                new CountNotingFeature(notedCounts)
+                new CommitCountsNotingFeature(notedCounts)
             ]
         );
         var post = AnyPost();
@@ -78,7 +79,7 @@ public sealed class CommitCountTests
         var memory = memories.Memory(
             new EmptyWarps(),
             [
-                new CountNotingFeature(notedCounts)
+                new CommitCountsNotingFeature(notedCounts)
             ]
         );
         await Commit(memory, branch => branch.Save(AnyPost()));
@@ -101,7 +102,7 @@ public sealed class CommitCountTests
         var memory = memories.Memory(
             new EmptyWarps(),
             [
-                new CountNotingFeature(notedCounts)
+                new CommitCountsNotingFeature(notedCounts)
             ]
         );
         var post = AnyPost();
@@ -124,7 +125,7 @@ public sealed class CommitCountTests
         var memory = memories.Memory(
             new EmptyWarps(),
             [
-                new CountNotingFeature(notedCounts)
+                new CommitCountsNotingFeature(notedCounts)
             ]
         );
         var racingBranches = Enumerable.Range(0, RACING_BRANCHES)

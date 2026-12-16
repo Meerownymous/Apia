@@ -1,14 +1,15 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using OneOf;
+using Apia.Memory.Branch.Counts;
 
 namespace Apia.Memory.Store;
 
 /// <summary>A store that answers a read by id and a read of all entities again, while the commit count of its entity stands.</summary>
 public sealed class RememberingStore<T> : StoreEnvelope<T>
 {
-    /// <summary>The count the answers stand under before the first read, behind every count of commits.</summary>
-    private const long COUNT_BEFORE_FIRST_READ = -1;
+    /// <summary>A count below every count of commits.</summary>
+    private const long NO_COUNT = -1;
 
     /// <summary>The given store, remembering its answers under the counts.</summary>
     public RememberingStore(IStore<T> inner, ICommitCounts counts)
@@ -16,7 +17,7 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
             inner,
             counts,
             new StrongBox<RememberedAnswers>(
-                NoAnswers(COUNT_BEFORE_FIRST_READ)
+                EmptyAnswers(NO_COUNT)
             )
         )
     {
@@ -90,14 +91,14 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
         lock (rememberedAnswers)
         {
             if (count > rememberedAnswers.Value.Count)
-                rememberedAnswers.Value = NoAnswers(count);
-            answers = count == rememberedAnswers.Value.Count ? rememberedAnswers.Value : NoAnswers(count);
+                rememberedAnswers.Value = EmptyAnswers(count);
+            answers = count == rememberedAnswers.Value.Count ? rememberedAnswers.Value : EmptyAnswers(count);
         }
         return answers;
     }
 
-    /// <summary>No answers yet, under the count.</summary>
-    private static RememberedAnswers NoAnswers(long count) => new(count, new(), new None());
+    /// <summary>Answers under the count, holding none.</summary>
+    private static RememberedAnswers EmptyAnswers(long count) => new(count, new(), new None());
 
     /// <summary>The answers of the store under one commit count: by id, and all entities where they were read.</summary>
     private sealed record RememberedAnswers(

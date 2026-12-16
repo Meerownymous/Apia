@@ -304,7 +304,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             new AsRecall(
                 new AllStoredEntities(
                     // The counts are read where the stores read, so a lagging replica answers with the counts it holds.
-                    blueprint.Decorated(
+                    blueprint.Imprinted(
                         // A replica takes no table, so the primary creates each missing one, and replication carries it
                         // over.
                         ReadOnlyStores(recallDocuments, memorizingDocuments, identities, changeStagingStores),
@@ -313,7 +313,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                 )
             ),
             new StoreMemorizing(
-                blueprint.Decorated(
+                blueprint.Imprinted(
                     stores,
                     new RaiseForbiddingCommitCounts(memorizingDocuments)
                 ),

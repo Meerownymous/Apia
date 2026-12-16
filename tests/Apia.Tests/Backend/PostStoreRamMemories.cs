@@ -16,7 +16,7 @@ public sealed class PostStoreRamMemories : IFreshMemories
     public IMemory Memory(IWarps warps) => Memory(warps, new RamContents());
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
-        Composed(
+        ExampleMemory(
             warps,
             new RamContents(),
             PostStore()
@@ -24,11 +24,11 @@ public sealed class PostStoreRamMemories : IFreshMemories
             []
         );
 
-    public IMemory Memory(IWarps warps, IContents contents) => Composed(warps, contents, PostStore(), []);
+    public IMemory Memory(IWarps warps, IContents contents) => ExampleMemory(warps, contents, PostStore(), []);
 
-    public IMemory Memory(IWarps warps, IFeature[] postFeatures) => Composed(warps, new RamContents(), PostStore(), postFeatures);
+    public IMemory Memory(IWarps warps, IFeature[] postFeatures) => ExampleMemory(warps, new RamContents(), PostStore(), postFeatures);
 
-    private static IMemory Composed(
+    private static IMemory ExampleMemory(
         IWarps warps,
         IContents contents,
         IChangeStagingStores<IWritingChangeSet> changeStagingStores,

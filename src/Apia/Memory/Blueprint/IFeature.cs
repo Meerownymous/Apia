@@ -1,5 +1,6 @@
 using Apia.Identity;
 using Apia.Memory.Store;
+using Apia.Memory.Branch.Counts;
 
 namespace Apia.Memory.Blueprint;
 
@@ -12,6 +13,6 @@ public interface IFeature
     /// <summary>The given memory, offering this feature for an entity whose id the identities state.</summary>
     IMemory Imprinted<T>(IIdentities identities, IMemory memory);
 
-    /// <summary>The given stores, the store of the entity decorated as this feature needs it.</summary>
-    IStores Decorated<T>(IStores stores, ICommitCounts counts);
+    /// <summary>The given stores, the store of the entity imprinted with this feature.</summary>
+    IStores Imprinted<T>(IStores stores, ICommitCounts counts);
 }

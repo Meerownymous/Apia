@@ -8,37 +8,42 @@ using Apia.Tests.Identity;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>Memories in the process.</summary>
-public sealed class FreshRamMemories : IFreshMemories
+/// <summary>Memories in the process, their posts with the given features.</summary>
+public sealed class FreshRamMemories(IFeature[] features) : IFreshMemories
 {
+    /// <summary>Memories in the process.</summary>
+    public FreshRamMemories() : this([])
+    {
+    }
+
     public IMemory Memory(IWarps warps) => Memory(warps, new RamContents());
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
-        Composed(
+        ExampleMemory(
             warps,
             new RamContents(),
             new EmptyChangeStagingStores<IWritingChangeSet>()
                 .With(_ => store),
-            []
+            features
         );
 
     public IMemory Memory(IWarps warps, IContents contents) =>
-        Composed(
+        ExampleMemory(
             warps,
             contents,
             new EmptyChangeStagingStores<IWritingChangeSet>(),
-            []
+            features
         );
 
     public IMemory Memory(IWarps warps, IFeature[] postFeatures) =>
-        Composed(
+        ExampleMemory(
             warps,
             new RamContents(),
             new EmptyChangeStagingStores<IWritingChangeSet>(),
-            postFeatures
+            [.. features, .. postFeatures]
         );
 
-    private static IMemory Composed(
+    private static IMemory ExampleMemory(
         IWarps warps,
         IContents contents,
         IChangeStagingStores<IWritingChangeSet> changeStagingStores,

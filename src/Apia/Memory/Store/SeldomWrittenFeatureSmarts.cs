@@ -6,7 +6,7 @@ namespace Apia.Memory.Store;
 public static class SeldomWrittenFeatureSmarts
 {
     /// <summary>
-    /// The given blueprint of an entity that is seldom written, whose reads a memory answers again until a commit writes it.
+    /// The given blueprint of an entity, with the feature of a seldom written entity as well.
     /// </summary>
     public static EntityBlueprint<T> SeldomWritten<T>(this EntityBlueprint<T> blueprint) =>
         new(blueprint, new SeldomWrittenFeature());

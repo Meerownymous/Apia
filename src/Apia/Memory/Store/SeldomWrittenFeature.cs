@@ -1,10 +1,11 @@
 using Apia.Identity;
 using Apia.Memory.Blueprint;
+using Apia.Memory.Branch.Counts;
 
 namespace Apia.Memory.Store;
 
 /// <summary>
-/// The feature of an entity that is seldom written, whose reads a memory answers again until a commit writes it.
+/// The feature of a seldom written entity, whose store answers a read again while the commit count of the entity stands.
 /// </summary>
 public sealed class SeldomWrittenFeature : IFeature
 {
@@ -12,5 +13,5 @@ public sealed class SeldomWrittenFeature : IFeature
 
     public IMemory Imprinted<T>(IIdentities identities, IMemory memory) => memory;
 
-    public IStores Decorated<T>(IStores stores, ICommitCounts counts) => new RememberingStores<T>(stores, counts);
+    public IStores Imprinted<T>(IStores stores, ICommitCounts counts) => new RememberingStores<T>(stores, counts);
 }

@@ -9,6 +9,7 @@ using Apia.Memory.Entities;
 using Apia.Memory.Store;
 using Apia.Memory;
 using Apia.Query;
+using Apia.Memory.Branch.Counts;
 
 namespace Apia.Ram;
 
@@ -64,7 +65,7 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
         );
         // The stores of the memory itself change in a publication alone. An added store may change at any point of a
         // commit, so its reads take the turn of the commits.
-        var verifyingStores = blueprint.Decorated(
+        var verifyingStores = blueprint.Imprinted(
             new IdentityVerifyingStores(
                 identities,
                 new OwnAndAddedStores<IWritingChangeSet>(

@@ -1,6 +1,7 @@
 using Apia.Memory.Store;
 using Marten;
 using Npgsql;
+using Apia.Memory.Branch.Counts;
 
 namespace Apia.Postgres;
 

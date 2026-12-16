@@ -1,5 +1,6 @@
 using Apia.Identity;
 using Apia.Memory.Store;
+using Apia.Memory.Branch.Counts;
 
 namespace Apia.Memory.Blueprint;
 
@@ -11,5 +12,5 @@ public abstract class FeatureEnvelope(IFeature inner) : IFeature
     public IMemory Imprinted<T>(IIdentities identities, IMemory memory) =>
         inner.Imprinted<T>(identities, memory);
 
-    public IStores Decorated<T>(IStores stores, ICommitCounts counts) => inner.Decorated<T>(stores, counts);
+    public IStores Imprinted<T>(IStores stores, ICommitCounts counts) => inner.Imprinted<T>(stores, counts);
 }

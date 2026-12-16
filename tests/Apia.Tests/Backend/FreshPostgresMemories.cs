@@ -13,57 +13,64 @@ using Npgsql;
 namespace Apia.Tests.Backend;
 
 /// <summary>
-/// Memories in Postgres, each in a schema and a small pool of its own, committing as widely as that pool.
+/// Memories in Postgres, each in a schema and a pool of its own, committing as widely as that pool, their posts with
+/// the features.
 /// </summary>
 public sealed class FreshPostgresMemories(
     string connection,
     int pool,
     IChangeStagingStores<IDocumentSession> changeStagingStores,
-    Func<IDocumentStore, IDocumentStore> documentsAsRecallDocuments
+    Func<IDocumentStore, IDocumentStore> documentsAsRecallDocuments,
+    IFeature[] features
 )
     : IFreshMemories
 {
     private const int POOL_SIZE = 12;
 
     public FreshPostgresMemories(string connection, int pool = POOL_SIZE)
-        : this(connection, pool, new EmptyChangeStagingStores<IDocumentSession>(), documents => documents)
+        : this(connection, pool, new EmptyChangeStagingStores<IDocumentSession>(), documents => documents, [])
     {
     }
 
     public FreshPostgresMemories(string connection, IChangeStagingStores<IDocumentSession> changeStagingStores)
-        : this(connection, POOL_SIZE, changeStagingStores, documents => documents)
+        : this(connection, POOL_SIZE, changeStagingStores, documents => documents, [])
     {
     }
 
     public FreshPostgresMemories(string connection, Func<IDocumentStore, IDocumentStore> documentsAsRecallDocuments)
-        : this(connection, POOL_SIZE, new EmptyChangeStagingStores<IDocumentSession>(), documentsAsRecallDocuments)
+        : this(connection, POOL_SIZE, new EmptyChangeStagingStores<IDocumentSession>(), documentsAsRecallDocuments, [])
+    {
+    }
+
+    public FreshPostgresMemories(string connection, IFeature[] features)
+        : this(connection, POOL_SIZE, new EmptyChangeStagingStores<IDocumentSession>(), documents => documents, features)
     {
     }
 
     public IMemory Memory(IWarps warps) =>
-        Composed(warps, changeStagingStores, documents => new PostgresContents(documents), []);
+        ExampleMemory(warps, changeStagingStores, documents => new PostgresContents(documents), features);
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
-        Composed(
+        ExampleMemory(
             warps,
             changeStagingStores.With(_ => store),
             documents => new PostgresContents(documents),
-            []
+            features
         );
 
     public IMemory Memory(IWarps warps, IContents contents) =>
-        Composed(warps, changeStagingStores, _ => contents, []);
+        ExampleMemory(warps, changeStagingStores, _ => contents, features);
 
     public IMemory Memory(IWarps warps, IFeature[] postFeatures) =>
-        Composed(warps, changeStagingStores, documents => new PostgresContents(documents), postFeatures);
+        ExampleMemory(warps, changeStagingStores, documents => new PostgresContents(documents), [.. features, .. postFeatures]);
 
-    private IMemory Composed(
+    private IMemory ExampleMemory(
         IWarps warps,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
         Func<IDocumentStore, IContents> documentsAsContents,
         IFeature[] postFeatures
     ) =>
-        Composed(
+        ExampleMemory(
             Documents(),
             warps,
             changeStagingStores,
@@ -71,7 +78,7 @@ public sealed class FreshPostgresMemories(
             postFeatures
         );
 
-    private IMemory Composed(
+    private IMemory ExampleMemory(
         IDocumentStore documents,
         IWarps warps,
         IChangeStagingStores<IDocumentSession> changeStagingStores,

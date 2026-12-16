@@ -1,4 +1,4 @@
-namespace Apia.Memory.Store;
+namespace Apia.Memory.Branch.Counts;
 
 /// <summary>Commit counts that answer as the ones given.</summary>
 public abstract class CommitCountsEnvelope(ICommitCounts inner) : ICommitCounts
