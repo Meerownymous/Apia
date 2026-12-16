@@ -37,7 +37,7 @@ public sealed class PostTagging(IMemorizing memorizing)
     /// <summary>The tag the wish asks for.</summary>
     private static Tag NewTag(Wish wish) =>
         new(
-            new TagIdentityFromPostAndLabel()
+            new TagPairIdentity()
                 .Of(wish),
             wish.PostId,
             wish.OwnerId,
@@ -45,7 +45,7 @@ public sealed class PostTagging(IMemorizing memorizing)
         );
 
     /// <summary>The identity of a tag, one for each post and label.</summary>
-    private sealed class TagIdentityFromPostAndLabel() : IdentityEnvelope<Wish>(
+    private sealed class TagPairIdentity() : IdentityEnvelope<Wish>(
         new AsIdentity<Wish>(wish =>
             new Guid(
                 MD5.HashData(

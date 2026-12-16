@@ -30,7 +30,13 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
     private DeterminismVerifyingMemory(IMemory inner, StrongBox<long> startedWrites, StrongBox<long> finishedWrites)
         : base(
             () => new DeterminismVerifyingRecall(startedWrites, finishedWrites, inner.Recall()),
-            () => new DeterminismVerifyingMemorizing(startedWrites, finishedWrites, inner.Memorizing())
+            () => new DeterminismVerifyingMemorizing(startedWrites, finishedWrites, inner.Memorizing()),
+            scopes =>
+                new DeterminismVerifyingMemory(
+                    inner.Scoped(scopes),
+                    startedWrites,
+                    finishedWrites
+                )
         )
     {
     }

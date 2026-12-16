@@ -20,7 +20,6 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     private const string LOG_READERS_PREFIX = ".apia";
 
     /// <summary>A change set with nothing staged.</summary>
-    /// <param name="visible">The guard that the moves run under.</param>
     public DirectoryFileChangeSet(string directory, IGuard visible, ICommitLog log)
         : this(
             directory,

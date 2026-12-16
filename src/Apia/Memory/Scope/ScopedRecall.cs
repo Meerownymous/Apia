@@ -4,17 +4,17 @@ using Apia.Query;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>The given recall within the scopes, every query answering by itself.</summary>
+/// <summary>The given recall within the scopes, where a warp answers within them too.</summary>
 public sealed class ScopedRecall(IRecall inner, IScopes scopes) : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
         inner.Aggregate(
-            new RecallDecoratingAggregateQuery<T>(recall => new ScopedRecall(recall, scopes), query)
+            new ScopedAggregateQuery<T>(query, scopes)
         );
 
     public Task<T> Projection<T>(IProjectionQuery<T> query) =>
         inner.Projection(
-            new RecallDecoratingProjectionQuery<T>(recall => new ScopedRecall(recall, scopes), query)
+            new ScopedProjectionQuery<T>(query, scopes)
         );
 
     public IEntities<T> Entities<T>() =>

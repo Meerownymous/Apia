@@ -12,7 +12,6 @@ namespace Apia.File;
 /// An index of the ids of entities, sorted and of a fixed width; a directory in the format of an earlier version
 /// throws InvalidOperationException.
 /// </summary>
-/// <param name="entity">The name its files start with.</param>
 public sealed class SortedIdIndex(string directory, string entity)
     : IdIndexEnvelope(
         ids => Places(directory, entity, ids),

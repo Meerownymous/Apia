@@ -4,13 +4,12 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A warp of <see cref="AllPostsQuery"/> answering the given post where its scope includes it.</summary>
-public sealed class GivenAllPostsWarp(Post post) : AggregateWarpEnvelope<AllPostsQuery.Terms, Post>(
+/// <summary>A warp of <see cref="AllPostsQuery"/> answering the given posts that their scope includes.</summary>
+public sealed class GivenAllPostsWarp(params Post[] posts) : AggregateWarpEnvelope<AllPostsQuery.Terms, Post>(
     (_, _, scopes) =>
-        new[] { post }
-            .Where(
-                new IsInScope<Post>(scopes)
-                    .Statement()
-                    .Compile()
-            ).ToAsyncEnumerable()
+        posts.Where(
+            new IsInScope<Post>(scopes)
+                .Statement()
+                .Compile()
+        ).ToAsyncEnumerable()
 );

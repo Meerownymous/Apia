@@ -8,7 +8,7 @@ using Timelines.UseCases;
 using Timelines.UseCases.Images;
 using Timelines.UseCases.Images.ByPost;
 using Timelines.UseCases.Posts;
-using Timelines.UseCases.Posts.ByOwnerAndTag;
+using Timelines.UseCases.Posts.TaggedByOwner;
 using Timelines.UseCases.Posts.Deletion;
 using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Posts.Tagging;
@@ -43,7 +43,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
     private static Task<IReadOnlyList<PostAndLabels>> Tagged(IMemory memory, string person, string label) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
-            owned => new PostsByOwnerAndTag(owned.Recall())
+            owned => new TaggedPostsByOwner(owned.Recall())
         ).Run(
             new(
                 Id(person),

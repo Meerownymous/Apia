@@ -26,7 +26,7 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
             .Then(async () =>
             {
                 await branch.Delete<Timeline>(wish.TimelineId);
-                await DeletePostsWithTagsAndBlobs(branch, wish.TimelineId);
+                await DeletePostsAndBelongings(branch, wish.TimelineId);
                 return await branch.Commit() is { Value: Stale stale } ? stale : new Deleted(wish.TimelineId);
             });
     })
@@ -35,7 +35,7 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
     public sealed record Wish(Guid OwnerId, Guid TimelineId);
 
     /// <summary>Deletes every post of the timeline, every tag on them, and the images and videos that no other post shows.</summary>
-    private static async Task DeletePostsWithTagsAndBlobs(IBranch branch, Guid timelineId)
+    private static async Task DeletePostsAndBelongings(IBranch branch, Guid timelineId)
     {
         var posts = await Posts(branch.Recall(), timelineId);
         foreach (var post in posts)

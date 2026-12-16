@@ -6,7 +6,6 @@ namespace Apia.File;
 /// A turn on a directory that many callers share; waiting thirty seconds on a <see cref="DirectoryGuard"/> of the
 /// same name throws TimeoutException.
 /// </summary>
-/// <param name="name">The lock file the turn is taken through.</param>
 public sealed class SharedDirectoryGuard(string directory, string name)
     : GuardEnvelope(
         new LambdaGuard(async work =>

@@ -6,7 +6,7 @@ namespace SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
 /// <summary>Counts the followers of a member.</summary>
 public sealed class FollowerCountByMember(IRecall socialGraph) : UseCaseEnvelope<FollowerCountByMember.Wish, int>(wish =>
     socialGraph.Projection(
-        new FollowerCountByMemberQuery(wish.MemberId)
+        new FollowerCountQuery(wish.MemberId)
     )
 )
 {

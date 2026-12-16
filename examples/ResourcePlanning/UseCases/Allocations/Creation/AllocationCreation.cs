@@ -57,7 +57,7 @@ public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
         (
             await branch
                 .Aggregate(
-                    new PeakLoadsByEmployeesQuery([wish.EmployeeId], wish.FirstDay, wish.LastDay)
+                    new PeakLoadsQuery([wish.EmployeeId], wish.FirstDay, wish.LastDay)
                 ).SingleAsync()
         ).CapacityPercent + wish.CapacityPercent;
 

@@ -1,5 +1,3 @@
-using Apia.Memory.Scope;
-using Apia.Query;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
 using SocialNetwork.SocialGraph;
@@ -16,18 +14,19 @@ public sealed class FollowerCountByMemberTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_CountsEveryFollowerOfTheMember(IFreshMemories memories)
     {
-        var socialGraph = memories.Memory()
-            .Scoped(new SocialGraphScopes());
+        var memory = memories.Memory();
         var adaId = Guid.NewGuid();
         await new Scenario(
             new Seed<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), adaId)),
             new Seed<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), adaId))
-        ).Plant(socialGraph);
+        ).Plant(memory);
 
         Assert.Equal(
             2,
-            await new FollowerCountByMember(socialGraph.Recall())
-                .Run(new(adaId))
+            await new FollowerCountByMember(
+                memory.Scoped(new SocialGraphScopes())
+                    .Recall()
+            ).Run(new(adaId))
         );
     }
 
@@ -35,16 +34,17 @@ public sealed class FollowerCountByMemberTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesOutWhomTheMemberFollows(IFreshMemories memories)
     {
-        var socialGraph = memories.Memory()
-            .Scoped(new SocialGraphScopes());
+        var memory = memories.Memory();
         var adaId = Guid.NewGuid();
         await new Seed<Follow>(new(Guid.NewGuid(), adaId, Guid.NewGuid()))
-            .Plant(socialGraph);
+            .Plant(memory);
 
         Assert.Equal(
             0,
-            await new FollowerCountByMember(socialGraph.Recall())
-                .Run(new(adaId))
+            await new FollowerCountByMember(
+                memory.Scoped(new SocialGraphScopes())
+                    .Recall()
+            ).Run(new(adaId))
         );
     }
 }

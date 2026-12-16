@@ -10,8 +10,6 @@ namespace Apia.File;
 public sealed class SharedProcessGuard : GuardEnvelope
 {
     /// <summary>The turn behind the given permits.</summary>
-    /// <param name="arrivals">The permit every caller passes on its way in, which a sole holder keeps.</param>
-    /// <param name="room">The permit the sharers hold together, which a sole holder takes alone.</param>
     public SharedProcessGuard(SemaphoreSlim arrivals, SemaphoreSlim room)
         : this(
             arrivals,

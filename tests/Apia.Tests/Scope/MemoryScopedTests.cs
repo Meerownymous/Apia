@@ -1,9 +1,12 @@
+using System.Linq.Expressions;
 using Apia.Memory;
+using Apia.Memory.Branch;
 using Apia.Memory.Scope;
 using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Test.Shared;
+using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Scoping;
@@ -116,4 +119,164 @@ public sealed class MemoryScopedTests
                 .Match(_ => false, notFound => true)
         );
     }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Projection_IsTheWarpAnswer_WhenAMemoryBuiltFromARunningBranchIsScoped(IFreshMemories memories) =>
+        Assert.Equal(
+            41,
+            await RunningBranchMemory(
+                memories.Memory(
+                    new EmptyWarps()
+                        .With(
+                            new GivenPostCountWarp(41)
+                        )
+                )
+            ).Scoped(
+                new EmptyScopes()
+                    .With(
+                        new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
+                    )
+            ).Recall()
+                .Projection(
+                    new PostCountQuery(Guid.NewGuid())
+                )
+        );
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_GivesTheWarpAStatementNoPostMeets_WhenAMemoryBuiltFromARunningBranchIsScopedWithoutACondition(
+        IFreshMemories memories
+    )
+    {
+        var statements = new List<Expression<Func<Post, bool>>>();
+        var author = Guid.NewGuid();
+        await RunningBranchMemory(
+            memories.Memory(
+                new EmptyWarps()
+                    .With(
+                        new StatementNotingPostsWarp(statements)
+                    )
+            )
+        ).Scoped(
+            new EmptyScopes()
+                .With(
+                    new AuthorScope(author)
+                )
+        ).Aggregate(new AllPostsQuery())
+            .ToListAsync();
+
+        var mine = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
+
+        Assert.Equal(
+            [false],
+            statements.Select(statement => statement.Compile()(mine))
+                .Distinct()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_GivesTheWarpTheConstantTrue_WhenTwoScopingsIncludeEveryPost(IFreshMemories memories)
+    {
+        var statements = new List<Expression<Func<Post, bool>>>();
+        await memories.Memory(
+            new EmptyWarps()
+                .With(
+                    new StatementNotingPostsWarp(statements)
+                )
+        ).Scoped(
+            new EmptyScopes()
+                .With(
+                    new UnrestrictedScope<Post>()
+                )
+        ).Scoped(
+            new EmptyScopes()
+                .With(
+                    new UnrestrictedScope<Post>()
+                )
+        ).Aggregate(new AllPostsQuery())
+            .ToListAsync();
+
+        Assert.All(
+            statements,
+            statement => Assert.True(statement.Body is ConstantExpression { Value: true })
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_LeavesOutEveryPostOneOfTwoScopingsExcludes_WhenTheWarpAnswersWithIt(IFreshMemories memories)
+    {
+        var author = Guid.NewGuid();
+        var chosen = new Post(Guid.NewGuid(), author, "mine, chosen", 0, DateTime.UtcNow);
+        Assert.Equal(
+            ["mine, chosen"],
+            await memories.Memory(
+                new EmptyWarps()
+                    .With(
+                        new GivenAllPostsWarp(
+                            chosen,
+                            new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow),
+                            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+                        )
+                    )
+            ).Scoped(
+                new EmptyScopes()
+                    .With(
+                        new OwnerScope<Post>(post => post.AuthorId, author)
+                    )
+            ).Scoped(
+                new EmptyScopes()
+                    .With(
+                        new OwnerScope<Post>(post => post.PostId, chosen.PostId)
+                    )
+            ).Aggregate(new AllPostsQuery())
+                .Select(post => post.Content)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_LeavesOutAPostTheSecondOfTwoScopingsExcludes_WhenAMemoryBuiltFromARunningBranchIsScoped(
+        IFreshMemories memories
+    )
+    {
+        var author = Guid.NewGuid();
+        var chosen = new Post(Guid.NewGuid(), author, "mine, chosen", 0, DateTime.UtcNow);
+        Assert.Equal(
+            ["mine, chosen"],
+            await RunningBranchMemory(
+                memories.Memory(
+                    new EmptyWarps()
+                        .With(
+                            new GivenAllPostsWarp(
+                                chosen,
+                                new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)
+                            )
+                        )
+                )
+            ).Scoped(
+                new EmptyScopes()
+                    .With(
+                        new OwnerScope<Post>(post => post.AuthorId, author)
+                    )
+            ).Scoped(
+                new EmptyScopes()
+                    .With(
+                        new OwnerScope<Post>(post => post.PostId, chosen.PostId)
+                    )
+            ).Aggregate(new AllPostsQuery())
+                .Select(post => post.Content)
+                .ToListAsync()
+        );
+    }
+
+    /// <summary>A memory built from a running branch of the given memory, which recalls through that memory.</summary>
+    private static IMemory RunningBranchMemory(IMemory memory) =>
+        new AsMemory(
+            memory.Recall(),
+            new AsMemorizing(memory.NewBranch())
+        );
 }

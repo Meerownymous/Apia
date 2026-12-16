@@ -197,8 +197,8 @@ public sealed class AnswerVerifyingWarpsTests
     [Fact]
     public async Task Projection_Result_FailsNamingTheEntityOfTheQueryItsQueryAsks_WhenTheWarpLeavesItOut() =>
         Assert.Equal(
-            "The warp of PostAndMeasurementCountQuery asks no scope of Apia.Tests.Entities.Measurement, which " +
-            "PostAndMeasurementCountQuery reads. Have it narrow every entity it reads past its recall by new IsInScope<T>(scopes).",
+            "The warp of TotalCountQuery asks no scope of Apia.Tests.Entities.Measurement, which " +
+            "TotalCountQuery reads. Have it narrow every entity it reads past its recall by new IsInScope<T>(scopes).",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
@@ -206,12 +206,12 @@ public sealed class AnswerVerifyingWarpsTests
                             new RamMemory(
                                 new AnswerVerifyingWarps(
                                     new EmptyWarps()
-                                        .With(new LeakingPostAndMeasurementCountWarp())
+                                        .With(new LeakingTotalCountWarp())
                                 ),
                                 new ExampleBlueprint()
                             )
                         ).Recall()
-                            .Projection(new PostAndMeasurementCountQuery())
+                            .Projection(new TotalCountQuery())
                 )
             ).Message
         );
@@ -314,7 +314,7 @@ public sealed class AnswerVerifyingWarpsTests
                 new AnswerVerifyingWarps(
                     new EmptyWarps()
                         .With(
-                            new LimitFirstLatestPostsWarp(memory)
+                            new LimitFirstPostsWarp(memory)
                         )
                 ),
                 new EmptyScopes()
@@ -361,7 +361,7 @@ public sealed class AnswerVerifyingWarpsTests
                 new AnswerVerifyingWarps(
                     new EmptyWarps()
                         .With(
-                            new LimitFirstLatestPostsWarp(memory)
+                            new LimitFirstPostsWarp(memory)
                         )
                 ),
                 new EmptyScopes()

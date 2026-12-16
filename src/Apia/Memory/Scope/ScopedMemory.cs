@@ -20,7 +20,7 @@ public sealed class ScopedMemory(
         )
     )
 {
-    /// <summary>The given memory within the scopes, every query answering by itself.</summary>
+    /// <summary>The given memory within the scopes, adding no warp to its own.</summary>
     private sealed class UnwarpedMemory(IMemory inner, IScopes scopes)
         : MemoryEnvelope(
             () => new ScopedRecall(inner.Recall(), scopes),

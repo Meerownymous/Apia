@@ -1,4 +1,6 @@
+using Apia.Memory;
 using Apia.Memory.Blobs;
+using Apia.Memory.Branch;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Tests.Backend;
@@ -42,7 +44,7 @@ public sealed class ScopeBoundaryTests
                 memory,
                 new EmptyWarps()
                     .With(
-                        new MemoryWideAllPostsWarp(memory)
+                        new MemoryWidePostsWarp(memory)
                     ),
                 new EmptyScopes()
                     .With(
@@ -294,7 +296,7 @@ public sealed class ScopeBoundaryTests
                 memory,
                 new EmptyWarps()
                     .With(
-                        new LimitFirstLatestPostsWarp(memory)
+                        new LimitFirstPostsWarp(memory)
                     ),
                 new EmptyScopes()
                     .With(
@@ -377,7 +379,7 @@ public sealed class ScopeBoundaryTests
                 memory,
                 new EmptyWarps()
                     .With(
-                        new NarrowFirstLatestPostsWarp(memory)
+                        new NarrowFirstPostsWarp(memory)
                     ),
                 new EmptyScopes()
                     .With(
@@ -569,5 +571,122 @@ public sealed class ScopeBoundaryTests
                         )
                     )
                 )
+        );
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_Results_AreTheWarpAnswerWithinTheScope_WhenAMemoryBuiltFromARunningBranchIsScoped(
+        IFreshMemories memories
+    )
+    {
+        var reader = Guid.NewGuid();
+        Assert.Equal(
+            ["mine"],
+            await RunningBranchMemory(
+                memories.Memory(
+                    new EmptyWarps()
+                        .With(
+                            new GivenAllPostsWarp(
+                                new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UnixEpoch),
+                                new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch)
+                            )
+                        )
+                )
+            ).Scoped(
+                new EmptyScopes()
+                    .With(
+                        new OwnerScope<Post>(post => post.AuthorId, reader)
+                    )
+            ).Aggregate(new AllPostsQuery())
+                .Select(post => post.Content)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Branch_Recall_IsTheWarpAnswerWithinTheScope_WhenTheBranchIsScoped(IFreshMemories memories)
+    {
+        var reader = Guid.NewGuid();
+        Assert.Equal(
+            ["mine"],
+            await new ScopedBranch(
+                memories.Memory(
+                    new EmptyWarps()
+                        .With(
+                            new GivenAllPostsWarp(
+                                new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UnixEpoch),
+                                new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch)
+                            )
+                        )
+                ).NewBranch(),
+                new EmptyScopes()
+                    .With(
+                        new OwnerScope<Post>(post => post.AuthorId, reader)
+                    )
+            ).Recall()
+                .Aggregate(new AllPostsQuery())
+                .Select(post => post.Content)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_Results_AreTheSame_WithAndWithoutAWarp_InAMemoryScopedTwice(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var chosen = new Post(Guid.NewGuid(), author, "mine, chosen", 0, DateTime.UtcNow);
+        var branch = memory.NewBranch();
+        await branch.Save(chosen);
+        await branch.Save(
+            new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)
+        );
+        await branch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+        );
+        await branch.Commit();
+
+        Assert.Equal(
+            await memory.Scoped(
+                new EmptyScopes()
+                    .With(
+                        new OwnerScope<Post>(post => post.PostId, chosen.PostId)
+                    )
+            ).Scoped(
+                new EmptyScopes()
+                    .With(
+                        new OwnerScope<Post>(post => post.AuthorId, author)
+                    )
+            ).Aggregate(new AllPostsQuery())
+                .Select(post => post.Content)
+                .ToListAsync(),
+            await new ScopedMemory(
+                memory,
+                new EmptyWarps()
+                    .With(
+                        new MemoryWidePostsWarp(memory)
+                    ),
+                new EmptyScopes()
+                    .With(
+                        new OwnerScope<Post>(post => post.PostId, chosen.PostId)
+                    )
+            ).Scoped(
+                new EmptyScopes()
+                    .With(
+                        new OwnerScope<Post>(post => post.AuthorId, author)
+                    )
+            ).Aggregate(new AllPostsQuery())
+                .Select(post => post.Content)
+                .ToListAsync()
+        );
+    }
+
+    /// <summary>A memory built from a running branch of the given memory, which recalls through that memory.</summary>
+    private static IMemory RunningBranchMemory(IMemory memory) =>
+        new AsMemory(
+            memory.Recall(),
+            new AsMemorizing(memory.NewBranch())
         );
 }

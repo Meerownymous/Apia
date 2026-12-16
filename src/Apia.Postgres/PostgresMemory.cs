@@ -229,10 +229,10 @@ public sealed class PostgresMemory : MemoryEnvelope
             new ProcessGuard(
                 new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)
             ),
-            new IdMemberNotingChangeStagingStores(
+            new MemberNotingStagingStores(
                 identities,
                 members,
-                new IndexNotingChangeStagingStores(
+                new IndexNotingStagingStores(
                     indexes,
                     indexMembers,
                     changeStagingStores

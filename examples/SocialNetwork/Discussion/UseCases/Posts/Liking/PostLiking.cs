@@ -38,14 +38,14 @@ public sealed class PostLiking(IMemorizing discussion)
     /// <summary>The like the wish asks for.</summary>
     private static Like NewLike(Wish wish) =>
         new(
-            new LikeIdentityFromMemberAndPost()
+            new LikePairIdentity()
                 .Of(wish),
             wish.MemberId,
             wish.PostId
         );
 
     /// <summary>The identity of a like, one for each member and post.</summary>
-    private sealed class LikeIdentityFromMemberAndPost() : IdentityEnvelope<Wish>(
+    private sealed class LikePairIdentity() : IdentityEnvelope<Wish>(
         new AsIdentity<Wish>(wish =>
             new BytesIdentity()
                 .Of([..wish.MemberId.ToByteArray(), ..wish.PostId.ToByteArray()])

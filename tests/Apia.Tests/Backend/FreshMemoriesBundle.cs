@@ -10,14 +10,14 @@ public sealed class FreshMemoriesBundle : TheoryData<IFreshMemories>
     public FreshMemoriesBundle()
     {
         Add(new FreshRamMemories());
-        Add(new FreshRamMemoriesWithPostStore());
+        Add(new PostStoreRamMemories());
         Add(new FreshFileMemories());
-        Add(new FreshFileMemoriesWithPostStore());
+        Add(new PostStoreFileMemories());
         Add(
             Postgres(Connection(), connection => new FreshPostgresMemories(connection))
         );
         Add(
-            Postgres(Connection(), connection => new FreshPostgresMemoriesWithPostStore(connection))
+            Postgres(Connection(), connection => new PostStorePostgresMemories(connection))
         );
     }
 

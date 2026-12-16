@@ -12,7 +12,7 @@ using Timelines.UseCases;
 using Timelines.UseCases.Images;
 using Timelines.UseCases.Images.ByPost;
 using Timelines.UseCases.Posts;
-using Timelines.UseCases.Posts.ByOwnerAndTag;
+using Timelines.UseCases.Posts.TaggedByOwner;
 using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Posts.Tagging;
 using Timelines.UseCases.Timelines;
@@ -85,7 +85,7 @@ public sealed class TimelineDeletionTests
             .Run(new(travel.OwnerId, travel.TimelineId));
 
         Assert.Empty(
-            await new PostsByOwnerAndTag(memory.Recall())
+            await new TaggedPostsByOwner(memory.Recall())
                 .Run(new(travel.OwnerId, "city"))
         );
     }

@@ -1,5 +1,6 @@
 using Apia.Memory.Blobs;
 using Apia.Memory;
+using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Tests.Entities;
@@ -91,7 +92,7 @@ public sealed class DeterminismVerifyingMemoryTests
                         new RamMemory(
                             new EmptyWarps()
                                 .With(
-                                    new TimesAskedPostCountWarp([])
+                                    new AskCountWarp([])
                                 ),
                             new ExampleBlueprint()
                         )
@@ -103,6 +104,29 @@ public sealed class DeterminismVerifyingMemoryTests
             ).Message
         );
     }
+
+    [Fact]
+    public async Task Projection_IsTheWarpAnswer_WhenTheMemoryIsScoped() =>
+        Assert.Equal(
+            41,
+            await new DeterminismVerifyingMemory(
+                new RamMemory(
+                    new EmptyWarps()
+                        .With(
+                            new GivenPostCountWarp(41)
+                        ),
+                    new ExampleBlueprint()
+                )
+            ).Scoped(
+                new EmptyScopes()
+                    .With(
+                        new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
+                    )
+            ).Recall()
+                .Projection(
+                    new PostCountQuery(Guid.NewGuid())
+                )
+        );
 
     [Fact]
     public async Task Recall_Projection_Throws_WhenAQueryItAsksAnswersDifferentlyTheSecondTime()
@@ -415,7 +439,7 @@ public sealed class DeterminismVerifyingMemoryTests
             0,
             await memory.Recall()
                 .Projection(
-                    new AskReportingPostCountQuery(
+                    new AskReportingCountQuery(
                         author,
                         [],
                         async asked =>
@@ -445,7 +469,7 @@ public sealed class DeterminismVerifyingMemoryTests
             0,
             await branch.Recall()
                 .Projection(
-                    new AskReportingPostCountQuery(
+                    new AskReportingCountQuery(
                         author,
                         [],
                         async asked =>
@@ -474,7 +498,7 @@ public sealed class DeterminismVerifyingMemoryTests
             1,
             await branch.Recall()
                 .Projection(
-                    new AskReportingPostCountQuery(
+                    new AskReportingCountQuery(
                         post.AuthorId,
                         [],
                         async asked =>

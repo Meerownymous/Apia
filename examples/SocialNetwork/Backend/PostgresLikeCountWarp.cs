@@ -1,0 +1,92 @@
+using System.Linq.Expressions;
+using System.Text.Json;
+using Apia.Memory.Scope;
+using Apia.Query;
+using Npgsql;
+using SocialNetwork.Discussion.UseCases.Likes;
+using SocialNetwork.Discussion.UseCases.Likes.CountByPost;
+
+namespace SocialNetwork.Backend;
+
+/// <summary>
+/// A warp of <see cref="LikeCountQuery"/> that reads the like count table, and counts the likes where a scope
+/// narrows them.
+/// </summary>
+public sealed class PostgresLikeCountWarp(string connection, string schema)
+    : ProjectionWarpEnvelope<LikeCountQuery.Terms, int>(
+        (terms, _, scopes) =>
+            LikeCount(
+                connection,
+                schema,
+                terms.PostId,
+                new IsInScope<Like>(scopes)
+                    .Statement()
+            )
+    )
+{
+    /// <summary>The table that keeps the like count of each post.</summary>
+    private const string LIKE_COUNT_TABLE = "like_count";
+
+    /// <summary>The number of likes of the post, counted within the scope of likes.</summary>
+    private static async Task<int> LikeCount(
+        string connection,
+        string schema,
+        Guid postId,
+        Expression<Func<Like, bool>> likeInScope
+    ) =>
+        // The kept count holds every like, so it answers where the scope includes every like.
+        likeInScope.Body is ConstantExpression { Value: true }
+            ? await KeptLikeCount(connection, schema, postId)
+            : (await LikesOfPost(connection, schema, postId))
+                .Count(likeInScope.Compile());
+
+    /// <summary>The like count the table keeps for the post.</summary>
+    private static async Task<int> KeptLikeCount(string connection, string schema, Guid postId)
+    {
+        var count = 0;
+        try
+        {
+            await using var database = new NpgsqlConnection(connection);
+            await database.OpenAsync();
+            await using var command = new NpgsqlCommand(
+                $"select likes from {schema}.{LIKE_COUNT_TABLE} where post_id = @post",
+                database
+            );
+            command.Parameters.AddWithValue("post", postId);
+            count = await command.ExecuteScalarAsync() is int counted ? counted : 0;
+        }
+        // The table exists from the first like stored; before that, there are none.
+        catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UndefinedTable)
+        {
+        }
+        return count;
+    }
+
+    /// <summary>The stored likes of the post.</summary>
+    private static async Task<IReadOnlyList<Like>> LikesOfPost(string connection, string schema, Guid postId)
+    {
+        var likes = new List<Like>();
+        try
+        {
+            await using var database = new NpgsqlConnection(connection);
+            await database.OpenAsync();
+            await using var command = new NpgsqlCommand(
+                $"select data from {schema}.mt_doc_like where (data ->> 'PostId')::uuid = @post",
+                database
+            );
+            command.Parameters.AddWithValue("post", postId);
+            await using var rows = await command.ExecuteReaderAsync();
+            while (await rows.ReadAsync())
+                likes.Add(
+                    JsonSerializer.Deserialize<Like>(
+                        rows.GetString(0)
+                    ) ?? throw new InvalidOperationException("A like was stored as JSON null.")
+                );
+        }
+        // A table holds the entities of its kind from the first one stored; before that, there are none.
+        catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UndefinedTable)
+        {
+        }
+        return likes;
+    }
+}

@@ -1,9 +1,8 @@
 using Apia;
-using Apia.Memory.Scope;
-using Apia.Query;
 using Apia.Test.Shared.Backends;
 using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Comments;
+using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.Discussion.UseCases.Posts.Commenting;
 using SocialNetwork.Tests.Backend;
 using SocialNetwork.Tests.Scenarios;
@@ -17,19 +16,20 @@ public sealed class PostCommentingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_PutsTheCommentOfTheMemberUnderThePost(IFreshMemories memories)
     {
-        var discussion = memories.Memory()
-            .Scoped(new DiscussionScopes());
+        var memory = memories.Memory();
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         var postId = Guid.NewGuid();
         var graceId = Guid.NewGuid();
         await new GreetingPost(postId)
-            .Plant(discussion);
-        await new PostCommenting(discussion.Memorizing(), () => noon)
-            .Run(new(graceId, postId, "Welcome"));
+            .Plant(memory);
+        await memory.ScopedUseCase(
+            wish => wish.AuthorId,
+            discussion => new PostCommenting(discussion.Memorizing(), () => noon)
+        ).Run(new(graceId, postId, "Welcome"));
 
         Assert.Equal(
             [(postId, graceId, "Welcome", noon)],
-            await discussion.Entities<Comment>()
+            await memory.Entities<Comment>()
                 .All()
                 .Select(comment => (comment.PostId, comment.AuthorId, comment.Text, comment.CommentedAt))
                 .ToListAsync()
@@ -40,26 +40,53 @@ public sealed class PostCommentingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersNoSuchPost_WhenThereIsNone(IFreshMemories memories) =>
         Assert.True(
-            await new PostCommenting(
-                memories.Memory()
-                    .Scoped(new DiscussionScopes())
-                    .Memorizing(),
-                () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
-            ).Run(new(Guid.NewGuid(), Guid.NewGuid(), "Welcome"))
+            await memories.Memory()
+                .ScopedUseCase(
+                    wish => wish.AuthorId,
+                    discussion => new PostCommenting(
+                        discussion.Memorizing(),
+                        () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+                    )
+                ).Run(new(Guid.NewGuid(), Guid.NewGuid(), "Welcome"))
                 .Match(_ => false, noSuchPost => true, _ => false, _ => false)
         );
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AnswersNoSuchPost_WhenThePostIsForTheFollowersOfAnAuthorTheMemberDoesNotFollow(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var postId = Guid.NewGuid();
+        await new GreetingPost(postId, Guid.NewGuid(), Audience.Followers)
+            .Plant(memory);
+
+        Assert.True(
+            await memory.ScopedUseCase(
+                wish => wish.AuthorId,
+                discussion => new PostCommenting(
+                    discussion.Memorizing(),
+                    () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+                )
+            ).Run(new(Guid.NewGuid(), postId, "Welcome"))
+                .Match(_ => false, noSuchPost => true, _ => false, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesNoComment_WhenThereIsNoPost(IFreshMemories memories)
     {
-        var discussion = memories.Memory()
-            .Scoped(new DiscussionScopes());
-        await new PostCommenting(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))
-            .Run(new(Guid.NewGuid(), Guid.NewGuid(), "Welcome"));
+        var memory = memories.Memory();
+        await memory.ScopedUseCase(
+            wish => wish.AuthorId,
+            discussion => new PostCommenting(
+                discussion.Memorizing(),
+                () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+            )
+        ).Run(new(Guid.NewGuid(), Guid.NewGuid(), "Welcome"));
 
         Assert.Empty(
-            await discussion.Entities<Comment>()
+            await memory.Entities<Comment>()
                 .All()
                 .ToListAsync()
         );
@@ -69,15 +96,19 @@ public sealed class PostCommentingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_IsUnacceptable_WhenTheTextIsBlank(IFreshMemories memories)
     {
-        var discussion = memories.Memory()
-            .Scoped(new DiscussionScopes());
+        var memory = memories.Memory();
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
-            .Plant(discussion);
+            .Plant(memory);
 
         Assert.True(
-            await new PostCommenting(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))
-                .Run(new(Guid.NewGuid(), postId, " "))
+            await memory.ScopedUseCase(
+                wish => wish.AuthorId,
+                discussion => new PostCommenting(
+                    discussion.Memorizing(),
+                    () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+                )
+            ).Run(new(Guid.NewGuid(), postId, " "))
                 .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
@@ -86,16 +117,20 @@ public sealed class PostCommentingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesNoComment_WhenTheTextIsBlank(IFreshMemories memories)
     {
-        var discussion = memories.Memory()
-            .Scoped(new DiscussionScopes());
+        var memory = memories.Memory();
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
-            .Plant(discussion);
-        await new PostCommenting(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))
-            .Run(new(Guid.NewGuid(), postId, " "));
+            .Plant(memory);
+        await memory.ScopedUseCase(
+            wish => wish.AuthorId,
+            discussion => new PostCommenting(
+                discussion.Memorizing(),
+                () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+            )
+        ).Run(new(Guid.NewGuid(), postId, " "));
 
         Assert.Empty(
-            await discussion.Entities<Comment>()
+            await memory.Entities<Comment>()
                 .All()
                 .ToListAsync()
         );

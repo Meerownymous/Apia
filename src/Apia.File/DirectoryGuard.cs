@@ -6,8 +6,6 @@ namespace Apia.File;
 /// A turn on a directory that one caller holds at a time, across memories and processes; a wait of thirty seconds
 /// throws TimeoutException.
 /// </summary>
-/// <param name="name">The lock file the turn is taken through.</param>
-/// <param name="gate">The permits for callers inside this process.</param>
 public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim gate)
     : GuardEnvelope(
         new LambdaGuard(async work =>

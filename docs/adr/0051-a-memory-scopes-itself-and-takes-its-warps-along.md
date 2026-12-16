@@ -33,7 +33,8 @@ and nothing is left to choose.
 - A warp of a memory runs within its scopes. Before, it ran only where the scoped memory was handed it again.
 - A memory scoped twice keeps both scopes.
 - `MemoryEnvelope` takes a function that scopes. A wearer that states recall and memorizing alone is scoped around both.
-- A memory built from a running branch, `new AsMemory(recall, new AsMemorizing(branch))`, holds no warps and gains none.
+- A memory built from a running branch, `new AsMemory(recall, new AsMemorizing(branch))`, answers through the warps
+  beneath its recall within its scopes ([ADR-0059](0059-a-scoped-recall-gives-its-scopes-to-the-warps-beneath.md)).
 
 ## Rejected
 

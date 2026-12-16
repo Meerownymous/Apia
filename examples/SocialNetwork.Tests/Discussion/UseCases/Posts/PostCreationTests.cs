@@ -1,6 +1,4 @@
 using Apia;
-using Apia.Memory.Scope;
-using Apia.Query;
 using Apia.Test.Shared.Backends;
 using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Posts;
@@ -16,16 +14,17 @@ public sealed class PostCreationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_PostsTheTextOfTheMemberAtThisMoment(IFreshMemories memories)
     {
-        var discussion = memories.Memory()
-            .Scoped(new DiscussionScopes());
+        var memory = memories.Memory();
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         var adaId = Guid.NewGuid();
-        await new PostCreation(discussion.Memorizing(), () => noon)
-            .Run(new(adaId, "Hello"));
+        await memory.ScopedUseCase(
+            wish => wish.AuthorId,
+            discussion => new PostCreation(discussion.Memorizing(), () => noon)
+        ).Run(new(adaId, "Hello", Audience.Everyone));
 
         Assert.Equal(
             [(adaId, "Hello", noon)],
-            await discussion.Entities<Post>()
+            await memory.Entities<Post>()
                 .All()
                 .Select(post => (post.AuthorId, post.Text, post.PostedAt))
                 .ToListAsync()
@@ -34,18 +33,45 @@ public sealed class PostCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_KeepsThePostForTheFollowers_WhenTheMemberWishesIt(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        await memory.ScopedUseCase(
+            wish => wish.AuthorId,
+            discussion => new PostCreation(
+                discussion.Memorizing(),
+                () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+            )
+        ).Run(new(Guid.NewGuid(), "Among us", Audience.Followers));
+
+        Assert.Equal(
+            [Audience.Followers],
+            await memory.Entities<Post>()
+                .All()
+                .Select(post => post.Audience)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_PostsOneTextTwice_WhenTheMemberWishesItTwice(IFreshMemories memories)
     {
-        var discussion = memories.Memory()
-            .Scoped(new DiscussionScopes());
-        var creation = new PostCreation(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc));
-        var wish = new PostCreation.Wish(Guid.NewGuid(), "Good morning");
+        var memory = memories.Memory();
+        var creation = memory.ScopedUseCase(
+            wish => wish.AuthorId,
+            discussion => new PostCreation(
+                discussion.Memorizing(),
+                () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+            )
+        );
+        var wish = new PostCreation.Wish(Guid.NewGuid(), "Good morning", Audience.Everyone);
         await creation.Run(wish);
         await creation.Run(wish);
 
         Assert.Equal(
             2,
-            await discussion.Entities<Post>()
+            await memory.Entities<Post>()
                 .All()
                 .CountAsync()
         );
@@ -55,12 +81,14 @@ public sealed class PostCreationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_IsUnacceptable_WhenTheTextIsBlank(IFreshMemories memories) =>
         Assert.True(
-            await new PostCreation(
-                memories.Memory()
-                    .Scoped(new DiscussionScopes())
-                    .Memorizing(),
-                () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
-            ).Run(new(Guid.NewGuid(), " "))
+            await memories.Memory()
+                .ScopedUseCase(
+                    wish => wish.AuthorId,
+                    discussion => new PostCreation(
+                        discussion.Memorizing(),
+                        () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+                    )
+                ).Run(new(Guid.NewGuid(), " ", Audience.Everyone))
                 .Match(_ => false, unacceptable => true, _ => false)
         );
 
@@ -68,13 +96,17 @@ public sealed class PostCreationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesNoPost_WhenTheTextIsBlank(IFreshMemories memories)
     {
-        var discussion = memories.Memory()
-            .Scoped(new DiscussionScopes());
-        await new PostCreation(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))
-            .Run(new(Guid.NewGuid(), " "));
+        var memory = memories.Memory();
+        await memory.ScopedUseCase(
+            wish => wish.AuthorId,
+            discussion => new PostCreation(
+                discussion.Memorizing(),
+                () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+            )
+        ).Run(new(Guid.NewGuid(), " ", Audience.Everyone));
 
         Assert.Empty(
-            await discussion.Entities<Post>()
+            await memory.Entities<Post>()
                 .All()
                 .ToListAsync()
         );

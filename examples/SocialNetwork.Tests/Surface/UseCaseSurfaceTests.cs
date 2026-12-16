@@ -5,7 +5,9 @@ using Xunit;
 
 namespace SocialNetwork.Tests.Surface;
 
-/// <summary>A use case takes the branches or the recall of the memory, once at most, and takes no memory.</summary>
+/// <summary>
+/// A use case takes the memorizing or the recall once at most, and a memory only to run another use case within scopes.
+/// </summary>
 public sealed class UseCaseSurfaceTests
 {
     [Fact]
@@ -22,10 +24,27 @@ public sealed class UseCaseSurfaceTests
     public void UseCase_IsHandedNoMemory() =>
         Assert.DoesNotContain(
             UseCases()
+                .Where(useCase => !WrapsUseCase(useCase))
                 .SelectMany(useCase => useCase.GetConstructors())
                 .SelectMany(constructor => constructor.GetParameters()),
             parameter => parameter.ParameterType == typeof(IMemory)
         );
+
+    /// <summary>Whether the use case wraps another, which it makes of a memory.</summary>
+    private static bool WrapsUseCase(Type useCase) =>
+        useCase.GetConstructors()
+            .SelectMany(constructor => constructor.GetParameters())
+            .Select(parameter => parameter.ParameterType)
+            .Any(parameter =>
+                parameter.IsGenericType
+                && parameter.GetGenericTypeDefinition() == typeof(Func<,>)
+                && parameter.GetGenericArguments()[0] == typeof(IMemory)
+                && IsUseCase(parameter.GetGenericArguments()[1])
+            );
+
+    /// <summary>Whether the declared interface is a use case, for any wish and outcome.</summary>
+    private static bool IsUseCase(Type declared) =>
+        declared.IsGenericType && declared.GetGenericTypeDefinition() == typeof(IUseCase<,>);
 
     /// <summary>The use cases of the social network.</summary>
     private static IEnumerable<Type> UseCases() =>
@@ -34,6 +53,6 @@ public sealed class UseCaseSurfaceTests
             .GetTypes()
             .Where(declared =>
                 declared.GetInterfaces()
-                    .Any(contract => contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(IUseCase<,>))
+                    .Any(IsUseCase)
             );
 }

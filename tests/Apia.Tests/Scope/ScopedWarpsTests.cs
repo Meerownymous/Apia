@@ -138,7 +138,7 @@ public sealed class ScopedWarpsTests
         await new ScopedWarps(
             new EmptyWarps()
                 .With(
-                    new StatementNotingAllPostsWarp(statements)
+                    new StatementNotingPostsWarp(statements)
                 ),
             new EmptyScopes()
                 .With(

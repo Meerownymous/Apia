@@ -89,15 +89,95 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         return unconditionedEntities.Count == 0 ? result : await queryResult();
     }
 
-    /// <summary>The given scopes as one; the first that covers an entity answers for it.</summary>
+    /// <summary>The given scopes as one, which include an entity where every scope that covers it does.</summary>
     private sealed class JoinedScopes(IScopes first, IScopes second) : IScopes
     {
         public OneOf<IScope<T>, None> Scope<T>() =>
             first.Scope<T>()
                 .Match(
-                    OneOf<IScope<T>, None>.FromT0,
+                    // A scope is an interface, which becomes a union only through FromT0.
+                    firstScope =>
+                        OneOf<IScope<T>, None>.FromT0(
+                            Joined(firstScope, second)
+                        ),
                     _ => second.Scope<T>()
                 );
+
+        /// <summary>A scope joined with the scopes that cover its entity too.</summary>
+        private static IScope<T> Joined<T>(IScope<T> firstScope, IScopes second) =>
+            second.Scope<T>() is { Value: IScope<T> secondScope }
+                ? new JoinedScope<T>(firstScope, secondScope)
+                : firstScope;
+
+        /// <summary>Two scopes of one entity as one, which includes what both include and has both conditions.</summary>
+        private sealed class JoinedScope<T> : ScopeEnvelope<T>
+        {
+            /// <summary>The given scopes of one entity as one, whose condition is built once.</summary>
+            public JoinedScope(IScope<T> first, IScope<T> second)
+                : this(
+                    first,
+                    second,
+                    new Lazy<OneOf<Expression<Func<T, bool>>, None>>(() => JoinedCondition(first, second))
+                )
+            {
+            }
+
+            private JoinedScope(IScope<T> first, IScope<T> second, Lazy<OneOf<Expression<Func<T, bool>>, None>> condition)
+                : base(
+                    entity => first.CanRead(entity) && second.CanRead(entity),
+                    entity => first.CanWrite(entity) && second.CanWrite(entity),
+                    entity => first.CanDelete(entity) && second.CanDelete(entity),
+                    () => condition.Value
+                )
+            {
+            }
+
+            /// <summary>The condition an entity meets where it meets both, or None where a scope has none.</summary>
+            private static OneOf<Expression<Func<T, bool>>, None> JoinedCondition(IScope<T> first, IScope<T> second) =>
+                first.Condition() is { Value: Expression<Func<T, bool>> firstStatement }
+                && second.Condition() is { Value: Expression<Func<T, bool>> secondStatement }
+                    ? JoinedStatement(firstStatement, secondStatement)
+                    : new None(typeof(T));
+
+            /// <summary>The statement that an entity meets where it meets both, a constant where either is one.</summary>
+            private static Expression<Func<T, bool>> JoinedStatement(
+                Expression<Func<T, bool>> firstStatement,
+                Expression<Func<T, bool>> secondStatement
+            ) =>
+                // A warp reads a constant as a shortcut: true lets it count in the store, false lets it read nothing.
+                firstStatement.Body is ConstantExpression { Value: true } || secondStatement.Body is ConstantExpression { Value: false }
+                    ? secondStatement
+                    : secondStatement.Body is ConstantExpression { Value: true } || firstStatement.Body is ConstantExpression { Value: false }
+                        ? firstStatement
+                        : Conjunction(firstStatement, secondStatement);
+
+            /// <summary>The statement that an entity meets where it meets both, as one expression.</summary>
+            private static Expression<Func<T, bool>> Conjunction(
+                Expression<Func<T, bool>> firstStatement,
+                Expression<Func<T, bool>> secondStatement
+            ) =>
+                Expression.Lambda<Func<T, bool>>(
+                    Expression.AndAlso(
+                        firstStatement.Body,
+                        new ParameterReplacingVisitor(secondStatement.Parameters[0], firstStatement.Parameters[0])
+                            .Visit(secondStatement.Body)
+                    ),
+                    firstStatement.Parameters
+                );
+
+// System.Linq.Expressions rewrites a tree through a class derived from its own.
+#pragma warning disable APIA1003
+            /// <summary>A visitor that puts the given parameter in place of the replaced one.</summary>
+            private sealed class ParameterReplacingVisitor(
+                ParameterExpression replacedParameter,
+                ParameterExpression parameter
+            ) : ExpressionVisitor
+            {
+                protected override Expression VisitParameter(ParameterExpression node) =>
+                    node == replacedParameter ? parameter : base.VisitParameter(node);
+            }
+#pragma warning restore APIA1003
+        }
     }
 
     /// <summary>

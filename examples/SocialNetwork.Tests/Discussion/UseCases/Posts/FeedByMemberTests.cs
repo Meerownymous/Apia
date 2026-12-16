@@ -1,5 +1,3 @@
-using Apia.Memory.Scope;
-using Apia.Query;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
 using SocialNetwork.Discussion;
@@ -32,7 +30,8 @@ public sealed class FeedByMemberTests
                     Guid.NewGuid(),
                     graceId,
                     "oldest",
-                    new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+                    new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
+                    Audience.Everyone
                 )
             ),
             new Seed<Post>(
@@ -40,7 +39,8 @@ public sealed class FeedByMemberTests
                     Guid.NewGuid(),
                     graceId,
                     "newest",
-                    new DateTime(2026, 1, 3, 12, 0, 0, DateTimeKind.Utc)
+                    new DateTime(2026, 1, 3, 12, 0, 0, DateTimeKind.Utc),
+                    Audience.Everyone
                 )
             ),
             new Seed<Post>(
@@ -48,7 +48,8 @@ public sealed class FeedByMemberTests
                     Guid.NewGuid(),
                     linusId,
                     "between",
-                    new DateTime(2026, 1, 2, 12, 0, 0, DateTimeKind.Utc)
+                    new DateTime(2026, 1, 2, 12, 0, 0, DateTimeKind.Utc),
+                    Audience.Everyone
                 )
             )
         ).Plant(memory);
@@ -56,9 +57,9 @@ public sealed class FeedByMemberTests
         Assert.Equal(
             ["newest", "between", "oldest"],
             (
-                await new FeedByMember(
-                    memory.Scoped(new DiscussionScopes())
-                        .Recall()
+                await memory.ScopedUseCase(
+                    wish => wish.MemberId,
+                    discussion => new FeedByMember(discussion.Recall())
                 ).Run(new(adaId))
             ).Select(post => post.Text)
         );
@@ -77,16 +78,40 @@ public sealed class FeedByMemberTests
             new Seed<Follow>(new(Guid.NewGuid(), followerId, adaId))
         ).Plant(memory);
         await new Scenario(
-            new Seed<Post>(new(Guid.NewGuid(), adaId, "by the member", noon)),
-            new Seed<Post>(new(Guid.NewGuid(), followerId, "by a follower", noon)),
-            new Seed<Post>(new(Guid.NewGuid(), Guid.NewGuid(), "by a stranger", noon))
+            new Seed<Post>(new(Guid.NewGuid(), adaId, "by the member", noon, Audience.Everyone)),
+            new Seed<Post>(new(Guid.NewGuid(), followerId, "by a follower", noon, Audience.Everyone)),
+            new Seed<Post>(new(Guid.NewGuid(), Guid.NewGuid(), "by a stranger", noon, Audience.Everyone))
         ).Plant(memory);
 
         Assert.Empty(
-            await new FeedByMember(
-                memory.Scoped(new DiscussionScopes())
-                    .Recall()
+            await memory.ScopedUseCase(
+                wish => wish.MemberId,
+                discussion => new FeedByMember(discussion.Recall())
             ).Run(new(adaId))
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_ListsAPostForFollowers_WhenTheMemberFollowsItsAuthor(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var adaId = Guid.NewGuid();
+        var graceId = Guid.NewGuid();
+        var postId = Guid.NewGuid();
+        await new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId))
+            .Plant(memory);
+        await new GreetingPost(postId, graceId, Audience.Followers)
+            .Plant(memory);
+
+        Assert.Equal(
+            [postId],
+            (
+                await memory.ScopedUseCase(
+                    wish => wish.MemberId,
+                    discussion => new FeedByMember(discussion.Recall())
+                ).Run(new(adaId))
+            ).Select(post => post.PostId)
         );
     }
 
@@ -99,9 +124,9 @@ public sealed class FeedByMemberTests
             .Plant(memory);
 
         Assert.Empty(
-            await new FeedByMember(
-                memory.Scoped(new DiscussionScopes())
-                    .Recall()
+            await memory.ScopedUseCase(
+                wish => wish.MemberId,
+                discussion => new FeedByMember(discussion.Recall())
             ).Run(new(Guid.NewGuid()))
         );
     }
