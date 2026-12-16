@@ -13,8 +13,8 @@ text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
 .open{opacity:1;transform:translate(var(--x),var(--h))}
 .shut{opacity:1;transform:translate(var(--x),var(--s))}
 }
-@keyframes open{22%{fill:#F5A64F;stroke:#A04812}36%{fill:#BDF0E6;stroke:#2F8C8B}0%{fill:#F5A64F;stroke:#A04812;opacity:1;transform:translate(var(--x),370px)}80%{transform:translate(var(--x),164px)}94%{opacity:1}100%{opacity:0;transform:translate(var(--e),154px);fill:#BDF0E6;stroke:#2F8C8B}}
-@keyframes shut{26%{fill:#F5A64F;stroke:#A04812}44%{fill:#BDF0E6;stroke:#2F8C8B}0%{fill:#F5A64F;stroke:#A04812;opacity:1;transform:translate(var(--x),370px)}78%{transform:translate(var(--x),var(--p));fill-opacity:1;fill:#BDF0E6;stroke:#2F8C8B;opacity:1}81%{transform:translate(var(--x),var(--p)) scale(1.5);fill-opacity:.25;fill:#BDF0E6;stroke:#E3FFF9;opacity:1}90%,100%{transform:translate(var(--x),var(--p)) scale(2.6);fill-opacity:0;fill:#BDF0E6;stroke:#E3FFF9;opacity:0}}
+@keyframes open{22%{fill:#BDF0E6;stroke:#2F8C8B}36%{fill:#BDF0E6;stroke:#2F8C8B}0%{fill:#BDF0E6;stroke:#2F8C8B;opacity:1;transform:translate(var(--x),370px)}80%{transform:translate(var(--x),164px)}94%{opacity:1}100%{opacity:0;transform:translate(var(--e),154px);fill:#BDF0E6;stroke:#2F8C8B}}
+@keyframes shut{26%{fill:#BDF0E6;stroke:#2F8C8B}44%{fill:#BDF0E6;stroke:#2F8C8B}0%{fill:#BDF0E6;stroke:#2F8C8B;opacity:1;transform:translate(var(--x),370px)}78%{transform:translate(var(--x),var(--p));fill-opacity:1;fill:#BDF0E6;stroke:#2F8C8B;opacity:1}81%{transform:translate(var(--x),var(--p)) scale(1.5);fill-opacity:.25;fill:#BDF0E6;stroke:#E3FFF9;opacity:1}90%,100%{transform:translate(var(--x),var(--p)) scale(2.6);fill-opacity:0;fill:#BDF0E6;stroke:#E3FFF9;opacity:0}}
 </style>
 <defs>
 <radialGradient id="cyto"><stop offset="35%" stop-color="#14585F"/><stop offset="100%" stop-color="#2E8F8D"/></radialGradient>

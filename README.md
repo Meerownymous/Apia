@@ -4,7 +4,7 @@ Write a use case once. Run it in RAM, on files or on Postgres.
 
 Apia is a storage library for .NET 9, built of small objects that you compose.
 
-![A use case drawn as a cell: its data comes through a memory, from RAM, files or Postgres](docs/images/use-case.svg)
+![Storage technology settles in a storage-specific use case; with Apia, data alone passes the memory](docs/images/comparison.svg)
 
 ## A memory
 
