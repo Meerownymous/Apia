@@ -423,8 +423,11 @@ new EntityBlueprint<Post>(post => post.PostId)
     .SeldomWritten()
 ```
 
-A read first asks how many commits wrote posts. A read of all 1 000 posts then takes 0.4 ms on Postgres, where it
-took 3.5 ms. Details: [ADR-0065](docs/adr/0065-a-store-remembers-its-answers-while-the-commit-count-stands.md).
+A read of all 1 000 posts takes 0.4 ms on Postgres, where it took 3.5 ms: it only asks how many commits wrote posts.
+Details: [ADR-0065](docs/adr/0065-a-store-remembers-its-answers-while-the-commit-count-stands.md).
+
+Behind Postgres replicas that lag apart, an entity stays plain: one replica may count a commit another lacks, and the
+old entity would stay remembered.
 
 ---
 
