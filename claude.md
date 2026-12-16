@@ -138,9 +138,10 @@ Each question has turned a name down before.
 
 ### Envelope
 
-- Every interface has its envelope beside it, and a class that fits an envelope wears it, in `src`, `tests` and `examples` alike.
+- Every interface has its envelope beside it, and a class wears the envelope by default, in `src`, `tests` and `examples` alike.
 - The wearer hands a composed object or a lambda to the constructor, forwards nothing itself, and keeps its helpers private and static.
 - An envelope takes its interface, and lambdas beside it where lambdas can state the members.
+- Where a member is generic, one class of the interface takes the lambda, and the others hand it to their envelope: `GuardEnvelope(new LambdaGuard(async work => …))`. On a path every read takes, the lambda leaves the work unwrapped: `LambdaPairGuard`.
 
 ### A shared parameter becomes a decorator
 

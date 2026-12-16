@@ -9,14 +9,16 @@ public interface ICommitLog
     Task<LogState> State();
 
     /// <summary>
-    /// Appends one frame with these changes behind the given state and flushes it to the disk; a frame cut short is cut
-    /// off.
+    /// Appends one frame with these changes behind the given state; it stands on the disk once the log is flushed.
     /// </summary>
     Task Append(
         LogState basis,
         IReadOnlyCollection<OneOf<EntitySave, EntityRemoval>> changes,
         IReadOnlyCollection<string> waitingSteps
     );
+
+    /// <summary>Flushes every frame appended so far to the disk.</summary>
+    Task Flush();
 
     /// <summary>
     /// The empty log of the next generation, starting at this sequence, written beside its target and left pending.

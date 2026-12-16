@@ -264,10 +264,14 @@ public sealed class IsLiked() : ConditionEnvelope<Post>(() => post => post.LikeC
 ```
 
 - Every interface has its envelope beside it: `IStore` has `StoreEnvelope`, `IRoutes` has `RoutesEnvelope`.
-- A class that fits an envelope wears it, in `src`, `tests` and `examples` alike. It hands a composed object or a
+- A class wears the envelope by default, in `src`, `tests` and `examples` alike. It hands a composed object or a
   lambda to the constructor, forwards nothing itself, and keeps its helpers private and static: `StoredContent`,
   `TimelineRoutes`.
 - An envelope takes its interface, and lambdas beside it where lambdas can state the members.
+- Where a member is generic, one class of the interface takes the lambda, and the others hand it to their envelope:
+  `GuardEnvelope(new LambdaGuard(async work => …))`, as `src/Apia.File/JoinedGuard.cs` does.
+- On a path every read takes, the lambda leaves the work unwrapped: `LambdaPairGuard` in
+  `src/Apia/Memory/Store/ProcessGuard.cs`.
 
 ### A shared parameter becomes a decorator
 

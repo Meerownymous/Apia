@@ -4,6 +4,9 @@ status: accepted
 
 # A file commit is one frame of the directory's log
 
+Amended by [ADR-0054](0054-file-commits-that-wait-together-share-one-flush.md): commits that wait together share one
+flush.
+
 ## Decision
 
 A File commit appends one frame to the directory's log and flushes once. An id the log names answers from the log,
