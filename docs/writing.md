@@ -146,6 +146,7 @@ package. `AGENTS.md` is a copy from the day the project began.
   storage technology carries it until the memory. A storage that is replaced is a muted orange, and a picture
   says storage where the text says backend. A use case that is broken is grey and cracked.
 - One or two sentences below a picture say what it shows.
+- A number in a picture carries its unit: `2,600 commits/s`, and a time a stopwatch ahead of it: `⏱️ 2 s`.
 - Code in a text follows the layout of the code (`claude.md`, Layout): a `)` level with the line that opened its
   pair, and a line for each step.
 - Code in the README reads on a phone: a line holds 72 characters at most, a conditional breaks at `?` and `:`, and

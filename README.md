@@ -408,6 +408,10 @@ since. The stores then stay as they were, and the use case runs again on a new b
 
 The same use cases, 50 000 posts, eight at work at once:
 
+![Reads and commits in one second, with RAM, files and Postgres side by side](docs/images/load.svg)
+
+RAM is far ahead, and Postgres commits ten times as often as files do.
+
 | A second | RAM | File | Postgres |
 |---|---|---|---|
 | Reads of one post by id | 401 000 | 22 800 | 10 900 |
@@ -424,7 +428,13 @@ On Postgres, one commit of 50 000 posts saves 51 000 a second, and commits of on
 The warp answers the count a hundred times faster, and the use case asks as before. A file commit costs one flush
 to disk, so File commits are the slowest.
 
-It holds as the posts grow. Postgres, eight at work at once:
+### It holds as the posts grow
+
+Postgres, eight at work at once:
+
+![Postgres at 50,000, 1 million and 5 million posts: reads, commits and counts](docs/images/growth.svg)
+
+With a hundred times the posts, commits keep nearly their pace and reads more than half of it.
 
 | A second | 50 000 posts | 1 million | 5 million |
 |---|---|---|---|
