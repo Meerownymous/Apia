@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{D52F79E5-4F59-4DA0-A805-115E43BACC8B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiaApp", "src\ApiaApp\ApiaApp.csproj", "{77A2B60D-8F3E-44C0-8B43-8122B5D18647}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{6348F58E-9253-432F-AC46-E4EB5560766D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiaApp.Tests", "tests\ApiaApp.Tests\ApiaApp.Tests.csproj", "{5E9539E7-9B0D-4B16-B208-3CD83A4A2A25}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{77A2B60D-8F3E-44C0-8B43-8122B5D18647}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{77A2B60D-8F3E-44C0-8B43-8122B5D18647}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{77A2B60D-8F3E-44C0-8B43-8122B5D18647}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{77A2B60D-8F3E-44C0-8B43-8122B5D18647}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5E9539E7-9B0D-4B16-B208-3CD83A4A2A25}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5E9539E7-9B0D-4B16-B208-3CD83A4A2A25}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5E9539E7-9B0D-4B16-B208-3CD83A4A2A25}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5E9539E7-9B0D-4B16-B208-3CD83A4A2A25}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{77A2B60D-8F3E-44C0-8B43-8122B5D18647} = {D52F79E5-4F59-4DA0-A805-115E43BACC8B}
+		{5E9539E7-9B0D-4B16-B208-3CD83A4A2A25} = {6348F58E-9253-432F-AC46-E4EB5560766D}
+	EndGlobalSection
+EndGlobal

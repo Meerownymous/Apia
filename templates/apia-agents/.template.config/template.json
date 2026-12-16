@@ -1,0 +1,10 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Meerownymous",
+  "classifications": ["Apia", "Agents"],
+  "identity": "Apia.Templates.Agents",
+  "name": "AGENTS.md for a project with Apia",
+  "description": "Advice for agents that write code with Apia",
+  "shortName": "apia-agents",
+  "tags": { "type": "item" }
+}

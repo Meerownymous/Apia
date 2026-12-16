@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Packs the library and its templates, starts a project from each template and runs the tests of the new project.
+set -euo pipefail
+
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+version="0.0.0-check"
+
+for project in src/Apia src/Apia.Ram templates/Apia.Templates.csproj; do
+    dotnet pack "$repo/$project" --configuration Release --output "$work/packages" -p:Version="$version"
+done
+
+# A cache of its own keeps the packages of this check out of the cache of the machine.
+cat > "$work/nuget.config" <<CONFIG
+<configuration>
+    <config><add key="globalPackagesFolder" value="$work/cache" /></config>
+    <packageSources><add key="check" value="$work/packages" /></packageSources>
+</configuration>
+CONFIG
+
+dotnet new install "$work/packages/Apia.Templates.$version.nupkg" --debug:custom-hive "$work/hive"
+cd "$work"
+dotnet new apia --name Shop --apiaVersion "$version" --debug:custom-hive "$work/hive"
+dotnet new apia-agents --output Existing --debug:custom-hive "$work/hive"
+cmp Shop/AGENTS.md Existing/AGENTS.md
+cd Shop
+dotnet test -warnaserror

@@ -589,6 +589,18 @@ var inPostgres = new PostgresMemory(
 Pool sizes and settings: [ADR-0027](docs/adr/0027-a-postgres-memory-is-composed-from-a-connection-string.md),
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md).
 
+## Start a project
+
+Two templates in `templates` start you off:
+
+| Command | Gives |
+|---|---|
+| `dotnet new apia -n Shop` | Two use cases, their tests and an `AGENTS.md` |
+| `dotnet new apia-agents` | The `AGENTS.md` alone, for a project that exists |
+
+An agent reads `AGENTS.md` and copies the code beside it. Details:
+[ADR-0063](docs/adr/0063-a-project-starts-from-a-template.md).
+
 ## Testing
 
 Test a use case on a `RamMemory`. `DeterminismVerifyingMemory` fails where a query answers differently the second

@@ -37,3 +37,4 @@ jobs:
           dotnet-version: '9.0.x'
 
       - run: dotnet test --configuration Release
+      - run: scripts/template-check
