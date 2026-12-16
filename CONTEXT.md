@@ -71,8 +71,8 @@ several answers them ascending by id, on every backend alike.
 _Avoid_: Vault, repository
 
 **Condition**:
-What a read of **Entities** narrows by, written in Apia's **Condition language**, which holds on every backend
-alike.
+What a read of **Entities** narrows by. Within Apia's **Condition language** it reaches the backend and holds on
+every backend alike; a memory refuses a condition outside it, or sifts it where it is composed to.
 _Avoid_: Predicate, filter, expression, where clause
 
 **Store**:
