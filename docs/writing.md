@@ -20,6 +20,7 @@ to the forms and the limits.
 | --- | --- | --- |
 | Doc comment | one sentence | 25 words |
 | Commit message | one sentence that states what holds now | 20 words |
+| Issue title | an order that begins with its verb | 15 words |
 | Issue | Situation, `## Why`, `## Wish`, `## Done when` | 150 words |
 | Pull request | `## What`, `## Why`, `## Verified` | 120 words |
 | ADR | `## Decision`, `## Why`, `## Consequences`, `## Rejected` | 250 words |
@@ -46,6 +47,15 @@ in a block `## Format` or `## Measured`, which is free of the limit.
 | `ScopedWarps.Answered` | The warp's results where it asked for no entity whose scope states no condition, else the query's. | The warp's results, or the query's where a scope states no condition. |
 
 ## Issue
+
+The title is an order: it begins with a verb and names what is to be built or changed. The situation opens the body.
+A statement leaves its reader guessing: "A read hands out its first entity before its last is read" may be today's
+fault or the wish. An order is clear without opening the issue.
+
+| Before | After |
+| --- | --- |
+| A new project starts with a use case, its tests and an AGENTS.md | Add a dotnet template that sets up a use case, its tests and an AGENTS.md |
+| A warp reads posts past the scope of its memory | Narrow a warp by the scopes it is handed |
 
 ```markdown
 A warp reads posts past the scope of its memory.

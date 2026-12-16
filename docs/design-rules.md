@@ -618,6 +618,8 @@ to it.
   | `Erasure` | Bytes of a file that no index names any longer, overwritten with spaces once the readers of the states that named them have finished. | Bytes of a file to be overwritten, and the readers they wait for. |
   | `None` | …the entity type of an identity, a store or a scope, the query type of a warp. | The answer of a lookup that found nothing, naming what it was about. |
 
+- The title of an issue is an order and begins with its verb: "Add a dotnet template that sets up a use case"
+  stands for "A new project starts with a use case".
 - An issue states its situation, then `## Why`, `## Wish` and `## Done when`. A pull request states `## What`,
   `## Why` and `## Verified`. An ADR states `## Decision`, `## Why`, `## Consequences` and `## Rejected`.
 - A special case stands in its ADR, and every other text links there. Advice on how to use the library stands in the
