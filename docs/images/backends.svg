@@ -15,8 +15,8 @@ text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
 }
 @keyframes breathe{from{transform:scale(1,1.008)}to{transform:scale(1.008,1)}}
 @keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
-@keyframes load{0%{transform:translate(var(--x),var(--a))}46%,52%{transform:translate(var(--x),var(--m))}92%{opacity:1}100%{transform:translate(var(--e),var(--z));opacity:0}}
-@keyframes carrier{0%{transform:translate(var(--x),var(--a))}46%{transform:translate(var(--x),var(--m));fill-opacity:1;opacity:1}50%{transform:translate(var(--x),var(--m)) scale(1.35);fill-opacity:.45;opacity:1}62%,100%{transform:translate(var(--x),var(--m)) scale(2);fill-opacity:0;opacity:0}}
+@keyframes load{0%{transform:translate(var(--x),var(--a))}46%,48%{transform:translate(var(--x),var(--m))}92%{opacity:1}100%{transform:translate(var(--e),var(--z));opacity:0}}
+@keyframes carrier{0%{transform:translate(var(--x),var(--a))}46%,56%{transform:translate(var(--x),var(--m));opacity:1}66%,100%{transform:translate(var(--x),var(--m)) scale(0);opacity:1}}
 </style>
 <defs>
 <radialGradient id="cyto"><stop offset="35%" stop-color="#14585F"/><stop offset="100%" stop-color="#2E8F8D"/></radialGradient>
