@@ -138,7 +138,7 @@ package. `AGENTS.md` is a copy from the day the project began.
 - A word is explained where it first stands: a `Wish`, a recall, a branch.
 - Reading comes ahead of writing.
 - A section shows its design in code first. The text around the code says what the reader gains.
-- It praises what the library does and may show another way of working beside it. Products and backends stay unjudged.
+- It praises what the library does and may show another way of working beside it. No specific backend is judged.
 - A heading says the point of its section: "A warp makes a query fast".
 - A picture is an SVG in `docs/images`, animated by CSS alone, for GitHub runs no script in it. Violet is the business
   logic, teal the use case and its memory, orange the storage; data is a light dot, and an orange diamond of

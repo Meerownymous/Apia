@@ -6,8 +6,7 @@ Apia is a storage library for .NET 9, built of small objects that you compose.
 
 ![Storage technology settles in a storage-specific use case; with Apia, data alone passes the memory](docs/images/comparison.svg)
 
-Storage technology, the orange diamonds, settles in the use case on the left; with Apia it releases the data, the light
-dots, in the memory.
+In common storage design patterns, the specific objects of one storage pollute your use case, for example `DbContext`.
 
 ## A memory
 
