@@ -387,6 +387,7 @@ The same use cases, 50 000 posts, eight at work at once:
 | A count over all posts, the query by itself | 28 ms | 114 ms | 103 ms |
 | The same count through a warp | | | 0.9 ms |
 
+On Postgres, one commit of 50 000 posts saves 51 000 a second, and commits of one post save 2 600.
 The warp answers the count a hundred times faster, and the use case asks as before. A file commit costs one flush
 to disk, so File commits are the slowest.
 
@@ -408,6 +409,11 @@ One run on a laptop: Release, Postgres 16 in Docker on macOS. The decisions behi
 [ADR-0023](docs/adr/0023-a-file-commit-is-one-frame-of-the-directorys-log.md),
 [ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md).
 
+### One memory writes to one primary
+
+Every commit of a memory is one transaction on one database primary. More writes than that primary carries,
+across regions or shards, stay outside one memory ([ADR-0008](docs/adr/0008-four-seams-one-transaction.md)).
+
 ---
 
 ## Branches and stale commits
@@ -427,7 +433,7 @@ public interface IBranch
 
 ```csharp
 var branch = memory.NewBranch();
-await branch.Save(post with { LikeCount = post.LikeCount + 1 });
+await branch.Save(post with { Content = "Hello again" });
 
 await branch.Commit()
     .Switch(
@@ -480,6 +486,9 @@ Measured on Postgres, likes a second on one post against likes as facts of their
 
 No like was lost either way. On the one post, 98 of 100 commits were `Stale` at 64 writers and ran again. As facts,
 no commit was `Stale`, and a warp counts them 1 067 times a second.
+[`examples/SocialNetwork`](examples/SocialNetwork) runs it: warps answer its counts
+([#66](https://github.com/Meerownymous/Apia/issues/66)), and a store of its own keeps the like count
+([#67](https://github.com/Meerownymous/Apia/issues/67)).
 
 ## Blueprints
 

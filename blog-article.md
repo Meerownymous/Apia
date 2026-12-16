@@ -258,9 +258,9 @@ change:
 
 ```csharp
 var branch = memory.Branch();
-await branch.Save(post with { LikeCount = post.LikeCount + 1 });
+await branch.Save(post with { Content = "Hello again" });
 
-// reads the like it just staged
+// reads the post it just staged
 await foreach (var summary in branch.Memory().Aggregate(new UserFeedQuery(userId, 20))) { }
 
 await branch.Commit();
