@@ -22,7 +22,7 @@ public sealed class PostgresSocialNetworkWarpsTests
     [SkippableFact]
     public async Task Results_AnswerTheFeedQuery_WhenRunInTheDiscussion()
     {
-        var connection = Connection();
+        var connection = ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var answeredQueryNames = new List<string>();
         var memory = new PostgresSocialNetworkMemory(
@@ -50,7 +50,7 @@ public sealed class PostgresSocialNetworkWarpsTests
     [SkippableFact]
     public async Task Result_AnswersTheLikeCountQuery_WhenRunInTheDiscussion()
     {
-        var connection = Connection();
+        var connection = ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var answeredQueryNames = new List<string>();
         var memory = new PostgresSocialNetworkMemory(
@@ -77,7 +77,7 @@ public sealed class PostgresSocialNetworkWarpsTests
     [SkippableFact]
     public async Task Result_AnswersTheFollowerCountQuery_WhenRunInTheSocialGraph()
     {
-        var connection = Connection();
+        var connection = ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var answeredQueryNames = new List<string>();
         var memory = new PostgresSocialNetworkMemory(
@@ -102,7 +102,7 @@ public sealed class PostgresSocialNetworkWarpsTests
     /// <summary>
     /// The connection string in APIA_POSTGRES_CONNECTION, which skips the test where the variable is empty.
     /// </summary>
-    private static string Connection()
+    private static string ConnectionString()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "APIA_POSTGRES_CONNECTION is not set, so no database was available to run against");

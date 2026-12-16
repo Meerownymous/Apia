@@ -4,8 +4,7 @@ status: accepted
 
 # A scoped recall gives its scopes to the warps beneath
 
-Amends [ADR-0051](0051-a-memory-scopes-itself-and-takes-its-warps-along.md): a memory built from a running branch
-answers through the warps of the memory too.
+Amends [ADR-0051](0051-a-memory-scopes-itself-and-takes-its-warps-along.md).
 
 ## Decision
 
@@ -22,7 +21,8 @@ new AsMemory(
 
 A warp of `memory` answers within `scopes` here, and so it does behind a `ScopedBranch`.
 
-Where two scopings cover one entity, the warp gets one scope that includes what both include. It has both conditions.
+Where two scopings cover one entity, the warp gets one scope that includes what both include. It has both conditions,
+and a condition of true or false stays a constant, so a warp still takes its shortcut.
 
 ## Why
 
@@ -42,5 +42,20 @@ A memory scoped twice gave its warps the scope of one scoping alone. They read p
 ## Rejected
 
 - **`Scoped` as a member of `IRecall`.** Every recall would scope itself, and the interface would grow.
-- **The fallback of `ScopedWarps` written again in the two queries.** It would be in three places.
 - **A scope that throws where it has no condition.** A use case would fail where the query answers well.
+
+## Measured
+
+Operations a second at 5 000 posts, one at work, Release, Postgres 16 in Docker on macOS, one run each. The scope is
+one author's posts. The warps read the whole memory, so they answer no faster than the query.
+
+| Case | RAM | File | Postgres |
+| --- | --- | --- | --- |
+| Point reads within a scope | 500 000 → 666 667 | 19 608 → 20 408 | 3 929 → 4 158 |
+| A count through its warp within a scope | 2 703 → 2 703 | 67 → 73 | 243 → 258 |
+| All posts through the warp, memory built from a branch | 3 125 → 2 703 | 90 → 92 | 182 → 180 |
+| All posts through the warp, scoped twice | 2 326 → 1 887 | 90 → 90 | 168 → 164 |
+| Commits of one post within a scope | 100 000 → 100 000 | 244 → 242 | 1 136 → 1 124 |
+
+The arrow leads from fdc04e5e to this change. RAM counts in whole milliseconds, so its spread is noise. A memory scoped
+twice now joins both conditions, which costs RAM a fifth.

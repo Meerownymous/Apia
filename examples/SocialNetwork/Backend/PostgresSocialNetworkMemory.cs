@@ -30,7 +30,7 @@ public sealed class PostgresSocialNetworkMemory : MemoryEnvelope
             connection,
             schema,
             warps,
-            new Lazy<Task>(() => LikeCountTableCreation(connection, schema))
+            new Lazy<Task>(() => SchemaAndLikeCountTableCreation(connection, schema))
         )
     {
     }
@@ -62,11 +62,11 @@ public sealed class PostgresSocialNetworkMemory : MemoryEnvelope
     }
 
     /// <summary>The creation of the schema and of its like count table, wherever either is absent.</summary>
-    private static async Task LikeCountTableCreation(string connection, string schema)
+    private static async Task SchemaAndLikeCountTableCreation(string connection, string schema)
     {
         await using var database = new NpgsqlConnection(connection);
         await database.OpenAsync();
-        foreach (var statement in new[]
+        foreach (var commandText in new[]
             {
                 $"create schema if not exists {schema}",
                 $"create table if not exists {schema}.{LIKE_COUNT_TABLE} (post_id uuid primary key, likes integer not null)"
@@ -74,17 +74,17 @@ public sealed class PostgresSocialNetworkMemory : MemoryEnvelope
         )
             try
             {
-                await using var command = new NpgsqlCommand(statement, database);
+                await using var command = new NpgsqlCommand(commandText, database);
                 await command.ExecuteNonQueryAsync();
             }
             // Another process creating the same at once leaves it created.
-            catch (PostgresException exception) when (CreatedMeanwhile(exception))
+            catch (PostgresException exception) when (ExistsAlready(exception))
             {
             }
     }
 
-    /// <summary>Whether the exception reports that the schema or the table exists already.</summary>
-    private static bool CreatedMeanwhile(PostgresException exception) =>
+    /// <summary>Whether the exception reports that the schema or the table exists.</summary>
+    private static bool ExistsAlready(PostgresException exception) =>
         exception.SqlState is PostgresErrorCodes.UniqueViolation
             or PostgresErrorCodes.DuplicateTable
             or PostgresErrorCodes.DuplicateSchema;

@@ -48,12 +48,12 @@ public sealed class PostgresLikeCountByPostWarp(string connection, string schema
         {
             await using var database = new NpgsqlConnection(connection);
             await database.OpenAsync();
-            await using var statement = new NpgsqlCommand(
+            await using var command = new NpgsqlCommand(
                 $"select likes from {schema}.{LIKE_COUNT_TABLE} where post_id = @post",
                 database
             );
-            statement.Parameters.AddWithValue("post", postId);
-            count = await statement.ExecuteScalarAsync() is int counted ? counted : 0;
+            command.Parameters.AddWithValue("post", postId);
+            count = await command.ExecuteScalarAsync() is int counted ? counted : 0;
         }
         // The table exists from the first like stored; before that, there are none.
         catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UndefinedTable)
@@ -70,12 +70,12 @@ public sealed class PostgresLikeCountByPostWarp(string connection, string schema
         {
             await using var database = new NpgsqlConnection(connection);
             await database.OpenAsync();
-            await using var statement = new NpgsqlCommand(
+            await using var command = new NpgsqlCommand(
                 $"select data from {schema}.mt_doc_like where (data ->> 'PostId')::uuid = @post",
                 database
             );
-            statement.Parameters.AddWithValue("post", postId);
-            await using var rows = await statement.ExecuteReaderAsync();
+            command.Parameters.AddWithValue("post", postId);
+            await using var rows = await command.ExecuteReaderAsync();
             while (await rows.ReadAsync())
                 likes.Add(
                     JsonSerializer.Deserialize<Like>(

@@ -11,7 +11,7 @@ public sealed class FollowerScope : ScopeEnvelope<Post>
     public FollowerScope(Guid memberId, IReadOnlyCollection<Guid> followedIds)
         : this(
             memberId,
-            SeenByMember(memberId, followedIds)
+            SeenByMemberStatement(memberId, followedIds)
         )
     {
     }
@@ -37,6 +37,6 @@ public sealed class FollowerScope : ScopeEnvelope<Post>
     }
 
     /// <summary>The statement a post meets where the member who follows these authors sees it.</summary>
-    private static Expression<Func<Post, bool>> SeenByMember(Guid memberId, IReadOnlyCollection<Guid> followedIds) =>
+    private static Expression<Func<Post, bool>> SeenByMemberStatement(Guid memberId, IReadOnlyCollection<Guid> followedIds) =>
         post => post.Audience == Audience.Everyone || post.AuthorId == memberId || followedIds.Contains(post.AuthorId);
 }

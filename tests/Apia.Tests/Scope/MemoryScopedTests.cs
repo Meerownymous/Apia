@@ -145,7 +145,7 @@ public sealed class MemoryScopedTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_HandsTheWarpAStatementNoPostMeets_WhenAMemoryBuiltFromARunningBranchIsScopedWithoutACondition(
+    public async Task Aggregate_GivesTheWarpAStatementNoPostMeets_WhenAMemoryBuiltFromARunningBranchIsScopedWithoutACondition(
         IFreshMemories memories
     )
     {
@@ -172,6 +172,35 @@ public sealed class MemoryScopedTests
             [false],
             statements.Select(statement => statement.Compile()(mine))
                 .Distinct()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_GivesTheWarpTheConstantTrue_WhenTwoScopingsIncludeEveryPost(IFreshMemories memories)
+    {
+        var statements = new List<Expression<Func<Post, bool>>>();
+        await memories.Memory(
+            new EmptyWarps()
+                .With(
+                    new StatementNotingAllPostsWarp(statements)
+                )
+        ).Scoped(
+            new EmptyScopes()
+                .With(
+                    new UnrestrictedScope<Post>()
+                )
+        ).Scoped(
+            new EmptyScopes()
+                .With(
+                    new UnrestrictedScope<Post>()
+                )
+        ).Aggregate(new AllPostsQuery())
+            .ToListAsync();
+
+        Assert.All(
+            statements,
+            statement => Assert.True(statement.Body is ConstantExpression { Value: true })
         );
     }
 
@@ -210,7 +239,7 @@ public sealed class MemoryScopedTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_LeavesOutAPostTheSecondOfTwoScopingsExcludes_InAMemoryBuiltFromARunningBranch(
+    public async Task Aggregate_LeavesOutAPostTheSecondOfTwoScopingsExcludes_WhenAMemoryBuiltFromARunningBranchIsScoped(
         IFreshMemories memories
     )
     {

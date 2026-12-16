@@ -12,9 +12,9 @@ namespace SocialNetwork.Tests.Backend;
 public sealed class LikeCountingStoreTests
 {
     [SkippableFact]
-    public async Task Write_KeepsTheLikeCountOfThePost()
+    public async Task Write_CountsSavedLikesIn()
     {
-        var connection = Connection();
+        var connection = ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var postId = Guid.NewGuid();
         await new GreetingPost(
@@ -26,7 +26,7 @@ public sealed class LikeCountingStoreTests
 
         Assert.Equal(
             3,
-            await LikeCount(
+            await KeptLikeCount(
                 connection,
                 schema,
                 postId
@@ -37,7 +37,7 @@ public sealed class LikeCountingStoreTests
     [SkippableFact]
     public async Task Write_CountsARemovedLikeOut()
     {
-        var connection = Connection();
+        var connection = ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresSocialNetworkMemory(connection, schema);
         var postId = Guid.NewGuid();
@@ -53,7 +53,7 @@ public sealed class LikeCountingStoreTests
 
         Assert.Equal(
             1,
-            await LikeCount(
+            await KeptLikeCount(
                 connection,
                 schema,
                 postId
@@ -64,7 +64,7 @@ public sealed class LikeCountingStoreTests
     [SkippableFact]
     public async Task Write_CountsALikeSavedForAnotherPostOutOfTheFormerOne()
     {
-        var connection = Connection();
+        var connection = ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresSocialNetworkMemory(connection, schema);
         var formerPostId = Guid.NewGuid();
@@ -82,7 +82,7 @@ public sealed class LikeCountingStoreTests
 
         Assert.Equal(
             0,
-            await LikeCount(
+            await KeptLikeCount(
                 connection,
                 schema,
                 formerPostId
@@ -93,7 +93,7 @@ public sealed class LikeCountingStoreTests
     /// <summary>
     /// The connection string in APIA_POSTGRES_CONNECTION, which skips the test where the variable is empty.
     /// </summary>
-    private static string Connection()
+    private static string ConnectionString()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(connection.Length == 0, "APIA_POSTGRES_CONNECTION is not set, so no database was available to run against");
@@ -104,15 +104,15 @@ public sealed class LikeCountingStoreTests
     private const string LIKE_COUNT_TABLE = "like_count";
 
     /// <summary>The like count the table keeps for the post, or none where it has no row for it.</summary>
-    private static async Task<int> LikeCount(string connection, string schema, Guid postId)
+    private static async Task<int> KeptLikeCount(string connection, string schema, Guid postId)
     {
         await using var database = new NpgsqlConnection(connection);
         await database.OpenAsync();
-        await using var statement = new NpgsqlCommand(
+        await using var command = new NpgsqlCommand(
             $"select coalesce((select likes from {schema}.{LIKE_COUNT_TABLE} where post_id = @post), 0)",
             database
         );
-        statement.Parameters.AddWithValue("post", postId);
-        return await statement.ExecuteScalarAsync() is int counted ? counted : 0;
+        command.Parameters.AddWithValue("post", postId);
+        return await command.ExecuteScalarAsync() is int counted ? counted : 0;
     }
 }

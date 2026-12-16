@@ -575,7 +575,7 @@ public sealed class ScopeBoundaryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_Results_AreTheWarpAnswerWithinTheScope_InAMemoryBuiltFromARunningBranch(
+    public async Task Aggregate_Results_AreTheWarpAnswerWithinTheScope_WhenAMemoryBuiltFromARunningBranchIsScoped(
         IFreshMemories memories
     )
     {

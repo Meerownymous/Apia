@@ -247,7 +247,7 @@ public sealed class ScopedUseCaseTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(PeakLoadsWarpedMemoriesBundle))]
+    [ClassData(typeof(PeakLoadsWarpedFreshMemoriesBundle))]
     public async Task Run_AnswersThroughTheWarpOfTheMemory(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -272,7 +272,7 @@ public sealed class ScopedUseCaseTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(PeakLoadsWarpedMemoriesBundle))]
+    [ClassData(typeof(PeakLoadsWarpedFreshMemoriesBundle))]
     public async Task Run_AnswersThroughTheWarpOfTheMemoryWithinTheScope_OnTheBranchOfTheUseCase(IFreshMemories memories)
     {
         var memory = memories.Memory();

@@ -8,7 +8,7 @@ namespace Apia.Tests.Scope;
 public sealed class ScopedAggregateQueryTests
 {
     [Fact]
-    public void ToString_IsTheQuery() =>
+    public void ToString_IsTheGivenQuery() =>
         Assert.Equal(
             $"{new AllPostsQuery()}",
             $"{new ScopedAggregateQuery<Post>(new AllPostsQuery(), new EmptyScopes())}"

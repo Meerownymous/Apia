@@ -30,24 +30,24 @@ public sealed class PostgresFollowerCountByMemberWarp(string connection, string 
     ) =>
         // A scope that includes every follow leaves the count to the database.
         followInScope.Body is ConstantExpression { Value: true }
-            ? await StoredFollowerCount(connection, schema, memberId)
-            : (await FollowsOfMember(connection, schema, memberId))
+            ? await CountOfStoredFollows(connection, schema, memberId)
+            : (await FollowsToMember(connection, schema, memberId))
                 .Count(followInScope.Compile());
 
     /// <summary>The number of stored follows of the member.</summary>
-    private static async Task<int> StoredFollowerCount(string connection, string schema, Guid memberId)
+    private static async Task<int> CountOfStoredFollows(string connection, string schema, Guid memberId)
     {
         var count = 0;
         try
         {
             await using var database = new NpgsqlConnection(connection);
             await database.OpenAsync();
-            await using var statement = new NpgsqlCommand(
+            await using var command = new NpgsqlCommand(
                 $"select count(*)::int from {schema}.mt_doc_follow where (data ->> 'FollowedId')::uuid = @member",
                 database
             );
-            statement.Parameters.AddWithValue("member", memberId);
-            count = await statement.ExecuteScalarAsync() is int counted ? counted : 0;
+            command.Parameters.AddWithValue("member", memberId);
+            count = await command.ExecuteScalarAsync() is int counted ? counted : 0;
         }
         // A table holds the entities of its kind from the first one stored; before that, there are none.
         catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UndefinedTable)
@@ -57,19 +57,19 @@ public sealed class PostgresFollowerCountByMemberWarp(string connection, string 
     }
 
     /// <summary>The stored follows of the member.</summary>
-    private static async Task<IReadOnlyList<Follow>> FollowsOfMember(string connection, string schema, Guid memberId)
+    private static async Task<IReadOnlyList<Follow>> FollowsToMember(string connection, string schema, Guid memberId)
     {
         var follows = new List<Follow>();
         try
         {
             await using var database = new NpgsqlConnection(connection);
             await database.OpenAsync();
-            await using var statement = new NpgsqlCommand(
+            await using var command = new NpgsqlCommand(
                 $"select data from {schema}.mt_doc_follow where (data ->> 'FollowedId')::uuid = @member",
                 database
             );
-            statement.Parameters.AddWithValue("member", memberId);
-            await using var rows = await statement.ExecuteReaderAsync();
+            command.Parameters.AddWithValue("member", memberId);
+            await using var rows = await command.ExecuteReaderAsync();
             while (await rows.ReadAsync())
                 follows.Add(
                     JsonSerializer.Deserialize<Follow>(

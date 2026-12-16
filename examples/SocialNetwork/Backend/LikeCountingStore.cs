@@ -31,7 +31,7 @@ public sealed class LikeCountingStore(
     {
         var changes = LikeCountChanges(
             saved,
-            await Replaced(inner, saved, removed)
+            await FormerLikes(inner, saved, removed)
         );
         await inner.Write(saved, removed, reads);
         // Created on a connection of its own, the table exists before the transaction that writes to it.
@@ -45,8 +45,8 @@ public sealed class LikeCountingStore(
             );
     }
 
-    /// <summary>The stored likes that the saved ones replace and the removed ones name.</summary>
-    private static async Task<IReadOnlyCollection<Like>> Replaced(
+    /// <summary>The stored likes that a write replaces or removes.</summary>
+    private static async Task<IReadOnlyCollection<Like>> FormerLikes(
         IStore<Like> inner,
         IReadOnlyCollection<Like> saved,
         IReadOnlyCollection<Guid> removed

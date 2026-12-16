@@ -9,7 +9,7 @@ using SocialNetwork.SocialGraph.UseCases.Follows;
 
 namespace SocialNetwork.Backend;
 
-/// <summary>A warp of <see cref="FeedByMemberQuery"/> that reads the feed in one Postgres statement.</summary>
+/// <summary>A warp of <see cref="FeedByMemberQuery"/> that reads the feed in one SQL command.</summary>
 public sealed class PostgresFeedByMemberWarp(string connection, string schema)
     : AggregateWarpEnvelope<FeedByMemberQuery.Terms, Post>(
         (terms, _, scopes) =>
@@ -60,14 +60,14 @@ public sealed class PostgresFeedByMemberWarp(string connection, string schema)
         {
             await using var database = new NpgsqlConnection(connection);
             await database.OpenAsync();
-            await using var statement = new NpgsqlCommand(
+            await using var command = new NpgsqlCommand(
                 $"select f.data, p.data from {schema}.mt_doc_follow f join {schema}.mt_doc_post p "
                 + "on (p.data ->> 'AuthorId')::uuid = (f.data ->> 'FollowedId')::uuid "
                 + "where (f.data ->> 'FollowerId')::uuid = @member",
                 database
             );
-            statement.Parameters.AddWithValue("member", memberId);
-            await using var rows = await statement.ExecuteReaderAsync();
+            command.Parameters.AddWithValue("member", memberId);
+            await using var rows = await command.ExecuteReaderAsync();
             while (await rows.ReadAsync())
                 followedPosts.Add(
                     (

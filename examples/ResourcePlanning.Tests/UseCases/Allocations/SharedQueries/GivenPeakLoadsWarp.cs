@@ -9,12 +9,12 @@ namespace ResourcePlanning.Tests.UseCases.Allocations.SharedQueries;
 /// A warp of <see cref="PeakLoadsByEmployeesQuery"/> answering the given percent for each employee with an allocation in
 /// scope and in the period, and zero for every other.
 /// </summary>
-public sealed class GivenPeakLoadsWarp(int capacityPercent)
+public sealed class GivenPeakLoadsWarp(int peakLoadPercent)
     : AggregateWarpEnvelope<PeakLoadsByEmployeesQuery.Terms, PeakLoad>(
         (terms, recall, scopes) =>
             PeakLoads(
                 terms,
-                capacityPercent,
+                peakLoadPercent,
                 recall.Entities<Allocation>()
                     .Matching(
                         new IsInScope<Allocation>(scopes)
@@ -23,10 +23,10 @@ public sealed class GivenPeakLoadsWarp(int capacityPercent)
             )
     )
 {
-    /// <summary>The given percent for each employee of the terms with one of the allocations in the period, zero for every other.</summary>
+    /// <summary>The peak load of each employee: the fixed percent with an allocation in the period, zero without.</summary>
     private static async IAsyncEnumerable<PeakLoad> PeakLoads(
         PeakLoadsByEmployeesQuery.Terms terms,
-        int capacityPercent,
+        int peakLoadPercent,
         IAsyncEnumerable<Allocation> allocations
     )
     {
@@ -37,7 +37,7 @@ public sealed class GivenPeakLoadsWarp(int capacityPercent)
         foreach (var employeeId in terms.EmployeeIds)
             yield return new PeakLoad(
                 employeeId,
-                loadedEmployeeIds.Contains(employeeId) ? capacityPercent : 0
+                loadedEmployeeIds.Contains(employeeId) ? peakLoadPercent : 0
             );
     }
 }

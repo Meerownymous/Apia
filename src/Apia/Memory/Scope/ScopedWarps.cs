@@ -98,35 +98,61 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                     // A scope is an interface, which becomes a union only through FromT0.
                     firstScope =>
                         OneOf<IScope<T>, None>.FromT0(
-                            BothScopes(firstScope, second)
+                            Joined(firstScope, second)
                         ),
                     _ => second.Scope<T>()
                 );
 
-        /// <summary>The given scope, joined with the second scopes where they cover its entity too.</summary>
-        private static IScope<T> BothScopes<T>(IScope<T> firstScope, IScopes second) =>
+        /// <summary>A scope joined with the scopes that cover its entity too.</summary>
+        private static IScope<T> Joined<T>(IScope<T> firstScope, IScopes second) =>
             second.Scope<T>() is { Value: IScope<T> secondScope }
                 ? new JoinedScope<T>(firstScope, secondScope)
                 : firstScope;
 
-        /// <summary>The given scopes of one entity as one, which include what both include and state both conditions.</summary>
-        private sealed class JoinedScope<T>(IScope<T> first, IScope<T> second)
-            : ScopeEnvelope<T>(
-                entity => first.CanRead(entity) && second.CanRead(entity),
-                entity => first.CanWrite(entity) && second.CanWrite(entity),
-                entity => first.CanDelete(entity) && second.CanDelete(entity),
-                () => BothConditions(first, second)
-            )
+        /// <summary>Two scopes of one entity as one, which includes what both include and has both conditions.</summary>
+        private sealed class JoinedScope<T> : ScopeEnvelope<T>
         {
-            /// <summary>The condition an entity meets where it meets both, or None where a scope states none.</summary>
-            private static OneOf<Expression<Func<T, bool>>, None> BothConditions(IScope<T> first, IScope<T> second) =>
+            /// <summary>The given scopes of one entity as one, whose condition is built once.</summary>
+            public JoinedScope(IScope<T> first, IScope<T> second)
+                : this(
+                    first,
+                    second,
+                    new Lazy<OneOf<Expression<Func<T, bool>>, None>>(() => JoinedCondition(first, second))
+                )
+            {
+            }
+
+            private JoinedScope(IScope<T> first, IScope<T> second, Lazy<OneOf<Expression<Func<T, bool>>, None>> condition)
+                : base(
+                    entity => first.CanRead(entity) && second.CanRead(entity),
+                    entity => first.CanWrite(entity) && second.CanWrite(entity),
+                    entity => first.CanDelete(entity) && second.CanDelete(entity),
+                    () => condition.Value
+                )
+            {
+            }
+
+            /// <summary>The condition an entity meets where it meets both, or None where a scope has none.</summary>
+            private static OneOf<Expression<Func<T, bool>>, None> JoinedCondition(IScope<T> first, IScope<T> second) =>
                 first.Condition() is { Value: Expression<Func<T, bool>> firstStatement }
                 && second.Condition() is { Value: Expression<Func<T, bool>> secondStatement }
-                    ? BothStatements(firstStatement, secondStatement)
+                    ? JoinedStatement(firstStatement, secondStatement)
                     : new None(typeof(T));
 
-            /// <summary>The statement that an entity meets where it meets both.</summary>
-            private static Expression<Func<T, bool>> BothStatements(
+            /// <summary>The statement that an entity meets where it meets both, a constant where either is one.</summary>
+            private static Expression<Func<T, bool>> JoinedStatement(
+                Expression<Func<T, bool>> firstStatement,
+                Expression<Func<T, bool>> secondStatement
+            ) =>
+                // A warp reads a constant as a shortcut: true lets it count in the store, false lets it read nothing.
+                firstStatement.Body is ConstantExpression { Value: true } || secondStatement.Body is ConstantExpression { Value: false }
+                    ? secondStatement
+                    : secondStatement.Body is ConstantExpression { Value: true } || firstStatement.Body is ConstantExpression { Value: false }
+                        ? firstStatement
+                        : Conjunction(firstStatement, secondStatement);
+
+            /// <summary>The statement that an entity meets where it meets both, as one expression.</summary>
+            private static Expression<Func<T, bool>> Conjunction(
                 Expression<Func<T, bool>> firstStatement,
                 Expression<Func<T, bool>> secondStatement
             ) =>
