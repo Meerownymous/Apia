@@ -150,7 +150,8 @@ public sealed class DirectoryFileChangeSetTests
         var changeSet = ErasingChangeSet(
             directory,
             new MarkLeavingGuard(
-                Path.Combine(directory, "Kept.1.reading")
+                Path.Combine(directory, "Kept.1.reading"),
+                []
             )
         );
         await changeSet.Publish();
@@ -238,16 +239,17 @@ public sealed class DirectoryFileChangeSetTests
     }
 
     /// <summary>A guard whose turn comes once the last reader ahead of it has left its mark.</summary>
-    private sealed class MarkLeavingGuard(string markPath) : IGuard
-    {
-        private readonly List<FileStream> marks = new();
-
-        public Task<TOutcome> Run<TOutcome>(Func<Task<TOutcome>> work)
-        {
-            marks.Add(
-                new FileStream(markPath, FileMode.OpenOrCreate, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)
-            );
-            return work();
-        }
-    }
+    private sealed class MarkLeavingGuard(string markPath, List<FileStream> marks)
+        : GuardEnvelope(
+            new LambdaPairGuard(
+                () =>
+                {
+                    marks.Add(
+                        new FileStream(markPath, FileMode.OpenOrCreate, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)
+                    );
+                    return Task.CompletedTask;
+                },
+                () => { }
+            )
+        );
 }

@@ -1,5 +1,6 @@
 using System.Buffers.Text;
 using System.Collections.Immutable;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 using OneOf;
@@ -10,7 +11,7 @@ namespace Apia.File;
 /// <summary>
 /// The commit log of one directory, kept in <c>.apia.&lt;generation&gt;.log</c>: a head, and a frame for each commit.
 /// </summary>
-public sealed class FileCommitLog(string directory) : ICommitLog
+public sealed class FileCommitLog : CommitLogEnvelope
 {
     // A head names the sequence the log starts at. A frame names its sequence and length, the changed entities with their
     // bytes and the steps they leave waiting, and ends in a checksum. A frame cut short ends the log.
@@ -35,41 +36,72 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     // The tail of a frame: its checksum and a newline.
     private const int FRAME_TAIL_BYTES = CHECKSUM_DIGITS + 1;
 
-    private readonly SemaphoreSlim gate = new(1, 1);
-    private OneOf<LogState, None> latest = new None(typeof(LogState));
-    // How far which log is known to stand on the disk.
-    private (string Log, long Length) flushedPart = (string.Empty, 0);
-
-    public async Task<LogState> State()
+    /// <summary>The commit log of the given directory, with nothing known of it.</summary>
+    public FileCommitLog(string directory)
+        : this(
+            directory,
+            new KnownLog(
+                new SemaphoreSlim(1, 1),
+                new StrongBox<OneOf<LogState, None>>(
+                    new None(typeof(LogState))
+                ),
+                new StrongBox<(string, long)>((string.Empty, 0))
+            )
+        )
     {
-        await gate.WaitAsync();
+    }
+
+    private FileCommitLog(string directory, KnownLog known)
+        : base(
+            () => State(directory, known),
+            (basis, changes, waitingSteps) => Append(directory, known, basis, changes, waitingSteps),
+            () => Flush(directory, known),
+            (basis, sequence) => Successor(directory, basis, sequence)
+        )
+    {
+    }
+
+    private static async Task<LogState> State(string directory, KnownLog known)
+    {
+        await known.Gate.WaitAsync();
         try
         {
             var knownState = Current(
-                latest.Match(state => state, _ => Empty(Newest()))
+                directory,
+                known.Latest.Value.Match(
+                    state => state,
+                    _ =>
+                        Empty(
+                            directory,
+                            Newest(directory)
+                        )
+                )
             );
             var file = new FileInfo(knownState.Log);
             var length = file.Exists ? file.Length : 0;
             var readState = length > knownState.Length ? await ReadOn(knownState, length) : knownState;
-            latest = readState;
+            known.Latest.Value = readState;
             return readState;
         }
         finally
         {
-            gate.Release();
+            known.Gate.Release();
         }
     }
 
-    public async Task Append(
+    private static async Task Append(
+        string directory,
+        KnownLog known,
         LogState basis,
         IReadOnlyCollection<OneOf<EntitySave, EntityRemoval>> changes,
         IReadOnlyCollection<string> waitingSteps
     )
     {
         var frame = Frame(basis.Sequence + 1, changes, waitingSteps);
-        Write(basis, frame);
+        Write(directory, basis, frame);
         // The state names bytes of the log, so it is known once they all stand there.
         await Remember(
+            known,
             Added(
                 basis,
                 Read(
@@ -82,17 +114,17 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         );
     }
 
-    public async Task Flush()
+    private static async Task Flush(string directory, KnownLog known)
     {
-        var state = await State();
+        var state = await State(directory, known);
         // The head of a log stands on the disk from the merge that wrote it.
-        if (state.Length <= HEAD_BYTES || (state.Log, state.Length) == flushedPart)
+        if (state.Length <= HEAD_BYTES || (state.Log, state.Length) == known.FlushedPart.Value)
             return;
         Flushed(state.Log);
-        flushedPart = (state.Log, state.Length);
+        known.FlushedPart.Value = (state.Log, state.Length);
     }
 
-    public async Task<PendingMove> Successor(LogState basis, long sequence)
+    private static async Task<PendingMove> Successor(string directory, LogState basis, long sequence)
     {
         Directory.CreateDirectory(directory);
         var pendingPath = Path.Combine(directory, $".apia.{Guid.NewGuid():N}.pending");
@@ -107,7 +139,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             }
             return new PendingMove(
                 pendingPath,
-                Log(basis.Generation + 1)
+                Log(directory, basis.Generation + 1)
             );
         }
         catch
@@ -118,7 +150,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     }
 
     /// <summary>Writes this frame behind the given state, a new log's head ahead of it.</summary>
-    private void Write(LogState basis, byte[] frame)
+    private static void Write(string directory, LogState basis, byte[] frame)
     {
         Directory.CreateDirectory(directory);
         using var log = System.IO.File.OpenHandle(
@@ -152,11 +184,11 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     }
 
     /// <summary>Keeps this state as the latest one.</summary>
-    private async Task Remember(LogState state)
+    private static async Task Remember(KnownLog known, LogState state)
     {
-        await gate.WaitAsync();
-        latest = state;
-        gate.Release();
+        await known.Gate.WaitAsync();
+        known.Latest.Value = state;
+        known.Gate.Release();
     }
 
     /// <summary>The log at this path, every byte of it on the disk.</summary>
@@ -174,10 +206,10 @@ public sealed class FileCommitLog(string directory) : ICommitLog
     }
 
     /// <summary>The log of this generation.</summary>
-    private string Log(long generation) => Path.Combine(directory, $".apia.{generation}.log");
+    private static string Log(string directory, long generation) => Path.Combine(directory, $".apia.{generation}.log");
 
     /// <summary>The newest generation of a log in the directory, the first where there is none.</summary>
-    private long Newest() =>
+    private static long Newest(string directory) =>
         Directory.Exists(directory)
             ? Directory.EnumerateFiles(directory, ".apia.*.log")
                 .Select(log => Path.GetFileName(log)[".apia.".Length..^".log".Length])
@@ -187,26 +219,26 @@ public sealed class FileCommitLog(string directory) : ICommitLog
             : 0;
 
     /// <summary>The known state while its log is the newest, else the empty state of the newest log.</summary>
-    private LogState Current(LogState knownState)
+    private static LogState Current(string directory, LogState knownState)
     {
         var generation = knownState.Generation;
         // Older logs go oldest first, so a log that is gone leaves the newest to be looked up among the files.
         // The successor is asked for first: a log still standing after its successor was found missing had none.
         while (System.IO.File.Exists(
-            Log(generation + 1)
+            Log(directory, generation + 1)
         ))
             generation++;
         if (!System.IO.File.Exists(
-            Log(generation)
+            Log(directory, generation)
         ))
-            generation = Newest();
-        return generation == knownState.Generation ? knownState : Empty(generation);
+            generation = Newest(directory);
+        return generation == knownState.Generation ? knownState : Empty(directory, generation);
     }
 
     /// <summary>The state of a log of this generation that holds nothing.</summary>
-    private LogState Empty(long generation) =>
+    private static LogState Empty(string directory, long generation) =>
         new(
-            Log(generation),
+            Log(directory, generation),
             generation,
             0,
             0,
@@ -216,7 +248,7 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         );
 
     /// <summary>The state with every whole frame added that the log holds behind it, up to this length.</summary>
-    private async Task<LogState> ReadOn(LogState knownState, long length)
+    private static async Task<LogState> ReadOn(LogState knownState, long length)
     {
         var bytes = new byte[length - knownState.Length];
         await using (var log = new FileStream(knownState.Log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
@@ -589,6 +621,13 @@ public sealed class FileCommitLog(string directory) : ICommitLog
         Utf8Parser.TryParse(digits, out long number, out var digitCount) && digitCount == digits.Length
             ? number
             : new None(typeof(long));
+
+    /// <summary>What is known of a log: its latest state, behind the gate, and how far it stands on the disk.</summary>
+    private sealed record KnownLog(
+        SemaphoreSlim Gate,
+        StrongBox<OneOf<LogState, None>> Latest,
+        StrongBox<(string Log, long Length)> FlushedPart
+    );
 
     /// <summary>A frame within bytes read from the log.</summary>
     private sealed record FrameSpan(long Start, long Sequence, int BodyLength);
