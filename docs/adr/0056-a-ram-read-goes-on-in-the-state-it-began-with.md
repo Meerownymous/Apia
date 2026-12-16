@@ -24,15 +24,15 @@ were slower than one.
 
 ## Consequences
 
-- The first stream after a commit pays for sorting its changes.
+- The first stream after a commit sorts its changes, and every other one waits for that state.
 - A log that has a quarter of the stored entities begins anew, and the next stream sorts all entities.
-- An added store that reads for long leaves the reads of other entities free (`RamMemoryTests`).
 
 ## Rejected
 
 - Readers that share a turn: point reads halved, and commits beside a count stayed at 1 100 a second
   ([ADR-0053](0053-a-waiting-publication-comes-ahead-of-later-reads.md)).
 - A stream over the latest entities without a turn: it sees half a commit.
+- Streams that sort side by side: the garbage collector halted the process half of the time.
 - A new immutable state at each commit: an insert took twice as long, half of it in the garbage collector.
 
 ## Measured
@@ -50,10 +50,20 @@ were slower than one.
 | 1 point reader | 2 151 952 | 2 785 536 |
 | 8 point readers | 818 756 | 10 734 565 |
 | 8 writers beside 8 point readers, commits then reads | 65 022, 74 203 | 34 200, 3 987 366 |
-| 8 counts of their likes | 2 959 | 10 161 |
-| 8 writers beside 8 counts, commits then counts | 1 803, 1 626 | 14 838, 639 |
 
-- Beside counts the longest commit took 57 to 724 ms, against 6 ms before. Commits there are eight times as many.
+Counts, median of seven runs on a busier machine, each count giving its thread back at its end:
+
+| Ram | Before | After |
+| --- | --- | --- |
+| 8 counts of their likes | 2 420 | 6 117 |
+| 8 writers beside 8 counts, commits then counts | 2 805, 2 048 | 36 421, 557 |
+| The same, longest commit | 12 ms | 42 ms |
+| 8 writers that change entities beside 8 counts | 3 815, 2 698 | 59 222, 4 838 |
+| The same, longest commit | 7 ms | 16 ms |
+
+- The longest commit grows with the store, through the garbage collector. Before, writers alone waited 27 ms at
+  200 000 entities and 159 ms at 650 000.
+- Counts that never give their thread back fill the thread pool. A commit then waits 0,5 to 1 s for a new thread.
 - Writers beside readers that never pause share the processor with 54 times as many reads.
 - A commit of one entity allocated 18 600 bytes before and 13 800 after.
 - An immutable state at each commit: 23 µs for an insert, against 10 µs with the entities of before.
