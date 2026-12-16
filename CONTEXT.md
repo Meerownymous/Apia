@@ -17,12 +17,12 @@ referred to by id.
 _Avoid_: Attachment, streamable, asset, file, binary
 
 **Blueprint**:
-What a **Memory** is to hold: **Entities**, each with its id, its **Indexes** and the **Features** it has (`IBlueprint`; one entity is
-an `EntityBlueprint<T>`, several are a `JoinedBlueprint`), and imprinted onto one. It is free of any **Backend**.
+The plan of a **Memory**: each **Entity** with its id, its **Indexes** and its **Features** (`IBlueprint`,
+`EntityBlueprint<T>`). Every **Backend** builds its memory from the same blueprints.
 _Avoid_: Mapping, schema, registration, model, setup, configuration
 
 **Feature**:
-What a **Memory** offers for an **Entity** beyond storing it (`IFeature`; `BlobFeature`).
+A service a **Memory** gives an **Entity** on top of storing it: `BlobFeature` keeps its blobs (`IFeature`).
 _Avoid_: Plugin, extension, capability
 
 **Index**:
@@ -48,11 +48,11 @@ _Avoid_: Fixture, priming, test data
 One **Entity** of a **Scenario**.
 
 **Belonging**:
-What belongs to a seeded **Entity** and takes from it what it needs, as a post does from its timeline.
+Entities planted along with a seeded **Entity** and built from it: a timeline's posts take its id.
 
 **Recall**:
-What a **Memory** gives back, asked as a **Query** or read through its **Entities**; given to reading use cases
-and handed out by a **Branch** to writing ones ([ADR-0007](docs/adr/0007-writing-has-its-own-entry.md)).
+A **Memory** to read from: it answers a **Query** and reads its **Entities**. Reading use cases get it from the
+memory, writing ones from a **Branch** ([ADR-0007](docs/adr/0007-writing-has-its-own-entry.md)).
 _Avoid_: Reader, read model, read side, query side
 
 **Backend**:
@@ -71,8 +71,8 @@ several answers them ascending by id, on every backend alike.
 _Avoid_: Vault, repository
 
 **Condition**:
-What a read of **Entities** narrows by, written in Apia's **Condition language**, which holds on every backend
-alike.
+A rule that picks the entities a read returns: `post.AuthorId == author`. Every backend answers a condition in Apia's
+**Condition language** alike; a sifting memory answers every other one too.
 _Avoid_: Predicate, filter, expression, where clause
 
 **Store**:

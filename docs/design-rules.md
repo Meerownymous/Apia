@@ -128,6 +128,7 @@ noting sets it apart: `LocationNotingContents`.
 | keeps its data in a medium | medium, noun | `RamMemory`, `FileStore`, `PostgresContents` |
 | is made of another object | noun of that object, noun | `StoreCommit`, `StoreBranch`, `StoreMemory()` |
 | does something of its own in a call it passes on | what it acts on, verb in -ing, noun | `ConditionVerifyingEntities`, `TurnTakingStore`, `RetryingCommit` |
+| sorts what passes by something the call hands it | verb in -ing, `By`, that thing, noun | `SiftingByConditionStores` |
 | gives back what another one holds, selected or changed | participle, noun | `ScopedRecall`, `WarpedMemory`, `ImprintedMemory`, `StoredEntities` |
 | is several as one | `Joined`, noun | `JoinedIdentities`, `JoinedBlueprint` |
 | is everything of a kind | `All` ahead of every other word | `AllStoredEntities`, `AllBlobEntities` |
@@ -198,6 +199,7 @@ domain and those to avoid; these are the words for what objects do. The first si
 | `Noting` | writing down what passes, into what it is given |
 | `Staging` | laying changes ready to be written |
 | `Verifying` | letting pass what holds, and throwing at the rest |
+| `Sifting` | letting pass what holds, and dropping the rest |
 | `Resolving` | putting the value in place of what stands for it |
 | `TurnTaking` | running while it holds a turn of a guard |
 | `Remembering` | answering again with what it answered before |
