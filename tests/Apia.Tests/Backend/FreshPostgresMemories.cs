@@ -14,18 +14,28 @@ namespace Apia.Tests.Backend;
 /// <summary>
 /// Memories in Postgres, each in a schema and a small pool of its own, committing as widely as that pool.
 /// </summary>
-public sealed class FreshPostgresMemories(string connection, int pool, IChangeStagingStores<IDocumentSession> changeStagingStores)
+public sealed class FreshPostgresMemories(
+    string connection,
+    int pool,
+    IChangeStagingStores<IDocumentSession> changeStagingStores,
+    Func<IDocumentStore, IDocumentStore> documentsAsRecallDocuments
+)
     : IFreshMemories
 {
     private const int POOL_SIZE = 12;
 
     public FreshPostgresMemories(string connection, int pool = POOL_SIZE)
-        : this(connection, pool, new EmptyChangeStagingStores<IDocumentSession>())
+        : this(connection, pool, new EmptyChangeStagingStores<IDocumentSession>(), documents => documents)
     {
     }
 
     public FreshPostgresMemories(string connection, IChangeStagingStores<IDocumentSession> changeStagingStores)
-        : this(connection, POOL_SIZE, changeStagingStores)
+        : this(connection, POOL_SIZE, changeStagingStores, documents => documents)
+    {
+    }
+
+    public FreshPostgresMemories(string connection, Func<IDocumentStore, IDocumentStore> documentsAsRecallDocuments)
+        : this(connection, POOL_SIZE, new EmptyChangeStagingStores<IDocumentSession>(), documentsAsRecallDocuments)
     {
     }
 
@@ -60,6 +70,7 @@ public sealed class FreshPostgresMemories(string connection, int pool, IChangeSt
     ) =>
         new DeterminismVerifyingMemory(
             new PostgresMemory(
+                documentsAsRecallDocuments(documents),
                 documents,
                 warps,
                 new ProcessGuard(
