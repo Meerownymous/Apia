@@ -8,7 +8,7 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Feed;
 public sealed class FeedByMember(IRecall discussion)
     : UseCaseEnvelope<FeedByMember.Wish, IReadOnlyList<Post>>(async wish =>
         await discussion.Aggregate(
-            new FeedByMemberQuery(wish.MemberId)
+            new FeedQuery(wish.MemberId)
         ).ToListAsync()
     )
 {

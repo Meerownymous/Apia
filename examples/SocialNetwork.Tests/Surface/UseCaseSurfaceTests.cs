@@ -24,14 +24,14 @@ public sealed class UseCaseSurfaceTests
     public void UseCase_IsHandedNoMemory() =>
         Assert.DoesNotContain(
             UseCases()
-                .Where(useCase => !TakesUseCaseOfMemory(useCase))
+                .Where(useCase => !WrapsUseCase(useCase))
                 .SelectMany(useCase => useCase.GetConstructors())
                 .SelectMany(constructor => constructor.GetParameters()),
             parameter => parameter.ParameterType == typeof(IMemory)
         );
 
-    /// <summary>Whether the use case takes a function that makes another use case of a memory.</summary>
-    private static bool TakesUseCaseOfMemory(Type useCase) =>
+    /// <summary>Whether the use case wraps another, which it makes of a memory.</summary>
+    private static bool WrapsUseCase(Type useCase) =>
         useCase.GetConstructors()
             .SelectMany(constructor => constructor.GetParameters())
             .Select(parameter => parameter.ParameterType)

@@ -16,7 +16,7 @@ public sealed class LikeCountByPost(IRecall discussion)
         return !known
             ? new NoSuchPost(wish.PostId)
             : await discussion.Projection(
-                new LikeCountByPostQuery(wish.PostId)
+                new LikeCountQuery(wish.PostId)
             );
     })
 {

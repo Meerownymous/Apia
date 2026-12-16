@@ -9,9 +9,9 @@ using SocialNetwork.SocialGraph.UseCases.Follows;
 
 namespace SocialNetwork.Backend;
 
-/// <summary>A warp of <see cref="FeedByMemberQuery"/> that reads the feed in one SQL command.</summary>
-public sealed class PostgresFeedByMemberWarp(string connection, string schema)
-    : AggregateWarpEnvelope<FeedByMemberQuery.Terms, Post>(
+/// <summary>A warp of <see cref="FeedQuery"/> that reads the feed in one SQL command.</summary>
+public sealed class PostgresFeedWarp(string connection, string schema)
+    : AggregateWarpEnvelope<FeedQuery.Terms, Post>(
         (terms, _, scopes) =>
             Feed(
                 connection,

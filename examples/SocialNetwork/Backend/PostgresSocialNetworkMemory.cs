@@ -19,7 +19,7 @@ public sealed class PostgresSocialNetworkMemory : MemoryEnvelope
         : this(
             connection,
             schema,
-            new PostgresSocialNetworkWarps(connection, schema)
+            new PostgresWarps(connection, schema)
         )
     {
     }
@@ -30,7 +30,7 @@ public sealed class PostgresSocialNetworkMemory : MemoryEnvelope
             connection,
             schema,
             warps,
-            new Lazy<Task>(() => SchemaAndLikeCountTableCreation(connection, schema))
+            new Lazy<Task>(() => LikeCountSetup(connection, schema))
         )
     {
     }
@@ -61,8 +61,8 @@ public sealed class PostgresSocialNetworkMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>The creation of the schema and of its like count table, wherever either is absent.</summary>
-    private static async Task SchemaAndLikeCountTableCreation(string connection, string schema)
+    /// <summary>The setup of the schema and of its like count table, wherever either is absent.</summary>
+    private static async Task LikeCountSetup(string connection, string schema)
     {
         await using var database = new NpgsqlConnection(connection);
         await database.OpenAsync();

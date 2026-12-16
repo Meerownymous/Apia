@@ -17,7 +17,7 @@ using Xunit;
 
 namespace SocialNetwork.Tests.Backend;
 
-public sealed class PostgresSocialNetworkWarpsTests
+public sealed class PostgresWarpsTests
 {
     [SkippableFact]
     public async Task Results_AnswerTheFeedQuery_WhenRunInTheDiscussion()
@@ -29,7 +29,7 @@ public sealed class PostgresSocialNetworkWarpsTests
             connection,
             schema,
             new AnsweredQueryNotingWarps(
-                new PostgresSocialNetworkWarps(connection, schema),
+                new PostgresWarps(connection, schema),
                 answeredQueryNames
             )
         );
@@ -44,7 +44,7 @@ public sealed class PostgresSocialNetworkWarpsTests
             discussion => new FeedByMember(discussion.Recall())
         ).Run(new(adaId));
 
-        Assert.Equal([nameof(FeedByMemberQuery)], answeredQueryNames);
+        Assert.Equal([nameof(FeedQuery)], answeredQueryNames);
     }
 
     [SkippableFact]
@@ -57,7 +57,7 @@ public sealed class PostgresSocialNetworkWarpsTests
             connection,
             schema,
             new AnsweredQueryNotingWarps(
-                new PostgresSocialNetworkWarps(connection, schema),
+                new PostgresWarps(connection, schema),
                 answeredQueryNames
             )
         );
@@ -71,7 +71,7 @@ public sealed class PostgresSocialNetworkWarpsTests
             discussion => new LikeCountByPost(discussion.Recall())
         ).Run(new(Guid.NewGuid(), postId));
 
-        Assert.Equal([nameof(LikeCountByPostQuery)], answeredQueryNames);
+        Assert.Equal([nameof(LikeCountQuery)], answeredQueryNames);
     }
 
     [SkippableFact]
@@ -84,7 +84,7 @@ public sealed class PostgresSocialNetworkWarpsTests
             connection,
             schema,
             new AnsweredQueryNotingWarps(
-                new PostgresSocialNetworkWarps(connection, schema),
+                new PostgresWarps(connection, schema),
                 answeredQueryNames
             )
         );
@@ -96,7 +96,7 @@ public sealed class PostgresSocialNetworkWarpsTests
                 .Recall()
         ).Run(new(adaId));
 
-        Assert.Equal([nameof(FollowerCountByMemberQuery)], answeredQueryNames);
+        Assert.Equal([nameof(FollowerCountQuery)], answeredQueryNames);
     }
 
     /// <summary>

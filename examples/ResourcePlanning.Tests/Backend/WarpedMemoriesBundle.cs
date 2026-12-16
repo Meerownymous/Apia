@@ -6,7 +6,7 @@ using ResourcePlanning.Tests.UseCases.Allocations.SharedQueries;
 namespace ResourcePlanning.Tests.Backend;
 
 /// <summary>Fresh memories of a department on every backend, whose warp answers peak loads of seventy percent.</summary>
-public sealed class PeakLoadsWarpedFreshMemoriesBundle()
+public sealed class WarpedMemoriesBundle()
     : FreshMemoriesBundleEnvelope(
         () => new RamDepartmentMemory(PeakLoadsWarps()),
         directory => new FileDepartmentMemory(directory, PeakLoadsWarps()),

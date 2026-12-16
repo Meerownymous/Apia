@@ -4,8 +4,8 @@ using Apia.Query;
 namespace SocialNetwork.Discussion.UseCases.Likes.CountByPost;
 
 /// <summary>The number of likes of a post.</summary>
-public sealed class LikeCountByPostQuery(Guid postId) : ProjectionQueryEnvelope<int>(
-    new TermedProjectionQuery<LikeCountByPostQuery.Terms, int>(
+public sealed class LikeCountQuery(Guid postId) : ProjectionQueryEnvelope<int>(
+    new TermedProjectionQuery<LikeCountQuery.Terms, int>(
         new Terms(postId),
         async (terms, recall) =>
             await recall.Entities<Like>()

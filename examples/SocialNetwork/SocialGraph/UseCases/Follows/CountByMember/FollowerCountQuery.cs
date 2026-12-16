@@ -5,8 +5,8 @@ using SocialNetwork.SocialGraph.UseCases.Follows;
 namespace SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
 
 /// <summary>The number of members who follow the given one.</summary>
-public sealed class FollowerCountByMemberQuery(Guid memberId) : ProjectionQueryEnvelope<int>(
-    new TermedProjectionQuery<FollowerCountByMemberQuery.Terms, int>(
+public sealed class FollowerCountQuery(Guid memberId) : ProjectionQueryEnvelope<int>(
+    new TermedProjectionQuery<FollowerCountQuery.Terms, int>(
         new Terms(memberId),
         async (terms, recall) =>
             await recall.Entities<Follow>()

@@ -70,6 +70,14 @@ build checks; a review holds the rest.
 - A class carries the noun of its interface in the number the interface has, and a word of its own. `Blueprint<T>`, an
   `IBlueprints`, broke both halves: the bare name says nothing special, and the one class had the plural's interface.
   It became `EntityBlueprint<T>`, an `IBlueprint`.
+- A name holds four words at most, for a reader takes in four at a glance. The folder and the signature carry the
+  rest. A test method and the `Tests` of a test class stay out of the count.
+
+  | Turned down | Became | What carries the rest |
+  | --- | --- | --- |
+  | `PostgresFeedByMemberWarp` | `PostgresFeedWarp` | the `Terms` of its query name the member |
+  | `PeakLoadsWarpedFreshMemoriesBundle` | `WarpedMemoriesBundle` | its folder holds one warp alone |
+  | `SchemaAndLikeCountTableCreation` | `LikeCountSetup` | a setup makes the schema and the table |
 - The pillars of the library are pictures and carry its story: `Memory`, `Recall`, `Blueprint`, `Branch`, `Warp`. Each
   lends its picture to the names around it: a memory memorizes, a blueprint imprints, a warp bypasses. Every other word is meant literally.
 - A method and a function have their own shapes ([Methods and functions](#methods-and-functions)).
@@ -214,6 +222,7 @@ Each question has turned a name down before.
 | Does it tell the object from what the object holds? | `EveryEntity`, a condition | `AlwaysTrue` |
 | Does it say what the object is, its making and mechanism left to the code? | `HandWrittenPostCount`, `EntitiesByType` | `GivenPostCountWarp`, `AllEntities` |
 | Does every word add something? | `FileEntityStore`, `RetryingCommitStep` | `FileStore`, `RetryingCommit` |
+| Does it hold four words at most? | `PostgresFollowerCountByMemberWarp` | `PostgresFollowerCountWarp` |
 | Does it answer "what?", read alone? | `plain`, `Plain()` | `identitiesAsMemory`, `StoreMemory()` |
 | Does it answer what the signature leaves open? | `IMemory Memory(IMemory)` | `IMemory Imprinted(IMemory)` |
 | Does it hold for every case it could be handed? A single case becomes a parameter. | `NamedAda` | `GreetingUser`, which is given the user |

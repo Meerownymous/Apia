@@ -9,11 +9,11 @@ using SocialNetwork.Discussion.UseCases.Likes.CountByPost;
 namespace SocialNetwork.Backend;
 
 /// <summary>
-/// A warp of <see cref="LikeCountByPostQuery"/> that reads the like count table, and counts the likes where a scope
+/// A warp of <see cref="LikeCountQuery"/> that reads the like count table, and counts the likes where a scope
 /// narrows them.
 /// </summary>
-public sealed class PostgresLikeCountByPostWarp(string connection, string schema)
-    : ProjectionWarpEnvelope<LikeCountByPostQuery.Terms, int>(
+public sealed class PostgresLikeCountWarp(string connection, string schema)
+    : ProjectionWarpEnvelope<LikeCountQuery.Terms, int>(
         (terms, _, scopes) =>
             LikeCount(
                 connection,

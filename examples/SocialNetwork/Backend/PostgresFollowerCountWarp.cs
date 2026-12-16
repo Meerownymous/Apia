@@ -8,9 +8,9 @@ using SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
 
 namespace SocialNetwork.Backend;
 
-/// <summary>A warp of <see cref="FollowerCountByMemberQuery"/> that counts the followers in Postgres.</summary>
-public sealed class PostgresFollowerCountByMemberWarp(string connection, string schema)
-    : ProjectionWarpEnvelope<FollowerCountByMemberQuery.Terms, int>(
+/// <summary>A warp of <see cref="FollowerCountQuery"/> that counts the followers in Postgres.</summary>
+public sealed class PostgresFollowerCountWarp(string connection, string schema)
+    : ProjectionWarpEnvelope<FollowerCountQuery.Terms, int>(
         (terms, _, scopes) =>
             FollowerCount(
                 connection,

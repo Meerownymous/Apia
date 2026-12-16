@@ -6,8 +6,8 @@ using SocialNetwork.SocialGraph.UseCases.Follows;
 namespace SocialNetwork.Discussion.UseCases.Posts.Feed;
 
 /// <summary>Every post by an author the member follows, newest first.</summary>
-public sealed class FeedByMemberQuery(Guid memberId) : AggregateQueryEnvelope<Post>(
-    new TermedAggregateQuery<FeedByMemberQuery.Terms, Post>(
+public sealed class FeedQuery(Guid memberId) : AggregateQueryEnvelope<Post>(
+    new TermedAggregateQuery<FeedQuery.Terms, Post>(
         new Terms(memberId),
         Feed
     )

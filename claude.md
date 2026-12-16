@@ -40,6 +40,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 - An interface is named for how it behaves, whoever uses it: IGuard.
 - A class is named for what is special about it, and the name says what that is: ChangeStagingStores stage changes, where SpecialisedStores says only that something is different. Special, Custom, Plain and Default leave the same question open.
 - A class carries the noun of its interface in the number the interface has, and a word of its own: never `Blueprint` for an IBlueprints.
+- A name holds four words at most. The folder and the signature carry the rest: `PostgresFeedWarp` in `Backend`, where `PostgresFeedByMemberWarp` stood. A test method and the Tests of a test class stay out of the count.
 - The pillars of the library are pictures and carry its story: Memory, Recall, Blueprint, Branch, Warp. Each lends its picture to the names around it: a memory memorizes, a blueprint imprints, a warp bypasses. Every other word is meant literally.
 - A method and a function have their own shapes (Methods and functions).
 - A private static method is named like an object, for what it represents: WithoutRevisions. Its doc comment describes that, the mechanism left to the code.
@@ -122,6 +123,7 @@ Each question has turned a name down before.
 - Does it tell the object from what it holds? EveryEntity → AlwaysTrue
 - Does it say what the object is, its making and mechanism left to the code? HandWrittenPostCount → GivenPostCountWarp
 - Does every word add something? FileEntityStore → FileStore
+- Does it hold four words at most? PostgresFollowerCountByMemberWarp → PostgresFollowerCountWarp
 - Does it answer "what?", read alone? plain → identitiesAsMemory
 - Does it answer what the signature leaves open? Memory(IMemory) → Imprinted(IMemory)
 - Does it hold for every case it could be handed? A single case becomes a parameter: NamedAda → GreetingUser, which is given the user
