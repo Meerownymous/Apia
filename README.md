@@ -414,6 +414,20 @@ One run on a laptop: Release, Postgres 16 in Docker on macOS. The decisions behi
 Every commit of a memory is one transaction on one database primary. More writes than that primary carries,
 across regions or shards, stay outside one memory ([ADR-0008](docs/adr/0008-four-seams-one-transaction.md)).
 
+### A seldom written entity is read once
+
+Posts are read all day and written now and then. A memory answers their reads again, until a commit writes a post:
+
+```csharp
+new EntityBlueprint<Post>(
+    post => post.PostId,
+    new SeldomWrittenFeature()
+)
+```
+
+A read first asks how many commits wrote posts. A read of all 1 000 posts then takes 0.4 ms on Postgres, where it
+took 3.5 ms. Details: [ADR-0065](docs/adr/0065-a-store-remembers-its-answers-while-the-commit-count-stands.md).
+
 ---
 
 ## Branches and stale commits

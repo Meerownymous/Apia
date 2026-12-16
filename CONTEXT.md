@@ -22,7 +22,8 @@ The plan of a **Memory**: each **Entity** with its id, its **Indexes** and its *
 _Avoid_: Mapping, schema, registration, model, setup, configuration
 
 **Feature**:
-A service a **Memory** gives an **Entity** on top of storing it: `BlobFeature` keeps its blobs (`IFeature`).
+A service a **Memory** gives an **Entity** on top of storing it: `BlobFeature` keeps its blobs, `SeldomWrittenFeature`
+answers its reads again (`IFeature`).
 _Avoid_: Plugin, extension, capability
 
 **Index**:
