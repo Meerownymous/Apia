@@ -218,7 +218,7 @@ A query is plain C# over the recall. So it runs on every backend, and a test in 
 
 A warp is that shortcut: it answers a query faster than the query answers itself.
 
-![A count of 50,000 posts on Postgres: 103 ms by the query itself, 0.9 ms through a warp](docs/images/warp.svg)
+![A count of 50,000 posts on Postgres: 49 ms by the query itself, 1.3 ms through a warp](docs/images/warp.svg)
 
 On the left every post travels to the use case, on the right the finished count alone. The rings show both times in slow
 motion, measured in [Carry the load](#carry-the-load).
@@ -406,7 +406,7 @@ since. The stores then stay as they were, and the use case runs again on a new b
 > **Ada, and many like her:** As users, we want our posts at once.\
 > **Dev:** As a developer, I want to know that one Postgres is enough.
 
-![One Postgres is under 1% busy with a small social network, 8% with a medium and 41% with a large one](docs/images/apps.svg)
+![One Postgres is under 1% busy with a small social network, 5% with a medium and 23% with a large one](docs/images/apps.svg)
 
 By our measurements, one Postgres on a laptop carries the busiest time of a social network with 250,000 people a day.
 A team tool needs under one percent of it.
@@ -428,11 +428,11 @@ Test in RAM: 10,000 saves take about 0.14 s. Start with files, and move to Postg
 | Once | RAM | File | Postgres |
 |---|---|---|---|
 | One commit of 50 000 posts | 122 ms | 427 ms | 981 ms |
-| A count over all posts, the query by itself | 28 ms | 114 ms | 103 ms |
-| The same count through a warp | | | 0.9 ms |
+| A count over all posts, the query by itself | 28 ms | 114 ms | 49 ms |
+| The same count through a warp | | | 1.3 ms |
 
 On Postgres, one commit of 50 000 posts saves 51 000 a second, and commits of one post save 2 600.
-The warp answers the count a hundred times faster, and the use case asks as before. A file commit costs one flush
+The warp answers the count about forty times faster, and the use case asks as before. A file commit costs one flush
 to disk, so File commits are the slowest.
 
 ### Your data grows, and your app stays fast
@@ -441,20 +441,24 @@ Postgres, eight at work at once:
 
 ![Postgres at 50,000, 1 million and 5 million posts: reads, commits and counts](docs/images/growth.svg)
 
-Saving a post stays nearly as fast with a hundred times the posts. A count of them all takes 10 s by then, and a warp answers
-774 a second.
+Saving a post stays nearly as fast with a hundred times the posts. A count of them all takes 6.4 s by then, and 73 ms
+through a warp.
 
 | A second | 50 000 posts | 1 million | 5 million |
 |---|---|---|---|
 | Reads of one post by id | 10 900 | 7 160 | 6 530 |
 | Commits of one new post | 2 600 | 2 560 | 2 410 |
 | Read a post, change it, commit | 1 610 | 2 250 | 2 030 |
-| A count through its warp | 3 670 | 1 930 | 774 |
 
-A query by itself reads every post: the count takes 2 s at a million and 10 s at five. So a query that is asked
-often gets a warp.
+| One count of all posts | 50 000 posts | 1 million | 5 million |
+|---|---|---|---|
+| The query by itself | 49 ms | 1 s | 6.4 s |
+| Through its warp | 1.3 ms | 14 ms | 73 ms |
 
-One run on a laptop: Release, Postgres 16 in Docker on macOS. The decisions behind the numbers:
+A query by itself reads every post, so a query that is asked often gets a warp.
+
+Measured on one laptop: Release, Postgres 16 in Docker on macOS. The counts on Postgres come from a second run, asked
+one at a time. The decisions behind the numbers:
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md),
 [ADR-0021](docs/adr/0021-a-postgres-store-streams-and-saves-many-entities-at-once.md),
 [ADR-0023](docs/adr/0023-a-file-commit-is-one-frame-of-the-directorys-log.md),
