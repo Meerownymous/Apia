@@ -17,7 +17,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\src\ApiaApp\ApiaApp.csproj" />
+        <ProjectReference Include="..\..\src\Apia-App\Apia-App.csproj" />
     </ItemGroup>
 
 </Project>

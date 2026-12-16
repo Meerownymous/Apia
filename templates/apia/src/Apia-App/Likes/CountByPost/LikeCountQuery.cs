@@ -1,6 +1,6 @@
 using Apia.Query;
 
-namespace ApiaApp.Likes.CountByPost;
+namespace Apia_App.Likes.CountByPost;
 
 /// <summary>The number of likes of a post.</summary>
 public sealed class LikeCountQuery(Guid postId) : ProjectionQueryEnvelope<int>(

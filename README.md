@@ -598,7 +598,19 @@ Two templates in `templates` start you off:
 | `dotnet new apia -n Shop` | Two use cases, their tests and an `AGENTS.md` |
 | `dotnet new apia-agents` | The `AGENTS.md` alone, for a project that exists |
 
-An agent reads `AGENTS.md` and copies the code beside it. Details:
+The templates and the packages are packed from this repository:
+
+```bash
+for project in Apia Apia.Ram; do
+    dotnet pack src/$project -o packages
+done
+dotnet pack templates/Apia.Templates.csproj -o packages
+dotnet nuget add source "$PWD/packages" --name apia
+dotnet new install packages/Apia.Templates.1.0.0.nupkg
+```
+
+An agent reads `AGENTS.md` and copies the code beside it. An `AGENTS.md` that a project already has stays as it is.
+Details:
 [ADR-0063](docs/adr/0063-a-project-starts-from-a-template.md).
 
 ## Testing

@@ -1,6 +1,6 @@
 using Apia.Memory;
 
-namespace ApiaApp.Likes.CountByPost;
+namespace Apia_App.Likes.CountByPost;
 
 /// <summary>Counts the likes of a post.</summary>
 public sealed class LikeCountByPost(IRecall recall) : IUseCase<LikeCountByPost.Wish, int>

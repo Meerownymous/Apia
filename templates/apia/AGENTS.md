@@ -4,28 +4,25 @@ A use case reads and writes entities through a memory. The memory is composed on
 
 ## Before you add a member to an entity
 
-Ask: may many people change it at once? Where they may, all but one commit are `Stale`.
+Ask: may many people change it at once? Then all but one of the commits that overlap are `Stale`, and APIA7001 warns.
 
 | You have | Model it as |
 | --- | --- |
 | A count, such as likes or views | One entity for each event, and a query that counts them |
 | A limited supply, such as a stock or seats | One entity for each unit |
-| A value that one person changes | A member of the entity |
-
-APIA7001 warns of a member made from its own old value. Where one writer owns it, suppress the warning and say why.
+| A value that one person changes | A member of the entity; suppress APIA7001 there and say why |
 
 ## Before you finish a use case that writes
 
-Write a test in which two wishes overlap. `PostLikingTests` in the template `apia` shows one:
+Write a test in which two wishes overlap, and count what is stored. Here Bob's like runs whole between the reads and the
+commit of the like around it:
 
 ```csharp
 new CommitDelayingMemorizing(
     memory.Memorizing(),
-    () => new PostLiking(memory.Memorizing()).Run(new(bob, postId))
+    () => new PostLiking(memory.Memorizing()).Run(new(bobId, postId))
 )
 ```
-
-The second wish runs whole between the reads and the commit of the first.
 
 ## Match on an answer still on its way
 

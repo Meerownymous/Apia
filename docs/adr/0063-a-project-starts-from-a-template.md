@@ -38,5 +38,5 @@ Three language models wrote nine use cases each from the README without its sect
 | Warnings APIA7001 | 7 | 0 |
 | Names the compiler could not find | 81 | 19 |
 
-Every one of the 19 was `EntityIndexes`, and two of the models named one type argument of `Match` where it takes three.
-Both joined the file after these runs.
+Every one of the 19 was `EntityIndexes`. In each round one model named one type argument of `Match` where it takes
+three. Both joined the file after these runs.

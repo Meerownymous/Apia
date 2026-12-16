@@ -17,7 +17,7 @@
 
     <ItemGroup>
         <None Include="apia/**/*;apia-agents/**/*"
-              Exclude="**/bin/**;**/obj/**"
+              Exclude="**/bin/**;**/obj/**;**/.DS_Store"
               Pack="true"
               PackagePath="content/%(Identity)" />
         <!-- Both templates bring the same advice, which stands in this repo once. -->

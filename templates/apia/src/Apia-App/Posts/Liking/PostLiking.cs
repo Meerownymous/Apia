@@ -1,11 +1,11 @@
-using System.Security.Cryptography;
 using Apia;
+using Apia.Identity;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
-using ApiaApp.Likes;
+using Apia_App.Likes;
 using OneOf;
 
-namespace ApiaApp.Posts.Liking;
+namespace Apia_App.Posts.Liking;
 
 /// <summary>Likes a post, once for each reader.</summary>
 public sealed class PostLiking(IMemorizing memorizing)
@@ -23,14 +23,19 @@ public sealed class PostLiking(IMemorizing memorizing)
             .Entity(wish.PostId)
             .Match(post => true, _ => false);
         return known
-            ? await Liked(branch, wish)
+            ? await SavedLike(branch, wish)
             : new NoSuchPost(wish.PostId);
     }
 
-    /// <summary>The like, saved as an entity of its own, so that many readers like one post at once.</summary>
-    private static async Task<OneOf<Like, NoSuchPost, Stale>> Liked(IBranch branch, Wish wish)
+    /// <summary>The like the wish asks for, saved.</summary>
+    private static async Task<OneOf<Like, NoSuchPost, Stale>> SavedLike(IBranch branch, Wish wish)
     {
-        var like = new Like(LikeId(wish), wish.PostId, wish.ReaderId);
+        // A like is an entity of its own, so many readers like one post at once.
+        var like = new Like(
+            LikeId(wish),
+            wish.PostId,
+            wish.ReaderId
+        );
         await branch.Save(like);
         return await branch.Commit() is { Value: Stale stale }
             ? stale
@@ -39,9 +44,8 @@ public sealed class PostLiking(IMemorizing memorizing)
 
     /// <summary>The id of the like, the same for each wish of one reader for one post.</summary>
     private static Guid LikeId(Wish wish) =>
-        new(
-            MD5.HashData(
+        new BytesIdentity()
+            .Of(
                 [..wish.PostId.ToByteArray(), ..wish.ReaderId.ToByteArray()]
-            )
-        );
+            );
 }

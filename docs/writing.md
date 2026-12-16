@@ -113,8 +113,10 @@ Only the warp knows what it reads.
 collected. An entry stands there when all of this holds:
 
 - A language model made the mistake, in a probe or at work. The pull request that adds the entry names it.
-- No analyzer can find it. A rule in `Apia.Modelling` reaches a project with every update of the package, and
-  `AGENTS.md` is a copy from the day the project began.
+- The build leaves it open. A warning comes once the model is written, and a missing name leaves out its namespace.
+
+What the build can say by itself is a rule in `Apia.Modelling`, for a rule reaches a project with every update of the
+package. `AGENTS.md` is a copy from the day the project began.
 
 ## README
 
