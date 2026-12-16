@@ -12,8 +12,9 @@ and an `AGENTS.md`. `dotnet new apia-agents` gives the `AGENTS.md` alone. Both t
 
 ## Why
 
-An agent reads the `AGENTS.md` of its own project, and seldom the files of a package. It copies the code it finds. So
-the template shows a like as a fact, and a test in which two likes overlap.
+Apia leads the consumers of the library to a right model, and warns them of a wrong one before the code is written. A
+consumer, or their agent, copies the code they find. So the template shows a like as a fact, and a test in which two
+likes overlap.
 
 ## Consequences
 
