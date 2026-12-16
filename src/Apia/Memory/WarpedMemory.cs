@@ -9,7 +9,7 @@ using OneOf;
 namespace Apia.Memory;
 
 /// <summary>The given memory, where a query answers through its warp among the warps, or by itself.</summary>
-/// <remarks>Over a scoped memory, the warps read past its scopes.</remarks>
+/// <remarks>Scoped, its warps answer within the scopes; built over a scoped memory, they read past its scopes.</remarks>
 public sealed class WarpedMemory(IWarps warps, IMemory inner)
     : MemoryEnvelope(
         () =>
@@ -18,7 +18,12 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
                 inner.Recall(),
                 (_, _) => new EmptyScopes()
             ),
-        () => new WarpedMemorizing(warps, inner.Memorizing())
+        () => new WarpedMemorizing(warps, inner.Memorizing()),
+        scopes =>
+            new WarpedMemory(
+                new ScopedWarps(warps, scopes),
+                inner.Scoped(scopes)
+            )
     )
 {
     /// <summary>The given recall, where a query answers through its warp within the scopes made for it.</summary>

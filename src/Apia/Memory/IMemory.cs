@@ -1,3 +1,4 @@
+using Apia.Memory.Scope;
 using Apia.Memory.Branch;
 
 namespace Apia.Memory;
@@ -10,4 +11,7 @@ public interface IMemory
 
     /// <summary>The side that changes what this memory holds.</summary>
     IMemorizing Memorizing();
+
+    /// <summary>This memory within the given scopes, its warps answering within them too.</summary>
+    IMemory Scoped(IScopes scopes);
 }

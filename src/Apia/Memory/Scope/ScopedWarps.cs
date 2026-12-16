@@ -132,7 +132,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
     /// <summary>A scope that no entity is in.</summary>
     private sealed class ForbiddingScope<T> : IScope<T>
     {
-        public bool Includes(T entity) => false;
+        public bool CanRead(T entity) => false;
 
         public bool CanWrite(T entity) => false;
 

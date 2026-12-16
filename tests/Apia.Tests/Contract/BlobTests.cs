@@ -655,9 +655,7 @@ public sealed class BlobTests
         await seedingBranch.Commit();
 
         Assert.True(
-            await new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            await memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
@@ -686,9 +684,7 @@ public sealed class BlobTests
         await seedingBranch.Commit();
 
         Assert.True(
-            await new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            await memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
@@ -1435,14 +1431,13 @@ public sealed class BlobTests
     public async Task ScopeBranch_Save_Throws_ForABlobTheScopeOfItsDetailsForbidsWriting(IFreshMemories memories)
     {
         var branch =
-            new ScopedMemory(
-                memories.Memory(new EmptyWarps()),
-                new EmptyWarps(),
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
-                    )
-            ).NewBranch();
+            memories.Memory(new EmptyWarps())
+                .Scoped(
+                    new EmptyScopes()
+                        .With(
+                            new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
+                        )
+                ).NewBranch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
             await branch.Save<IBlob<Scan>>(
@@ -1473,9 +1468,7 @@ public sealed class BlobTests
         );
         await seedingBranch.Commit();
         var branch =
-            new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
@@ -1560,9 +1553,7 @@ public sealed class BlobTests
 
         Assert.Equal(
             [owned],
-            await new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            await memory.Scoped(
                 new EmptyScopes()
                     .With(
                         new OwnerScope<Scan>(scan => scan.OwnerId, owner)

@@ -124,17 +124,15 @@ public sealed class WarpTests
     public async Task Projection_Result_ComesFromTheQuery_WhenTheScopedMemoryWasGivenNoWarp() =>
         Assert.Equal(
             0,
-            await new ScopedMemory(
-                new DeterminismVerifyingMemory(
-                    new RamMemory(
-                        new EmptyWarps()
-                            .With(
-                                new GivenPostCountWarp(41)
-                            ),
-                        new ExampleBlueprint()
-                    )
-                ),
-                new EmptyWarps(),
+            await new DeterminismVerifyingMemory(
+                new RamMemory(
+                    new EmptyWarps()
+                        .With(
+                            new GivenPostCountWarp(41)
+                        ),
+                    new ExampleBlueprint()
+                )
+            ).Scoped(
                 new EmptyScopes()
                     .With(
                         new AuthorScope(Guid.NewGuid())

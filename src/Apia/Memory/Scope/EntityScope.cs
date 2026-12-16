@@ -6,9 +6,9 @@ namespace Apia.Memory.Scope;
 /// <summary>The scope of one entity among the given scopes, which forbids every change where none covers it.</summary>
 public sealed class EntityScope<T>(IScopes scopes) : IScope<T>
 {
-    public bool Includes(T entity) =>
+    public bool CanRead(T entity) =>
         scopes.Scope<T>()
-            .Match(scope => scope.Includes(entity), _ => true);
+            .Match(scope => scope.CanRead(entity), _ => true);
 
     public bool CanWrite(T entity) =>
         scopes.Scope<T>()

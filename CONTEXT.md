@@ -163,4 +163,5 @@ _Avoid_: Parameters, Arguments, Wish (the request of a use case)
 
 **Scope**:
 The rule deciding which entities are visible, writable and deletable, such as those of the signed-in user. An entity
-no **Scope** covers is visible, and a scoped **Branch** refuses every change to it.
+no **Scope** covers is visible, and a scoped **Branch** refuses every change to it. A **Memory** scopes itself,
+`memory.Scoped(scopes)`, and its **Warps** answer within the scopes too.

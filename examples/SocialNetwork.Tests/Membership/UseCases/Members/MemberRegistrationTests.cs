@@ -20,7 +20,8 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_MakesThePersonAMember(IFreshMemories memories)
     {
-        var membership = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes());
+        var membership = memories.Memory()
+            .Scoped(new MembershipScopes());
         await new MemberRegistration(membership.Memorizing())
             .Run(new("ada"));
 
@@ -37,7 +38,8 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersTheMember(IFreshMemories memories)
     {
-        var membership = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes());
+        var membership = memories.Memory()
+            .Scoped(new MembershipScopes());
         var memberId = await new MemberRegistration(membership.Memorizing())
             .Run(new("ada"))
             .Match(member => member.MemberId, _ => Guid.Empty, _ => Guid.Empty);
@@ -53,7 +55,8 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsTheUsernameAsItWasSpelled_LessTheBlanksAround(IFreshMemories memories)
     {
-        var membership = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes());
+        var membership = memories.Memory()
+            .Scoped(new MembershipScopes());
         await new MemberRegistration(membership.Memorizing())
             .Run(new(" Ada Lovelace "));
 
@@ -71,7 +74,8 @@ public sealed class MemberRegistrationTests
     public async Task Run_AnswersUsernameTaken_WhenAMemberHoldsIt(IFreshMemories memories)
     {
         var registration = new MemberRegistration(
-            new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
+            memories.Memory()
+                .Scoped(new MembershipScopes())
                 .Memorizing()
         );
         await registration.Run(new("ada"));
@@ -87,7 +91,8 @@ public sealed class MemberRegistrationTests
     public async Task Run_AnswersUsernameTaken_WhenAMemberHoldsItInOtherCapitals(IFreshMemories memories)
     {
         var registration = new MemberRegistration(
-            new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
+            memories.Memory()
+                .Scoped(new MembershipScopes())
                 .Memorizing()
         );
         await registration.Run(new("ada"));
@@ -103,7 +108,8 @@ public sealed class MemberRegistrationTests
     public async Task Run_AnswersUsernameTaken_WhenAMemberHoldsItInOtherCapitalsOfAnotherAlphabet(IFreshMemories memories)
     {
         var registration = new MemberRegistration(
-            new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
+            memories.Memory()
+                .Scoped(new MembershipScopes())
                 .Memorizing()
         );
         await registration.Run(new("νίκος"));
@@ -119,7 +125,8 @@ public sealed class MemberRegistrationTests
     public async Task Run_AnswersUsernameTaken_WhenAMemberHoldsItWithoutTheBlanksAround(IFreshMemories memories)
     {
         var registration = new MemberRegistration(
-            new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
+            memories.Memory()
+                .Scoped(new MembershipScopes())
                 .Memorizing()
         );
         await registration.Run(new("ada"));
@@ -134,7 +141,8 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsTheMemberAsTheyAre_WhenAnotherAsksForTheirUsername(IFreshMemories memories)
     {
-        var membership = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes());
+        var membership = memories.Memory()
+            .Scoped(new MembershipScopes());
         var registration = new MemberRegistration(membership.Memorizing());
         await registration.Run(new("ada"));
         await registration.Run(new("ADA"));
@@ -153,7 +161,8 @@ public sealed class MemberRegistrationTests
     public async Task Run_TellsUsernamesApartByTheBlanksWithin(IFreshMemories memories)
     {
         var registration = new MemberRegistration(
-            new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
+            memories.Memory()
+                .Scoped(new MembershipScopes())
                 .Memorizing()
         );
         await registration.Run(new("ada"));
@@ -169,7 +178,8 @@ public sealed class MemberRegistrationTests
     public async Task Run_IsUnacceptable_WhenTheUsernameIsBlank(IFreshMemories memories) =>
         Assert.True(
             await new MemberRegistration(
-                new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
+                memories.Memory()
+                    .Scoped(new MembershipScopes())
                     .Memorizing()
             ).Run(new(" "))
                 .Match(_ => false, unacceptable => true, _ => false)
@@ -179,7 +189,8 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesNoMember_WhenTheUsernameIsBlank(IFreshMemories memories)
     {
-        var membership = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes());
+        var membership = memories.Memory()
+            .Scoped(new MembershipScopes());
         await new MemberRegistration(membership.Memorizing())
             .Run(new(" "));
 
@@ -194,7 +205,8 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersOneMember_WhenManyRaceForOneUsername(IFreshMemories memories)
     {
-        var registrations = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
+        var registrations = memories.Memory()
+            .Scoped(new MembershipScopes())
             .Memorizing()
             .RacingUseCase(memorizing => new MemberRegistration(memorizing));
         var memberCounts = new List<int>();
@@ -219,7 +231,8 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersUsernameTakenToEveryOther_WhenManyRaceForOneUsername(IFreshMemories memories)
     {
-        var registrations = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
+        var registrations = memories.Memory()
+            .Scoped(new MembershipScopes())
             .Memorizing()
             .RacingUseCase(memorizing => new MemberRegistration(memorizing));
         var refusalCounts = new List<int>();
@@ -244,7 +257,8 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersOneMember_WhenManyRaceForOneUsernameInDifferentSpellings(IFreshMemories memories)
     {
-        var registrations = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
+        var registrations = memories.Memory()
+            .Scoped(new MembershipScopes())
             .Memorizing()
             .RacingUseCase(memorizing => new MemberRegistration(memorizing));
         var memberCounts = new List<int>();
@@ -271,7 +285,8 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsTheMemberItAnswers_WhenManyRaceForOneUsernameInDifferentSpellings(IFreshMemories memories)
     {
-        var membership = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes());
+        var membership = memories.Memory()
+            .Scoped(new MembershipScopes());
         var registrations = membership.Memorizing()
             .RacingUseCase(memorizing => new MemberRegistration(memorizing));
         var answeredUsernames = new List<string>();
@@ -305,7 +320,8 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersEveryMember_WhenManyRegisterDistinctUsernamesAtOnce(IFreshMemories memories)
     {
-        var registrations = new ScopedMemory(memories.Memory(), new EmptyWarps(), new MembershipScopes())
+        var registrations = memories.Memory()
+            .Scoped(new MembershipScopes())
             .Memorizing()
             .RacingUseCase(memorizing => new MemberRegistration(memorizing));
         var memberCounts = new List<int>();

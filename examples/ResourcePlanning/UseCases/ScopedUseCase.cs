@@ -23,12 +23,10 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
             wishAsEmployeeId(wish)
         );
         return await useCase(
-            new ScopedMemory(
-                new AsMemory(
-                    memory.Recall(),
-                    new AsMemorizing(branch)
-                ),
-                new EmptyWarps(),
+            new AsMemory(
+                memory.Recall(),
+                new AsMemorizing(branch)
+            ).Scoped(
                 scopes
             ),
             scopes

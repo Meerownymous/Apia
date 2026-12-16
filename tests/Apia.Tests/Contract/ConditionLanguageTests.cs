@@ -366,14 +366,13 @@ public sealed class ConditionLanguageTests
             "and work the rest out over what the read returns, or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
                 () =>
-                    new ScopedMemory(
-                        memories.Memory(new EmptyWarps()),
-                        new EmptyWarps(),
-                        new EmptyScopes()
-                            .With(
-                                new MethodCallingAuthorScope(Guid.NewGuid())
-                            )
-                    ).Entities<Post>()
+                    memories.Memory(new EmptyWarps())
+                        .Scoped(
+                            new EmptyScopes()
+                                .With(
+                                    new MethodCallingAuthorScope(Guid.NewGuid())
+                                )
+                        ).Entities<Post>()
                         .All()
             ).Message
         );

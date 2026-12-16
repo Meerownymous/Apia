@@ -17,11 +17,10 @@ public sealed class ContextScopesTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Branch_Save_Throws_ForAnEntityOfAnotherContext(IFreshMemories memories) => await
         Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
-            new ScopedMemory(
-                memories.Memory(),
-                new EmptyWarps(),
-                new ContextScopes(typeof(Follow))
-            ).NewBranch()
+            memories.Memory()
+                .Scoped(
+                    new ContextScopes(typeof(Follow))
+                ).NewBranch()
                 .Save(
                     new Member(Guid.NewGuid(), "ada")
                 )
@@ -38,9 +37,7 @@ public sealed class ContextScopesTests
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
         {
-            var branch = new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            var branch = memory.Scoped(
                 new ContextScopes(typeof(Follow))
             ).NewBranch();
             await branch.Delete<Member>(ada.MemberId);
@@ -58,9 +55,7 @@ public sealed class ContextScopesTests
             .Plant(memory);
 
         Assert.True(
-            await new ScopedMemory(
-                memory,
-                new EmptyWarps(),
+            await memory.Scoped(
                 new ContextScopes(typeof(Follow))
             ).Entities<Member>()
                 .Entity(ada.MemberId)
@@ -74,9 +69,7 @@ public sealed class ContextScopesTests
     {
         var memory = memories.Memory();
         var follow = new Follow(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
-        var branch = new ScopedMemory(
-            memory,
-            new EmptyWarps(),
+        var branch = memory.Scoped(
             new ContextScopes(typeof(Follow))
         ).NewBranch();
         await branch.Save(follow);

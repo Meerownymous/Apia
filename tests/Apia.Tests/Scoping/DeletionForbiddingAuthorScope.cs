@@ -8,7 +8,7 @@ namespace Apia.Tests.Scoping;
 /// <summary>The posts of one author, who alone sees and changes them; nobody removes them.</summary>
 public sealed class DeletionForbiddingAuthorScope(Guid authorId) : IScope<Post>
 {
-    public bool Includes(Post entity) => entity.AuthorId == authorId;
+    public bool CanRead(Post entity) => entity.AuthorId == authorId;
 
     public bool CanWrite(Post entity) => entity.AuthorId == authorId;
 
