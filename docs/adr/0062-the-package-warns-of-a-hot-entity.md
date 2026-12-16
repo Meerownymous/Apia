@@ -18,8 +18,8 @@ The message names both ways out: one entity for each event, or one for each unit
 
 ## Why
 
-A hot entity is a matter of the model, and every backend answers it with `Stale`. The build is the one text that every
-developer and every agent reads.
+Apia warns the consumers of the library of a wrong model. A hot entity compiles and passes its tests, and every backend
+answers it with `Stale` once many change it. The build tells the consumer while the model is still easy to change.
 
 ## Consequences
 
