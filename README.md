@@ -404,13 +404,20 @@ since. The stores then stay as they were, and the use case runs again on a new b
 ## Carry the load
 
 > **Ada, and many like her:** As users, we want our posts at once.\
-> **Dev:** As a developer, I want numbers.
+> **Dev:** As a developer, I want to know that one Postgres is enough.
+
+![One Postgres is under 1% busy with a small social network, 8% with a medium and 41% with a large one](docs/images/apps.svg)
+
+By our measurements, one Postgres on a laptop carries the busiest time of a social network with 250,000 people a day.
+A team tool needs under one percent of it.
+
+### Start small, and swap the storage as you grow
 
 The same use cases, 50 000 posts, eight at work at once:
 
 ![Reads and commits in one second, with RAM, files and Postgres side by side](docs/images/load.svg)
 
-RAM is far ahead, and Postgres commits ten times as often as files do.
+Test in RAM: 10,000 saves take about 0.14 s. Start with files, and move to Postgres when many people write.
 
 | A second | RAM | File | Postgres |
 |---|---|---|---|
@@ -428,13 +435,14 @@ On Postgres, one commit of 50 000 posts saves 51 000 a second, and commits of on
 The warp answers the count a hundred times faster, and the use case asks as before. A file commit costs one flush
 to disk, so File commits are the slowest.
 
-### It holds as the posts grow
+### Your data grows, and your app stays fast
 
 Postgres, eight at work at once:
 
 ![Postgres at 50,000, 1 million and 5 million posts: reads, commits and counts](docs/images/growth.svg)
 
-With a hundred times the posts, commits keep nearly their pace and reads more than half of it.
+Saving a post stays nearly as fast with a hundred times the posts. A count of them all takes 10 s by then, and a warp answers
+774 a second.
 
 | A second | 50 000 posts | 1 million | 5 million |
 |---|---|---|---|
