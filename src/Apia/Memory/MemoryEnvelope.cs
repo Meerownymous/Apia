@@ -10,7 +10,7 @@ public abstract class MemoryEnvelope(
     Func<IScopes, IMemory> scopesAsMemory
 ) : IMemory
 {
-    /// <summary>A memory of the given recall and memorizing, which scopes both and brings no warps.</summary>
+    /// <summary>A memory of the given recall and memorizing, which scopes both and brings no warps of its own.</summary>
     public MemoryEnvelope(Func<IRecall> recall, Func<IMemorizing> memorizing)
         : this(
             recall,
@@ -46,7 +46,7 @@ public abstract class MemoryEnvelope(
 
     public IMemory Scoped(IScopes scopes) => scopesAsMemory(scopes);
 
-    /// <summary>A memory of the given recall and memorizing, both within the scopes, every query answering by itself.</summary>
+    /// <summary>A memory of the given recall and memorizing, both within the scopes, adding no warp to theirs.</summary>
     private sealed class UnwarpedScopedMemory(Func<IRecall> recall, Func<IMemorizing> memorizing, IScopes scopes)
         : MemoryEnvelope(
             () => new ScopedRecall(recall(), scopes),

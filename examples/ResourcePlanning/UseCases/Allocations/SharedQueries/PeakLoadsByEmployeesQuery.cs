@@ -6,10 +6,17 @@ namespace ResourcePlanning.UseCases.Allocations.SharedQueries;
 
 /// <summary>The peak load of each of the employees from the first day through the last, both included.</summary>
 public sealed class PeakLoadsByEmployeesQuery(IReadOnlyCollection<Guid> employeeIds, DateOnly firstDay, DateOnly lastDay)
-    : AggregateQueryEnvelope<PeakLoad>(recall =>
-        PeakLoads(recall, employeeIds.ToHashSet(), firstDay, lastDay)
+    : AggregateQueryEnvelope<PeakLoad>(
+        new TermedAggregateQuery<PeakLoadsByEmployeesQuery.Terms, PeakLoad>(
+            new Terms(employeeIds, firstDay, lastDay),
+            (terms, recall) =>
+                PeakLoads(recall, terms.EmployeeIds.ToHashSet(), terms.FirstDay, terms.LastDay)
+        )
     )
 {
+    /// <summary>The employees whose peak loads the query answers, and the first and last day of the period.</summary>
+    public sealed record Terms(IReadOnlyCollection<Guid> EmployeeIds, DateOnly FirstDay, DateOnly LastDay);
+
     private static async IAsyncEnumerable<PeakLoad> PeakLoads(
         IRecall recall, HashSet<Guid> employeeIds, DateOnly firstDay, DateOnly lastDay
     )

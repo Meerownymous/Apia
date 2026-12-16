@@ -2,6 +2,7 @@ using Apia.Memory;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Query;
@@ -142,4 +143,62 @@ public sealed class WarpTests
                     new PostCountQuery(Guid.NewGuid())
                 )
         );
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_Results_ComeFromTheWarpOfTheInnerMemory_BeneathAWarpedMemoryWithOtherWarps(
+        IFreshMemories memories
+    ) =>
+        Assert.Equal(
+            ["the inner warp's"],
+            await new WarpedMemory(
+                new EmptyWarps()
+                    .With(
+                        new GivenPostCountWarp(41)
+                    ),
+                memories.Memory(
+                    new EmptyWarps()
+                        .With(
+                            new GivenAllPostsWarp(
+                                new Post(Guid.NewGuid(), Guid.NewGuid(), "the inner warp's", 0, DateTime.UnixEpoch)
+                            )
+                        )
+                )
+            ).Aggregate(new AllPostsQuery())
+                .Select(post => post.Content)
+                .ToListAsync()
+        );
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Aggregate_Results_ComeFromTheWarpOfTheInnerMemoryWithinTheScope_BeneathAScopedMemoryWithOtherWarps(
+        IFreshMemories memories
+    )
+    {
+        var reader = Guid.NewGuid();
+        Assert.Equal(
+            ["mine"],
+            await new ScopedMemory(
+                memories.Memory(
+                    new EmptyWarps()
+                        .With(
+                            new GivenAllPostsWarp(
+                                new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UnixEpoch),
+                                new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch)
+                            )
+                        )
+                ),
+                new EmptyWarps()
+                    .With(
+                        new GivenPostCountWarp(41)
+                    ),
+                new EmptyScopes()
+                    .With(
+                        new OwnerScope<Post>(post => post.AuthorId, reader)
+                    )
+            ).Aggregate(new AllPostsQuery())
+                .Select(post => post.Content)
+                .ToListAsync()
+        );
+    }
 }

@@ -89,15 +89,69 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         return unconditionedEntities.Count == 0 ? result : await queryResult();
     }
 
-    /// <summary>The given scopes as one; the first that covers an entity answers for it.</summary>
+    /// <summary>The given scopes as one, which include an entity where every scope that covers it does.</summary>
     private sealed class JoinedScopes(IScopes first, IScopes second) : IScopes
     {
         public OneOf<IScope<T>, None> Scope<T>() =>
             first.Scope<T>()
                 .Match(
-                    OneOf<IScope<T>, None>.FromT0,
+                    // A scope is an interface, which becomes a union only through FromT0.
+                    firstScope =>
+                        OneOf<IScope<T>, None>.FromT0(
+                            BothScopes(firstScope, second)
+                        ),
                     _ => second.Scope<T>()
                 );
+
+        /// <summary>The given scope, joined with the second scopes where they cover its entity too.</summary>
+        private static IScope<T> BothScopes<T>(IScope<T> firstScope, IScopes second) =>
+            second.Scope<T>() is { Value: IScope<T> secondScope }
+                ? new JoinedScope<T>(firstScope, secondScope)
+                : firstScope;
+
+        /// <summary>The given scopes of one entity as one, which include what both include and state both conditions.</summary>
+        private sealed class JoinedScope<T>(IScope<T> first, IScope<T> second)
+            : ScopeEnvelope<T>(
+                entity => first.CanRead(entity) && second.CanRead(entity),
+                entity => first.CanWrite(entity) && second.CanWrite(entity),
+                entity => first.CanDelete(entity) && second.CanDelete(entity),
+                () => BothConditions(first, second)
+            )
+        {
+            /// <summary>The condition an entity meets where it meets both, or None where a scope states none.</summary>
+            private static OneOf<Expression<Func<T, bool>>, None> BothConditions(IScope<T> first, IScope<T> second) =>
+                first.Condition() is { Value: Expression<Func<T, bool>> firstStatement }
+                && second.Condition() is { Value: Expression<Func<T, bool>> secondStatement }
+                    ? BothStatements(firstStatement, secondStatement)
+                    : new None(typeof(T));
+
+            /// <summary>The statement that an entity meets where it meets both.</summary>
+            private static Expression<Func<T, bool>> BothStatements(
+                Expression<Func<T, bool>> firstStatement,
+                Expression<Func<T, bool>> secondStatement
+            ) =>
+                Expression.Lambda<Func<T, bool>>(
+                    Expression.AndAlso(
+                        firstStatement.Body,
+                        new ParameterReplacingVisitor(secondStatement.Parameters[0], firstStatement.Parameters[0])
+                            .Visit(secondStatement.Body)
+                    ),
+                    firstStatement.Parameters
+                );
+
+// System.Linq.Expressions rewrites a tree through a class derived from its own.
+#pragma warning disable APIA1003
+            /// <summary>A visitor that puts the given parameter in place of the replaced one.</summary>
+            private sealed class ParameterReplacingVisitor(
+                ParameterExpression replacedParameter,
+                ParameterExpression parameter
+            ) : ExpressionVisitor
+            {
+                protected override Expression VisitParameter(ParameterExpression node) =>
+                    node == replacedParameter ? parameter : base.VisitParameter(node);
+            }
+#pragma warning restore APIA1003
+        }
     }
 
     /// <summary>

@@ -5,7 +5,9 @@ using ResourcePlanning.Tests.Backend;
 using ResourcePlanning.Tests.Scenarios;
 using ResourcePlanning.UseCases;
 using ResourcePlanning.UseCases.Allocations;
+using ResourcePlanning.UseCases.Allocations.SharedQueries;
 using ResourcePlanning.UseCases.Employees;
+using ResourcePlanning.UseCases.Employees.ByPeakLoad;
 using ResourcePlanning.UseCases.Teams;
 using Xunit;
 
@@ -241,6 +243,66 @@ public sealed class ScopedUseCaseTests
                             .Match(allocation => true, _ => false)
                     )
             ).Run(allocationId)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(PeakLoadsWarpedMemoriesBundle))]
+    public async Task Run_AnswersThroughTheWarpOfTheMemory(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var managerId = Guid.NewGuid();
+        var monday = new DateOnly(2026, 3, 2);
+        var friday = monday.AddDays(4);
+        await new Seed<Employee>(
+            new Employee(Guid.NewGuid(), "Grace"),
+            new BelongingTeam(managerId),
+            new BelongingAllocation(monday, friday, 30)
+        ).Plant(memory);
+
+        Assert.Equal(
+            [70],
+            (
+                await memory.ScopedUseCase(
+                    wish => wish.ViewerId,
+                    scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
+                ).Run(new(managerId, monday, friday))
+            ).Select(listed => listed.PeakLoad.CapacityPercent)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(PeakLoadsWarpedMemoriesBundle))]
+    public async Task Run_AnswersThroughTheWarpOfTheMemoryWithinTheScope_OnTheBranchOfTheUseCase(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var ada = new Employee(Guid.NewGuid(), "Ada");
+        var grace = new Employee(Guid.NewGuid(), "Grace");
+        var monday = new DateOnly(2026, 3, 2);
+        await new Scenario(
+            new Seed<Employee>(
+                ada,
+                new BelongingAllocation(monday, monday, 30)
+            ),
+            new Seed<Employee>(
+                grace,
+                new BelongingAllocation(monday, monday, 30)
+            )
+        ).Plant(memory);
+
+        Assert.Equal(
+            [70, 0],
+            await memory.ScopedUseCase<Guid, IReadOnlyList<int>>(
+                _ => ada.EmployeeId,
+                scopedMemory =>
+                    new AsUseCase<Guid, IReadOnlyList<int>>(async _ =>
+                        await scopedMemory.NewBranch()
+                            .Aggregate(
+                                new PeakLoadsByEmployeesQuery([ada.EmployeeId, grace.EmployeeId], monday, monday)
+                            ).Select(peakLoad => peakLoad.CapacityPercent)
+                            .ToListAsync()
+                    )
+            ).Run(Guid.Empty)
         );
     }
 }

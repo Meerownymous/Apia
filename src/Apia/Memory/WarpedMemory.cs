@@ -51,16 +51,28 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
         IWarps warps,
         IAggregateQuery<T> query,
         Func<IRecall, ConcurrentDictionary<Type, Func<Task>>, IScopes> scopes
-    )
-        : AggregateQueryEnvelope<T>(recall =>
+    ) : IAggregateQuery<T>
+    {
+        public IAsyncEnumerable<T> Results(IRecall recall) =>
             Results(
                 warps,
                 query,
                 new WarpedRecall(warps, recall, scopes),
                 scopes
-            )
-        )
-    {
+            );
+
+        public OneOf<IAsyncEnumerable<T>, None> Results<TTerms>(
+            IAggregateWarp<TTerms, T> warp,
+            IRecall recall,
+            IScopes precedingScopes
+        ) =>
+            // A warp of a memory beneath answers the query within the scopes it is asked within.
+            query.Results(
+                warp,
+                new WarpedRecall(warps, recall, scopes),
+                precedingScopes
+            );
+
         public override string ToString() => $"{query}";
 
         private static async IAsyncEnumerable<T> Results(
@@ -94,16 +106,28 @@ public sealed class WarpedMemory(IWarps warps, IMemory inner)
         IWarps warps,
         IProjectionQuery<T> query,
         Func<IRecall, ConcurrentDictionary<Type, Func<Task>>, IScopes> scopes
-    )
-        : ProjectionQueryEnvelope<T>(recall =>
+    ) : IProjectionQuery<T>
+    {
+        public Task<T> Result(IRecall recall) =>
             Result(
                 warps,
                 query,
                 new WarpedRecall(warps, recall, scopes),
                 scopes
-            )
-        )
-    {
+            );
+
+        public OneOf<Task<T>, None> Result<TTerms>(
+            IProjectionWarp<TTerms, T> warp,
+            IRecall recall,
+            IScopes precedingScopes
+        ) =>
+            // A warp of a memory beneath answers the query within the scopes it is asked within.
+            query.Result(
+                warp,
+                new WarpedRecall(warps, recall, scopes),
+                precedingScopes
+            );
+
         public override string ToString() => $"{query}";
 
         private static async Task<T> Result(
