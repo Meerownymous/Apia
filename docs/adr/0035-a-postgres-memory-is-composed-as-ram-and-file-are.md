@@ -9,7 +9,8 @@ status: accepted
 `PostgresMemory` is an `AsMemory` over `AllStoredEntities` and `StoreBranches`, as `RamMemory` and `FileMemory` are.
 Its stores are `SessionOpeningStores`: each read runs in a Marten session of its own. A commit writes through
 `PostgresStores` in the one transaction `PostgresCommit` opens. Amended by
-[ADR-0060](0060-a-point-read-on-postgres-sends-one-command.md): the stores read by id through one session.
+[ADR-0060](0060-a-point-read-on-postgres-sends-one-command.md): the stores read by id through one session. Amended by
+[ADR-0061](0061-a-postgres-memory-reads-on-a-replica.md): the recall may read a store of its own.
 
 ## Why
 

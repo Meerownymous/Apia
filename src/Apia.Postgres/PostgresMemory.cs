@@ -80,7 +80,26 @@ public sealed class PostgresMemory : MemoryEnvelope
 
     /// <summary>A memory over the Marten store, each entity in a document table of its own.</summary>
     public PostgresMemory(IDocumentStore store, IWarps warps, IGuard commits, params IBlueprint[] blueprints)
-        : this(store, warps, commits, new EmptyChangeStagingStores<IDocumentSession>(), blueprints)
+        : this(store, store, warps, commits, blueprints)
+    {
+    }
+
+    /// <summary>A memory whose recall reads one Marten store, and whose branches read and commit through another.</summary>
+    public PostgresMemory(
+        IDocumentStore recallDocuments,
+        IDocumentStore memorizingDocuments,
+        IWarps warps,
+        IGuard commits,
+        params IBlueprint[] blueprints
+    )
+        : this(
+            recallDocuments,
+            memorizingDocuments,
+            warps,
+            commits,
+            new EmptyChangeStagingStores<IDocumentSession>(),
+            blueprints
+        )
     {
     }
 
@@ -94,14 +113,34 @@ public sealed class PostgresMemory : MemoryEnvelope
         IChangeStagingStores<IDocumentSession> changeStagingStores,
         params IBlueprint[] blueprints
     )
+        : this(store, store, warps, commits, changeStagingStores, blueprints)
+    {
+    }
+
+    /// <summary>
+    /// A memory whose recall reads one Marten store, whose branches read and commit through another, and whose change
+    /// staging stores keep entities in a session.
+    /// </summary>
+    public PostgresMemory(
+        IDocumentStore recallDocuments,
+        IDocumentStore memorizingDocuments,
+        IWarps warps,
+        IGuard commits,
+        IChangeStagingStores<IDocumentSession> changeStagingStores,
+        params IBlueprint[] blueprints
+    )
         : base(
             new ImprintedMemory(
                 warps,
                 (identities, _) =>
                     StoreMemory(
-                        store,
+                        recallDocuments,
+                        memorizingDocuments,
                         new RememberingIdentities(
-                            new IdMemberVerifyingIdentities(store, identities)
+                            new IdMemberVerifyingIdentities(
+                                recallDocuments,
+                                new IdMemberVerifyingIdentities(memorizingDocuments, identities)
+                            )
                         ),
                         commits,
                         changeStagingStores
@@ -225,6 +264,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     ) =>
         StoreMemory(
             documents,
+            documents,
             new MemberVerifyingIdentities(identities),
             new ProcessGuard(
                 new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)
@@ -240,28 +280,27 @@ public sealed class PostgresMemory : MemoryEnvelope
             )
         );
 
-    /// <summary>The memory of the stores in the Marten store, its commits passing the given guard.</summary>
+    /// <summary>
+    /// The memory whose recall reads one Marten store, and whose branches read and commit through another as the guard
+    /// admits.
+    /// </summary>
     private static IMemory StoreMemory(
-        IDocumentStore store,
+        IDocumentStore recallDocuments,
+        IDocumentStore memorizingDocuments,
         IIdentities identities,
         IGuard commits,
         IChangeStagingStores<IDocumentSession> changeStagingStores
     )
     {
-        var stores = new IdentityVerifyingStores(
-            identities,
-            new TableCreatingStores(
-                store,
-                new WriteForbiddingPostgresStores(
-                    store.LightweightSession(),
-                    identities,
-                    changeStagingStores
-                )
-            )
-        );
+        // A decision rests on what the branch reads, so the branch reads where it commits, and a stale commit asks its
+        // reads again there.
+        var stores = ReadOnlyStores(memorizingDocuments, memorizingDocuments, identities, changeStagingStores);
         return new AsMemory(
             new AsRecall(
-                new AllStoredEntities(stores)
+                new AllStoredEntities(
+                    // A replica takes no table, so the primary creates each missing one, and replication carries it over.
+                    ReadOnlyStores(recallDocuments, memorizingDocuments, identities, changeStagingStores)
+                )
             ),
             new StoreMemorizing(
                 stores,
@@ -270,12 +309,34 @@ public sealed class PostgresMemory : MemoryEnvelope
                     stores,
                     new TurnTakingCommit(
                         commits,
-                        new PostgresCommit(store, identities, changeStagingStores)
+                        new PostgresCommit(memorizingDocuments, identities, changeStagingStores)
                     )
                 )
             )
         );
     }
+
+    /// <summary>
+    /// The stores that read one Marten store and throw at every write, each missing table created through the store of
+    /// the branches.
+    /// </summary>
+    private static IStores ReadOnlyStores(
+        IDocumentStore documents,
+        IDocumentStore memorizingDocuments,
+        IIdentities identities,
+        IChangeStagingStores<IDocumentSession> changeStagingStores
+    ) =>
+        new IdentityVerifyingStores(
+            identities,
+            new TableCreatingStores(
+                memorizingDocuments,
+                new WriteForbiddingPostgresStores(
+                    documents.LightweightSession(),
+                    identities,
+                    changeStagingStores
+                )
+            )
+        );
 
     /// <summary>The given stores, which create each missing table the Marten store maps ahead of every read.</summary>
     private sealed class TableCreatingStores(IDocumentStore documents, IStores inner) : IStores

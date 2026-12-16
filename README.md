@@ -580,6 +580,24 @@ var inPostgres = new PostgresMemory(
 Leave the store's connection lifetime at Marten's default, for the memory reads side by side through one session
 ([ADR-0060](docs/adr/0060-a-point-read-on-postgres-sends-one-command.md)).
 
+Hand the replica's Marten store first, and the replica answers the recall:
+
+```csharp
+var inPostgres = new PostgresMemory(
+    replicaStore,
+    primaryStore,
+    new EmptyWarps(),
+    new ProcessGuard(
+        new SemaphoreSlim(20, 20)
+    ),
+    new ShopBlueprint()
+);
+```
+
+A branch reads and commits on the primary, so a decision rests on current data. Map every entity alike in both
+stores, and the primary creates every table for the replica. Make each warp of the primary's store, for a commit
+asks its queries again ([ADR-0061](docs/adr/0061-a-postgres-memory-reads-on-a-replica.md)).
+
 Pool sizes and settings: [ADR-0027](docs/adr/0027-a-postgres-memory-is-composed-from-a-connection-string.md),
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md).
 
