@@ -48,8 +48,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     // Marten's session spends time quadratic in the documents it deletes one by one.
     private const int MIN_BULK_REMOVALS = 16;
 
-    /// <summary>The upsert signature Marten gives a table that keeps no column beyond its document.</summary>
-    private const string PLAIN_UPSERT_SIGNATURE = "doc jsonb, docdotnettype character varying, docid uuid, docversion uuid";
+    /// <summary>The arguments Marten gives the upsert function of every table, in alphabetical order.</summary>
+    private const string DOCUMENT_ARGUMENTS = "doc,docdotnettype,docid,docversion";
 
     /// <summary>Queues the saves and the removals in the session, resting on the reads.</summary>
     private static async Task Write(
@@ -98,7 +98,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         // scans it, so that n saves read n²/2 rows; it is dropped, and planned anew with scans ruled out.
         session.QueueSqlCommand("set local enable_seqscan = off");
         session.QueueSqlCommand("discard plans");
-        if (await TakesDocumentAlone(session, mapping))
+        if (await IsFilledFromDocument(session, mapping))
             QueueUpserts(session, identity, mapping, saved);
         else
             QueueEach(session, identity, saved, []);
@@ -171,24 +171,36 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// <summary>The name Marten records for the entity, empty where .NET gives it none.</summary>
     private static string ClassName(T entity) => entity!.GetType().FullName ?? string.Empty;
 
-    /// <summary>
-    /// Whether the upsert function takes the document alone, as it does for a table without tenants or further
-    /// columns.
-    /// </summary>
-    private static async Task<bool> TakesDocumentAlone(IDocumentSession session, IDocumentType mapping) =>
-        mapping.TenancyStyle != TenancyStyle.Conjoined && await UpsertsTheDocumentAlone(session, mapping);
+    /// <summary>Whether the document alone fills every column of its table, as it does without tenants.</summary>
+    private static async Task<bool> IsFilledFromDocument(IDocumentSession session, IDocumentType mapping) =>
+        mapping.TenancyStyle != TenancyStyle.Conjoined
+            && mapping.DuplicatedFields.All(field =>
+                !field.OnlyForSearching
+                    && new IsKeptInColumn(field.Members[^1])
+                        .Holds()
+            )
+            && await UpsertsMembersAlone(session, mapping);
 
-    /// <summary>Whether the upsert function the database holds takes the document alone.</summary>
-    private static async Task<bool> UpsertsTheDocumentAlone(IDocumentSession session, IDocumentType mapping)
+    /// <summary>Whether the upsert function the database holds takes the document and its members alone.</summary>
+    private static async Task<bool> UpsertsMembersAlone(IDocumentSession session, IDocumentType mapping)
     {
         var query = new NpgsqlCommand(
-            "select pg_get_function_identity_arguments(p.oid) from pg_proc p "
+            "select array_to_string(p.proargnames, ',') from pg_proc p "
             + "join pg_namespace n on n.oid = p.pronamespace where n.nspname = @schema and p.proname = @function"
         );
         query.Parameters.AddWithValue("schema", mapping.UpsertFunction.Schema);
         query.Parameters.AddWithValue("function", mapping.UpsertFunction.Name);
         await using var rows = await session.ExecuteReaderAsync(query);
-        return await rows.ReadAsync() && rows.GetString(0) == PLAIN_UPSERT_SIGNATURE;
+        return await rows.ReadAsync()
+            && rows.GetString(0)
+                .Split(',')
+                .ToHashSet()
+                .SetEquals(
+                    DOCUMENT_ARGUMENTS.Split(',')
+                        .Concat(
+                            mapping.DuplicatedFields.Select(field => $"arg_{field.ColumnName}")
+                        )
+                );
     }
 
     /// <summary>The query narrowed by every condition.</summary>

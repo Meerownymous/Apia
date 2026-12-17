@@ -528,8 +528,9 @@ new EntityBlueprint<Follow>(
 );
 ```
 
-An index makes a read faster. The answer stays the same. Details:
-[ADR-0043](docs/adr/0043-an-index-stands-in-the-blueprint-beside-the-id.md).
+An index makes a read faster. The answer stays the same. On Postgres an indexed member gets a column of its own, so a
+warp counts by the index alone. Details: [ADR-0043](docs/adr/0043-an-index-stands-in-the-blueprint-beside-the-id.md),
+[ADR-0064](docs/adr/0064-an-indexed-member-has-a-column-on-postgres.md).
 
 ### Blobs
 
