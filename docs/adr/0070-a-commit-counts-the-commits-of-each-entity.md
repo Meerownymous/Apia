@@ -8,8 +8,8 @@ Amends guardrail 4 of [ADR-0004](0004-commit-protects-query-decisions-by-answer-
 
 ## Decision
 
-A memory counts, for each entity, the commits that wrote it (`ICommitCounts`). The commit raises the count in its one
-step, along with the writes.
+A memory counts, for each entity, the commits that wrote it (`ICommitCounts`). A commit raises the count along with
+its writes.
 
 - Revisions are left out, for each moves with its entity.
 - A commit that writes nothing raises nothing, and so does a Stale one.
@@ -20,13 +20,15 @@ step, along with the writes.
 
 ## Why
 
-A reader learns from the count whether an entity was written since it last looked. The commit compares nothing by it.
+We want to know if an entity was written since we last read it, without reading it again.
 
 ## Consequences
 
 - A Postgres commit sends one command more for each entity it writes, in the same batch.
+- A bundle of Postgres commits raises each count once
+  ([ADR-0069](0069-postgres-commits-that-wait-together-write-as-one.md)).
 - The first commit of a Postgres memory creates the table on a connection of its own (`CountTableCreatingCommit`).
-- The recall reads its counts where it reads its entities, on a replica too.
+- The recall reads its counts where it reads its entities.
 
 ## Rejected
 

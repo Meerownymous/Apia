@@ -534,21 +534,6 @@ dotnet run -c Release -- "$POSTGRES" 50000
 With each commit we write one transaction on one database primary. If we need more writes than it carries, across regions
 or shards, one memory is too small ([ADR-0008](docs/adr/0008-four-seams-one-transaction.md)).
 
-### A seldom written entity is read once
-
-Posts are read all day and written now and then. A memory answers their reads again, until a commit writes a post:
-
-```csharp
-new EntityBlueprint<Post>(post => post.PostId)
-    .SeldomWritten()
-```
-
-A read of all 1 000 posts takes 0.4 ms on Postgres, where it took 3.5 ms: it only asks how many commits wrote posts.
-Details: [ADR-0065](docs/adr/0065-a-store-remembers-its-answers-while-the-commit-count-stands.md).
-
-Behind Postgres replicas that lag apart, an entity stays plain: one replica may count a commit another lacks, and the
-old entity would stay remembered.
-
 ---
 
 ## Branches and stale commits
@@ -706,6 +691,21 @@ var nightly = recall.Entities<Poster>()
 
 We read and search the details like every other entity. With the `BlobFeature` we say where the raw data lies. Details:
 [ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md).
+
+### A seldom written entity is read once
+
+If we read posts all day and write them now and then, we mark them as seldom written. The memory then answers a
+read again, until a commit writes a post.
+
+```csharp
+// We let the memory answer again, until a commit writes a post.
+new EntityBlueprint<Post>(post => post.PostId)
+    .SeldomWritten()
+```
+
+A read of all 1,000 posts takes 0.4 ms on Postgres, where it took 3.5 ms. The memory only asks how many commits wrote
+posts. Details: [ADR-0070](docs/adr/0070-a-commit-counts-the-commits-of-each-entity.md),
+[ADR-0071](docs/adr/0071-a-store-remembers-its-answers-while-the-commit-count-stands.md).
 
 ## Postgres
 

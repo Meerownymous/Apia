@@ -7,26 +7,26 @@ status: accepted
 ## Decision
 
 `RememberingStore<T>` answers a read by id and a read of all entities again with what it answered before. It does so
-while the commit count of its entity stands ([ADR-0064](0064-a-commit-counts-the-commits-of-each-entity.md)). Where
-the count moved, it forgets everything and asks the inner store.
+while the commit count of its entity stands ([ADR-0070](0070-a-commit-counts-the-commits-of-each-entity.md)). Where
+the count moved, it forgets all and asks the inner store.
 
-- Each read asks the count first, so an answer is never older than its count.
-- A read of all entities is remembered once it was read to its end.
+- Each read takes the count and the answer from one state of the data (`ICountedReads`), on Postgres one
+  transaction.
+- A read of all entities is remembered once read to its end.
 - `Versions`, `Matching` and `Write` go to the inner store.
 - An entity takes it with its blueprint: `new EntityBlueprint<Post>(post => post.PostId).SeldomWritten()`.
 
 ## Why
 
-A memory that serves the same entities again and again reads them once.
+We do not want to read the same entities from storage again if nobody has written them since.
 
 ## Consequences
 
 - A read of all entities gains on File and Postgres: one count stands in for the stream.
-- A read by id gains nothing measurable: the count costs about as much as the read.
+- A read by id gains nothing measurable: the count costs as much as the read.
 - A branch compares every read by id at commit, so a remembered answer that a commit overtook still turns it Stale.
-- What a memory remembers lives as long as the memory.
-- Behind a pool of replicas, a count may run ahead of its entity, which then stays remembered until the next
-  commit.
+- What a memory remembers lives as long as it does.
+- Behind replicas that lag apart, the count and its entity come from one replica.
 
 ## Rejected
 
