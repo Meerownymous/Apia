@@ -124,7 +124,7 @@ We do not want half a change to be stored if something fails on the way. So if o
 
 ## Test both
 
-Now we test both use cases together, in milliseconds and without a database:
+Now we test both use cases together. We test in RAM, so it is fast and needs no database:
 
 ```csharp
 [Fact]
