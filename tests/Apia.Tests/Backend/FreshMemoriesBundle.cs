@@ -1,3 +1,4 @@
+using Apia.Memory.Store;
 using Xunit;
 
 namespace Apia.Tests.Backend;
@@ -14,8 +15,12 @@ public sealed class FreshMemoriesBundle : TheoryData<IFreshMemories>
         Add(new PostStoreRamMemories());
         Add(new FreshFileMemories());
         Add(new PostStoreFileMemories());
-        Add(new RememberedPostRamMemories());
-        Add(new RememberedPostFileMemories());
+        Add(
+            new FreshRamMemories([new SeldomWrittenFeature()])
+        );
+        Add(
+            new FreshFileMemories([new SeldomWrittenFeature()])
+        );
         Add(
             Postgres(Connection(), connection => new FreshPostgresMemories(connection))
         );
@@ -26,7 +31,14 @@ public sealed class FreshMemoriesBundle : TheoryData<IFreshMemories>
             Postgres(Connection(), connection => new ReplicaPostgresMemories(connection))
         );
         Add(
-            Postgres(Connection(), connection => new RememberedPostPostgresMemories(connection))
+            Postgres(
+                Connection(),
+                connection =>
+                    new FreshPostgresMemories(
+                        connection,
+                        [new SeldomWrittenFeature()]
+                    )
+            )
         );
     }
 
