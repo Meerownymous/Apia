@@ -640,19 +640,6 @@ to it.
 
 - A pattern or a bad spot that is pointed out is applied to every place, and written down here and in `claude.md`.
 - A crash found on the way is fixed in the same change.
-- A problem found on the way is solved in the change at hand. A new issue is filed when the user asks for one.
-- A report asks as a decision only what the user has to choose, with the choices. What is settled, chosen already or a limit stands as a note.
-- A decision asked of the user opens with why we do the work, whether we reach that goal, and where we fall short. The choices follow.
-- A grilling asks one question a round, with a recommendation, and waits for the answer.
-- A question that rests on an ADR or another doc quotes the passage it rests on.
-- An answer to the user gives the essential in a few short sentences of everyday words, and more on request. It follows `docs/writing.md`, in German as in English.
-- A new shape of code is shown as a short snippet, and building starts after the user's yes. An agreed design is built as agreed, and a reason to change it goes to the user first.
-- A brief to a subagent names the goal, the limits and the rules, and leaves the solution open. Work that changes an interface comes back as a sketch first.
-- A rule, a correction or a preference of the user is written into the repo, in the file it belongs to. The memory of an agent stays empty.
-- The External Memory Pattern as the user tells it is the target, and the code lags behind it. Where the two differ, a report names a gap in the code.
-- Apia is in alpha and runs in no production database, so a change takes the better stored format without a migration.
-- A finished change is checked out, detached, in the main checkout, where the user reads it in Rider, and is pushed after they have looked. Where the main checkout holds uncommitted changes, the agent asks first.
-- Reading the state of the machine beyond the project, such as the battery, power settings or processes, waits for the user's yes. The project, its builds, its tests and its Postgres stay free.
 
 ## Analyzers
 
