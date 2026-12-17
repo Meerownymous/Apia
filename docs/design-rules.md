@@ -48,6 +48,7 @@ build checks; a review holds the rest.
   `#pragma warning disable APIA1016` around the one statement that touches it, and a comment above names the API:
   `ShownValuesIdentity.IsAbsent`.
 - Elsewhere an outcome is a `OneOf`. `Match` answers it, and a value becomes one by implicit conversion.
+- Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
 - Generic parameters go without `where T : notnull`, unless a third-party API demands it.
 
 ## Names

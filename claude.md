@@ -31,6 +31,7 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 
 - No null. It stays at the border of a third-party API and is replaced there at once. The border is marked by `#pragma warning disable APIA1016` around the one statement that touches it, and a comment above names the API.
 - An outcome is a `OneOf`: answer it with `Match` (never `IsT0`, `AsT0`), and let a value become one by implicit conversion.
+- Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
 - No `where T : notnull`, unless a third-party API demands it.
 
 ## Names
