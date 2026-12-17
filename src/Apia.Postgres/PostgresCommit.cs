@@ -24,6 +24,43 @@ public sealed class PostgresCommit(
         await CreateTables(store, identities, changeStagingStores, staged);
         await using var connection = store.Storage.Database.CreateConnection();
         await connection.OpenAsync();
+        var addedStores = new List<Type>();
+        OneOf<Committed, Stale> published;
+        try
+        {
+            published = await Published(
+                store,
+                connection,
+                identities,
+                new PresenceNotingStagingStores(changeStagingStores, addedStores),
+                staged
+            );
+        }
+        finally
+        {
+            // A pool may hand its connections on unreset, and an added store may leave settings behind on this one.
+            if (addedStores.Count > 0 && connection.State == ConnectionState.Open)
+                await Reset(connection);
+        }
+        return published;
+    })
+{
+    /// <summary>The commands that put a session back as it was opened, those that Npgsql sends ahead of a reuse.</summary>
+    private const string SESSION_RESET =
+        "set session authorization default; reset all; close all; unlisten *; select pg_advisory_unlock_all(); "
+        + "discard sequences; discard temp";
+
+    /// <summary>
+    /// The outcome of the staged changes, written in one serializable transaction on the connection.
+    /// </summary>
+    private static async Task<OneOf<Committed, Stale>> Published(
+        IDocumentStore store,
+        NpgsqlConnection connection,
+        IIdentities identities,
+        IChangeStagingStores<IDocumentSession> changeStagingStores,
+        IStagings staged
+    )
+    {
         // The transaction is opened here, so whatever Marten writes lands only when it is committed here.
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.Serializable);
         await using var session = store.LightweightSession(
@@ -40,9 +77,15 @@ public sealed class PostgresCommit(
             committed => Publish(session, connection, transaction, committed),
             stale => Task.FromResult<OneOf<Committed, Stale>>(stale)
         );
+    }
 
-    })
-{
+    /// <summary>Puts the session of the connection back as it was opened.</summary>
+    private static async Task Reset(NpgsqlConnection connection)
+    {
+        await using var reset = new NpgsqlCommand(SESSION_RESET, connection);
+        await reset.ExecuteNonQueryAsync();
+    }
+
     /// <summary>Creates the tables of the staged documents and of every document the Marten store maps.</summary>
     private static async Task CreateTables(
         IDocumentStore store,
@@ -145,6 +188,22 @@ public sealed class PostgresCommit(
             { InnerException: { } one } => new[] { one },
             _ => Array.Empty<Exception>()
         };
+
+    /// <summary>The given change staging stores, noting every entity they hold a store for.</summary>
+    private sealed class PresenceNotingStagingStores(IChangeStagingStores<IDocumentSession> inner, ICollection<Type> documents)
+        : IChangeStagingStores<IDocumentSession>
+    {
+        public OneOf<IStore<T>, None> Store<T>(IDocumentSession session) =>
+            inner.Store<T>(session)
+                .Match(
+                    store =>
+                    {
+                        documents.Add(typeof(T));
+                        return OneOf<IStore<T>, None>.FromT0(store);
+                    },
+                    OneOf<IStore<T>, None>.FromT1
+                );
+    }
 
     /// <summary>The given change staging stores, noting every entity they hold none for.</summary>
     private sealed class AbsenceNotingStagingStores(IChangeStagingStores<IDocumentSession> inner, ICollection<Type> documents)
