@@ -91,24 +91,27 @@ public sealed class EntityBlueprintTests
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
-    public async Task Memory_AsksTheStoreOfPostsOnce_WhenTheirBlueprintIsSeldomWritten(ITheoryMemory backend)
+    public async Task Memory_ReadsAllPostsOnce_WhenTheirBlueprintIsSeldomWritten(ITheoryMemory backend)
     {
-        var askedIds = new List<IReadOnlyCollection<Guid>>();
+        var allReads = new List<Type>();
         var memory = new EntityBlueprint<Post>(
             post => post.PostId,
-            new IdNotingFeature(askedIds)
+            new AllReadNotingFeature(allReads)
         ).SeldomWritten()
             .In(backend);
-        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
-        var branch = memory.NewBranch();
-        await branch.Save(post);
-        await branch.Commit();
-        askedIds.Clear();
+        await memory.Commit(
+            branch =>
+                branch.Save(
+                    new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch)
+                )
+        );
+        allReads.Clear();
         foreach (var _ in Enumerable.Range(0, 3))
             await memory.Entities<Post>()
-                .Entity(post.PostId);
+                .All()
+                .ToListAsync();
 
-        Assert.Single(askedIds, ids => ids.Contains(post.PostId));
+        Assert.Single(allReads);
     }
 
     [SkippableTheory]

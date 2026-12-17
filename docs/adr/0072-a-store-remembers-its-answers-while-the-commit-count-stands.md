@@ -35,11 +35,11 @@ We do not want to read the same entities from storage again if nobody has writte
 
 ## Measured
 
-Reads of 1 000 posts, Debug, the medians of two runs, plain and through a remembering store:
+Reads of 1 000 posts, Debug, three rounds, plain and through a remembering store:
 
 | Read | Backend | Plain | Remembering |
 | --- | --- | --- | --- |
-| one post by id | every backend | read straight from the store | no change |
-| all 1 000 posts | Ram | 0.146 ms | 0.141–0.144 ms |
-| all 1 000 posts | File | 1.80–1.83 ms | 0.17 ms |
-| all 1 000 posts | Postgres | 3.4–3.6 ms | 0.40–0.56 ms |
+| one post by id | Postgres | 251–263 µs | 230–241 µs, straight from the store |
+| all 1 000 posts | Ram | 0.14–0.25 ms | 0.14–0.15 ms |
+| all 1 000 posts | File | 1.95–2.12 ms | 0.19–0.20 ms |
+| all 1 000 posts | Postgres | 2.33–2.97 ms | 0.54–0.59 ms |

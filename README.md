@@ -697,7 +697,7 @@ new EntityBlueprint<Post>(post => post.PostId)
     .SeldomWritten()
 ```
 
-A read of all 1,000 posts takes 0.4 ms on Postgres, where it took 3.5 ms. The memory only asks how many commits wrote
+A read of all 1,000 posts takes 0.55 ms on Postgres, where it took 2.6 ms. The memory only asks how many commits wrote
 posts. Details: [ADR-0071](docs/adr/0071-a-commit-counts-the-commits-of-each-entity.md),
 [ADR-0072](docs/adr/0072-a-store-remembers-its-answers-while-the-commit-count-stands.md).
 
