@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
-using OneOf;
 using Apia.Memory.Branch.Counts;
+using OneOf;
 
 namespace Apia.Memory.Store;
 
@@ -11,11 +11,11 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
     /// <summary>A count below every count of commits.</summary>
     private const long NO_COUNT = -1;
 
-    /// <summary>The given store, remembering its answers under the counts.</summary>
-    public RememberingStore(IStore<T> inner, ICommitCounts counts)
+    /// <summary>The given store, remembering the answers the reads give under the commit count beside them.</summary>
+    public RememberingStore(IStore<T> inner, ICountedReads reads)
         : this(
             inner,
-            counts,
+            reads,
             new StrongBox<RememberedAnswers>(
                 EmptyAnswers(NO_COUNT)
             )
@@ -23,45 +23,50 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
     {
     }
 
-    private RememberingStore(IStore<T> inner, ICommitCounts counts, StrongBox<RememberedAnswers> rememberedAnswers)
+    private RememberingStore(IStore<T> inner, ICountedReads reads, StrongBox<RememberedAnswers> rememberedAnswers)
         : base(
-            async id =>
-            {
-                // The count is read ahead of the store, so an answer is never older than the count it is remembered under.
-                var answers = Renewed(
-                    rememberedAnswers,
-                    await counts.Count<T>()
-                );
-                if (!answers.ById.TryGetValue(id, out var answer))
-                {
-                    answer = await inner.Entity(id);
-                    answers.ById[id] = answer;
-                }
-                return answer;
-            },
+            id =>
+                reads.Answer<T, OneOf<Versioned<T>, NotFound>>((count, stores) =>
+                    Entity(
+                        Renewed(rememberedAnswers, count),
+                        stores.Store<T>(),
+                        id
+                    )
+                ),
             inner.Versions,
-            () => All(inner, counts, rememberedAnswers),
+            () =>
+                reads.Entities<T>((count, stores) =>
+                    All(
+                        Renewed(rememberedAnswers, count),
+                        stores.Store<T>(),
+                        rememberedAnswers
+                    )
+                ),
             inner.Matching,
             inner.Write
         )
     {
     }
 
-    /// <summary>All entities, as remembered under their count or read from the store and remembered.</summary>
-    private static async IAsyncEnumerable<T> All(IStore<T> inner, ICommitCounts counts, StrongBox<RememberedAnswers> rememberedAnswers)
+    /// <summary>The entity under the id, as remembered among the answers or read from the store and remembered.</summary>
+    private static async Task<OneOf<Versioned<T>, NotFound>> Entity(RememberedAnswers answers, IStore<T> store, Guid id)
     {
-        var answers = Renewed(
-            rememberedAnswers,
-            await counts.Count<T>()
-        );
-        await foreach (var entity in
-            answers.All.Match(
-                entities => entities.ToAsyncEnumerable(),
-                _ => Remembered(inner.All(), rememberedAnswers, answers)
-            )
-        )
-            yield return entity;
+        if (!answers.ById.TryGetValue(id, out var answer))
+        {
+            answer = await store.Entity(id);
+            answers.ById[id] = answer;
+        }
+        return answer;
     }
+
+    /// <summary>All entities, as remembered among the answers or read from the store and remembered.</summary>
+    private static IAsyncEnumerable<T> All(
+        RememberedAnswers answers, IStore<T> store, StrongBox<RememberedAnswers> rememberedAnswers
+    ) =>
+        answers.All.Match(
+            entities => entities.ToAsyncEnumerable(),
+            _ => Remembered(store.All(), rememberedAnswers, answers)
+        );
 
     /// <summary>The entities, remembered as all of them once read to their end.</summary>
     private static async IAsyncEnumerable<T> Remembered(

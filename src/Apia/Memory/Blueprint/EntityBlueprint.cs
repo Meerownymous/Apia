@@ -1,7 +1,9 @@
 using System.Linq.Expressions;
 using Apia.Identity;
 using Apia.Indexes;
+using Apia.Memory.Branch.Counts;
 using Apia.Memory.Branch.Revisions;
+using Apia.Memory.Store;
 
 namespace Apia.Memory.Blueprint;
 
@@ -57,10 +59,14 @@ public sealed class EntityBlueprint<T> : BlueprintEnvelope
                     blueprint.Identities(),
                     blueprint.Imprinted(memory)
                 ),
-            (stores, counts) =>
+            (stores, reads) =>
                 feature.Imprinted<T>(
-                    blueprint.Imprinted(stores, counts),
-                    counts
+                    blueprint.Imprinted(stores, reads),
+                    // The feature reads through the stores as the blueprint ahead of it imprints them.
+                    new ImprintedCountedReads(
+                        reads,
+                        readStores => blueprint.Imprinted(readStores, reads)
+                    )
                 )
         )
     {
@@ -78,9 +84,26 @@ public sealed class EntityBlueprint<T> : BlueprintEnvelope
             () => indexes,
             memory =>
                 features.Aggregate(memory, (imprinted, feature) => feature.Imprinted<T>(identities, imprinted)),
-            (stores, counts) =>
-                features.Aggregate(stores, (imprintedStores, feature) => feature.Imprinted<T>(imprintedStores, counts))
+            (stores, reads) =>
+                ImprintedStores(
+                    features.ToArray(),
+                    stores,
+                    reads
+                )
         )
     {
     }
+
+    /// <summary>The stores imprinted with the features, each one reading through the stores as those ahead imprint them.</summary>
+    private static IStores ImprintedStores(IFeature[] features, IStores stores, ICountedReads reads) =>
+        features.Length == 0
+            ? stores
+            : features[^1]
+                .Imprinted<T>(
+                    ImprintedStores(features[..^1], stores, reads),
+                    new ImprintedCountedReads(
+                        reads,
+                        readStores => ImprintedStores(features[..^1], readStores, reads)
+                    )
+                );
 }

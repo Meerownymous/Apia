@@ -1,10 +1,11 @@
 using Apia.Memory.Store;
 using Marten;
+using Npgsql;
 using Apia.Memory.Branch.Counts;
 
 namespace Apia.Postgres;
 
-/// <summary>Commit counts in the table of a Marten store, where a raise queues an upsert into the given session.</summary>
+/// <summary>Commit counts in a table of a Marten session, where a raise queues an upsert into the session.</summary>
 public sealed class PostgresCommitCounts(IDocumentSession session) : ICommitCounts
 {
     /// <summary>The rows each entity's count is spread over.</summary>
@@ -13,9 +14,16 @@ public sealed class PostgresCommitCounts(IDocumentSession session) : ICommitCoun
 
     private const string TABLE_NAME = "apia_commit_counts";
 
-    public Task<long> Count<T>() =>
-        new RaiseForbiddingCommitCounts(session.DocumentStore)
-            .Count<T>();
+    public async Task<long> Count<T>()
+    {
+        var query = new NpgsqlCommand($"select coalesce(sum(count), 0)::bigint from {QualifiedTableName()} where entity = @entity");
+        query.Parameters.AddWithValue(
+            "entity",
+            EntityName(typeof(T))
+        );
+        await using var rows = await session.ExecuteReaderAsync(query);
+        return await rows.ReadAsync() ? rows.GetInt64(0) : 0;
+    }
 
     public Task Raise(IReadOnlyCollection<Type> entities)
     {

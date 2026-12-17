@@ -87,17 +87,21 @@ public sealed class FileMemory(
         var addedStores = new RememberingChangeStagingStores<IFileChangeSet>(
             new PublicationFinishingStagingStores(changeStagingStores, readers)
         );
+        var readStores = new IdentityVerifyingStores(
+            identities,
+            new OwnAndAddedStores<IFileChangeSet>(
+                new FileStores(directory, identities, indexes, changeSet, readers),
+                addedStores,
+                changeSet
+            )
+        );
         var verifyingStores = blueprint.Imprinted(
-            new IdentityVerifyingStores(
-                identities,
-                new OwnAndAddedStores<IFileChangeSet>(
-                    new FileStores(directory, identities, indexes, changeSet, readers),
-                    addedStores,
-                    changeSet
+            readStores,
+            new StoreCountedReads(
+                readStores,
+                new StoreCommitCounts(
+                    CountStore(directory, changeSet, readers)
                 )
-            ),
-            new StoreCommitCounts(
-                CountStore(directory, changeSet, readers)
             )
         );
         return new AsMemory(

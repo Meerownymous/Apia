@@ -13,5 +13,5 @@ public sealed class SeldomWrittenFeature : IFeature
 
     public IMemory Imprinted<T>(IIdentities identities, IMemory memory) => memory;
 
-    public IStores Imprinted<T>(IStores stores, ICommitCounts counts) => new RememberingStores<T>(stores, counts);
+    public IStores Imprinted<T>(IStores stores, ICountedReads reads) => new RememberingStores<T>(stores, reads);
 }

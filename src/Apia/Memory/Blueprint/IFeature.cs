@@ -14,5 +14,5 @@ public interface IFeature
     IMemory Imprinted<T>(IIdentities identities, IMemory memory);
 
     /// <summary>The given stores, the store of the entity imprinted with this feature.</summary>
-    IStores Imprinted<T>(IStores stores, ICommitCounts counts);
+    IStores Imprinted<T>(IStores stores, ICountedReads reads);
 }

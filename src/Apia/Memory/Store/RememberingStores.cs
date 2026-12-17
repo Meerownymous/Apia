@@ -3,12 +3,12 @@ using Apia.Memory.Branch.Counts;
 namespace Apia.Memory.Store;
 
 /// <summary>The given stores, whose store of the entity remembers its answers while its commit count stands.</summary>
-public sealed class RememberingStores<TEntity>(IStores inner, ICommitCounts counts) : IStores
+public sealed class RememberingStores<TEntity>(IStores inner, ICountedReads reads) : IStores
 {
     private readonly Lazy<IStore<TEntity>> rememberingStore = new(() =>
         new RememberingStore<TEntity>(
             inner.Store<TEntity>(),
-            counts
+            reads
         )
     );
 

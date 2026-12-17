@@ -65,22 +65,26 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
         );
         // The stores of the memory itself change in a publication alone. An added store may change at any point of a
         // commit, so its reads take the turn of the commits.
-        var verifyingStores = blueprint.Imprinted(
-            new IdentityVerifyingStores(
-                identities,
-                new OwnAndAddedStores<IWritingChangeSet>(
-                    new TurnTakingStores(
-                        new PublicationAwaitingGuard(publication),
-                        ownStores
-                    ),
-                    new TurnTakingStagingStores<IWritingChangeSet>(commits, addedStores),
-                    changeSet
-                )
-            ),
-            new StoreCommitCounts(
-                new TurnTakingStore<CommitCount>(
+        var readStores = new IdentityVerifyingStores(
+            identities,
+            new OwnAndAddedStores<IWritingChangeSet>(
+                new TurnTakingStores(
                     new PublicationAwaitingGuard(publication),
-                    countStore
+                    ownStores
+                ),
+                new TurnTakingStagingStores<IWritingChangeSet>(commits, addedStores),
+                changeSet
+            )
+        );
+        var verifyingStores = blueprint.Imprinted(
+            readStores,
+            new StoreCountedReads(
+                readStores,
+                new StoreCommitCounts(
+                    new TurnTakingStore<CommitCount>(
+                        new PublicationAwaitingGuard(publication),
+                        countStore
+                    )
                 )
             )
         );

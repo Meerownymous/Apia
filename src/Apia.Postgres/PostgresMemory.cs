@@ -303,19 +303,24 @@ public sealed class PostgresMemory : MemoryEnvelope
         return new AsMemory(
             new AsRecall(
                 new AllStoredEntities(
-                    // The counts are read where the stores read, so a lagging replica answers with the counts it holds.
                     blueprint.Imprinted(
                         // A replica takes no table, so the primary creates each missing one, and replication carries it
                         // over.
                         ReadOnlyStores(recallDocuments, memorizingDocuments, identities, changeStagingStores),
-                        new RaiseForbiddingCommitCounts(recallDocuments)
+                        new PostgresCountedReads(
+                            recallDocuments,
+                            session => SessionStores(session, memorizingDocuments, identities, changeStagingStores)
+                        )
                     )
                 )
             ),
             new StoreMemorizing(
                 blueprint.Imprinted(
                     stores,
-                    new RaiseForbiddingCommitCounts(memorizingDocuments)
+                    new PostgresCountedReads(
+                        memorizingDocuments,
+                        session => SessionStores(session, memorizingDocuments, identities, changeStagingStores)
+                    )
                 ),
                 identities,
                 new RetryingCommit(
@@ -351,6 +356,21 @@ public sealed class PostgresMemory : MemoryEnvelope
                     identities,
                     changeStagingStores
                 )
+            )
+        );
+
+    /// <summary>The stores that read Marten's tables through the session, each missing table created ahead.</summary>
+    private static IStores SessionStores(
+        IDocumentSession session,
+        IDocumentStore memorizingDocuments,
+        IIdentities identities,
+        IChangeStagingStores<IDocumentSession> changeStagingStores
+    ) =>
+        new IdentityVerifyingStores(
+            identities,
+            new TableCreatingStores(
+                memorizingDocuments,
+                new PostgresStores(session, identities, changeStagingStores)
             )
         );
 

@@ -17,11 +17,11 @@ public sealed class CommitCountTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Count_CountsEachCommitThatWroteTheEntity(IFreshMemories memories)
     {
-        var notedCounts = new List<ICommitCounts>();
+        var notedReads = new List<ICountedReads>();
         var memory = memories.Memory(
             new EmptyWarps(),
             [
-                new CommitCountsNotingFeature(notedCounts)
+                new CountedReadsNotingFeature(notedReads)
             ]
         );
         var post = AnyPost();
@@ -29,34 +29,40 @@ public sealed class CommitCountTests
         await Commit(memory, branch => branch.Save(post with { Content = "rewritten" }));
         await Commit(memory, branch => branch.Delete<Post>(post.PostId));
 
-        Assert.Equal(3, await notedCounts[0].Count<Post>());
+        Assert.Equal(
+            3,
+            await PostCount(notedReads[0])
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Count_IsZero_BeforeTheFirstCommit(IFreshMemories memories)
     {
-        var notedCounts = new List<ICommitCounts>();
+        var notedReads = new List<ICountedReads>();
         await memories.Memory(
             new EmptyWarps(),
             [
-                new CommitCountsNotingFeature(notedCounts)
+                new CountedReadsNotingFeature(notedReads)
             ]
         ).Entities<Post>()
             .Entity(Guid.NewGuid());
 
-        Assert.Equal(0, await notedCounts[0].Count<Post>());
+        Assert.Equal(
+            0,
+            await PostCount(notedReads[0])
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Count_StandsStill_WhenACommitWritesNothing(IFreshMemories memories)
     {
-        var notedCounts = new List<ICommitCounts>();
+        var notedReads = new List<ICountedReads>();
         var memory = memories.Memory(
             new EmptyWarps(),
             [
-                new CommitCountsNotingFeature(notedCounts)
+                new CountedReadsNotingFeature(notedReads)
             ]
         );
         var post = AnyPost();
@@ -68,18 +74,21 @@ public sealed class CommitCountTests
                     .Entity(post.PostId)
         );
 
-        Assert.Equal(1, await notedCounts[0].Count<Post>());
+        Assert.Equal(
+            1,
+            await PostCount(notedReads[0])
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Count_StandsStill_WhenACommitWritesAnotherEntity(IFreshMemories memories)
     {
-        var notedCounts = new List<ICommitCounts>();
+        var notedReads = new List<ICountedReads>();
         var memory = memories.Memory(
             new EmptyWarps(),
             [
-                new CommitCountsNotingFeature(notedCounts)
+                new CountedReadsNotingFeature(notedReads)
             ]
         );
         await Commit(memory, branch => branch.Save(AnyPost()));
@@ -91,18 +100,21 @@ public sealed class CommitCountTests
                 )
         );
 
-        Assert.Equal(1, await notedCounts[0].Count<Post>());
+        Assert.Equal(
+            1,
+            await PostCount(notedReads[0])
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Count_StandsStill_WhenTheCommitIsStale(IFreshMemories memories)
     {
-        var notedCounts = new List<ICommitCounts>();
+        var notedReads = new List<ICountedReads>();
         var memory = memories.Memory(
             new EmptyWarps(),
             [
-                new CommitCountsNotingFeature(notedCounts)
+                new CountedReadsNotingFeature(notedReads)
             ]
         );
         var post = AnyPost();
@@ -114,18 +126,21 @@ public sealed class CommitCountTests
         await staleBranch.Save(post with { Content = "stale" });
         await staleBranch.Commit();
 
-        Assert.Equal(2, await notedCounts[0].Count<Post>());
+        Assert.Equal(
+            2,
+            await PostCount(notedReads[0])
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Count_CountsEveryCommit_WhenCommitsRaceToWriteTheEntity(IFreshMemories memories)
     {
-        var notedCounts = new List<ICommitCounts>();
+        var notedReads = new List<ICountedReads>();
         var memory = memories.Memory(
             new EmptyWarps(),
             [
-                new CommitCountsNotingFeature(notedCounts)
+                new CountedReadsNotingFeature(notedReads)
             ]
         );
         var racingBranches = Enumerable.Range(0, RACING_BRANCHES)
@@ -146,7 +161,10 @@ public sealed class CommitCountTests
         release.SetResult();
         await Task.WhenAll(commits);
 
-        Assert.Equal(RACING_BRANCHES, await notedCounts[0].Count<Post>());
+        Assert.Equal(
+            RACING_BRANCHES,
+            await PostCount(notedReads[0])
+        );
     }
 
     private const int RACING_BRANCHES = 8;
@@ -161,4 +179,7 @@ public sealed class CommitCountTests
         await step(branch);
         await branch.Commit();
     }
+
+    /// <summary>The commit count of posts the reads give.</summary>
+    private static Task<long> PostCount(ICountedReads reads) => reads.Answer<Post, long>((count, _) => Task.FromResult(count));
 }

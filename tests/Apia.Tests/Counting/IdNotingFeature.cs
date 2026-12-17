@@ -13,5 +13,5 @@ public sealed class IdNotingFeature(List<IReadOnlyCollection<Guid>> askedIds) : 
 
     public IMemory Imprinted<T>(IIdentities identities, IMemory memory) => memory;
 
-    public IStores Imprinted<T>(IStores stores, ICommitCounts counts) => new IdNotingStores(stores, askedIds);
+    public IStores Imprinted<T>(IStores stores, ICountedReads reads) => new IdNotingStores(stores, askedIds);
 }
