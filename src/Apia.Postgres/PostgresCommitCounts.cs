@@ -8,9 +8,9 @@ public sealed class PostgresCommitCounts(IDocumentSession session, ICountTable t
 {
     public Task<long> Count<T>() => table.Count<T>(session);
 
-    public Task Raise(IReadOnlyCollection<Type> entities)
+    public Task Raise<T>()
     {
-        table.Raise(session, entities);
+        table.Raise<T>(session);
         return Task.CompletedTask;
     }
 }

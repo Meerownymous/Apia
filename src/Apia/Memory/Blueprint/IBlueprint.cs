@@ -19,7 +19,4 @@ public interface IBlueprint
 
     /// <summary>The given stores, the store of each entity imprinted with its features.</summary>
     IStores Imprinted(IStores stores, ICountedReads reads);
-
-    /// <summary>The entities whose commits a memory of these entities counts.</summary>
-    IReadOnlyCollection<Type> CountedEntities();
 }

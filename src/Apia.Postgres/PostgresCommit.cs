@@ -1,5 +1,6 @@
 using System.Data;
 using Apia.Identity;
+using Apia.Memory.Blueprint;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Branch.Counts;
@@ -20,7 +21,8 @@ public sealed class PostgresCommit(
     IDocumentStore store,
     IIdentities identities,
     IChangeStagingStores<IDocumentSession> changeStagingStores,
-    Func<IDocumentSession, ICommitCounts> sessionAsCounts
+    IBlueprint blueprint,
+    ICountTable table
 )
     : CommitEnvelope(async staged =>
     {
@@ -37,7 +39,8 @@ public sealed class PostgresCommit(
                 connection,
                 identities,
                 new PresenceNotingStagingStores(changeStagingStores, addedStores),
-                sessionAsCounts,
+                blueprint,
+                table,
                 staged
             );
         }
@@ -63,7 +66,8 @@ public sealed class PostgresCommit(
         NpgsqlConnection connection,
         IIdentities identities,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
-        Func<IDocumentSession, ICommitCounts> sessionAsCounts,
+        IBlueprint blueprint,
+        ICountTable table,
         IStagings staged
     )
     {
@@ -75,9 +79,16 @@ public sealed class PostgresCommit(
         // A scan of a table takes a predicate lock on all of it, and every commit that writes there then refuses this
         // one. Read through the keys, the transaction depends on the rows it reads alone.
         session.QueueSqlCommand("set local enable_seqscan = off");
+        var stores = new PostgresStores(session, identities, changeStagingStores);
+        // The stores of a seldom written entity queue the raise of its count into the transaction of the commit.
         var outcome = await new StoreCommit(
-            new PostgresStores(session, identities, changeStagingStores),
-            sessionAsCounts(session)
+            blueprint.Imprinted(
+                stores,
+                new StoreCountedReads(
+                    stores,
+                    new PostgresCommitCounts(session, table)
+                )
+            )
         ).Write(staged);
         // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.
         return await outcome.Match(

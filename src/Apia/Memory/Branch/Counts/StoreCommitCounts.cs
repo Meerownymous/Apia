@@ -13,29 +13,18 @@ public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
             CountId(typeof(T))
         ).Match(stored => stored.Entity.Count, _ => 0L);
 
-    public async Task Raise(IReadOnlyCollection<Type> entities)
+    public async Task Raise<T>()
     {
-        var countRaises = new List<CountRaise>();
-        foreach (var named in
-            entities.GroupBy(CountId)
-        )
-            countRaises.Add(
-                new CountRaise(
-                    named.Key,
-                    named.Count(),
-                    await store.Entity(named.Key)
-                )
-            );
-        // The write rests on the counts it raised, so a count that moves meanwhile refuses it.
-        if (countRaises.Count > 0)
-            await store.Write(
-                Raised(countRaises),
-                [],
-                new Reads(
-                    FoundVersions(countRaises),
-                    AbsentIds(countRaises)
-                )
-            );
+        var id = CountId(typeof(T));
+        var found = await store.Entity(id);
+        // The write rests on the count it raised, so a count that moves meanwhile refuses it.
+        await store.Write(
+            [
+                Raised(id, found)
+            ],
+            [],
+            FoundReads(id, found)
+        );
     }
 
     /// <summary>The id of the count of the entity, the same in every process.</summary>
@@ -46,33 +35,17 @@ public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
             )
         );
 
-    /// <summary>Each count raised by its raise, a first count where none was stored.</summary>
-    private static IReadOnlyCollection<CommitCount> Raised(IEnumerable<CountRaise> counts) =>
-        counts.Select(count =>
-            count.Found.Match(
-                stored => stored.Entity with { Count = stored.Entity.Count + count.Commits },
-                _ => new CommitCount(count.Id, count.Commits)
-            )
-        ).ToList();
+    /// <summary>The count found under the id, raised by one, or a first count where none was stored.</summary>
+    private static CommitCount Raised(Guid id, OneOf<Versioned<CommitCount>, NotFound> found) =>
+        found.Match(
+            stored => stored.Entity with { Count = stored.Entity.Count + 1 },
+            _ => new CommitCount(id, 1)
+        );
 
-    /// <summary>The version of each stored count, by its id.</summary>
-    private static IReadOnlyDictionary<Guid, Guid> FoundVersions(IEnumerable<CountRaise> counts) =>
-        counts.SelectMany(count =>
-            count.Found.Match<IEnumerable<KeyValuePair<Guid, Guid>>>(
-                stored => [new(stored.Entity.Id, stored.Version)],
-                _ => []
-            )
-        ).ToDictionary();
-
-    /// <summary>The ids of the counts that were never stored.</summary>
-    private static IReadOnlyCollection<Guid> AbsentIds(IEnumerable<CountRaise> counts) =>
-        counts.SelectMany(count =>
-            count.Found.Match<IEnumerable<Guid>>(
-                _ => [],
-                _ => [count.Id]
-            )
-        ).ToList();
-
-    /// <summary>The count stored under the id, or its absence, and what it is raised by.</summary>
-    private sealed record CountRaise(Guid Id, int Commits, OneOf<Versioned<CommitCount>, NotFound> Found);
+    /// <summary>The read of the count under the id: its version where it was stored, its absence otherwise.</summary>
+    private static Reads FoundReads(Guid id, OneOf<Versioned<CommitCount>, NotFound> found) =>
+        found.Match(
+            stored => new Reads(new Dictionary<Guid, Guid> { [id] = stored.Version }, []),
+            _ => new Reads(new Dictionary<Guid, Guid>(), [id])
+        );
 }

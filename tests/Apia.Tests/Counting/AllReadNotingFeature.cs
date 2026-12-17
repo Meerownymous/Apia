@@ -14,6 +14,4 @@ public sealed class AllReadNotingFeature(List<Type> allReads) : IFeature
     public IMemory Imprinted<T>(IIdentities identities, IMemory memory) => memory;
 
     public IStores Imprinted<T>(IStores stores, ICountedReads reads) => new AllReadNotingStores(stores, allReads);
-
-    public IReadOnlyCollection<Type> CountedEntities<T>() => [];
 }

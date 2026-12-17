@@ -5,5 +5,5 @@ public abstract class CommitCountsEnvelope(ICommitCounts inner) : ICommitCounts
 {
     public Task<long> Count<T>() => inner.Count<T>();
 
-    public Task Raise(IReadOnlyCollection<Type> entities) => inner.Raise(entities);
+    public Task Raise<T>() => inner.Raise<T>();
 }

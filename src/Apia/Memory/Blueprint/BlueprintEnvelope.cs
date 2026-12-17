@@ -10,16 +10,12 @@ public abstract class BlueprintEnvelope(
     Func<IIdentities> identities,
     Func<IIndexes> indexes,
     Func<IMemory, IMemory> memoryAsImprinted,
-    Func<IStores, ICountedReads, IStores> imprintedStores,
-    Func<IReadOnlyCollection<Type>> countedEntities
+    Func<IStores, ICountedReads, IStores> imprintedStores
 )
     : IBlueprint
 {
     /// <summary>The blueprint that answers as the one given.</summary>
-    public BlueprintEnvelope(IBlueprint inner)
-        : this(inner.Identities, inner.Indexes, inner.Imprinted, inner.Imprinted, inner.CountedEntities)
-    {
-    }
+    public BlueprintEnvelope(IBlueprint inner) : this(inner.Identities, inner.Indexes, inner.Imprinted, inner.Imprinted) { }
 
     /// <summary>The given blueprints as one.</summary>
     public BlueprintEnvelope(params IBlueprint[] inner)
@@ -36,6 +32,4 @@ public abstract class BlueprintEnvelope(
     public IMemory Imprinted(IMemory memory) => memoryAsImprinted(memory);
 
     public IStores Imprinted(IStores stores, ICountedReads reads) => imprintedStores(stores, reads);
-
-    public IReadOnlyCollection<Type> CountedEntities() => countedEntities();
 }

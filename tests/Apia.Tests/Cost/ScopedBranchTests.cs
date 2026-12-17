@@ -1,4 +1,3 @@
-using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
@@ -11,7 +10,6 @@ using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Scoping;
 using Xunit;
-using Apia.Memory.Branch.Counts;
 
 namespace Apia.Tests.Cost;
 
@@ -88,15 +86,7 @@ public sealed class ScopedBranchTests
                 guard,
                 new WritingPublishingCommit(
                     changeSet,
-                    new StoreCommit(
-                        stores,
-                        new StoreCommitCounts(
-                            new RamStore<CommitCount>(
-                                new AsIdentity<CommitCount>(count => count.Id),
-                                changeSet
-                            )
-                        )
-                    )
+                    new StoreCommit(stores)
                 )
             )
         );

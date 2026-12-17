@@ -9,5 +9,5 @@ public abstract class CountTableEnvelope(ICountTable inner) : ICountTable
 
     public Task<long> Count<T>(IDocumentSession session) => inner.Count<T>(session);
 
-    public void Raise(IDocumentSession session, IReadOnlyCollection<Type> entities) => inner.Raise(session, entities);
+    public void Raise<T>(IDocumentSession session) => inner.Raise<T>(session);
 }

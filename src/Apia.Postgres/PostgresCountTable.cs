@@ -52,20 +52,22 @@ public sealed class PostgresCountTable : ICountTable
             : 0;
     }
 
-    public void Raise(IDocumentSession session, IReadOnlyCollection<Type> entities)
+    public void Raise<T>(IDocumentSession session)
     {
-        // In the order of their names, so two commits raising the same rows wait for each other in one order.
-        foreach (var named in
-            entities.GroupBy(EntityName)
-                .OrderBy(named => named.Key, StringComparer.Ordinal)
-        )
-            session.QueueSqlCommand(
-                $"insert into {QualifiedName(store)} as counted (entity, part, count) values (?, ?, ?) "
-                + "on conflict (entity, part) do update set count = counted.count + excluded.count",
-                named.Key,
-                Random.Shared.Next(ROWS_PER_ENTITY),
-                named.LongCount()
+        // A raise of a missing table would end the transaction in its batch, and Marten would send the batch again.
+        if (!standing.Value)
+            throw new PostgresException(
+                $"The table {QualifiedName(store)} was not seen standing yet.",
+                "ERROR",
+                "ERROR",
+                PostgresErrorCodes.UndefinedTable
             );
+        session.QueueSqlCommand(
+            $"insert into {QualifiedName(store)} as counted (entity, part, count) values (?, ?, 1) "
+            + "on conflict (entity, part) do update set count = counted.count + 1",
+            EntityName(typeof(T)),
+            Random.Shared.Next(ROWS_PER_ENTITY)
+        );
     }
 
     /// <summary>The creation of the table, once in turn, where nobody has seen it standing.</summary>

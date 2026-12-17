@@ -56,6 +56,7 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
         );
         var ownStores = new RamStores(identities, indexes, changeSet);
         var addedStores = new RememberingChangeStagingStores<IWritingChangeSet>(changeStagingStores);
+        var commitStores = new OwnAndAddedStores<IWritingChangeSet>(ownStores, addedStores, changeSet);
         var commits = new ProcessGuard(
             new SemaphoreSlim(1, 1)
         );
@@ -100,10 +101,13 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
                     new WritingPublishingCommit(
                         changeSet,
                         new StoreCommit(
-                            new OwnAndAddedStores<IWritingChangeSet>(ownStores, addedStores, changeSet),
-                            new EntitySiftingCommitCounts(
-                                blueprint.CountedEntities(),
-                                new StoreCommitCounts(countStore)
+                            // The stores of a seldom written entity raise its count in the change set of the commit.
+                            blueprint.Imprinted(
+                                commitStores,
+                                new StoreCountedReads(
+                                    commitStores,
+                                    new StoreCommitCounts(countStore)
+                                )
                             )
                         )
                     )

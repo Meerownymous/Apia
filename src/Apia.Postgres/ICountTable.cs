@@ -11,6 +11,6 @@ public interface ICountTable
     /// <summary>The commit count of the entity, read through the session; zero where the table is missing.</summary>
     Task<long> Count<T>(IDocumentSession session);
 
-    /// <summary>Queues into the session a raise of the count of each given entity, once for each time it is named.</summary>
-    void Raise(IDocumentSession session, IReadOnlyCollection<Type> entities);
+    /// <summary>Queues into the session a raise of the count of the entity by one; throws UndefinedTable before the table is seen.</summary>
+    void Raise<T>(IDocumentSession session);
 }

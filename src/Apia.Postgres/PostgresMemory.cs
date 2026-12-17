@@ -5,7 +5,6 @@ using Apia.Indexes;
 using Apia.Memory.Blobs;
 using Apia.Memory.Blueprint;
 using Apia.Memory.Branch.Commit;
-using Apia.Memory.Branch.Counts;
 using Apia.Memory.Branch;
 using Apia.Memory.Entities;
 using Apia.Memory.Store;
@@ -354,17 +353,6 @@ public sealed class PostgresMemory : MemoryEnvelope
         // reads again there.
         var stores = ReadOnlyStores(memorizingDocuments, memorizingDocuments, identities, changeStagingStores);
         var countTable = new PostgresCountTable(memorizingDocuments);
-        var counted = blueprint.CountedEntities();
-        var commit = new PostgresCommit(
-            memorizingDocuments,
-            identities,
-            changeStagingStores,
-            session =>
-                new EntitySiftingCommitCounts(
-                    counted,
-                    new PostgresCommitCounts(session, countTable)
-                )
-        );
         return new AsMemory(
             new AsRecall(
                 new AllStoredEntities(
@@ -397,10 +385,16 @@ public sealed class PostgresMemory : MemoryEnvelope
                         new BundlingCommit(
                             memorizingDocuments,
                             changeStagingStores,
-                            // A memory that counts no entity has no table of commit counts.
-                            counted.Count == 0
-                                ? commit
-                                : new CountTableCreatingCommit(countTable, commit)
+                            new CountTableCreatingCommit(
+                                countTable,
+                                new PostgresCommit(
+                                    memorizingDocuments,
+                                    identities,
+                                    changeStagingStores,
+                                    blueprint,
+                                    countTable
+                                )
+                            )
                         )
                     )
                 )

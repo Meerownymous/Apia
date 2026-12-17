@@ -95,6 +95,21 @@ public sealed class FileMemory(
                 changeSet
             )
         );
+        // A commit holds the directory alone, and every publication runs within one. So its own stores read without the
+        // turn of the readers: the guard they get is theirs alone.
+        var commitStores = new OwnAndAddedStores<IFileChangeSet>(
+            new FileStores(
+                directory,
+                identities,
+                indexes,
+                changeSet,
+                new ProcessGuard(
+                    new SemaphoreSlim(1, 1)
+                )
+            ),
+            addedStores,
+            changeSet
+        );
         var verifyingStores = blueprint.Imprinted(
             readStores,
             new StoreCountedReads(
@@ -121,30 +136,19 @@ public sealed class FileMemory(
                         commits,
                         new FilePublishingCommit(
                             changeSet,
-                            // A commit holds the directory alone, and every publication runs within one. So its own
-                            // stores read without the turn of the readers: the guard they get is theirs alone.
                             new StoreCommit(
-                                new OwnAndAddedStores<IFileChangeSet>(
-                                    new FileStores(
-                                        directory,
-                                        identities,
-                                        indexes,
-                                        changeSet,
-                                        new ProcessGuard(
-                                            new SemaphoreSlim(1, 1)
-                                        )
-                                    ),
-                                    addedStores,
-                                    changeSet
-                                ),
-                                new EntitySiftingCommitCounts(
-                                    blueprint.CountedEntities(),
-                                    new StoreCommitCounts(
-                                        CountStore(
-                                            directory,
-                                            changeSet,
-                                            new ProcessGuard(
-                                                new SemaphoreSlim(1, 1)
+                                // The stores of a seldom written entity raise its count in the change set of the commit.
+                                blueprint.Imprinted(
+                                    commitStores,
+                                    new StoreCountedReads(
+                                        commitStores,
+                                        new StoreCommitCounts(
+                                            CountStore(
+                                                directory,
+                                                changeSet,
+                                                new ProcessGuard(
+                                                    new SemaphoreSlim(1, 1)
+                                                )
                                             )
                                         )
                                     )

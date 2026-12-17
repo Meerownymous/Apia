@@ -7,8 +7,8 @@ using Marten.Services;
 namespace Apia.Postgres;
 
 /// <summary>
-/// Reads of the entities of a Marten store, each in a transaction of its own that reads them and their commit count at
-/// one state.
+/// Reads of the entities of a Marten store beside their commit count, each in a transaction of its own, which throw at a
+/// raise.
 /// </summary>
 public sealed class PostgresCountedReads(
     IDocumentStore documents, Func<IDocumentSession, IStores> sessionAsStores, ICountTable table
@@ -17,6 +17,12 @@ public sealed class PostgresCountedReads(
 {
     public IAsyncEnumerable<T> Entities<T>(Func<long, IStores, IAsyncEnumerable<T>> entities) =>
         EntitiesInTransaction(documents, sessionAsStores, table, entities);
+
+    public Task Raise<T>() =>
+        throw new InvalidOperationException(
+            $"The commit count of {typeof(T).Name} was raised past a commit. A commit to Postgres raises it in its own "
+            + "transaction: save through a branch and commit it."
+        );
 
     /// <summary>The entities the stores read beside their commit count, in one transaction that closes behind them.</summary>
     private static async IAsyncEnumerable<T> EntitiesInTransaction<T>(

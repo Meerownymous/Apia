@@ -16,4 +16,6 @@ public sealed class StoreCountedReads(IStores stores, ICommitCounts counts) : IC
         )
             yield return entity;
     }
+
+    public Task Raise<T>() => counts.Raise<T>();
 }

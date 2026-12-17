@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Memory.Store;
 
-/// <summary>A store that answers a read of all entities again, while the commit count of its entity stands.</summary>
+/// <summary>A store that answers a read of all entities again while their commit count stands, and raises the count as it writes.</summary>
 public sealed class RememberingStore<T> : StoreEnvelope<T>
 {
     /// <summary>A count below every count of commits.</summary>
@@ -35,7 +35,13 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
                     )
                 ),
             inner.Matching,
-            inner.Write
+            async (saved, removed, writeReads) =>
+            {
+                await inner.Write(saved, removed, writeReads);
+                // Raised in the write of the commit, so the count moves with the entities, and only where they change.
+                if (saved.Count + removed.Count > 0)
+                    await reads.Raise<T>();
+            }
         )
     {
     }
