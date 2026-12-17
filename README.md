@@ -28,7 +28,8 @@ posts at most, also when several people click at once.
 
 ![One rule, written for EF Core and again for files; with Apia, one use case serves both](docs/images/code.svg)
 
-Each storage asks for a use case of its own. With Apia, you write it once, and it runs on files and on Postgres.
+We do not want you to write a use case again if you change the storage. With Apia, you write it once, and run it on
+files and on Postgres.
 
 ## A memory
 
@@ -50,8 +51,8 @@ public interface IMemory
 > **Ada:** As a user, I want to see my posts.\
 > **Dev:** As a developer, I want to read them, wherever they are stored.
 
-A use case is one thing a user wants done. This one reads posts and writes nothing. So it gets an `IRecall` from us.
-What the user asks for is its `Wish`:
+A use case is one thing a user wants done. Here Ada wants to read posts, so we give the use case an `IRecall`.
+What she asks for is the `Wish`:
 
 ```csharp
 public sealed class PostsByAuthor(IRecall recall)
@@ -68,7 +69,7 @@ public sealed class PostsByAuthor(IRecall recall)
 ```
 
 A recall reads entities. `Matching` reads those that meet a condition, `Entity` reads one by id, and `All` reads
-every one. The use case names no database, no table and no SQL.
+every one. You write no table name and no SQL.
 
 `IUseCase` is two lines of your own, as in [`examples/Timelines`](examples/Timelines/UseCases/IUseCase.cs).
 
@@ -93,8 +94,8 @@ The blueprint names the entity and its id. That is the whole setup.
 > **Ada:** As a user, I want to post.\
 > **Dev:** As a developer, I want the post stored, whole or never.
 
-This use case changes something. So it gets an `IMemorizing` from us. `CommitOrThrow` hands you a branch, which collects
-your changes, and writes them all at once when the block ends:
+Here Ada wants to change something, so we give the use case an `IMemorizing`. With `CommitOrThrow` you get a branch. You
+save to it, and Apia writes all your changes at once when the block ends:
 
 ```csharp
 public sealed class PostCreation(IMemorizing memorizing)
@@ -119,11 +120,11 @@ public sealed class PostCreation(IMemorizing memorizing)
 }
 ```
 
-Where the block throws, nothing is stored. A use case that saves three things commits them as one.
+We do not want half a change to be stored if something fails on the way. So if your block throws, Apia writes nothing.
 
 ## Test both
 
-The two use cases make a test. It runs in milliseconds and needs no database:
+You test both use cases together, in milliseconds and without a database:
 
 ```csharp
 [Fact]
@@ -146,13 +147,13 @@ public async Task Run_GivesThePostsOfTheAuthor()
 
 ## Ship it on another storage backend
 
-A backend is where a memory keeps its entities: in RAM, in files or in a database. The use cases stay as they are
-when it is swapped:
+A backend is where a memory keeps its entities: in RAM, in files or in a database. You swap it in one line, and leave
+your use cases as they are:
 
 ![The storage is swapped: storage-specific use cases are rewritten, use cases with Apia stay](docs/images/swap.svg)
 
-A new storage leaves storage-specific use cases with parts that no longer fit. With Apia the swap itself is the whole
-work.
+We do not want you to repair your use cases if you move to another storage. With Apia, you swap the storage and are
+done.
 
 ### RAM, files or Postgres
 
@@ -186,15 +187,15 @@ var inPostgres = new PostgresMemory(
 | `FileMemory` | Small apps, CLIs, dev environments, offline tools |
 | `PostgresMemory` | Production, multi-instance deployments |
 
-Every backend behaves the same ([ADR-0005](docs/adr/0005-every-backend-behaves-the-same.md)). So the test above
-holds for Postgres too.
+We do not want your app to act differently if you change the backend
+([ADR-0005](docs/adr/0005-every-backend-behaves-the-same.md)). So you can trust the test above on Postgres too.
 
 ## Ask a bigger question with a query
 
 > **Ada:** As a user, I want a feed of posts with their authors.\
 > **Dev:** As a developer, I want to ask for it in one place.
 
-A feed needs posts, authors and comment counts together. Such a question becomes a class of its own, a query. An
+For a feed, Ada needs posts, authors and comment counts together. You write such a question as a class, a query. An
 **aggregate** gives many results:
 
 ```csharp
@@ -228,14 +229,14 @@ var count = await memory.Recall()
     );
 ```
 
-A query is plain C# over the recall. So it runs on every backend, and a test in RAM can ask it.
+You write a query in plain C#. So you can run it on every backend, and test it in RAM.
 
 ## Make the query fast with a warp
 
 > **Ada:** As a user, I want my feed at once.\
 > **Dev:** As a developer, I want one SQL statement on Postgres, and my query kept.
 
-A warp is that shortcut: it answers a query faster than the query answers itself.
+We do not want Ada to wait if there are many posts to read. With a warp, you answer the query by one fast statement.
 
 ![A count of 50,000 posts on Postgres: 49 ms by the query itself, 1.3 ms through a warp](docs/images/warp.svg)
 
@@ -280,7 +281,7 @@ var memory = new PostgresMemory(
 );
 ```
 
-The use case asks the same query as before. In tests, `AnswerVerifyingWarps` checks that warp and query agree.
+You change nothing in the use case. In tests, `AnswerVerifyingWarps` tells you if warp and query disagree.
 Details: [ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md),
 [ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md).
 
@@ -288,7 +289,8 @@ Details: [ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md),
 
 ![The storage of an optimized use case is swapped: three steps for a storage-specific use case, two with Apia](docs/images/swap-optimized.svg)
 
-On a new storage the use case works at once, for the query answers by itself, and a new warp makes it fast again.
+We do not want Ada to lose her feed if you swap the storage. It works at once, and you make it fast again with a new
+warp.
 
 ## Keep Ada to her own posts with a scope
 
@@ -329,7 +331,7 @@ var scoped = memory.Scoped(
 );
 ```
 
-It is a memory. So the use cases stay as they are and get it where they got the memory:
+You get a memory again. So you give it to the same use cases, in the same place:
 
 ```csharp
 // Ada reads her own posts.
@@ -399,13 +401,13 @@ app.MapPost("/posts", async (User user, string text) =>
 );
 ```
 
-`Scoped` stands in one place. The use cases know no role: `PostsByAuthor` is the same for all three, and it
-reads more for an admin than for a user. A new use case is a new route, and a new role is a new line in the `switch`.
+We do not want you to think of roles if you write a use case. `PostsByAuthor` is the same for all three, and an admin
+sees more than a user. For a new role, you add one line to the `switch`.
 
 ### Warps within a scope
 
-A warp reads past the recall, and a scope sits on the recall. So a scoped memory hands each of its warps the scopes
-to narrow by.
+We do not want Bob to see Ada's posts if a warp answers his query. So Apia gives each warp the scopes, and the warp
+narrows by them.
 
 You name the warps once, where the memory is built. `Scoped` takes them along
 ([ADR-0051](docs/adr/0051-a-memory-scopes-itself-and-takes-its-warps-along.md),
@@ -416,8 +418,8 @@ You name the warps once, where the memory is built. `Scoped` takes them along
 > **Ada and Bob:** As users, we want to like the same post at the same moment.\
 > **Dev:** As a developer, I want neither like lost.
 
-A commit is `Stale` when something the branch read has changed since. The stores then stay as they were, and the use
-case runs again on a new branch. You choose how to hear of it:
+We do not want Ada's change to get lost if Bob saves at the same moment. If he was faster, Apia writes nothing for Ada,
+and her commit is `Stale`. You then run the use case again, and you choose how to hear of it:
 
 | You write | Where the commit is `Stale` |
 |---|---|
@@ -480,7 +482,7 @@ through a warp.
 | The query by itself | 49 ms | 1 s | 6.4 s |
 | Through its warp | 1.3 ms | 14 ms | 73 ms |
 
-A query by itself reads every post, so a query that is asked often gets a warp.
+Without a warp, Apia reads every post to count them, so write one if your users ask often.
 
 Measured on one laptop: Release, Postgres 16 in Docker on macOS. The counts on Postgres come from a second run, asked
 one at a time. The decisions behind the numbers:
@@ -566,8 +568,8 @@ await branch.Commit()
     );
 ```
 
-A commit is `Stale` when something the branch read has changed since. The stores then stay as they were. Of two
-branches racing over one entity, one is `Committed` and one is `Stale`. Details:
+We do not want you to decide on old data. If somebody changed what your branch has read, your commit is `Stale`, and
+Apia writes nothing. Details:
 [ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md),
 [ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md).
 
@@ -585,8 +587,8 @@ branches racing over one entity, one is `Committed` and one is `Stale`. Details:
 
 ### Hot entities
 
-An entity is hot when many writers decide on it at once. All but one are `Stale`. Spread the writers over many
-entities:
+We do not want your users to wait for each other if many of them change the same entity. We call such an entity hot: one
+of them wins, and all others are `Stale`. Spread them over many entities:
 
 | You have | Model it as |
 |---|---|
@@ -594,13 +596,13 @@ entities:
 | A unique name | A claim whose id is derived from the name. |
 | A count without a limit | One fact per event, and a query that counts them. |
 
-The package brings an analyzer that finds a hot entity in your build. APIA7001 warns of this line:
+We want you to notice a hot entity early. If you write this line, your build warns you with APIA7001:
 
 ```csharp
 await branch.Save(post with { Likes = post.Likes + 1 });
 ```
 
-A cart that only its owner fills is fine as it is. Suppress the warning there and say why. Details:
+If only one person changes the entity, such as a cart, suppress the warning and say why. Details:
 [ADR-0062](docs/adr/0062-the-package-warns-of-a-hot-entity.md).
 
 Measured on Postgres, likes a second on one post against likes as facts of their own:
@@ -610,8 +612,8 @@ Measured on Postgres, likes a second on one post against likes as facts of their
 | All change the one post | 622 | 316 | 27 |
 | Each saves a fact | 419 | 1 843 | 1 880 |
 
-No like was lost either way. On the one post, 98 of 100 commits were `Stale` at 64 writers and ran again. As facts,
-no commit was `Stale`, and a warp counts them 1 067 times a second.
+We lost no like either way. On the one post, 98 of 100 commits were `Stale` at 64 writers, and we ran them again. As
+facts, no commit was `Stale`, and a warp counts them 1 067 times a second.
 [`examples/SocialNetwork`](examples/SocialNetwork) runs it: warps answer its counts
 ([#66](https://github.com/Meerownymous/Apia/issues/66)), and a store of its own keeps the like count
 ([#67](https://github.com/Meerownymous/Apia/issues/67)).
