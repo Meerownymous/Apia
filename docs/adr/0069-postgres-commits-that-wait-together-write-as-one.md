@@ -54,3 +54,5 @@ The comparison program, eight writers, median of five rounds, EF Core in the sam
 | --- | --- | --- | --- |
 | Save a new post | 7 843 | 9 583 | 9 491 |
 | Change a post | 5 345 | 5 484 | 5 843 |
+
+At 5 million posts, four runs: saves reach 85 to 100 % of EF Core, changes 84 to 97 %.

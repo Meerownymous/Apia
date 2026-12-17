@@ -257,7 +257,7 @@ We do not want Ada to wait if there are many posts to read. With a warp, we answ
 ![A count of 50,000 posts on Postgres: 49 ms by the query itself, 1.3 ms through a warp](docs/images/warp.svg)
 
 On the left we fetch every post to count it, on the right we fetch the finished count. The rings show both times in slow
-motion, measured in [Carry the load](#carry-the-load).
+motion, measured in [Does this cost me performance?](#does-this-cost-me-performance).
 
 We keep what the query does, and hand its values to the warp as `Terms`:
 
@@ -440,95 +440,86 @@ her commit is `Stale`. We then run the use case again, and we choose how to hear
 If we open a branch ourselves, we call `branch.CommitOrThrow()` or `branch.Commit()`. Details:
 [ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md).
 
-## Carry the load
+## Does this cost me performance?
 
 > **Ada, and many like her:** As users, we want our posts at once.\
-> **Dev:** As a developer, I want to know that one Postgres is enough.
+> **Dev:** As a developer, I want to know what I pay for the free choice of storage.
 
-![One Postgres is under 1% busy with a small social network, 5% with a medium and 23% with a large one](docs/images/apps.svg)
+**First, what we get:**
+
+| We want to | With Apia |
+|---|---|
+| Start a new application | We set up almost nothing, and focus on our business logic. |
+| Test our use cases | We run them in RAM, so it is easy and fast. |
+| Scale when we need to | We switch the storage, and keep our use cases. |
+| Speed up a slow query | We write a warp, and change nothing else. |
+
+**Then, what we pay:** little to nothing. On Postgres, Apia reads a post faster than EF Core and counts all posts as
+fast. Saves, changes and the count of one author's posts reach 84 to 99 percent of its speed.
+
+### Next to EF Core and Dapper
+
+![Reads, saves, changes and counts in one second with Apia, EF Core and Dapper, among 5 million posts](docs/images/versus.svg)
+
+We ran the same five tasks on the same Postgres, eight requests at a time, without a pause. Of two changes at once, each
+way lets one win, so no change is lost. Apia answers the counts through warps.
+
+### One Postgres goes a long way
+
+![One Postgres is under 1% busy with a small social network, 2% with a medium and 11% with a large one](docs/images/apps.svg)
 
 By our measurements, one Postgres on a laptop carries the busiest time of a social network with 250,000 people a day.
 A team tool needs under one percent of it.
 
-### Start small, and swap the storage as you grow
+### Our data grows, and our app stays fast
 
-We ran the same use cases over 50 000 posts, with eight requests at a time, without a pause:
+![Postgres at 50,000, 1 million and 5 million posts: reads, commits and counts](docs/images/growth.svg)
+
+With a hundred times the posts, Postgres still saves two thirds as many a second. A count of them all takes 6.4 s by
+then, and 73 ms through a warp. So we write a warp if our users ask often.
+
+### Start small, and switch when we need to
 
 ![Reads and commits in one second, with RAM, files and Postgres side by side](docs/images/load.svg)
 
 We test in RAM, where 10,000 saves take about 0.14 s. We start with files, and move to Postgres when many people write.
+A file commit costs one flush to disk, so files save the slowest.
 
-| A second | RAM | File | Postgres |
+### All the numbers
+
+| A second, 50 000 posts | Apia | EF Core | Dapper |
 |---|---|---|---|
-| Reads of one post by id | 401 000 | 22 800 | 10 900 |
-| Commits of one new post | 74 000 | 230 | 2 600 |
-| Read a post, change it, commit | 49 100 | 204 | 1 610 |
+| Read a post by id | 19 500 | 16 400 | 17 200 |
+| Save a new post | 9 370 | 9 550 | 9 980 |
+| Read a post, change it, save it | 5 630 | 5 960 | 6 210 |
+| Count all posts | 1 410 | 1 390 | 1 400 |
+| Count the posts of one author | 14 000 | 16 400 | 17 200 |
 
-| Once | RAM | File | Postgres |
+| A second, 5 million posts | Apia | EF Core | Dapper |
 |---|---|---|---|
-| One commit of 50 000 posts | 122 ms | 427 ms | 981 ms |
-| A count over all posts, the query by itself | 28 ms | 114 ms | 49 ms |
-| The same count through a warp | | | 1.3 ms |
+| Read a post by id | 13 500 | 10 200 | 12 400 |
+| Save a new post | 6 420 | 7 570 | 8 830 |
+| Read a post, change it, save it | 3 200 | 3 800 | 3 980 |
+| Count all posts | 16 | 16 | 16 |
+| Count the posts of one author | 8 060 | 8 130 | 8 270 |
 
-On Postgres, one commit of 50 000 posts saves 51 000 a second, and commits of one post save 2 600. The warp answers the
-count about forty times faster. A file commit costs one flush to disk, so File commits are the slowest.
-
-### Your data grows, and your app stays fast
-
-We ran them on Postgres with more and more posts, again with eight requests at a time, without a pause:
-
-![Postgres at 50,000, 1 million and 5 million posts: reads, commits and counts](docs/images/growth.svg)
-
-Saving a post stays nearly as fast with a hundred times the posts. A count of them all takes 6.4 s by then, and 73 ms
-through a warp.
-
-| A second | 50 000 posts | 1 million | 5 million |
+| A second, 50 000 posts | RAM | File | Postgres |
 |---|---|---|---|
-| Reads of one post by id | 10 900 | 7 160 | 6 530 |
-| Commits of one new post | 2 600 | 2 560 | 2 410 |
-| Read a post, change it, commit | 1 610 | 2 250 | 2 030 |
+| Read a post by id | 401 000 | 22 800 | 19 500 |
+| Save a new post | 74 000 | 230 | 9 370 |
+| Read a post, change it, save it | 49 100 | 204 | 5 630 |
 
-| One count of all posts | 50 000 posts | 1 million | 5 million |
+| One count of all posts on Postgres | 50 000 posts | 1 million | 5 million |
 |---|---|---|---|
 | The query by itself | 49 ms | 1 s | 6.4 s |
 | Through its warp | 1.3 ms | 14 ms | 73 ms |
 
-Without a warp, Apia reads every post to count them, so we write one if our users ask often.
-
-We measured on one laptop: Release, Postgres 16 in Docker on macOS. We took the counts on Postgres in a second run, one
-at a time. The decisions behind the numbers:
+We measured on one laptop: Release, Postgres 16 in Docker on macOS. RAM, files and the single counts come from an
+earlier run. The decisions behind the numbers:
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md),
-[ADR-0021](docs/adr/0021-a-postgres-store-streams-and-saves-many-entities-at-once.md),
 [ADR-0023](docs/adr/0023-a-file-commit-is-one-frame-of-the-directorys-log.md),
-[ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md).
-
-### What the free choice of storage costs
-
-We ran the same five tasks with Apia, EF Core and Dapper, on the same Postgres, eight requests at a time, without a pause:
-
-![Reads, saves, changes and counts in one second with Apia, EF Core and Dapper, among 5 million posts](docs/images/versus.svg)
-
-Reads keep pace with EF Core, and counts come close. Saves reach about three quarters of its speed, and changes about
-four fifths.
-That is the price we pay to swap the storage and keep our use cases.
-
-| A second, 50 000 posts | Apia | EF Core | Dapper |
-|---|---|---|---|
-| Read a post by id | 17 000 | 16 700 | 17 500 |
-| Save a new post | 7 430 | 9 810 | 10 200 |
-| Read a post, change it, save it | 4 980 | 6 030 | 6 340 |
-| Count all posts | 1 370 | 1 320 | 1 360 |
-| Count the posts of one author | 14 100 | 16 600 | 17 600 |
-
-| A second, 5 million posts | Apia | EF Core | Dapper |
-|---|---|---|---|
-| Read a post by id | 10 800 | 10 600 | 11 600 |
-| Save a new post | 5 810 | 8 060 | 9 130 |
-| Read a post, change it, save it | 3 340 | 4 000 | 4 100 |
-| Count all posts | 15 | 15 | 15 |
-| Count the posts of one author | 7 720 | 7 870 | 7 740 |
-
-Warps answer the counts of Apia. Of two changes at once, each way lets one win, so no change is lost. We made this run later than the ones above, with faster commits.
+[ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md),
+[ADR-0069](docs/adr/0069-postgres-commits-that-wait-together-write-as-one.md).
 
 We can [measure it again](measurements/Comparison), in a database that the program makes and drops:
 
