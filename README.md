@@ -464,6 +464,42 @@ one at a time. The decisions behind the numbers:
 [ADR-0023](docs/adr/0023-a-file-commit-is-one-frame-of-the-directorys-log.md),
 [ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md).
 
+### What the free choice of storage costs
+
+The same five tasks with Apia, EF Core and Dapper, on the same Postgres, eight at work at once:
+
+![Reads, saves, changes and counts in one second with Apia, EF Core and Dapper, among 5 million posts](docs/images/versus.svg)
+
+Reads keep pace with EF Core, and counts come close. Saves reach about three quarters of its speed, and changes about four fifths.
+That is the price of a storage you can swap, and of use cases that stay as they are.
+
+| A second, 50 000 posts | Apia | EF Core | Dapper |
+|---|---|---|---|
+| Read a post by id | 17 000 | 16 700 | 17 500 |
+| Save a new post | 7 430 | 9 810 | 10 200 |
+| Read a post, change it, save it | 4 980 | 6 030 | 6 340 |
+| Count all posts | 1 370 | 1 320 | 1 360 |
+| Count the posts of one author | 14 100 | 16 600 | 17 600 |
+
+| A second, 5 million posts | Apia | EF Core | Dapper |
+|---|---|---|---|
+| Read a post by id | 10 800 | 10 600 | 11 600 |
+| Save a new post | 5 810 | 8 060 | 9 130 |
+| Read a post, change it, save it | 3 340 | 4 000 | 4 100 |
+| Count all posts | 15 | 15 | 15 |
+| Count the posts of one author | 7 720 | 7 870 | 7 740 |
+
+Warps answer the counts of Apia. Of two changes at once, each way lets one win, so no change is lost. This run is newer
+than the ones above, with faster commits.
+
+[Measure it yourself](measurements/Comparison), in a database the program makes and drops:
+
+```bash
+cd measurements/Comparison
+POSTGRES="Host=localhost;Database=apia;Username=apia;Password=apia"
+dotnet run -c Release -- "$POSTGRES" 50000
+```
+
 ### One memory writes to one primary
 
 Every commit of a memory is one transaction on one database primary. More writes than that primary carries,
