@@ -291,6 +291,8 @@ public sealed class IsLiked() : ConditionEnvelope<Post>(() => post => post.LikeC
   `src/Apia/Memory/AsRecall.cs`.
 - On a path every read takes, the lambda leaves the work unwrapped: `LambdaPairGuard` in
   `src/Apia/Memory/Store/ProcessGuard.cs`.
+- A scope whose one rule holds for reading, saving and removing states it once, as an expression:
+  `ScopeEnvelope<Post>(post => post.AuthorId == authorId)`.
 
 ### A shared parameter becomes a decorator
 

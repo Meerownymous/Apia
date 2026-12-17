@@ -11,5 +11,6 @@ public sealed class AuthorScopeBundle : TheoryData<Func<Guid, IScope<Post>>>
     {
         Add(author => new AuthorScope(author));
         Add(author => new OwnerScope<Post>(post => post.AuthorId, author));
+        Add(author => new StatedAuthorScope(author));
     }
 }

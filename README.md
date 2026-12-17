@@ -320,25 +320,11 @@ If we want to limit which posts someone may read, write and delete, we create a 
 
 ```csharp
 // We define the scope: authors reach their own posts alone.
-public sealed class ConditionedAuthorScope(Guid authorId)
-    : IScope<Post>
-{
-    public bool CanRead(Post entity) =>
-        entity.AuthorId == authorId;
-
-    public bool CanWrite(Post entity) =>
-        entity.AuthorId == authorId;
-
-    public bool CanDelete(Post entity) =>
-        entity.AuthorId == authorId;
-
-    // The same rule as a condition, for a backend to filter by.
-    public OneOf<Expression<Func<Post, bool>>, None> Condition() =>
-        (Expression<Func<Post, bool>>)(post =>
-            post.AuthorId == authorId
-        );
-}
+public sealed class AuthorScope(Guid authorId)
+    : ScopeEnvelope<Post>(post => post.AuthorId == authorId);
 ```
+
+If we want other rules for saving than for reading, we hand over a function for each.
 
 With `Scoped` we put the scopes around the memory we have:
 
@@ -347,7 +333,7 @@ With `Scoped` we put the scopes around the memory we have:
 var scoped = memory.Scoped(
     new EmptyScopes()
         .With(
-            new ConditionedAuthorScope(ada)
+            new AuthorScope(ada)
         )
 );
 ```
@@ -382,7 +368,7 @@ We write one scope for each entity, and put the scopes that belong together into
 public sealed class UserScopes(Guid userId) : ScopesEnvelope(
     new EmptyScopes()
         .With(
-            new ConditionedAuthorScope(userId)
+            new AuthorScope(userId)
         ).With(
             new CommenterScope(userId)
         )

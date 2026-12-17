@@ -148,6 +148,8 @@ Each question has turned a name down before.
 - An envelope takes a lambda for each member, or its interface. A decorator hands on the members it leaves alone: `inner.Entity`.
 - A lambda states no generic member. So a class whose interface has one, such as `IRecall` or `IStores`, implements it by itself (docs/adr/0058). APIA1020 holds the build to this.
 - An envelope that every read would make anew is made once and kept: `src/Apia/Memory/AsRecall.cs`.
+- A scope whose one rule holds for reading, saving and removing states it once, as an expression:
+  `ScopeEnvelope<Post>(post => post.AuthorId == authorId)`.
 - `IGuard` has a class that takes the lambda, so every other guard wears the envelope: `GuardEnvelope(new LambdaGuard(async work => …))`. On a path every read takes, the lambda leaves the work unwrapped: `LambdaPairGuard`.
 
 ### A shared parameter becomes a decorator
