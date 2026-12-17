@@ -40,7 +40,7 @@ public sealed class FreshRamMemories(IFeature[] commonPostFeatures) : IFreshMemo
             warps,
             new RamContents(),
             new EmptyChangeStagingStores<IWritingChangeSet>(),
-            [.. commonPostFeatures, .. postFeatures]
+            PostFeatures(commonPostFeatures, postFeatures)
         );
 
     /// <summary>A memory of the example entities in the process, its posts with the features.</summary>
@@ -57,4 +57,12 @@ public sealed class FreshRamMemories(IFeature[] commonPostFeatures) : IFreshMemo
                 new ExampleBlueprint(contents, postFeatures)
             )
         );
+
+    /// <summary>The given post features, behind each common one of a kind they lack.</summary>
+    private static IFeature[] PostFeatures(IFeature[] common, IFeature[] given) =>
+        // A feature of one kind twice would imprint the store of posts twice, and raise its count twice.
+        [
+            .. common.Where(feature => given.All(each => each.GetType() != feature.GetType())),
+            .. given
+        ];
 }

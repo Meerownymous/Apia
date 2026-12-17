@@ -62,7 +62,12 @@ public sealed class FreshPostgresMemories(
         ExampleMemory(warps, changeStagingStores, _ => contents, commonPostFeatures);
 
     public IMemory Memory(IWarps warps, IFeature[] postFeatures) =>
-        ExampleMemory(warps, changeStagingStores, documents => new PostgresContents(documents), [.. commonPostFeatures, .. postFeatures]);
+        ExampleMemory(
+            warps,
+            changeStagingStores,
+            documents => new PostgresContents(documents),
+            PostFeatures(commonPostFeatures, postFeatures)
+        );
 
     /// <summary>A memory of the example entities in a fresh schema, its posts with the features.</summary>
     private IMemory ExampleMemory(
@@ -140,4 +145,12 @@ public sealed class FreshPostgresMemories(
             ConnectionIdleLifetime = 1,
             ConnectionPruningInterval = 1
         }.ConnectionString;
+
+    /// <summary>The given post features, behind each common one of a kind they lack.</summary>
+    private static IFeature[] PostFeatures(IFeature[] common, IFeature[] given) =>
+        // A feature of one kind twice would imprint the store of posts twice, and raise its count twice.
+        [
+            .. common.Where(feature => given.All(each => each.GetType() != feature.GetType())),
+            .. given
+        ];
 }

@@ -448,9 +448,12 @@ public sealed class BundlingCommitTests
     /// <summary>The commit of a Postgres memory of seldom written posts into the documents.</summary>
     private static ICommit SeldomWrittenPostCommit(
         IDocumentStore documents, IChangeStagingStores<IDocumentSession> changeStagingStores
-    ) =>
-        new CountTableCreatingCommit(
-            new PostgresCountTable(documents),
+    )
+    {
+        // The table that the commit creates is the one it raises in, so the raise sees it standing.
+        var table = new PostgresCountTable(documents);
+        return new CountTableCreatingCommit(
+            table,
             new PostgresCommit(
                 documents,
                 new ExampleIdentities(),
@@ -459,9 +462,10 @@ public sealed class BundlingCommitTests
                     new RamContents(),
                     [new SeldomWrittenFeature()]
                 ),
-                new PostgresCountTable(documents)
+                table
             )
         );
+    }
 
     private static Post NewPost() => new(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
 

@@ -40,7 +40,7 @@ public sealed class FreshFileMemories(IFeature[] commonPostFeatures) : IFreshMem
             warps,
             Contents(),
             new EmptyChangeStagingStores<IFileChangeSet>(),
-            [.. commonPostFeatures, .. postFeatures]
+            PostFeatures(commonPostFeatures, postFeatures)
         );
 
     /// <summary>A memory of the example entities in a fresh directory, its posts with the features.</summary>
@@ -65,4 +65,12 @@ public sealed class FreshFileMemories(IFeature[] commonPostFeatures) : IFreshMem
         );
 
     private static string Fresh() => Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
+
+    /// <summary>The given post features, behind each common one of a kind they lack.</summary>
+    private static IFeature[] PostFeatures(IFeature[] common, IFeature[] given) =>
+        // A feature of one kind twice would imprint the store of posts twice, and raise its count twice.
+        [
+            .. common.Where(feature => given.All(each => each.GetType() != feature.GetType())),
+            .. given
+        ];
 }
