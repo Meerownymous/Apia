@@ -975,10 +975,7 @@ public sealed class MemoryTests
 
         Assert.True(
             await memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(Guid.NewGuid())
-                    )
+                new AuthorScopes(Guid.NewGuid())
             ).Entities<Post>()
                 .Entity(post.PostId)
                 .Match(_ => false, notFound => true)
@@ -1007,10 +1004,7 @@ public sealed class MemoryTests
             2,
             (
                 await memory.Scoped(
-                    new EmptyScopes()
-                        .With(
-                            new AuthorScope(author)
-                        )
+                    new AuthorScopes(author)
                 ).Entities<Post>()
                     .All()
                     .ToListAsync()
@@ -1037,10 +1031,7 @@ public sealed class MemoryTests
             "mine",
             (
                 await memory.Scoped(
-                    new EmptyScopes()
-                        .With(
-                            new AuthorScope(author)
-                        )
+                    new AuthorScopes(author)
                 ).Aggregate(new AllPostsQuery())
                     .ToListAsync()
             ).Single().Content
@@ -1066,10 +1057,7 @@ public sealed class MemoryTests
 
         Assert.Empty(
             await memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(reader)
-                    )
+                new AuthorScopes(reader)
             ).Aggregate(
                 new UserFeedQuery(stranger.UserId, 20)
             ).ToListAsync()
@@ -1092,10 +1080,7 @@ public sealed class MemoryTests
         await seedingBranch.Commit();
         var branch =
             memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(author)
-                    )
+                new AuthorScopes(author)
             ).NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), author, "mine, staged", 0, DateTime.UtcNow)
@@ -1129,10 +1114,7 @@ public sealed class MemoryTests
         Assert.Equal(
             0,
             await memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(Guid.NewGuid())
-                    )
+                new AuthorScopes(Guid.NewGuid())
             ).NewBranch()
                 .Recall()
                 .Projection(
@@ -1163,10 +1145,7 @@ public sealed class MemoryTests
         Assert.Equal(
             0,
             await memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(author)
-                    )
+                new AuthorScopes(author)
             ).Recall()
                 .Projection(
                     new PostCountQuery(stranger)
@@ -1193,10 +1172,7 @@ public sealed class MemoryTests
             "mine",
             (
                 await memory.Scoped(
-                    new EmptyScopes()
-                        .With(
-                            new OwnerScope<Post>(post => post.AuthorId, author)
-                        )
+                    new OwnerScopes<Post>(post => post.AuthorId, author)
                 ).Entities<Post>()
                     .All()
                     .ToListAsync()

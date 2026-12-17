@@ -5,9 +5,9 @@ using ResourcePlanning.UseCases.Teams;
 
 namespace ResourcePlanning.UseCases;
 
-/// <summary>The scope of a manager: every allocation visible, those of the given teams' members changeable.</summary>
-public sealed class ManagerScope(IReadOnlyCollection<Team> teams)
-    : ScopeEnvelope<Allocation>(
+/// <summary>The scopes of a manager: every allocation visible, those of the given teams' members changeable.</summary>
+public sealed class ManagerScopes(IReadOnlyCollection<Team> teams) : ScopesEnvelope(
+    new EntityScopes<Allocation>(
         _ => true,
         allocation => Covers(teams, allocation),
         allocation => Covers(teams, allocation),
@@ -15,6 +15,7 @@ public sealed class ManagerScope(IReadOnlyCollection<Team> teams)
             new AlwaysTrue<Allocation>()
                 .Statement()
     )
+)
 {
     /// <summary>Whether the allocation is one of a member of the teams.</summary>
     private static bool Covers(IReadOnlyCollection<Team> teams, Allocation allocation) =>

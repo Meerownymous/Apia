@@ -368,10 +368,7 @@ public sealed class ConditionLanguageTests
                 () =>
                     memories.Memory(new EmptyWarps())
                         .Scoped(
-                            new EmptyScopes()
-                                .With(
-                                    new MethodCallingAuthorScope(Guid.NewGuid())
-                                )
+                            new MethodCallingAuthorScopes(Guid.NewGuid())
                         ).Entities<Post>()
                         .All()
             ).Message

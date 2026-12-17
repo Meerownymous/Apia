@@ -656,10 +656,7 @@ public sealed class BlobTests
 
         Assert.True(
             await memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
-                    )
+                new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid())
             ).Entities<IBlob<Scan>>()
                 .Entity(id)
                 .Match(_ => false, notFound => true)
@@ -685,10 +682,7 @@ public sealed class BlobTests
 
         Assert.True(
             await memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
-                    )
+                new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid())
             ).Entities<IBlob<Poster>>()
                 .Entity(id)
                 .Match(blob => true, _ => false)
@@ -1433,10 +1427,7 @@ public sealed class BlobTests
         var branch =
             memories.Memory(new EmptyWarps())
                 .Scoped(
-                    new EmptyScopes()
-                        .With(
-                            new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
-                        )
+                    new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid())
                 ).NewBranch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
@@ -1469,10 +1460,7 @@ public sealed class BlobTests
         await seedingBranch.Commit();
         var branch =
             memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
-                    )
+                new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid())
             ).NewBranch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<IBlob<Scan>>(id));
@@ -1554,10 +1542,7 @@ public sealed class BlobTests
         Assert.Equal(
             [owned],
             await memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Scan>(scan => scan.OwnerId, owner)
-                    )
+                new OwnerScopes<Scan>(scan => scan.OwnerId, owner)
             ).Entities<Scan>()
                 .Matching(scan => scan.ScanId != Guid.Empty)
                 .ToListAsync()
@@ -1683,22 +1668,6 @@ public sealed class BlobTests
         await branch.Commit();
 
         Assert.Equal(writtenLocations, removed);
-    }
-
-    [Fact]
-    public void ScopesWith_Scope_KeepsTheRuleGivenForBlobs_OverTheRuleOfTheirDetails()
-    {
-        var blobs = new OwnerScope<IBlob<Scan>>(blob => blob.Details().OwnerId, Guid.NewGuid());
-
-        Assert.Same(
-            blobs,
-            new EmptyScopes()
-                .With(blobs)
-                .With(
-                    new OwnerScope<Scan>(scan => scan.OwnerId, Guid.NewGuid())
-                ).Scope<IBlob<Scan>>()
-                .Match(scope => scope, _ => throw new InvalidOperationException("None"))
-        );
     }
 
     /// <summary>The bytes the given blob streams.</summary>

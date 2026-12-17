@@ -320,8 +320,9 @@ If we want to limit which posts someone may read, write and delete, we create a 
 
 ```csharp
 // We define the scope: authors reach their own posts alone.
-public sealed class AuthorScope(Guid authorId)
-    : ScopeEnvelope<Post>(post => post.AuthorId == authorId);
+public sealed class AuthorScopes(Guid authorId) : ScopesEnvelope(
+    new EntityScopes<Post>(post => post.AuthorId == authorId)
+);
 ```
 
 If we want other rules for saving than for reading, we hand over a function for each.
@@ -331,10 +332,7 @@ With `Scoped` we put the scopes around the memory we have:
 ```csharp
 // We put Ada's scope around the memory.
 var scoped = memory.Scoped(
-    new EmptyScopes()
-        .With(
-            new AuthorScope(ada)
-        )
+    new AuthorScopes(ada)
 );
 ```
 
@@ -361,17 +359,13 @@ await new PostCreation(scoped.Memorizing())
 We write one use case for a user, a supervisor and an admin. Our scope lets through the posts a person may read, and the
 others burst at it.
 
-We write one scope for each entity, and put the scopes that belong together into a bundle:
+We write the scopes of each entity, and list the ones that belong together in a bundle:
 
 ```csharp
 // A user reaches their own posts and comments.
 public sealed class UserScopes(Guid userId) : ScopesEnvelope(
-    new EmptyScopes()
-        .With(
-            new AuthorScope(userId)
-        ).With(
-            new CommenterScope(userId)
-        )
+    new AuthorScopes(userId),
+    new CommenterScopes(userId)
 );
 ```
 

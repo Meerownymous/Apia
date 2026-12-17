@@ -11,10 +11,7 @@ public sealed class EntityScopeTests
     public void CanWrite_IsFalse_WhereTheScopeForbidsIt() =>
         Assert.False(
             new EntityScope<Post>(
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(Guid.NewGuid())
-                    )
+                new AuthorScopes(Guid.NewGuid())
             ).CanWrite(
                 new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch)
             )
@@ -36,10 +33,7 @@ public sealed class EntityScopeTests
 
         Assert.False(
             new EntityScope<Post>(
-                new EmptyScopes()
-                    .With(
-                        new DeletionForbiddingAuthorScope(author)
-                    )
+                new DeletionForbiddingAuthorScopes(author)
             ).CanDelete(
                 new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch)
             )

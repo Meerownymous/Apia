@@ -139,7 +139,7 @@ Each question has turned a name down before.
 - Before a new interface, name the standing one whose access it gives: what reads and writes is an IMemory.
 - Every type saved is one a reader need not learn. An object that no name fits is a sign that another one holds its work already.
 - A smart wraps: its body is one constructor call, or one call to a method that wraps. OutcomeSmarts alone awaits what it extends and passes one call on. A smart that would answer by logic of its own is an object: `new IsStorable(text).Holds()`, `new EntityScope<Post>(scopes).CanWrite(post)`.
-- A decorator, a scope or a test fixture that a second project would write again stands once, in the library or in `tests/Apia.Test.Shared`: `CommitDelayingMemorizing`, `OwnerScope`, `ChangeForbiddingScope`, `Apia.Test.Shared.Backends`. A project keeps what speaks its own domain.
+- A decorator, a scope or a test fixture that a second project would write again stands once, in the library or in `tests/Apia.Test.Shared`: `CommitDelayingMemorizing`, `OwnerScopes`, `ChangeForbiddingScopes`, `Apia.Test.Shared.Backends`. A project keeps what speaks its own domain.
 
 ### Envelope
 
@@ -148,8 +148,10 @@ Each question has turned a name down before.
 - An envelope takes a lambda for each member, or its interface. A decorator hands on the members it leaves alone: `inner.Entity`.
 - A lambda states no generic member. So a class whose interface has one, such as `IRecall` or `IStores`, implements it by itself (docs/adr/0058). APIA1020 holds the build to this.
 - An envelope that every read would make anew is made once and kept: `src/Apia/Memory/AsRecall.cs`.
-- A scope whose one rule holds for reading, saving and removing states it once, as an expression:
-  `ScopeEnvelope<Post>(post => post.AuthorId == authorId)`.
+- The scopes of an entity state their rule once, as an expression, where it holds for reading, saving and removing:
+  `ScopesEnvelope(new EntityScopes<Post>(post => post.AuthorId == authorId))`.
+- A bundle lists its scopes flat, and the first that covers an entity decides:
+  `ScopesEnvelope(new AuthorScopes(userId), new CommenterScopes(userId))`.
 - `IGuard` has a class that takes the lambda, so every other guard wears the envelope: `GuardEnvelope(new LambdaGuard(async work => …))`. On a path every read takes, the lambda leaves the work unwrapped: `LambdaPairGuard`.
 
 ### A shared parameter becomes a decorator
@@ -195,7 +197,7 @@ Each question has turned a name down before.
 - A use case that writes reads through its branch alone. A read that a decision rests on goes by id through the recall of the branch: `branch.Recall().Entities<Post>().Entity(wish.PostId)`. A read of another context's entity goes the same way, for an application keeps one memory and a bounded context is a scope over it (README, Modelling).
 - What many may change at once is an entity for each event or each unit. A query counts them. A like is a `Like`, where `post with { Likes = post.Likes + 1 }` stood. APIA7001 warns of the latter (docs/adr/0062).
 - A bounded context is a memory scoped, `memory.Scoped(new DiscussionScopes())`, whose scopes let its use cases save and remove their own entities and read every other one: `examples/SocialNetwork/UseCases/ContextScopes.cs`. An entity kept in another system gets a store of its own in the one memory.
-- `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScope` per entity names the owner.
+- `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScopes` per entity names the owner.
 - An application declares two interfaces of its own, `IUseCase` and `IAnswer`. A step that several use cases take is a private method in each.
 - A use case whose commit goes stale runs once more, decided afresh on a fresh branch with fresh scopes, and answers as that run does; a second stale commit answers the refusal. A decorator around the whole run does it: `memory.ScopedUseCase(…).RetryingOnStale()`.
 

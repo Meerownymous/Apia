@@ -9,8 +9,20 @@ public sealed class AuthorScopeBundle : TheoryData<Func<Guid, IScope<Post>>>
 {
     public AuthorScopeBundle()
     {
-        Add(author => new AuthorScope(author));
-        Add(author => new OwnerScope<Post>(post => post.AuthorId, author));
-        Add(author => new StatedAuthorScope(author));
+        Add(author =>
+            new EntityScope<Post>(
+                new AuthorScopes(author)
+            )
+        );
+        Add(author =>
+            new EntityScope<Post>(
+                new OwnerScopes<Post>(post => post.AuthorId, author)
+            )
+        );
+        Add(author =>
+            new EntityScope<Post>(
+                new StatedAuthorScopes(author)
+            )
+        );
     }
 }
