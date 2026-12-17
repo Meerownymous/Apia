@@ -7,7 +7,7 @@ status: accepted
 ## Decision
 
 `RememberingStore<T>` answers a read by id and a read of all entities again with what it answered before. It does so
-while the commit count of its entity stands ([ADR-0070](0070-a-commit-counts-the-commits-of-each-entity.md)). Where
+while the commit count of its entity stands ([ADR-0071](0071-a-commit-counts-the-commits-of-each-entity.md)). Where
 the count moved, it forgets all and asks the inner store.
 
 - Each read takes the count and the answer from one state of the data (`ICountedReads`), on Postgres one

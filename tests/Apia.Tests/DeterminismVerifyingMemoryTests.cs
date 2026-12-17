@@ -118,10 +118,7 @@ public sealed class DeterminismVerifyingMemoryTests
                     new ExampleBlueprint()
                 )
             ).Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid())
             ).Recall()
                 .Projection(
                     new PostCountQuery(Guid.NewGuid())

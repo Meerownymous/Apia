@@ -4,11 +4,11 @@ using SocialNetwork.Discussion.UseCases.Posts;
 
 namespace SocialNetwork.Discussion;
 
-/// <summary>Posts as a member sees them: those for everyone, their own and those of the authors they follow.</summary>
-public sealed class FollowerScope : ScopeEnvelope<Post>
+/// <summary>Scopes of posts as a member sees them: those for everyone, their own and those of the authors they follow.</summary>
+public sealed class FollowerScopes : ScopesEnvelope
 {
     /// <summary>Posts as the member sees them who follows these authors.</summary>
-    public FollowerScope(Guid memberId, IReadOnlyCollection<Guid> followedIds)
+    public FollowerScopes(Guid memberId, IReadOnlyCollection<Guid> followedIds)
         : this(
             memberId,
             SeenByMemberStatement(memberId, followedIds)
@@ -16,7 +16,7 @@ public sealed class FollowerScope : ScopeEnvelope<Post>
     {
     }
 
-    private FollowerScope(Guid memberId, Expression<Func<Post, bool>> seenByMember)
+    private FollowerScopes(Guid memberId, Expression<Func<Post, bool>> seenByMember)
         : this(
             memberId,
             seenByMember,
@@ -26,12 +26,14 @@ public sealed class FollowerScope : ScopeEnvelope<Post>
     {
     }
 
-    private FollowerScope(Guid memberId, Expression<Func<Post, bool>> seenByMember, Lazy<Func<Post, bool>> seen)
+    private FollowerScopes(Guid memberId, Expression<Func<Post, bool>> seenByMember, Lazy<Func<Post, bool>> seen)
         : base(
-            post => seen.Value(post),
-            post => post.AuthorId == memberId,
-            post => post.AuthorId == memberId,
-            () => seenByMember
+            new EntityScopes<Post>(
+                post => seen.Value(post),
+                post => post.AuthorId == memberId,
+                post => post.AuthorId == memberId,
+                () => seenByMember
+            )
         )
     {
     }

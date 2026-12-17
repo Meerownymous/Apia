@@ -138,7 +138,7 @@ writes one; a **Question** is asked again where a revision of its entities moved
 
 **Commit count**:
 How many commits have written one **Entity**, raised by each of them in its one step (`ICommitCounts`)
-([ADR-0070](docs/adr/0070-a-commit-counts-the-commits-of-each-entity.md)).
+([ADR-0071](docs/adr/0071-a-commit-counts-the-commits-of-each-entity.md)).
 _Avoid_: Counter, version of the whole
 
 **Absent**:

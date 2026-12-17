@@ -58,10 +58,7 @@ public sealed class ScopedBranchTests
         await seedingBranch.Commit();
         var branch =
             memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(Guid.NewGuid())
-                    )
+                new AuthorScopes(Guid.NewGuid())
             ).NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
@@ -108,10 +105,7 @@ public sealed class ScopedBranchTests
         await seedingBranch.Commit();
         return new ScopedMemorizing(
             memorizing,
-            new EmptyScopes()
-                .With(
-                    new AuthorScope(post.AuthorId)
-                )
+            new AuthorScopes(post.AuthorId)
         ).NewBranch();
     }
 }

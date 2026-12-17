@@ -15,7 +15,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             query,
             recall,
             new UnconditionedEntityForbiddingScopes(
-                new JoinedScopes(precedingScopes, scopes),
+                new IntersectedScopes(precedingScopes, scopes),
                 unconditionedEntities
             )
         ).Match(
@@ -38,7 +38,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             query,
             recall,
             new UnconditionedEntityForbiddingScopes(
-                new JoinedScopes(precedingScopes, scopes),
+                new IntersectedScopes(precedingScopes, scopes),
                 unconditionedEntities
             )
         ).Match(
@@ -90,7 +90,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
     }
 
     /// <summary>The given scopes as one, which include an entity where every scope that covers it does.</summary>
-    private sealed class JoinedScopes(IScopes first, IScopes second) : IScopes
+    private sealed class IntersectedScopes(IScopes first, IScopes second) : IScopes
     {
         public OneOf<IScope<T>, None> Scope<T>() =>
             first.Scope<T>()

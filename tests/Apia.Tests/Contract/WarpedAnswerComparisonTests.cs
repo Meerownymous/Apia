@@ -127,14 +127,13 @@ public sealed class WarpedAnswerComparisonTests
                 .With(
                     new MemoryWidePostsWarp(memory)
                 ),
-            new EmptyScopes()
-                .With(
-                    new OwnerScope<Post>(post => post.AuthorId, author)
-                )
+            new JoinedScopes(
+                new OwnerScopes<Post>(post => post.AuthorId, author),
                 // The branch saves a user as well.
-                .With(
+                new EntityScopes<User>(
                     new UnrestrictedScope<User>()
                 )
+            )
         ).NewBranch();
         await askingBranch.Aggregate(new AllPostsQuery())
             .ToListAsync();
@@ -165,14 +164,13 @@ public sealed class WarpedAnswerComparisonTests
                 .With(
                     new MemoryWidePostsWarp(memory)
                 ),
-            new EmptyScopes()
-                .With(
-                    new OwnerScope<Post>(post => post.AuthorId, author)
-                )
+            new JoinedScopes(
+                new OwnerScopes<Post>(post => post.AuthorId, author),
                 // The branch saves a user as well.
-                .With(
+                new EntityScopes<User>(
                     new UnrestrictedScope<User>()
                 )
+            )
         ).NewBranch();
         await askingBranch.Aggregate(new AllPostsQuery())
             .ToListAsync();

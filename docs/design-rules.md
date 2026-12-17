@@ -134,7 +134,7 @@ noting sets it apart: `LocationNotingContents`.
 | gives back what another one holds, selected or changed | participle, noun | `ScopedRecall`, `WarpedMemory`, `ImprintedMemory`, `StoredEntities` |
 | is several as one | `Joined`, noun | `JoinedIdentities`, `JoinedBlueprint` |
 | is everything of a kind | `All` ahead of every other word | `AllStoredEntities`, `AllBlobEntities` |
-| is a collection extended by one | noun in its number, `With` | `IdentitiesWith`, `WarpsWithProjection`, `ScopesWith` |
+| is a collection extended by one | noun in its number, `With` | `IdentitiesWith`, `WarpsWithProjection` |
 | is about one entity | `Entity`, noun | `EntityBlueprint`, `EntityIdentities` |
 | is a collection of nothing | `Empty`, noun | `EmptyIdentities`, `EmptyWarps` |
 | turns what it is given into an `X` and adds nothing | `AsX` | `AsIdentity`, `AsMemory` |
@@ -142,7 +142,7 @@ noting sets it apart: `LocationNotingContents`.
 | is a condition | the fact it states about an entity | `AlwaysTrue`, `IsInScope` |
 | is a fact | what holds | `IsStorable` |
 | is an outcome | what came of it | `Committed`, `Stale`, `NoSuchPost` |
-| is an extension class | the one thing it composes, singular, `Smarts` | `IdentitySmarts`, `ScopeSmarts` |
+| is an extension class | the one thing it composes, singular, `Smarts` | `IdentitySmarts`, `OutcomeSmarts` |
 
 #### A noun or a participle in front
 
@@ -260,7 +260,7 @@ new ScopedMemory(                // shows what its owner may see
 - What a memory does for one entity beyond storing it is a feature of that entity's blueprint (`IFeature`): `BlobFeature`, `SeldomWrittenFeature`. A new option of a memory looks there before it adds a constructor parameter.
 - A feature has a smart that hands it to the blueprint of its entity: `.SeldomWritten()`, `.WithBlobs(contents)`. The array of features in the constructor stays beside it.
 - A decorator, a scope or a test fixture that a second project would write again stands once, in the library or in
-  `tests/Apia.Test.Shared`: `CommitDelayingMemorizing`, `OwnerScope`, `ChangeForbiddingScope`, and the fresh memories of
+  `tests/Apia.Test.Shared`: `CommitDelayingMemorizing`, `OwnerScopes`, `ChangeForbiddingScopes`, and the fresh memories of
   every backend in `Apia.Test.Shared.Backends`. A project keeps what speaks its own domain.
 
 ### Envelope
@@ -293,8 +293,10 @@ public sealed class IsLiked() : ConditionEnvelope<Post>(() => post => post.LikeC
   `src/Apia/Memory/AsRecall.cs`.
 - On a path every read takes, the lambda leaves the work unwrapped: `LambdaPairGuard` in
   `src/Apia/Memory/Store/ProcessGuard.cs`.
-- A scope whose one rule holds for reading, saving and removing states it once, as an expression:
-  `ScopeEnvelope<Post>(post => post.AuthorId == authorId)`.
+- The scopes of an entity state their rule once, as an expression, where it holds for reading, saving and removing:
+  `ScopesEnvelope(new EntityScopes<Post>(post => post.AuthorId == authorId))`.
+- A bundle lists its scopes flat, and the first that covers an entity decides:
+  `ScopesEnvelope(new AuthorScopes(userId), new CommenterScopes(userId))`.
 
 ### A shared parameter becomes a decorator
 
@@ -440,8 +442,8 @@ public sealed class PostTagging(IMemorizing memorizing)
   every other one: `examples/SocialNetwork/UseCases/ContextScopes.cs`. An entity kept in another system gets a store
   of its own in the one memory.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it, so whatever another person owns reads
-  as missing. One `OwnerScope` per entity names the owner:
-  `new OwnerScope<Post>(post => post.OwnerId, ownerId)`.
+  as missing. One `OwnerScopes` per entity names the owner:
+  `new OwnerScopes<Post>(post => post.OwnerId, ownerId)`.
 - An application declares two interfaces of its own, `IUseCase` and the `IAnswer` a use case is handed. A step that
   several use cases take is a private method in each.
 - A use case whose commit goes stale runs once more, decided afresh on a fresh branch with fresh scopes, and answers

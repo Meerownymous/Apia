@@ -10,8 +10,6 @@ namespace SocialNetwork.Discussion;
 /// to read.
 /// </summary>
 public sealed class DiscussionScopes(Guid memberId, IReadOnlyCollection<Guid> followedIds) : ScopesEnvelope(
+    new FollowerScopes(memberId, followedIds),
     new ContextScopes(typeof(Comment), typeof(Like))
-        .With(
-            new FollowerScope(memberId, followedIds)
-        )
 );

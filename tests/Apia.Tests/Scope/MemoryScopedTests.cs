@@ -29,10 +29,7 @@ public sealed class MemoryScopedTests
                     ),
                 new ExampleBlueprint()
             ).Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid())
             ).Recall()
                 .Projection(
                     new PostCountQuery(Guid.NewGuid())
@@ -50,10 +47,7 @@ public sealed class MemoryScopedTests
                     ),
                 new ExampleBlueprint()
             ).Scoped(
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(Guid.NewGuid())
-                    )
+                new AuthorScopes(Guid.NewGuid())
             ).Recall()
                 .Projection(
                     new PostCountQuery(Guid.NewGuid())
@@ -70,10 +64,7 @@ public sealed class MemoryScopedTests
         await branch.Commit();
         Assert.True(
             await memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(each => each.AuthorId, Guid.NewGuid())
-                    )
+                new OwnerScopes<Post>(each => each.AuthorId, Guid.NewGuid())
             ).Entities<Post>()
                 .Entity(post.PostId)
                 .Match(_ => false, notFound => true)
@@ -85,10 +76,7 @@ public sealed class MemoryScopedTests
         Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             new RamMemory(new ExampleBlueprint())
                 .Scoped(
-                    new EmptyScopes()
-                        .With(
-                            new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
-                        )
+                    new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid())
                 ).NewBranch()
                 .Save(
                     new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
@@ -105,15 +93,9 @@ public sealed class MemoryScopedTests
         await branch.Commit();
         Assert.True(
             await memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(each => each.AuthorId, post.AuthorId)
-                    )
+                new OwnerScopes<Post>(each => each.AuthorId, post.AuthorId)
             ).Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(each => each.AuthorId, Guid.NewGuid())
-                    )
+                new OwnerScopes<Post>(each => each.AuthorId, Guid.NewGuid())
             ).Entities<Post>()
                 .Entity(post.PostId)
                 .Match(_ => false, notFound => true)
@@ -133,10 +115,7 @@ public sealed class MemoryScopedTests
                         )
                 )
             ).Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid())
             ).Recall()
                 .Projection(
                     new PostCountQuery(Guid.NewGuid())
@@ -159,10 +138,7 @@ public sealed class MemoryScopedTests
                     )
             )
         ).Scoped(
-            new EmptyScopes()
-                .With(
-                    new AuthorScope(author)
-                )
+            new AuthorScopes(author)
         ).Aggregate(new AllPostsQuery())
             .ToListAsync();
 
@@ -186,15 +162,13 @@ public sealed class MemoryScopedTests
                     new StatementNotingPostsWarp(statements)
                 )
         ).Scoped(
-            new EmptyScopes()
-                .With(
-                    new UnrestrictedScope<Post>()
-                )
+            new EntityScopes<Post>(
+                new UnrestrictedScope<Post>()
+            )
         ).Scoped(
-            new EmptyScopes()
-                .With(
-                    new UnrestrictedScope<Post>()
-                )
+            new EntityScopes<Post>(
+                new UnrestrictedScope<Post>()
+            )
         ).Aggregate(new AllPostsQuery())
             .ToListAsync();
 
@@ -222,15 +196,9 @@ public sealed class MemoryScopedTests
                         )
                     )
             ).Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, author)
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, author)
             ).Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.PostId, chosen.PostId)
-                    )
+                new OwnerScopes<Post>(post => post.PostId, chosen.PostId)
             ).Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
                 .ToListAsync()
@@ -258,15 +226,9 @@ public sealed class MemoryScopedTests
                         )
                 )
             ).Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, author)
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, author)
             ).Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.PostId, chosen.PostId)
-                    )
+                new OwnerScopes<Post>(post => post.PostId, chosen.PostId)
             ).Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
                 .ToListAsync()
