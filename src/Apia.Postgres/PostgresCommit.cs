@@ -12,7 +12,8 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// A commit in one serializable transaction of the given document store; a transaction the database refuses throws.
+/// A commit in one serializable transaction of the given document store, which reads by key; a transaction the database
+/// refuses throws.
 /// </summary>
 public sealed class PostgresCommit(
     IDocumentStore store, IIdentities identities, IChangeStagingStores<IDocumentSession> changeStagingStores
@@ -28,6 +29,9 @@ public sealed class PostgresCommit(
         await using var session = store.LightweightSession(
             SessionOptions.ForTransaction(transaction)
         );
+        // A scan of a table takes a predicate lock on all of it, and every commit that writes there then refuses this
+        // one. Read through the keys, the transaction depends on the rows it reads alone.
+        session.QueueSqlCommand("set local enable_seqscan = off");
         var outcome = await new StoreCommit(
             new PostgresStores(session, identities, changeStagingStores)
         ).Write(staged);

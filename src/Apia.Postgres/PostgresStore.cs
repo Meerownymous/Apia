@@ -95,14 +95,14 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     private static async Task QueueMany(IDocumentSession session, IIdentity<T> identity, IDocumentType mapping, IReadOnlyCollection<T> saved)
     {
         // The upsert function reads every row back by a plan the connection keeps. A plan made while the table was small
-        // scans it, so that n saves read n²/2 rows; it is dropped, and planned anew with scans ruled out.
+        // scans it, so that n saves read n²/2 rows; it is dropped, and planned anew with scans ruled out. The commit rules
+        // them out for its whole transaction, so the setting stays.
         session.QueueSqlCommand("set local enable_seqscan = off");
         session.QueueSqlCommand("discard plans");
         if (await IsFilledFromDocument(session, mapping))
             QueueUpserts(session, identity, mapping, saved);
         else
             QueueEach(session, identity, saved, []);
-        session.QueueSqlCommand("set local enable_seqscan to default");
     }
 
     /// <summary>
@@ -129,7 +129,6 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             + "order by d.id for update) locked",
             ids
         );
-        session.QueueSqlCommand("set local enable_seqscan to default");
     }
 
     /// <summary>The id as hexadecimal text, which sorts ordinally as Postgres sorts uuids.</summary>

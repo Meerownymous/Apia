@@ -4,6 +4,8 @@ status: accepted
 
 # A bulk save reads each row back by index
 
+Amended by [ADR-0065](0065-a-postgres-commit-reads-by-key.md): the commit rules scans out for its whole transaction.
+
 ## Decision
 
 A Postgres write of 64 or more saves queues `set local enable_seqscan = off` and `discard plans` ahead of the saves. It
