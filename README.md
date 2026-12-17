@@ -23,7 +23,12 @@ first. Then, when your app grows and moves towards release, swap in SQL or anoth
 
 ![Storage technology settles in a storage-specific use case; with Apia, data alone passes the memory](docs/images/comparison.svg)
 
-In common storage design patterns, the specific objects of one storage pollute your use case, for example `DbContext`.
+In common storage design patterns, details of one storage pollute your use case. Take this rule: an author pins three
+posts at most, also when several people click at once.
+
+![One rule, written for EF Core and again for files; with Apia, one use case serves both](docs/images/code.svg)
+
+Each storage asks for a use case of its own. With Apia, you write it once, and it runs on files and on Postgres.
 
 ## A memory
 
@@ -93,12 +98,12 @@ changes, and `Commit` writes them all at once:
 
 ```csharp
 public sealed class PostCreation(IMemorizing memorizing)
-    : IUseCase<PostCreation.Wish, OneOf<Post, Stale>>
+    : IUseCase<PostCreation.Wish, Post>
 {
     // What Ada asks for: her text, posted under her name.
     public sealed record Wish(Guid AuthorId, string Content);
 
-    public async Task<OneOf<Post, Stale>> Run(Wish wish)
+    public async Task<Post> Run(Wish wish)
     {
         // Nothing is stored until the branch commits.
         var branch = memorizing.NewBranch();
@@ -110,9 +115,8 @@ public sealed class PostCreation(IMemorizing memorizing)
             DateTime.UtcNow
         );
         await branch.Save(post);
-        return await branch.Commit() is { Value: Stale stale }
-            ? stale
-            : post;
+        await branch.CommitOrThrow();
+        return post;
     }
 }
 ```
@@ -414,9 +418,15 @@ You name the warps once, where the memory is built. `Scoped` takes them along
 > **Ada and Bob:** As users, we want to like the same post at the same moment.\
 > **Dev:** As a developer, I want neither like lost.
 
-`PostCreation` answers `Stale`, and here is why. A commit is `Stale` when something the branch read has changed
-since. The stores then stay as they were, and the use case runs again on a new branch. Details:
-[ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md).
+A commit is `Stale` when something the branch read has changed since. The stores then stay as they were, and the use
+case runs again on a new branch. You choose how to hear of it:
+
+| You write | Where the commit is `Stale` |
+|---|---|
+| `await branch.CommitOrThrow()` | It throws `DBConcurrencyException`, which names what changed. |
+| `await branch.Commit()` | It answers `Stale` as a value, and the compiler reminds you of it. |
+
+Details: [ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md).
 
 ## Carry the load
 
