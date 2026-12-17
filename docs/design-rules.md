@@ -648,6 +648,7 @@ to it.
 - An answer to the user gives the essential in a few short sentences of everyday words, and more on request. It follows `docs/writing.md`, in German as in English.
 - A new shape of code is shown as a short snippet, and building starts after the user's yes. An agreed design is built as agreed, and a reason to change it goes to the user first.
 - A brief to a subagent names the goal, the limits and the rules, and leaves the solution open. Work that changes an interface comes back as a sketch first.
+- A rule, a correction or a preference of the user is written into the repo, in the file it belongs to. The memory of an agent stays empty.
 - The External Memory Pattern as the user tells it is the target, and the code lags behind it. Where the two differ, a report names a gap in the code.
 - Apia is in alpha and runs in no production database, so a change takes the better stored format without a migration.
 - A finished change is checked out, detached, in the main checkout, where the user reads it in Rider, and is pushed after they have looked. Where the main checkout holds uncommitted changes, the agent asks first.
