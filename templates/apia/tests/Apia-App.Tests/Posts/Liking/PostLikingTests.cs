@@ -77,7 +77,7 @@ public sealed class PostLikingTests
         var memory = new RamMemory(new ApplicationBlueprint());
         var branch = memory.NewBranch();
         await branch.Save(post);
-        await branch.Commit();
+        await branch.CommitOrThrow();
         return memory;
     }
 

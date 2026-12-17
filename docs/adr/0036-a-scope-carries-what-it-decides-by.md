@@ -19,6 +19,8 @@ by owner id and a rule by tenant name took a record holding both.
 - Scopes that decide by different values stand in one memory.
 - Scopes are composed for each signed-in user.
 - `OwnerScope` has its expression interpreted. A first read by id takes under 4 µs on Ram where it took 21.
+- A scope with one rule states it once, as an expression. A check takes 70 ns, and the first one of a fresh scope
+  2.5 µs.
 - A scope that decides by what the memory holds is given the answer of a query asked on its branch.
 - A save is held to the entity it replaces as well as to the new one.
 - A thousand blind saves behind a scope commit on Postgres in 0.6 s, 0.02 s without scopes.

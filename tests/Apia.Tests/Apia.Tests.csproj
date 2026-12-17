@@ -4,6 +4,8 @@
         <TargetFramework>net9.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <!-- These tests hold the commit itself, and plant and race by plain commits. -->
+        <NoWarn>$(NoWarn);APIA7002</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>

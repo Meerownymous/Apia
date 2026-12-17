@@ -153,4 +153,17 @@ public sealed class EntitySmartsTests
                 .ToListAsync()
         );
     }
+
+    [Fact]
+    public async Task EntityOrThrow_NamesTheIdThatHoldsNothing()
+    {
+        var id = Guid.NewGuid();
+        var posts = new RamMemory(new ExampleBlueprint())
+            .Entities<Post>();
+
+        Assert.Equal(
+            $"There is no Post with the id {id}.",
+            (await Assert.ThrowsAsync<KeyNotFoundException>(() => posts.EntityOrThrow(id))).Message
+        );
+    }
 }

@@ -41,7 +41,7 @@ public sealed class ContextScopesTests
                 new ContextScopes(typeof(Follow))
             ).NewBranch();
             await branch.Delete<Member>(ada.MemberId);
-            await branch.Commit();
+            await branch.CommitOrThrow();
         });
     }
 
@@ -73,7 +73,7 @@ public sealed class ContextScopesTests
             new ContextScopes(typeof(Follow))
         ).NewBranch();
         await branch.Save(follow);
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.True(
             await memory.Entities<Follow>()

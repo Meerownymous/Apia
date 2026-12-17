@@ -4,6 +4,9 @@ status: accepted
 
 # A Postgres commit goes out with its batch
 
+Amended by [ADR-0067](0067-a-postgres-connection-goes-back-unreset.md): a connection goes back unreset.
+Amended by [ADR-0069](0069-postgres-commits-that-wait-together-write-as-one.md): commits that wait together write as one.
+
 ## Decision
 
 On Postgres the `COMMIT` is the last command of the batch that has the writes. A commit then costs one round trip.

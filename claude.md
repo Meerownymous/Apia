@@ -31,6 +31,8 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 
 - No null. It stays at the border of a third-party API and is replaced there at once. The border is marked by `#pragma warning disable APIA1016` around the one statement that touches it, and a comment above names the API.
 - An outcome is a `OneOf`: answer it with `Match` (never `IsT0`, `AsT0`), and let a value become one by implicit conversion.
+- Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
+- `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it. APIA7002 warns of a commit whose outcome nothing reads.
 - No `where T : notnull`, unless a third-party API demands it.
 
 ## Names
@@ -148,6 +150,8 @@ Each question has turned a name down before.
 - An envelope takes a lambda for each member, or its interface. A decorator hands on the members it leaves alone: `inner.Entity`.
 - A lambda states no generic member. So a class whose interface has one, such as `IRecall` or `IStores`, implements it by itself (docs/adr/0058). APIA1020 holds the build to this.
 - An envelope that every read would make anew is made once and kept: `src/Apia/Memory/AsRecall.cs`.
+- A scope whose one rule holds for reading, saving and removing states it once, as an expression:
+  `ScopeEnvelope<Post>(post => post.AuthorId == authorId)`.
 - `IGuard` has a class that takes the lambda, so every other guard wears the envelope: `GuardEnvelope(new LambdaGuard(async work => …))`. On a path every read takes, the lambda leaves the work unwrapped: `LambdaPairGuard`.
 
 ### A shared parameter becomes a decorator
@@ -255,6 +259,10 @@ In every file, tests and examples included; the analyzers APIA2001 to APIA2006 c
 - A doc comment is one sentence. It says what the object is, in the words of its name, and adds one behaviour at most: the one a caller would expect otherwise. It leaves the parameters out, for the signature shows them.
 - A doc comment describes its object from outside. What runs inside it, who uses it and what comes before or after stay out. The reason a step needs stands in the body, as a `//` at that step. `/naming-review` reads every doc comment for this.
 - The title of an issue is an order and begins with its verb: "Add a dotnet template that sets up a use case".
+- "We" are the reader and the writer, as in pair programming: we build the app of Ada and Bob with Apia. "We swap the storage in one line." A doc comment describes its object.
+- What the technology does, it does itself, above all where it takes time: "A count of them all takes 6.4 s."
+- A new word comes behind the wish it answers: "If we want to ask for a bunch of entities, we create an aggregate."
+- A reason says what we want or do not want, and names the case: "We do not want a change to get lost if two people save at once." This holds for every `## Why` and for the README.
 - An issue states its situation, then `## Why`, `## Wish` and `## Done when`. A pull request states `## What`, `## Why` and `## Verified`. An ADR states `## Decision`, `## Why`, `## Consequences` and `## Rejected`.
 - A special case stands in its ADR, and every other text links there. Advice on how to use the library stands in `README.md`.
 

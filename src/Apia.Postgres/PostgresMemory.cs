@@ -166,6 +166,15 @@ public sealed class PostgresMemory : MemoryEnvelope
     )
         : this(
             settings,
+            new Lazy<IDocumentStore>(() =>
+                Documents(
+                    Unreset(settings.Value),
+                    schema,
+                    idMembers,
+                    indexMembers
+                )
+            ),
+            // A warp runs statements of its own, so its connections are reset as the connection string says.
             new Lazy<IDocumentStore>(() => Documents(settings.Value.ConnectionString, schema, idMembers, indexMembers)),
             documentsAsWarps,
             changeStagingStores,
@@ -176,10 +185,14 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>The memory in the given Marten store, its commits as wide as the pool of the settings.</summary>
+    /// <summary>
+    /// The memory in the given Marten store, its commits as wide as the pool of the settings, and its warps made of the
+    /// other store.
+    /// </summary>
     private PostgresMemory(
         Lazy<NpgsqlConnectionStringBuilder> settings,
         Lazy<IDocumentStore> documents,
+        Lazy<IDocumentStore> warpDocuments,
         Func<IDocumentStore, IWarps> documentsAsWarps,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
         IDictionary<Type, MemberInfo> idMembers,
@@ -192,7 +205,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                     blueprint,
                     idMembers,
                     indexMembers,
-                    new Lazy<IWarps>(() => documentsAsWarps(documents.Value))
+                    new Lazy<IWarps>(() => documentsAsWarps(warpDocuments.Value))
                 ),
                 (identities, indexes) =>
                     StoreMemory(
@@ -209,6 +222,16 @@ public sealed class PostgresMemory : MemoryEnvelope
             )
         )
     {
+    }
+
+    /// <summary>The connection string with connections reused unreset, wherever it names no reset.</summary>
+    private static string Unreset(NpgsqlConnectionStringBuilder settings)
+    {
+        var unreset = new NpgsqlConnectionStringBuilder(settings.ConnectionString);
+        // Apia leaves nothing behind on a connection, and a commit resets one that an added store took part in.
+        if (!unreset.ShouldSerialize("No Reset On Close"))
+            unreset.NoResetOnClose = true;
+        return unreset.ConnectionString;
     }
 
     /// <summary>The connection string with a bounded pool and prepared statements, wherever it names neither.</summary>
@@ -241,16 +264,45 @@ public sealed class PostgresMemory : MemoryEnvelope
                 if (members.TryGetValue(mapping.DocumentType, out var member))
                     mapping.IdMember = member;
                 if (indexMembers.TryGetValue(mapping.DocumentType, out var indexes))
-                    foreach (var index in indexes)
-                        mapping.Indexes.Add(
-                            new ComputedIndex(
-                                mapping,
-                                index.Select(each => new[] { each })
-                                    .ToArray()
-                            )
-                        );
+                {
+                    // Columns first, for an index names the column of each member that has one.
+                    AddColumns(mapping, indexes);
+                    AddIndexes(mapping, indexes);
+                }
             });
         });
+
+    /// <summary>Gives each indexed member a column of its own, wherever one holds it.</summary>
+    private static void AddColumns(DocumentMapping mapping, IReadOnlyCollection<IReadOnlyList<MemberInfo>> indexes)
+    {
+        foreach (var member in
+            indexes.SelectMany(index => index)
+                .DistinctBy(member => member.Name)
+                .Where(member => member.Name != mapping.IdMember?.Name)
+                .Where(member =>
+                    new IsKeptInColumn(member)
+                        .Holds()
+                )
+        )
+        {
+            var column = mapping.DuplicateField([member]);
+            // A member may bear a word that Postgres reserves, or the name of a column that Marten keeps.
+            column.ColumnName = $"member_{column.ColumnName}";
+        }
+    }
+
+    /// <summary>Adds each index to the table of the mapping.</summary>
+    private static void AddIndexes(DocumentMapping mapping, IReadOnlyCollection<IReadOnlyList<MemberInfo>> indexes)
+    {
+        foreach (var index in indexes)
+            mapping.Indexes.Add(
+                new ComputedIndex(
+                    mapping,
+                    index.Select(each => new[] { each })
+                        .ToArray()
+                )
+            );
+    }
 
     /// <summary>
     /// The memory of the stores in the Marten store, its commits as wide as the pool of the settings.
@@ -327,9 +379,13 @@ public sealed class PostgresMemory : MemoryEnvelope
                     stores,
                     new TurnTakingCommit(
                         commits,
-                        new CountTableCreatingCommit(
+                        new BundlingCommit(
                             memorizingDocuments,
-                            new PostgresCommit(memorizingDocuments, identities, changeStagingStores)
+                            changeStagingStores,
+                            new CountTableCreatingCommit(
+                                memorizingDocuments,
+                                new PostgresCommit(memorizingDocuments, identities, changeStagingStores)
+                            )
                         )
                     )
                 )

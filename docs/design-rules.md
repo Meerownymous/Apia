@@ -48,6 +48,8 @@ build checks; a review holds the rest.
   `#pragma warning disable APIA1016` around the one statement that touches it, and a comment above names the API:
   `ShownValuesIdentity.IsAbsent`.
 - Elsewhere an outcome is a `OneOf`. `Match` answers it, and a value becomes one by implicit conversion.
+- Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
+- `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it. APIA7002 warns of a commit whose outcome nothing reads.
 - Generic parameters go without `where T : notnull`, unless a third-party API demands it.
 
 ## Names
@@ -291,6 +293,8 @@ public sealed class IsLiked() : ConditionEnvelope<Post>(() => post => post.LikeC
   `src/Apia/Memory/AsRecall.cs`.
 - On a path every read takes, the lambda leaves the work unwrapped: `LambdaPairGuard` in
   `src/Apia/Memory/Store/ProcessGuard.cs`.
+- A scope whose one rule holds for reading, saving and removing states it once, as an expression:
+  `ScopeEnvelope<Post>(post => post.AuthorId == authorId)`.
 
 ### A shared parameter becomes a decorator
 
@@ -690,3 +694,4 @@ excepted ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
 | ID | Build | Rule |
 | --- | --- | --- |
 | APIA7001 | warns | A saved entity gets no number and no collection made from its own old value. |
+| APIA7002 | warns | The outcome of a commit is read. |

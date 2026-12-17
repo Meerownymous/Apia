@@ -11,6 +11,13 @@ to the forms and the limits.
   the excluded half carries information, it is a fact of its own. A quotation keeps its source's words.
 - The simple word wins: "is", "has", "reads", "gives" before "states", "carries", "stands", "hands".
 - An example takes the place of an explanation.
+- "We" are the reader and the writer, side by side at one keyboard. We build the app of Ada and Bob, and we use Apia for
+  it: "We swap the storage in one line." A doc comment describes its object.
+- What the technology does, it does itself, above all where it takes time: "A count of them all takes 6.4 s."
+- A new word comes behind the wish it answers: "If we want to ask for a bunch of entities, we create an aggregate" stands
+  where "An aggregate gives many results" stood.
+- A reason says what we want or do not want, and names the case: "We do not want a change to get lost if two people save at once." It stands
+  where "A change is never lost" stood. This holds for every `## Why` and for each reason in the README.
 - A special case stands in its ADR. Every other text links there.
 - The reader is new to the library. A text uses the words of `CONTEXT.md` and explains every other one.
 
@@ -63,7 +70,7 @@ A warp reads posts past the scope of its memory.
 
 ## Why
 
-A reader sees posts of other authors. The scope exists to prevent that.
+We do not want a reader to see the posts of other authors if a warp answers.
 
 ## Wish
 
@@ -84,7 +91,7 @@ A warp narrows by the scopes it is handed.
 
 ## Why
 
-A warp read posts past the scope of its memory (#151).
+We do not want a reader to see the posts of other authors if a warp answers (#151).
 
 ## Verified
 
@@ -104,7 +111,7 @@ recall. The query then answers by itself.
 
 ## Why
 
-Only the warp knows what it reads.
+We want the warp to say it, for the warp alone knows what it reads.
 
 ## Consequences
 
@@ -137,13 +144,22 @@ package. `AGENTS.md` is a copy from the day the project began.
 - A step opens with its user story, one line for the user and one for the developer: "As a user, I want to post."
 - A word is explained where it first stands: a `Wish`, a recall, a branch.
 - Reading comes ahead of writing.
-- A section shows its design in code first. The text around the code says what the reader gains.
-- It praises what the library does and judges no other way of working.
+- A section shows its design in code, and a picture of its concept stands ahead of the code. The text
+  around the code says what the reader gains.
+- It praises what the library does and may show another way of working beside it. No specific backend is judged.
 - A heading says the point of its section: "A warp makes a query fast".
+- A picture is an SVG in `docs/images`, animated by CSS alone, for GitHub runs no script in it. Violet is the business
+  logic, teal the use case and its memory, orange the storage; data is a light dot, and an orange diamond of
+  storage technology carries it until the memory. A storage that is replaced is a muted orange, and a picture
+  says storage where the text says backend. A use case that is broken is grey and cracked.
+- One or two sentences below a picture say what it shows.
+- Numbers tell the reader what they gain: an app of a typical size stands ahead of a measurement. What is calculated
+  says so in the picture, with its assumptions. The words are plain, for readers of English as a second language.
+- A number in a picture carries its unit: `2,600 saves/s`, and a time a stopwatch ahead of it: `⏱️ 2 s`.
 - Code in a text follows the layout of the code (`claude.md`, Layout): a `)` level with the line that opened its
   pair, and a line for each step.
 - Code in the README reads on a phone: a line holds 72 characters at most, a conditional breaks at `?` and `:`, and
-  a comment says what a line is about.
+  a comment says what each step is for: "We set up a memory in files, in this folder."
 
 ```markdown
 ## A warp makes a query fast

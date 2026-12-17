@@ -8,7 +8,7 @@ about: A situation, why it matters, the wish and when it is done
 
 ## Why
 
-<!-- What goes wrong today, and what the change gains. -->
+<!-- What we want, or do not want, and in which case: "We do not want a change to get lost if two people save at once." -->
 
 ## Wish
 

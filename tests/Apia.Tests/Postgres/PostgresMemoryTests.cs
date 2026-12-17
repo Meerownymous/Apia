@@ -306,7 +306,7 @@ public sealed class PostgresMemoryTests
         await branch.Commit();
         await using var database = NpgsqlDataSource.Create(connection);
         await using var command = database.CreateCommand(
-            $"select count(*) from pg_indexes where schemaname = '{schema}' and indexdef like '%''AuthorId''%'"
+            $"select count(*) from pg_indexes where schemaname = '{schema}' and indexdef like '%member_author_id%'"
         );
 
         Assert.Equal(2L, await command.ExecuteScalarAsync());
@@ -317,14 +317,8 @@ public sealed class PostgresMemoryTests
     {
         var connection = RequiredConnection();
         var schema = $"apia_{Guid.NewGuid():N}";
-        var branch = new PostgresMemory(
-            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            schema,
-            new EntityBlueprint<Post>(
-                post => post.PostId,
-                new EntityIndexes<Post>(post => post.AuthorId)
-            )
-        ).NewBranch();
+        var branch = IndexedMemory(connection, schema)
+            .NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UtcNow)
         );
@@ -337,6 +331,60 @@ public sealed class PostgresMemoryTests
                 schema,
                 Guid.NewGuid()
             )
+        );
+    }
+
+    [SkippableFact]
+    public async Task Branch_Commit_LetsPostgresCountByTheIndexAlone_ForAnIndexedMember()
+    {
+        var connection = RequiredConnection();
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var author = Guid.NewGuid();
+        var branch = IndexedMemory(connection, schema)
+            .NewBranch();
+        foreach (var index in Enumerable.Range(0, 100))
+            await branch.Save(
+                new Post(Guid.NewGuid(), author, $"post-{index}", index, DateTime.UnixEpoch)
+            );
+        await branch.Commit();
+
+        Assert.Contains(
+            "Index Only Scan",
+            await Explained(
+                connection,
+                new NpgsqlCommand($"select count(*) from {schema}.mt_doc_post where member_author_id = '{author}'")
+            )
+        );
+    }
+
+    [SkippableFact]
+    public async Task Entities_Matching_FindsThePostsOfATable_WhoseIndexReadTheDocument()
+    {
+        var connection = RequiredConnection();
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var author = Guid.NewGuid();
+        using (var documents = DocumentStore.For(options =>
+        {
+            options.Connection(connection);
+            options.DatabaseSchemaName = schema;
+            options.Schema.For<Post>()
+                .Identity(post => post.PostId)
+                .Index(post => post.AuthorId);
+        }))
+        {
+            await using var session = documents.LightweightSession();
+            session.Store(
+                new Post(Guid.NewGuid(), author, "hello", 0, DateTime.UnixEpoch)
+            );
+            await session.SaveChangesAsync();
+        }
+
+        Assert.Equal(
+            1,
+            await IndexedMemory(connection, schema)
+                .Entities<Post>()
+                .Matching(post => post.AuthorId == author)
+                .CountAsync()
         );
     }
 
@@ -1002,10 +1050,18 @@ public sealed class PostgresMemoryTests
             .Entity(post.PostId)
             .Match(_ => true, _ => false);
 
-    /// <summary>
-    /// The plan of Postgres for the posts of the author, with a scan of the whole table ruled out where another way is
-    /// open.
-    /// </summary>
+    /// <summary>A memory in the schema whose blueprint names an index of posts by author.</summary>
+    private static IMemory IndexedMemory(string connection, string schema) =>
+        new PostgresMemory(
+            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            schema,
+            new EntityBlueprint<Post>(
+                post => post.PostId,
+                new EntityIndexes<Post>(post => post.AuthorId)
+            )
+        );
+
+    /// <summary>The plan of Postgres for the posts of the author, as a memory with an index by author asks for them.</summary>
     private static async Task<string> Plan(string connection, string schema, Guid authorId)
     {
         using var documents = DocumentStore.For(options =>
@@ -1015,14 +1071,29 @@ public sealed class PostgresMemoryTests
             options.AutoCreateSchemaObjects = AutoCreate.None;
             options.Schema.For<Post>()
                 .Identity(post => post.PostId);
+            options.Policies.ForAllDocuments(mapping =>
+            {
+                // Marten asks the policy for documents of its own as well.
+                if (mapping.DocumentType == typeof(Post))
+                    mapping.DuplicateField(nameof(Post.AuthorId))
+                        .ColumnName = "member_author_id";
+            });
         });
         await using var session = documents.QuerySession();
-        var statement = session.Query<Post>()
-            .Where(post => post.AuthorId == authorId)
-            .ToCommand();
+        return await Explained(
+            connection,
+            session.Query<Post>()
+                .Where(post => post.AuthorId == authorId)
+                .ToCommand()
+        );
+    }
+
+    /// <summary>The plan of Postgres for the statement, with a scan of the whole table ruled out where another way is open.</summary>
+    private static async Task<string> Explained(string connection, NpgsqlCommand statement)
+    {
         await using var database = NpgsqlDataSource.Create(connection);
         await using var opened = await database.OpenConnectionAsync();
-        await using (var scanRuling = new NpgsqlCommand("set enable_seqscan = off", opened))
+        await using (var scanRuling = new NpgsqlCommand("set enable_seqscan = off; set enable_bitmapscan = off", opened))
             await scanRuling.ExecuteNonQueryAsync();
         await using var explaining = new NpgsqlCommand($"explain {statement.CommandText}", opened);
         foreach (NpgsqlParameter parameter in statement.Parameters)
