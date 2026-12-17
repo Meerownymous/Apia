@@ -361,7 +361,11 @@ public sealed class PostgresMemory : MemoryEnvelope
                     stores,
                     new TurnTakingCommit(
                         commits,
-                        new PostgresCommit(memorizingDocuments, identities, changeStagingStores)
+                        new BundlingCommit(
+                            memorizingDocuments,
+                            changeStagingStores,
+                            new PostgresCommit(memorizingDocuments, identities, changeStagingStores)
+                        )
                     )
                 )
             )
