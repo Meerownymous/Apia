@@ -24,6 +24,7 @@ We do not want to read the same entities from storage again if nobody has writte
 
 - A read of all entities gains on File and Postgres: one count stands in for the stream.
 - What a memory remembers lives as long as it does.
+- Every memory over one storage gives the entity `.SeldomWritten()`. One without it writes uncounted.
 - Behind replicas that lag apart, the count and its entity come from one replica.
 
 ## Rejected

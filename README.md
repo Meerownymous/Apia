@@ -698,7 +698,20 @@ new EntityBlueprint<Post>(post => post.PostId)
 ```
 
 A read of all 1,000 posts takes 0.55 ms on Postgres, where it took 2.6 ms. The memory only asks how many commits wrote
-posts. Details: [ADR-0071](docs/adr/0071-a-commit-counts-the-commits-of-each-entity.md),
+posts. It counts the commits of seldom written entities alone, so every other commit costs nothing more.
+
+We do not want a memory to answer old posts if another memory over our storage wrote new ones. So every memory over
+that storage marks posts as seldom written:
+
+```csharp
+// A memory without it would write posts uncounted.
+var posts = new EntityBlueprint<Post>(post => post.PostId)
+    .SeldomWritten();
+var reading = new PostgresMemory(connection, posts);
+var writing = new PostgresMemory(connection, posts);
+```
+
+Details: [ADR-0071](docs/adr/0071-a-commit-counts-the-commits-of-each-entity.md),
 [ADR-0072](docs/adr/0072-a-store-remembers-its-answers-while-the-commit-count-stands.md).
 
 ## Postgres
