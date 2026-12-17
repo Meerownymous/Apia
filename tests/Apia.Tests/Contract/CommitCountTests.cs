@@ -31,7 +31,7 @@ public sealed class CommitCountTests
 
         Assert.Equal(
             3,
-            await PostCount(notedReads[0])
+            await PostCommitCount(notedReads[0])
         );
     }
 
@@ -50,7 +50,7 @@ public sealed class CommitCountTests
 
         Assert.Equal(
             0,
-            await PostCount(notedReads[0])
+            await PostCommitCount(notedReads[0])
         );
     }
 
@@ -75,7 +75,7 @@ public sealed class CommitCountTests
 
         Assert.Equal(
             1,
-            await PostCount(notedReads[0])
+            await PostCommitCount(notedReads[0])
         );
     }
 
@@ -100,7 +100,7 @@ public sealed class CommitCountTests
 
         Assert.Equal(
             1,
-            await PostCount(notedReads[0])
+            await PostCommitCount(notedReads[0])
         );
     }
 
@@ -126,7 +126,7 @@ public sealed class CommitCountTests
 
         Assert.Equal(
             2,
-            await PostCount(notedReads[0])
+            await PostCommitCount(notedReads[0])
         );
     }
 
@@ -161,7 +161,7 @@ public sealed class CommitCountTests
 
         Assert.Equal(
             RACING_BRANCHES,
-            await PostCount(notedReads[0])
+            await PostCommitCount(notedReads[0])
         );
     }
 
@@ -171,7 +171,7 @@ public sealed class CommitCountTests
     private static Post AnyPost() => new(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
 
     /// <summary>The commit count of posts the reads give.</summary>
-    private static async Task<long> PostCount(ICountedReads reads)
+    private static async Task<long> PostCommitCount(ICountedReads reads)
     {
         var counts = new List<long>();
         await foreach (var _ in

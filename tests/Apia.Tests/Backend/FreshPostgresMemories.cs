@@ -21,7 +21,7 @@ public sealed class FreshPostgresMemories(
     int pool,
     IChangeStagingStores<IDocumentSession> changeStagingStores,
     Func<IDocumentStore, IDocumentStore> documentsAsRecallDocuments,
-    IFeature[] features
+    IFeature[] commonPostFeatures
 )
     : IFreshMemories
 {
@@ -42,27 +42,27 @@ public sealed class FreshPostgresMemories(
     {
     }
 
-    public FreshPostgresMemories(string connection, IFeature[] features)
-        : this(connection, POOL_SIZE, new EmptyChangeStagingStores<IDocumentSession>(), documents => documents, features)
+    public FreshPostgresMemories(string connection, IFeature[] commonPostFeatures)
+        : this(connection, POOL_SIZE, new EmptyChangeStagingStores<IDocumentSession>(), documents => documents, commonPostFeatures)
     {
     }
 
     public IMemory Memory(IWarps warps) =>
-        ExampleMemory(warps, changeStagingStores, documents => new PostgresContents(documents), features);
+        ExampleMemory(warps, changeStagingStores, documents => new PostgresContents(documents), commonPostFeatures);
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
         ExampleMemory(
             warps,
             changeStagingStores.With(_ => store),
             documents => new PostgresContents(documents),
-            features
+            commonPostFeatures
         );
 
     public IMemory Memory(IWarps warps, IContents contents) =>
-        ExampleMemory(warps, changeStagingStores, _ => contents, features);
+        ExampleMemory(warps, changeStagingStores, _ => contents, commonPostFeatures);
 
     public IMemory Memory(IWarps warps, IFeature[] postFeatures) =>
-        ExampleMemory(warps, changeStagingStores, documents => new PostgresContents(documents), [.. features, .. postFeatures]);
+        ExampleMemory(warps, changeStagingStores, documents => new PostgresContents(documents), [.. commonPostFeatures, .. postFeatures]);
 
     /// <summary>A memory of the example entities in a fresh schema, its posts with the features.</summary>
     private IMemory ExampleMemory(

@@ -35,7 +35,7 @@ public sealed class BundlingCommitTests
             await Outcomes(
                 documents,
                 new WriteNotingCommit(
-                    CountingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
+                    TableCreatingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                     writes
                 ),
                 new EmptyChangeStagingStores<IDocumentSession>(),
@@ -53,7 +53,7 @@ public sealed class BundlingCommitTests
         var outcomes = await Outcomes(
             documents,
             new WriteNotingCommit(
-                CountingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
+                TableCreatingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                 writes
             ),
             new EmptyChangeStagingStores<IDocumentSession>(),
@@ -81,7 +81,7 @@ public sealed class BundlingCommitTests
                 await Outcomes(
                     documents,
                     new WriteNotingCommit(
-                        CountingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
+                        TableCreatingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                         writes
                     ),
                     new EmptyChangeStagingStores<IDocumentSession>(),
@@ -118,7 +118,7 @@ public sealed class BundlingCommitTests
                     documents,
                     new PostRefusingCommit(
                         new WriteNotingCommit(
-                            CountingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
+                            TableCreatingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                             writes
                         ),
                         poisoned.PostId
@@ -149,7 +149,7 @@ public sealed class BundlingCommitTests
                 await Outcomes(
                     documents,
                     new WriteNotingCommit(
-                        CountingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
+                        TableCreatingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                         writes
                     ),
                     new EmptyChangeStagingStores<IDocumentSession>(),
@@ -186,7 +186,7 @@ public sealed class BundlingCommitTests
                 await Outcomes(
                     documents,
                     new WriteNotingCommit(
-                        CountingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
+                        TableCreatingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                         writes
                     ),
                     new EmptyChangeStagingStores<IDocumentSession>(),
@@ -211,7 +211,7 @@ public sealed class BundlingCommitTests
             await Outcomes(
                 documents,
                 new WriteNotingCommit(
-                    CountingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
+                    TableCreatingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                     writes
                 ),
                 new EmptyChangeStagingStores<IDocumentSession>(),
@@ -241,7 +241,7 @@ public sealed class BundlingCommitTests
                 documents,
                 new WriteNotingCommit(
                     new ConnectionLosingCommit(
-                        CountingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>())
+                        TableCreatingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>())
                     ),
                     writes
                 ),
@@ -300,7 +300,7 @@ public sealed class BundlingCommitTests
             await Outcomes(
                 documents,
                 new WriteNotingCommit(
-                    CountingCommit(documents, addedStores),
+                    TableCreatingCommit(documents, addedStores),
                     writes
                 ),
                 addedStores,
@@ -427,7 +427,7 @@ public sealed class BundlingCommitTests
         var branch = new StoreMemorizing(
             new PostgresStores(documents.LightweightSession(), new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>()),
             new ExampleIdentities(),
-            CountingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>())
+            TableCreatingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>())
         ).NewBranch();
         await branch.Save(post);
         await branch.Commit();
@@ -443,7 +443,7 @@ public sealed class BundlingCommitTests
     }
 
     /// <summary>The commit of a Postgres memory into the documents, its table of commit counts created ahead.</summary>
-    private static ICommit CountingCommit(
+    private static ICommit TableCreatingCommit(
         IDocumentStore documents, IChangeStagingStores<IDocumentSession> changeStagingStores
     ) =>
         new CountTableCreatingCommit(

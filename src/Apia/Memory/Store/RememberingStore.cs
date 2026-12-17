@@ -15,23 +15,23 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
         : this(
             inner,
             reads,
-            new StrongBox<RememberedAnswers>(
-                EmptyAnswers(NO_COUNT)
+            new StrongBox<RememberedEntities>(
+                UnreadEntities(NO_COUNT)
             )
         )
     {
     }
 
-    private RememberingStore(IStore<T> inner, ICountedReads reads, StrongBox<RememberedAnswers> rememberedAnswers)
+    private RememberingStore(IStore<T> inner, ICountedReads reads, StrongBox<RememberedEntities> rememberedEntities)
         : base(
             inner.Entity,
             inner.Versions,
             () =>
                 reads.Entities<T>((count, stores) =>
                     All(
-                        Renewed(rememberedAnswers, count),
+                        Renewed(rememberedEntities, count),
                         stores.Store<T>(),
-                        rememberedAnswers
+                        rememberedEntities
                     )
                 ),
             inner.Matching,
@@ -40,18 +40,18 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
     {
     }
 
-    /// <summary>All entities, as remembered among the answers or read from the store and remembered.</summary>
+    /// <summary>All entities, as remembered or read from the store and remembered.</summary>
     private static IAsyncEnumerable<T> All(
-        RememberedAnswers answers, IStore<T> store, StrongBox<RememberedAnswers> rememberedAnswers
+        RememberedEntities remembered, IStore<T> store, StrongBox<RememberedEntities> rememberedEntities
     ) =>
-        answers.All.Match(
+        remembered.All.Match(
             entities => entities.ToAsyncEnumerable(),
-            _ => Remembered(store.All(), rememberedAnswers, answers)
+            _ => Remembered(store.All(), rememberedEntities, remembered)
         );
 
     /// <summary>The entities, remembered as all of them once read to their end.</summary>
     private static async IAsyncEnumerable<T> Remembered(
-        IAsyncEnumerable<T> entities, StrongBox<RememberedAnswers> rememberedAnswers, RememberedAnswers answers
+        IAsyncEnumerable<T> entities, StrongBox<RememberedEntities> rememberedEntities, RememberedEntities remembered
     )
     {
         var readEntities = new List<T>();
@@ -60,32 +60,32 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
             readEntities.Add(entity);
             yield return entity;
         }
-        lock (rememberedAnswers)
+        lock (rememberedEntities)
         {
-            // A count that moved meanwhile has renewed the answers, and the entities belong to the old count.
-            if (ReferenceEquals(rememberedAnswers.Value, answers))
-                rememberedAnswers.Value = answers with { All = readEntities };
+            // A count that moved meanwhile has renewed what is remembered, and the entities belong to the old count.
+            if (ReferenceEquals(rememberedEntities.Value, remembered))
+                rememberedEntities.Value = remembered with { All = readEntities };
         }
     }
 
     /// <summary>
-    /// The answers remembered under the count, renewed where the count moved past them, and fresh ones for a count behind.
+    /// The entities remembered under the count, forgotten where the count moved past them, and unread ones for a count behind.
     /// </summary>
-    private static RememberedAnswers Renewed(StrongBox<RememberedAnswers> rememberedAnswers, long count)
+    private static RememberedEntities Renewed(StrongBox<RememberedEntities> rememberedEntities, long count)
     {
-        RememberedAnswers answers;
-        lock (rememberedAnswers)
+        RememberedEntities remembered;
+        lock (rememberedEntities)
         {
-            if (count > rememberedAnswers.Value!.Count)
-                rememberedAnswers.Value = EmptyAnswers(count);
-            answers = count == rememberedAnswers.Value.Count ? rememberedAnswers.Value : EmptyAnswers(count);
+            if (count > rememberedEntities.Value!.Count)
+                rememberedEntities.Value = UnreadEntities(count);
+            remembered = count == rememberedEntities.Value.Count ? rememberedEntities.Value : UnreadEntities(count);
         }
-        return answers;
+        return remembered;
     }
 
-    /// <summary>Answers under the count, holding none.</summary>
-    private static RememberedAnswers EmptyAnswers(long count) => new(count, new None());
+    /// <summary>The entities under the count, none of them read yet.</summary>
+    private static RememberedEntities UnreadEntities(long count) => new(count, new None());
 
-    /// <summary>The answers of the store under one commit count: all entities, where they were read.</summary>
-    private sealed record RememberedAnswers(long Count, OneOf<IReadOnlyCollection<T>, None> All);
+    /// <summary>All entities of the store under one commit count, where they were read.</summary>
+    private sealed record RememberedEntities(long Count, OneOf<IReadOnlyCollection<T>, None> All);
 }

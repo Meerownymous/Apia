@@ -17,7 +17,7 @@ public sealed class RememberingStoreTests
     public async Task All_AsksTheInnerStoreOnce_WhenReadManyTimes(IFreshMemories memories)
     {
         var allReads = new List<Type>();
-        var memory = RememberingMemory(
+        var memory = SeldomWrittenPostMemory(
             memories,
             new AllReadNotingFeature(allReads)
         );
@@ -31,7 +31,7 @@ public sealed class RememberingStoreTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task All_AsksTheInnerStoreAgain_InAnotherMemoryOfTheSameFeature(IFreshMemories memories)
+    public async Task All_AsksTheInnerStoreAgain_InAnotherMemoryWithTheSameFeatures(IFreshMemories memories)
     {
         var allReads = new List<Type>();
         IFeature[] postFeatures =
@@ -54,7 +54,7 @@ public sealed class RememberingStoreTests
     public async Task All_AsksTheInnerStoreAgain_AfterACommitWroteAnotherPost(IFreshMemories memories)
     {
         var allReads = new List<Type>();
-        var memory = RememberingMemory(
+        var memory = SeldomWrittenPostMemory(
             memories,
             new AllReadNotingFeature(allReads)
         );
@@ -72,7 +72,7 @@ public sealed class RememberingStoreTests
     public async Task All_AsksTheInnerStoreOnce_AfterACommitWroteAUser(IFreshMemories memories)
     {
         var allReads = new List<Type>();
-        var memory = RememberingMemory(
+        var memory = SeldomWrittenPostMemory(
             memories,
             new AllReadNotingFeature(allReads)
         );
@@ -94,7 +94,7 @@ public sealed class RememberingStoreTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task All_HoldsTheRewrittenEntity_AfterACommitRewroteIt(IFreshMemories memories)
     {
-        var memory = RememberingMemory(
+        var memory = SeldomWrittenPostMemory(
             memories,
             new AllReadNotingFeature([])
         );
@@ -116,7 +116,7 @@ public sealed class RememberingStoreTests
     public async Task Entity_AsksTheInnerStoreEachTime_WhenReadManyTimes(IFreshMemories memories)
     {
         var askedIds = new List<IReadOnlyCollection<Guid>>();
-        var memory = RememberingMemory(
+        var memory = SeldomWrittenPostMemory(
             memories,
             new IdNotingFeature(askedIds)
         );
@@ -137,7 +137,7 @@ public sealed class RememberingStoreTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task All_HoldsTheSavedEntity_AfterACommitSavedIt(IFreshMemories memories)
     {
-        var memory = RememberingMemory(
+        var memory = SeldomWrittenPostMemory(
             memories,
             new AllReadNotingFeature([])
         );
@@ -157,7 +157,7 @@ public sealed class RememberingStoreTests
     }
 
     /// <summary>A fresh memory whose posts are seldom written, the reads of the inner store noted by the feature.</summary>
-    private static IMemory RememberingMemory(IFreshMemories memories, IFeature notingFeature) =>
+    private static IMemory SeldomWrittenPostMemory(IFreshMemories memories, IFeature notingFeature) =>
         memories.Memory(
             new EmptyWarps(),
             [

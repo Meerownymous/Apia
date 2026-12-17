@@ -9,7 +9,7 @@ using Apia.Tests.Identity;
 namespace Apia.Tests.Backend;
 
 /// <summary>Memories in the process, their posts with the given features.</summary>
-public sealed class FreshRamMemories(IFeature[] features) : IFreshMemories
+public sealed class FreshRamMemories(IFeature[] commonPostFeatures) : IFreshMemories
 {
     /// <summary>Memories in the process.</summary>
     public FreshRamMemories() : this([])
@@ -24,7 +24,7 @@ public sealed class FreshRamMemories(IFeature[] features) : IFreshMemories
             new RamContents(),
             new EmptyChangeStagingStores<IWritingChangeSet>()
                 .With(_ => store),
-            features
+            commonPostFeatures
         );
 
     public IMemory Memory(IWarps warps, IContents contents) =>
@@ -32,7 +32,7 @@ public sealed class FreshRamMemories(IFeature[] features) : IFreshMemories
             warps,
             contents,
             new EmptyChangeStagingStores<IWritingChangeSet>(),
-            features
+            commonPostFeatures
         );
 
     public IMemory Memory(IWarps warps, IFeature[] postFeatures) =>
@@ -40,7 +40,7 @@ public sealed class FreshRamMemories(IFeature[] features) : IFreshMemories
             warps,
             new RamContents(),
             new EmptyChangeStagingStores<IWritingChangeSet>(),
-            [.. features, .. postFeatures]
+            [.. commonPostFeatures, .. postFeatures]
         );
 
     /// <summary>A memory of the example entities in the process, its posts with the features.</summary>

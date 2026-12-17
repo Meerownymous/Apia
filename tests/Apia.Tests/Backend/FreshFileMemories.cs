@@ -9,7 +9,7 @@ using Apia.Tests.Identity;
 namespace Apia.Tests.Backend;
 
 /// <summary>Memories in files, each under a directory of its own, their posts with the given features.</summary>
-public sealed class FreshFileMemories(IFeature[] features) : IFreshMemories
+public sealed class FreshFileMemories(IFeature[] commonPostFeatures) : IFreshMemories
 {
     /// <summary>Memories in files, each under a directory of its own.</summary>
     public FreshFileMemories() : this([])
@@ -24,7 +24,7 @@ public sealed class FreshFileMemories(IFeature[] features) : IFreshMemories
             Contents(),
             new EmptyChangeStagingStores<IFileChangeSet>()
                 .With(_ => store),
-            features
+            commonPostFeatures
         );
 
     public IMemory Memory(IWarps warps, IContents contents) =>
@@ -32,7 +32,7 @@ public sealed class FreshFileMemories(IFeature[] features) : IFreshMemories
             warps,
             contents,
             new EmptyChangeStagingStores<IFileChangeSet>(),
-            features
+            commonPostFeatures
         );
 
     public IMemory Memory(IWarps warps, IFeature[] postFeatures) =>
@@ -40,7 +40,7 @@ public sealed class FreshFileMemories(IFeature[] features) : IFreshMemories
             warps,
             Contents(),
             new EmptyChangeStagingStores<IFileChangeSet>(),
-            [.. features, .. postFeatures]
+            [.. commonPostFeatures, .. postFeatures]
         );
 
     /// <summary>A memory of the example entities in a fresh directory, its posts with the features.</summary>
