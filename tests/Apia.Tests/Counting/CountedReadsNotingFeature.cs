@@ -13,7 +13,7 @@ public sealed class CountedReadsNotingFeature(List<ICountedReads> notedReads) : 
 
     public IMemory Imprinted<T>(IIdentities identities, IMemory memory) => memory;
 
-    public IStores Imprinted<T>(IStores stores, ICountedReads reads)
+    public IStores Imprinted<T>(IStores stores, ICountedReads reads, ICommitCounts counts)
     {
         // Commits imprint their stores at the same time, and a list takes one addition at a time.
         lock (notedReads)

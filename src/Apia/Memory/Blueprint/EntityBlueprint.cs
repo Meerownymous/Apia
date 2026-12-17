@@ -71,11 +71,12 @@ public sealed class EntityBlueprint<T> : BlueprintEnvelope
             () => indexes,
             memory =>
                 features.Aggregate(memory, (imprinted, feature) => feature.Imprinted<T>(identities, imprinted)),
-            (stores, reads) =>
+            (stores, reads, counts) =>
                 ImprintedStores(
                     features.ToArray(),
                     stores,
-                    reads
+                    reads,
+                    counts
                 )
         )
     {
@@ -85,15 +86,18 @@ public sealed class EntityBlueprint<T> : BlueprintEnvelope
     }
 
     /// <summary>The stores imprinted with the features, each one reading through the stores as those ahead imprint them.</summary>
-    private static IStores ImprintedStores(IFeature[] features, IStores stores, ICountedReads reads) =>
+    private static IStores ImprintedStores(
+        IFeature[] features, IStores stores, ICountedReads reads, ICommitCounts counts
+    ) =>
         features.Length == 0
             ? stores
             : features[^1]
                 .Imprinted<T>(
-                    ImprintedStores(features[..^1], stores, reads),
+                    ImprintedStores(features[..^1], stores, reads, counts),
                     new ImprintedCountedReads(
                         reads,
-                        readStores => ImprintedStores(features[..^1], readStores, reads)
-                    )
+                        readStores => ImprintedStores(features[..^1], readStores, reads, counts)
+                    ),
+                    counts
                 );
 }

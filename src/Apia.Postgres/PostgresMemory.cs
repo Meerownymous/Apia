@@ -353,6 +353,8 @@ public sealed class PostgresMemory : MemoryEnvelope
         // reads again there.
         var stores = ReadOnlyStores(memorizingDocuments, memorizingDocuments, identities, changeStagingStores);
         var countTable = new PostgresCountTable(memorizingDocuments);
+        var recallCountTable = new PostgresCountTable(recallDocuments);
+        // A read writes nothing, so the counts its stores get are never raised.
         return new AsMemory(
             new AsRecall(
                 new AllStoredEntities(
@@ -363,7 +365,11 @@ public sealed class PostgresMemory : MemoryEnvelope
                         new PostgresCountedReads(
                             recallDocuments,
                             session => SessionStores(session, memorizingDocuments, identities, changeStagingStores),
-                            new PostgresCountTable(recallDocuments)
+                            recallCountTable
+                        ),
+                        new PostgresCommitCounts(
+                            recallDocuments.LightweightSession(),
+                            recallCountTable
                         )
                     )
                 )
@@ -374,6 +380,10 @@ public sealed class PostgresMemory : MemoryEnvelope
                     new PostgresCountedReads(
                         memorizingDocuments,
                         session => SessionStores(session, memorizingDocuments, identities, changeStagingStores),
+                        countTable
+                    ),
+                    new PostgresCommitCounts(
+                        memorizingDocuments.LightweightSession(),
                         countTable
                     )
                 ),

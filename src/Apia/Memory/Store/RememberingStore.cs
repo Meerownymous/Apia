@@ -11,10 +11,11 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
     private const long NO_COUNT = -1;
 
     /// <summary>The given store, remembering all entities under the commit count the reads give beside them.</summary>
-    public RememberingStore(IStore<T> inner, ICountedReads reads)
+    public RememberingStore(IStore<T> inner, ICountedReads reads, ICommitCounts counts)
         : this(
             inner,
             reads,
+            counts,
             new StrongBox<RememberedEntities>(
                 UnreadEntities(NO_COUNT)
             )
@@ -22,7 +23,9 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
     {
     }
 
-    private RememberingStore(IStore<T> inner, ICountedReads reads, StrongBox<RememberedEntities> rememberedEntities)
+    private RememberingStore(
+        IStore<T> inner, ICountedReads reads, ICommitCounts counts, StrongBox<RememberedEntities> rememberedEntities
+    )
         : base(
             inner.Entity,
             inner.Versions,
@@ -40,7 +43,7 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
                 await inner.Write(saved, removed, writeReads);
                 // Raised in the write of the commit, so the count moves with the entities, and only where they change.
                 if (saved.Count + removed.Count > 0)
-                    await reads.Raise<T>();
+                    await counts.Raise<T>();
             }
         )
     {

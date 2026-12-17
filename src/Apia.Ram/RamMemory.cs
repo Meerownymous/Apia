@@ -77,17 +77,18 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
                 changeSet
             )
         );
+        var readCounts = new StoreCommitCounts(
+            new TurnTakingStore<CommitCount>(
+                new PublicationAwaitingGuard(publication),
+                countStore
+            )
+        );
+        var commitCounts = new StoreCommitCounts(countStore);
+        // A read writes nothing, so its counts are never raised.
         var verifyingStores = blueprint.Imprinted(
             readStores,
-            new StoreCountedReads(
-                readStores,
-                new StoreCommitCounts(
-                    new TurnTakingStore<CommitCount>(
-                        new PublicationAwaitingGuard(publication),
-                        countStore
-                    )
-                )
-            )
+            new StoreCountedReads(readStores, readCounts),
+            readCounts
         );
         return new AsMemory(
             new AsRecall(
@@ -104,10 +105,8 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
                             // The stores of a seldom written entity raise its count in the change set of the commit.
                             blueprint.Imprinted(
                                 commitStores,
-                                new StoreCountedReads(
-                                    commitStores,
-                                    new StoreCommitCounts(countStore)
-                                )
+                                new StoreCountedReads(commitStores, commitCounts),
+                                commitCounts
                             )
                         )
                     )

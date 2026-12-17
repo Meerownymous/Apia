@@ -10,7 +10,7 @@ public abstract class BlueprintEnvelope(
     Func<IIdentities> identities,
     Func<IIndexes> indexes,
     Func<IMemory, IMemory> memoryAsImprinted,
-    Func<IStores, ICountedReads, IStores> imprintedStores
+    Func<IStores, ICountedReads, ICommitCounts, IStores> imprintedStores
 )
     : IBlueprint
 {
@@ -31,5 +31,6 @@ public abstract class BlueprintEnvelope(
 
     public IMemory Imprinted(IMemory memory) => memoryAsImprinted(memory);
 
-    public IStores Imprinted(IStores stores, ICountedReads reads) => imprintedStores(stores, reads);
+    public IStores Imprinted(IStores stores, ICountedReads reads, ICommitCounts counts) =>
+        imprintedStores(stores, reads, counts);
 }

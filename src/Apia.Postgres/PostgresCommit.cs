@@ -80,14 +80,13 @@ public sealed class PostgresCommit(
         // one. Read through the keys, the transaction depends on the rows it reads alone.
         session.QueueSqlCommand("set local enable_seqscan = off");
         var stores = new PostgresStores(session, identities, changeStagingStores);
+        var counts = new PostgresCommitCounts(session, table);
         // The stores of a seldom written entity queue the raise of its count into the transaction of the commit.
         var outcome = await new StoreCommit(
             blueprint.Imprinted(
                 stores,
-                new StoreCountedReads(
-                    stores,
-                    new PostgresCommitCounts(session, table)
-                )
+                new StoreCountedReads(stores, counts),
+                counts
             )
         ).Write(staged);
         // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.

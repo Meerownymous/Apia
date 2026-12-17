@@ -19,19 +19,22 @@ public sealed class JoinedBlueprint(params IBlueprint[] given)
                     .ToArray()
             ),
         memory => given.Aggregate(memory, (imprinted, each) => each.Imprinted(imprinted)),
-        (stores, reads) => ImprintedStores(given, stores, reads)
+        (stores, reads, counts) => ImprintedStores(given, stores, reads, counts)
     )
 {
     /// <summary>The stores imprinted by the blueprints, each one reading through the stores as those ahead imprint them.</summary>
-    private static IStores ImprintedStores(IBlueprint[] blueprints, IStores stores, ICountedReads reads) =>
+    private static IStores ImprintedStores(
+        IBlueprint[] blueprints, IStores stores, ICountedReads reads, ICommitCounts counts
+    ) =>
         blueprints.Length == 0
             ? stores
             : blueprints[^1]
                 .Imprinted(
-                    ImprintedStores(blueprints[..^1], stores, reads),
+                    ImprintedStores(blueprints[..^1], stores, reads, counts),
                     new ImprintedCountedReads(
                         reads,
-                        readStores => ImprintedStores(blueprints[..^1], readStores, reads)
-                    )
+                        readStores => ImprintedStores(blueprints[..^1], readStores, reads, counts)
+                    ),
+                    counts
                 );
 }

@@ -24,5 +24,5 @@ public sealed class BlobFeature(IContents contents) : IFeature
             memory
         );
 
-    public IStores Imprinted<T>(IStores stores, ICountedReads reads) => stores;
+    public IStores Imprinted<T>(IStores stores, ICountedReads reads, ICommitCounts counts) => stores;
 }

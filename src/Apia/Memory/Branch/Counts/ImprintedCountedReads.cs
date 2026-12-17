@@ -12,6 +12,4 @@ public sealed class ImprintedCountedReads(ICountedReads inner, Func<IStores, ISt
                 storesAsImprinted(stores)
             )
         );
-
-    public Task Raise<T>() => inner.Raise<T>();
 }

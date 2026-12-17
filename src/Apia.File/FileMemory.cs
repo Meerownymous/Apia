@@ -110,14 +110,23 @@ public sealed class FileMemory(
             addedStores,
             changeSet
         );
-        var verifyingStores = blueprint.Imprinted(
-            readStores,
-            new StoreCountedReads(
-                readStores,
-                new StoreCommitCounts(
-                    CountStore(directory, changeSet, readers)
+        var readCounts = new StoreCommitCounts(
+            CountStore(directory, changeSet, readers)
+        );
+        var commitCounts = new StoreCommitCounts(
+            CountStore(
+                directory,
+                changeSet,
+                new ProcessGuard(
+                    new SemaphoreSlim(1, 1)
                 )
             )
+        );
+        // A read writes nothing, so its counts are never raised.
+        var verifyingStores = blueprint.Imprinted(
+            readStores,
+            new StoreCountedReads(readStores, readCounts),
+            readCounts
         );
         return new AsMemory(
             new AsRecall(
@@ -140,18 +149,8 @@ public sealed class FileMemory(
                                 // The stores of a seldom written entity raise its count in the change set of the commit.
                                 blueprint.Imprinted(
                                     commitStores,
-                                    new StoreCountedReads(
-                                        commitStores,
-                                        new StoreCommitCounts(
-                                            CountStore(
-                                                directory,
-                                                changeSet,
-                                                new ProcessGuard(
-                                                    new SemaphoreSlim(1, 1)
-                                                )
-                                            )
-                                        )
-                                    )
+                                    new StoreCountedReads(commitStores, commitCounts),
+                                    commitCounts
                                 )
                             )
                         )

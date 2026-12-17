@@ -11,7 +11,7 @@ Amends guardrail 4 of [ADR-0004](0004-commit-protects-query-decisions-by-answer-
 A memory counts the commits that wrote each seldom written entity (`ICommitCounts`). Its store raises the count in
 each commit that writes into it.
 
-- The blueprint imprints the stores of the commit too.
+- The blueprint imprints the commit stores with its counts (`IFeature.Imprinted`).
 - Each commit of a bundle raises the count once ([ADR-0069](0069-postgres-commits-that-wait-together-write-as-one.md)).
   A Stale commit raises nothing.
 - Ram and File keep each count as a `CommitCount` in a store.

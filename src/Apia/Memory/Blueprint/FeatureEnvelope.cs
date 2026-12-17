@@ -12,5 +12,6 @@ public abstract class FeatureEnvelope(IFeature inner) : IFeature
     public IMemory Imprinted<T>(IIdentities identities, IMemory memory) =>
         inner.Imprinted<T>(identities, memory);
 
-    public IStores Imprinted<T>(IStores stores, ICountedReads reads) => inner.Imprinted<T>(stores, reads);
+    public IStores Imprinted<T>(IStores stores, ICountedReads reads, ICommitCounts counts) =>
+        inner.Imprinted<T>(stores, reads, counts);
 }
