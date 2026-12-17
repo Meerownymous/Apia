@@ -64,6 +64,7 @@ public sealed class FreshPostgresMemories(
     public IMemory Memory(IWarps warps, IFeature[] postFeatures) =>
         ExampleMemory(warps, changeStagingStores, documents => new PostgresContents(documents), [.. features, .. postFeatures]);
 
+    /// <summary>A memory of the example entities in a fresh schema, its posts with the features.</summary>
     private IMemory ExampleMemory(
         IWarps warps,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
@@ -78,6 +79,7 @@ public sealed class FreshPostgresMemories(
             postFeatures
         );
 
+    /// <summary>A memory of the example entities in the Marten store, its posts with the features.</summary>
     private IMemory ExampleMemory(
         IDocumentStore documents,
         IWarps warps,

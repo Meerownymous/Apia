@@ -21,15 +21,15 @@ public sealed class CountTableCreatingCommit : CommitEnvelope
     {
     }
 
-    // A creation that failed leaves the table missing, so the next commit tries again.
     private CountTableCreatingCommit(IDocumentStore store, ICommit inner, SemaphoreSlim creation, StrongBox<bool> created)
         : base(async staged =>
         {
             await creation.WaitAsync();
             try
             {
+                // A creation that failed leaves the table missing, so the next commit tries again.
                 if (!created.Value)
-                    await CreateTable(store);
+                    await TableCreation(store);
                 created.Value = true;
             }
             finally
@@ -41,10 +41,13 @@ public sealed class CountTableCreatingCommit : CommitEnvelope
     {
     }
 
-    /// <summary>Creates the schema and the table on a connection of its own, letting the same creation from elsewhere stand.</summary>
-    // A table created inside the commit's transaction would clash with the one a commit beside it creates.
-    private static async Task CreateTable(IDocumentStore store)
+    /// <summary>
+    /// The creation of the schema and the table of commit counts, on a connection of its own, leaving standing ones as
+    /// they are.
+    /// </summary>
+    private static async Task TableCreation(IDocumentStore store)
     {
+        // A table created inside the commit's transaction would clash with the one a commit beside it creates.
         await using var connection = store.Storage.Database.CreateConnection();
         await connection.OpenAsync();
         try

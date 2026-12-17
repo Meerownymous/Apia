@@ -13,6 +13,10 @@ namespace Apia.Memory.Blueprint;
 /// </summary>
 public sealed class EntityBlueprint<T> : BlueprintEnvelope
 {
+    private readonly IIdentities identities;
+    private readonly IIndexes indexes;
+    private readonly IReadOnlyCollection<IFeature> features;
+
     /// <summary>An entity whose id the given member holds.</summary>
     public EntityBlueprint(Expression<Func<T, Guid>> id, params IFeature[] features)
         : this(id, new EntityIndexes<T>(), features)
@@ -47,27 +51,10 @@ public sealed class EntityBlueprint<T> : BlueprintEnvelope
 
     /// <summary>The given blueprint of the entity, with the feature as well.</summary>
     public EntityBlueprint(EntityBlueprint<T> blueprint, IFeature feature)
-        : base(
-            () =>
-                new JoinedIdentities(
-                    blueprint.Identities(),
-                    feature.Identities<T>()
-                ),
-            blueprint.Indexes,
-            memory =>
-                feature.Imprinted<T>(
-                    blueprint.Identities(),
-                    blueprint.Imprinted(memory)
-                ),
-            (stores, reads) =>
-                feature.Imprinted<T>(
-                    blueprint.Imprinted(stores, reads),
-                    // The feature reads through the stores as the blueprint ahead of it imprints them.
-                    new ImprintedCountedReads(
-                        reads,
-                        readStores => blueprint.Imprinted(readStores, reads)
-                    )
-                )
+        : this(
+            blueprint.identities,
+            blueprint.indexes,
+            [.. blueprint.features, feature]
         )
     {
     }
@@ -92,6 +79,9 @@ public sealed class EntityBlueprint<T> : BlueprintEnvelope
                 )
         )
     {
+        this.identities = identities;
+        this.indexes = indexes;
+        this.features = features;
     }
 
     /// <summary>The stores imprinted with the features, each one reading through the stores as those ahead imprint them.</summary>

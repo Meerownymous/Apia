@@ -31,8 +31,8 @@ public sealed class StoreCommit(IStores stores, ICommitCounts counts)
     })
 {
     /// <summary>The entities whose counts the changes raise: each one once for every revision of it they renew.</summary>
-    // Each commit renews one revision of every entity it writes, so the commits of a bundle each raise the count.
     private static IReadOnlyCollection<Type> CountedEntities(IEnumerable<Changed> changes) =>
+        // Each commit renews one revision of every entity it writes, so the commits of a bundle each raise the count.
         changes.Select(change => change.Entity)
             .Where(entity =>
                 new IsRevision(entity)

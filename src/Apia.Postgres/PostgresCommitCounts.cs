@@ -8,8 +8,7 @@ namespace Apia.Postgres;
 /// <summary>Commit counts in a table of a Marten session, where a raise queues an upsert into the session.</summary>
 public sealed class PostgresCommitCounts(IDocumentSession session) : ICommitCounts
 {
-    /// <summary>The rows each entity's count is spread over.</summary>
-    // Two commits that write one entity at once raise one row together only seldom, so the database seldom refuses one.
+    /// <summary>The rows each entity's count is spread over, so two commits of one entity seldom raise the same row.</summary>
     private const int ROWS_PER_ENTITY = 64;
 
     private const string TABLE_NAME = "apia_commit_counts";

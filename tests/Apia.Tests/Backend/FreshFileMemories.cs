@@ -43,6 +43,7 @@ public sealed class FreshFileMemories(IFeature[] features) : IFreshMemories
             [.. features, .. postFeatures]
         );
 
+    /// <summary>A memory of the example entities in a fresh directory, its posts with the features.</summary>
     private static IMemory ExampleMemory(
         IWarps warps,
         IContents contents,

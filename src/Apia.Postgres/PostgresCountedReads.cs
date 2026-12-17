@@ -40,10 +40,10 @@ public sealed class PostgresCountedReads : ICountedReads
     }
 
     public IAsyncEnumerable<T> Entities<T>(Func<long, IStores, IAsyncEnumerable<T>> entities) =>
-        Read(documents, sessionAsStores, tableSeen, entities);
+        EntitiesInTransaction(documents, sessionAsStores, tableSeen, entities);
 
     /// <summary>The entities the stores read beside their commit count, in one transaction that closes behind them.</summary>
-    private static async IAsyncEnumerable<T> Read<T>(
+    private static async IAsyncEnumerable<T> EntitiesInTransaction<T>(
         IDocumentStore documents,
         Func<IDocumentSession, IStores> sessionAsStores,
         StrongBox<bool> tableSeen,
@@ -66,10 +66,10 @@ public sealed class PostgresCountedReads : ICountedReads
             yield return entity;
     }
 
-    /// <summary>The commit count of the entity in the session, zero where no commit has made the table yet.</summary>
-    // A query of a missing table would end the transaction, so the table is looked up until it is seen once.
+    /// <summary>The commit count of the entity in the session, zero where the table of commit counts is missing.</summary>
     private static async Task<long> Count<T>(IDocumentSession session, StrongBox<bool> tableSeen)
     {
+        // A query of a missing table would end the transaction, so the table is looked up until it is seen once.
         if (!tableSeen.Value)
             tableSeen.Value = await IsTable(session);
         return tableSeen.Value
