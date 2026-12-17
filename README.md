@@ -16,8 +16,8 @@ use cases. Apia introduces the idea of a single storage object through which eve
 
 ### Start simple, and swap in the storage later
 
-When starting our design process, we just use a file-based memory, or even RAM if we want to develop the business logic
-before thinking about persistence. Then, when our app grows and moves towards release, we can effortlessly swap in SQL or another appropriate storage technology.
+When starting our design process, we just use a file-based memory. We even use RAM if we want to develop the business
+logic before thinking about persistence. Then, when our app grows and moves towards release, we can effortlessly swap in SQL or another appropriate storage technology.
 
 ### The use case stays clean
 
