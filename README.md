@@ -145,7 +145,7 @@ public async Task Run_GivesThePostsOfTheAuthor()
 }
 ```
 
-## Ship it on another storage backend
+## Switch from RAM to files to Postgres
 
 With a backend we choose where the memory keeps our entities: in RAM, in files or in a database. We swap it in one line,
 and leave our use cases as they are:
@@ -154,7 +154,7 @@ and leave our use cases as they are:
 
 We do not want to repair our use cases if we move to another storage. With Apia, we swap the storage and are done.
 
-### RAM, files or Postgres
+### One use case, three storages
 
 ![The same use case and the same memory above RAM, files and Postgres](docs/images/backends.svg)
 
