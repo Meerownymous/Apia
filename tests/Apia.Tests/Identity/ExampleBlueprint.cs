@@ -5,7 +5,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>The blueprint of the example entities, posts with the given features, and Note left out on purpose.</summary>
+/// <summary>The blueprint of the example entities other than Note, its posts with the given features.</summary>
 public sealed class ExampleBlueprint(IContents contents, IFeature[] postFeatures) : BlueprintEnvelope(
     new EntityBlueprint<User>(new UserIdentity()),
     new EntityBlueprint<Post>(new PostIdentity(), postFeatures),

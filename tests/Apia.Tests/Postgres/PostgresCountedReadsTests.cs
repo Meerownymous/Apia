@@ -44,7 +44,7 @@ public sealed class PostgresCountedReadsTests
                         new EmptyChangeStagingStores<IDocumentSession>()
                     ),
                 new PostgresCountTable(documents)
-            ).Entities<Post>((_, stores) => AllAfterRewrite(memory, post, stores))
+            ).Entities<Post>((_, stores) => RewriteCommittingPosts(memory, post, stores))
                 .Select(stored => stored.Content)
                 .SingleAsync()
         );
@@ -61,8 +61,8 @@ public sealed class PostgresCountedReadsTests
                 .Identity(post => post.PostId);
         });
 
-    /// <summary>All posts the stores read after a commit rewrote the post.</summary>
-    private static async IAsyncEnumerable<Post> AllAfterRewrite(IMemory memory, Post post, IStores stores)
+    /// <summary>All posts the stores read, behind a commit that rewrites the post.</summary>
+    private static async IAsyncEnumerable<Post> RewriteCommittingPosts(IMemory memory, Post post, IStores stores)
     {
         // The count is read already, so the transaction holds its state, and the rewrite lands after it.
         await memory.Commit(branch => branch.Save(post with { Content = "second" }));
