@@ -61,6 +61,7 @@ public sealed class PostsByAuthor(IRecall recall)
     // What Ada asks for: the posts of one author.
     public sealed record Wish(Guid AuthorId);
 
+    // We read the posts that she wrote.
     public async Task<IReadOnlyList<Post>> Run(Wish wish) =>
         await recall.Entities<Post>()
             .Matching(post => post.AuthorId == wish.AuthorId)
@@ -78,11 +79,13 @@ one. We write no table name and no SQL.
 We start with a `RamMemory`, which keeps our entities in RAM. We give its `Recall()` to the use case:
 
 ```csharp
+// We set up a memory in RAM.
 var memory = new RamMemory(
     // A post is an entity, and PostId is its id.
     new EntityBlueprint<Post>(post => post.PostId)
 );
 
+// We run the use case and get Ada's posts.
 var posts = await new PostsByAuthor(memory.Recall())
     .Run(new(ada));
 ```
@@ -104,6 +107,7 @@ public sealed class PostCreation(IMemorizing memorizing)
     // What Ada asks for: her text, posted under her name.
     public sealed record Wish(Guid AuthorId, string Content);
 
+    // We save a new post, and commit when the block ends.
     public Task<Post> Run(Wish wish) =>
         memorizing.CommitOrThrow(async branch =>
         {
@@ -131,13 +135,16 @@ Now we test both use cases together. We test in RAM, so it is fast and needs no 
 public async Task Run_GivesThePostsOfTheAuthor()
 {
     var ada = Guid.NewGuid();
+    // We set up a memory in RAM.
     var memory = new RamMemory(
         new EntityBlueprint<Post>(post => post.PostId)
     );
 
+    // Ada creates a post.
     await new PostCreation(memory.Memorizing())
         .Run(new(ada, "Hello"));
 
+    // We find this one post when we read hers.
     Assert.Single(
         await new PostsByAuthor(memory.Recall())
             .Run(new(ada))
@@ -162,18 +169,24 @@ We do not want to deal with the technology of each storage in our use case. The 
 same entities from all three. We only change the line that builds the memory:
 
 ```csharp
+// We define the structure: our entities and their ids.
 public sealed class ShopBlueprint() : BlueprintEnvelope(
     new EntityBlueprint<User>(user => user.UserId),
     new EntityBlueprint<Post>(post => post.PostId)
 );
 
+// We set up a memory in RAM.
 var prototype = new RamMemory(
     new ShopBlueprint()
 );
+
+// We set up a memory in files, in this folder.
 var onDisk = new FileMemory(
     "/var/lib/myapp",
     new ShopBlueprint()
 );
+
+// We set up a memory in Postgres, in this database.
 var inPostgres = new PostgresMemory(
     "Host=db;Database=app;Username=app;Password=…",
     new ShopBlueprint()
@@ -198,11 +211,13 @@ For a feed, Ada needs posts, authors and comment counts together. We write such 
 we want to ask for a bunch of entities, we create an **aggregate**:
 
 ```csharp
+// We define the query: what we ask with, and what we get.
 public sealed class UserFeedQuery(Guid userId, int limit)
     : AggregateQueryEnvelope<UserPostSummary>(
         recall => ...
     );
 
+// We ask it, and get one summary after the other.
 await foreach (var summary in
     memory.Aggregate(
         new UserFeedQuery(userId, 20)
@@ -214,6 +229,7 @@ await foreach (var summary in
 If we want to ask for one result, such as a count, we create a **projection**:
 
 ```csharp
+// We define the query: it counts the posts of one author.
 public sealed class PostCountQuery(Guid authorId)
     : ProjectionQueryEnvelope<int>(
         async recall =>
@@ -222,6 +238,7 @@ public sealed class PostCountQuery(Guid authorId)
                 .CountAsync(post => post.AuthorId == authorId)
     );
 
+// We ask it, and get one number.
 var count = await memory.Recall()
     .Projection(
         new PostCountQuery(authorId)
@@ -245,6 +262,7 @@ motion, measured in [Carry the load](#carry-the-load).
 We keep what the query does, and hand its values to the warp as `Terms`:
 
 ```csharp
+// The query hands its values to a warp, if there is one.
 public sealed class UserFeedQuery(Guid userId, int limit)
     : AggregateQueryEnvelope<UserPostSummary>(
         new TermedAggregateQuery<UserFeedQuery.Terms, UserPostSummary>(
@@ -256,18 +274,21 @@ public sealed class UserFeedQuery(Guid userId, int limit)
     // The values the query asks with, handed to its warp.
     public sealed record Terms(Guid UserId, int Limit);
 
+    // Without a warp, the query reads the feed in plain C#.
     private static IAsyncEnumerable<UserPostSummary> Feed(
         Terms terms,
         IRecall recall
     ) => ...;
 }
 
+// The warp answers the same query by one SQL statement.
 public sealed class PostgresUserFeedWarp(IDocumentStore store)
     : AggregateWarpEnvelope<UserFeedQuery.Terms, UserPostSummary>(
         // Narrows what it reads by new IsInScope<User>(scopes).
         (terms, recall, scopes) => ...
     );
 
+// We set up the memory in Postgres, and add the warp.
 var memory = new PostgresMemory(
     connection,
     "shop",
@@ -298,6 +319,7 @@ We do not want Ada to lose her feed if we swap the storage. It works at once, an
 If we want to limit which posts someone may read, write and delete, we create a scope:
 
 ```csharp
+// We define the scope: authors reach their own posts alone.
 public sealed class ConditionedAuthorScope(Guid authorId)
     : IScope<Post>
 {
@@ -321,6 +343,7 @@ public sealed class ConditionedAuthorScope(Guid authorId)
 With `Scoped` we put the scopes around the memory we have:
 
 ```csharp
+// We put Ada's scope around the memory.
 var scoped = memory.Scoped(
     new EmptyScopes()
         .With(
@@ -355,6 +378,7 @@ others burst at it.
 We write one scope for each entity, and put the scopes that belong together into a bundle:
 
 ```csharp
+// A user reaches their own posts and comments.
 public sealed class UserScopes(Guid userId) : ScopesEnvelope(
     new EmptyScopes()
         .With(
@@ -368,6 +392,7 @@ public sealed class UserScopes(Guid userId) : ScopesEnvelope(
 We write three bundles: for an admin, a supervisor and a user. In one class we pick the bundle of the person signed in:
 
 ```csharp
+// We pick the scopes by the role of the person signed in.
 public sealed class SignedInMemory(IMemory memory, User user)
     : MemoryEnvelope(() =>
         memory.Scoped(
@@ -384,6 +409,7 @@ public sealed class SignedInMemory(IMemory memory, User user)
 We give this memory to every use case, where a request comes in:
 
 ```csharp
+// We read posts: the use case gets a recall.
 app.MapGet("/posts", async (User user) =>
     await new PostsByAuthor(
         new SignedInMemory(memory, user)
@@ -391,6 +417,7 @@ app.MapGet("/posts", async (User user) =>
     ).Run(new(user.UserId))
 );
 
+// We create a post: the use case gets the side for changes.
 app.MapPost("/posts", async (User user, string text) =>
     await new PostCreation(
         new SignedInMemory(memory, user)
@@ -539,21 +566,31 @@ We collect our changes in a branch, and commit them as one.
 ```csharp
 public interface IBranch
 {
+    // We read what is stored, with our changes over it.
     IRecall Recall();
+
+    // We collect changes. Nothing is written yet.
     Task Save<T>(T entity);
     Task Delete<T>(Guid id);
+
+    // We ask for the id of an entity.
     Guid Id<T>(T entity);
+
+    // We write all changes at once, or learn that we are stale.
     Task<OneOf<Committed, Stale>> Commit();
 }
 ```
 
 ```csharp
+// We open a branch and change a post in it.
 var branch = memory.NewBranch();
 await branch.Save(post with { Content = "Hello again" });
 
+// We commit, and answer both outcomes.
 await branch.Commit()
     .Switch(
         committed => Log("saved"),
+        // We name each entity that somebody else changed.
         stale => Log(
             string.Join(
                 ", ",
@@ -596,6 +633,7 @@ of them wins, and all others are `Stale`. We spread them over many entities:
 We want to notice a hot entity early. If we write this line, our build warns us with APIA7001:
 
 ```csharp
+// Everybody who likes the post changes this one entity.
 await branch.Save(post with { Likes = post.Likes + 1 });
 ```
 
@@ -620,6 +658,7 @@ facts, no commit was `Stale`, and a warp counts them 1 067 times a second.
 If we have many blueprints, we join them in one class:
 
 ```csharp
+// We define the structure: our entities and their ids.
 public sealed class ShopBlueprint() : BlueprintEnvelope(
     new EntityBlueprint<User>(user => user.UserId),
     new EntityBlueprint<Post>(post => post.PostId)
@@ -638,7 +677,9 @@ We index every member that a condition narrows by.
 new EntityBlueprint<Follow>(
     follow => follow.FollowId,
     new EntityIndexes<Follow>(
+        // We search by one member.
         follow => follow.FollowedId,
+        // We search by two members together.
         follow => new { follow.FollowerId, follow.FollowedId }
     )
 );
@@ -654,6 +695,7 @@ If we want to save raw data of any size, such as a picture, we create a blob. We
 describes it the details.
 
 ```csharp
+// We save a picture together with its details.
 await branch.Save<IBlob<Poster>>(
     new AsBlob<Poster>(
         poster,
@@ -661,8 +703,11 @@ await branch.Save<IBlob<Poster>>(
     )
 );
 
+// We read the blob: the details and the picture.
 var found = await recall.Entities<IBlob<Poster>>()
     .Entity(poster.PosterId);
+
+// We search the details alone.
 var nightly = recall.Entities<Poster>()
     .Matching(each => each.Title == "Night");
 ```
@@ -679,14 +724,18 @@ We can hand it our own warps and stores:
 ```csharp
 var inPostgres = new PostgresMemory(
     connection,
+    // The schema in the database.
     "shop",
+    // The warps that answer our queries.
     documents =>
         new EmptyWarps()
             .With(
                 new PostgresUserFeedWarp(documents)
             ),
+    // A store of our own, for one entity.
     new EmptyChangeStagingStores<IDocumentSession>()
         .With(session => new AuditStore(session)),
+    // The structure: our entities and their ids.
     new ShopBlueprint()
 );
 ```
@@ -695,8 +744,10 @@ We can also hand it our own Marten store:
 
 ```csharp
 var inPostgres = new PostgresMemory(
+    // Our own Marten store.
     documentStore,
     new EmptyWarps(),
+    // Twenty commits at most run at once.
     new ProcessGuard(
         new SemaphoreSlim(20, 20)
     ),
@@ -711,7 +762,9 @@ We hand over the replica's Marten store first, and the replica answers the recal
 
 ```csharp
 var inPostgres = new PostgresMemory(
+    // The replica: our recalls read here.
     replicaStore,
+    // The primary: our branches read and commit here.
     primaryStore,
     new EmptyWarps(),
     new ProcessGuard(
@@ -740,11 +793,16 @@ We start with one of two templates in `templates`:
 We pack the templates and the packages from this repository:
 
 ```bash
+# We pack Apia and its templates.
 for project in Apia Apia.Ram; do
     dotnet pack src/$project -o packages
 done
 dotnet pack templates/Apia.Templates.csproj -o packages
+
+# We tell dotnet where the packages are.
 dotnet nuget add source "$PWD/packages" --name apia
+
+# We install the templates.
 dotnet new install packages/Apia.Templates.1.0.0.nupkg
 ```
 
@@ -758,11 +816,14 @@ We test a use case on a `RamMemory`. With `DeterminismVerifyingMemory` around it
 answers differently the second time.
 
 ```csharp
+// We set up a memory that asks each query twice.
 var memory = new DeterminismVerifyingMemory(
     new RamMemory(
         new EntityBlueprint<User>(user => user.UserId)
     )
 );
+
+// We save a user to it.
 await memory.CommitOrThrow(branch =>
     branch.Save(
         new User(userId, "alice")
@@ -774,6 +835,7 @@ For a test, we first plant entities into the memory. A `Seed` is one entity, a `
 
 ```csharp
 var ada = new User(Guid.NewGuid(), "Ada");
+// We describe the situation: Ada, and a post of hers.
 var adaGreets = new Scenario(
     new Seed<User>(ada),
     new Seed<Post>(
@@ -787,12 +849,14 @@ var adaGreets = new Scenario(
     )
 );
 
+// We put both into the memory.
 await adaGreets.Plant(memory);
 ```
 
 We put what belongs to an entity into its seed:
 
 ```csharp
+// We define a post that belongs to a user.
 public sealed class BelongingPost(string content)
     : IBelonging<User>
 {
@@ -808,6 +872,7 @@ public sealed class BelongingPost(string content)
         );
 }
 
+// We plant Ada together with two posts.
 await new Seed<User>(
     ada,
     new BelongingPost("Hello"),
@@ -818,6 +883,7 @@ await new Seed<User>(
 If we need a situation often, we give it a name:
 
 ```csharp
+// We name the situation: a user who said hello.
 public sealed class GreetingUser(User user) : PlantableEnvelope(
     new Seed<User>(
         user,
