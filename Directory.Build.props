@@ -40,7 +40,7 @@
                           ReferenceOutputAssembly="false" />
     </ItemGroup>
 
-    <!-- Apia.Modelling goes out with the package of Apia and warns of hot entities; the code here is held to it too. -->
+    <!-- Apia.Modelling goes out with the package of Apia and warns of hot entities and unread commits; the code here is held to it too. -->
     <ItemGroup Condition="'$(HeldToRules)' == 'true' And '$(MSBuildProjectName)' != 'Apia.Modelling'">
         <ProjectReference Include="$(MSBuildThisFileDirectory)src/Apia.Modelling/Apia.Modelling.csproj"
                           OutputItemType="Analyzer"

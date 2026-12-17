@@ -93,8 +93,8 @@ The blueprint names the entity and its id. That is the whole setup.
 > **Ada:** As a user, I want to post.\
 > **Dev:** As a developer, I want the post stored, whole or never.
 
-This use case changes something. So it gets an `IMemorizing` from us, which hands out a branch. A branch collects
-changes, and `Commit` writes them all at once:
+This use case changes something. So it gets an `IMemorizing` from us. `CommitOrThrow` hands you a branch, which collects
+your changes, and writes them all at once when the block ends:
 
 ```csharp
 public sealed class PostCreation(IMemorizing memorizing)
@@ -103,25 +103,23 @@ public sealed class PostCreation(IMemorizing memorizing)
     // What Ada asks for: her text, posted under her name.
     public sealed record Wish(Guid AuthorId, string Content);
 
-    public async Task<Post> Run(Wish wish)
-    {
-        // Nothing is stored until the branch commits.
-        var branch = memorizing.NewBranch();
-        var post = new Post(
-            Guid.NewGuid(),
-            wish.AuthorId,
-            wish.Content,
-            0,
-            DateTime.UtcNow
-        );
-        await branch.Save(post);
-        await branch.CommitOrThrow();
-        return post;
-    }
+    public Task<Post> Run(Wish wish) =>
+        memorizing.CommitOrThrow(async branch =>
+        {
+            var post = new Post(
+                Guid.NewGuid(),
+                wish.AuthorId,
+                wish.Content,
+                0,
+                DateTime.UtcNow
+            );
+            await branch.Save(post);
+            return post;
+        });
 }
 ```
 
-Until the commit, the post is not stored. A use case that saves three things commits them as one.
+Where the block throws, nothing is stored. A use case that saves three things commits them as one.
 
 ## Test both
 
@@ -423,10 +421,10 @@ case runs again on a new branch. You choose how to hear of it:
 
 | You write | Where the commit is `Stale` |
 |---|---|
-| `await branch.CommitOrThrow()` | It throws `DBConcurrencyException`, which names what changed. |
-| `await branch.Commit()` | It answers `Stale` as a value, and the compiler reminds you of it. |
+| `await memory.CommitOrThrow(async branch => …)` | It throws `DBConcurrencyException`, which names what changed. |
+| `await memory.Commit(async branch => …)` | It answers `Stale` as a value, and APIA7002 warns where nothing reads it. |
 
-Details: [ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md).
+A branch of your own has both as well: `branch.CommitOrThrow()` and `branch.Commit()`. Details: [ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md).
 
 ## Carry the load
 
@@ -765,11 +763,11 @@ var memory = new DeterminismVerifyingMemory(
         new EntityBlueprint<User>(user => user.UserId)
     )
 );
-var branch = memory.NewBranch();
-await branch.Save(
-    new User(userId, "alice")
+await memory.CommitOrThrow(branch =>
+    branch.Save(
+        new User(userId, "alice")
+    )
 );
-await branch.Commit();
 ```
 
 A test starts from entities planted into the memory. A `Seed` is one entity, a `Scenario` is several.
