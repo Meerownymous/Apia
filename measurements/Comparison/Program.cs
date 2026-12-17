@@ -56,7 +56,7 @@ try
             }
         await Clean();
     }
-    Console.WriteLine($"{posts} posts, {WORKERS} at work at once, a second, median of {ROUNDS} rounds (least-most)");
+    Console.WriteLine($"{posts} posts, {WORKERS} requests at a time, a second, median of {ROUNDS} rounds (least-most)");
     foreach (var task in tasks)
         foreach (var way in ways)
         {
