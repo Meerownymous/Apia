@@ -171,5 +171,16 @@ public sealed class CommitCountTests
     private static Post AnyPost() => new(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
 
     /// <summary>The commit count of posts the reads give.</summary>
-    private static Task<long> PostCount(ICountedReads reads) => reads.Answer<Post, long>((count, _) => Task.FromResult(count));
+    private static async Task<long> PostCount(ICountedReads reads)
+    {
+        var counts = new List<long>();
+        await foreach (var _ in
+            reads.Entities<Post>((count, _) =>
+            {
+                counts.Add(count);
+                return AsyncEnumerable.Empty<Post>();
+            })
+        ) { }
+        return counts.Single();
+    }
 }

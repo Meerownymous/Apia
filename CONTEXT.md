@@ -23,7 +23,7 @@ _Avoid_: Mapping, schema, registration, model, setup, configuration
 
 **Feature**:
 A service a **Memory** gives an **Entity** on top of storing it: `BlobFeature` keeps its blobs, `SeldomWrittenFeature`
-answers its reads again (`IFeature`).
+answers a read of all of them again (`IFeature`).
 _Avoid_: Plugin, extension, capability
 
 **Index**:

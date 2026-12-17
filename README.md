@@ -688,11 +688,11 @@ We read and search the details like every other entity. With the `BlobFeature` w
 
 ### A seldom written entity is read once
 
-If we read posts all day and write them now and then, we mark them as seldom written. The memory then answers a
-read again, until a commit writes a post.
+If we read all posts all day and write them now and then, we mark them as seldom written. The memory then
+answers a read of all posts again, until a commit writes a post.
 
 ```csharp
-// We let the memory answer again, until a commit writes a post.
+// We let the memory answer all posts again, until a commit writes one.
 new EntityBlueprint<Post>(post => post.PostId)
     .SeldomWritten()
 ```

@@ -14,7 +14,7 @@ namespace Apia.Tests.Postgres;
 public sealed class PostgresCountedReadsTests
 {
     [SkippableFact]
-    public async Task Answer_ReadsTheEntityAtTheStateOfTheCount_WhenACommitLandsBetween()
+    public async Task Entities_ReadsThePostsAtTheStateOfTheCount_WhenACommitLandsBetween()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
         Skip.If(
@@ -31,7 +31,7 @@ public sealed class PostgresCountedReadsTests
             new ExampleBlueprint()
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
-        await Commit(memory, post);
+        await memory.Commit(branch => branch.Save(post));
 
         Assert.Equal(
             "first",
@@ -43,7 +43,9 @@ public sealed class PostgresCountedReadsTests
                         new ExampleIdentities(),
                         new EmptyChangeStagingStores<IDocumentSession>()
                     )
-            ).Answer<Post, string>((_, stores) => ContentAfterRewrite(memory, post, stores))
+            ).Entities<Post>((_, stores) => AllAfterRewrite(memory, post, stores))
+                .Select(stored => stored.Content)
+                .SingleAsync()
         );
     }
 
@@ -58,19 +60,15 @@ public sealed class PostgresCountedReadsTests
                 .Identity(post => post.PostId);
         });
 
-    /// <summary>The content of the post the stores read after a commit rewrote it.</summary>
-    private static async Task<string> ContentAfterRewrite(IMemory memory, Post post, IStores stores)
+    /// <summary>All posts the stores read after a commit rewrote the post.</summary>
+    private static async IAsyncEnumerable<Post> AllAfterRewrite(IMemory memory, Post post, IStores stores)
     {
-        await Commit(memory, post with { Content = "second" });
-        return await stores.Store<Post>()
-            .Entity(post.PostId)
-            .Match(stored => stored.Entity.Content, _ => "absent");
-    }
-
-    private static async Task Commit(IMemory memory, Post post)
-    {
-        var branch = memory.NewBranch();
-        await branch.Save(post);
-        await branch.Commit();
+        // The count is read already, so the transaction holds its state, and the rewrite lands after it.
+        await memory.Commit(branch => branch.Save(post with { Content = "second" }));
+        await foreach (var stored in
+            stores.Store<Post>()
+                .All()
+        )
+            yield return stored;
     }
 }

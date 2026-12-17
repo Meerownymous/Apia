@@ -9,7 +9,8 @@ using Npgsql;
 namespace Apia.Postgres;
 
 /// <summary>
-/// Reads of a Marten store, each in a transaction of its own that reads the commit count and the stores at one state.
+/// Reads of the entities of a Marten store, each in a transaction of its own that reads them and their commit count at
+/// one state.
 /// </summary>
 public sealed class PostgresCountedReads : ICountedReads
 {
@@ -38,26 +39,15 @@ public sealed class PostgresCountedReads : ICountedReads
         this.tableSeen = tableSeen;
     }
 
-    public async Task<TAnswer> Answer<T, TAnswer>(Func<long, IStores, Task<TAnswer>> answer) => await
-        Read<T, TAnswer>(
-            documents,
-            sessionAsStores,
-            tableSeen,
-            (count, stores) =>
-                Single(
-                    answer(count, stores)
-                )
-        ).SingleAsync();
-
     public IAsyncEnumerable<T> Entities<T>(Func<long, IStores, IAsyncEnumerable<T>> entities) =>
-        Read<T, T>(documents, sessionAsStores, tableSeen, entities);
+        Read(documents, sessionAsStores, tableSeen, entities);
 
-    /// <summary>What the stores read beside the commit count of the entity, in one transaction that closes behind it.</summary>
-    private static async IAsyncEnumerable<TRead> Read<T, TRead>(
+    /// <summary>The entities the stores read beside their commit count, in one transaction that closes behind them.</summary>
+    private static async IAsyncEnumerable<T> Read<T>(
         IDocumentStore documents,
         Func<IDocumentSession, IStores> sessionAsStores,
         StrongBox<bool> tableSeen,
-        Func<long, IStores, IAsyncEnumerable<TRead>> reads
+        Func<long, IStores, IAsyncEnumerable<T>> entities
     )
     {
         await using var connection = documents.Storage.Database.CreateConnection();
@@ -67,19 +57,13 @@ public sealed class PostgresCountedReads : ICountedReads
         await using var session = documents.LightweightSession(
             SessionOptions.ForTransaction(transaction)
         );
-        await foreach (var read in
-            reads(
+        await foreach (var entity in
+            entities(
                 await Count<T>(session, tableSeen),
                 sessionAsStores(session)
             )
         )
-            yield return read;
-    }
-
-    /// <summary>The answer as a stream of one.</summary>
-    private static async IAsyncEnumerable<TAnswer> Single<TAnswer>(Task<TAnswer> answer)
-    {
-        yield return await answer;
+            yield return entity;
     }
 
     /// <summary>The commit count of the entity in the session, zero where no commit has made the table yet.</summary>

@@ -1,17 +1,16 @@
-using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using Apia.Memory.Branch.Counts;
 using OneOf;
 
 namespace Apia.Memory.Store;
 
-/// <summary>A store that answers a read by id and a read of all entities again, while the commit count of its entity stands.</summary>
+/// <summary>A store that answers a read of all entities again, while the commit count of its entity stands.</summary>
 public sealed class RememberingStore<T> : StoreEnvelope<T>
 {
     /// <summary>A count below every count of commits.</summary>
     private const long NO_COUNT = -1;
 
-    /// <summary>The given store, remembering the answers the reads give under the commit count beside them.</summary>
+    /// <summary>The given store, remembering all entities under the commit count the reads give beside them.</summary>
     public RememberingStore(IStore<T> inner, ICountedReads reads)
         : this(
             inner,
@@ -25,14 +24,7 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
 
     private RememberingStore(IStore<T> inner, ICountedReads reads, StrongBox<RememberedAnswers> rememberedAnswers)
         : base(
-            id =>
-                reads.Answer<T, OneOf<Versioned<T>, NotFound>>((count, stores) =>
-                    Entity(
-                        Renewed(rememberedAnswers, count),
-                        stores.Store<T>(),
-                        id
-                    )
-                ),
+            inner.Entity,
             inner.Versions,
             () =>
                 reads.Entities<T>((count, stores) =>
@@ -46,17 +38,6 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
             inner.Write
         )
     {
-    }
-
-    /// <summary>The entity under the id, as remembered among the answers or read from the store and remembered.</summary>
-    private static async Task<OneOf<Versioned<T>, NotFound>> Entity(RememberedAnswers answers, IStore<T> store, Guid id)
-    {
-        if (!answers.ById.TryGetValue(id, out var answer))
-        {
-            answer = await store.Entity(id);
-            answers.ById[id] = answer;
-        }
-        return answer;
     }
 
     /// <summary>All entities, as remembered among the answers or read from the store and remembered.</summary>
@@ -103,12 +84,8 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
     }
 
     /// <summary>Answers under the count, holding none.</summary>
-    private static RememberedAnswers EmptyAnswers(long count) => new(count, new(), new None());
+    private static RememberedAnswers EmptyAnswers(long count) => new(count, new None());
 
-    /// <summary>The answers of the store under one commit count: by id, and all entities where they were read.</summary>
-    private sealed record RememberedAnswers(
-        long Count,
-        ConcurrentDictionary<Guid, OneOf<Versioned<T>, NotFound>> ById,
-        OneOf<IReadOnlyCollection<T>, None> All
-    );
+    /// <summary>The answers of the store under one commit count: all entities, where they were read.</summary>
+    private sealed record RememberedAnswers(long Count, OneOf<IReadOnlyCollection<T>, None> All);
 }

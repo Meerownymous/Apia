@@ -6,14 +6,14 @@ status: accepted
 
 ## Decision
 
-`RememberingStore<T>` answers a read by id and a read of all entities again with what it answered before. It does so
-while the commit count of its entity stands ([ADR-0071](0071-a-commit-counts-the-commits-of-each-entity.md)). Where
+`RememberingStore<T>` answers a read of all entities again with what it answered before. It does so while the
+commit count of its entity stands ([ADR-0071](0071-a-commit-counts-the-commits-of-each-entity.md)). Where
 the count moved, it forgets all and asks the inner store.
 
-- Each read takes the count and the answer from one state of the data (`ICountedReads`), on Postgres one
+- Each read takes the count and the entities from one state of the data (`ICountedReads`), on Postgres one
   transaction.
-- A read of all entities is remembered once read to its end.
-- `Versions`, `Matching` and `Write` go to the inner store.
+- A read is remembered once read to its end.
+- `Entity`, `Versions`, `Matching` and `Write` go to the inner store.
 - An entity takes it with its blueprint: `new EntityBlueprint<Post>(post => post.PostId).SeldomWritten()`.
 
 ## Why
@@ -23,8 +23,6 @@ We do not want to read the same entities from storage again if nobody has writte
 ## Consequences
 
 - A read of all entities gains on File and Postgres: one count stands in for the stream.
-- A read by id gains nothing measurable: the count costs as much as the read.
-- A branch compares every read by id at commit, so a remembered answer that a commit overtook still turns it Stale.
 - What a memory remembers lives as long as it does.
 - Behind replicas that lag apart, the count and its entity come from one replica.
 
@@ -33,6 +31,7 @@ We do not want to read the same entities from storage again if nobody has writte
 - Decorators handed to the memory beside the blueprints: a reader learns a second way to shape an entity.
 - A remembered answer without a count: a commit of another memory would stay unseen.
 - A read of all entities that remembers while it streams: a reader that stops early would leave half the entities.
+- A read by id that remembers: it was slower on every backend, and twice as slow on Postgres, for the transaction.
 
 ## Measured
 
@@ -40,9 +39,7 @@ Reads of 1 000 posts, Debug, the medians of two runs, plain and through a rememb
 
 | Read | Backend | Plain | Remembering |
 | --- | --- | --- | --- |
-| one post by id | Ram | 0.7 µs | 1.1–1.2 µs |
-| one post by id | File | 32.7 µs | 32.9–33.0 µs |
-| one post by id | Postgres | 255–268 µs | 242–245 µs |
+| one post by id | every backend | read straight from the store | no change |
 | all 1 000 posts | Ram | 0.146 ms | 0.141–0.144 ms |
 | all 1 000 posts | File | 1.80–1.83 ms | 0.17 ms |
 | all 1 000 posts | Postgres | 3.4–3.6 ms | 0.40–0.56 ms |

@@ -5,7 +5,8 @@ using Apia.Memory.Branch.Counts;
 namespace Apia.Memory.Store;
 
 /// <summary>
-/// The feature of a seldom written entity, whose store answers a read again while the commit count of the entity stands.
+/// The feature of a seldom written entity, whose store answers a read of all entities again while their commit count
+/// stands.
 /// </summary>
 public sealed class SeldomWrittenFeature : IFeature
 {

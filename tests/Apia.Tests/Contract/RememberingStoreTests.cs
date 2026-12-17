@@ -14,10 +14,112 @@ public sealed class RememberingStoreTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entity_AsksTheInnerStoreOnce_WhenReadManyTimes(IFreshMemories memories)
+    public async Task All_AsksTheInnerStoreOnce_WhenReadManyTimes(IFreshMemories memories)
+    {
+        var allReads = new List<Type>();
+        var memory = RememberingMemory(
+            memories,
+            new AllReadNotingFeature(allReads)
+        );
+        await memory.Commit(branch => branch.Save(AnyPost()));
+        allReads.Clear();
+        foreach (var _ in Enumerable.Range(0, 3))
+            await AllPosts(memory);
+
+        Assert.Single(allReads);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task All_AsksTheInnerStoreAgain_InAnotherMemoryOfTheSameFeature(IFreshMemories memories)
+    {
+        var allReads = new List<Type>();
+        IFeature[] postFeatures =
+        [
+            new AllReadNotingFeature(allReads),
+            new SeldomWrittenFeature()
+        ];
+        var firstMemory = memories.Memory(new EmptyWarps(), postFeatures);
+        foreach (var _ in Enumerable.Range(0, 2))
+            await AllPosts(firstMemory);
+        await AllPosts(
+            memories.Memory(new EmptyWarps(), postFeatures)
+        );
+
+        Assert.Equal(2, allReads.Count);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task All_AsksTheInnerStoreAgain_AfterACommitWroteAnotherPost(IFreshMemories memories)
+    {
+        var allReads = new List<Type>();
+        var memory = RememberingMemory(
+            memories,
+            new AllReadNotingFeature(allReads)
+        );
+        await memory.Commit(branch => branch.Save(AnyPost()));
+        allReads.Clear();
+        await AllPosts(memory);
+        await memory.Commit(branch => branch.Save(AnyPost()));
+        await AllPosts(memory);
+
+        Assert.Equal(2, allReads.Count);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task All_AsksTheInnerStoreOnce_AfterACommitWroteAUser(IFreshMemories memories)
+    {
+        var allReads = new List<Type>();
+        var memory = RememberingMemory(
+            memories,
+            new AllReadNotingFeature(allReads)
+        );
+        await memory.Commit(branch => branch.Save(AnyPost()));
+        allReads.Clear();
+        await AllPosts(memory);
+        await memory.Commit(
+            branch =>
+                branch.Save(
+                    new User(Guid.NewGuid(), "Ralph")
+                )
+        );
+        await AllPosts(memory);
+
+        Assert.Single(allReads);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task All_HoldsTheRewrittenEntity_AfterACommitRewroteIt(IFreshMemories memories)
+    {
+        var memory = RememberingMemory(
+            memories,
+            new AllReadNotingFeature([])
+        );
+        var post = AnyPost();
+        await memory.Commit(branch => branch.Save(post));
+        await AllPosts(memory);
+        await memory.Commit(branch => branch.Save(post with { Content = "rewritten" }));
+
+        Assert.Equal(
+            "rewritten",
+            (await AllPosts(memory))
+                .Single(stored => stored.PostId == post.PostId)
+                .Content
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entity_AsksTheInnerStoreEachTime_WhenReadManyTimes(IFreshMemories memories)
     {
         var askedIds = new List<IReadOnlyCollection<Guid>>();
-        var memory = RememberingMemory(memories, askedIds);
+        var memory = RememberingMemory(
+            memories,
+            new IdNotingFeature(askedIds)
+        );
         var post = AnyPost();
         await memory.Commit(branch => branch.Save(post));
         askedIds.Clear();
@@ -26,117 +128,8 @@ public sealed class RememberingStoreTests
                 .Entity(post.PostId);
 
         Assert.Equal(
-            1,
-            AskCount(askedIds, post.PostId)
-        );
-    }
-
-    [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entity_AsksTheInnerStoreAgain_InAnotherMemoryOfTheSameFeature(IFreshMemories memories)
-    {
-        var askedIds = new List<IReadOnlyCollection<Guid>>();
-        IFeature[] postFeatures =
-        [
-            new IdNotingFeature(askedIds),
-            new SeldomWrittenFeature()
-        ];
-        var id = Guid.NewGuid();
-        var firstMemory = memories.Memory(new EmptyWarps(), postFeatures);
-        foreach (var _ in Enumerable.Range(0, 2))
-            await firstMemory.Entities<Post>()
-                .Entity(id);
-        await memories.Memory(new EmptyWarps(), postFeatures)
-            .Entities<Post>()
-            .Entity(id);
-
-        Assert.Equal(
-            2,
-            AskCount(askedIds, id)
-        );
-    }
-
-    [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entity_AsksTheInnerStoreAgain_AfterACommitWroteAnotherPost(IFreshMemories memories)
-    {
-        var askedIds = new List<IReadOnlyCollection<Guid>>();
-        var memory = RememberingMemory(memories, askedIds);
-        var post = AnyPost();
-        await memory.Commit(branch => branch.Save(post));
-        askedIds.Clear();
-        await memory.Entities<Post>()
-            .Entity(post.PostId);
-        await memory.Commit(branch => branch.Save(AnyPost()));
-        await memory.Entities<Post>()
-            .Entity(post.PostId);
-
-        Assert.Equal(
-            2,
-            AskCount(askedIds, post.PostId)
-        );
-    }
-
-    [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entity_AsksTheInnerStoreOnce_AfterACommitWroteAUser(IFreshMemories memories)
-    {
-        var askedIds = new List<IReadOnlyCollection<Guid>>();
-        var memory = RememberingMemory(memories, askedIds);
-        var post = AnyPost();
-        await memory.Commit(branch => branch.Save(post));
-        askedIds.Clear();
-        await memory.Entities<Post>()
-            .Entity(post.PostId);
-        await memory.Commit(
-            branch =>
-                branch.Save(
-                    new User(Guid.NewGuid(), "Ralph")
-                )
-        );
-        await memory.Entities<Post>()
-            .Entity(post.PostId);
-
-        Assert.Equal(
-            1,
-            AskCount(askedIds, post.PostId)
-        );
-    }
-
-    [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entity_IsTheRewrittenEntity_AfterACommitRewroteIt(IFreshMemories memories)
-    {
-        var memory = RememberingMemory(memories, []);
-        var post = AnyPost();
-        await memory.Commit(branch => branch.Save(post));
-        await memory.Entities<Post>()
-            .Entity(post.PostId);
-        await memory.Commit(branch => branch.Save(post with { Content = "rewritten" }));
-
-        Assert.Equal(
-            "rewritten",
-            await memory.Entities<Post>()
-                .Entity(post.PostId)
-                .Match(found => found.Content, _ => "not found")
-        );
-    }
-
-    [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entity_IsFound_AfterACommitSavedItUnderAnIdReadAsAbsent(IFreshMemories memories)
-    {
-        var memory = RememberingMemory(memories, []);
-        var post = AnyPost();
-        await memory.Entities<Post>()
-            .Entity(post.PostId);
-        await memory.Commit(branch => branch.Save(post));
-
-        Assert.Equal(
-            post.Content,
-            await memory.Entities<Post>()
-                .Entity(post.PostId)
-                .Match(found => found.Content, _ => "not found")
+            3,
+            askedIds.Count(ids => ids.Contains(post.PostId))
         );
     }
 
@@ -144,7 +137,10 @@ public sealed class RememberingStoreTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task All_HoldsTheSavedEntity_AfterACommitSavedIt(IFreshMemories memories)
     {
-        var memory = RememberingMemory(memories, []);
+        var memory = RememberingMemory(
+            memories,
+            new AllReadNotingFeature([])
+        );
         await memory.Commit(branch => branch.Save(AnyPost()));
         await memory.Entities<Post>()
             .All()
@@ -160,19 +156,22 @@ public sealed class RememberingStoreTests
         );
     }
 
-    /// <summary>A fresh memory whose posts are seldom written, noting each read of the inner store.</summary>
-    private static IMemory RememberingMemory(IFreshMemories memories, List<IReadOnlyCollection<Guid>> askedIds) =>
+    /// <summary>A fresh memory whose posts are seldom written, the reads of the inner store noted by the feature.</summary>
+    private static IMemory RememberingMemory(IFreshMemories memories, IFeature notingFeature) =>
         memories.Memory(
             new EmptyWarps(),
             [
-                new IdNotingFeature(askedIds),
+                notingFeature,
                 new SeldomWrittenFeature()
             ]
         );
 
-    /// <summary>The number of the given reads that asked for the id.</summary>
-    private static int AskCount(IEnumerable<IReadOnlyCollection<Guid>> askedIds, Guid id) =>
-        askedIds.Count(ids => ids.Contains(id));
+    /// <summary>All posts the memory reads, to their end.</summary>
+    private static Task<List<Post>> AllPosts(IMemory memory) =>
+        memory.Entities<Post>()
+            .All()
+            .ToListAsync()
+            .AsTask();
 
     /// <summary>A post of nobody in particular.</summary>
     private static Post AnyPost() => new(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
