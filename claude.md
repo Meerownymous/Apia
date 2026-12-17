@@ -256,6 +256,8 @@ In every file, tests and examples included; the analyzers APIA2001 to APIA2006 c
 - A doc comment describes its object from outside. What runs inside it, who uses it and what comes before or after stay out. The reason a step needs stands in the body, as a `//` at that step. `/naming-review` reads every doc comment for this.
 - The title of an issue is an order and begins with its verb: "Add a dotnet template that sets up a use case".
 - "We" are the reader and the writer, as in pair programming: we build the app of Ada and Bob with Apia. "We swap the storage in one line." A doc comment describes its object.
+- What the technology does, it does itself, above all where it takes time: "A count of them all takes 6.4 s."
+- A new word comes behind the wish it answers: "If we want to ask for a bunch of entities, we create an aggregate."
 - A reason says what we want or do not want, and names the case: "We do not want a change to get lost if two people save at once." This holds for every `## Why` and for the README.
 - An issue states its situation, then `## Why`, `## Wish` and `## Done when`. A pull request states `## What`, `## Why` and `## Verified`. An ADR states `## Decision`, `## Why`, `## Consequences` and `## Rejected`.
 - A special case stands in its ADR, and every other text links there. Advice on how to use the library stands in `README.md`.
