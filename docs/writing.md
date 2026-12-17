@@ -159,7 +159,7 @@ package. `AGENTS.md` is a copy from the day the project began.
 - Code in a text follows the layout of the code (`claude.md`, Layout): a `)` level with the line that opened its
   pair, and a line for each step.
 - Code in the README reads on a phone: a line holds 72 characters at most, a conditional breaks at `?` and `:`, and
-  a comment says what a line is about.
+  a comment says what each step is for: "We set up a memory in files, in this folder."
 
 ```markdown
 ## A warp makes a query fast
