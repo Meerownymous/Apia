@@ -63,6 +63,52 @@ public sealed class PostgresStoreTests
     }
 
     [SkippableFact]
+    public async Task Commit_OfAThousandPosts_UpsertsThemInOneStatement_WhereAMemberHasAColumn()
+    {
+        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
+        Skip.If(
+            connection.Length == 0,
+            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
+        );
+        var statements = new List<string>();
+        var memory = new DeterminismVerifyingMemory(
+            new PostgresMemory(
+                DocumentStore.For(options =>
+                {
+                    options.Connection(connection);
+                    options.AutoCreateSchemaObjects = AutoCreate.All;
+                    options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
+                    options.Schema.For<Post>()
+                        .Identity(post => post.PostId)
+                        .Duplicate(post => post.AuthorId);
+                    options.Logger(
+                        new StatementNotingLogger(statements)
+                    );
+                }),
+                new EmptyWarps(),
+                new ProcessGuard(
+                    new SemaphoreSlim(4, 4)
+                ),
+                new ExampleBlueprint()
+            )
+        );
+        var warmingBranch = memory.NewBranch();
+        await warmingBranch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch)
+        );
+        await warmingBranch.Commit();
+        var branch = memory.NewBranch();
+        foreach (var index in Enumerable.Range(0, 1000))
+            await branch.Save(
+                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
+            );
+        statements.Clear();
+        await branch.Commit();
+
+        Assert.Single(statements, statement => statement.Contains("mt_upsert_post"));
+    }
+
+    [SkippableFact]
     public async Task Write_OfAThousandPosts_ScansTheTableForNone_WhenItWasAnalysedSmall()
     {
         var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;

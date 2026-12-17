@@ -239,16 +239,45 @@ public sealed class PostgresMemory : MemoryEnvelope
                 if (members.TryGetValue(mapping.DocumentType, out var member))
                     mapping.IdMember = member;
                 if (indexMembers.TryGetValue(mapping.DocumentType, out var indexes))
-                    foreach (var index in indexes)
-                        mapping.Indexes.Add(
-                            new ComputedIndex(
-                                mapping,
-                                index.Select(each => new[] { each })
-                                    .ToArray()
-                            )
-                        );
+                {
+                    // Columns first, for an index names the column of each member that has one.
+                    AddColumns(mapping, indexes);
+                    AddIndexes(mapping, indexes);
+                }
             });
         });
+
+    /// <summary>Gives each indexed member a column of its own, wherever one holds it.</summary>
+    private static void AddColumns(DocumentMapping mapping, IReadOnlyCollection<IReadOnlyList<MemberInfo>> indexes)
+    {
+        foreach (var member in
+            indexes.SelectMany(index => index)
+                .DistinctBy(member => member.Name)
+                .Where(member => member.Name != mapping.IdMember?.Name)
+                .Where(member =>
+                    new IsKeptInColumn(member)
+                        .Holds()
+                )
+        )
+        {
+            var column = mapping.DuplicateField([member]);
+            // A member may bear a word that Postgres reserves, or the name of a column that Marten keeps.
+            column.ColumnName = $"member_{column.ColumnName}";
+        }
+    }
+
+    /// <summary>Adds each index to the table of the mapping.</summary>
+    private static void AddIndexes(DocumentMapping mapping, IReadOnlyCollection<IReadOnlyList<MemberInfo>> indexes)
+    {
+        foreach (var index in indexes)
+            mapping.Indexes.Add(
+                new ComputedIndex(
+                    mapping,
+                    index.Select(each => new[] { each })
+                        .ToArray()
+                )
+            );
+    }
 
     /// <summary>
     /// The memory of the stores in the Marten store, its commits as wide as the pool of the settings.

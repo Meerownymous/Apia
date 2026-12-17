@@ -4,6 +4,8 @@ status: accepted
 
 # An index stands in the blueprint beside the id
 
+Amended by [ADR-0064](0064-an-indexed-member-has-a-column-on-postgres.md): on Postgres an indexed member has a column.
+
 ## Decision
 
 An entity's blueprint names the members a memory finds it by, beside its id:
