@@ -19,11 +19,11 @@ use cases. Apia introduces the idea of a single storage object through which eve
 When starting our design process, we just use a file-based memory, or even RAM if we want to develop the business logic
 first. Then, when your app grows and moves towards release, we can effortlessly swap in SQL or another appropriate storage technology.
 
-### Your use case stays clean
+### The use case stays clean
 
 ![Storage technology settles in a storage-specific use case; with Apia, data alone passes the memory](docs/images/comparison.svg)
 
-In common storage design patterns, details of one storage pollute your use case. Take this rule: an author pins three
+In common storage design patterns, details of one storage pollute your use case. Take this requirement: an author should only pins three
 posts at most, also when several people click at once.
 
 ![One rule, written for EF Core and again for files; with Apia, one use case serves both](docs/images/code.svg)
