@@ -209,10 +209,16 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>The connection string with a bounded pool and prepared statements, wherever it names neither.</summary>
+    /// <summary>
+    /// The connection string with a bounded pool, prepared statements and connections reused unreset, wherever it names
+    /// none of them.
+    /// </summary>
     private static NpgsqlConnectionStringBuilder Settings(string connection)
     {
         var settings = new NpgsqlConnectionStringBuilder(connection);
+        // Apia leaves nothing behind on a connection, and a commit resets one that an added store took part in.
+        if (!settings.ShouldSerialize("No Reset On Close"))
+            settings.NoResetOnClose = true;
         if (!settings.ShouldSerialize("Maximum Pool Size"))
             settings.MaxPoolSize = Math.Max(DEFAULT_POOL_SIZE, settings.MinPoolSize);
         if (!settings.ShouldSerialize("Max Auto Prepare"))

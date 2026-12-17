@@ -1,8 +1,12 @@
 using System.Data;
+using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Blueprint;
+using Apia.Memory.Store;
 using Apia.Postgres;
+using Apia.Query;
 using Apia.Tests.Entities;
+using Marten;
 using Npgsql;
 using Xunit;
 
@@ -11,6 +15,12 @@ namespace Apia.Tests.Postgres;
 /// <summary>What a commit leaves Postgres to compare with other commits, on a real database.</summary>
 public sealed class PostgresCommitTests
 {
+    /// <summary>The commits that take turns at the connections of a pool of two.</summary>
+    private const int COMMITS = 4;
+
+    /// <summary>The key of the advisory lock that an added store takes.</summary>
+    private const int LOCK_KEY = 4242;
+
     [SkippableFact]
     public async Task Commit_LocksNoWholeTable_WhenItSavesANewPostIntoSmallTables()
     {
@@ -62,6 +72,78 @@ public sealed class PostgresCommitTests
         );
     }
 
+    [SkippableFact]
+    public async Task Commit_HandsTheNextCommitNoSettingThatAnAddedStoreLeftBehind()
+    {
+        var timeouts = new List<string>();
+        // Two connections carry every commit, and the first one creates a table on a connection of its own.
+        var memory = new PostgresMemory(
+            $"{RequiredConnection()};Maximum Pool Size=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"apia_{Guid.NewGuid():N}",
+            _ => new EmptyWarps(),
+            new EmptyChangeStagingStores<IDocumentSession>()
+                .With(session =>
+                    new TimeoutSettingStore(
+                        session,
+                        timeouts,
+                        new PostgresStore<Post>(
+                            session,
+                            new AsIdentity<Post>(post => post.PostId)
+                        )
+                    )
+                ),
+            new EntityBlueprint<Post>(post => post.PostId)
+        );
+        foreach (var _ in Enumerable.Range(0, COMMITS))
+            await Saved(
+                memory,
+                NewPost()
+            );
+
+        Assert.Equal(
+            Enumerable.Repeat("0", COMMITS),
+            timeouts
+        );
+    }
+
+    [SkippableFact]
+    public async Task Commit_LeavesNoLockOfAnAddedStoreBehind_WhenItFails()
+    {
+        var connection = RequiredConnection();
+        var memory = new PostgresMemory(
+            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"apia_{Guid.NewGuid():N}",
+            _ => new EmptyWarps(),
+            new EmptyChangeStagingStores<IDocumentSession>()
+                .With(session =>
+                    new FailingLockTakingStore(
+                        session,
+                        new PostgresStore<Post>(
+                            session,
+                            new AsIdentity<Post>(post => post.PostId)
+                        )
+                    )
+                ),
+            new EntityBlueprint<Post>(post => post.PostId)
+        );
+        await Failed(() =>
+            Saved(
+                memory,
+                NewPost()
+            )
+        );
+        await using var database = NpgsqlDataSource.Create(connection);
+        await using var watching = await database.OpenConnectionAsync();
+
+        Assert.Equal(
+            0,
+            await Scalar(
+                watching,
+                $"select count(*) from pg_locks where locktype = 'advisory' and objid = {LOCK_KEY}"
+            )
+        );
+    }
+
     /// <summary>
     /// The predicate locks on a whole table of the schema that the work leaves behind, with the tables analysed as small
     /// ahead of it.
@@ -106,6 +188,58 @@ public sealed class PostgresCommitTests
         var branch = memory.NewBranch();
         await branch.Save(post);
         await branch.Commit();
+    }
+
+    /// <summary>
+    /// The given store of posts, noting the statement timeout of the session at each write and setting one for the session.
+    /// </summary>
+    private sealed class TimeoutSettingStore(IDocumentSession session, ICollection<string> timeouts, IStore<Post> inner)
+        : StoreEnvelope<Post>(
+            inner.Entity,
+            inner.Versions,
+            inner.All,
+            inner.Matching,
+            async (saved, removed, reads) =>
+            {
+                await using (var reading = new NpgsqlCommand("show statement_timeout", session.Connection))
+                    timeouts.Add(
+                        Convert.ToString(await reading.ExecuteScalarAsync()) ?? string.Empty
+                    );
+                await using (var setting = new NpgsqlCommand("set statement_timeout = '1234ms'", session.Connection))
+                    await setting.ExecuteNonQueryAsync();
+                await inner.Write(saved, removed, reads);
+            }
+        );
+
+    /// <summary>
+    /// A store of posts that takes an advisory lock for the session and then refuses to write, its reads those of the given
+    /// store.
+    /// </summary>
+    private sealed class FailingLockTakingStore(IDocumentSession session, IStore<Post> inner)
+        : StoreEnvelope<Post>(
+            inner.Entity,
+            inner.Versions,
+            inner.All,
+            inner.Matching,
+            async (_, _, _) =>
+            {
+                await using (var locking = new NpgsqlCommand($"select pg_advisory_lock({LOCK_KEY})", session.Connection))
+                    await locking.ExecuteNonQueryAsync();
+                throw new InvalidOperationException("The store refuses every write.");
+            }
+        );
+
+    /// <summary>Runs the work, which fails as the store refuses it.</summary>
+    private static async Task Failed(Func<Task> work)
+    {
+        try
+        {
+            await work();
+        }
+        catch (InvalidOperationException)
+        {
+            // The refusal of the store is the failure the test asks for.
+        }
     }
 
     private static Post NewPost() => new(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
