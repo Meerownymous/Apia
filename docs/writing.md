@@ -11,9 +11,9 @@ to the forms and the limits.
   the excluded half carries information, it is a fact of its own. A quotation keeps its source's words.
 - The simple word wins: "is", "has", "reads", "gives" before "states", "carries", "stands", "hands".
 - An example takes the place of an explanation.
-- People act in a text. "You swap the storage in one line" stands where "The storage is swapped in one line" stood. Ada
-  and Bob use the app, you build it, we make Apia. A doc comment describes its object and stays as it is.
-- A reason speaks for us and names the case: "We do not want a change to get lost if two people save at once." It stands
+- "We" are the reader and the writer, side by side at one keyboard. We build the app of Ada and Bob, and we use Apia for
+  it: "We swap the storage in one line." A doc comment describes its object.
+- A reason says what we want or do not want, and names the case: "We do not want a change to get lost if two people save at once." It stands
   where "A change is never lost" stood. This holds for every `## Why` and for each reason in the README.
 - A special case stands in its ADR. Every other text links there.
 - The reader is new to the library. A text uses the words of `CONTEXT.md` and explains every other one.
