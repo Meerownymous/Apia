@@ -311,7 +311,7 @@ Details: [ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md),
 
 We do not want Ada to lose her feed if we swap the storage. It works at once, and we make it fast again with a new warp.
 
-## Keep Ada to her own posts with a scope
+## Restrict the memory with a scope
 
 > **Ada:** As a user, I want my posts to be mine alone.\
 > **Dev:** As a developer, I want to say so once, for every use case.
