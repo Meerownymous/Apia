@@ -11,6 +11,10 @@ to the forms and the limits.
   the excluded half carries information, it is a fact of its own. A quotation keeps its source's words.
 - The simple word wins: "is", "has", "reads", "gives" before "states", "carries", "stands", "hands".
 - An example takes the place of an explanation.
+- "We" are the reader and the writer, side by side at one keyboard. We build the app of Ada and Bob, and we use Apia for
+  it: "We swap the storage in one line." A doc comment describes its object.
+- A reason says what we want or do not want, and names the case: "We do not want a change to get lost if two people save at once." It stands
+  where "A change is never lost" stood. This holds for every `## Why` and for each reason in the README.
 - A special case stands in its ADR. Every other text links there.
 - The reader is new to the library. A text uses the words of `CONTEXT.md` and explains every other one.
 
@@ -63,7 +67,7 @@ A warp reads posts past the scope of its memory.
 
 ## Why
 
-A reader sees posts of other authors. The scope exists to prevent that.
+We do not want a reader to see the posts of other authors if a warp answers.
 
 ## Wish
 
@@ -84,7 +88,7 @@ A warp narrows by the scopes it is handed.
 
 ## Why
 
-A warp read posts past the scope of its memory (#151).
+We do not want a reader to see the posts of other authors if a warp answers (#151).
 
 ## Verified
 
@@ -104,7 +108,7 @@ recall. The query then answers by itself.
 
 ## Why
 
-Only the warp knows what it reads.
+We want the warp to say it, for the warp alone knows what it reads.
 
 ## Consequences
 

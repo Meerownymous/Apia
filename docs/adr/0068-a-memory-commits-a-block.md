@@ -17,10 +17,10 @@ a commit whose outcome nothing reads.
 
 ## Why
 
-The use case shows its rule and its changes, and the commit is never forgotten. `Commit` means one thing wherever it
-stands.
-
-A `Stale` commit has written nothing. Until now the build passed a commit whose outcome was dropped.
+- We do not want to lose changes if somebody forgets the commit at the end of a use case.
+- We do not want a change to get lost unnoticed if two people save at once and nobody reads the `Stale`.
+- We want to read the rule of a use case at a glance.
+- We want `Commit` to mean one thing, on a memory and on a branch.
 
 ## Consequences
 
