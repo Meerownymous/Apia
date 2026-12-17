@@ -6,8 +6,8 @@ Apia is a storage library for .NET 9, built of small objects that you compose.
 
 ## Why Apia?
 
-Because you do not want to bind your business logic closely to a specific storage technology. By strictly applying Clean
-Architecture patterns, Apia allows you to build your complete business logic without choosing a storage technology
+Because we do not want to bind your business logic closely to a specific storage technology. By strictly applying Clean
+Architecture patterns, Apia allows us to build your complete business logic without choosing a storage technology
 upfront.
 
 In normal development processes, it is common to choose between SQL, document store or others upfront, and then build the
@@ -16,8 +16,8 @@ use cases. Apia introduces the idea of a single storage object through which eve
 
 ### Start simple, and swap in the storage later
 
-When starting your design process, just use a file-based memory, or even RAM if you develop the business logic
-first. Then, when your app grows and moves towards release, swap in SQL or another appropriate storage technology.
+When starting our design process, we just use a file-based memory, or even RAM if we want to develop the business logic
+first. Then, when your app grows and moves towards release, we can effortlessly swap in SQL or another appropriate storage technology.
 
 ### Your use case stays clean
 
