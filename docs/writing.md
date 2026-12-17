@@ -137,9 +137,18 @@ package. `AGENTS.md` is a copy from the day the project began.
 - A step opens with its user story, one line for the user and one for the developer: "As a user, I want to post."
 - A word is explained where it first stands: a `Wish`, a recall, a branch.
 - Reading comes ahead of writing.
-- A section shows its design in code first. The text around the code says what the reader gains.
-- It praises what the library does and judges no other way of working.
+- A section shows its design in code, and a picture of its concept stands ahead of the code. The text
+  around the code says what the reader gains.
+- It praises what the library does and may show another way of working beside it. No specific backend is judged.
 - A heading says the point of its section: "A warp makes a query fast".
+- A picture is an SVG in `docs/images`, animated by CSS alone, for GitHub runs no script in it. Violet is the business
+  logic, teal the use case and its memory, orange the storage; data is a light dot, and an orange diamond of
+  storage technology carries it until the memory. A storage that is replaced is a muted orange, and a picture
+  says storage where the text says backend. A use case that is broken is grey and cracked.
+- One or two sentences below a picture say what it shows.
+- Numbers tell the reader what they gain: an app of a typical size stands ahead of a measurement. What is calculated
+  says so in the picture, with its assumptions. The words are plain, for readers of English as a second language.
+- A number in a picture carries its unit: `2,600 saves/s`, and a time a stopwatch ahead of it: `⏱️ 2 s`.
 - Code in a text follows the layout of the code (`claude.md`, Layout): a `)` level with the line that opened its
   pair, and a line for each step.
 - Code in the README reads on a phone: a line holds 72 characters at most, a conditional breaks at `?` and `:`, and

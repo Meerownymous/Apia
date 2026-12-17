@@ -4,6 +4,10 @@ Write a use case once. Run it in RAM, on files or on Postgres.
 
 Apia is a storage library for .NET 9, built of small objects that you compose.
 
+![Storage technology settles in a storage-specific use case; with Apia, data alone passes the memory](docs/images/comparison.svg)
+
+In common storage design patterns, the specific objects of one storage pollute your use case, for example `DbContext`.
+
 ## A memory
 
 A memory is where entities live. It has two sides:
@@ -121,9 +125,22 @@ public async Task Run_GivesThePostsOfTheAuthor()
 }
 ```
 
-## Ship it on another backend
+## Ship it on another storage backend
 
-The use cases stay as they are. Only the composition changes:
+A backend is where a memory keeps its entities: in RAM, in files or in a database. The use cases stay as they are
+when it is swapped:
+
+![The storage is swapped: storage-specific use cases are rewritten, use cases with Apia stay](docs/images/swap.svg)
+
+A new storage leaves storage-specific use cases with parts that no longer fit. With Apia the swap itself is the whole
+work.
+
+### RAM, files or Postgres
+
+![The same use case and the same memory above RAM, files and Postgres](docs/images/backends.svg)
+
+Each storage brings technology of its own, and the memory takes the data out of it. All three use cases receive the same
+entities. The composition alone changes:
 
 ```csharp
 public sealed class ShopBlueprint() : BlueprintEnvelope(
@@ -201,6 +218,11 @@ A query is plain C# over the recall. So it runs on every backend, and a test in 
 
 A warp is that shortcut: it answers a query faster than the query answers itself.
 
+![A count of 50,000 posts on Postgres: 49 ms by the query itself, 1.3 ms through a warp](docs/images/warp.svg)
+
+On the left every post travels to the use case, on the right the finished count alone. The rings show both times in slow
+motion, measured in [Carry the load](#carry-the-load).
+
 The query stays as it is and gives its values to the warp as `Terms`:
 
 ```csharp
@@ -242,6 +264,12 @@ var memory = new PostgresMemory(
 The use case asks the same query as before. In tests, `AnswerVerifyingWarps` checks that warp and query agree.
 Details: [ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md),
 [ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md).
+
+### Swapping the storage never breaks your use cases
+
+![The storage of an optimized use case is swapped: three steps for a storage-specific use case, two with Apia](docs/images/swap-optimized.svg)
+
+On a new storage the use case works at once, for the query answers by itself, and a new warp makes it fast again.
 
 ## Keep Ada to her own posts with a scope
 
@@ -299,6 +327,11 @@ await new PostCreation(scoped.Memorizing())
 ```
 
 ### Several entities, several roles
+
+![One use case over one memory: a user reads own posts, a supervisor those of the team, an admin every post](docs/images/scope.svg)
+
+A user, a supervisor and an admin share one use case and one memory. A scope lets through the posts a person may read,
+and the others burst at it.
 
 A scoped memory holds one scope for each entity. Scopes that belong together make a bundle:
 
@@ -371,9 +404,20 @@ since. The stores then stay as they were, and the use case runs again on a new b
 ## Carry the load
 
 > **Ada, and many like her:** As users, we want our posts at once.\
-> **Dev:** As a developer, I want numbers.
+> **Dev:** As a developer, I want to know that one Postgres is enough.
+
+![One Postgres is under 1% busy with a small social network, 5% with a medium and 23% with a large one](docs/images/apps.svg)
+
+By our measurements, one Postgres on a laptop carries the busiest time of a social network with 250,000 people a day.
+A team tool needs under one percent of it.
+
+### Start small, and swap the storage as you grow
 
 The same use cases, 50 000 posts, eight at work at once:
+
+![Reads and commits in one second, with RAM, files and Postgres side by side](docs/images/load.svg)
+
+Test in RAM: 10,000 saves take about 0.14 s. Start with files, and move to Postgres when many people write.
 
 | A second | RAM | File | Postgres |
 |---|---|---|---|
@@ -384,30 +428,77 @@ The same use cases, 50 000 posts, eight at work at once:
 | Once | RAM | File | Postgres |
 |---|---|---|---|
 | One commit of 50 000 posts | 122 ms | 427 ms | 981 ms |
-| A count over all posts, the query by itself | 28 ms | 114 ms | 103 ms |
-| The same count through a warp | | | 0.9 ms |
+| A count over all posts, the query by itself | 28 ms | 114 ms | 49 ms |
+| The same count through a warp | | | 1.3 ms |
 
 On Postgres, one commit of 50 000 posts saves 51 000 a second, and commits of one post save 2 600.
-The warp answers the count a hundred times faster, and the use case asks as before. A file commit costs one flush
+The warp answers the count about forty times faster, and the use case asks as before. A file commit costs one flush
 to disk, so File commits are the slowest.
 
-It holds as the posts grow. Postgres, eight at work at once:
+### Your data grows, and your app stays fast
+
+Postgres, eight at work at once:
+
+![Postgres at 50,000, 1 million and 5 million posts: reads, commits and counts](docs/images/growth.svg)
+
+Saving a post stays nearly as fast with a hundred times the posts. A count of them all takes 6.4 s by then, and 73 ms
+through a warp.
 
 | A second | 50 000 posts | 1 million | 5 million |
 |---|---|---|---|
 | Reads of one post by id | 10 900 | 7 160 | 6 530 |
 | Commits of one new post | 2 600 | 2 560 | 2 410 |
 | Read a post, change it, commit | 1 610 | 2 250 | 2 030 |
-| A count through its warp | 3 670 | 1 930 | 774 |
 
-A query by itself reads every post: the count takes 2 s at a million and 10 s at five. So a query that is asked
-often gets a warp.
+| One count of all posts | 50 000 posts | 1 million | 5 million |
+|---|---|---|---|
+| The query by itself | 49 ms | 1 s | 6.4 s |
+| Through its warp | 1.3 ms | 14 ms | 73 ms |
 
-One run on a laptop: Release, Postgres 16 in Docker on macOS. The decisions behind the numbers:
+A query by itself reads every post, so a query that is asked often gets a warp.
+
+Measured on one laptop: Release, Postgres 16 in Docker on macOS. The counts on Postgres come from a second run, asked
+one at a time. The decisions behind the numbers:
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md),
 [ADR-0021](docs/adr/0021-a-postgres-store-streams-and-saves-many-entities-at-once.md),
 [ADR-0023](docs/adr/0023-a-file-commit-is-one-frame-of-the-directorys-log.md),
 [ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md).
+
+### What the free choice of storage costs
+
+The same five tasks with Apia, EF Core and Dapper, on the same Postgres, eight at work at once:
+
+![Reads, saves, changes and counts in one second with Apia, EF Core and Dapper, among 5 million posts](docs/images/versus.svg)
+
+Reads keep pace with EF Core, and counts come close. Saves reach about three quarters of its speed, and changes about four fifths.
+That is the price of a storage you can swap, and of use cases that stay as they are.
+
+| A second, 50 000 posts | Apia | EF Core | Dapper |
+|---|---|---|---|
+| Read a post by id | 17 000 | 16 700 | 17 500 |
+| Save a new post | 7 430 | 9 810 | 10 200 |
+| Read a post, change it, save it | 4 980 | 6 030 | 6 340 |
+| Count all posts | 1 370 | 1 320 | 1 360 |
+| Count the posts of one author | 14 100 | 16 600 | 17 600 |
+
+| A second, 5 million posts | Apia | EF Core | Dapper |
+|---|---|---|---|
+| Read a post by id | 10 800 | 10 600 | 11 600 |
+| Save a new post | 5 810 | 8 060 | 9 130 |
+| Read a post, change it, save it | 3 340 | 4 000 | 4 100 |
+| Count all posts | 15 | 15 | 15 |
+| Count the posts of one author | 7 720 | 7 870 | 7 740 |
+
+Warps answer the counts of Apia. Of two changes at once, each way lets one win, so no change is lost. This run is newer
+than the ones above, with faster commits.
+
+[Measure it yourself](measurements/Comparison), in a database the program makes and drops:
+
+```bash
+cd measurements/Comparison
+POSTGRES="Host=localhost;Database=apia;Username=apia;Password=apia"
+dotnet run -c Release -- "$POSTGRES" 50000
+```
 
 ### One memory writes to one primary
 
