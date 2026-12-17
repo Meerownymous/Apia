@@ -25,9 +25,9 @@ public sealed class CommitCountTests
             ]
         );
         var post = AnyPost();
-        await Commit(memory, branch => branch.Save(post));
-        await Commit(memory, branch => branch.Save(post with { Content = "rewritten" }));
-        await Commit(memory, branch => branch.Delete<Post>(post.PostId));
+        await memory.Commit(branch => branch.Save(post));
+        await memory.Commit(branch => branch.Save(post with { Content = "rewritten" }));
+        await memory.Commit(branch => branch.Delete<Post>(post.PostId));
 
         Assert.Equal(
             3,
@@ -66,9 +66,8 @@ public sealed class CommitCountTests
             ]
         );
         var post = AnyPost();
-        await Commit(memory, branch => branch.Save(post));
-        await Commit(
-            memory,
+        await memory.Commit(branch => branch.Save(post));
+        await memory.Commit(
             branch =>
                 branch.Entities<Post>()
                     .Entity(post.PostId)
@@ -91,9 +90,8 @@ public sealed class CommitCountTests
                 new CountedReadsNotingFeature(notedReads)
             ]
         );
-        await Commit(memory, branch => branch.Save(AnyPost()));
-        await Commit(
-            memory,
+        await memory.Commit(branch => branch.Save(AnyPost()));
+        await memory.Commit(
             branch =>
                 branch.Save(
                     new User(Guid.NewGuid(), "Ralph")
@@ -118,11 +116,11 @@ public sealed class CommitCountTests
             ]
         );
         var post = AnyPost();
-        await Commit(memory, branch => branch.Save(post));
+        await memory.Commit(branch => branch.Save(post));
         var staleBranch = memory.NewBranch();
         await staleBranch.Entities<Post>()
             .Entity(post.PostId);
-        await Commit(memory, branch => branch.Save(post with { Content = "overtaken" }));
+        await memory.Commit(branch => branch.Save(post with { Content = "overtaken" }));
         await staleBranch.Save(post with { Content = "stale" });
         await staleBranch.Commit();
 
@@ -147,7 +145,9 @@ public sealed class CommitCountTests
             .Select(_ =>
                 memory.NewBranch()
             ).ToList();
+        // Each saves more posts than Postgres bundles of one commit, so each commit raises the count alone (ADR-0069).
         foreach (var branch in racingBranches)
+        foreach (var _ in Enumerable.Range(0, RACING_POSTS))
             await branch.Save(AnyPost());
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         // Held in a variable: the commits have to be scheduled and waiting
@@ -169,16 +169,14 @@ public sealed class CommitCountTests
 
     private const int RACING_BRANCHES = 8;
 
+    /// <summary>The posts that a Postgres bundle takes of one commit at most.</summary>
+    private const int MAX_BUNDLED_POSTS = 64;
+
+    /// <summary>The posts each racing branch saves.</summary>
+    private const int RACING_POSTS = MAX_BUNDLED_POSTS + 1;
+
     /// <summary>A post of nobody in particular.</summary>
     private static Post AnyPost() => new(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
-
-    /// <summary>The step taken on a fresh branch of the memory, committed.</summary>
-    private static async Task Commit(IMemory memory, Func<IBranch, Task> step)
-    {
-        var branch = memory.NewBranch();
-        await step(branch);
-        await branch.Commit();
-    }
 
     /// <summary>The commit count of posts the reads give.</summary>
     private static Task<long> PostCount(ICountedReads reads) => reads.Answer<Post, long>((count, _) => Task.FromResult(count));

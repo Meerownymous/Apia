@@ -35,7 +35,7 @@ public sealed class BundlingCommitTests
             await Outcomes(
                 documents,
                 new WriteNotingCommit(
-                    new PostgresCommit(documents, new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>()),
+                    CountingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                     writes
                 ),
                 new EmptyChangeStagingStores<IDocumentSession>(),
@@ -58,7 +58,7 @@ public sealed class BundlingCommitTests
                 await Outcomes(
                     documents,
                     new WriteNotingCommit(
-                        new PostgresCommit(documents, new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>()),
+                        CountingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                         writes
                     ),
                     new EmptyChangeStagingStores<IDocumentSession>(),
@@ -95,7 +95,7 @@ public sealed class BundlingCommitTests
                     documents,
                     new PostRefusingCommit(
                         new WriteNotingCommit(
-                            new PostgresCommit(documents, new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>()),
+                            CountingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                             writes
                         ),
                         poisoned.PostId
@@ -126,7 +126,7 @@ public sealed class BundlingCommitTests
                 await Outcomes(
                     documents,
                     new WriteNotingCommit(
-                        new PostgresCommit(documents, new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>()),
+                        CountingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                         writes
                     ),
                     new EmptyChangeStagingStores<IDocumentSession>(),
@@ -163,7 +163,7 @@ public sealed class BundlingCommitTests
                 await Outcomes(
                     documents,
                     new WriteNotingCommit(
-                        new PostgresCommit(documents, new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>()),
+                        CountingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                         writes
                     ),
                     new EmptyChangeStagingStores<IDocumentSession>(),
@@ -188,7 +188,7 @@ public sealed class BundlingCommitTests
             await Outcomes(
                 documents,
                 new WriteNotingCommit(
-                    new PostgresCommit(documents, new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>()),
+                    CountingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                     writes
                 ),
                 new EmptyChangeStagingStores<IDocumentSession>(),
@@ -218,7 +218,7 @@ public sealed class BundlingCommitTests
                 documents,
                 new WriteNotingCommit(
                     new ConnectionLosingCommit(
-                        new PostgresCommit(documents, new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>())
+                        CountingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>())
                     ),
                     writes
                 ),
@@ -277,7 +277,7 @@ public sealed class BundlingCommitTests
             await Outcomes(
                 documents,
                 new WriteNotingCommit(
-                    new PostgresCommit(documents, new ExampleIdentities(), addedStores),
+                    CountingCommit(documents, addedStores),
                     writes
                 ),
                 addedStores,
@@ -404,12 +404,21 @@ public sealed class BundlingCommitTests
         var branch = new StoreMemorizing(
             new PostgresStores(documents.LightweightSession(), new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>()),
             new ExampleIdentities(),
-            new PostgresCommit(documents, new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>())
+            CountingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>())
         ).NewBranch();
         await branch.Save(post);
         await branch.Commit();
         return post;
     }
+
+    /// <summary>The commit of a Postgres memory into the documents, its table of commit counts created ahead.</summary>
+    private static ICommit CountingCommit(
+        IDocumentStore documents, IChangeStagingStores<IDocumentSession> changeStagingStores
+    ) =>
+        new CountTableCreatingCommit(
+            documents,
+            new PostgresCommit(documents, new ExampleIdentities(), changeStagingStores)
+        );
 
     private static Post NewPost() => new(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
 

@@ -95,7 +95,7 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
         RememberedAnswers answers;
         lock (rememberedAnswers)
         {
-            if (count > rememberedAnswers.Value.Count)
+            if (count > rememberedAnswers.Value!.Count)
                 rememberedAnswers.Value = EmptyAnswers(count);
             answers = count == rememberedAnswers.Value.Count ? rememberedAnswers.Value : EmptyAnswers(count);
         }

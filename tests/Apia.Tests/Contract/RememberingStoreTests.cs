@@ -19,7 +19,7 @@ public sealed class RememberingStoreTests
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var memory = RememberingMemory(memories, askedIds);
         var post = AnyPost();
-        await Commit(memory, branch => branch.Save(post));
+        await memory.Commit(branch => branch.Save(post));
         askedIds.Clear();
         foreach (var _ in Enumerable.Range(0, 3))
             await memory.Entities<Post>()
@@ -63,11 +63,11 @@ public sealed class RememberingStoreTests
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var memory = RememberingMemory(memories, askedIds);
         var post = AnyPost();
-        await Commit(memory, branch => branch.Save(post));
+        await memory.Commit(branch => branch.Save(post));
         askedIds.Clear();
         await memory.Entities<Post>()
             .Entity(post.PostId);
-        await Commit(memory, branch => branch.Save(AnyPost()));
+        await memory.Commit(branch => branch.Save(AnyPost()));
         await memory.Entities<Post>()
             .Entity(post.PostId);
 
@@ -84,12 +84,11 @@ public sealed class RememberingStoreTests
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var memory = RememberingMemory(memories, askedIds);
         var post = AnyPost();
-        await Commit(memory, branch => branch.Save(post));
+        await memory.Commit(branch => branch.Save(post));
         askedIds.Clear();
         await memory.Entities<Post>()
             .Entity(post.PostId);
-        await Commit(
-            memory,
+        await memory.Commit(
             branch =>
                 branch.Save(
                     new User(Guid.NewGuid(), "Ralph")
@@ -110,10 +109,10 @@ public sealed class RememberingStoreTests
     {
         var memory = RememberingMemory(memories, []);
         var post = AnyPost();
-        await Commit(memory, branch => branch.Save(post));
+        await memory.Commit(branch => branch.Save(post));
         await memory.Entities<Post>()
             .Entity(post.PostId);
-        await Commit(memory, branch => branch.Save(post with { Content = "rewritten" }));
+        await memory.Commit(branch => branch.Save(post with { Content = "rewritten" }));
 
         Assert.Equal(
             "rewritten",
@@ -131,7 +130,7 @@ public sealed class RememberingStoreTests
         var post = AnyPost();
         await memory.Entities<Post>()
             .Entity(post.PostId);
-        await Commit(memory, branch => branch.Save(post));
+        await memory.Commit(branch => branch.Save(post));
 
         Assert.Equal(
             post.Content,
@@ -146,12 +145,12 @@ public sealed class RememberingStoreTests
     public async Task All_HoldsTheSavedEntity_AfterACommitSavedIt(IFreshMemories memories)
     {
         var memory = RememberingMemory(memories, []);
-        await Commit(memory, branch => branch.Save(AnyPost()));
+        await memory.Commit(branch => branch.Save(AnyPost()));
         await memory.Entities<Post>()
             .All()
             .ToListAsync();
         var post = AnyPost();
-        await Commit(memory, branch => branch.Save(post));
+        await memory.Commit(branch => branch.Save(post));
 
         Assert.Contains(
             await memory.Entities<Post>()
@@ -177,12 +176,4 @@ public sealed class RememberingStoreTests
 
     /// <summary>A post of nobody in particular.</summary>
     private static Post AnyPost() => new(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
-
-    /// <summary>The step taken on a fresh branch of the memory, committed.</summary>
-    private static async Task Commit(IMemory memory, Func<IBranch, Task> step)
-    {
-        var branch = memory.NewBranch();
-        await step(branch);
-        await branch.Commit();
-    }
 }
