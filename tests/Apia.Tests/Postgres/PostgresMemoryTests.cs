@@ -24,6 +24,29 @@ namespace Apia.Tests.Postgres;
 public sealed class PostgresMemoryTests
 {
     [SkippableFact]
+    public async Task All_HoldsThePostAnotherMemoryRewrote_WherePostsAreSeldomWritten()
+    {
+        var connection = RequiredConnection();
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var reading = SeldomWrittenPostMemory(connection, schema);
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
+        await reading.CommitOrThrow(branch => branch.Save(post));
+        await reading.Entities<Post>()
+            .All()
+            .ToListAsync();
+        await SeldomWrittenPostMemory(connection, schema)
+            .CommitOrThrow(branch => branch.Save(post with { Content = "second" }));
+
+        Assert.Equal(
+            "second",
+            await reading.Entities<Post>()
+                .All()
+                .Select(stored => stored.Content)
+                .SingleAsync()
+        );
+    }
+
+    [SkippableFact]
     public async Task Branch_Commit_Fails_ForAnIdentityNamingNoMember()
     {
         var branch = new DeterminismVerifyingMemory(
@@ -1106,4 +1129,13 @@ public sealed class PostgresMemoryTests
                 );
         return string.Join("\n", lines);
     }
+
+    /// <summary>A memory in the schema whose posts are seldom written.</summary>
+    private static IMemory SeldomWrittenPostMemory(string connection, string schema) =>
+        new PostgresMemory(
+            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            schema,
+            new EntityBlueprint<Post>(post => post.PostId)
+                .SeldomWritten()
+        );
 }

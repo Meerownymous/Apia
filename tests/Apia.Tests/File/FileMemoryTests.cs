@@ -1,3 +1,5 @@
+using Apia.Memory.Store;
+using Apia.Memory.Blueprint;
 using Apia.Memory;
 using Apia.File;
 using Apia.Memory.Branch.Commit;
@@ -12,6 +14,28 @@ namespace Apia.Tests.File;
 /// <summary>The file backend's own promises around failing writes and two memories over one directory.</summary>
 public sealed class FileMemoryTests
 {
+    [Fact]
+    public async Task All_HoldsThePostAnotherMemoryRewrote_WherePostsAreSeldomWritten()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
+        var reading = SeldomWrittenPostMemory(directory);
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
+        await reading.CommitOrThrow(branch => branch.Save(post));
+        await reading.Entities<Post>()
+            .All()
+            .ToListAsync();
+        await SeldomWrittenPostMemory(directory)
+            .CommitOrThrow(branch => branch.Save(post with { Content = "second" }));
+
+        Assert.Equal(
+            "second",
+            await reading.Entities<Post>()
+                .All()
+                .Select(stored => stored.Content)
+                .SingleAsync()
+        );
+    }
+
     [Fact]
     public async Task Commit_Throws_WhenAnEntityCannotBeSerialised()
     {
@@ -852,4 +876,12 @@ public sealed class FileMemoryTests
 
         Assert.Equal([1], askings);
     }
+
+    /// <summary>A memory in the directory whose posts are seldom written.</summary>
+    private static IMemory SeldomWrittenPostMemory(string directory) =>
+        new FileMemory(
+            directory,
+            new EntityBlueprint<Post>(post => post.PostId)
+                .SeldomWritten()
+        );
 }
