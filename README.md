@@ -4,6 +4,23 @@ Write a use case once. Run it in RAM, on files or on Postgres.
 
 Apia is a storage library for .NET 9, built of small objects that you compose.
 
+## Why Apia?
+
+Because you do not want to bind your business logic closely to a specific storage technology. By strictly applying Clean
+Architecture patterns, Apia allows you to build your complete business logic without choosing a storage technology
+upfront.
+
+In normal development processes, it is common to choose between SQL, document store or others upfront, and then build the
+use cases. Apia introduces the idea of a single storage object through which every read and write is channeled: the
+**External Memory Pattern**.
+
+### Start simple, and swap in the storage later
+
+When starting your design process, just use a file-based memory, or even RAM if you develop the business logic
+first. Then, when your app grows and moves towards release, swap in SQL or another appropriate storage technology.
+
+### Your use case stays clean
+
 ![Storage technology settles in a storage-specific use case; with Apia, data alone passes the memory](docs/images/comparison.svg)
 
 In common storage design patterns, the specific objects of one storage pollute your use case, for example `DbContext`.
@@ -413,7 +430,7 @@ A team tool needs under one percent of it.
 
 ### Start small, and swap the storage as you grow
 
-The same use cases, 50 000 posts, eight at work at once:
+The same use cases, 50 000 posts, with eight requests at a time, without a pause:
 
 ![Reads and commits in one second, with RAM, files and Postgres side by side](docs/images/load.svg)
 
@@ -437,7 +454,7 @@ to disk, so File commits are the slowest.
 
 ### Your data grows, and your app stays fast
 
-Postgres, eight at work at once:
+Postgres, with eight requests at a time, without a pause:
 
 ![Postgres at 50,000, 1 million and 5 million posts: reads, commits and counts](docs/images/growth.svg)
 
@@ -466,7 +483,8 @@ one at a time. The decisions behind the numbers:
 
 ### What the free choice of storage costs
 
-The same five tasks with Apia, EF Core and Dapper, on the same Postgres, eight at work at once:
+The same five tasks with Apia, EF Core and Dapper, on the same Postgres, with eight requests at a time, without a
+pause:
 
 ![Reads, saves, changes and counts in one second with Apia, EF Core and Dapper, among 5 million posts](docs/images/versus.svg)
 

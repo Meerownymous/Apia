@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 762" width="680" height="762" role="img">
 <title>Apia, EF Core and Dapper on the same Postgres, in one second</title>
-<desc>Five million posts, eight at work at once. Read a post: Apia 10,800, EF Core 10,600, Dapper 11,600. Save a new post: Apia 5,810, EF Core 8,060, Dapper 9,130. Change a post: Apia 3,340, EF Core 4,000, Dapper 4,100. Count all posts: Apia 15, EF Core 15, Dapper 15. Count the posts of one author: Apia 7,720, EF Core 7,870, Dapper 7,740.</desc>
+<desc>Five million posts, eight requests at a time. Read a post: Apia 10,800, EF Core 10,600, Dapper 11,600. Save a new post: Apia 5,810, EF Core 8,060, Dapper 9,130. Change a post: Apia 3,340, EF Core 4,000, Dapper 4,100. Count all posts: Apia 15, EF Core 15, Dapper 15. Count the posts of one author: Apia 7,720, EF Core 7,870, Dapper 7,740.</desc>
 <style>
 text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:18px;font-weight:500;fill:#fff;text-anchor:middle;dominant-baseline:central}
 .soft{fill:#8FDACF;font-size:16px;font-weight:400}
