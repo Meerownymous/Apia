@@ -2,6 +2,9 @@
 
 The repo's profile for the `performance-review` skill.
 
+Every structural change is measured on Ram, File and Postgres, before and after, and then optimised as far as the
+numbers carry. A review runs in a few minutes, for twenty minutes of measuring is too long.
+
 ## Backends
 
 | Backend | Infrastructure | Start | Skip signal |

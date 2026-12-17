@@ -259,6 +259,7 @@ new ScopedMemory(                // shows what its owner may see
 - A smart wraps: its body is one constructor call, or one call to a method that wraps. OutcomeSmarts alone awaits what it extends and passes one call on. A smart that would answer by logic of its own is an object: `new IsStorable(text).Holds()`, `new EntityScope<Post>(scopes).CanWrite(post)`.
 - What a memory does for one entity beyond storing it is a feature of that entity's blueprint (`IFeature`): `BlobFeature`, `SeldomWrittenFeature`. A new option of a memory looks there before it adds a constructor parameter.
 - A feature has a smart that hands it to the blueprint of its entity: `.SeldomWritten()`, `.WithBlobs(contents)`. The array of features in the constructor stays beside it.
+- A blueprint and a feature set a memory up: they decorate its stores and its memory, and answer nothing at run time. What runs is the work of the store they decorate: the store of a seldom written entity counts its own commits.
 - A decorator, a scope or a test fixture that a second project would write again stands once, in the library or in
   `tests/Apia.Test.Shared`: `CommitDelayingMemorizing`, `OwnerScopes`, `ChangeForbiddingScopes`, and the fresh memories of
   every backend in `Apia.Test.Shared.Backends`. A project keeps what speaks its own domain.
@@ -639,7 +640,18 @@ to it.
 
 - A pattern or a bad spot that is pointed out is applied to every place, and written down here and in `claude.md`.
 - A crash found on the way is fixed in the same change.
+- A problem found on the way is solved in the change at hand. A new issue is filed when the user asks for one.
 - A report asks as a decision only what the user has to choose, with the choices. What is settled, chosen already or a limit stands as a note.
+- A decision asked of the user opens with why we do the work, whether we reach that goal, and where we fall short. The choices follow.
+- A grilling asks one question a round, with a recommendation, and waits for the answer.
+- A question that rests on an ADR or another doc quotes the passage it rests on.
+- An answer to the user gives the essential in a few short sentences of everyday words, and more on request. It follows `docs/writing.md`, in German as in English.
+- A new shape of code is shown as a short snippet, and building starts after the user's yes. An agreed design is built as agreed, and a reason to change it goes to the user first.
+- A brief to a subagent names the goal, the limits and the rules, and leaves the solution open. Work that changes an interface comes back as a sketch first.
+- The External Memory Pattern as the user tells it is the target, and the code lags behind it. Where the two differ, a report names a gap in the code.
+- Apia is in alpha and runs in no production database, so a change takes the better stored format without a migration.
+- A finished change is checked out, detached, in the main checkout, where the user reads it in Rider, and is pushed after they have looked. Where the main checkout holds uncommitted changes, the agent asks first.
+- Reading the state of the machine beyond the project, such as the battery, power settings or processes, waits for the user's yes. The project, its builds, its tests and its Postgres stay free.
 
 ## Analyzers
 
