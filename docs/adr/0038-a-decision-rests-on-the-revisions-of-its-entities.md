@@ -4,6 +4,8 @@ status: accepted
 
 # A decision rests on the revisions of its entities
 
+Amended by [ADR-0066](0066-the-branches-of-a-memory-renew-the-revisions-in-turn.md): the branches of a memory renew the revisions in turn.
+
 ## Decision
 
 `Revision<Post>(Guid Id)` is an entity that stands for all posts.

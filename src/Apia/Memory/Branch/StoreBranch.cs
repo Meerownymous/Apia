@@ -19,7 +19,8 @@ public sealed class StoreBranch(
     IStagings staged,
     IStagings revisions,
     IGuard guard,
-    ICommit commit
+    ICommit commit,
+    IEnumerable<Guid> revisionIds
 )
     : IBranch
 {
@@ -27,17 +28,48 @@ public sealed class StoreBranch(
     private readonly IStores revisionNotingStores = new RevisionNotingStores(stores, identities, revisions);
     private readonly ConcurrentStack<(IProjectionQuery<bool> Question, IStagings Snapshot)> questions = new();
     private readonly ConcurrentDictionary<Type, Action<IStagings>> renewals = new(1, 2);
-    private readonly Lazy<Guid> revisionId = new(RandomRevisionId);
+    // Branches that take their revisions in turn renew the same one at once only where more commits run than there are
+    // revisions.
+    private readonly Lazy<Guid> revisionId = new(revisionIds.First);
 
     /// <summary>The branch that stages its entities under the ids of these identities.</summary>
     public StoreBranch(IStores stores, IIdentities identities, IGuard guard, ICommit commit)
         : this(
             stores,
             identities,
+            guard,
+            commit,
+            new RotatedRevisionIds(new RevisionIds())
+        )
+    {
+    }
+
+    /// <summary>The branch that renews the first of the revision ids.</summary>
+    public StoreBranch(IStores stores, IIdentities identities, IGuard guard, ICommit commit, IEnumerable<Guid> revisionIds)
+        : this(
+            stores,
+            identities,
             new KeyedStagings(identities),
             new KeyedStagings(identities),
             guard,
-            commit
+            commit,
+            revisionIds
+        )
+    {
+    }
+
+    /// <summary>The branch over these stagings that renews a revision picked at random.</summary>
+    public StoreBranch(
+        IStores stores, IIdentities identities, IStagings staged, IStagings revisions, IGuard guard, ICommit commit
+    )
+        : this(
+            stores,
+            identities,
+            staged,
+            revisions,
+            guard,
+            commit,
+            new RotatedRevisionIds(new RevisionIds())
         )
     {
     }
@@ -176,12 +208,4 @@ public sealed class StoreBranch(
 
     private static bool IsRevision(Type entity) =>
         entity.IsGenericType && entity.GetGenericTypeDefinition() == typeof(Revision<>);
-
-    private static Guid RandomRevisionId()
-    {
-        var ids = new RevisionIds();
-        return ids.ElementAt(
-            Random.Shared.Next(ids.Count)
-        );
-    }
 }
