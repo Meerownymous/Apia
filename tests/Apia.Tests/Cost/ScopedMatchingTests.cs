@@ -28,7 +28,9 @@ public sealed class ScopedMatchingTests
                     .Entities<Post>(),
                 askedConditions
             ),
-            new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
+            new EntityScope<Post>(
+                new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid())
+            )
         ).Matching(post => post.LikeCount > 3);
 
         Assert.Equal(2, askedConditions.Single().Count);

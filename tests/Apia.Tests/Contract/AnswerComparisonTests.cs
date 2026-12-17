@@ -441,14 +441,13 @@ public sealed class AnswerComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var askingBranch = memory.Scoped(
-            new EmptyScopes()
-                .With(
-                    new AuthorScope(author)
-                )
+            new JoinedScopes(
+                new AuthorScopes(author),
                 // The branch saves a user as well.
-                .With(
+                new EntityScopes<User>(
                     new UnrestrictedScope<User>()
                 )
+            )
         ).NewBranch();
         await askingBranch
             .Aggregate(new AllPostsQuery())
@@ -477,14 +476,13 @@ public sealed class AnswerComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var askingBranch = memory.Scoped(
-            new EmptyScopes()
-                .With(
-                    new AuthorScope(author)
-                )
+            new JoinedScopes(
+                new AuthorScopes(author),
                 // The branch saves a user as well.
-                .With(
+                new EntityScopes<User>(
                     new UnrestrictedScope<User>()
                 )
+            )
         ).NewBranch();
         await askingBranch
             .Aggregate(new AllPostsQuery())

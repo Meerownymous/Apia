@@ -41,23 +41,18 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
             new TeamsByManagerQuery(employeeId)
         ).ToListAsync();
         return teams.Count > 0
-            ? new EmptyScopes()
-                .With(
-                    new ManagerScope(teams)
-                )
+            ? new ManagerScopes(teams)
             : OwnAllocationScopes(employeeId);
     }
 
     /// <summary>Scopes that show the employee, their allocations and every team and project, and forbid every change.</summary>
     private static IScopes OwnAllocationScopes(Guid employeeId) =>
-        new EmptyScopes()
-            .With(
-                new ChangeForbiddingScope<Employee>(
-                    new OwnerScope<Employee>(employee => employee.EmployeeId, employeeId)
-                )
-            ).With(
-                new ChangeForbiddingScope<Allocation>(
-                    new OwnerScope<Allocation>(allocation => allocation.EmployeeId, employeeId)
-                )
-            );
+        new JoinedScopes(
+            new ChangeForbiddingScopes(
+                new OwnerScopes<Employee>(employee => employee.EmployeeId, employeeId)
+            ),
+            new ChangeForbiddingScopes(
+                new OwnerScopes<Allocation>(allocation => allocation.EmployeeId, employeeId)
+            )
+        );
 }

@@ -33,10 +33,7 @@ public sealed class ScopeBoundaryTests
 
         Assert.Equal(
             await memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, author)
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, author)
             ).Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
                 .ToListAsync(),
@@ -46,10 +43,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new MemoryWidePostsWarp(memory)
                     ),
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, author)
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, author)
             ).Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
                 .ToListAsync()
@@ -70,10 +64,7 @@ public sealed class ScopeBoundaryTests
                             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
                         )
                     ),
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid())
             ).Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
@@ -96,10 +87,7 @@ public sealed class ScopeBoundaryTests
 
         Assert.Equal(
             await memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(reader)
-                    )
+                new AuthorScopes(reader)
             ).Aggregate(
                 new UserFeedQuery(stranger.UserId, 20)
             ).CountAsync(),
@@ -107,10 +95,7 @@ public sealed class ScopeBoundaryTests
                 memory,
                 new EmptyWarps()
                     .With(new BlankUserFeedWarp()),
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(reader)
-                    )
+                new AuthorScopes(reader)
             ).Aggregate(
                 new UserFeedQuery(stranger.UserId, 20)
             ).CountAsync()
@@ -137,10 +122,7 @@ public sealed class ScopeBoundaryTests
 
         Assert.Equal(
             await memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(reader)
-                    )
+                new AuthorScopes(reader)
             ).Recall()
                 .Projection(
                     new PostCountQuery(stranger)
@@ -151,10 +133,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new GivenPostCountWarp(41)
                     ),
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(reader)
-                    )
+                new AuthorScopes(reader)
             ).Recall()
                 .Projection(
                     new PostCountQuery(stranger)
@@ -173,10 +152,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new GivenMeasurementCountWarp(41)
                     ),
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(Guid.NewGuid())
-                    )
+                new AuthorScopes(Guid.NewGuid())
             ).Recall()
                 .Projection(new MeasurementCountQuery())
         );
@@ -195,10 +171,7 @@ public sealed class ScopeBoundaryTests
                         )
                     )
             ).Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid())
             ).Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
@@ -217,10 +190,7 @@ public sealed class ScopeBoundaryTests
                             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
                         )
                     ),
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid())
             ).NewBranch()
                 .Aggregate(new AllPostsQuery())
                 .ToListAsync()
@@ -284,10 +254,7 @@ public sealed class ScopeBoundaryTests
 
         Assert.Equal(
             await memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(reader)
-                    )
+                new AuthorScopes(reader)
             ).Aggregate(
                 new LatestPostsQuery(2)
             ).Select(post => post.Content)
@@ -298,10 +265,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new LimitFirstPostsWarp(memory)
                     ),
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(reader)
-                    )
+                new AuthorScopes(reader)
             ).Aggregate(
                 new LatestPostsQuery(2)
             ).Select(post => post.Content)
@@ -367,10 +331,7 @@ public sealed class ScopeBoundaryTests
 
         Assert.Equal(
             await memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, reader)
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, reader)
             ).Aggregate(
                 new LatestPostsQuery(2)
             ).Select(post => post.Content)
@@ -381,10 +342,7 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new NarrowFirstPostsWarp(memory)
                     ),
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, reader)
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, reader)
             ).Aggregate(
                 new LatestPostsQuery(2)
             ).Select(post => post.Content)
@@ -405,10 +363,7 @@ public sealed class ScopeBoundaryTests
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
             await memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(author)
-                    )
+                new AuthorScopes(author)
             ).NewBranch()
                 .Save(post with { AuthorId = author })
         );
@@ -426,10 +381,7 @@ public sealed class ScopeBoundaryTests
         await seedingBranch.Commit();
         var branch =
             memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(author)
-                    )
+                new AuthorScopes(author)
             ).NewBranch();
         await branch.Save(post with { Content = "mine, rewritten" });
         var meddlingBranch = memory.NewBranch();
@@ -462,10 +414,7 @@ public sealed class ScopeBoundaryTests
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
             await memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Scan>(scan => scan.OwnerId, owner)
-                    )
+                new OwnerScopes<Scan>(scan => scan.OwnerId, owner)
             ).NewBranch()
                 .Save<IBlob<Scan>>(
                     new AsBlob<Scan>(
@@ -484,10 +433,7 @@ public sealed class ScopeBoundaryTests
         Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
             await memories.Memory(new EmptyWarps())
                 .Scoped(
-                    new EmptyScopes()
-                        .With(
-                            new AuthorScope(Guid.NewGuid())
-                        )
+                    new AuthorScopes(Guid.NewGuid())
                 ).NewBranch()
                 .Save(
                     new User(Guid.NewGuid(), "uncovered")
@@ -539,10 +485,9 @@ public sealed class ScopeBoundaryTests
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "everyone's");
         var branch = memory.Scoped(
-            new EmptyScopes()
-                .With(
-                    new UnrestrictedScope<User>()
-                )
+            new EntityScopes<User>(
+                new UnrestrictedScope<User>()
+            )
         ).NewBranch();
         await branch.Save(user);
         await branch.Commit();
@@ -593,10 +538,7 @@ public sealed class ScopeBoundaryTests
                         )
                 )
             ).Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, reader)
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, reader)
             ).Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
                 .ToListAsync()
@@ -620,10 +562,7 @@ public sealed class ScopeBoundaryTests
                             )
                         )
                 ).NewBranch(),
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, reader)
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, reader)
             ).Recall()
                 .Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
@@ -650,15 +589,9 @@ public sealed class ScopeBoundaryTests
 
         Assert.Equal(
             await memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.PostId, chosen.PostId)
-                    )
+                new OwnerScopes<Post>(post => post.PostId, chosen.PostId)
             ).Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, author)
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, author)
             ).Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
                 .ToListAsync(),
@@ -668,15 +601,9 @@ public sealed class ScopeBoundaryTests
                     .With(
                         new MemoryWidePostsWarp(memory)
                     ),
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.PostId, chosen.PostId)
-                    )
+                new OwnerScopes<Post>(post => post.PostId, chosen.PostId)
             ).Scoped(
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, author)
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, author)
             ).Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
                 .ToListAsync()

@@ -113,10 +113,7 @@ public sealed class WarpTests
                     .With(
                         new GivenMeasurementCountWarp(41)
                     ),
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(Guid.NewGuid())
-                    )
+                new AuthorScopes(Guid.NewGuid())
             ).Recall()
                 .Projection(new MeasurementCountQuery())
         );
@@ -134,10 +131,7 @@ public sealed class WarpTests
                     new ExampleBlueprint()
                 )
             ).Scoped(
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(Guid.NewGuid())
-                    )
+                new AuthorScopes(Guid.NewGuid())
             ).Recall()
                 .Projection(
                     new PostCountQuery(Guid.NewGuid())
@@ -192,10 +186,7 @@ public sealed class WarpTests
                     .With(
                         new GivenPostCountWarp(41)
                     ),
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, reader)
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, reader)
             ).Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)
                 .ToListAsync()

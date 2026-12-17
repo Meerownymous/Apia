@@ -39,10 +39,7 @@ public sealed class WarpsWithAggregateTests
                     new DeterminismVerifyingMemory(
                         new RamMemory(new ExampleBlueprint())
                     ).Recall(),
-                    new EmptyScopes()
-                        .With(
-                            new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
-                        )
+                    new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid())
                 ).Match(results => results, _ => AsyncEnumerable.Empty<Post>())
                 .ToListAsync()
         );

@@ -33,10 +33,7 @@ public sealed class StaleAnswersTests
         IMemory memory = new RamMemory(new ExampleBlueprint());
         var branch =
             memory.Scoped(
-                new EmptyScopes()
-                    .With(
-                        new UsernameScope("Ada")
-                    )
+                new UsernameScopes("Ada")
             ).NewBranch();
         await branch.Aggregate(new AllPostsQuery())
             .ToListAsync();

@@ -2,14 +2,12 @@ using Apia.Memory.Scope;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>
-/// The scope of blobs: a blob is visible, writable and deletable where the given scope lets its details be.
-/// </summary>
-public sealed class BlobScope<TDetails, TBlob>(IScope<TDetails> details)
+/// <summary>The scope a blob takes from the scope of its details, which decides by CanRead alone.</summary>
+public sealed class BlobScope<TBlob>(Func<TBlob, bool> canRead, Func<TBlob, bool> canWrite, Func<TBlob, bool> canDelete)
     : ScopeEnvelope<TBlob>(
-        entity => entity is IBlob<TDetails> blob && details.CanRead(blob.Details()),
-        entity => entity is IBlob<TDetails> blob && details.CanWrite(blob.Details()),
-        entity => entity is IBlob<TDetails> blob && details.CanDelete(blob.Details()),
+        canRead,
+        canWrite,
+        canDelete,
         // A blob refuses every read by condition, so its scope decides by CanRead.
         () => new None(typeof(TBlob))
     );

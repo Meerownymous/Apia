@@ -317,10 +317,7 @@ public sealed class AnswerVerifyingWarpsTests
                             new LimitFirstPostsWarp(memory)
                         )
                 ),
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, reader)
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, reader)
             ).Aggregate(
                 new LatestPostsQuery(10)
             ).Select(post => post.Content)
@@ -364,10 +361,7 @@ public sealed class AnswerVerifyingWarpsTests
                             new LimitFirstPostsWarp(memory)
                         )
                 ),
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, reader)
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, reader)
             ).Aggregate(
                 new LatestPostsQuery(1)
             ).ToListAsync()

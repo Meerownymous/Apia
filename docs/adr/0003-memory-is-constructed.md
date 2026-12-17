@@ -4,8 +4,9 @@
 
 A constructor builds a memory in one step. It takes two immutable collections: the identities of the stored entities
 and the overrides, a backend's own answers to queries. The collections grow through the decorators `IdentitiesWith`,
-`OverridesWithAggregate`, `OverridesWithProjection` and `ScopesWith`. Each has a `With` extension on `IdentitySmarts`,
-`OverrideSmarts` or `ScopeSmarts`.
+`OverridesWithAggregate` and `OverridesWithProjection`. Each has a `With` extension on `IdentitySmarts` or
+`OverrideSmarts`. Scopes are listed flat
+([ADR-0070](0070-a-bundle-lists-its-scopes-flat.md)).
 
 ## Why
 

@@ -23,10 +23,7 @@ public sealed class ScopedWarpsTests
                     .With(
                         new GivenPostCountWarp(41)
                     ),
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid())
             ).Result(
                 new PostCountQuery(Guid.NewGuid()),
                 new DeterminismVerifyingMemory(
@@ -45,10 +42,7 @@ public sealed class ScopedWarpsTests
                     .With(
                         new GivenPostCountWarp(41)
                     ),
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(Guid.NewGuid())
-                    )
+                new AuthorScopes(Guid.NewGuid())
             ).Result(
                 new PostCountQuery(Guid.NewGuid()),
                 new DeterminismVerifyingMemory(
@@ -68,10 +62,7 @@ public sealed class ScopedWarpsTests
                             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
                         )
                     ),
-                new EmptyScopes()
-                    .With(
-                        new OwnerScope<Post>(post => post.AuthorId, Guid.NewGuid())
-                    )
+                new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid())
             ).Results(
                 new AllPostsQuery(),
                 new DeterminismVerifyingMemory(
@@ -92,10 +83,7 @@ public sealed class ScopedWarpsTests
                             new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
                         )
                     ),
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(Guid.NewGuid())
-                    )
+                new AuthorScopes(Guid.NewGuid())
             ).Results(
                 new AllPostsQuery(),
                 new DeterminismVerifyingMemory(
@@ -116,10 +104,7 @@ public sealed class ScopedWarpsTests
             await new ScopedWarps(
                 new EmptyWarps()
                     .With(new BlankUserFeedWarp()),
-                new EmptyScopes()
-                    .With(
-                        new AuthorScope(Guid.NewGuid())
-                    )
+                new AuthorScopes(Guid.NewGuid())
             ).Results(
                 new UserFeedQuery(Guid.NewGuid(), 3),
                 new DeterminismVerifyingMemory(
@@ -140,10 +125,7 @@ public sealed class ScopedWarpsTests
                 .With(
                     new StatementNotingPostsWarp(statements)
                 ),
-            new EmptyScopes()
-                .With(
-                    new AuthorScope(author)
-                )
+            new AuthorScopes(author)
         ).Results(
             new AllPostsQuery(),
             new DeterminismVerifyingMemory(
