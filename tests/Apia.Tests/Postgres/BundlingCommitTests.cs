@@ -207,17 +207,17 @@ public sealed class BundlingCommitTests
     }
 
     [SkippableFact]
-    public async Task Commit_CommitsEveryMemberAlone_WhereTheBundleLosesItsConnection()
+    public async Task Commit_FailsEveryMemberOfABundle_WhereItLosesItsConnection()
     {
         var documents = Documents();
         var writes = new List<int>();
 
         Assert.Equal(
-            ("committed committed committed", "2 6"),
+            ("failed failed failed", "6"),
             await Outcomes(
                 documents,
                 new WriteNotingCommit(
-                    new BundleFailingCommit(
+                    new ConnectionLosingCommit(
                         new PostgresCommit(documents, new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>())
                     ),
                     writes
@@ -481,15 +481,15 @@ public sealed class BundlingCommitTests
                     : inner.Write(staged)
         );
 
-    /// <summary>The given commit, whose every write of more than one member loses its connection.</summary>
-    private sealed class BundleFailingCommit(ICommit inner)
-        : CommitEnvelope(staged =>
-            // A write of one member saves a post and renews a revision.
-            staged.Changes(new NoStores())
-                .Writes()
-                .Count > 2
-                    ? throw new NpgsqlException("The connection was lost.")
-                    : inner.Write(staged)
+    /// <summary>The given commit, which loses its connection once a write of several members is stored.</summary>
+    private sealed class ConnectionLosingCommit(ICommit inner)
+        : CommitEnvelope(async staged => await
+            inner.Write(staged)
+                .Match<Committed, Stale, OneOf<Committed, Stale>>(
+                    // A write of one member saves a post and renews a revision.
+                    committed => committed.Changes.Count > 2 ? throw new NpgsqlException("The connection was lost.") : committed,
+                    stale => stale
+                )
         );
 
     /// <summary>Stores that hold nothing.</summary>

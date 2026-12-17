@@ -5,6 +5,7 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Marten;
+using Npgsql;
 using OneOf;
 using Member = (
     Apia.Memory.Branch.IStagings Staged,
@@ -89,7 +90,8 @@ public sealed class BundlingCommit : CommitEnvelope
             waiting.Enqueue(member);
             // A commit that finds no bundle under way leads one itself, so a lone writer waits for nobody. A bundle beside
             // one under way waits until it has members enough.
-            if ((running.Value == 0 || waiting.Count >= MIN_WAITING_MEMBERS) && lead.Wait(0))
+            // Interlocked, so the member stands in the queue before the bundles are counted, and none is left waiting.
+            if ((Interlocked.CompareExchange(ref running.Value, 0, 0) == 0 || waiting.Count >= MIN_WAITING_MEMBERS) && lead.Wait(0))
                 await Led(store, changeStagingStores, inner, waiting, lead, running);
             return await member.Answer.Task
                 .Match(
@@ -155,25 +157,11 @@ public sealed class BundlingCommit : CommitEnvelope
                 ? await Accepted(store, changeStagingStores, members)
                 : [];
             if (accepted.Count > 1)
-                (
-                    await inner.Write(
-                        accepted.Select(each => each.Member.Staged)
-                            .Aggregate((first, second) => new JoinedStagings(first, second))
-                    )
-                ).Switch(
-                    _ =>
-                    {
-                        foreach (var each in accepted)
-                            each.Member.Answer.TrySetResult(
-                                new Committed(each.Writes)
-                            );
-                    },
-                    _ => { }
-                );
+                await Write(inner, accepted);
         }
         catch (Exception)
         {
-            // A bundle that fails says nothing about any one member, so each commits alone and meets the failure itself.
+            // A bundle that is refused says nothing about any one member, so each commits alone and meets the failure itself.
         }
         finally
         {
@@ -181,6 +169,42 @@ public sealed class BundlingCommit : CommitEnvelope
                 member.Answer.TrySetResult(new None());
         }
     }
+
+    /// <summary>
+    /// Writes the members as one and answers each, with the failure where it leaves open whether they are stored.
+    /// </summary>
+    private static async Task Write(ICommit inner, IReadOnlyList<Profiled> accepted)
+    {
+        try
+        {
+            (
+                await inner.Write(
+                    accepted.Select(each => each.Member.Staged)
+                        .Aggregate((first, second) => new JoinedStagings(first, second))
+                )
+            ).Switch(
+                _ =>
+                {
+                    foreach (var each in accepted)
+                        each.Member.Answer.TrySetResult(
+                            new Committed(each.Writes)
+                        );
+                },
+                _ => { }
+            );
+        }
+        catch (Exception exception) when (LosesTheDatabase(exception))
+        {
+            // The members may be stored already. One that committed again would take its own change for another's.
+            foreach (var each in accepted)
+                each.Member.Answer.TrySetException(exception);
+        }
+    }
+
+    /// <summary>Whether the database fell silent, as the exception or one it wraps reports, where it may have committed.</summary>
+    private static bool LosesTheDatabase(Exception exception) =>
+        exception is NpgsqlException and not PostgresException
+            || (exception.InnerException is { } innerException && LosesTheDatabase(innerException));
 
     /// <summary>
     /// The members, in order, that keep nothing in an added store and touch nothing an earlier one writes, each with its

@@ -16,7 +16,8 @@ A commit writes alone where:
 - it saves or removes more than 64 entities,
 - it reads or writes an entity that an earlier member writes.
 
-A bundle that fails or answers Stale writes each member alone, so each answers as it would alone.
+A bundle that Postgres refuses, or that answers Stale, writes each member alone, so each answers as it would alone. A
+bundle that loses its connection may be stored already, so each member throws.
 
 This amends [ADR-0057](0057-a-postgres-commit-goes-out-with-its-batch.md): a commit went out in a transaction of its
 own.
