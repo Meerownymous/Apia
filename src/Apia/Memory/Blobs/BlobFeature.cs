@@ -25,4 +25,6 @@ public sealed class BlobFeature(IContents contents) : IFeature
         );
 
     public IStores Imprinted<T>(IStores stores, ICountedReads reads) => stores;
+
+    public IReadOnlyCollection<Type> CountedEntities<T>() => [];
 }

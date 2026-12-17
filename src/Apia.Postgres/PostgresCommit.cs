@@ -2,6 +2,7 @@ using System.Data;
 using Apia.Identity;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
+using Apia.Memory.Branch.Counts;
 using Apia.Memory.Store;
 using Marten;
 using Marten.Services;
@@ -16,7 +17,10 @@ namespace Apia.Postgres;
 /// refuses throws.
 /// </summary>
 public sealed class PostgresCommit(
-    IDocumentStore store, IIdentities identities, IChangeStagingStores<IDocumentSession> changeStagingStores
+    IDocumentStore store,
+    IIdentities identities,
+    IChangeStagingStores<IDocumentSession> changeStagingStores,
+    Func<IDocumentSession, ICommitCounts> sessionAsCounts
 )
     : CommitEnvelope(async staged =>
     {
@@ -33,6 +37,7 @@ public sealed class PostgresCommit(
                 connection,
                 identities,
                 new PresenceNotingStagingStores(changeStagingStores, addedStores),
+                sessionAsCounts,
                 staged
             );
         }
@@ -58,6 +63,7 @@ public sealed class PostgresCommit(
         NpgsqlConnection connection,
         IIdentities identities,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
+        Func<IDocumentSession, ICommitCounts> sessionAsCounts,
         IStagings staged
     )
     {
@@ -71,10 +77,7 @@ public sealed class PostgresCommit(
         session.QueueSqlCommand("set local enable_seqscan = off");
         var outcome = await new StoreCommit(
             new PostgresStores(session, identities, changeStagingStores),
-            new PostgresCommitCounts(
-                session,
-                new PostgresCountTable(store)
-            )
+            sessionAsCounts(session)
         ).Write(staged);
         // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.
         return await outcome.Match(

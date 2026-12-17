@@ -18,4 +18,6 @@ public sealed class CountedReadsNotingFeature(List<ICountedReads> notedReads) : 
         notedReads.Add(reads);
         return stores;
     }
+
+    public IReadOnlyCollection<Type> CountedEntities<T>() => [];
 }

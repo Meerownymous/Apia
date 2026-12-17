@@ -3,6 +3,7 @@ using Apia.Memory.Branch;
 using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
+using Apia.Ram;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using JasperFx;
@@ -28,7 +29,10 @@ public sealed class PostgresCountedReadsTests
             new ProcessGuard(
                 new SemaphoreSlim(4, 4)
             ),
-            new ExampleBlueprint()
+            new ExampleBlueprint(
+                new RamContents(),
+                [new SeldomWrittenFeature()]
+            )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
         await memory.Commit(branch => branch.Save(post));

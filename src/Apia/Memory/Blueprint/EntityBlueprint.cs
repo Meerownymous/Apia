@@ -76,7 +76,11 @@ public sealed class EntityBlueprint<T> : BlueprintEnvelope
                     features.ToArray(),
                     stores,
                     reads
-                )
+                ),
+            () =>
+                features.SelectMany(feature => feature.CountedEntities<T>())
+                    .Distinct()
+                    .ToList()
         )
     {
         this.identities = identities;

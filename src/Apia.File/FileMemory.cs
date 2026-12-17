@@ -137,12 +137,15 @@ public sealed class FileMemory(
                                     addedStores,
                                     changeSet
                                 ),
-                                new StoreCommitCounts(
-                                    CountStore(
-                                        directory,
-                                        changeSet,
-                                        new ProcessGuard(
-                                            new SemaphoreSlim(1, 1)
+                                new EntitySiftingCommitCounts(
+                                    blueprint.CountedEntities(),
+                                    new StoreCommitCounts(
+                                        CountStore(
+                                            directory,
+                                            changeSet,
+                                            new ProcessGuard(
+                                                new SemaphoreSlim(1, 1)
+                                            )
                                         )
                                     )
                                 )

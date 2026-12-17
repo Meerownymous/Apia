@@ -15,4 +15,7 @@ public interface IFeature
 
     /// <summary>The given stores, the store of the entity imprinted with this feature.</summary>
     IStores Imprinted<T>(IStores stores, ICountedReads reads);
+
+    /// <summary>The entities whose commits a memory counts for an entity with this feature.</summary>
+    IReadOnlyCollection<Type> CountedEntities<T>();
 }

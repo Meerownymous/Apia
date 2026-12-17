@@ -10,7 +10,10 @@ using Apia.Memory.Branch.Counts;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>The count of the commits that have written an entity: raised once by each commit that writes it, and standing through every other commit.</summary>
+/// <summary>
+/// The commit count of a seldom written entity: raised once by each commit that writes it, and standing through every
+/// other commit.
+/// </summary>
 public sealed class CommitCountTests
 {
     [SkippableTheory]
@@ -18,12 +21,7 @@ public sealed class CommitCountTests
     public async Task Count_CountsEachCommitThatWroteTheEntity(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
-        var memory = memories.Memory(
-            new EmptyWarps(),
-            [
-                new CountedReadsNotingFeature(notedReads)
-            ]
-        );
+        var memory = SeldomWrittenPostMemory(memories, notedReads);
         var post = AnyPost();
         await memory.Commit(branch => branch.Save(post));
         await memory.Commit(branch => branch.Save(post with { Content = "rewritten" }));
@@ -31,7 +29,7 @@ public sealed class CommitCountTests
 
         Assert.Equal(
             3,
-            await PostCommitCount(notedReads[0])
+            await CommitCount<Post>(notedReads[0])
         );
     }
 
@@ -40,17 +38,13 @@ public sealed class CommitCountTests
     public async Task Count_IsZero_BeforeTheFirstCommit(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
-        await memories.Memory(
-            new EmptyWarps(),
-            [
-                new CountedReadsNotingFeature(notedReads)
-            ]
-        ).Entities<Post>()
+        await SeldomWrittenPostMemory(memories, notedReads)
+            .Entities<Post>()
             .Entity(Guid.NewGuid());
 
         Assert.Equal(
             0,
-            await PostCommitCount(notedReads[0])
+            await CommitCount<Post>(notedReads[0])
         );
     }
 
@@ -59,12 +53,7 @@ public sealed class CommitCountTests
     public async Task Count_StandsStill_WhenACommitWritesNothing(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
-        var memory = memories.Memory(
-            new EmptyWarps(),
-            [
-                new CountedReadsNotingFeature(notedReads)
-            ]
-        );
+        var memory = SeldomWrittenPostMemory(memories, notedReads);
         var post = AnyPost();
         await memory.Commit(branch => branch.Save(post));
         await memory.Commit(
@@ -75,7 +64,7 @@ public sealed class CommitCountTests
 
         Assert.Equal(
             1,
-            await PostCommitCount(notedReads[0])
+            await CommitCount<Post>(notedReads[0])
         );
     }
 
@@ -84,12 +73,7 @@ public sealed class CommitCountTests
     public async Task Count_StandsStill_WhenACommitWritesAnotherEntity(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
-        var memory = memories.Memory(
-            new EmptyWarps(),
-            [
-                new CountedReadsNotingFeature(notedReads)
-            ]
-        );
+        var memory = SeldomWrittenPostMemory(memories, notedReads);
         await memory.Commit(branch => branch.Save(AnyPost()));
         await memory.Commit(
             branch =>
@@ -100,7 +84,26 @@ public sealed class CommitCountTests
 
         Assert.Equal(
             1,
-            await PostCommitCount(notedReads[0])
+            await CommitCount<Post>(notedReads[0])
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Count_StandsStill_WhenACommitWritesAnEntityThatIsNotSeldomWritten(IFreshMemories memories)
+    {
+        var notedReads = new List<ICountedReads>();
+        await SeldomWrittenPostMemory(memories, notedReads)
+            .Commit(
+                branch =>
+                    branch.Save(
+                        new User(Guid.NewGuid(), "Ralph")
+                    )
+            );
+
+        Assert.Equal(
+            0,
+            await CommitCount<User>(notedReads[0])
         );
     }
 
@@ -109,12 +112,7 @@ public sealed class CommitCountTests
     public async Task Count_StandsStill_WhenTheCommitIsStale(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
-        var memory = memories.Memory(
-            new EmptyWarps(),
-            [
-                new CountedReadsNotingFeature(notedReads)
-            ]
-        );
+        var memory = SeldomWrittenPostMemory(memories, notedReads);
         var post = AnyPost();
         await memory.Commit(branch => branch.Save(post));
         var staleBranch = memory.NewBranch();
@@ -126,7 +124,7 @@ public sealed class CommitCountTests
 
         Assert.Equal(
             2,
-            await PostCommitCount(notedReads[0])
+            await CommitCount<Post>(notedReads[0])
         );
     }
 
@@ -135,12 +133,7 @@ public sealed class CommitCountTests
     public async Task Count_CountsEveryCommit_WhenCommitsRaceToWriteTheEntity(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
-        var memory = memories.Memory(
-            new EmptyWarps(),
-            [
-                new CountedReadsNotingFeature(notedReads)
-            ]
-        );
+        var memory = SeldomWrittenPostMemory(memories, notedReads);
         var racingBranches = Enumerable.Range(0, RACING_BRANCHES)
             .Select(_ =>
                 memory.NewBranch()
@@ -161,7 +154,7 @@ public sealed class CommitCountTests
 
         Assert.Equal(
             RACING_BRANCHES,
-            await PostCommitCount(notedReads[0])
+            await CommitCount<Post>(notedReads[0])
         );
     }
 
@@ -170,15 +163,25 @@ public sealed class CommitCountTests
     /// <summary>A post of nobody in particular.</summary>
     private static Post AnyPost() => new(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
 
-    /// <summary>The commit count of posts the reads give.</summary>
-    private static async Task<long> PostCommitCount(ICountedReads reads)
+    /// <summary>A fresh memory whose posts are seldom written, noting the counted reads of their stores in the list.</summary>
+    private static IMemory SeldomWrittenPostMemory(IFreshMemories memories, List<ICountedReads> notedReads) =>
+        memories.Memory(
+            new EmptyWarps(),
+            [
+                new SeldomWrittenFeature(),
+                new CountedReadsNotingFeature(notedReads)
+            ]
+        );
+
+    /// <summary>The commit count of the entity the reads give.</summary>
+    private static async Task<long> CommitCount<T>(ICountedReads reads)
     {
         var counts = new List<long>();
         await foreach (var _ in
-            reads.Entities<Post>((count, _) =>
+            reads.Entities<T>((count, _) =>
             {
                 counts.Add(count);
-                return AsyncEnumerable.Empty<Post>();
+                return AsyncEnumerable.Empty<T>();
             })
         ) { }
         return counts.Single();

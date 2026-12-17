@@ -101,7 +101,10 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
                         changeSet,
                         new StoreCommit(
                             new OwnAndAddedStores<IWritingChangeSet>(ownStores, addedStores, changeSet),
-                            new StoreCommitCounts(countStore)
+                            new EntitySiftingCommitCounts(
+                                blueprint.CountedEntities(),
+                                new StoreCommitCounts(countStore)
+                            )
                         )
                     )
                 )

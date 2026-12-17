@@ -272,7 +272,12 @@ public sealed class BundlingCommitTests
                             documents
                         ),
                         new ExampleIdentities(),
-                        new EmptyChangeStagingStores<IDocumentSession>()
+                        new EmptyChangeStagingStores<IDocumentSession>(),
+                        session =>
+                            new PostgresCommitCounts(
+                                session,
+                                new PostgresCountTable(documents)
+                            )
                     ),
                     new EmptyChangeStagingStores<IDocumentSession>(),
                     [],
@@ -442,13 +447,25 @@ public sealed class BundlingCommitTests
             .Count<Post>(session);
     }
 
-    /// <summary>The commit of a Postgres memory into the documents, its table of commit counts created ahead.</summary>
+    /// <summary>
+    /// The commit of a Postgres memory into the documents, which counts the commits of every entity in a table it creates
+    /// ahead.
+    /// </summary>
     private static ICommit TableCreatingCommit(
         IDocumentStore documents, IChangeStagingStores<IDocumentSession> changeStagingStores
     ) =>
         new CountTableCreatingCommit(
             new PostgresCountTable(documents),
-            new PostgresCommit(documents, new ExampleIdentities(), changeStagingStores)
+            new PostgresCommit(
+                documents,
+                new ExampleIdentities(),
+                changeStagingStores,
+                session =>
+                    new PostgresCommitCounts(
+                        session,
+                        new PostgresCountTable(documents)
+                    )
+            )
         );
 
     private static Post NewPost() => new(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);

@@ -36,21 +36,11 @@ public sealed class PostgresCountTable : ICountTable
         this.standing = standing;
     }
 
-    public async Task Create()
-    {
-        await creation.WaitAsync();
-        try
-        {
-            // A creation that failed leaves the table missing, so the next one tries again.
-            if (!standing.Value)
-                await TableCreation(store);
-            standing.Value = true;
-        }
-        finally
-        {
-            creation.Release();
-        }
-    }
+    public Task Create() =>
+        // A table seen once stands for good, so the commits behind it pass without a turn.
+        standing.Value
+            ? Task.CompletedTask
+            : TurnTakingCreation(store, creation, standing);
 
     public async Task<long> Count<T>(IDocumentSession session)
     {
@@ -76,6 +66,23 @@ public sealed class PostgresCountTable : ICountTable
                 Random.Shared.Next(ROWS_PER_ENTITY),
                 named.LongCount()
             );
+    }
+
+    /// <summary>The creation of the table, once in turn, where nobody has seen it standing.</summary>
+    private static async Task TurnTakingCreation(IDocumentStore store, SemaphoreSlim creation, StrongBox<bool> standing)
+    {
+        await creation.WaitAsync();
+        try
+        {
+            // A creation that failed leaves the table missing, so the next one tries again.
+            if (!standing.Value)
+                await TableCreation(store);
+            standing.Value = true;
+        }
+        finally
+        {
+            creation.Release();
+        }
     }
 
     /// <summary>
