@@ -13,6 +13,9 @@ to the forms and the limits.
 - An example takes the place of an explanation.
 - "We" are the reader and the writer, side by side at one keyboard. We build the app of Ada and Bob, and we use Apia for
   it: "We swap the storage in one line." A doc comment describes its object.
+- What the technology does, it does itself, above all where it takes time: "A count of them all takes 6.4 s."
+- A new word comes behind the wish it answers: "If we want to ask for a bunch of entities, we create an aggregate" stands
+  where "An aggregate gives many results" stood.
 - A reason says what we want or do not want, and names the case: "We do not want a change to get lost if two people save at once." It stands
   where "A change is never lost" stood. This holds for every `## Why` and for each reason in the README.
 - A special case stands in its ADR. Every other text links there.

@@ -33,7 +33,7 @@ on Postgres.
 
 ## A memory
 
-A memory is where entities live. It has two sides:
+We keep our entities in a memory. We read them on one side, and change them on the other:
 
 ```csharp
 public interface IMemory
@@ -68,14 +68,14 @@ public sealed class PostsByAuthor(IRecall recall)
 }
 ```
 
-A recall reads entities. `Matching` reads those that meet a condition, `Entity` reads one by id, and `All` reads
-every one. We write no table name and no SQL.
+With a recall we read entities: with `Matching` those that meet a condition, with `Entity` one by id, and with `All` every
+one. We write no table name and no SQL.
 
 `IUseCase` is two lines that we write ourselves, as in [`examples/Timelines`](examples/Timelines/UseCases/IUseCase.cs).
 
 ## Give it a memory
 
-A `RamMemory` keeps its entities in RAM. Its `Recall()` goes to the use case:
+We start with a `RamMemory`, which keeps our entities in RAM. We give its `Recall()` to the use case:
 
 ```csharp
 var memory = new RamMemory(
@@ -87,7 +87,7 @@ var posts = await new PostsByAuthor(memory.Recall())
     .Run(new(ada));
 ```
 
-The blueprint names the entity and its id. That is the whole setup.
+With the blueprint we name the entity and its id. That is all we set up.
 
 ## Write with a use case
 
@@ -147,8 +147,8 @@ public async Task Run_GivesThePostsOfTheAuthor()
 
 ## Ship it on another storage backend
 
-A backend is where a memory keeps its entities: in RAM, in files or in a database. We swap it in one line, and leave
-our use cases as they are:
+With a backend we choose where the memory keeps our entities: in RAM, in files or in a database. We swap it in one line,
+and leave our use cases as they are:
 
 ![The storage is swapped: storage-specific use cases are rewritten, use cases with Apia stay](docs/images/swap.svg)
 
@@ -158,8 +158,8 @@ We do not want to repair our use cases if we move to another storage. With Apia,
 
 ![The same use case and the same memory above RAM, files and Postgres](docs/images/backends.svg)
 
-Each storage brings technology of its own, and the memory takes the data out of it. All three use cases receive the same
-entities. The composition alone changes:
+We do not want to deal with the technology of each storage in our use case. The memory does it for us, and we get the
+same entities from all three. We only change the line that builds the memory:
 
 ```csharp
 public sealed class ShopBlueprint() : BlueprintEnvelope(
@@ -194,8 +194,8 @@ We do not want our app to act differently if we change the backend
 > **Ada:** As a user, I want a feed of posts with their authors.\
 > **Dev:** As a developer, I want to ask for it in one place.
 
-For a feed, Ada needs posts, authors and comment counts together. We write such a question as a class, a query. An
-**aggregate** gives many results:
+For a feed, Ada needs posts, authors and comment counts together. We write such a question as a class, a query. If
+we want to ask for a bunch of entities, we create an **aggregate**:
 
 ```csharp
 public sealed class UserFeedQuery(Guid userId, int limit)
@@ -211,7 +211,7 @@ await foreach (var summary in
     Console.WriteLine(summary.Content);
 ```
 
-A **projection** gives one result:
+If we want to ask for one result, such as a count, we create a **projection**:
 
 ```csharp
 public sealed class PostCountQuery(Guid authorId)
@@ -239,10 +239,10 @@ We do not want Ada to wait if there are many posts to read. With a warp, we answ
 
 ![A count of 50,000 posts on Postgres: 49 ms by the query itself, 1.3 ms through a warp](docs/images/warp.svg)
 
-On the left every post travels to the use case, on the right the finished count alone. The rings show both times in slow
+On the left we fetch every post to count it, on the right we fetch the finished count. The rings show both times in slow
 motion, measured in [Carry the load](#carry-the-load).
 
-The query stays as it is and gives its values to the warp as `Terms`:
+We keep what the query does, and hand its values to the warp as `Terms`:
 
 ```csharp
 public sealed class UserFeedQuery(Guid userId, int limit)
@@ -295,7 +295,7 @@ We do not want Ada to lose her feed if we swap the storage. It works at once, an
 > **Ada:** As a user, I want my posts to be mine alone.\
 > **Dev:** As a developer, I want to say so once, for every use case.
 
-A scope says which posts someone may read, write and delete:
+If we want to limit which posts someone may read, write and delete, we create a scope:
 
 ```csharp
 public sealed class ConditionedAuthorScope(Guid authorId)
@@ -349,10 +349,10 @@ await new PostCreation(scoped.Memorizing())
 
 ![One use case over one memory: a user reads own posts, a supervisor those of the team, an admin every post](docs/images/scope.svg)
 
-A user, a supervisor and an admin share one use case and one memory. A scope lets through the posts a person may read,
-and the others burst at it.
+We write one use case for a user, a supervisor and an admin. Our scope lets through the posts a person may read, and the
+others burst at it.
 
-A scoped memory holds one scope for each entity. Scopes that belong together make a bundle:
+We write one scope for each entity, and put the scopes that belong together into a bundle:
 
 ```csharp
 public sealed class UserScopes(Guid userId) : ScopesEnvelope(
@@ -365,7 +365,7 @@ public sealed class UserScopes(Guid userId) : ScopesEnvelope(
 );
 ```
 
-An admin, a supervisor and a user are three bundles. One class picks the bundle of the person signed in:
+We write three bundles: for an admin, a supervisor and a user. In one class we pick the bundle of the person signed in:
 
 ```csharp
 public sealed class SignedInMemory(IMemory memory, User user)
@@ -381,7 +381,7 @@ public sealed class SignedInMemory(IMemory memory, User user)
     );
 ```
 
-Every use case gets this memory, where a request comes in:
+We give this memory to every use case, where a request comes in:
 
 ```csharp
 app.MapGet("/posts", async (User user) =>
@@ -407,7 +407,7 @@ sees more than a user. For a new role, we add one line to the `switch`.
 We do not want Bob to see Ada's posts if a warp answers his query. So Apia gives each warp the scopes, and the warp
 narrows by them.
 
-We name the warps once, where we build the memory. `Scoped` takes them along
+We name the warps once, where we build the memory. With `Scoped` we take them along
 ([ADR-0051](docs/adr/0051-a-memory-scopes-itself-and-takes-its-warps-along.md),
 [ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md)).
 
@@ -425,7 +425,7 @@ her commit is `Stale`. We then run the use case again, and we choose how to hear
 | `await memory.Commit(async branch => …)` | It answers `Stale` as a value, and APIA7002 warns where nothing reads it. |
 
 If we open a branch ourselves, we call `branch.CommitOrThrow()` or `branch.Commit()`. Details:
- [ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md).
+[ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md).
 
 ## Carry the load
 
@@ -439,11 +439,11 @@ A team tool needs under one percent of it.
 
 ### Start small, and swap the storage as you grow
 
-The same use cases, 50 000 posts, with eight requests at a time, without a pause:
+We ran the same use cases over 50 000 posts, with eight requests at a time, without a pause:
 
 ![Reads and commits in one second, with RAM, files and Postgres side by side](docs/images/load.svg)
 
-Test in RAM: 10,000 saves take about 0.14 s. Start with files, and move to Postgres when many people write.
+We test in RAM, where 10,000 saves take about 0.14 s. We start with files, and move to Postgres when many people write.
 
 | A second | RAM | File | Postgres |
 |---|---|---|---|
@@ -457,13 +457,12 @@ Test in RAM: 10,000 saves take about 0.14 s. Start with files, and move to Postg
 | A count over all posts, the query by itself | 28 ms | 114 ms | 49 ms |
 | The same count through a warp | | | 1.3 ms |
 
-On Postgres, one commit of 50 000 posts saves 51 000 a second, and commits of one post save 2 600.
-The warp answers the count about forty times faster, and the use case asks as before. A file commit costs one flush
-to disk, so File commits are the slowest.
+On Postgres, one commit of 50 000 posts saves 51 000 a second, and commits of one post save 2 600. The warp answers the
+count about forty times faster. A file commit costs one flush to disk, so File commits are the slowest.
 
 ### Your data grows, and your app stays fast
 
-Postgres, with eight requests at a time, without a pause:
+We ran them on Postgres with more and more posts, again with eight requests at a time, without a pause:
 
 ![Postgres at 50,000, 1 million and 5 million posts: reads, commits and counts](docs/images/growth.svg)
 
@@ -483,8 +482,8 @@ through a warp.
 
 Without a warp, Apia reads every post to count them, so we write one if our users ask often.
 
-Measured on one laptop: Release, Postgres 16 in Docker on macOS. The counts on Postgres come from a second run, asked
-one at a time. The decisions behind the numbers:
+We measured on one laptop: Release, Postgres 16 in Docker on macOS. We took the counts on Postgres in a second run, one
+at a time. The decisions behind the numbers:
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md),
 [ADR-0021](docs/adr/0021-a-postgres-store-streams-and-saves-many-entities-at-once.md),
 [ADR-0023](docs/adr/0023-a-file-commit-is-one-frame-of-the-directorys-log.md),
@@ -492,12 +491,12 @@ one at a time. The decisions behind the numbers:
 
 ### What the free choice of storage costs
 
-The same five tasks with Apia, EF Core and Dapper, on the same Postgres, with eight requests at a time, without a
-pause:
+We ran the same five tasks with Apia, EF Core and Dapper, on the same Postgres, eight requests at a time, without a pause:
 
 ![Reads, saves, changes and counts in one second with Apia, EF Core and Dapper, among 5 million posts](docs/images/versus.svg)
 
-Reads keep pace with EF Core, and counts come close. Saves reach about three quarters of its speed, and changes about four fifths.
+Reads keep pace with EF Core, and counts come close. Saves reach about three quarters of its speed, and changes about
+four fifths.
 That is the price we pay to swap the storage and keep our use cases.
 
 | A second, 50 000 posts | Apia | EF Core | Dapper |
@@ -516,10 +515,9 @@ That is the price we pay to swap the storage and keep our use cases.
 | Count all posts | 15 | 15 | 15 |
 | Count the posts of one author | 7 720 | 7 870 | 7 740 |
 
-Warps answer the counts of Apia. Of two changes at once, each way lets one win, so no change is lost. This run is newer
-than the ones above, with faster commits.
+Warps answer the counts of Apia. Of two changes at once, each way lets one win, so no change is lost. We made this run later than the ones above, with faster commits.
 
-[Measure it yourself](measurements/Comparison), in a database the program makes and drops:
+We can [measure it again](measurements/Comparison), in a database that the program makes and drops:
 
 ```bash
 cd measurements/Comparison
@@ -529,14 +527,14 @@ dotnet run -c Release -- "$POSTGRES" 50000
 
 ### One memory writes to one primary
 
-Every commit of a memory is one transaction on one database primary. More writes than that primary carries,
-across regions or shards, stay outside one memory ([ADR-0008](docs/adr/0008-four-seams-one-transaction.md)).
+With each commit we write one transaction on one database primary. If we need more writes than it carries, across regions
+or shards, one memory is too small ([ADR-0008](docs/adr/0008-four-seams-one-transaction.md)).
 
 ---
 
 ## Branches and stale commits
 
-A branch is a unit of work.
+We collect our changes in a branch, and commit them as one.
 
 ```csharp
 public interface IBranch
@@ -604,7 +602,7 @@ await branch.Save(post with { Likes = post.Likes + 1 });
 If only one person changes the entity, such as a cart, we suppress the warning and say why. Details:
 [ADR-0062](docs/adr/0062-the-package-warns-of-a-hot-entity.md).
 
-Measured on Postgres, likes a second on one post against likes as facts of their own:
+We measured it on Postgres: likes a second on one post, against likes as facts of their own:
 
 | Writers | 1 | 8 | 64 |
 |---|---|---|---|
@@ -613,13 +611,13 @@ Measured on Postgres, likes a second on one post against likes as facts of their
 
 We lost no like either way. On the one post, 98 of 100 commits were `Stale` at 64 writers, and we ran them again. As
 facts, no commit was `Stale`, and a warp counts them 1 067 times a second.
-[`examples/SocialNetwork`](examples/SocialNetwork) runs it: warps answer its counts
-([#66](https://github.com/Meerownymous/Apia/issues/66)), and a store of its own keeps the like count
+[`examples/SocialNetwork`](examples/SocialNetwork) shows it: we count with warps
+([#66](https://github.com/Meerownymous/Apia/issues/66)), and keep the like count in a store of our own
 ([#67](https://github.com/Meerownymous/Apia/issues/67)).
 
 ## Blueprints
 
-A class joins the blueprints of an application into one:
+If we have many blueprints, we join them in one class:
 
 ```csharp
 public sealed class ShopBlueprint() : BlueprintEnvelope(
@@ -646,13 +644,14 @@ new EntityBlueprint<Follow>(
 );
 ```
 
-An index makes a read faster. The answer stays the same. On Postgres an indexed member gets a column of its own, so a
-warp counts by the index alone. Details: [ADR-0043](docs/adr/0043-an-index-stands-in-the-blueprint-beside-the-id.md),
+If we want to read faster, we add an index, and get the same answer. On Postgres an
+indexed member gets a column of its own, so a warp counts by the index alone. Details: [ADR-0043](docs/adr/0043-an-index-stands-in-the-blueprint-beside-the-id.md),
 [ADR-0064](docs/adr/0064-an-indexed-member-has-a-column-on-postgres.md).
 
 ### Blobs
 
-A blob is an entity with raw data of any size. Its entity is called the details.
+If we want to save raw data of any size, such as a picture, we create a blob. We call the entity that
+describes it the details.
 
 ```csharp
 await branch.Save<IBlob<Poster>>(
@@ -668,7 +667,7 @@ var nightly = recall.Entities<Poster>()
     .Matching(each => each.Title == "Night");
 ```
 
-The details are read and searched like every other entity. The `BlobFeature` names where the raw data lies. Details:
+We read and search the details like every other entity. With the `BlobFeature` we say where the raw data lies. Details:
 [ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md).
 
 ## Postgres
@@ -738,7 +737,7 @@ We start with one of two templates in `templates`:
 | `dotnet new apia -n Shop` | Two use cases, their tests and an `AGENTS.md` |
 | `dotnet new apia-agents` | The `AGENTS.md` alone, for a project that exists |
 
-The templates and the packages are packed from this repository:
+We pack the templates and the packages from this repository:
 
 ```bash
 for project in Apia Apia.Ram; do
@@ -749,14 +748,14 @@ dotnet nuget add source "$PWD/packages" --name apia
 dotnet new install packages/Apia.Templates.1.0.0.nupkg
 ```
 
-An agent reads `AGENTS.md` and copies the code beside it. An `AGENTS.md` that a project already has stays as it is.
+Our coding agent reads `AGENTS.md` and copies the code beside it. If we already have an `AGENTS.md`, we keep ours.
 Details:
 [ADR-0063](docs/adr/0063-a-project-starts-from-a-template.md).
 
 ## Testing
 
-We test a use case on a `RamMemory`. `DeterminismVerifyingMemory` fails where a query answers differently the second
-time.
+We test a use case on a `RamMemory`. With `DeterminismVerifyingMemory` around it, our test fails if a query
+answers differently the second time.
 
 ```csharp
 var memory = new DeterminismVerifyingMemory(
@@ -827,7 +826,7 @@ public sealed class GreetingUser(User user) : PlantableEnvelope(
 );
 ```
 
-A seed replaces what is stored under its id. Details:
+If we plant a seed under an id that we already stored, we replace what was there. Details:
 [ADR-0029](docs/adr/0029-a-scenario-is-planted-beside-the-blueprint.md).
 
 ## Examples
@@ -838,15 +837,16 @@ A seed replaces what is stored under its id. Details:
 | [`examples/ResourcePlanning`](examples/ResourcePlanning) | Managers plan employees, with scopes that read the memory. |
 | [`examples/SocialNetwork`](examples/SocialNetwork) | Three bounded contexts in one memory. |
 
-Each has a test project that runs every use case on RAM, File and Postgres.
+For each we have a test project, which runs every use case on RAM, File and Postgres.
 
 ```bash
 dotnet run --project examples/Timelines.Web
 ```
 
-The page is at `http://127.0.0.1:5080` and keeps its data in RAM. It trusts every name, so we run it on our own machine.
+We open the page at `http://127.0.0.1:5080`. It keeps its data in RAM and trusts every name, so we run it on our own
+machine.
 
 ## More
 
-The glossary is [CONTEXT.md](CONTEXT.md), the decisions are in [docs/adr](docs/adr). The projects are
-consumed from source. MIT, see [LICENSE](LICENSE).
+We explain our words in [CONTEXT.md](CONTEXT.md), and our decisions in [docs/adr](docs/adr). We use the projects from
+source. MIT, see [LICENSE](LICENSE).
