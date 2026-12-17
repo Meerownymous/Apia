@@ -29,9 +29,11 @@ public sealed class BranchSmartsTests
     [Fact]
     public async Task CommitOrThrow_NamesTheEntityThatChangedMeanwhile()
     {
-        var memory = new RamMemory(new ExampleBlueprint());
         var post = NewPost("first");
-        var branch = await OutrunBranch(memory, post);
+        var branch = await OutrunBranch(
+            new RamMemory(new ExampleBlueprint()),
+            post
+        );
 
         Assert.Contains(
             $"Post {post.PostId}",
@@ -48,8 +50,9 @@ public sealed class BranchSmartsTests
         await Record.ExceptionAsync(() => branch.CommitOrThrow());
 
         Assert.Equal(
-            "faster",
-            (await memory.Entities<Post>().EntityOrThrow(post.PostId)).Content
+            post with { Content = "faster" },
+            await memory.Entities<Post>()
+                .EntityOrThrow(post.PostId)
         );
     }
 
@@ -60,9 +63,9 @@ public sealed class BranchSmartsTests
         await plantingBranch.Save(post);
         await plantingBranch.Commit();
         var branch = memory.NewBranch();
-        await branch.Save(
-            await branch.Entities<Post>().EntityOrThrow(post.PostId) with { Content = "slower" }
-        );
+        var readPost = await branch.Entities<Post>()
+            .EntityOrThrow(post.PostId);
+        await branch.Save(readPost with { Content = "slower" });
         var fasterBranch = memory.NewBranch();
         await fasterBranch.Save(post with { Content = "faster" });
         await fasterBranch.Commit();

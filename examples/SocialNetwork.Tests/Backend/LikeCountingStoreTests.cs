@@ -49,7 +49,7 @@ public sealed class LikeCountingStoreTests
         ).Plant(memory);
         var branch = memory.NewBranch();
         await branch.Delete<Like>(likeId);
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             1,
@@ -78,7 +78,7 @@ public sealed class LikeCountingStoreTests
         await branch.Save(
             new Like(likeId, memberId, Guid.NewGuid())
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             0,

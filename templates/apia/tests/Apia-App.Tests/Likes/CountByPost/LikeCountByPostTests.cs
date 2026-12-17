@@ -23,7 +23,7 @@ public sealed class LikeCountByPostTests
         await branch.Save(
             new Like(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid())
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
         Assert.Equal(
             2,
             await new LikeCountByPost(memory.Recall())

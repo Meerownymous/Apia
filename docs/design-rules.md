@@ -49,6 +49,7 @@ build checks; a review holds the rest.
   `ShownValuesIdentity.IsAbsent`.
 - Elsewhere an outcome is a `OneOf`. `Match` answers it, and a value becomes one by implicit conversion.
 - Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
+- `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it. APIA7002 warns of a commit whose outcome nothing reads.
 - Generic parameters go without `where T : notnull`, unless a third-party API demands it.
 
 ## Names
@@ -688,3 +689,4 @@ excepted ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
 | ID | Build | Rule |
 | --- | --- | --- |
 | APIA7001 | warns | A saved entity gets no number and no collection made from its own old value. |
+| APIA7002 | warns | The outcome of a commit is read. |

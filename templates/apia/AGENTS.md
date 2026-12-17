@@ -24,6 +24,11 @@ new CommitDelayingMemorizing(
 )
 ```
 
+## Read the outcome of a commit
+
+A commit that is `Stale` has written nothing. Answer it with `Match`, or write `memory.CommitOrThrow(async branch => …)`.
+APIA7002 warns of a commit whose outcome nothing reads.
+
 ## Match on an answer still on its way
 
 Where the result has to be named, name every type argument:
@@ -42,7 +47,7 @@ await branch.Recall()
 
 | Namespace | Holds |
 | --- | --- |
-| `Apia` | `memory.NewBranch()`, and `Match` on an answer still on its way |
+| `Apia` | `memory.CommitOrThrow(…)`, `memory.NewBranch()`, and `Match` on an answer still on its way |
 | `Apia.Memory` | `IMemory`, `IRecall` |
 | `Apia.Memory.Branch` | `IMemorizing`, `IBranch`, `CommitDelayingMemorizing` |
 | `Apia.Memory.Branch.Commit` | `Committed`, `Stale` |
