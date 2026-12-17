@@ -21,6 +21,24 @@ public abstract class ScopeEnvelope<T>(
     {
     }
 
+    /// <summary>A scope whose entities may be read, saved and removed where they meet the statement.</summary>
+    public ScopeEnvelope(Expression<Func<T, bool>> statement)
+        : this(
+            statement,
+            // Interpreted: compiling costs more than testing the few entities a scope lives for.
+            new Lazy<Func<T, bool>>(() => statement.Compile(preferInterpretation: true))
+        )
+    {
+    }
+
+    private ScopeEnvelope(Expression<Func<T, bool>> statement, Lazy<Func<T, bool>> holds)
+        : this(
+            entity => holds.Value(entity),
+            () => statement
+        )
+    {
+    }
+
     public bool CanRead(T entity) => canRead(entity);
 
     public bool CanWrite(T entity) => canWrite(entity);
