@@ -30,13 +30,13 @@ public sealed class StoreCommit(IStores stores, ICommitCounts counts)
         return outcome;
     })
 {
-    /// <summary>The entities whose counts the changes raise: each one they name once, revisions left out.</summary>
-    // A revision is written by every commit that writes its entity, so its count would repeat the entity's.
+    /// <summary>The entities whose counts the changes raise: each one once for every revision of it they renew.</summary>
+    // Each commit renews one revision of every entity it writes, so the commits of a bundle each raise the count.
     private static IReadOnlyCollection<Type> CountedEntities(IEnumerable<Changed> changes) =>
         changes.Select(change => change.Entity)
             .Where(entity =>
-                !new IsRevision(entity)
+                new IsRevision(entity)
                     .Holds()
-            ).Distinct()
+            ).Select(revision => revision.GetGenericArguments()[0])
             .ToList();
 }

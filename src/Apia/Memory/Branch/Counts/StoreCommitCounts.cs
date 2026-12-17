@@ -16,14 +16,14 @@ public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
     public async Task Raise(IReadOnlyCollection<Type> entities)
     {
         var storedCounts = new List<StoredCount>();
-        foreach (var id in
-            entities.Select(CountId)
-                .Distinct()
+        foreach (var named in
+            entities.GroupBy(CountId)
         )
             storedCounts.Add(
                 new StoredCount(
-                    id,
-                    await store.Entity(id)
+                    named.Key,
+                    named.Count(),
+                    await store.Entity(named.Key)
                 )
             );
         // The write rests on the counts it raised, so a count that moves meanwhile refuses it.
@@ -46,12 +46,12 @@ public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
             )
         );
 
-    /// <summary>Each count raised by one, a first count where none was stored.</summary>
+    /// <summary>Each count raised by its raise, a first count where none was stored.</summary>
     private static IReadOnlyCollection<CommitCount> Raised(IEnumerable<StoredCount> counts) =>
         counts.Select(count =>
             count.Stored.Match(
-                stored => stored.Entity with { Count = stored.Entity.Count + 1 },
-                _ => new CommitCount(count.Id, 1)
+                stored => stored.Entity with { Count = stored.Entity.Count + count.Raise },
+                _ => new CommitCount(count.Id, count.Raise)
             )
         ).ToList();
 
@@ -73,6 +73,6 @@ public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
             )
         ).ToList();
 
-    /// <summary>The count stored under the id, or its absence.</summary>
-    private sealed record StoredCount(Guid Id, OneOf<Versioned<CommitCount>, NotFound> Stored);
+    /// <summary>The count stored under the id, or its absence, and what it is raised by.</summary>
+    private sealed record StoredCount(Guid Id, int Raise, OneOf<Versioned<CommitCount>, NotFound> Stored);
 }

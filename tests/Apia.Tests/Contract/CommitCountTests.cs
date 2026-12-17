@@ -145,9 +145,7 @@ public sealed class CommitCountTests
             .Select(_ =>
                 memory.NewBranch()
             ).ToList();
-        // Each saves more posts than Postgres bundles of one commit, so each commit raises the count alone (ADR-0069).
         foreach (var branch in racingBranches)
-        foreach (var _ in Enumerable.Range(0, RACING_POSTS))
             await branch.Save(AnyPost());
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         // Held in a variable: the commits have to be scheduled and waiting
@@ -168,12 +166,6 @@ public sealed class CommitCountTests
     }
 
     private const int RACING_BRANCHES = 8;
-
-    /// <summary>The posts that a Postgres bundle takes of one commit at most.</summary>
-    private const int MAX_BUNDLED_POSTS = 64;
-
-    /// <summary>The posts each racing branch saves.</summary>
-    private const int RACING_POSTS = MAX_BUNDLED_POSTS + 1;
 
     /// <summary>A post of nobody in particular.</summary>
     private static Post AnyPost() => new(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);

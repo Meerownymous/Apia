@@ -11,7 +11,8 @@ Amends guardrail 4 of [ADR-0004](0004-commit-protects-query-decisions-by-answer-
 A memory counts, for each entity, the commits that wrote it (`ICommitCounts`). A commit raises the count along with
 its writes.
 
-- Revisions are left out, for each moves with its entity.
+- Each commit renews one revision of every entity it writes. The raise counts these revisions: one for each commit,
+  bundled or not ([ADR-0069](0069-postgres-commits-that-wait-together-write-as-one.md)).
 - A commit that writes nothing raises nothing, and so does a Stale one.
 - Ram and File keep each count as a `CommitCount` entity in a store of their own (`StoreCommitCounts`).
 - Postgres keeps the counts in the table `apia_commit_counts`, each spread over 64 rows. A raise is an upsert of a row
@@ -25,8 +26,6 @@ We want to know if an entity was written since we last read it, without reading 
 ## Consequences
 
 - A Postgres commit sends one command more for each entity it writes, in the same batch.
-- A bundle of Postgres commits raises each count once
-  ([ADR-0069](0069-postgres-commits-that-wait-together-write-as-one.md)).
 - The first commit of a Postgres memory creates the table on a connection of its own (`CountTableCreatingCommit`).
 - The recall reads its counts where it reads its entities.
 

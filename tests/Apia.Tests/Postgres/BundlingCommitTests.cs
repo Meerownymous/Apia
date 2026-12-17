@@ -46,6 +46,29 @@ public sealed class BundlingCommitTests
     }
 
     [SkippableFact]
+    public async Task Commit_RaisesTheCountOfPosts_OnceForEachMemberOfTheBundle()
+    {
+        var documents = Documents();
+        var writes = new List<int>();
+        var outcomes = await Outcomes(
+            documents,
+            new WriteNotingCommit(
+                CountingCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
+                writes
+            ),
+            new EmptyChangeStagingStores<IDocumentSession>(),
+            writes,
+            [NewPostSaved, NewPostSaved]
+        );
+
+        // One write of two posts and their two revisions shows that both members went as one bundle.
+        Assert.Equal(
+            ("4", 2L),
+            (outcomes.Writes, await PostCommitCount(documents))
+        );
+    }
+
+    [SkippableFact]
     public async Task Commit_AnswersStaleToTheMemberWhoseReadMoved_AndCommitsTheOthers()
     {
         var documents = Documents();
@@ -409,6 +432,14 @@ public sealed class BundlingCommitTests
         await branch.Save(post);
         await branch.Commit();
         return post;
+    }
+
+    /// <summary>The commit count of posts in the documents.</summary>
+    private static async Task<long> PostCommitCount(IDocumentStore documents)
+    {
+        await using var session = documents.LightweightSession();
+        return await new PostgresCommitCounts(session)
+            .Count<Post>();
     }
 
     /// <summary>The commit of a Postgres memory into the documents, its table of commit counts created ahead.</summary>

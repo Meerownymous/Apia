@@ -28,16 +28,16 @@ public sealed class PostgresCommitCounts(IDocumentSession session) : ICommitCoun
     public Task Raise(IReadOnlyCollection<Type> entities)
     {
         // In the order of their names, so two commits raising the same rows wait for each other in one order.
-        foreach (var name in
-            entities.Select(EntityName)
-                .Distinct()
-                .Order(StringComparer.Ordinal)
+        foreach (var named in
+            entities.GroupBy(EntityName)
+                .OrderBy(named => named.Key, StringComparer.Ordinal)
         )
             session.QueueSqlCommand(
-                $"insert into {QualifiedTableName()} as counted (entity, part, count) values (?, ?, 1) "
-                + "on conflict (entity, part) do update set count = counted.count + 1",
-                name,
-                Random.Shared.Next(ROWS_PER_ENTITY)
+                $"insert into {QualifiedTableName()} as counted (entity, part, count) values (?, ?, ?) "
+                + "on conflict (entity, part) do update set count = counted.count + excluded.count",
+                named.Key,
+                Random.Shared.Next(ROWS_PER_ENTITY),
+                named.LongCount()
             );
         return Task.CompletedTask;
     }
