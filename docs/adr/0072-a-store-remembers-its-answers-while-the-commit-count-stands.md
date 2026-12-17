@@ -13,7 +13,7 @@ the count moved, it forgets all and asks the inner store.
 - Each read takes the count and the entities from one state of the data (`ICountedReads`), on Postgres one
   transaction.
 - A read is remembered once read to its end.
-- `Entity`, `Versions`, `Matching` and `Write` go to the inner store.
+- `Entity`, `Versions`, `Matching` and `Write` go to the inner store. A write that changes an entity raises the count.
 - An entity takes it with its blueprint: `new EntityBlueprint<Post>(post => post.PostId).SeldomWritten()`.
 
 ## Why

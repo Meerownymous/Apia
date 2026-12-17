@@ -8,15 +8,15 @@ Amends guardrail 4 of [ADR-0004](0004-commit-protects-query-decisions-by-answer-
 
 ## Decision
 
-A memory counts the commits that wrote each seldom written entity (`ICommitCounts`). A commit raises the count along
-with its writes.
+A memory counts the commits that wrote each seldom written entity (`ICommitCounts`). Its store raises the count in
+each commit that writes into it.
 
-- `SeldomWrittenFeature` names its entity to the blueprint (`IBlueprint.CountedEntities`). No other entity is counted.
-- The raise counts the revisions a commit renews: one for each commit, bundled or not
-  ([ADR-0069](0069-postgres-commits-that-wait-together-write-as-one.md)). A Stale commit raises nothing.
+- The blueprint imprints the stores of the commit too.
+- Each commit of a bundle raises the count once ([ADR-0069](0069-postgres-commits-that-wait-together-write-as-one.md)).
+  A Stale commit raises nothing.
 - Ram and File keep each count as a `CommitCount` in a store.
-- Postgres keeps the counts in the table `apia_commit_counts`, each spread over 64 rows. A raise is an upsert of a
-  random row, in the batch of the commit.
+- Postgres spreads each count over 64 rows of `apia_commit_counts`, and a raise upserts a random row in the batch of
+  the commit.
 
 ## Why
 
@@ -26,7 +26,7 @@ want a commit to pay for a count that nobody reads.
 ## Consequences
 
 - A Postgres commit sends one command more for each seldom written entity it writes.
-- A Postgres memory with a seldom written entity creates the table on its first commit.
+- The first raise on Postgres creates the table and writes again (`CountTableCreatingCommit`).
 - Every memory over one storage gives an entity `.SeldomWritten()` alike.
 
 ## Rejected
@@ -35,6 +35,7 @@ want a commit to pay for a count that nobody reads.
 - A count compared inside the commit: every two commits of one entity refused each other.
 - One row for each entity: two commits of one entity would wait for each other.
 - A count read through the Marten session: Marten repeats a command on a missing table three times.
+- A list of counted entities in the blueprint: a blueprint answers nothing at run time.
 
 ## Measured
 
