@@ -438,8 +438,8 @@ public sealed class BundlingCommitTests
     private static async Task<long> PostCommitCount(IDocumentStore documents)
     {
         await using var session = documents.LightweightSession();
-        return await new PostgresCommitCounts(session)
-            .Count<Post>();
+        return await new PostgresCountTable(documents)
+            .Count<Post>(session);
     }
 
     /// <summary>The commit of a Postgres memory into the documents, its table of commit counts created ahead.</summary>
@@ -447,7 +447,7 @@ public sealed class BundlingCommitTests
         IDocumentStore documents, IChangeStagingStores<IDocumentSession> changeStagingStores
     ) =>
         new CountTableCreatingCommit(
-            documents,
+            new PostgresCountTable(documents),
             new PostgresCommit(documents, new ExampleIdentities(), changeStagingStores)
         );
 

@@ -71,7 +71,10 @@ public sealed class PostgresCommit(
         session.QueueSqlCommand("set local enable_seqscan = off");
         var outcome = await new StoreCommit(
             new PostgresStores(session, identities, changeStagingStores),
-            new PostgresCommitCounts(session)
+            new PostgresCommitCounts(
+                session,
+                new PostgresCountTable(store)
+            )
         ).Write(staged);
         // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.
         return await outcome.Match(

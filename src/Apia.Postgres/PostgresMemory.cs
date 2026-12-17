@@ -352,6 +352,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         // A decision rests on what the branch reads, so the branch reads where it commits, and a stale commit asks its
         // reads again there.
         var stores = ReadOnlyStores(memorizingDocuments, memorizingDocuments, identities, changeStagingStores);
+        var countTable = new PostgresCountTable(memorizingDocuments);
         return new AsMemory(
             new AsRecall(
                 new AllStoredEntities(
@@ -361,7 +362,8 @@ public sealed class PostgresMemory : MemoryEnvelope
                         ReadOnlyStores(recallDocuments, memorizingDocuments, identities, changeStagingStores),
                         new PostgresCountedReads(
                             recallDocuments,
-                            session => SessionStores(session, memorizingDocuments, identities, changeStagingStores)
+                            session => SessionStores(session, memorizingDocuments, identities, changeStagingStores),
+                            new PostgresCountTable(recallDocuments)
                         )
                     )
                 )
@@ -371,7 +373,8 @@ public sealed class PostgresMemory : MemoryEnvelope
                     stores,
                     new PostgresCountedReads(
                         memorizingDocuments,
-                        session => SessionStores(session, memorizingDocuments, identities, changeStagingStores)
+                        session => SessionStores(session, memorizingDocuments, identities, changeStagingStores),
+                        countTable
                     )
                 ),
                 identities,
@@ -383,7 +386,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                             memorizingDocuments,
                             changeStagingStores,
                             new CountTableCreatingCommit(
-                                memorizingDocuments,
+                                countTable,
                                 new PostgresCommit(memorizingDocuments, identities, changeStagingStores)
                             )
                         )

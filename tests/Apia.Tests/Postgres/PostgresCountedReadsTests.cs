@@ -42,7 +42,8 @@ public sealed class PostgresCountedReadsTests
                         session,
                         new ExampleIdentities(),
                         new EmptyChangeStagingStores<IDocumentSession>()
-                    )
+                    ),
+                new PostgresCountTable(documents)
             ).Entities<Post>((_, stores) => AllAfterRewrite(memory, post, stores))
                 .Select(stored => stored.Content)
                 .SingleAsync()
