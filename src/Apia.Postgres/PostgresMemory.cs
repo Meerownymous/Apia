@@ -165,6 +165,15 @@ public sealed class PostgresMemory : MemoryEnvelope
     )
         : this(
             settings,
+            new Lazy<IDocumentStore>(() =>
+                Documents(
+                    Unreset(settings.Value),
+                    schema,
+                    idMembers,
+                    indexMembers
+                )
+            ),
+            // A warp runs statements of its own, so its connections are reset as the connection string says.
             new Lazy<IDocumentStore>(() => Documents(settings.Value.ConnectionString, schema, idMembers, indexMembers)),
             documentsAsWarps,
             changeStagingStores,
@@ -175,10 +184,14 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>The memory in the given Marten store, its commits as wide as the pool of the settings.</summary>
+    /// <summary>
+    /// The memory in the given Marten store, its commits as wide as the pool of the settings, and its warps made of the
+    /// other store.
+    /// </summary>
     private PostgresMemory(
         Lazy<NpgsqlConnectionStringBuilder> settings,
         Lazy<IDocumentStore> documents,
+        Lazy<IDocumentStore> warpDocuments,
         Func<IDocumentStore, IWarps> documentsAsWarps,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
         IDictionary<Type, MemberInfo> idMembers,
@@ -191,7 +204,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                     blueprint,
                     idMembers,
                     indexMembers,
-                    new Lazy<IWarps>(() => documentsAsWarps(documents.Value))
+                    new Lazy<IWarps>(() => documentsAsWarps(warpDocuments.Value))
                 ),
                 (identities, indexes) =>
                     StoreMemory(
@@ -209,16 +222,20 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>
-    /// The connection string with a bounded pool, prepared statements and connections reused unreset, wherever it names
-    /// none of them.
-    /// </summary>
+    /// <summary>The connection string with connections reused unreset, wherever it names no reset.</summary>
+    private static string Unreset(NpgsqlConnectionStringBuilder settings)
+    {
+        var unreset = new NpgsqlConnectionStringBuilder(settings.ConnectionString);
+        // Apia leaves nothing behind on a connection, and a commit resets one that an added store took part in.
+        if (!unreset.ShouldSerialize("No Reset On Close"))
+            unreset.NoResetOnClose = true;
+        return unreset.ConnectionString;
+    }
+
+    /// <summary>The connection string with a bounded pool and prepared statements, wherever it names neither.</summary>
     private static NpgsqlConnectionStringBuilder Settings(string connection)
     {
         var settings = new NpgsqlConnectionStringBuilder(connection);
-        // Apia leaves nothing behind on a connection, and a commit resets one that an added store took part in.
-        if (!settings.ShouldSerialize("No Reset On Close"))
-            settings.NoResetOnClose = true;
         if (!settings.ShouldSerialize("Maximum Pool Size"))
             settings.MaxPoolSize = Math.Max(DEFAULT_POOL_SIZE, settings.MinPoolSize);
         if (!settings.ShouldSerialize("Max Auto Prepare"))

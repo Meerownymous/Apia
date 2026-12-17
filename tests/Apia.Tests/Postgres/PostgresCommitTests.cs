@@ -6,6 +6,7 @@ using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
 using Apia.Tests.Entities;
+using Apia.Tests.Query;
 using Marten;
 using Npgsql;
 using Xunit;
@@ -15,8 +16,8 @@ namespace Apia.Tests.Postgres;
 /// <summary>What a commit leaves Postgres to compare with other commits, on a real database.</summary>
 public sealed class PostgresCommitTests
 {
-    /// <summary>The commits that take turns at the connections of a pool of two.</summary>
-    private const int COMMITS = 4;
+    /// <summary>The commits or reads that take turns at the connections of a pool of two.</summary>
+    private const int TURNS = 4;
 
     /// <summary>The key of the advisory lock that an added store takes.</summary>
     private const int LOCK_KEY = 4242;
@@ -94,14 +95,40 @@ public sealed class PostgresCommitTests
                 ),
             new EntityBlueprint<Post>(post => post.PostId)
         );
-        foreach (var _ in Enumerable.Range(0, COMMITS))
+        foreach (var _ in Enumerable.Range(0, TURNS))
             await Saved(
                 memory,
                 NewPost()
             );
 
         Assert.Equal(
-            Enumerable.Repeat("0", COMMITS),
+            Enumerable.Repeat("0", TURNS),
+            timeouts
+        );
+    }
+
+    [SkippableFact]
+    public async Task Projection_HandsTheNextWarpNoSettingThatAWarpLeftBehind()
+    {
+        var timeouts = new List<string>();
+        var memory = new PostgresMemory(
+            $"{RequiredConnection()};Maximum Pool Size=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"apia_{Guid.NewGuid():N}",
+            documents =>
+                new EmptyWarps()
+                    .With(
+                        new TimeoutSettingWarp(documents, timeouts)
+                    ),
+            new EntityBlueprint<Post>(post => post.PostId)
+        );
+        foreach (var _ in Enumerable.Range(0, TURNS))
+            await memory.Recall()
+                .Projection(
+                    new PostCountQuery(Guid.NewGuid())
+                );
+
+        Assert.Equal(
+            Enumerable.Repeat("0", TURNS),
             timeouts
         );
     }
@@ -208,6 +235,25 @@ public sealed class PostgresCommitTests
                 await using (var setting = new NpgsqlCommand("set statement_timeout = '1234ms'", session.Connection))
                     await setting.ExecuteNonQueryAsync();
                 await inner.Write(saved, removed, reads);
+            }
+        );
+
+    /// <summary>
+    /// A warp that counts no post, noting the statement timeout of its session and setting one for the session.
+    /// </summary>
+    private sealed class TimeoutSettingWarp(IDocumentStore documents, ICollection<string> timeouts)
+        : ProjectionWarpEnvelope<PostCountQuery.Terms, int>(
+            async (_, _, _) =>
+            {
+                await using var connection = documents.Storage.Database.CreateConnection();
+                await connection.OpenAsync();
+                await using (var reading = new NpgsqlCommand("show statement_timeout", connection))
+                    timeouts.Add(
+                        Convert.ToString(await reading.ExecuteScalarAsync()) ?? string.Empty
+                    );
+                await using (var setting = new NpgsqlCommand("set statement_timeout = '1234ms'", connection))
+                    await setting.ExecuteNonQueryAsync();
+                return 0;
             }
         );
 
