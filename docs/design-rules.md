@@ -631,8 +631,6 @@ to it.
 
 - The title of an issue is an order and begins with its verb: "Add a dotnet template that sets up a use case"
   stands for "A new project starts with a use case".
-- The title of a pull request is an order too, and names what the change does and what that reaches. A commit
-  message is that title, from the first commit on.
 - An issue states its situation, then `## Why`, `## Wish` and `## Done when`. A pull request states `## What`,
   `## Why` and `## Verified`. An ADR states `## Decision`, `## Why`, `## Consequences` and `## Rejected`.
 - A special case stands in its ADR, and every other text links there. Advice on how to use the library stands in the
