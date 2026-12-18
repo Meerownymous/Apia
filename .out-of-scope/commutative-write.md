@@ -6,7 +6,7 @@ A branch stages saves and deletes. It stages no change that adds to a stored val
 
 We want one way to write. With an increment beside `Save`, every use case that changes a number chooses between the
 two. A wrong choice drops a rule: an increment reads nothing, so it cannot keep a stock from falling below zero.
-[ADR-0008](../docs/adr/0008-four-seams-no-write-seam-one-memory-one-transaction.md) rejects a write seam for hot
+[ADR-0008](../docs/adr/0008-four-seams-one-transaction.md) rejects a write seam for hot
 counters for this reason.
 
 We model a hot counter as facts of its own. Each like is an entity, and its count is a projection answered through a
