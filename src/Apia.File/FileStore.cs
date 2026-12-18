@@ -16,7 +16,8 @@ public sealed class FileStore<T>(
     IReadOnlyList<EntityIndex<T>> indexes,
     IFileChangeSet changeSet,
     IGuard guard,
-    IEntityFiles<T> files
+    IEntityFiles<T> files,
+    IConditions<T> compiledConditions
 )
     : StoreEnvelope<T>(
         async id =>
@@ -33,13 +34,25 @@ public sealed class FileStore<T>(
         conditions =>
             conditions.Any(condition => condition.Body is ConstantExpression { Value: false })
                 ? AsyncEnumerable.Empty<T>()
-                : Indexed(indexes, changeSet, guard, files, conditions),
+                : Indexed(indexes, changeSet, guard, files, compiledConditions, conditions),
         (saved, removed, reads) => Write(identity, changeSet, guard, files, saved, removed, reads)
     )
 {
     /// <summary>A store of entities in files without an index.</summary>
     public FileStore(IIdentity<T> identity, IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files)
         : this(identity, [], changeSet, guard, files)
+    {
+    }
+
+    /// <summary>A store of entities in files with these indexes.</summary>
+    public FileStore(
+        IIdentity<T> identity,
+        IReadOnlyList<EntityIndex<T>> indexes,
+        IFileChangeSet changeSet,
+        IGuard guard,
+        IEntityFiles<T> files
+    )
+        : this(identity, indexes, changeSet, guard, files, new ShapeRememberingConditions<T>())
     {
     }
 
@@ -55,21 +68,28 @@ public sealed class FileStore<T>(
     /// <summary>
     /// The entities meeting every condition, read through the first index they ask of, else all of them.
     /// </summary>
-    private static IAsyncEnumerable<T> Indexed(IReadOnlyList<EntityIndex<T>> indexes, IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files, Expression<Func<T, bool>>[] conditions) =>
+    private static IAsyncEnumerable<T> Indexed(
+        IReadOnlyList<EntityIndex<T>> indexes,
+        IFileChangeSet changeSet,
+        IGuard guard,
+        IEntityFiles<T> files,
+        IConditions<T> compiledConditions,
+        Expression<Func<T, bool>>[] conditions
+    ) =>
         new IndexedValues<T>(indexes, conditions)
             .Select(asked =>
                 (Func<IAsyncEnumerable<T>>)(() =>
                     Narrowed(
                         Holding(changeSet, guard, files, asked),
                         conditions,
-                        true
+                        condition => condition.Compile(true)
                     )
                 )
             ).Append(() =>
                 Narrowed(
                     All(changeSet, guard, files),
                     conditions,
-                    false
+                    compiledConditions.Compiled
                 )
             ).First()();
 
@@ -108,17 +128,19 @@ public sealed class FileStore<T>(
             yield return stored.Entity;
     }
 
-    /// <summary>
-    /// The entities meeting every condition, each interpreted where the entities are few and compiled where they are
-    /// many.
-    /// </summary>
+    /// <summary>The entities meeting every condition.</summary>
     // Interpreting a condition spares the compiling, which costs more than reading the few entities an index names.
-    private static IAsyncEnumerable<T> Narrowed(IAsyncEnumerable<T> entities, IEnumerable<Expression<Func<T, bool>>> conditions, bool few) =>
+    // A scan reads many, and compiles each shape of condition once.
+    private static IAsyncEnumerable<T> Narrowed(
+        IAsyncEnumerable<T> entities,
+        IEnumerable<Expression<Func<T, bool>>> conditions,
+        Func<Expression<Func<T, bool>>, Func<T, bool>> conditionAsDelegate
+    ) =>
         conditions.Aggregate(
             entities,
             (narrowed, condition) =>
                 narrowed.Where(
-                    condition.Compile(few)
+                    conditionAsDelegate(condition)
                 )
         );
 

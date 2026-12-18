@@ -39,12 +39,19 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 ),
                 new StrongBox<StoredState>(NothingStored()),
                 new Lazy<IReadOnlyDictionary<MemberInfo, Func<T, object?>>>(() => IndexedMembers(indexes))
-            )
+            ),
+            new ShapeRememberingConditions<T>()
         )
     {
     }
 
-    private RamStore(IIdentity<T> identity, IReadOnlyList<EntityIndex<T>> indexes, IWritingChangeSet changeSet, KeptEntities kept)
+    private RamStore(
+        IIdentity<T> identity,
+        IReadOnlyList<EntityIndex<T>> indexes,
+        IWritingChangeSet changeSet,
+        KeptEntities kept,
+        IConditions<T> compiledConditions
+    )
         : base(
             id => Entity(kept, id),
             ids =>
@@ -55,7 +62,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 Entities(
                     State(kept)
                 ).ToAsyncEnumerable(),
-            conditions => Matching(indexes, kept, conditions),
+            conditions => Matching(indexes, kept, compiledConditions, conditions),
             (saved, removed, reads) => Write(identity, changeSet, kept, saved, removed, reads)
         )
     {
@@ -93,7 +100,12 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         Volatile.Write(ref stored.Listed.Value, listed);
     }
 
-    private static IAsyncEnumerable<T> Matching(IReadOnlyList<EntityIndex<T>> indexes, KeptEntities kept, params Expression<Func<T, bool>>[] conditions)
+    private static IAsyncEnumerable<T> Matching(
+        IReadOnlyList<EntityIndex<T>> indexes,
+        KeptEntities kept,
+        IConditions<T> compiledConditions,
+        params Expression<Func<T, bool>>[] conditions
+    )
     {
         var stored = State(kept);
         return new IndexedValues<T>(indexes, conditions)
@@ -102,14 +114,14 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                     Narrowed(
                         IndexedEntities(stored, asked),
                         conditions,
-                        true
+                        condition => condition.Compile(true)
                     )
                 )
             ).Append(() =>
                 Narrowed(
                     Entities(stored),
                     conditions,
-                    false
+                    compiledConditions.Compiled
                 )
             ).First()()
             .ToAsyncEnumerable();
@@ -260,12 +272,17 @@ public sealed class RamStore<T> : StoreEnvelope<T>
 
     /// <summary>The entities that meet every condition.</summary>
     // Interpreting a condition spares the compiling, which costs more than reading the few entities an index names.
-    private static IEnumerable<T> Narrowed(IEnumerable<T> entities, IEnumerable<Expression<Func<T, bool>>> conditions, bool few) =>
+    // A scan reads many, and compiles each shape of condition once.
+    private static IEnumerable<T> Narrowed(
+        IEnumerable<T> entities,
+        IEnumerable<Expression<Func<T, bool>>> conditions,
+        Func<Expression<Func<T, bool>>, Func<T, bool>> conditionAsDelegate
+    ) =>
         conditions.Aggregate(
             entities,
             (narrowed, condition) =>
                 narrowed.Where(
-                    condition.Compile(few)
+                    conditionAsDelegate(condition)
                 )
         );
 
