@@ -553,9 +553,16 @@ public interface IBranch
 ```
 
 ```csharp
-// We open a branch and change a post in it.
+// We open a branch and read the post through it.
 var branch = memory.NewBranch();
-await branch.Save(post with { Content = "Hello again" });
+var found = await branch.Entities<Post>()
+    .Entity(postId);
+
+// We change the post we read, and leave a missing one alone.
+await found.Match(
+    post => branch.Save(post with { Content = "Hello again" }),
+    _ => Task.CompletedTask
+);
 
 // We commit, and answer both outcomes.
 await branch.Commit()
