@@ -1,14 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net9.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
     <ItemGroup>
       <PackageReference Include="OneOf" Version="3.0.271" />
-        <PackageReference Include="System.Linq.Async" Version="6.*" />
     </ItemGroup>
 
     <!-- The package hands its analyzer to every project that uses it. Directory.Build.props builds it first. -->

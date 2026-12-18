@@ -54,6 +54,9 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner)
                 MemberExpression member => Valued(
                     Rebuilt(member)
                 ),
+                MethodCallExpression call when SearchesASpan(call) => Restated(
+                    Enumerated(call)
+                ),
                 MethodCallExpression call => Valued(
                     Rebuilt(call)
                 ),
@@ -76,11 +79,42 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner)
                 _ => new Piece(node, true),
             };
 
-        /// <summary>The piece, evaluated where it is free of parameters and as it stands where it names one.</summary>
+        /// <summary>The piece, evaluated where it is free of parameters; one naming a parameter, or a span, stays.</summary>
         private static Piece Valued(Piece piece) =>
-            piece.NamesEntity || piece.Expression is ConstantExpression
+            piece.NamesEntity || piece.Expression is ConstantExpression || piece.Expression.Type.IsByRefLike
                 ? piece
                 : Value(piece);
+
+        /// <summary>Whether this call is the span search C# 14 writes for the Contains of an array.</summary>
+        private static bool SearchesASpan(MethodCallExpression call) =>
+            call.Method.DeclaringType == typeof(MemoryExtensions)
+                && call.Method.Name == "Contains"
+                && call.Arguments.Count == 2
+                && SpannedArray(call.Arguments[0])
+                    .Match(_ => true, _ => false);
+
+        /// <summary>The containment test over the array a span search reads, as C# 13 wrote it.</summary>
+        private static Expression Enumerated(MethodCallExpression call) =>
+            SpannedArray(call.Arguments[0])
+                .Match<Expression>(
+                    array => Expression.Call(
+                        typeof(Enumerable),
+                        nameof(Enumerable.Contains),
+                        [array.Type.GetElementType()!],
+                        array,
+                        call.Arguments[1]
+                    ),
+                    _ => call
+                );
+
+        /// <summary>The array this piece takes as a span, or <see cref="None"/> where it is no such conversion.</summary>
+        private static OneOf<Expression, None> SpannedArray(Expression piece) =>
+            piece switch
+            {
+                MethodCallExpression { Method.Name: "op_Implicit", Arguments: [{ Type.IsArray: true } array] } => array,
+                UnaryExpression { Method.Name: "op_Implicit", Operand: { Type.IsArray: true } array } => array,
+                _ => new None(typeof(Expression))
+            };
 
         /// <summary>That piece as the value it evaluates to, typed as the piece it replaces.</summary>
         // Interpreting takes 1,4 µs, where compiling takes 28 µs.

@@ -468,13 +468,9 @@ public sealed class PostgresMemory : MemoryEnvelope
                     TablesCreated(documents, inner)
                         .Then(() => inner.Versions(ids)),
                 () =>
-                    TablesCreated(documents, inner)
-                        .ToAsyncEnumerable()
-                        .SelectMany(store => store.All()),
+                    AfterTablesCreated(documents, inner, store => store.All()),
                 conditions =>
-                    TablesCreated(documents, inner)
-                        .ToAsyncEnumerable()
-                        .SelectMany(store => store.Matching(conditions)),
+                    AfterTablesCreated(documents, inner, store => store.Matching(conditions)),
                 inner.Write
             )
         {
@@ -486,6 +482,22 @@ public sealed class PostgresMemory : MemoryEnvelope
                 foreach (var mapped in documents.Options.AllKnownDocumentTypes())
                     await documents.Storage.Database.EnsureStorageExistsAsync(mapped.DocumentType);
                 return inner;
+            }
+
+            /// <summary>The entities the given read yields, once each missing table the Marten store maps stands.</summary>
+            private static async IAsyncEnumerable<T> AfterTablesCreated(
+                IDocumentStore documents,
+                IStore<T> inner,
+                Func<IStore<T>, IAsyncEnumerable<T>> storeAsEntities
+            )
+            {
+                await foreach (
+                    var entity in
+                        storeAsEntities(
+                            await TablesCreated(documents, inner)
+                        )
+                )
+                    yield return entity;
             }
         }
     }

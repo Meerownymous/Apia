@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net9.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <!-- These tests hold the commit itself, and plant and race by plain commits. -->
@@ -10,7 +10,6 @@
 
     <ItemGroup>
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
-        <PackageReference Include="System.Linq.Async" Version="7.0.0" />
         <PackageReference Include="xunit" Version="2.9.2" />
         <PackageReference Include="Xunit.SkippableFact" Version="1.5.23" />
 
