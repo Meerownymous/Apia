@@ -21,14 +21,14 @@ public sealed class DatabaseGuardTests
     {
         var connection = RequiredConnection();
         var schema = $"apia_{Guid.NewGuid():N}";
-        var flight = new List<int>();
+        var notedCounts = new List<int>();
         await using var database = NpgsqlDataSource.Create(connection);
         var memory = Memory(
             connection,
             schema,
             new WorkCountNotingGuard(
                 new DatabaseGuard(database, $"commits-{Guid.NewGuid():N}", 2),
-                flight
+                notedCounts
             )
         );
         await new Seed<User>(
@@ -47,7 +47,7 @@ public sealed class DatabaseGuardTests
                 )
         );
 
-        Assert.Equal(2, flight.Max());
+        Assert.Equal(2, notedCounts.Max());
     }
 
     [SkippableFact]
@@ -56,8 +56,8 @@ public sealed class DatabaseGuardTests
         var connection = RequiredConnection();
         var schema = $"apia_{Guid.NewGuid():N}";
         var name = $"commits-{Guid.NewGuid():N}";
-        var flight = new List<int>();
-        var inside = new StrongBox<int>();
+        var notedCounts = new List<int>();
+        var insideCount = new StrongBox<int>();
         await using var firstDatabase = NpgsqlDataSource.Create(connection);
         await using var secondDatabase = NpgsqlDataSource.Create(connection);
         var firstMemory = Memory(
@@ -65,8 +65,8 @@ public sealed class DatabaseGuardTests
             schema,
             new WorkCountNotingGuard(
                 new DatabaseGuard(firstDatabase, name, 2),
-                flight,
-                inside
+                notedCounts,
+                insideCount
             )
         );
         var secondMemory = Memory(
@@ -74,8 +74,8 @@ public sealed class DatabaseGuardTests
             schema,
             new WorkCountNotingGuard(
                 new DatabaseGuard(secondDatabase, name, 2),
-                flight,
-                inside
+                notedCounts,
+                insideCount
             )
         );
         await new Seed<User>(
@@ -101,7 +101,7 @@ public sealed class DatabaseGuardTests
                 )
         );
 
-        Assert.Equal(2, flight.Max());
+        Assert.Equal(2, notedCounts.Max());
     }
 
     [SkippableFact]

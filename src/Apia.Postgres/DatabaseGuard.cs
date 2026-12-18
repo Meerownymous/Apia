@@ -113,7 +113,7 @@ public sealed class DatabaseGuard : GuardEnvelope
             var now = Stopwatch.GetTimestamp();
             await using var command = new NpgsqlCommand(
                 // A session takes a lock it holds once more, so a slot it holds is never tried.
-                // The filter runs row by row under the limit, so no slot past the first free one is locked.
+                // The filter runs row by row under the limit; a lock that Postgres takes past it goes with the last slot.
                 "select slot from generate_series(0, $2 - 1) as slot where case when slot = any($3) "
                 + "then false else pg_try_advisory_lock(hashtext($1), slot) end limit 1",
                 await Connection(slots, held)
@@ -250,24 +250,15 @@ public sealed class DatabaseGuard : GuardEnvelope
             if (Holds(held, lease))
             {
                 held.Leases.TryRemove(lease.Slot, out _);
-                await using var command = new NpgsqlCommand(
-                    "select pg_advisory_unlock(hashtext($1), $2)",
-                    await Connection(slots, held)
-                )
-                {
-                    Parameters =
-                    {
-                        new NpgsqlParameter { Value = slots.Name },
-                        new NpgsqlParameter { Value = lease.Slot }
-                    }
-                };
+                var connection = await Connection(slots, held);
+                await using var command = held.Leases.IsEmpty
+                    // The last slot unlocks every lock of the connection, so a lock that slipped past the limit goes too.
+                    ? new NpgsqlCommand("select pg_advisory_unlock_all()", connection)
+                    : UnlockCommand(slots, lease, connection);
                 await command.ExecuteNonQueryAsync();
                 // A process that holds no slot keeps no connection open for the turn.
-                if (held.Leases.IsEmpty && held.Connection.TryRemove(slots.Name, out var unused))
-                {
-                    var connection = await unused.Value;
+                if (held.Leases.IsEmpty && held.Connection.TryRemove(slots.Name, out _))
                     await connection.DisposeAsync();
-                }
             }
         }
         catch (Exception)
@@ -279,6 +270,20 @@ public sealed class DatabaseGuard : GuardEnvelope
             held.ConnectionTurn.Release();
         }
     }
+
+    /// <summary>The command that unlocks the slot of the lease on the connection.</summary>
+    private static NpgsqlCommand UnlockCommand(DatabaseSlots slots, Lease lease, NpgsqlConnection connection) =>
+        new(
+            "select pg_advisory_unlock(hashtext($1), $2)",
+            connection
+        )
+        {
+            Parameters =
+            {
+                new NpgsqlParameter { Value = slots.Name },
+                new NpgsqlParameter { Value = lease.Slot }
+            }
+        };
 
     /// <summary>Drops the connection of this process and every slot it held, and opens a new one on first use.</summary>
     private static void Forget(DatabaseSlots slots, HeldSlots held)

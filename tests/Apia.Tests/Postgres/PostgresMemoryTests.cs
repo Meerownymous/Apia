@@ -667,7 +667,7 @@ public sealed class PostgresMemoryTests
     public async Task Branch_Commit_RunsThroughTheTurnItWasGiven()
     {
         var connection = RequiredConnection();
-        var flight = new List<int>();
+        var notedCounts = new List<int>();
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
                 DocumentStore.For(options =>
@@ -683,7 +683,7 @@ public sealed class PostgresMemoryTests
                     new ProcessGuard(
                         new SemaphoreSlim(1, 1)
                     ),
-                    flight
+                    notedCounts
                 ),
                 new ExampleBlueprint()
             )
@@ -693,14 +693,14 @@ public sealed class PostgresMemoryTests
         );
         await branch.Commit();
 
-        Assert.Single(flight);
+        Assert.Single(notedCounts);
     }
 
     [SkippableFact]
     public async Task Branch_Commit_OpensNoMoreTransactionsAtOnce_ThanTheTurnAdmits()
     {
         var connection = RequiredConnection();
-        var flight = new List<int>();
+        var notedCounts = new List<int>();
         var memorizing = new DeterminismVerifyingMemory(
             new PostgresMemory(
                 DocumentStore.For(options =>
@@ -716,7 +716,7 @@ public sealed class PostgresMemoryTests
                     new ProcessGuard(
                         new SemaphoreSlim(2, 2)
                     ),
-                    flight
+                    notedCounts
                 ),
                 new ExampleBlueprint()
             )
@@ -733,7 +733,7 @@ public sealed class PostgresMemoryTests
                 })
         );
 
-        Assert.Equal(2, flight.Max());
+        Assert.Equal(2, notedCounts.Max());
     }
 
     [SkippableFact]
