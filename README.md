@@ -795,7 +795,8 @@ var inPostgres = new PostgresMemory(
 );
 ```
 
-One process commits as fast as with a `ProcessGuard`, and a process that stops gives its turn back. If we know that
+One process commits as fast as with a `ProcessGuard`, and a process that stops gives its turn back. Each process
+opens one connection for the turn beside its pool. If we know that
 four processes run, we hand each a gate of five, `new SemaphoreSlim(5, 5)`, as a fourth argument
 ([ADR-0073](docs/adr/0073-a-turn-on-a-database-stays-with-the-process-that-uses-it.md)).
 

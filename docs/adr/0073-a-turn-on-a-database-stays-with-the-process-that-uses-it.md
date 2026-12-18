@@ -13,16 +13,17 @@ It then leaves that slot to the others for 10 ms.
 ## Why
 
 We do not want a commit to pay two round trips for its turn. We do not want four processes to ask the database for
-more connections than it has (#88).
+more connections than it has (#88). [ADR-0017](0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md) bound
+the turn to one process.
 
 ## Consequences
 
 - One process commits as fast as with a `ProcessGuard`.
-- A process opens one connection for the turn, and closes it while it holds no slot.
-- One caller of a process asks the database at a time. The others wait for a slot that their process gives back.
+- A process opens one connection for the turn beside its pool, and closes it while it holds no slot.
+- One caller of a process asks the database at a time.
 - A caller of another process waits about a second for a slot of a busy one.
 - A process that stops ends its connection, and Postgres gives its slots back.
-- A connection that fails is closed outside the pool, so no idle connection keeps a slot.
+- A connection that fails gives its slots back at once, while the work that held them runs on.
 
 ## Rejected
 
