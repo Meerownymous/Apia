@@ -640,6 +640,7 @@ to it.
 
 - A pattern or a bad spot that is pointed out is applied to every place, and written down here and in `claude.md`.
 - A crash found on the way is fixed in the same change.
+- This file, `docs/writing.md` and `CONTEXT.md` are read whole before the first text or the first line of code.
 
 ## Analyzers
 

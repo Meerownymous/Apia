@@ -3,6 +3,8 @@
 `docs/design-rules.md` states the same rules under the same headings, with examples and the rules that have an
 analyzer. A change to a rule changes both files. Read it before writing or reviewing code.
 
+Read this file whole, `docs/writing.md` and `CONTEXT.md` before the first text or the first line of code.
+
 ## Objects
 
 - Every object carries data or behaviour; an outcome carries what it is about: `Deleted(Guid Id)`.
@@ -274,6 +276,7 @@ In every file, tests and examples included; the analyzers APIA2001 to APIA2006 c
 
 - A pattern or a bad spot that is pointed out is applied to every place, and written down here and in `docs/design-rules.md`.
 - A crash found on the way is fixed in the same change.
+- This file, `docs/writing.md` and `CONTEXT.md` are read whole before the first text or the first line of code.
 - A problem found on the way is solved in the change at hand. A new issue is filed when the user asks for one.
 - A report asks as a decision only what the user has to choose, with the choices. What is settled, chosen already or a limit stands as a note.
 - A decision asked of the user opens with why we do the work, whether we reach that goal, and where we fall short. The choices follow.

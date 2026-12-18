@@ -41,3 +41,22 @@ jobs:
             gh "$KIND" comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md"
             exit 1
           fi
+
+  title:
+    # An edit of the text alone leaves the title as it was, so it is checked no second time.
+    if: github.event_name != 'push' && (github.event.action != 'edited' || github.event.changes.title)
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # The title reaches the script as an argument, so no word of it is read as a command.
+      TITLE: ${{ github.event.issue.title || github.event.pull_request.title }}
+      KIND: ${{ github.event_name == 'issues' && 'issue' || 'pr' }}
+      NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if ! scripts/prose-check title "$TITLE" > "$RUNNER_TEMP/faults.txt"; then
+            { echo "This title leaves the form of docs/writing.md:"; echo; sed "s|^title: |- |" "$RUNNER_TEMP/faults.txt"; } > "$RUNNER_TEMP/comment.md"
+            gh "$KIND" comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md"
+            exit 1
+          fi
