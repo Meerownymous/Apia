@@ -262,6 +262,7 @@ In every file, tests and examples included; the analyzers APIA2001 to APIA2006 c
 - A doc comment is one sentence. It says what the object is, in the words of its name, and adds one behaviour at most: the one a caller would expect otherwise. It leaves the parameters out, for the signature shows them.
 - A doc comment describes its object from outside. What runs inside it, who uses it and what comes before or after stay out. The reason a step needs stands in the body, as a `//` at that step. `/naming-review` reads every doc comment for this.
 - The title of an issue is an order and begins with its verb: "Add a dotnet template that sets up a use case".
+- The title of a pull request is an order too. It names what the change does and what that reaches: "Share a turn among all processes on a database, so they stay within its connections".
 - "We" are the reader and the writer, as in pair programming: we build the app of Ada and Bob with Apia. "We swap the storage in one line." A doc comment describes its object.
 - What the technology does, it does itself, above all where it takes time: "A count of them all takes 6.4 s."
 - A new word comes behind the wish it answers: "If we want to ask for a bunch of entities, we create an aggregate."
