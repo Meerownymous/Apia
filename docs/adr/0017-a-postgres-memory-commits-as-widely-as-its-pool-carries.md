@@ -22,6 +22,8 @@ connection and throughput collapses.
 - A turn wider than the pool collapses. The README names the bound. The best width depends on the workload.
 - Reads stay outside the turn ([ADR-0012](0012-a-read-waits-for-a-publication.md)).
 - `PostgresMemoryTests` holds that a turn of two runs at most two transactions at once.
+- A `ProcessGuard` binds one process. A `DatabaseGuard` binds every process over one database to one width
+  ([ADR-0073](0073-a-turn-on-a-database-stays-with-the-process-that-uses-it.md)).
 
 ## Rejected
 

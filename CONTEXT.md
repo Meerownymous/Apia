@@ -99,9 +99,9 @@ The side of a **Memory** that takes changes: it gives a new **Branch** for each 
 _Avoid_: Branches, entry, writing
 
 **Turn**:
-The use of a memory's stores for one piece of work, shared by as many pieces as the medium carries
-(`IGuard`; `ProcessGuard`, `DirectoryGuard`, `SharedDirectoryGuard`, `SharedProcessGuard`, `JoinedGuard`, `LambdaGuard`, `LambdaPairGuard`). Every read
-sees a commit whole
+The use of a memory's stores for one piece of work, shared by as many pieces as the medium carries, among every memory
+on one process, directory or database (`IGuard`; `ProcessGuard`, `DirectoryGuard`, `SharedDirectoryGuard`,
+`DatabaseGuard`, `SharedProcessGuard`, `JoinedGuard`, `LambdaGuard`, `LambdaPairGuard`). Every read sees a commit whole
 ([ADR-0012](docs/adr/0012-a-read-waits-for-a-publication.md),
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)).
 

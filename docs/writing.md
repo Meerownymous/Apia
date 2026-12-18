@@ -30,6 +30,7 @@ to the forms and the limits.
 | Commit message | one sentence that states what holds now | 20 words |
 | Issue title | an order that begins with its verb | 15 words |
 | Issue | Situation, `## Why`, `## Wish`, `## Done when` | 150 words |
+| Pull request title | an order that begins with its verb, with what it changes and what that reaches | 15 words |
 | Pull request | `## What`, `## Why`, `## Verified` | 120 words |
 | ADR | `## Decision`, `## Why`, `## Consequences`, `## Rejected` | 250 words |
 | README section | a user story, text, code, a link to the ADR | 4 sentences in a row, 72 characters in a line of code |
@@ -84,6 +85,13 @@ A warp narrows by the scopes it is handed.
 ```
 
 ## Pull request
+
+The title is an order, as the title of an issue is. It names what the change does and what that reaches, so its why
+shows without opening it.
+
+| Before | After |
+| --- | --- |
+| Every process over one Postgres database shares the width of a DatabaseGuard (#88) | Share a turn among all processes on a database, so they stay within its connections (#88) |
 
 ```markdown
 ## What
