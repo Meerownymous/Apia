@@ -10,6 +10,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 - **Comment on an issue**: `gh issue comment <number> --body "..."`
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: `gh issue close <number> --comment "..."`
+- **Push a branch**: a push may open its pull request at once, titled with the first commit message. Right after the push, give it the title and body of `docs/writing.md`: `gh api -X PATCH repos/meerownymous/apia/pulls/<number> -f title="..." -F body=@<file>`.
 
 An issue's body states the situation, then `## Why`: what goes wrong today and what the change gains. `## Wish` and `## Done when` follow. A pull request states `## What`, `## Why` and `## Verified`. `docs/writing.md` holds the form and the limit of both; run `scripts/prose-check issue <file>` or `scripts/prose-check pr <file>` on the body before `gh` sends it.
 
