@@ -721,6 +721,31 @@ var writing = new PostgresMemory(connection, posts);
 Details: [ADR-0071](docs/adr/0071-a-commit-counts-the-commits-of-each-entity.md),
 [ADR-0072](docs/adr/0072-a-store-remembers-its-answers-while-the-commit-count-stands.md).
 
+### A condition the storage cannot translate
+
+If we want the posts longer than 100 characters, we ask for
+`post.Content.Length > 100`. No storage translates that alike, so the read stops with a message that names it. We
+let posts allow unwarped filtering, and the memory tests that part in our process:
+
+```csharp
+// We let our process test what the storage cannot.
+new EntityBlueprint<Post>(post => post.PostId)
+    .AllowingUnwarpedFiltering()
+
+// The storage narrows by the author, our process by the length.
+recall.Entities<Post>()
+    .Matching(post =>
+        post.AuthorId == authorId && post.Content.Length > 100
+    )
+```
+
+The storage still narrows by every part joined with `&&` that it translates. A condition without such a part reads
+all posts: of 50,000 on Postgres, that takes 45 ms, where the posts of one author take 13 ms. If a read grows
+too slow, we give its query a warp.
+
+Details: [ADR-0074](docs/adr/0074-an-entity-allows-unwarped-filtering-in-its-blueprint.md),
+[ADR-0016](docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md).
+
 ## Postgres
 
 `new PostgresMemory(connection, blueprints)` creates its tables and indexes. We make one per process.

@@ -1,13 +1,18 @@
+using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Memory.Scope;
 using Apia.Tests.Backend;
+using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Scoping;
 using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>Apia's condition language narrows a read to the same entities on every backend and stops a construct outside it with one message.</summary>
+/// <summary>
+/// Apia's condition language narrows a read alike on every backend; a construct outside it stops with one message, or is
+/// filtered where the blueprint allows.
+/// </summary>
 public sealed class ConditionLanguageTests
 {
     [SkippableTheory]
@@ -272,7 +277,7 @@ public sealed class ConditionLanguageTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(ConditionVerifyingMemoriesBundle))]
     public void Entities_Matching_NamesTheConstruct_WhenTheConditionComparesAMemberOfAMember(
         IFreshMemories memories
     ) =>
@@ -282,7 +287,8 @@ public sealed class ConditionLanguageTests
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
-            "and work the rest out over what the read returns, or give the query a warp.",
+            "and work the rest out over what the read returns, allow unwarped filtering with " +
+            "new EntityBlueprint<Post>(…).AllowingUnwarpedFiltering(), or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
@@ -292,7 +298,7 @@ public sealed class ConditionLanguageTests
         );
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(ConditionVerifyingMemoriesBundle))]
     public void Entities_Matching_NamesTheConstruct_WhenTheConditionCountsOnAMember(IFreshMemories memories) =>
         Assert.Equal(
             "A condition on Post uses Add in (post.LikeCount + 1), which Apia's condition language " +
@@ -300,7 +306,8 @@ public sealed class ConditionLanguageTests
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
-            "and work the rest out over what the read returns, or give the query a warp.",
+            "and work the rest out over what the read returns, allow unwarped filtering with " +
+            "new EntityBlueprint<Post>(…).AllowingUnwarpedFiltering(), or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
@@ -310,7 +317,7 @@ public sealed class ConditionLanguageTests
         );
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(ConditionVerifyingMemoriesBundle))]
     public void Entities_Matching_NamesTheConstruct_WhenTheConditionCallsAMethodOnAMember(
         IFreshMemories memories
     ) =>
@@ -320,7 +327,8 @@ public sealed class ConditionLanguageTests
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
-            "and work the rest out over what the read returns, or give the query a warp.",
+            "and work the rest out over what the read returns, allow unwarped filtering with " +
+            "new EntityBlueprint<Post>(…).AllowingUnwarpedFiltering(), or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
@@ -330,7 +338,7 @@ public sealed class ConditionLanguageTests
         );
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(ConditionVerifyingMemoriesBundle))]
     public void Entities_Matching_NamesTheConstruct_WhenTheConditionAsksALambdaOverTheEntity(
         IFreshMemories memories
     ) =>
@@ -341,7 +349,8 @@ public sealed class ConditionLanguageTests
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
-            "and work the rest out over what the read returns, or give the query a warp.",
+            "and work the rest out over what the read returns, allow unwarped filtering with " +
+            "new EntityBlueprint<Post>(…).AllowingUnwarpedFiltering(), or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
@@ -353,7 +362,7 @@ public sealed class ConditionLanguageTests
         );
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(ConditionVerifyingMemoriesBundle))]
     public void Scoped_Entities_All_NamesTheConstruct_WhenTheScopeStatesSuchACondition(
         IFreshMemories memories
     ) =>
@@ -363,7 +372,8 @@ public sealed class ConditionLanguageTests
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
-            "and work the rest out over what the read returns, or give the query a warp.",
+            "and work the rest out over what the read returns, allow unwarped filtering with " +
+            "new EntityBlueprint<Post>(…).AllowingUnwarpedFiltering(), or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
@@ -427,7 +437,7 @@ public sealed class ConditionLanguageTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(ConditionVerifyingMemoriesBundle))]
     public void Entities_Matching_NamesTheConstruct_WhenTheConditionAsksALambdaOverValues(
         IFreshMemories memories
     )
@@ -441,7 +451,8 @@ public sealed class ConditionLanguageTests
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
-            "and work the rest out over what the read returns, or give the query a warp.",
+            "and work the rest out over what the read returns, allow unwarped filtering with " +
+            "new EntityBlueprint<Post>(…).AllowingUnwarpedFiltering(), or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
@@ -482,7 +493,7 @@ public sealed class ConditionLanguageTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(ConditionVerifyingMemoriesBundle))]
     public void Entities_Matching_NamesTheConstruct_WhenAStringReadIsAskedWithAComparisonRule(
         IFreshMemories memories
     ) =>
@@ -493,7 +504,8 @@ public sealed class ConditionLanguageTests
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
             "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
-            "and work the rest out over what the read returns, or give the query a warp.",
+            "and work the rest out over what the read returns, allow unwarped filtering with " +
+            "new EntityBlueprint<Post>(…).AllowingUnwarpedFiltering(), or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
@@ -564,7 +576,12 @@ public sealed class ConditionLanguageTests
             )
         );
         await branch.Save(
-            new Album(Guid.NewGuid(), "empty", [], DayOfWeek.Friday)
+            new Album(
+                Guid.NewGuid(),
+                "empty",
+                [],
+                DayOfWeek.Friday
+            )
         );
         await branch.Commit();
 
@@ -578,7 +595,7 @@ public sealed class ConditionLanguageTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(ConditionVerifyingMemoriesBundle))]
     public void Entities_Matching_NamesTheConstruct_WhenAnyAsksAComparisonOfTheItem(
         IFreshMemories memories
     ) =>
@@ -593,7 +610,7 @@ public sealed class ConditionLanguageTests
         );
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(ConditionVerifyingMemoriesBundle))]
     public void Entities_Matching_NamesTheConstruct_WhenAnyAsksForAMemberOfTheEntityItself(
         IFreshMemories memories
     ) =>
@@ -619,10 +636,20 @@ public sealed class ConditionLanguageTests
         var days = new HashSet<DayOfWeek> { DayOfWeek.Friday, DayOfWeek.Sunday };
         var branch = memory.NewBranch();
         await branch.Save(
-            new Album(Guid.NewGuid(), "friday", [], DayOfWeek.Friday)
+            new Album(
+                Guid.NewGuid(),
+                "friday",
+                [],
+                DayOfWeek.Friday
+            )
         );
         await branch.Save(
-            new Album(Guid.NewGuid(), "monday", [], DayOfWeek.Monday)
+            new Album(
+                Guid.NewGuid(),
+                "monday",
+                [],
+                DayOfWeek.Monday
+            )
         );
         await branch.Commit();
 
@@ -676,7 +703,12 @@ public sealed class ConditionLanguageTests
         var days = new HashSet<DayOfWeek>();
         var branch = memory.NewBranch();
         await branch.Save(
-            new Album(Guid.NewGuid(), "friday", [], DayOfWeek.Friday)
+            new Album(
+                Guid.NewGuid(),
+                "friday",
+                [],
+                DayOfWeek.Friday
+            )
         );
         await branch.Commit();
 
@@ -685,5 +717,395 @@ public sealed class ConditionLanguageTests
                 .Matching(album => days.Contains(album.Released))
                 .ToListAsync()
         );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
+    public async Task Entities_Matching_FiltersTheEntities_WhenTheConditionComparesAMemberOfAMember(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        await Plant(
+            memory,
+            PostOf("short", 0),
+            PostOf("a longer one", 0)
+        );
+
+        Assert.Equal(
+            ["a longer one"],
+            await memory.Entities<Post>()
+                .Matching(post => post.Content.Length > 5)
+                .Select(post => post.Content)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
+    public async Task Entities_Matching_FiltersTheEntities_WhenTheConditionCountsOnAMember(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        await Plant(
+            memory,
+            PostOf("liked", 7),
+            PostOf("unliked", 1)
+        );
+
+        Assert.Equal(
+            ["liked"],
+            await memory.Entities<Post>()
+                .Matching(post => post.LikeCount + 1 > 4)
+                .Select(post => post.Content)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
+    public async Task Entities_Matching_FiltersTheEntities_WhenTheConditionCallsAMethodOnAMember(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        await Plant(
+            memory,
+            PostOf("liked", 0),
+            PostOf("other", 0)
+        );
+
+        Assert.Equal(
+            ["liked"],
+            await memory.Entities<Post>()
+                .Matching(post => post.Content.ToUpper() == "LIKED")
+                .Select(post => post.Content)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
+    public async Task Entities_Matching_FiltersTheEntities_WhenTheConditionAsksALambdaOverTheEntity(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        await Plant(
+            memory,
+            PostOf("liked", 0),
+            PostOf("other", 0)
+        );
+
+        Assert.Equal(
+            ["liked"],
+            await memory.Entities<Post>()
+                .Matching(post => new[] { "liked" }
+                    .Any(content => content == post.Content)
+                ).Select(post => post.Content)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
+    public async Task Entities_Matching_FiltersTheEntities_WhenTheConditionAsksALambdaOverValues(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var authors = new[] { Guid.Empty, author };
+        await Plant(
+            memory,
+            new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch),
+            PostOf("theirs", 0)
+        );
+
+        Assert.Equal(
+            ["mine"],
+            await memory.Entities<Post>()
+                .Matching(post => post.AuthorId == authors.First(named => named != Guid.Empty))
+                .Select(post => post.Content)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
+    public async Task Entities_Matching_FiltersTheEntities_WhenAStringReadIsAskedWithAComparisonRule(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        await Plant(
+            memory,
+            PostOf("liked", 0),
+            PostOf("unliked", 0)
+        );
+
+        Assert.Equal(
+            ["liked"],
+            await memory.Entities<Post>()
+                .Matching(post => post.Content.StartsWith("li", StringComparison.Ordinal))
+                .Select(post => post.Content)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
+    public async Task Scoped_Entities_All_FiltersTheEntities_WhenTheScopeStatesSuchACondition(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        await Plant(
+            memory,
+            PostOf("mine", 0),
+            PostOf("theirs", 0)
+        );
+
+        Assert.Equal(
+            ["mine"],
+            await memory
+                .Scoped(
+                    new MethodCallingAuthorScopes(Guid.NewGuid())
+                ).Entities<Post>()
+                .All()
+                .Select(post => post.Content)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(AlbumFilteringMemoriesBundle))]
+    public async Task Entities_Matching_FiltersTheEntities_WhenAnyAsksAComparisonOfTheItem(
+        Apia.Test.Shared.Backends.IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory();
+        await Plant(
+            memory,
+            new Album(
+                Guid.NewGuid(),
+                "holding",
+                [
+                    new Track(Guid.NewGuid(), "Dawn")
+                ],
+                DayOfWeek.Friday
+            ),
+            new Album(
+                Guid.NewGuid(),
+                "lacking",
+                [
+                    new Track(Guid.NewGuid(), "Dusk")
+                ],
+                DayOfWeek.Friday
+            )
+        );
+
+        Assert.Equal(
+            ["holding"],
+            await memory.Entities<Album>()
+                .Matching(album => album.Tracks.Any(track => track.Name == "Dawn"))
+                .Select(album => album.Title)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(AlbumFilteringMemoriesBundle))]
+    public async Task Entities_Matching_FiltersTheEntities_WhenAnyAsksForAMemberOfTheEntityItself(
+        Apia.Test.Shared.Backends.IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory();
+        await Plant(
+            memory,
+            new Album(
+                Guid.NewGuid(),
+                "Dawn",
+                [
+                    new Track(Guid.NewGuid(), "Dusk")
+                ],
+                DayOfWeek.Friday
+            ),
+            new Album(
+                Guid.NewGuid(),
+                "Dawn",
+                [],
+                DayOfWeek.Friday
+            ),
+            new Album(
+                Guid.NewGuid(),
+                "Noon",
+                [
+                    new Track(Guid.NewGuid(), "Dusk")
+                ],
+                DayOfWeek.Friday
+            )
+        );
+
+        Assert.Equal(
+            ["Dawn"],
+            await memory.Entities<Album>()
+                .Matching(album => album.Tracks.Any(_ => new[] { "Dawn" }
+                    .Contains(album.Title)
+                )).Select(album => album.Title)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
+    public async Task Entities_Matching_StreamsTheFilteredEntitiesAscendingById(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var posts = Enumerable.Range(0, 12)
+            .Select(index => PostOf($"post number {index}", index))
+            .ToArray();
+        await Plant(memory, posts);
+
+        Assert.Equal(
+            posts.Where(post => post.LikeCount % 2 == 0)
+                .OrderBy(post => post.PostId)
+                .Select(post => post.PostId),
+            await memory.Entities<Post>()
+                .Matching(post => post.LikeCount % 2 == 0)
+                .Select(post => post.PostId)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
+    public async Task BranchEntities_Matching_FiltersTheStoredAndTheStagedEntities(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var stored = PostOf("a stored long one", 0);
+        var staged = PostOf("a staged long one", 0);
+        await Plant(
+            memory,
+            stored,
+            PostOf("short", 0)
+        );
+        var branch = memory.NewBranch();
+        await branch.Save(staged);
+        await branch.Save(
+            PostOf("tiny", 0)
+        );
+
+        Assert.Equal(
+            new[] { stored, staged }
+                .OrderBy(post => post.PostId)
+                .Select(post => post.Content),
+            await branch.Entities<Post>()
+                .Matching(post => post.Content.Length > 5)
+                .Select(post => post.Content)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
+    public async Task Commit_ReportsStaleNamingTheRead_WhenAnotherBranchChangedWhatTheBranchFiltered(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var askingBranch = memory.NewBranch();
+        await askingBranch.Entities<Post>()
+            .Matching(post => post.Content.Length > 5)
+            .ToListAsync();
+        var meddlingBranch = memory.NewBranch();
+        await meddlingBranch.Save(
+            PostOf("a long thought", 0)
+        );
+        await meddlingBranch.Commit();
+        await askingBranch.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+
+        Assert.Equal(
+            "MatchingEntitiesQuery { Entity = Apia.Tests.Entities.Post, Conditions = [post => (post.Content.Length > 5)] }",
+            await askingBranch.Commit()
+                .Match(
+                    _ => "Committed",
+                    stale => stale.Answers.Single().Query
+                )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(ConditionVerifyingMemoriesBundle))]
+    public async Task Entities_Matching_ReadsTheStoreByThePartInTheLanguageAlone_WhenTheBlueprintAllowsFiltering(
+        IFreshMemories memories
+    )
+    {
+        var askedConditions = new List<string>();
+        var author = Guid.NewGuid();
+        await memories
+            .Memory(
+                new EmptyWarps(),
+                [
+                    new ConditionNotingFeature(askedConditions),
+                    new UnwarpedFilteringFeature()
+                ]
+            ).Entities<Post>()
+            .Matching(post => post.AuthorId == author && post.Content.Length > 100)
+            .ToListAsync();
+
+        Assert.Equal(
+            [$"post => (post.AuthorId == {author})"],
+            askedConditions.Distinct()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(ConditionVerifyingMemoriesBundle))]
+    public async Task Entities_Matching_ReadsAllEntities_WhenNoPartIsInTheLanguage(IFreshMemories memories)
+    {
+        var allReads = new List<Type>();
+        await memories
+            .Memory(
+                new EmptyWarps(),
+                [
+                    new AllReadNotingFeature(allReads),
+                    new UnwarpedFilteringFeature()
+                ]
+            ).Entities<Post>()
+            .Matching(post => post.Content.Length > 100)
+            .ToListAsync();
+
+        Assert.Contains(typeof(Post), allReads);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(ConditionVerifyingMemoriesBundle))]
+    public async Task BranchEntities_Matching_NamesTheConstruct_WhenTheConditionComparesAMemberOfAMember(
+        IFreshMemories memories
+    ) =>
+        Assert.StartsWith(
+            "A condition on Post uses MemberAccess in post.Content.Length, which Apia's condition language",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                    await memories.Memory(new EmptyWarps())
+                        .NewBranch()
+                        .Entities<Post>()
+                        .Matching(post => post.Content.Length > 5)
+                        .ToListAsync()
+                )
+            ).Message
+        );
+
+    /// <summary>A post of a new author with the content and the likes.</summary>
+    private static Post PostOf(string content, int likes) =>
+        new(Guid.NewGuid(), Guid.NewGuid(), content, likes, DateTime.UnixEpoch);
+
+    /// <summary>Commits the entities to the memory.</summary>
+    private static async Task Plant<T>(Apia.Memory.IMemory memory, params T[] entities)
+    {
+        var branch = memory.NewBranch();
+        foreach (var entity in entities)
+            await branch.Save(entity);
+        await branch.Commit();
     }
 }

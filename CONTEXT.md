@@ -73,8 +73,13 @@ _Avoid_: Vault, repository
 
 **Condition**:
 A rule that picks the entities a read returns: `post.AuthorId == author`. Every backend answers a condition in Apia's
-**Condition language** alike; a sifting memory answers every other one too.
+**Condition language** alike, and an entity that allows **Unwarped filtering** answers every other one too.
 _Avoid_: Predicate, filter, expression, where clause
+
+**Unwarped filtering**:
+A read loads what the backend narrows by the **Condition language** and tests the rest of a **Condition** in the
+app. An entity allows it in its **Blueprint**: `.AllowingUnwarpedFiltering()`.
+_Avoid_: Sifting, in-memory filtering
 
 **Store**:
 The persistence of one **Entity** in one backend, committing in its memory's one transaction.

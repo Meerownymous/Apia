@@ -17,8 +17,8 @@ public interface IEntities<T>
 
     /// <summary>Every entity satisfying all given conditions, ascending by id; every one when none is given.</summary>
     /// <remarks>
-    /// A construct outside Apia's condition language throws with a message naming it, as does a read of a
-    /// <see cref="Blobs.IBlob{T}"/>; see docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md.
+    /// A construct outside Apia's condition language throws, naming it, unless the entity allows unwarped filtering
+    /// (docs/adr/0074); a read of a <see cref="Blobs.IBlob{T}"/> throws too.
     /// </remarks>
     IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 }
