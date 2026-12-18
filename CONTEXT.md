@@ -22,7 +22,8 @@ The plan of a **Memory**: each **Entity** with its id, its **Indexes** and its *
 _Avoid_: Mapping, schema, registration, model, setup, configuration
 
 **Feature**:
-A service a **Memory** gives an **Entity** on top of storing it: `BlobFeature` keeps its blobs (`IFeature`).
+A service a **Memory** gives an **Entity** on top of storing it: `BlobFeature` keeps its blobs, `SeldomWrittenFeature`
+answers a read of all of them again (`IFeature`).
 _Avoid_: Plugin, extension, capability
 
 **Index**:
@@ -134,6 +135,11 @@ A **Question** whose answer differs at commit, named by its query as the query p
 Stands for everything stored of one **Entity** (`Revision<Post>` for all posts), written anew by every commit that
 writes one; a **Question** is asked again where a revision of its entities moved
 ([ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md)).
+
+**Commit count**:
+How many commits have written one seldom written **Entity**, raised by its store as each of them writes it (`ICommitCounts`)
+([ADR-0071](docs/adr/0071-a-commit-counts-the-commits-of-each-entity.md)).
+_Avoid_: Counter, version of the whole
 
 **Absent**:
 An id a branch read as empty, remembered so that an entity arriving under it makes the commit **Stale**.

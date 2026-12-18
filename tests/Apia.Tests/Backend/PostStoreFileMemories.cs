@@ -1,3 +1,4 @@
+using Apia.Memory.Blueprint;
 using Apia.File;
 using Apia.Identity;
 using Apia.Memory.Blobs;
@@ -15,16 +16,20 @@ public sealed class PostStoreFileMemories : IFreshMemories
     public IMemory Memory(IWarps warps) => Memory(warps, Contents());
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
-        Composed(Fresh(), warps, Contents(), posts => posts.With(_ => store));
+        ExampleMemory(Fresh(), warps, Contents(), posts => posts.With(_ => store), []);
 
-    public IMemory Memory(IWarps warps, IContents contents) => Composed(Fresh(), warps, contents, posts => posts);
+    public IMemory Memory(IWarps warps, IContents contents) =>
+        ExampleMemory(Fresh(), warps, contents, posts => posts, []);
 
-    /// <summary>A memory under the directory, its added stores made of the post store, keeping raw data in the given contents.</summary>
-    private static IMemory Composed(
+    public IMemory Memory(IWarps warps, IFeature[] postFeatures) => ExampleMemory(Fresh(), warps, Contents(), posts => posts, postFeatures);
+
+    /// <summary>A memory under the directory, its added stores made of the post store and its stores decorated.</summary>
+    private static IMemory ExampleMemory(
         string directory,
         IWarps warps,
         IContents contents,
-        Func<IChangeStagingStores<IFileChangeSet>, IChangeStagingStores<IFileChangeSet>> postStoreAsStores
+        Func<IChangeStagingStores<IFileChangeSet>, IChangeStagingStores<IFileChangeSet>> postStoreAsStores,
+        IFeature[] postFeatures
     ) =>
         new DeterminismVerifyingMemory(
             new FileMemory(
@@ -33,7 +38,7 @@ public sealed class PostStoreFileMemories : IFreshMemories
                 postStoreAsStores(
                     PostStore(directory)
                 ),
-                new ExampleBlueprint(contents)
+                new ExampleBlueprint(contents, postFeatures)
             )
         );
 

@@ -203,9 +203,8 @@ public sealed class StoreBranch(
     /// <summary>The changes of everything but revisions.</summary>
     private static IReadOnlyCollection<Changed> WithoutRevisions(IReadOnlyCollection<Changed> changes) =>
         changes
-            .Where(change => !IsRevision(change.Entity))
-            .ToList();
-
-    private static bool IsRevision(Type entity) =>
-        entity.IsGenericType && entity.GetGenericTypeDefinition() == typeof(Revision<>);
+            .Where(change =>
+                !new IsRevision(change.Entity)
+                    .Holds()
+            ).ToList();
 }

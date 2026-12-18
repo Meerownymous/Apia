@@ -4,6 +4,7 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Apia.Postgres;
+using Apia.Ram;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Query;
@@ -35,13 +36,36 @@ public sealed class BundlingCommitTests
             await Outcomes(
                 documents,
                 new WriteNotingCommit(
-                    new PostgresCommit(documents, new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>()),
+                    SeldomWrittenPostCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                     writes
                 ),
                 new EmptyChangeStagingStores<IDocumentSession>(),
                 writes,
                 [NewPostSaved, NewPostSaved, NewPostSaved, NewPostSaved]
             )
+        );
+    }
+
+    [SkippableFact]
+    public async Task Commit_RaisesTheCountOfPosts_OnceForEachMemberOfTheBundle()
+    {
+        var documents = Documents();
+        var writes = new List<int>();
+        var outcomes = await Outcomes(
+            documents,
+            new WriteNotingCommit(
+                SeldomWrittenPostCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
+                writes
+            ),
+            new EmptyChangeStagingStores<IDocumentSession>(),
+            writes,
+            [NewPostSaved, NewPostSaved]
+        );
+
+        // One write of two posts and their two revisions shows that both members went as one bundle.
+        Assert.Equal(
+            ("4", 2L),
+            (outcomes.Writes, await PostCommitCount(documents))
         );
     }
 
@@ -58,7 +82,7 @@ public sealed class BundlingCommitTests
                 await Outcomes(
                     documents,
                     new WriteNotingCommit(
-                        new PostgresCommit(documents, new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>()),
+                        SeldomWrittenPostCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                         writes
                     ),
                     new EmptyChangeStagingStores<IDocumentSession>(),
@@ -95,7 +119,7 @@ public sealed class BundlingCommitTests
                     documents,
                     new PostRefusingCommit(
                         new WriteNotingCommit(
-                            new PostgresCommit(documents, new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>()),
+                            SeldomWrittenPostCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                             writes
                         ),
                         poisoned.PostId
@@ -126,7 +150,7 @@ public sealed class BundlingCommitTests
                 await Outcomes(
                     documents,
                     new WriteNotingCommit(
-                        new PostgresCommit(documents, new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>()),
+                        SeldomWrittenPostCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                         writes
                     ),
                     new EmptyChangeStagingStores<IDocumentSession>(),
@@ -163,7 +187,7 @@ public sealed class BundlingCommitTests
                 await Outcomes(
                     documents,
                     new WriteNotingCommit(
-                        new PostgresCommit(documents, new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>()),
+                        SeldomWrittenPostCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                         writes
                     ),
                     new EmptyChangeStagingStores<IDocumentSession>(),
@@ -188,7 +212,7 @@ public sealed class BundlingCommitTests
             await Outcomes(
                 documents,
                 new WriteNotingCommit(
-                    new PostgresCommit(documents, new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>()),
+                    SeldomWrittenPostCommit(documents, new EmptyChangeStagingStores<IDocumentSession>()),
                     writes
                 ),
                 new EmptyChangeStagingStores<IDocumentSession>(),
@@ -218,7 +242,7 @@ public sealed class BundlingCommitTests
                 documents,
                 new WriteNotingCommit(
                     new ConnectionLosingCommit(
-                        new PostgresCommit(documents, new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>())
+                        SeldomWrittenPostCommit(documents, new EmptyChangeStagingStores<IDocumentSession>())
                     ),
                     writes
                 ),
@@ -249,7 +273,9 @@ public sealed class BundlingCommitTests
                             documents
                         ),
                         new ExampleIdentities(),
-                        new EmptyChangeStagingStores<IDocumentSession>()
+                        new EmptyChangeStagingStores<IDocumentSession>(),
+                        new ExampleBlueprint(),
+                        new PostgresCountTable(documents)
                     ),
                     new EmptyChangeStagingStores<IDocumentSession>(),
                     [],
@@ -277,7 +303,7 @@ public sealed class BundlingCommitTests
             await Outcomes(
                 documents,
                 new WriteNotingCommit(
-                    new PostgresCommit(documents, new ExampleIdentities(), addedStores),
+                    SeldomWrittenPostCommit(documents, addedStores),
                     writes
                 ),
                 addedStores,
@@ -404,11 +430,41 @@ public sealed class BundlingCommitTests
         var branch = new StoreMemorizing(
             new PostgresStores(documents.LightweightSession(), new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>()),
             new ExampleIdentities(),
-            new PostgresCommit(documents, new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>())
+            SeldomWrittenPostCommit(documents, new EmptyChangeStagingStores<IDocumentSession>())
         ).NewBranch();
         await branch.Save(post);
         await branch.Commit();
         return post;
+    }
+
+    /// <summary>The commit count of posts in the documents.</summary>
+    private static async Task<long> PostCommitCount(IDocumentStore documents)
+    {
+        await using var session = documents.LightweightSession();
+        return await new PostgresCountTable(documents)
+            .Count<Post>(session);
+    }
+
+    /// <summary>The commit of a Postgres memory of seldom written posts into the documents.</summary>
+    private static ICommit SeldomWrittenPostCommit(
+        IDocumentStore documents, IChangeStagingStores<IDocumentSession> changeStagingStores
+    )
+    {
+        // The table that the commit creates is the one it raises in, so the raise sees it standing.
+        var table = new PostgresCountTable(documents);
+        return new CountTableCreatingCommit(
+            table,
+            new PostgresCommit(
+                documents,
+                new ExampleIdentities(),
+                changeStagingStores,
+                new ExampleBlueprint(
+                    new RamContents(),
+                    [new SeldomWrittenFeature()]
+                ),
+                table
+            )
+        );
     }
 
     private static Post NewPost() => new(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);

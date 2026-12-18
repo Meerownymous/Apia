@@ -8,6 +8,7 @@ using Apia.Memory.Entities;
 using Apia.Memory.Store;
 using Apia.Memory;
 using Apia.Query;
+using Apia.Memory.Branch.Counts;
 
 namespace Apia.File;
 
@@ -19,7 +20,14 @@ public sealed class FileMemory(
     : MemoryEnvelope(
         new ImprintedMemory(
             warps,
-            (identities, indexes) => StoreMemory(directory, identities, indexes, changeStagingStores),
+            (identities, indexes) =>
+                StoreMemory(
+                    directory,
+                    identities,
+                    indexes,
+                    changeStagingStores,
+                    new JoinedBlueprint(blueprints)
+                ),
             blueprints
         )
     )
@@ -44,7 +52,8 @@ public sealed class FileMemory(
         string directory,
         IIdentities identities,
         IIndexes indexes,
-        IChangeStagingStores<IFileChangeSet> changeStagingStores
+        IChangeStagingStores<IFileChangeSet> changeStagingStores,
+        IBlueprint blueprint
     )
     {
         var commits = new DirectoryGuard(
@@ -78,13 +87,46 @@ public sealed class FileMemory(
         var addedStores = new RememberingChangeStagingStores<IFileChangeSet>(
             new PublicationFinishingStagingStores(changeStagingStores, readers)
         );
-        var verifyingStores = new IdentityVerifyingStores(
+        var readStores = new IdentityVerifyingStores(
             identities,
             new OwnAndAddedStores<IFileChangeSet>(
                 new FileStores(directory, identities, indexes, changeSet, readers),
                 addedStores,
                 changeSet
             )
+        );
+        // A commit holds the directory alone, and every publication runs within one. So its own stores read without the
+        // turn of the readers: the guard they get is theirs alone.
+        var commitStores = new OwnAndAddedStores<IFileChangeSet>(
+            new FileStores(
+                directory,
+                identities,
+                indexes,
+                changeSet,
+                new ProcessGuard(
+                    new SemaphoreSlim(1, 1)
+                )
+            ),
+            addedStores,
+            changeSet
+        );
+        var readCounts = new StoreCommitCounts(
+            CountStore(directory, changeSet, readers)
+        );
+        var commitCounts = new StoreCommitCounts(
+            CountStore(
+                directory,
+                changeSet,
+                new ProcessGuard(
+                    new SemaphoreSlim(1, 1)
+                )
+            )
+        );
+        // A read writes nothing, so its counts are never raised.
+        var verifyingStores = blueprint.Imprinted(
+            readStores,
+            new StoreCountedReads(readStores, readCounts),
+            readCounts
         );
         return new AsMemory(
             new AsRecall(
@@ -103,21 +145,12 @@ public sealed class FileMemory(
                         commits,
                         new FilePublishingCommit(
                             changeSet,
-                            // A commit holds the directory alone, and every publication runs within one. So its own
-                            // stores read without the turn of the readers: the guard they get is theirs alone.
                             new StoreCommit(
-                                new OwnAndAddedStores<IFileChangeSet>(
-                                    new FileStores(
-                                        directory,
-                                        identities,
-                                        indexes,
-                                        changeSet,
-                                        new ProcessGuard(
-                                            new SemaphoreSlim(1, 1)
-                                        )
-                                    ),
-                                    addedStores,
-                                    changeSet
+                                // The stores of a seldom written entity raise its count in the change set of the commit.
+                                blueprint.Imprinted(
+                                    commitStores,
+                                    new StoreCountedReads(commitStores, commitCounts),
+                                    commitCounts
                                 )
                             )
                         )
@@ -126,4 +159,13 @@ public sealed class FileMemory(
             )
         );
     }
+
+    /// <summary>The store of the commit counts under the directory.</summary>
+    private static IStore<CommitCount> CountStore(string directory, IFileChangeSet changeSet, IGuard guard) =>
+        new FileStore<CommitCount>(
+            new AsIdentity<CommitCount>(count => count.Id),
+            changeSet,
+            guard,
+            new IndexedEntityFiles<CommitCount>(directory, new SystemTextEntityJson<CommitCount>())
+        );
 }

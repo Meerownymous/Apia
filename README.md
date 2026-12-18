@@ -686,6 +686,34 @@ var nightly = recall.Entities<Poster>()
 We read and search the details like every other entity. With the `BlobFeature` we say where the raw data lies. Details:
 [ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md).
 
+### A seldom written entity is read once
+
+If we read all posts all day and write them now and then, we mark them as seldom written. The memory then
+answers a read of all posts again, until a commit writes a post.
+
+```csharp
+// We let the memory answer all posts again, until a commit writes one.
+new EntityBlueprint<Post>(post => post.PostId)
+    .SeldomWritten()
+```
+
+A read of all 1,000 posts takes 0.55 ms on Postgres, where it took 2.6 ms. The memory only asks how many commits wrote
+posts. The store of posts counts the commits that write into it, so every other commit costs nothing more.
+
+We do not want a memory to answer old posts if another memory over our storage wrote new ones. So every memory over
+that storage marks posts as seldom written:
+
+```csharp
+// A memory without it would write posts uncounted.
+var posts = new EntityBlueprint<Post>(post => post.PostId)
+    .SeldomWritten();
+var reading = new PostgresMemory(connection, posts);
+var writing = new PostgresMemory(connection, posts);
+```
+
+Details: [ADR-0071](docs/adr/0071-a-commit-counts-the-commits-of-each-entity.md),
+[ADR-0072](docs/adr/0072-a-store-remembers-its-answers-while-the-commit-count-stands.md).
+
 ## Postgres
 
 `new PostgresMemory(connection, blueprints)` creates its tables and indexes. We make one per process.

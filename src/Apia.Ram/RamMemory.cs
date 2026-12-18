@@ -9,6 +9,7 @@ using Apia.Memory.Entities;
 using Apia.Memory.Store;
 using Apia.Memory;
 using Apia.Query;
+using Apia.Memory.Branch.Counts;
 
 namespace Apia.Ram;
 
@@ -17,7 +18,13 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
     : MemoryEnvelope(
         new ImprintedMemory(
             warps,
-            (identities, indexes) => StoreMemory(identities, indexes, changeStagingStores),
+            (identities, indexes) =>
+                StoreMemory(
+                    identities,
+                    indexes,
+                    changeStagingStores,
+                    new JoinedBlueprint(blueprints)
+                ),
             blueprints
         )
     )
@@ -38,7 +45,8 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
     private static IMemory StoreMemory(
         IIdentities identities,
         IIndexes indexes,
-        IChangeStagingStores<IWritingChangeSet> changeStagingStores
+        IChangeStagingStores<IWritingChangeSet> changeStagingStores,
+        IBlueprint blueprint
     )
     {
         var publication = new StrongBox<Task>(Task.CompletedTask);
@@ -48,12 +56,17 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
         );
         var ownStores = new RamStores(identities, indexes, changeSet);
         var addedStores = new RememberingChangeStagingStores<IWritingChangeSet>(changeStagingStores);
+        var commitStores = new OwnAndAddedStores<IWritingChangeSet>(ownStores, addedStores, changeSet);
         var commits = new ProcessGuard(
             new SemaphoreSlim(1, 1)
         );
+        var countStore = new RamStore<CommitCount>(
+            new AsIdentity<CommitCount>(count => count.Id),
+            changeSet
+        );
         // The stores of the memory itself change in a publication alone. An added store may change at any point of a
         // commit, so its reads take the turn of the commits.
-        var verifyingStores = new IdentityVerifyingStores(
+        var readStores = new IdentityVerifyingStores(
             identities,
             new OwnAndAddedStores<IWritingChangeSet>(
                 new TurnTakingStores(
@@ -63,6 +76,19 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
                 new TurnTakingStagingStores<IWritingChangeSet>(commits, addedStores),
                 changeSet
             )
+        );
+        var readCounts = new StoreCommitCounts(
+            new TurnTakingStore<CommitCount>(
+                new PublicationAwaitingGuard(publication),
+                countStore
+            )
+        );
+        var commitCounts = new StoreCommitCounts(countStore);
+        // A read writes nothing, so its counts are never raised.
+        var verifyingStores = blueprint.Imprinted(
+            readStores,
+            new StoreCountedReads(readStores, readCounts),
+            readCounts
         );
         return new AsMemory(
             new AsRecall(
@@ -76,7 +102,12 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
                     new WritingPublishingCommit(
                         changeSet,
                         new StoreCommit(
-                            new OwnAndAddedStores<IWritingChangeSet>(ownStores, addedStores, changeSet)
+                            // The stores of a seldom written entity raise its count in the change set of the commit.
+                            blueprint.Imprinted(
+                                commitStores,
+                                new StoreCountedReads(commitStores, commitCounts),
+                                commitCounts
+                            )
                         )
                     )
                 )

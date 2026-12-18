@@ -28,6 +28,11 @@ fetched while restore is blocked.
 without a restart. The decision is the user's: ask for it, and say plainly that no test runs until it
 is made.
 
+## The Terminal panel runs the suite
+
+In Claude Code the Terminal panel runs outside the sandbox: the suite runs there, and `docker start apia-pg` starts a
+container made before. A fresh worktree needs one `dotnet restore` first, with `api.nuget.org` allowed.
+
 ## Postgres is skipped unless a database is running
 
 `APIA_POSTGRES_CONNECTION` names the database the Postgres third of the contract suite runs against.

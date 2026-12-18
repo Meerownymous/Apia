@@ -9,6 +9,7 @@ to the forms and the limits.
 - A sentence carries one statement and twenty-five words at most.
 - A sentence states a fact in the affirmative. The forms "X, not Y", "X rather than Y" and "X statt Y" are out. Where
   the excluded half carries information, it is a fact of its own. A quotation keeps its source's words.
+- A sentence gives what was asked. A claim about the care behind it, such as "really solved" or "checked twice", goes.
 - The simple word wins: "is", "has", "reads", "gives" before "states", "carries", "stands", "hands".
 - An example takes the place of an explanation.
 - "We" are the reader and the writer, side by side at one keyboard. We build the app of Ada and Bob, and we use Apia for
@@ -153,6 +154,7 @@ package. `AGENTS.md` is a copy from the day the project began.
   storage technology carries it until the memory. A storage that is replaced is a muted orange, and a picture
   says storage where the text says backend. A use case that is broken is grey and cracked.
 - One or two sentences below a picture say what it shows.
+- A picture of a flow or a composition draws the object that a helper such as `AsRecall` wraps, in the helper's place.
 - Numbers tell the reader what they gain: an app of a typical size stands ahead of a measurement. What is calculated
   says so in the picture, with its assumptions. The words are plain, for readers of English as a second language.
 - A number in a picture carries its unit: `2,600 saves/s`, and a time a stopwatch ahead of it: `⏱️ 2 s`.

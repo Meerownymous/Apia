@@ -1,3 +1,4 @@
+using Apia.Memory.Blueprint;
 using Apia.Identity;
 using Apia.Memory.Blobs;
 using Apia.Memory.Store;
@@ -15,21 +16,29 @@ public sealed class PostStoreRamMemories : IFreshMemories
     public IMemory Memory(IWarps warps) => Memory(warps, new RamContents());
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
-        Composed(
+        ExampleMemory(
             warps,
             new RamContents(),
             PostStore()
-                .With(_ => store)
+                .With(_ => store),
+            []
         );
 
-    public IMemory Memory(IWarps warps, IContents contents) => Composed(warps, contents, PostStore());
+    public IMemory Memory(IWarps warps, IContents contents) => ExampleMemory(warps, contents, PostStore(), []);
 
-    private static IMemory Composed(IWarps warps, IContents contents, IChangeStagingStores<IWritingChangeSet> changeStagingStores) =>
+    public IMemory Memory(IWarps warps, IFeature[] postFeatures) => ExampleMemory(warps, new RamContents(), PostStore(), postFeatures);
+
+    private static IMemory ExampleMemory(
+        IWarps warps,
+        IContents contents,
+        IChangeStagingStores<IWritingChangeSet> changeStagingStores,
+        IFeature[] postFeatures
+    ) =>
         new DeterminismVerifyingMemory(
             new RamMemory(
                 warps,
                 changeStagingStores,
-                new ExampleBlueprint(contents)
+                new ExampleBlueprint(contents, postFeatures)
             )
         );
 

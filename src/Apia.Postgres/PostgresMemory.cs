@@ -143,7 +143,8 @@ public sealed class PostgresMemory : MemoryEnvelope
                             )
                         ),
                         commits,
-                        changeStagingStores
+                        changeStagingStores,
+                        new JoinedBlueprint(blueprints)
                     ),
                 blueprints
             )
@@ -214,7 +215,8 @@ public sealed class PostgresMemory : MemoryEnvelope
                         indexes,
                         idMembers,
                         indexMembers,
-                        changeStagingStores
+                        changeStagingStores,
+                        blueprint
                     ),
                 blueprint
             )
@@ -312,7 +314,8 @@ public sealed class PostgresMemory : MemoryEnvelope
         IIndexes indexes,
         IDictionary<Type, MemberInfo> members,
         IDictionary<Type, IReadOnlyCollection<IReadOnlyList<MemberInfo>>> indexMembers,
-        IChangeStagingStores<IDocumentSession> changeStagingStores
+        IChangeStagingStores<IDocumentSession> changeStagingStores,
+        IBlueprint blueprint
     ) =>
         StoreMemory(
             documents,
@@ -329,7 +332,8 @@ public sealed class PostgresMemory : MemoryEnvelope
                     indexMembers,
                     changeStagingStores
                 )
-            )
+            ),
+            blueprint
         );
 
     /// <summary>
@@ -341,21 +345,48 @@ public sealed class PostgresMemory : MemoryEnvelope
         IDocumentStore memorizingDocuments,
         IIdentities identities,
         IGuard commits,
-        IChangeStagingStores<IDocumentSession> changeStagingStores
+        IChangeStagingStores<IDocumentSession> changeStagingStores,
+        IBlueprint blueprint
     )
     {
         // A decision rests on what the branch reads, so the branch reads where it commits, and a stale commit asks its
         // reads again there.
         var stores = ReadOnlyStores(memorizingDocuments, memorizingDocuments, identities, changeStagingStores);
+        var countTable = new PostgresCountTable(memorizingDocuments);
+        var recallCountTable = new PostgresCountTable(recallDocuments);
+        // A read writes nothing, so the counts its stores get are never raised.
         return new AsMemory(
             new AsRecall(
                 new AllStoredEntities(
-                    // A replica takes no table, so the primary creates each missing one, and replication carries it over.
-                    ReadOnlyStores(recallDocuments, memorizingDocuments, identities, changeStagingStores)
+                    blueprint.Imprinted(
+                        // A replica takes no table, so the primary creates each missing one, and replication carries it
+                        // over.
+                        ReadOnlyStores(recallDocuments, memorizingDocuments, identities, changeStagingStores),
+                        new PostgresCountedReads(
+                            recallDocuments,
+                            session => SessionStores(session, memorizingDocuments, identities, changeStagingStores),
+                            recallCountTable
+                        ),
+                        new PostgresCommitCounts(
+                            recallDocuments.LightweightSession(),
+                            recallCountTable
+                        )
+                    )
                 )
             ),
             new StoreMemorizing(
-                stores,
+                blueprint.Imprinted(
+                    stores,
+                    new PostgresCountedReads(
+                        memorizingDocuments,
+                        session => SessionStores(session, memorizingDocuments, identities, changeStagingStores),
+                        countTable
+                    ),
+                    new PostgresCommitCounts(
+                        memorizingDocuments.LightweightSession(),
+                        countTable
+                    )
+                ),
                 identities,
                 new RetryingCommit(
                     stores,
@@ -364,7 +395,16 @@ public sealed class PostgresMemory : MemoryEnvelope
                         new BundlingCommit(
                             memorizingDocuments,
                             changeStagingStores,
-                            new PostgresCommit(memorizingDocuments, identities, changeStagingStores)
+                            new CountTableCreatingCommit(
+                                countTable,
+                                new PostgresCommit(
+                                    memorizingDocuments,
+                                    identities,
+                                    changeStagingStores,
+                                    blueprint,
+                                    countTable
+                                )
+                            )
                         )
                     )
                 )
@@ -391,6 +431,21 @@ public sealed class PostgresMemory : MemoryEnvelope
                     identities,
                     changeStagingStores
                 )
+            )
+        );
+
+    /// <summary>The stores that read Marten's tables through the session, each missing table created ahead.</summary>
+    private static IStores SessionStores(
+        IDocumentSession session,
+        IDocumentStore memorizingDocuments,
+        IIdentities identities,
+        IChangeStagingStores<IDocumentSession> changeStagingStores
+    ) =>
+        new IdentityVerifyingStores(
+            identities,
+            new TableCreatingStores(
+                memorizingDocuments,
+                new PostgresStores(session, identities, changeStagingStores)
             )
         );
 
