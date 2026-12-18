@@ -36,8 +36,7 @@ than one.
 
 - A check of the reads in the process: the transaction waits for it.
 - No reset of a pooled connection: an added store may leave settings behind.
-- Read committed isolation: two commits could pass each other's reads
-  ([ADR-0073](0073-a-postgres-commit-that-read-nothing-stays-serializable.md)).
+- Read committed isolation: two commits could pass each other's reads.
 
 ## Measured
 
@@ -67,3 +66,5 @@ commit 1,1 ms. Raw Npgsql with the same commands, a second:
 | `COMMIT` in the batch, no reset | 1 702 | 6 058 | 7 253 |
 
 - Prepared statements given up at each refusal: 2 965 commits a second at 64 writers, against 4 130 kept.
+- A commit that read nothing committed as fast serializable as at read committed: 8 816 against 8 884 a second at eight
+  writers, on f4028200 ([#86](https://github.com/Meerownymous/Apia/issues/86#issuecomment-7827353702)).
