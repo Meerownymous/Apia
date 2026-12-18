@@ -143,6 +143,77 @@ public sealed class DatabaseGuardTests
         );
     }
 
+    [SkippableFact]
+    public async Task Run_HoldsAllItsTurnsThroughOneConnection()
+    {
+        var connection = RequiredConnection();
+        var holder = $"apia-holder-{Guid.NewGuid():N}";
+        await using var holderDatabase = NpgsqlDataSource.Create($"{connection};Application Name={holder}");
+        await using var database = NpgsqlDataSource.Create(connection);
+        var guard = new DatabaseGuard(holderDatabase, $"commits-{Guid.NewGuid():N}", 4);
+        var stopped = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var taken = Enumerable.Range(0, 4)
+            .Select(_ => new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously))
+            .ToArray();
+        var holding = taken.Select(each =>
+            guard.Run(async () =>
+            {
+                each.SetResult();
+                await stopped.Task;
+                return 0;
+            })
+        ).ToArray();
+        await Task.WhenAll(
+            taken.Select(each => each.Task)
+        );
+        await using var counting = database.CreateCommand(
+            $"select count(*) from pg_stat_activity where application_name = '{holder}'"
+        );
+        await using var rows = await counting.ExecuteReaderAsync();
+        await rows.ReadAsync();
+        var connections = rows.GetInt64(0);
+        stopped.SetResult();
+        await Task.WhenAll(holding);
+
+        Assert.Equal(1L, connections);
+    }
+
+    [SkippableFact]
+    public async Task Run_GivesATurnToAnotherProcess_WhileItsOwnCallersKeepItBusy()
+    {
+        var connection = RequiredConnection();
+        var name = $"commits-{Guid.NewGuid():N}";
+        await using var busyDatabase = NpgsqlDataSource.Create(connection);
+        await using var otherDatabase = NpgsqlDataSource.Create(connection);
+        var busy = new DatabaseGuard(busyDatabase, name, 1);
+        using var stop = new CancellationTokenSource();
+        var working = Enumerable.Range(0, 4)
+            .Select(_ =>
+                Task.Run(async () =>
+                {
+                    while (!stop.IsCancellationRequested)
+                        await busy.Run(async () =>
+                        {
+                            await Task.Delay(1);
+                            return 0;
+                        });
+                })
+            ).ToArray();
+        await Task.Delay(200);
+        var other = new DatabaseGuard(otherDatabase, name, 1)
+            .Run(() => Task.FromResult(true));
+        var first = await Task.WhenAny(
+            other,
+            Task.Delay(
+                TimeSpan.FromSeconds(5)
+            )
+        );
+        stop.Cancel();
+        await Task.WhenAll(working);
+
+        Assert.Same(other, first);
+    }
+
     /// <summary>The connection string of the test database, the test skipped where none is set.</summary>
     private static string RequiredConnection()
     {

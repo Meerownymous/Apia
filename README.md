@@ -795,9 +795,9 @@ var inPostgres = new PostgresMemory(
 );
 ```
 
-A process that stops gives its turn back. A commit pays two round trips for the turn, so we commit a third to
-43 % as fast as with a `ProcessGuard`
-([ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)).
+One process commits as fast as with a `ProcessGuard`, and a process that stops gives its turn back. If we know that
+four processes run, we hand each a gate of five, `new SemaphoreSlim(5, 5)`, as a fourth argument
+([ADR-0073](docs/adr/0073-a-turn-on-a-database-stays-with-the-process-that-uses-it.md)).
 
 Pool sizes and settings: [ADR-0027](docs/adr/0027-a-postgres-memory-is-composed-from-a-connection-string.md),
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md).
