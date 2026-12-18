@@ -36,7 +36,8 @@ than one.
 
 - A check of the reads in the process: the transaction waits for it.
 - No reset of a pooled connection: an added store may leave settings behind.
-- Read committed isolation: two commits could pass each other's reads.
+- Read committed isolation: two commits could pass each other's reads
+  ([ADR-0073](0073-a-postgres-commit-that-read-nothing-stays-serializable.md)).
 
 ## Measured
 
