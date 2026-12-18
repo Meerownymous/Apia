@@ -2,7 +2,7 @@
 
 Write a use case once. Run it in RAM, on files or on Postgres.
 
-Apia is a storage library for .NET 9, built of small objects that you compose.
+Apia is a storage library for .NET 10, built of small objects that you compose.
 
 ## Why Apia?
 

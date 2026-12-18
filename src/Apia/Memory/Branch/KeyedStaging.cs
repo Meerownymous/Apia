@@ -21,21 +21,23 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
                 new HashSet<Guid>(),
                 new Dictionary<Guid, Guid>(),
                 new HashSet<Guid>()
-            )
+            ),
+            new ShapeRememberingConditions<T>()
         )
     {
     }
 
-    private KeyedStaging(IIdentity<T> identity, StagedState staged)
+    private KeyedStaging(IIdentity<T> identity, StagedState staged, IConditions<T> compiledConditions)
         : base(
             entity => Save(identity, staged, entity),
             id => Delete(staged, id),
-            store => new StoredAndStagedEntities(identity, staged, store),
+            store => new StoredAndStagedEntities(identity, staged, compiledConditions, store),
             store => new KeyedStagedChanges(staged, store),
             () =>
                 new KeyedStaging<T>(
                     identity,
-                    Copy(staged)
+                    Copy(staged),
+                    compiledConditions
                 )
         )
     {
@@ -117,7 +119,12 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
     );
 
     /// <summary>The entities of the store with what is staged over them; a read by id is noted.</summary>
-    private sealed class StoredAndStagedEntities(IIdentity<T> identity, StagedState staged, IStore<T> store)
+    private sealed class StoredAndStagedEntities(
+        IIdentity<T> identity,
+        StagedState staged,
+        IConditions<T> compiledConditions,
+        IStore<T> store
+    )
         : EntitiesEnvelope<T>(
             async id =>
                 // An absence staged here goes unnoted, so reading a staged removal back leaves the reads as they are.
@@ -132,18 +139,21 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
                     identity,
                     staged,
                     store.Matching(conditions),
-                    Satisfying(conditions)
+                    Satisfying(compiledConditions, conditions)
                 )
         )
     {
-        /// <summary>The conditions as one test, compiled at its first use.</summary>
-        private static Func<T, bool> Satisfying(IReadOnlyCollection<Expression<Func<T, bool>>> conditions)
+        /// <summary>The conditions as one test, made at its first use.</summary>
+        private static Func<T, bool> Satisfying(
+            IConditions<T> compiledConditions,
+            IReadOnlyCollection<Expression<Func<T, bool>>> conditions
+        )
         {
-            var compiledConditions = new Lazy<List<Func<T, bool>>>(() =>
-                conditions.Select(condition => condition.Compile())
+            var tests = new Lazy<List<Func<T, bool>>>(() =>
+                conditions.Select(compiledConditions.Compiled)
                     .ToList()
             );
-            return entity => compiledConditions.Value.All(satisfied => satisfied(entity));
+            return entity => tests.Value.All(satisfied => satisfied(entity));
         }
 
         /// <summary>The stored entities with the staged saves that satisfy the test over them.</summary>
