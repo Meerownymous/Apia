@@ -4,6 +4,8 @@ status: accepted
 
 # Four seams, no write seam, one memory one transaction
 
+Amended by [ADR-0075](0075-a-store-keeps-entities-and-no-rule-of-the-domain.md): a store keeps no rule of the domain.
+
 ## Decision
 
 Four parts are replaceable: the backend of the whole memory, the store of one entity, a query through an override,
@@ -20,7 +22,7 @@ choice to make.
 ## Consequences
 
 - The promise holds up to what one database primary can do.
-- A hot counter is a projection over facts. An override answers it from a sum the store keeps.
+- A hot counter is a projection over facts. A warp counts the facts.
 - An application keeps one memory, and a bounded context is a scope over it
   ([ADR-0045](0045-an-application-keeps-one-memory-and-a-context-is-a-scope.md)).
 

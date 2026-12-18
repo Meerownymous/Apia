@@ -25,7 +25,10 @@ ADR-0008 on every backend.
 
 A write seam does not exist:
 
-> "Hot counters are projections over facts, answered by an override from a sum the store keeps."
+> "A hot counter is a projection over facts. A warp counts the facts."
+
+A store keeps no rule of the domain, such as a count it derives
+([ADR-0075](../adr/0075-a-store-keeps-entities-and-no-rule-of-the-domain.md)).
 
 A finding that asks for a new way to write names ADR-0008 as the decision it contradicts.
 
