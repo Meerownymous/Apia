@@ -27,7 +27,7 @@ to the forms and the limits.
 | Text | Blocks | Limit |
 | --- | --- | --- |
 | Doc comment | one sentence | 25 words |
-| Commit message | one sentence that states what holds now | 20 words |
+| Commit message | the title of its pull request: an order that begins with its verb, with what it changes and what that reaches | 15 words |
 | Issue title | an order that begins with its verb | 15 words |
 | Issue | Situation, `## Why`, `## Wish`, `## Done when` | 150 words |
 | Pull request title | an order that begins with its verb, with what it changes and what that reaches | 15 words |
