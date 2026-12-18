@@ -85,12 +85,14 @@ public sealed class EntityBlueprint<T> : BlueprintEnvelope
         this.features = features;
     }
 
-    /// <summary>The stores imprinted with the features, each one reading through the stores as those ahead imprint them.</summary>
+    /// <summary>
+    /// The stores imprinted with the features in turn, over stores that verify conditions.
+    /// </summary>
     private static IStores ImprintedStores(
         IFeature[] features, IStores stores, ICountedReads reads, ICommitCounts counts
     ) =>
         features.Length == 0
-            ? stores
+            ? new ConditionVerifyingStores<T>(stores)
             : features[^1]
                 .Imprinted<T>(
                     ImprintedStores(features[..^1], stores, reads, counts),

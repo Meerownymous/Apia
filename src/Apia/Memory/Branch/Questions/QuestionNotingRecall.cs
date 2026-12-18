@@ -51,11 +51,9 @@ public sealed class QuestionNotingRecall(
 
     public IEntities<T> Entities<T>() =>
         new ConditionResolvingEntities<T>(
-            new ConditionVerifyingEntities<T>(
-                new QuestionAskingEntities<T>(
-                    this,
-                    all.Entities<T>()
-                )
+            new QuestionAskingEntities<T>(
+                this,
+                all.Entities<T>()
             )
         );
 

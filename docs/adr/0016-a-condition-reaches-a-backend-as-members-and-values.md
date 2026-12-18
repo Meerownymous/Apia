@@ -4,6 +4,9 @@ status: accepted
 
 # A condition reaches a backend as members and values
 
+Amended by [ADR-0074](0074-an-entity-allows-unwarped-filtering-in-its-blueprint.md): the store of each entity checks the
+language, and an entity may allow unwarped filtering in its blueprint.
+
 ## Decision
 
 This is the condition language of [ADR-0005](0005-every-backend-behaves-the-same.md). A condition reaches a backend
@@ -39,4 +42,5 @@ only as an evaluated array. Ram and File answered both.
 
 ## Rejected
 
-- Push the translatable part down and sift the rest in process: it reads every entity of the kind. Left to #79.
+- Push the translatable part down and filter the rest in process: it reads every entity of the kind. An entity chooses it
+  in its blueprint ([ADR-0074](0074-an-entity-allows-unwarped-filtering-in-its-blueprint.md)).

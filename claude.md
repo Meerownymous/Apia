@@ -68,8 +68,8 @@ analyzer. A change to a rule changes both files. Read it before writing or revie
 
 - keeps its data in a medium → medium, noun: RamMemory, FileStore
 - is made of another object → its noun, noun: StoreCommit
-- does something of its own in a call it passes on → what it acts on, verb in -ing, noun: ConditionVerifyingEntities, TurnTakingStore, RetryingCommit
-- sorts what passes by something the call hands it → verb in -ing, By, that thing, noun: SiftingByConditionStores
+- does something of its own in a call it passes on → what it acts on, verb in -ing, noun: ConditionVerifyingStores, TurnTakingStore, RetryingCommit
+- sorts what passes by something the call hands it → verb in -ing, By, that thing, noun: FilteringByConditionStores
 - gives back what another one holds, selected or changed → participle, noun: ScopedRecall, WarpedMemory, ImprintedMemory
 - is several as one → Joined, noun: JoinedIdentities
 - is everything of a kind → All ahead of every other word: AllBlobEntities
@@ -108,7 +108,7 @@ The analyzers APIA4005 and APIA4006 hold the build to XasY and to the participle
 
 ### Words
 
-A word has one meaning throughout, and a meaning has one word. `CONTEXT.md` holds the words of the domain and those to avoid. given: handed over in the constructor or the call. inner: the parameter a decorator decorates. staged: waiting to be written. stored: written, and there for everyone. saved, removed: handed over to be written, to be deleted. These six are the standing adjectives. Noting: writing down what passes, into what it is given. Staging: laying changes ready to be written. Verifying: letting pass what holds, throwing at the rest. Sifting: letting pass what holds, dropping the rest. Resolving: putting the value in place of what stands for it. TurnTaking: running while it holds a turn of a guard. Remembering: answering again with what it answered before. Forbidding: answering that it is not allowed. Belonging: planted along with the entity it belongs to.
+A word has one meaning throughout, and a meaning has one word. `CONTEXT.md` holds the words of the domain and those to avoid. given: handed over in the constructor or the call. inner: the parameter a decorator decorates. staged: waiting to be written. stored: written, and there for everyone. saved, removed: handed over to be written, to be deleted. These six are the standing adjectives. Noting: writing down what passes, into what it is given. Staging: laying changes ready to be written. Verifying: letting pass what holds, throwing at the rest. Filtering: letting pass what holds, dropping the rest. Resolving: putting the value in place of what stands for it. TurnTaking: running while it holds a turn of a guard. Remembering: answering again with what it answered before. Forbidding: answering that it is not allowed. Belonging: planted along with the entity it belongs to.
 
 ### Questions to a name
 
@@ -119,7 +119,7 @@ Each question has turned a name down before.
 - Does it say what sets the object apart? SpecialisedStores → ChangeStagingStores, PlainMemory → StoreMemory
 - Is a noun in front what the object is made of, or keeps its data in? BlueprintMemory, which keeps no blueprints → ImprintedMemory
 - Is every word meant literally, the pillars aside? Vault → Entities, PatientCommitStep → RetryingCommit
-- Is the adjective true of its noun? TranslatableEntities → ConditionVerifyingEntities
+- Is the adjective true of its noun? TranslatableEntities → ConditionVerifyingStores
 - Does it say which kind of object it is? GivenPostCount → GivenPostCountWarp, LabelsOfPost → BelongingTags
 - Does its noun belong to an interface it implements? AuthorScopes → AuthorScopeBundle
 - Does it name all the object gives? AllStagedEntities → AllStoredStagedEntities

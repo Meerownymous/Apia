@@ -129,8 +129,8 @@ noting sets it apart: `LocationNotingContents`.
 | --- | --- | --- |
 | keeps its data in a medium | medium, noun | `RamMemory`, `FileStore`, `PostgresContents` |
 | is made of another object | noun of that object, noun | `StoreCommit`, `StoreBranch`, `StoreMemory()` |
-| does something of its own in a call it passes on | what it acts on, verb in -ing, noun | `ConditionVerifyingEntities`, `TurnTakingStore`, `RetryingCommit` |
-| sorts what passes by something the call hands it | verb in -ing, `By`, that thing, noun | `SiftingByConditionStores` |
+| does something of its own in a call it passes on | what it acts on, verb in -ing, noun | `ConditionVerifyingStores`, `TurnTakingStore`, `RetryingCommit` |
+| sorts what passes by something the call hands it | verb in -ing, `By`, that thing, noun | `FilteringByConditionStores` |
 | gives back what another one holds, selected or changed | participle, noun | `ScopedRecall`, `WarpedMemory`, `ImprintedMemory`, `StoredEntities` |
 | is several as one | `Joined`, noun | `JoinedIdentities`, `JoinedBlueprint` |
 | is everything of a kind | `All` ahead of every other word | `AllStoredEntities`, `AllBlobEntities` |
@@ -201,7 +201,7 @@ domain and those to avoid; these are the words for what objects do. The first si
 | `Noting` | writing down what passes, into what it is given |
 | `Staging` | laying changes ready to be written |
 | `Verifying` | letting pass what holds, and throwing at the rest |
-| `Sifting` | letting pass what holds, and dropping the rest |
+| `Filtering` | letting pass what holds, and dropping the rest |
 | `Resolving` | putting the value in place of what stands for it |
 | `TurnTaking` | running while it holds a turn of a guard |
 | `Remembering` | answering again with what it answered before |
@@ -219,7 +219,7 @@ Each question has turned a name down before.
 | Does it say what sets the object apart? `Specialised` says only that something does. | `SpecialisedStores`, `PlainMemory()` | `ChangeStagingStores`, `StoreMemory()` |
 | Is a noun in front what the object is made of, or keeps its data in? A `BlueprintMemory` reads as one that keeps blueprints. | `BlueprintMemory` | `ImprintedMemory` |
 | Is every word meant literally, the [pillars](#names) aside? | `Vault`, `PatientCommitStep` | `Entities`, `RetryingCommit` |
-| Is the adjective true of its noun? Conditions are translatable, and entities are read. | `TranslatableEntities`, `IndelibleAuthorScope` | `ConditionVerifyingEntities`, `DeletionForbiddingAuthorScope` |
+| Is the adjective true of its noun? Conditions are translatable, and entities are read. | `TranslatableEntities`, `IndelibleAuthorScope` | `ConditionVerifyingStores`, `DeletionForbiddingAuthorScope` |
 | Does it say which kind of object it is? | `GivenPostCount`, `LabelsOfPost` | `GivenPostCountWarp`, `BelongingTags` |
 | Does its noun belong to an interface it implements? | `AuthorScopes`, `IndexedEntities` | `AuthorScopeBundle`, `IndexedBodies` |
 | Does it name all the object gives? | `AllStagedEntities` | `AllStoredStagedEntities` |
@@ -285,7 +285,7 @@ public sealed class IsLiked() : ConditionEnvelope<Post>(() => post => post.LikeC
   `TimelineRoutes`.
 - An envelope takes a lambda for each member, or its interface. A decorator hands on the members it leaves alone:
   `EntitiesEnvelope<T>(inner.Entity, inner.All, …)`, as
-  `src/Apia/Memory/Entities/ConditionVerifyingEntities.cs` does.
+  `src/Apia/Memory/Entities/ConditionResolvingEntities.cs` does.
 - A lambda states no generic member. So a class whose interface has one, such as `IRecall` or `IStores`, implements it
   by itself ([ADR-0058](adr/0058-a-class-wears-the-envelope-of-its-interface.md)).
 - `IGuard` has a class that takes the lambda, so every other guard wears the envelope:
