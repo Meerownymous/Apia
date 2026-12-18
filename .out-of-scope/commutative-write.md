@@ -22,15 +22,17 @@ await recall.Projection(new LikeCountQuery(postId));
 
 The facts answer what a bare count cannot: whether Ada liked the post already, and which like she takes back.
 
-On Postgres, two increments of one row in serializable transactions refuse each other too. The library would spread
-the count over many rows below the use case. `LikeCountingStore` in `examples/SocialNetwork` does that already, at
-the seam of the store.
+On Postgres, two increments of one row in serializable transactions refuse each other too. A counter that never
+goes stale would need its count spread over many rows below the use case.
+
+A count kept in the store is out as well. A store keeps entities and no rule of the domain
+([ADR-0075](../docs/adr/0075-a-store-keeps-entities-and-no-rule-of-the-domain.md)).
 
 `IBranch` has five members, and five is the limit of an interface.
 
 ## Measured
 
-Likes a second on Postgres, from the README, measured before `LikeCountingStore` existed:
+Likes a second on Postgres, from the README:
 
 | Writers | 1 | 8 | 64 |
 |---|---|---|---|

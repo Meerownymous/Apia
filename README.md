@@ -628,8 +628,8 @@ We measured it on Postgres: likes a second on one post, against likes as facts o
 We lost no like either way. On the one post, 98 of 100 commits were `Stale` at 64 writers, and we ran them again. As
 facts, no commit was `Stale`, and a warp counts them 1 067 times a second.
 [`examples/SocialNetwork`](examples/SocialNetwork) shows it: we count with warps
-([#66](https://github.com/Meerownymous/Apia/issues/66)), and keep the like count in a store of our own
-([#67](https://github.com/Meerownymous/Apia/issues/67)).
+([#66](https://github.com/Meerownymous/Apia/issues/66)), and our stores keep the likes and count nothing
+([ADR-0075](docs/adr/0075-a-store-keeps-entities-and-no-rule-of-the-domain.md)).
 
 ## Blueprints
 
