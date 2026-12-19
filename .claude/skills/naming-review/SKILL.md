@@ -86,7 +86,7 @@ Above 150 names, give each reader a share of them, siblings together.
 
 **Language sub-agent prompt** carries the inventory, the guide's rules and glossary, the Language smells pasted in full, and the brief:
 
-> "List the words these names are built of, and for each what it means in each name that has it. Then report (a) every breach of a documented rule, citing it; (b) every Language smell, with all the names of the family it runs through. Open the source wherever a doc sentence leaves the meaning open. Under 400 words."
+> "List the words these names are built of, and for each what it means in each name that has it. Then report (a) every breach of a documented rule, citing it; (b) every Language smell, with all the names of the family it runs through. Open the source wherever a doc sentence leaves the meaning open. One line per word and per finding."
 
 ### 4. Hold the predictions against the code
 

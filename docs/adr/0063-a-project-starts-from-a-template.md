@@ -26,7 +26,7 @@ likes overlap.
 
 - A file inside the package of Apia: agents seldom open the package cache.
 - A list of notes beside the file: the two drift apart.
-- The rules of `claude.md`: they hold the style of this repo, and a project of others has its own.
+- The rules of `CLAUDE.md`: they hold the style of this repo, and a project of others has its own.
 
 ## Measured
 
