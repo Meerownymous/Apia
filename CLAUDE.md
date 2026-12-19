@@ -1,6 +1,6 @@
 # Apia
 
-The general rules live in the Home repo, which is private: `~/Documents/Coding/Home`.
+The general rules live in the maintainer's Home repo, which is private.
 
 - `AGENTS.md`: the language we talk and write in.
 - `docs/naming.md`: every name.

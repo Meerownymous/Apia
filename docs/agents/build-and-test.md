@@ -7,7 +7,7 @@ dotnet build Apia.sln --no-restore /nodeReuse:false /m:1
 dotnet test tests/Apia.Tests --no-restore /nodeReuse:false /m:1
 ```
 
-`docs/dotnet-sandbox.md` in the Home repo (private; `~/Documents/Coding/Home`) says what each flag answers. It also
+`docs/dotnet-sandbox.md` in the maintainer's private Home repo says what each flag answers. It also
 says why a test run needs local port binding, and how the Terminal panel runs the suite outside the sandbox. CI runs
 `dotnet test --configuration Release` with none of these flags.
 
