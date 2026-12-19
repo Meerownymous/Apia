@@ -41,14 +41,14 @@ Issue both calls together, in the foreground, and aggregate what they return.
 
 - The source tree to read: the core and every backend from step 1.
 - The design costs from step 2, quoted, and the seams.
-- The brief: "Report, per file and member, every operation whose cost grows with something the caller does not control: a read that touches a whole file or table to answer about one item, work repeated per item where one call would do, a lock held across IO, a stream settled into a list, an allocation per element on a hot path, a query asked again where a counter would answer. For each, name the growth (per item, per type, per write, per read), the seam that carries the fix, and whether a recorded decision already accepted this cost. Order by what a thousandfold workload would feel. Under 400 words."
+- The brief: "Report, per file and member, every operation whose cost grows with something the caller does not control: a read that touches a whole file or table to answer about one item, work repeated per item where one call would do, a lock held across IO, a stream settled into a list, an allocation per element on a hot path, a query asked again where a counter would answer. For each, name the growth (per item, per type, per write, per read), the seam that carries the fix, and whether a recorded decision already accepted this cost. Order by what a thousandfold workload would feel. One or two lines per operation."
 
 **Load sub-agent prompt** carries:
 
 - The scope from step 1, and how the project builds, tests and starts its infrastructure.
 - The whole of [`LOAD-HARNESS.md`](LOAD-HARNESS.md), pasted in: it is how the agent writes, runs and removes the harness, and the agent has no other access to it.
 - The profile's harness home and known traps, pasted in, where a profile exists.
-- The brief: "Build the harness, generate the fake data, and measure every case in it against every backend in scope. Report a table of numbers per backend per case, then the three cases with the widest spread between backends, then anything whose cost grew worse than linearly with the workload. Report concurrency separately: throughput at each level, and the share of writes rejected as conflicts. Say which numbers you measured and which you could not, and why. Under 400 words."
+- The brief: "Build the harness, generate the fake data, and measure every case in it against every backend in scope. Report a table of numbers per backend per case, then the three cases with the widest spread between backends, then anything whose cost grew worse than linearly with the workload. Report concurrency separately: throughput at each level, and the share of writes rejected as conflicts. Say which numbers you measured and which you could not, and why. Under 400 words beside the table."
 
 Where a backend's infrastructure is unreachable, the Load agent measures the others and names the one it left out.
 

@@ -166,7 +166,7 @@ package. `AGENTS.md` is a copy from the day the project began.
 - Numbers tell the reader what they gain: an app of a typical size stands ahead of a measurement. What is calculated
   says so in the picture, with its assumptions. The words are plain, for readers of English as a second language.
 - A number in a picture carries its unit: `2,600 saves/s`, and a time a stopwatch ahead of it: `⏱️ 2 s`.
-- Code in a text follows the layout of the code (`claude.md`, Layout): a `)` level with the line that opened its
+- Code in a text follows the layout of the code (`CLAUDE.md`, Layout): a `)` level with the line that opened its
   pair, and a line for each step.
 - Code in the README reads on a phone: a line holds 72 characters at most, a conditional breaks at `?` and `:`, and
   a comment says what each step is for: "We set up a memory in files, in this folder."
