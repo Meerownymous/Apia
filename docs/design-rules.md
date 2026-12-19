@@ -1,6 +1,6 @@
 # Design rules
 
-The rules the code of this repo is held to, with an example where one helps. `claude.md` states the same rules under
+The rules the code of this repo is held to, with an example where one helps. `CLAUDE.md` states the same rules under
 the same headings for agents, so a change to a rule changes both files. [Analyzers](#analyzers) lists the rules the
 build checks; a review holds the rest.
 
@@ -633,12 +633,14 @@ to it.
   stands for "A new project starts with a use case".
 - An issue states its situation, then `## Why`, `## Wish` and `## Done when`. A pull request states `## What`,
   `## Why` and `## Verified`. An ADR states `## Decision`, `## Why`, `## Consequences` and `## Rejected`.
+- An issue that a skill publishes takes this form too, whatever template the skill brings. The sections of its template
+  feed the four parts.
 - A special case stands in its ADR, and every other text links there. Advice on how to use the library stands in the
   [README](../README.md).
 
 ## Working on a change
 
-- A pattern or a bad spot that is pointed out is applied to every place, and written down here and in `claude.md`.
+- A pattern or a bad spot that is pointed out is applied to every place, and written down here and in `CLAUDE.md`.
 - A crash found on the way is fixed in the same change.
 - This file, `docs/writing.md` and `CONTEXT.md` are read whole before the first text or the first line of code.
 

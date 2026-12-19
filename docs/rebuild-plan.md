@@ -2,7 +2,7 @@
 
 Settled in the design session of 2026-09-11 and landed in full. This is kept as the record of
 what was decided and why; the shapes below are the shapes in the source tree, and the decisions
-themselves live on in CONTEXT.md, docs/adr/ and claude.md.
+themselves live on in CONTEXT.md, docs/adr/ and CLAUDE.md.
 
 The starting point was a solution that did not compile: one `CS1961` in `src/Apia/IAggregateSource.cs`,
 in the core project, so nothing downstream built. Two of three backends had no tests at all, and the

@@ -17,7 +17,7 @@
     </PropertyGroup>
 
     <!--
-      Apia.Rules enforces the design rules of claude.md at compile time on every project, and its
+      Apia.Rules enforces the design rules of CLAUDE.md at compile time on every project, and its
       diagnostics are errors, save APIA1008, APIA1009, APIA2002 to APIA2006, APIA3001, APIA3002 and APIA4009, which warn.
       Apia.Rules itself builds without it, since a project cannot analyse itself
       with its own output. Apia.Rules.Tests references it as an analyser and as an assembly at once, so
