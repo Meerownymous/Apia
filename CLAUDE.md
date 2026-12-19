@@ -167,11 +167,15 @@ picked the design, and the new tests failed against the old code. See `docs/agen
 
 ### Build and test
 
-Build single-node and without restore: `dotnet build Apia.sln --no-restore /nodeReuse:false /m:1`. `dotnet test` runs from the Terminal panel, outside the sandbox. See `docs/agents/build-and-test.md`.
+Build single-node and without restore: `dotnet build Apia.sln --no-restore /nodeReuse:false /m:1`. `dotnet test` runs from the Terminal panel, outside the sandbox. See `docs/agents/build-and-test.md` and the Home repo's `docs/dotnet-sandbox.md`.
 
 ### Performance review
 
-Every structural change is measured on Ram, File and Postgres, by a throwaway `LoadHarness` in `tests/Apia.Tests`. See `docs/agents/performance-review.md`.
+The `performance-review` skill lives in the Home repo. `docs/agents/performance-review.md` is Apia's profile for it: every structural change is measured on Ram, File and Postgres, by a throwaway `LoadHarness` in `tests/Apia.Tests`.
+
+### Naming review
+
+The `naming-review` skill lives in the Home repo. It reviews the names of a codebase, their doc comments included.
 
 ### Change-cost experiment
 

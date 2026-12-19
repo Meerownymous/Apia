@@ -1,20 +1,17 @@
 # Skills
 
 Project skills must sit directly under `.claude/skills/<name>/`, so this one
-directory holds both the vendored plugin and the skills this repo wrote.
+directory holds the vendored plugin.
 
-## This repo's own skills
+## The skills of the Home repo
 
-| Skill | What it does |
-|---|---|
-| `naming-review` | Reviews the names in a codebase along two axes, Truth and Language: a cold reader predicts from the names alone, the code answers, and the review proposes renames. |
-| `performance-review` | Reviews code for bottlenecks along two axes, Shape and Load, and measures large workloads and concurrency on every backend against fake data it generates itself. |
-
-These are ours to edit, and the update procedure below leaves them alone.
+`naming-review` and `performance-review` live in the Home repo, which is
+private: `~/Documents/Coding/Home/.claude/skills/`. `docs/agents/performance-review.md`
+is Apia's profile for `performance-review`.
 
 ## Vendored skills
 
-Every other directory here is a copy of the `mattpocock-skills` plugin, checked
+Every directory here is a copy of the `mattpocock-skills` plugin, checked
 in so every clone of this repo has them without a local plugin install.
 
 | | |
@@ -35,5 +32,5 @@ not included.
 
 Re-copy the manifest's skills from a newer checkout of the upstream repo and
 update the version and commit above. Replace only the 25 directories the
-manifest declares, leaving this repo's own skills in place. Do not hand-edit a
+manifest declares. Do not hand-edit a
 vendored skill body — those changes would be lost on the next update.
