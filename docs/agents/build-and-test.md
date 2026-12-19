@@ -7,31 +7,12 @@ dotnet build Apia.sln --no-restore /nodeReuse:false /m:1
 dotnet test tests/Apia.Tests --no-restore /nodeReuse:false /m:1
 ```
 
-CI runs `dotnet test --configuration Release` with none of these flags, and that is correct: each one
-works around a restriction on the agent's machine, and the repo itself needs none of them.
+`docs/dotnet-sandbox.md` in the Home repo (private; `~/Documents/Coding/Home`) says what each flag answers. It also
+says why a test run needs local port binding, and how the Terminal panel runs the suite outside the sandbox. CI runs
+`dotnet test --configuration Release` with none of these flags.
 
-## What each flag answers
-
-| Flag | Without it |
-| --- | --- |
-| `/nodeReuse:false /m:1` | MSBuild's parallel worker nodes never come up, and the build sits there until the tool times out. Single-node, the whole solution builds in under a second. |
-| `--no-restore` | `dotnet restore` reaches for `api.nuget.org`, hangs for exactly five minutes — NuGet's HTTP timeout — and then prints `Build FAILED` above `0 Error(s)`. There is no error line at all, so at low verbosity the failure reads as a hang. Every package is already in `~/.nuget/packages`, and both `project.assets.json` files exist. |
-
-## Running the tests needs local port binding
-
-VSTest opens a local TCP port to reach its testhost, so where local port binding is off the run aborts
-at `Socket.Bind` with `Permission denied` before a single test executes — including every test that was
-already green. `RunConfiguration.InIsolation=false` does not avoid it, and no substitute runner can be
-fetched while restore is blocked.
-
-`sandbox.network.allowLocalBinding: true` in the user's Claude Code settings opens it, and it applies
-without a restart. The decision is the user's: ask for it, and say plainly that no test runs until it
-is made.
-
-## The Terminal panel runs the suite
-
-In Claude Code the Terminal panel runs outside the sandbox: the suite runs there, and `docker start apia-pg` starts a
-container made before. A fresh worktree needs one `dotnet restore` first, with `api.nuget.org` allowed.
+Single-node, the whole solution builds in under a second. In the Terminal panel, `docker start apia-pg` starts a
+container made before.
 
 ## Postgres is skipped unless a database is running
 
@@ -62,7 +43,7 @@ docker run -d --name apia-pg -p 5432:5432 -e POSTGRES_USER=apia -e POSTGRES_PASS
 APIA_POSTGRES_CONNECTION='Host=localhost;Port=5432;Database=apia;Username=apia;Password=apia' dotnet test tests/Apia.Tests
 ```
 
-A run that reports `53300: sorry, too many clients already` has run the server out of connections
+A run that reports `53300: sorry, too many clients already` has run the server out of connections.
 Every memory in the suite brings a Marten store with a pool of its own, and
 a stock `postgres:16` takes a hundred clients in all. `PostgresBackend` bounds each pool and prunes its
 idle connections within the second, which is what keeps the concurrent cases inside that budget — a new
