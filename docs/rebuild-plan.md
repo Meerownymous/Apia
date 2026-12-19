@@ -2,7 +2,7 @@
 
 Settled in the design session of 2026-09-11 and landed in full. This is kept as the record of
 what was decided and why; the shapes below are the shapes in the source tree, and the decisions
-themselves live on in CONTEXT.md, docs/adr/ and CLAUDE.md.
+themselves live on in GLOSSARY.md, docs/adr/ and CLAUDE.md.
 
 The starting point was a solution that did not compile: one `CS1961` in `src/Apia/IAggregateSource.cs`,
 in the core project, so nothing downstream built. Two of three backends had no tests at all, and the
@@ -20,7 +20,7 @@ Postgres write path was a silent no-op.
 | 6 | Concurrent branches | Optimistic. Stores carry versions, `Commit` returns `OneOf<Committed, Stale>`, `Conflict<T>` is replaced |
 | 7 | Behaviourless value carriers | Allowed as `record` / `record struct`. Rule amended |
 | 8 | Verb-named accessors | `Build` → `Memory`, `Load`/`Get` → `Entity`, `AsLinq` → `Condition`. Bool methods state a fact and stay verbs |
-| 9 | The stored thing | **Entity**. `record` leaves the vocabulary, `PostRecord` becomes `Post`. See CONTEXT.md |
+| 9 | The stored thing | **Entity**. `record` leaves the vocabulary, `PostRecord` becomes `Post`. See GLOSSARY.md |
 | 10 | Default interface implementations | Forbidden. Every scope states its own write and delete policy |
 | 11 | The memory map | Gone. A memory is constructed from `EmptyIdentities` and `EmptyOverrides`, both fluent through extension methods over decorators. See ADR-0003 |
 | 12 | Tonga | Style only, no dependency. The async gap is tracked in Meerownymous/Tonga#52 |

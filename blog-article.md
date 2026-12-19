@@ -414,7 +414,7 @@ warp for the one query that profiling actually names. The use cases do not chang
 that sequence, because none of them ever knew where an entity was kept.
 
 The vocabulary — memory, entities, store, branch, commit, stale, aggregate, projection, warp, scope,
-filter — is in [CONTEXT.md](CONTEXT.md). The `UserFeedQuery` query and the two author scopes above are the
+filter — is in [GLOSSARY.md](GLOSSARY.md). The `UserFeedQuery` query and the two author scopes above are the
 ones the test project runs, under `tests/Apia.Tests/`, where the contract suite in
 `Contract/MemoryTests.cs` asks each of these promises on Ram, on File and on Postgres. The Postgres
 warp is a sketch: one is written per project, against the statement that project needs.

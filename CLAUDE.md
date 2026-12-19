@@ -3,7 +3,7 @@
 `docs/design-rules.md` states the same rules under the same headings, with examples and the rules that have an
 analyzer. A change to a rule changes both files. Read it before writing or reviewing code.
 
-Read this file whole, `docs/writing.md` and `CONTEXT.md` before the first text or the first line of code.
+Read this file whole, `docs/writing.md` and `GLOSSARY.md` before the first text or the first line of code.
 
 ## Objects
 
@@ -110,7 +110,7 @@ The analyzers APIA4005 and APIA4006 hold the build to XasY and to the participle
 
 ### Words
 
-A word has one meaning throughout, and a meaning has one word. `CONTEXT.md` holds the words of the domain and those to avoid. given: handed over in the constructor or the call. inner: the parameter a decorator decorates. staged: waiting to be written. stored: written, and there for everyone. saved, removed: handed over to be written, to be deleted. These six are the standing adjectives. Noting: writing down what passes, into what it is given. Staging: laying changes ready to be written. Verifying: letting pass what holds, throwing at the rest. Filtering: letting pass what holds, dropping the rest. Resolving: putting the value in place of what stands for it. TurnTaking: running while it holds a turn of a guard. Remembering: answering again with what it answered before. Forbidding: answering that it is not allowed. Belonging: planted along with the entity it belongs to.
+A word has one meaning throughout, and a meaning has one word. `GLOSSARY.md` holds the words of the domain and those to avoid. given: handed over in the constructor or the call. inner: the parameter a decorator decorates. staged: waiting to be written. stored: written, and there for everyone. saved, removed: handed over to be written, to be deleted. These six are the standing adjectives. Noting: writing down what passes, into what it is given. Staging: laying changes ready to be written. Verifying: letting pass what holds, throwing at the rest. Filtering: letting pass what holds, dropping the rest. Resolving: putting the value in place of what stands for it. TurnTaking: running while it holds a turn of a guard. Remembering: answering again with what it answered before. Forbidding: answering that it is not allowed. Belonging: planted along with the entity it belongs to.
 
 ### Questions to a name
 
@@ -277,7 +277,7 @@ In every file, tests and examples included; the analyzers APIA2001 to APIA2006 c
 
 - A pattern or a bad spot that is pointed out is applied to every place, and written down here and in `docs/design-rules.md`.
 - A crash found on the way is fixed in the same change.
-- This file, `docs/writing.md` and `CONTEXT.md` are read whole before the first text or the first line of code.
+- This file, `docs/writing.md` and `GLOSSARY.md` are read whole before the first text or the first line of code.
 - A problem found on the way is solved in the change at hand. A new issue is filed when the user asks for one.
 - A report asks as a decision only what the user has to choose, with the choices. What is settled, chosen already or a limit stands as a note.
 - A decision asked of the user opens with why we do the work, whether we reach that goal, and where we fall short. The choices follow.
@@ -305,7 +305,7 @@ The five canonical triage roles, used verbatim as label strings. See `docs/agent
 
 ### Domain docs
 
-Single-context: `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
 ### Verifying an issue
 

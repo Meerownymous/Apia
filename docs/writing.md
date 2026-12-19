@@ -20,7 +20,7 @@ to the forms and the limits.
 - A reason says what we want or do not want, and names the case: "We do not want a change to get lost if two people save at once." It stands
   where "A change is never lost" stood. This holds for every `## Why` and for each reason in the README.
 - A special case stands in its ADR. Every other text links there.
-- The reader is new to the library. A text uses the words of `CONTEXT.md` and explains every other one.
+- The reader is new to the library. A text uses the words of `GLOSSARY.md` and explains every other one.
 
 ## Forms
 

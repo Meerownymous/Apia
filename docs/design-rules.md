@@ -188,7 +188,7 @@ Finding one:
 
 ### Words
 
-A word has one meaning throughout, and a meaning has one word. The [glossary](../CONTEXT.md) holds the words of the
+A word has one meaning throughout, and a meaning has one word. The [glossary](../GLOSSARY.md) holds the words of the
 domain and those to avoid; these are the words for what objects do. The first six are the standing adjectives:
 
 | Word | Meaning |
@@ -642,7 +642,7 @@ to it.
 
 - A pattern or a bad spot that is pointed out is applied to every place, and written down here and in `CLAUDE.md`.
 - A crash found on the way is fixed in the same change.
-- This file, `docs/writing.md` and `CONTEXT.md` are read whole before the first text or the first line of code.
+- This file, `docs/writing.md` and `GLOSSARY.md` are read whole before the first text or the first line of code.
 
 ## Analyzers
 

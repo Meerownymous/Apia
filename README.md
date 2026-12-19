@@ -968,5 +968,5 @@ machine.
 
 ## More
 
-We explain our words in [CONTEXT.md](CONTEXT.md), and our decisions in [docs/adr](docs/adr). We use the projects from
+We explain our words in [GLOSSARY.md](GLOSSARY.md), and our decisions in [docs/adr](docs/adr). We use the projects from
 source. MIT, see [LICENSE](LICENSE).
