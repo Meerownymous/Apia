@@ -9,7 +9,7 @@ namespace Apia.Tests.Postgres;
 public sealed class ExampleDocumentStore : DocumentStore
 {
     /// <summary>The Marten store over a fresh schema of the server.</summary>
-    public ExampleDocumentStore(IServer server) : this(server.Connection()) { }
+    public ExampleDocumentStore(IServer server) : this(server.ConnectionString()) { }
 
     /// <summary>The Marten store over a fresh schema of the database at the connection string.</summary>
     public ExampleDocumentStore(string connection) : this(connection, $"apia_{Guid.NewGuid():N}") { }

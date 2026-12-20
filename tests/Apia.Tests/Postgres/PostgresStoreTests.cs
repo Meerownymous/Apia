@@ -22,7 +22,7 @@ public sealed class PostgresStoreTests
     public async Task Commit_OfAThousandPosts_UpsertsThemInOneStatement()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -64,7 +64,7 @@ public sealed class PostgresStoreTests
     public async Task Commit_OfAThousandPosts_UpsertsThemInOneStatement_WhereAMemberHasAColumn()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -107,7 +107,7 @@ public sealed class PostgresStoreTests
     public async Task Write_OfAThousandPosts_ScansTheTableForNone_WhenItWasAnalysedSmall()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         using var documents = DocumentStore.For(options =>
         {
@@ -156,7 +156,7 @@ public sealed class PostgresStoreTests
     public async Task Write_OfAThousandPosts_ScansTheTableForNone_WhenItsConnectionHasScannedItBefore()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         using var documents = DocumentStore.For(options =>
         {
@@ -215,7 +215,7 @@ public sealed class PostgresStoreTests
     public async Task Write_OfAThousandPosts_ScansTheTableForNone_WhenTheSessionStoresThemOneByOne()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         using var documents = DocumentStore.For(options =>
         {
@@ -265,7 +265,7 @@ public sealed class PostgresStoreTests
     public async Task Commit_OfFifteenHundredPosts_Throws_WhenTheDatabaseRefusesOneOfTheSecondThousand()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -310,7 +310,7 @@ public sealed class PostgresStoreTests
     public async Task Commit_OfManyPosts_NamesTheirClassAsMartenDoes()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -353,7 +353,7 @@ public sealed class PostgresStoreTests
     public async Task All_HandsOutItsFirstEntity_BeforeReadingTheLast()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var readEntities = new List<Type>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -394,7 +394,7 @@ public sealed class PostgresStoreTests
     public async Task Matching_HandsOutItsFirstEntity_BeforeReadingTheLast()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var readEntities = new List<Type>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -435,7 +435,7 @@ public sealed class PostgresStoreTests
     public async Task Commit_OfAThousandRemovals_DeletesThemInOneStatement()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -477,7 +477,7 @@ public sealed class PostgresStoreTests
     public async Task Write_KeepsTheDocumentOfASiblingSubclass_WhenARemovalNamesItsId()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         using var documents = DocumentStore.For(options =>
         {
             options.Connection(connection);
@@ -514,7 +514,7 @@ public sealed class PostgresStoreTests
     public async Task Write_RemovesTheDocumentsOfItsTenantAlone_WhenItRemovesMany()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         using var documents = DocumentStore.For(options =>
         {
             options.Connection(connection);
@@ -555,7 +555,7 @@ public sealed class PostgresStoreTests
     public async Task Write_MarksTheRowsDeleted_WhenItRemovesManySoftDeletedEntities()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         using var documents = DocumentStore.For(options =>
         {
             options.Connection(connection);

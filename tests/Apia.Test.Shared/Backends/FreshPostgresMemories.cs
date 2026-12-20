@@ -9,7 +9,7 @@ public sealed class FreshPostgresMemories(IServer server, Func<string, string, I
     : FreshMemoriesEnvelope(() =>
         new DeterminismVerifyingMemory(
             postgresMemory(
-                PooledConnection(server.Connection()),
+                PooledConnection(server.ConnectionString()),
                 $"apia_{Guid.NewGuid():N}"
             )
         )

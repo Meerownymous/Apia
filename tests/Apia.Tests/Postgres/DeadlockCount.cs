@@ -23,7 +23,7 @@ public sealed class DeadlockCount(
         Environment.SetEnvironmentVariable(
             variable,
             new PostgresServer()
-                .Connection()
+                .ConnectionString()
         );
         var database = new TemporaryPostgresDatabase(variable);
         database.Create();

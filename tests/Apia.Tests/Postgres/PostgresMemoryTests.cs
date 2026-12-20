@@ -29,7 +29,7 @@ public sealed class PostgresMemoryTests
     public async Task All_HoldsThePostAnotherMemoryRewrote_WherePostsAreSeldomWritten()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var reading = new SeldomWrittenPostgresMemory(connection, schema);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
@@ -53,7 +53,7 @@ public sealed class PostgresMemoryTests
     public async Task Branch_Commit_Fails_ForAnIdentityNamingNoMember()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
                 $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
@@ -82,7 +82,7 @@ public sealed class PostgresMemoryTests
     public async Task Branch_Commit_Fails_ForABlobWhoseDetailsAnIdentityNamingNoMemberIdentifies()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
                 $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
@@ -117,7 +117,7 @@ public sealed class PostgresMemoryTests
     public async Task Entities_Entity_Fails_ForAnIdentityNamingNoMember()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
 
         await Assert.ThrowsAsync<InvalidOperationException>(
             () =>
@@ -138,7 +138,7 @@ public sealed class PostgresMemoryTests
     public async Task Branch_Delete_Fails_ForAnIdentityNamingNoMember()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
                 $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
@@ -156,7 +156,7 @@ public sealed class PostgresMemoryTests
     public async Task Entities_Entity_Finds_AnEntityWhoseIdentityClassNamesAMember()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var memory = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
@@ -179,7 +179,7 @@ public sealed class PostgresMemoryTests
     public async Task Recall_Projection_AnswersThroughAWarpOfItsDocumentStore_AsTheFirstThingAskedAndAfter()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var authors = new List<Guid>();
         var author = Guid.NewGuid();
         var memory = new PostgresMemory(
@@ -222,7 +222,7 @@ public sealed class PostgresMemoryTests
     public async Task Entities_Entity_Answers_ThroughTheAddedStore_OfAMemoryOfAConnectionString()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var memory = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
@@ -257,7 +257,7 @@ public sealed class PostgresMemoryTests
     public async Task Branch_Commit_Throws_WhereTheDocumentStoreNamesNoIdMember()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var branch = new PostgresMemory(
             DocumentStore.For(options =>
             {
@@ -290,7 +290,7 @@ public sealed class PostgresMemoryTests
     public async Task Branch_Commit_Throws_WhereTheDocumentStoreNamesAnotherIdMember()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var branch = new PostgresMemory(
             DocumentStore.For(options =>
             {
@@ -325,7 +325,7 @@ public sealed class PostgresMemoryTests
     public async Task Branch_Commit_IndexesTheMembers_WhereTheBlueprintNamesThem()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var branch = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
@@ -358,7 +358,7 @@ public sealed class PostgresMemoryTests
     public async Task Entities_Matching_ReadsTheIndex_ForAConditionOnAnIndexedMember()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var branch = new IndexedPostMemory(connection, schema)
             .NewBranch();
@@ -381,7 +381,7 @@ public sealed class PostgresMemoryTests
     public async Task Branch_Commit_LetsPostgresCountByTheIndexAlone_ForAnIndexedMember()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var author = Guid.NewGuid();
         var branch = new IndexedPostMemory(connection, schema)
@@ -405,7 +405,7 @@ public sealed class PostgresMemoryTests
     public async Task Entities_Matching_FindsThePostsOfATable_WhoseIndexReadTheDocument()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var author = Guid.NewGuid();
         using (var documents = DocumentStore.For(options =>
@@ -437,7 +437,7 @@ public sealed class PostgresMemoryTests
     public async Task Branch_Commit_WritesToMartensDefaultSchema()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -481,7 +481,7 @@ public sealed class PostgresMemoryTests
     public async Task Entities_Matching_ReadsThePrimaryKey_ForAConditionOnTheIdMember()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -571,7 +571,7 @@ public sealed class PostgresMemoryTests
     public async Task Branch_Commit_WaitsForItsTurn_WhereThePoolIsTaken()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -615,7 +615,7 @@ public sealed class PostgresMemoryTests
     )
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -660,7 +660,7 @@ public sealed class PostgresMemoryTests
     public async Task Entities_All_HoldsNoMoreConnectionsThanTheBoundedPool()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
                 $"{connection};Timeout=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
@@ -695,7 +695,7 @@ public sealed class PostgresMemoryTests
     public async Task Branch_Commit_RunsThroughTheTurnItWasGiven()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var notedCounts = new List<int>();
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -729,7 +729,7 @@ public sealed class PostgresMemoryTests
     public async Task Branch_Commit_OpensNoMoreTransactionsAtOnce_ThanTheTurnAdmits()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var notedCounts = new List<int>();
         var memorizing = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -770,7 +770,7 @@ public sealed class PostgresMemoryTests
     public async Task Branch_Commit_CreatesTheTablesItNeeds_WhenTheTurnIsAsWideAsThePool()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var memorizing = new DeterminismVerifyingMemory(
             new PostgresMemory(
                 DocumentStore.For(options =>
@@ -812,7 +812,7 @@ public sealed class PostgresMemoryTests
     public async Task Recall_Projection_AsksTheQueryOnce()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var askings = new List<int>();
 
         await new PostgresMemory(
@@ -831,7 +831,7 @@ public sealed class PostgresMemoryTests
     public async Task Branch_Commit_IsStale_WhenAPostWasStoredThatAWarpCountsByAStatement()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var author = Guid.NewGuid();
         var memorizing = new DeterminismVerifyingMemory(
@@ -878,7 +878,7 @@ public sealed class PostgresMemoryTests
     public async Task Branch_Commit_IsCommitted_AfterARefusalBetweenTwoRows()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var store = DocumentStore.For(options =>
         {
@@ -951,7 +951,7 @@ public sealed class PostgresMemoryTests
     public async Task Entities_Entity_AnswersFromTheRecallDocuments()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var recallDocuments = new ExampleDocumentStore(connection);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         await new Seed<Post>(post)
@@ -973,7 +973,7 @@ public sealed class PostgresMemoryTests
     public async Task Branch_Commit_ReachesTheMemorizingDocumentsAlone()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var recallDocuments = new ExampleDocumentStore(connection);
         var memorizingDocuments = new ExampleDocumentStore(connection);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
@@ -1001,7 +1001,7 @@ public sealed class PostgresMemoryTests
     public async Task Branch_Entities_ReadTheMemorizingDocuments()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var memorizingDocuments = new ExampleDocumentStore(connection);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         await new Seed<Post>(post)
@@ -1024,7 +1024,7 @@ public sealed class PostgresMemoryTests
     public async Task Entities_Entity_FindsNothing_ThroughRecallDocumentsThatOnlyRead_BeforeAnyTableStands()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
 
         Assert.True(
@@ -1047,7 +1047,7 @@ public sealed class PostgresMemoryTests
     public async Task Branch_Entities_FindWhatTheBranchStaged_WhereTheRecallHasDocumentsOfItsOwn()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         var branch = new ExamplePostgresMemory(
             new ExampleDocumentStore(connection),

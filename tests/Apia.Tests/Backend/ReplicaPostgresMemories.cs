@@ -23,7 +23,7 @@ public sealed class ReplicaPostgresMemories(IServer server) : FreshMemoriesEnvel
         DocumentStore.For(options =>
         {
             options.Connection(
-                new NpgsqlConnectionStringBuilder(server.Connection())
+                new NpgsqlConnectionStringBuilder(server.ConnectionString())
                 {
                     // A replica takes no write, and every transaction of these connections refuses one too.
                     Options = "-c default_transaction_read_only=on",

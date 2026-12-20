@@ -190,7 +190,7 @@ public sealed class BundlingCommitTests
     public async Task Commit_FailsEveryMember_WhereTheDatabaseIsOutOfReach()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var documents = new ExampleDocumentStore(connection);
 
         Assert.Equal(

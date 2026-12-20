@@ -22,7 +22,7 @@ public sealed class PostgresCommitTests
     public async Task Commit_LocksNoWholeTable_WhenItSavesANewPostIntoSmallTables()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
@@ -48,7 +48,7 @@ public sealed class PostgresCommitTests
     public async Task Commit_LocksNoWholeTable_WhenItChangesAPostItReadFromSmallTables()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
@@ -80,7 +80,7 @@ public sealed class PostgresCommitTests
     public async Task Commit_HandsTheNextCommitNoSettingThatAnAddedStoreLeftBehind()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         const int TURNS = 4;
         var timeouts = new List<string>();
         // Two connections carry every commit, and the first one creates a table on a connection of its own.
@@ -115,7 +115,7 @@ public sealed class PostgresCommitTests
     public async Task Projection_HandsTheNextWarpNoSettingThatAWarpLeftBehind()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         // The reads take turns at the connections of a pool of two.
         const int TURNS = 4;
         var timeouts = new List<string>();
@@ -146,7 +146,7 @@ public sealed class PostgresCommitTests
     {
         const int LOCK_KEY = 4242;
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var memory = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",

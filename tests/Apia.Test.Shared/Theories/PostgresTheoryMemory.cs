@@ -31,7 +31,7 @@ public sealed class PostgresTheoryMemory : TheoryMemoryEnvelope
         : base(blueprints =>
             new DeterminismVerifyingMemory(
                 new PostgresMemory(
-                    Pooled(server.Connection()),
+                    Pooled(server.ConnectionString()),
                     schema.Value,
                     blueprints
                 )
@@ -44,7 +44,7 @@ public sealed class PostgresTheoryMemory : TheoryMemoryEnvelope
         : base(blueprints =>
             new DeterminismVerifyingMemory(
                 new PostgresMemory(
-                    Pooled(server.Connection()),
+                    Pooled(server.ConnectionString()),
                     schema.Value,
                     warps,
                     blueprints

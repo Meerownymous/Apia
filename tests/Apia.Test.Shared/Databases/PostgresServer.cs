@@ -5,7 +5,7 @@ namespace Apia.Test.Shared.Databases;
 /// <summary>The Postgres server that APIA_POSTGRES_CONNECTION names.</summary>
 public sealed class PostgresServer : IServer
 {
-    public string Connection() =>
+    public string ConnectionString() =>
         ConnectionString(
             Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION")
         );

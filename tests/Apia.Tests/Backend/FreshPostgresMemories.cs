@@ -114,7 +114,7 @@ public sealed class FreshPostgresMemories(
         DocumentStore.For(options =>
         {
             options.Connection(
-                Pooled(server.Connection(), pool)
+                Pooled(server.ConnectionString(), pool)
             );
             options.AutoCreateSchemaObjects = AutoCreate.All;
             options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";

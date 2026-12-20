@@ -19,7 +19,7 @@ public sealed class PostgresWarpsTests
     public async Task Results_AnswerTheFeedQuery_WhenRunInTheDiscussion()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var answeredQueryNames = new List<string>();
         var memory = new PostgresSocialNetworkMemory(
@@ -48,7 +48,7 @@ public sealed class PostgresWarpsTests
     public async Task Result_AnswersTheLikeCountQuery_WhenRunInTheDiscussion()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var answeredQueryNames = new List<string>();
         var memory = new PostgresSocialNetworkMemory(
@@ -76,7 +76,7 @@ public sealed class PostgresWarpsTests
     public async Task Result_AnswersTheFollowerCountQuery_WhenRunInTheSocialGraph()
     {
         var connection = new PostgresServer()
-            .Connection();
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var answeredQueryNames = new List<string>();
         var memory = new PostgresSocialNetworkMemory(

@@ -10,7 +10,7 @@ public sealed class CommandNotingMemory(IServer server, List<string> commands)
         new DeterminismVerifyingMemory(
             new ExamplePostgresMemory(
                 new ExampleDocumentStore(
-                    server.Connection(),
+                    server.ConnectionString(),
                     $"apia_{Guid.NewGuid():N}",
                     options =>
                         options.Logger(
