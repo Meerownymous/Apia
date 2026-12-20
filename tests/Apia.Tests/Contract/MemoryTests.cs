@@ -3,6 +3,7 @@ using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
+using Apia.Tests.Identity;
 using Apia.Tests.Query;
 using Apia.Tests.Scoping;
 using Xunit;
@@ -13,7 +14,6 @@ namespace Apia.Tests.Contract;
 public sealed class MemoryTests
 {
     // The most changes a file log takes before a commit merges them into the index.
-    private const int MAX_FILE_LOG_CHANGES = 256;
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
@@ -209,7 +209,7 @@ public sealed class MemoryTests
     public async Task Entities_All_StreamsEntitiesInTheOrderOfTheirIds(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        var ids = AscendingIds(8);
+        var ids = new AscendingIds(8);
         var branch = memory.NewBranch();
         foreach (var id in Enumerable.Reverse(ids))
             await branch.Save(
@@ -231,8 +231,9 @@ public sealed class MemoryTests
     public async Task Entities_All_StreamsEntitiesInTheOrderOfTheirIds_WhenCommittedApart(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        var earlierIds = AscendingIds(MAX_FILE_LOG_CHANGES + 1);
-        var laterIds = AscendingIds(8);
+        const int MAX_FILE_LOG_CHANGES = 256;
+        var earlierIds = new AscendingIds(MAX_FILE_LOG_CHANGES + 1);
+        var laterIds = new AscendingIds(8);
         // More than a file log holds go first, so the later entities lie in the log and the earlier ones in the index.
         foreach (var ids in new[] { earlierIds, laterIds })
         {
@@ -245,7 +246,7 @@ public sealed class MemoryTests
         }
 
         Assert.Equal(
-            Ascending(
+            new AscendingIds(
                 earlierIds.Concat(laterIds)
             ),
             await memory.Entities<User>()
@@ -260,7 +261,7 @@ public sealed class MemoryTests
     public async Task Entities_Matching_StreamsEntitiesInTheOrderOfTheirIds(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        var ids = AscendingIds(8);
+        var ids = new AscendingIds(8);
         var likedIds = ids.Where((_, index) => index % 2 == 0)
             .ToList();
         var branch = memory.NewBranch();
@@ -290,7 +291,7 @@ public sealed class MemoryTests
     public async Task Branch_All_StreamsStoredAndStagedEntitiesInTheOrderOfTheirIds(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        var ids = AscendingIds(12);
+        var ids = new AscendingIds(12);
         var storedIds = ids.Where((_, index) => index % 3 != 1)
             .ToList();
         var seedingBranch = memory.NewBranch();
@@ -1603,16 +1604,4 @@ public sealed class MemoryTests
             ).Message
         );
     }
-
-    /// <summary>As many fresh ids, ascending as their 32 hexadecimal digits compare.</summary>
-    private static List<Guid> AscendingIds(int count) =>
-        Ascending(
-            Enumerable.Range(0, count)
-                .Select(_ => Guid.NewGuid())
-        );
-
-    /// <summary>The ids, ascending as their 32 hexadecimal digits compare.</summary>
-    private static List<Guid> Ascending(IEnumerable<Guid> ids) =>
-        ids.OrderBy(id => id.ToString("N"), StringComparer.Ordinal)
-            .ToList();
 }

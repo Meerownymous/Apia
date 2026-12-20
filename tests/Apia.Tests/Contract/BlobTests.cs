@@ -1,5 +1,4 @@
 using Apia.Identity;
-using Apia.Memory;
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
@@ -10,6 +9,7 @@ using Apia.Tests.Backend;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Scoping;
+using Apia.Tests.Seeding;
 using Apia.Tests.Storing;
 using System.Text;
 using Xunit;
@@ -1472,19 +1472,17 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await Commit(
-            memory,
+        await new BlobSeed<Poster>(
             new Poster(id, "Night"),
             [1, 2, 3]
-        );
+        ).Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
-        await Commit(
-            memory,
+        await new BlobSeed<Poster>(
             new Poster(id, "Day"),
             [4, 5, 6]
-        );
+        ).Plant(memory);
 
         Assert.Contains(
             "Read the blob again",
@@ -1500,19 +1498,17 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await Commit(
-            memory,
+        await new BlobSeed<Poster>(
             new Poster(id, "Night"),
             [1, 2, 3]
-        );
+        ).Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
-        await Commit(
-            memory,
+        await new BlobSeed<Poster>(
             new Poster(id, "Night"),
             [4, 5, 6]
-        );
+        ).Plant(memory);
         await using var stream = await blob.Stream();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -1555,32 +1551,31 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var concert = Guid.NewGuid();
-        await Commit(
-            memory,
+        await new BlobSeed<Recording>(
             new Recording(Guid.NewGuid(), concert, DateTime.UnixEpoch, 60m, ["Ada"]),
             [1]
-        );
-        await Commit(
-            memory,
+        ).Plant(memory);
+        await new BlobSeed<Recording>(
             new Recording(Guid.NewGuid(), concert, DateTime.UnixEpoch, 90m, ["Ada"]),
             [2]
-        );
-        var raw = new List<byte>();
+        ).Plant(memory);
+        using var copy = new MemoryStream();
         await foreach (var recording in
             memory.Entities<Recording>()
                 .Matching(recording => recording.ConcertId == concert)
         )
-            raw.AddRange(
-                await Streamed(
-                    await memory.Entities<IBlob<Recording>>()
-                        .Entity(recording.RecordingId)
-                        .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
-                )
-            );
+        {
+            var blob = await memory.Entities<IBlob<Recording>>()
+                .Entity(recording.RecordingId)
+                .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            await using var stream = await blob.Stream();
+            await stream.CopyToAsync(copy);
+        }
 
         Assert.Equal(
             new byte[] { 1, 2 },
-            raw.Order()
+            copy.ToArray()
+                .Order()
         );
     }
 
@@ -1590,20 +1585,18 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await Commit(
-            memory,
+        await new BlobSeed<Recording>(
             new Recording(id, Guid.NewGuid(), DateTime.UtcNow, 61.50m, ["Ada", "Grace"]),
             [7, 8]
-        );
+        ).Plant(memory);
+        var blob = await memory.Entities<IBlob<Recording>>()
+            .Entity(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var stream = await blob.Stream();
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy);
 
-        Assert.Equal(
-            [7, 8],
-            await Streamed(
-                await memory.Entities<IBlob<Recording>>()
-                    .Entity(id)
-                    .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
-            )
-        );
+        Assert.Equal([7, 8], copy.ToArray());
     }
 
     [SkippableTheory]
@@ -1612,25 +1605,23 @@ public sealed class BlobTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await Commit(
-            memory,
+        await new BlobSeed<Poster>(
             new Poster(id, "Night"),
             [1, 2, 3]
-        );
+        ).Plant(memory);
         var branch = memory.NewBranch();
         await branch.Save(
             new Poster(id, "Day")
         );
         await branch.Commit();
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(id)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var stream = await blob.Stream();
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy);
 
-        Assert.Equal(
-            [1, 2, 3],
-            await Streamed(
-                await memory.Entities<IBlob<Poster>>()
-                    .Entity(id)
-                    .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
-            )
-        );
+        Assert.Equal([1, 2, 3], copy.ToArray());
     }
 
     [SkippableTheory]
@@ -1658,39 +1649,14 @@ public sealed class BlobTests
             new RWChangeNotingContents(new RamContents(), writtenLocations, removed)
         );
         var id = Guid.NewGuid();
-        await Commit(
-            memory,
+        await new BlobSeed<Poster>(
             new Poster(id, "Night"),
             [1]
-        );
+        ).Plant(memory);
         var branch = memory.NewBranch();
         await branch.Delete<Poster>(id);
         await branch.Commit();
 
         Assert.Equal(writtenLocations, removed);
-    }
-
-    /// <summary>The bytes the given blob streams.</summary>
-    private static async Task<byte[]> Streamed<TDetails>(IBlob<TDetails> blob)
-    {
-        await using var stream = await blob.Stream();
-        using var copy = new MemoryStream();
-        await stream.CopyToAsync(copy);
-        return copy.ToArray();
-    }
-
-    /// <summary>Commits a blob of the given details and raw data.</summary>
-    private static async Task Commit<TDetails>(IMemory memory, TDetails details, byte[] raw)
-    {
-        var branch = memory.NewBranch();
-        await branch.Save<IBlob<TDetails>>(
-            new AsBlob<TDetails>(
-                details,
-                new GivenContent(
-                    new MemoryStream(raw)
-                )
-            )
-        );
-        await branch.Commit();
     }
 }

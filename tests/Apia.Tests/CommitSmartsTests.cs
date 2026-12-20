@@ -1,6 +1,6 @@
+using Apia.Test.Shared.Seeding;
+using Apia.Tests.Seeding;
 using System.Data;
-using Apia.Memory;
-using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Ram;
 using Apia.Tests.Entities;
@@ -15,7 +15,7 @@ public sealed class CommitSmartsTests
     public async Task Commit_WritesWhatTheWorkSaves()
     {
         var memory = new RamMemory(new ExampleBlueprint());
-        var post = NewPost("stored");
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "stored", 0, DateTime.UnixEpoch);
         _ = await memory.Commit(branch => branch.Save(post));
 
         Assert.Equal(
@@ -28,13 +28,16 @@ public sealed class CommitSmartsTests
     [Fact]
     public async Task Commit_GivesTheResultOfTheWork()
     {
-        var post = NewPost("stored");
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "stored", 0, DateTime.UnixEpoch);
 
         Assert.Equal(
             post,
             await new RamMemory(new ExampleBlueprint())
-                .Commit(branch => SavedPost(branch, post))
-                .Match(
+                .Commit(async branch =>
+                {
+                    await branch.Save(post);
+                    return post;
+                }).Match(
                     storedPost => storedPost,
                     stale => throw new InvalidOperationException(stale.ToString())
                 )
@@ -45,10 +48,17 @@ public sealed class CommitSmartsTests
     public async Task Commit_AnswersStale_WhereAnEntityChangedMeanwhile()
     {
         var memory = new RamMemory(new ExampleBlueprint());
-        var post = await PlantedPost(memory);
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
+        await new Seed<Post>(post)
+            .Plant(memory);
 
         Assert.IsType<Stale>(
-            (await memory.Commit(branch => OutrunChange(memory, branch, post))).Value
+            (
+                await memory.Commit(
+                    new OutrunPost(memory, post)
+                        .Stage
+                )
+            ).Value
         );
     }
 
@@ -56,12 +66,15 @@ public sealed class CommitSmartsTests
     public async Task Commit_AnswersStaleForAResult_WhereAnEntityChangedMeanwhile()
     {
         var memory = new RamMemory(new ExampleBlueprint());
-        var post = await PlantedPost(memory);
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
+        await new Seed<Post>(post)
+            .Plant(memory);
 
         Assert.IsType<Stale>(
             (await memory.Commit(async branch =>
             {
-                await OutrunChange(memory, branch, post);
+                await new OutrunPost(memory, post)
+                    .Stage(branch);
                 return post;
             })).Value
         );
@@ -71,7 +84,7 @@ public sealed class CommitSmartsTests
     public async Task Commit_WritesNothing_WhereTheWorkThrows()
     {
         var memory = new RamMemory(new ExampleBlueprint());
-        var post = NewPost("refused");
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "refused", 0, DateTime.UnixEpoch);
         await Record.ExceptionAsync(() =>
             memory.Commit(async branch =>
             {
@@ -91,7 +104,7 @@ public sealed class CommitSmartsTests
     public async Task CommitOrThrow_WritesWhatTheWorkSaves()
     {
         var memory = new RamMemory(new ExampleBlueprint());
-        var post = NewPost("stored");
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "stored", 0, DateTime.UnixEpoch);
         await memory.CommitOrThrow(branch => branch.Save(post));
 
         Assert.Equal(
@@ -104,12 +117,16 @@ public sealed class CommitSmartsTests
     [Fact]
     public async Task CommitOrThrow_GivesTheResultOfTheWork()
     {
-        var post = NewPost("stored");
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "stored", 0, DateTime.UnixEpoch);
 
         Assert.Equal(
             post,
             await new RamMemory(new ExampleBlueprint())
-                .CommitOrThrow(branch => SavedPost(branch, post))
+                .CommitOrThrow(async branch =>
+                {
+                    await branch.Save(post);
+                    return post;
+                })
         );
     }
 
@@ -117,10 +134,15 @@ public sealed class CommitSmartsTests
     public async Task CommitOrThrow_Throws_WhereAnEntityChangedMeanwhile()
     {
         var memory = new RamMemory(new ExampleBlueprint());
-        var post = await PlantedPost(memory);
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
+        await new Seed<Post>(post)
+            .Plant(memory);
 
         await Assert.ThrowsAsync<DBConcurrencyException>(() =>
-            memory.CommitOrThrow(branch => OutrunChange(memory, branch, post))
+            memory.CommitOrThrow(
+                new OutrunPost(memory, post)
+                    .Stage
+            )
         );
     }
 
@@ -128,41 +150,17 @@ public sealed class CommitSmartsTests
     public async Task CommitOrThrow_ThrowsForAResult_WhereAnEntityChangedMeanwhile()
     {
         var memory = new RamMemory(new ExampleBlueprint());
-        var post = await PlantedPost(memory);
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
+        await new Seed<Post>(post)
+            .Plant(memory);
 
         await Assert.ThrowsAsync<DBConcurrencyException>(() =>
             memory.CommitOrThrow(async branch =>
             {
-                await OutrunChange(memory, branch, post);
+                await new OutrunPost(memory, post)
+                    .Stage(branch);
                 return post;
             })
         );
     }
-
-    /// <summary>A change of the post on the branch, which another branch outruns.</summary>
-    private static async Task OutrunChange(IMemory memory, IBranch branch, Post post)
-    {
-        var readPost = await branch.Entities<Post>()
-            .EntityOrThrow(post.PostId);
-        await branch.Save(readPost with { Content = "slower" });
-        await memory.CommitOrThrow(fasterBranch => fasterBranch.Save(post with { Content = "faster" }));
-    }
-
-    /// <summary>The post, saved to the branch.</summary>
-    private static async Task<Post> SavedPost(IBranch branch, Post post)
-    {
-        await branch.Save(post);
-        return post;
-    }
-
-    /// <summary>A post that the memory holds.</summary>
-    private static async Task<Post> PlantedPost(IMemory memory)
-    {
-        var post = NewPost("first");
-        await memory.CommitOrThrow(branch => branch.Save(post));
-        return post;
-    }
-
-    private static Post NewPost(string content) =>
-        new(Guid.NewGuid(), Guid.NewGuid(), content, 0, DateTime.UnixEpoch);
 }

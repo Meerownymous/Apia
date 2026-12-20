@@ -8,14 +8,13 @@ namespace Apia.Tests.Contract;
 /// <summary>Commits go out beside readers that never pause.</summary>
 public sealed class CommitsBesideReadersTests
 {
-    private const int READERS = 8;
-    private const int FEWEST_COMMITS = 10;
-    private const double SECONDS = 1.5;
-
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_GoesOutManyTimes_WhileReadersReadWithoutAPause(IFreshMemories memories)
     {
+        const int READERS = 8;
+        const int FEWEST_COMMITS = 10;
+        const double SECONDS = 1.5;
         var memory = memories.Memory(new EmptyWarps());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "read all the time", 0, DateTime.UnixEpoch);
         var seedingBranch = memory.NewBranch();

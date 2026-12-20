@@ -1,5 +1,5 @@
-using Apia.Memory.Scope;
 using Apia.Tests.Entities;
+using Apia.Tests.Scoping;
 using Xunit;
 
 namespace Apia.Tests.Scope;
@@ -15,7 +15,7 @@ public sealed class ScopeEnvelopeTests
             own,
             new StatedAuthorScope(Guid.Empty)
                 .CanRead(
-                    PostOf(own)
+                    new Post(Guid.NewGuid(), own ? Guid.Empty : Guid.NewGuid(), "Hello", 0, DateTime.UtcNow)
                 )
         );
 
@@ -27,7 +27,7 @@ public sealed class ScopeEnvelopeTests
             own,
             new StatedAuthorScope(Guid.Empty)
                 .CanWrite(
-                    PostOf(own)
+                    new Post(Guid.NewGuid(), own ? Guid.Empty : Guid.NewGuid(), "Hello", 0, DateTime.UtcNow)
                 )
         );
 
@@ -39,7 +39,7 @@ public sealed class ScopeEnvelopeTests
             own,
             new StatedAuthorScope(Guid.Empty)
                 .CanDelete(
-                    PostOf(own)
+                    new Post(Guid.NewGuid(), own ? Guid.Empty : Guid.NewGuid(), "Hello", 0, DateTime.UtcNow)
                 )
         );
 
@@ -54,17 +54,9 @@ public sealed class ScopeEnvelopeTests
                 .Match(
                     condition =>
                         condition.Compile()(
-                            PostOf(own)
+                            new Post(Guid.NewGuid(), own ? Guid.Empty : Guid.NewGuid(), "Hello", 0, DateTime.UtcNow)
                         ),
                     _ => !own
                 )
         );
-
-    /// <summary>A post of the author with the empty id, or of someone else.</summary>
-    private static Post PostOf(bool own) =>
-        new(Guid.NewGuid(), own ? Guid.Empty : Guid.NewGuid(), "Hello", 0, DateTime.UtcNow);
-
-    /// <summary>The posts of one author, who alone sees, changes and removes them, stated once for all of it.</summary>
-    private sealed class StatedAuthorScope(Guid authorId)
-        : ScopeEnvelope<Post>(post => post.AuthorId == authorId);
 }

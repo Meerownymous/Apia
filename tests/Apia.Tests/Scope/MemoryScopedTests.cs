@@ -1,6 +1,4 @@
 using System.Linq.Expressions;
-using Apia.Memory;
-using Apia.Memory.Branch;
 using Apia.Memory.Scope;
 using Apia.Memory.Store;
 using Apia.Query;
@@ -107,7 +105,7 @@ public sealed class MemoryScopedTests
     public async Task Projection_IsTheWarpAnswer_WhenAMemoryBuiltFromARunningBranchIsScoped(IFreshMemories memories) =>
         Assert.Equal(
             41,
-            await RunningBranchMemory(
+            await new RunningBranchMemory(
                 memories.Memory(
                     new EmptyWarps()
                         .With(
@@ -130,7 +128,7 @@ public sealed class MemoryScopedTests
     {
         var statements = new List<Expression<Func<Post, bool>>>();
         var author = Guid.NewGuid();
-        await RunningBranchMemory(
+        await new RunningBranchMemory(
             memories.Memory(
                 new EmptyWarps()
                     .With(
@@ -172,10 +170,13 @@ public sealed class MemoryScopedTests
         ).Aggregate(new AllPostsQuery())
             .ToListAsync();
 
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         Assert.All(
             statements,
             statement => Assert.True(statement.Body is ConstantExpression { Value: true })
         );
+#pragma warning restore STRICT1022
     }
 
     [SkippableTheory]
@@ -215,7 +216,7 @@ public sealed class MemoryScopedTests
         var chosen = new Post(Guid.NewGuid(), author, "mine, chosen", 0, DateTime.UtcNow);
         Assert.Equal(
             ["mine, chosen"],
-            await RunningBranchMemory(
+            await new RunningBranchMemory(
                 memories.Memory(
                     new EmptyWarps()
                         .With(
@@ -234,11 +235,4 @@ public sealed class MemoryScopedTests
                 .ToListAsync()
         );
     }
-
-    /// <summary>A memory built from a running branch of the given memory, which recalls through that memory.</summary>
-    private static IMemory RunningBranchMemory(IMemory memory) =>
-        new AsMemory(
-            memory.Recall(),
-            new AsMemorizing(memory.NewBranch())
-        );
 }

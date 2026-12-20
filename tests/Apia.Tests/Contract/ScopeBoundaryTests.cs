@@ -1,6 +1,4 @@
-using Apia.Memory;
 using Apia.Memory.Blobs;
-using Apia.Memory.Branch;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Tests.Backend;
@@ -527,7 +525,7 @@ public sealed class ScopeBoundaryTests
         var reader = Guid.NewGuid();
         Assert.Equal(
             ["mine"],
-            await RunningBranchMemory(
+            await new RunningBranchMemory(
                 memories.Memory(
                     new EmptyWarps()
                         .With(
@@ -609,11 +607,4 @@ public sealed class ScopeBoundaryTests
                 .ToListAsync()
         );
     }
-
-    /// <summary>A memory built from a running branch of the given memory, which recalls through that memory.</summary>
-    private static IMemory RunningBranchMemory(IMemory memory) =>
-        new AsMemory(
-            memory.Recall(),
-            new AsMemorizing(memory.NewBranch())
-        );
 }
