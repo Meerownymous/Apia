@@ -9,8 +9,8 @@ public sealed class TemporaryPostgresDatabaseTests
     [SkippableFact]
     public void IsReachableOnceCreated()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var connection = new PostgresServer()
+            .Connection();
         var variable = $"APIA_{Guid.NewGuid():N}";
         Environment.SetEnvironmentVariable(variable, connection);
         var database = new TemporaryPostgresDatabase(variable);
@@ -28,8 +28,8 @@ public sealed class TemporaryPostgresDatabaseTests
     [SkippableFact]
     public void IsGoneOnceDropped()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set");
+        var connection = new PostgresServer()
+            .Connection();
         var variable = $"APIA_{Guid.NewGuid():N}";
         Environment.SetEnvironmentVariable(variable, connection);
         var database = new TemporaryPostgresDatabase(variable);
@@ -52,8 +52,6 @@ public sealed class TemporaryPostgresDatabaseTests
         database.Create();
         database.Drop();
 
-        Assert.Empty(
-            Environment.GetEnvironmentVariable(variable) ?? string.Empty
-        );
+        Assert.Empty($"{Environment.GetEnvironmentVariable(variable)}");
     }
 }

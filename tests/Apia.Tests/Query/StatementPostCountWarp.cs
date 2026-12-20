@@ -19,6 +19,8 @@ public sealed class StatementPostCountWarp(string connection, string schema) : P
         await using var statement = database.CreateCommand(
             $"select count(*)::int from {schema}.mt_doc_post where data->>'AuthorId' = '{terms.AuthorId}'"
         );
-        return await statement.ExecuteScalarAsync() is int count ? count : 0;
+        return Convert.ToInt32(
+            await statement.ExecuteScalarAsync()
+        );
     }
 );

@@ -1,16 +1,17 @@
+using Apia.Test.Shared.Databases;
 using Marten;
 using Npgsql;
 
 namespace Apia.Tests.Backend;
 
 /// <summary>
-/// Memories in Postgres at the given connection, whose recall reads through connections that only read, as a replica
+/// Memories in Postgres on the given server, whose recall reads through connections that only read, as a replica
 /// does.
 /// </summary>
-public sealed class ReplicaPostgresMemories(string connection) : FreshMemoriesEnvelope(
+public sealed class ReplicaPostgresMemories(IServer server) : FreshMemoriesEnvelope(
     new FreshPostgresMemories(
-        connection,
-        documents => ReadOnlyDocuments(connection, documents)
+        server,
+        documents => ReadOnlyDocuments(server, documents)
     )
 )
 {
@@ -18,11 +19,11 @@ public sealed class ReplicaPostgresMemories(string connection) : FreshMemoriesEn
     private const int RECALL_POOL_SIZE = 4;
 
     /// <summary>A Marten store that maps what the other maps, over its schema, through connections that only read.</summary>
-    private static IDocumentStore ReadOnlyDocuments(string connection, IDocumentStore documents) =>
+    private static IDocumentStore ReadOnlyDocuments(IServer server, IDocumentStore documents) =>
         DocumentStore.For(options =>
         {
             options.Connection(
-                new NpgsqlConnectionStringBuilder(connection)
+                new NpgsqlConnectionStringBuilder(server.Connection())
                 {
                     // A replica takes no write, and every transaction of these connections refuses one too.
                     Options = "-c default_transaction_read_only=on",

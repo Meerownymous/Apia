@@ -1,36 +1,37 @@
 using Apia.Memory;
 using Apia.Postgres;
 using Apia.Query;
+using Apia.Test.Shared.Databases;
 
 namespace Apia.Test.Shared.Theories;
 
 /// <summary>A theory memory in a fresh schema, whose memories hold what an earlier one committed there.</summary>
 public sealed class PostgresTheoryMemory : TheoryMemoryEnvelope
 {
-    /// <summary>A theory memory over the connection, whose memories answer every query by its own implementation.</summary>
-    public PostgresTheoryMemory(string connection)
+    /// <summary>A theory memory on the server, whose memories answer every query by its own implementation.</summary>
+    public PostgresTheoryMemory(IServer server)
         : this(
-            connection,
+            server,
             new Lazy<string>(Fresh)
         )
     {
     }
 
-    /// <summary>A theory memory over the connection, whose memories answer through the given warps.</summary>
-    public PostgresTheoryMemory(string connection, IWarps warps)
+    /// <summary>A theory memory on the server, whose memories answer through the given warps.</summary>
+    public PostgresTheoryMemory(IServer server, IWarps warps)
         : this(
-            connection,
+            server,
             new Lazy<string>(Fresh),
             warps
         )
     {
     }
 
-    private PostgresTheoryMemory(string connection, Lazy<string> schema)
+    private PostgresTheoryMemory(IServer server, Lazy<string> schema)
         : base(blueprints =>
             new DeterminismVerifyingMemory(
                 new PostgresMemory(
-                    Pooled(connection),
+                    Pooled(server.Connection()),
                     schema.Value,
                     blueprints
                 )
@@ -39,11 +40,11 @@ public sealed class PostgresTheoryMemory : TheoryMemoryEnvelope
     {
     }
 
-    private PostgresTheoryMemory(string connection, Lazy<string> schema, IWarps warps)
+    private PostgresTheoryMemory(IServer server, Lazy<string> schema, IWarps warps)
         : base(blueprints =>
             new DeterminismVerifyingMemory(
                 new PostgresMemory(
-                    Pooled(connection),
+                    Pooled(server.Connection()),
                     schema.Value,
                     warps,
                     blueprints

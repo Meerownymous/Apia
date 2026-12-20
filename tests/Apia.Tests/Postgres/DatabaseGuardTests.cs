@@ -1,14 +1,9 @@
+using Apia.Test.Shared.Databases;
 using System.Runtime.CompilerServices;
-using Apia.Memory.Store;
-using Apia.Memory;
 using Apia.Postgres;
-using Apia.Query;
 using Apia.Test.Shared.Seeding;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
-using Apia.Tests.Identity;
-using JasperFx;
-using Marten;
 using Npgsql;
 using Xunit;
 
@@ -19,11 +14,12 @@ public sealed class DatabaseGuardTests
     [SkippableFact]
     public async Task Run_AdmitsAsManyCommitsAtOnce_AsItIsWide()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .Connection();
         var schema = $"apia_{Guid.NewGuid():N}";
         var notedCounts = new List<int>();
         await using var database = NpgsqlDataSource.Create(connection);
-        var memory = Memory(
+        var memory = new GuardedUserMemory(
             connection,
             schema,
             new WorkCountNotingGuard(
@@ -34,8 +30,12 @@ public sealed class DatabaseGuardTests
         await new Seed<User>(
             new User(Guid.NewGuid(), "seed")
         ).Plant(memory);
+        // Each insert of a user takes fifty milliseconds.
         await using (var slowing = database.CreateCommand(
-            SlowingTrigger(schema)
+            $"create function {schema}.slowed() returns trigger language plpgsql as "
+            + "$$ begin perform pg_sleep(0.05); return new; end $$; "
+            + $"create trigger slowed before insert on {schema}.mt_doc_user "
+            + $"for each row execute function {schema}.slowed()"
         ))
             await slowing.ExecuteNonQueryAsync();
         await Task.WhenAll(
@@ -53,14 +53,15 @@ public sealed class DatabaseGuardTests
     [SkippableFact]
     public async Task Run_AdmitsAsManyCommitsAtOnce_AsItIsWide_AcrossTwoMemoriesOverOneDatabase()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .Connection();
         var schema = $"apia_{Guid.NewGuid():N}";
         var name = $"commits-{Guid.NewGuid():N}";
         var notedCounts = new List<int>();
         var insideCount = new StrongBox<int>();
         await using var firstDatabase = NpgsqlDataSource.Create(connection);
         await using var secondDatabase = NpgsqlDataSource.Create(connection);
-        var firstMemory = Memory(
+        var firstMemory = new GuardedUserMemory(
             connection,
             schema,
             new WorkCountNotingGuard(
@@ -69,7 +70,7 @@ public sealed class DatabaseGuardTests
                 insideCount
             )
         );
-        var secondMemory = Memory(
+        var secondMemory = new GuardedUserMemory(
             connection,
             schema,
             new WorkCountNotingGuard(
@@ -84,8 +85,12 @@ public sealed class DatabaseGuardTests
         await new Seed<User>(
             new User(Guid.NewGuid(), "second seed")
         ).Plant(secondMemory);
+        // Each insert of a user takes fifty milliseconds.
         await using (var slowing = firstDatabase.CreateCommand(
-            SlowingTrigger(schema)
+            $"create function {schema}.slowed() returns trigger language plpgsql as "
+            + "$$ begin perform pg_sleep(0.05); return new; end $$; "
+            + $"create trigger slowed before insert on {schema}.mt_doc_user "
+            + $"for each row execute function {schema}.slowed()"
         ))
             await slowing.ExecuteNonQueryAsync();
         await Task.WhenAll(
@@ -107,7 +112,8 @@ public sealed class DatabaseGuardTests
     [SkippableFact]
     public async Task Run_GivesTheTurnBack_WhenTheConnectionOfItsHolderEnds()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .Connection();
         var name = $"commits-{Guid.NewGuid():N}";
         var holder = $"apia-holder-{Guid.NewGuid():N}";
         await using var holderDatabase = NpgsqlDataSource.Create($"{connection};Application Name={holder}");
@@ -129,7 +135,7 @@ public sealed class DatabaseGuardTests
         var outcome = await new Seed<User>(
             new User(Guid.NewGuid(), "Ada")
         ).Plant(
-            Memory(
+            new GuardedUserMemory(
                 connection,
                 $"apia_{Guid.NewGuid():N}",
                 new DatabaseGuard(database, name, 1)
@@ -146,7 +152,8 @@ public sealed class DatabaseGuardTests
     [SkippableFact]
     public async Task Run_HoldsAllItsTurnsThroughOneConnection()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .Connection();
         var holder = $"apia-holder-{Guid.NewGuid():N}";
         await using var holderDatabase = NpgsqlDataSource.Create($"{connection};Application Name={holder}");
         await using var database = NpgsqlDataSource.Create(connection);
@@ -181,7 +188,8 @@ public sealed class DatabaseGuardTests
     [SkippableFact]
     public async Task Run_GivesATurnToAnotherProcess_WhileItsOwnCallersKeepItBusy()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .Connection();
         var name = $"commits-{Guid.NewGuid():N}";
         await using var busyDatabase = NpgsqlDataSource.Create(connection);
         await using var otherDatabase = NpgsqlDataSource.Create(connection);
@@ -213,42 +221,4 @@ public sealed class DatabaseGuardTests
 
         Assert.Same(other, first);
     }
-
-    /// <summary>The connection string of the test database, the test skipped where none is set.</summary>
-    private static string RequiredConnection()
-    {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
-        return connection;
-    }
-
-    /// <summary>A Postgres memory of users on a pool of four connections.</summary>
-    private static IMemory Memory(string connection, string schema, IGuard commits) =>
-        new DeterminismVerifyingMemory(
-            new PostgresMemory(
-                DocumentStore.For(options =>
-                {
-                    options.Connection(
-                        $"{connection};Maximum Pool Size=4;Connection Idle Lifetime=1;Connection Pruning Interval=1"
-                    );
-                    options.AutoCreateSchemaObjects = AutoCreate.All;
-                    options.DatabaseSchemaName = schema;
-                    options.Schema.For<User>()
-                        .Identity(user => user.UserId);
-                }),
-                new EmptyWarps(),
-                commits,
-                new ExampleBlueprint()
-            )
-        );
-
-    /// <summary>A trigger that makes each insert of a user take fifty milliseconds.</summary>
-    private static string SlowingTrigger(string schema) =>
-        $"create function {schema}.slowed() returns trigger language plpgsql as "
-        + "$$ begin perform pg_sleep(0.05); return new; end $$; "
-        + $"create trigger slowed before insert on {schema}.mt_doc_user "
-        + $"for each row execute function {schema}.slowed()";
 }

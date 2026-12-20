@@ -2,6 +2,7 @@ using Apia.Memory;
 using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
+using Apia.Test.Shared.Databases;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -20,11 +21,8 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Commit_OfAThousandPosts_UpsertsThemInOneStatement()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .Connection();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -65,11 +63,8 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Commit_OfAThousandPosts_UpsertsThemInOneStatement_WhereAMemberHasAColumn()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .Connection();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -111,11 +106,8 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Write_OfAThousandPosts_ScansTheTableForNone_WhenItWasAnalysedSmall()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .Connection();
         var schema = $"apia_{Guid.NewGuid():N}";
         using var documents = DocumentStore.For(options =>
         {
@@ -163,11 +155,8 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Write_OfAThousandPosts_ScansTheTableForNone_WhenItsConnectionHasScannedItBefore()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .Connection();
         var schema = $"apia_{Guid.NewGuid():N}";
         using var documents = DocumentStore.For(options =>
         {
@@ -225,11 +214,8 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Write_OfAThousandPosts_ScansTheTableForNone_WhenTheSessionStoresThemOneByOne()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .Connection();
         var schema = $"apia_{Guid.NewGuid():N}";
         using var documents = DocumentStore.For(options =>
         {
@@ -278,11 +264,8 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Commit_OfFifteenHundredPosts_Throws_WhenTheDatabaseRefusesOneOfTheSecondThousand()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .Connection();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -326,11 +309,8 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Commit_OfManyPosts_NamesTheirClassAsMartenDoes()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .Connection();
         var schema = $"apia_{Guid.NewGuid():N}";
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -372,11 +352,8 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task All_HandsOutItsFirstEntity_BeforeReadingTheLast()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .Connection();
         var readEntities = new List<Type>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -416,11 +393,8 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Matching_HandsOutItsFirstEntity_BeforeReadingTheLast()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .Connection();
         var readEntities = new List<Type>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -460,11 +434,8 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Commit_OfAThousandRemovals_DeletesThemInOneStatement()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .Connection();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -505,11 +476,8 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Write_KeepsTheDocumentOfASiblingSubclass_WhenARemovalNamesItsId()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .Connection();
         using var documents = DocumentStore.For(options =>
         {
             options.Connection(connection);
@@ -545,11 +513,8 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Write_RemovesTheDocumentsOfItsTenantAlone_WhenItRemovesMany()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .Connection();
         using var documents = DocumentStore.For(options =>
         {
             options.Connection(connection);
@@ -589,11 +554,8 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Write_MarksTheRowsDeleted_WhenItRemovesManySoftDeletedEntities()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .Connection();
         using var documents = DocumentStore.For(options =>
         {
             options.Connection(connection);

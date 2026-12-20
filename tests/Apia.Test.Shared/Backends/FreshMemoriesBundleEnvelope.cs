@@ -1,4 +1,5 @@
 using Apia.Memory;
+using Apia.Test.Shared.Databases;
 using Xunit;
 
 namespace Apia.Test.Shared.Backends;
@@ -20,18 +21,10 @@ public abstract class FreshMemoriesBundleEnvelope : TheoryData<IFreshMemories>
             new FreshFileMemories(directoryAsMemory)
         );
         Add(
-            Postgres(
-                Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty,
+            new FreshPostgresMemories(
+                new PostgresServer(),
                 postgresMemory
             )
         );
     }
-
-    /// <summary>The Postgres fresh memories over the connection, unreachable ones where none is named.</summary>
-    private static IFreshMemories Postgres(string connection, Func<string, string, IMemory> postgresMemory) =>
-        connection.Length == 0
-            ? new UnreachableFreshMemories(
-                "APIA_POSTGRES_CONNECTION is not set, so no database was available to run against"
-            )
-            : new FreshPostgresMemories(connection, postgresMemory);
 }

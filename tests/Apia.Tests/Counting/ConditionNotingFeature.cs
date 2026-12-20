@@ -21,9 +21,12 @@ public sealed class ConditionNotingFeature(List<string> askedConditions) : IFeat
     private sealed class ConditionNotingStores<TEntity>(IStores inner, List<string> askedConditions) : IStores
     {
         public IStore<T> Store<T>() =>
+            // The interface is open to any entity and this class is made for one, so the type alone links the two.
+#pragma warning disable STRICT1021
             typeof(T) == typeof(TEntity)
                 ? (IStore<T>)(IStore<TEntity>)new ConditionNotingStore<TEntity>(inner.Store<TEntity>(), askedConditions)
                 : inner.Store<T>();
+#pragma warning restore STRICT1021
     }
 
     /// <summary>The given store, noting the conditions of every narrowed read as one text.</summary>

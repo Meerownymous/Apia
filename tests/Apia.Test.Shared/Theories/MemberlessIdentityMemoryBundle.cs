@@ -8,10 +8,7 @@ public sealed class MemberlessIdentityMemoryBundle : TheoryData<ITheoryMemory>
     /// <summary>The theory memories of Ram and File.</summary>
     public MemberlessIdentityMemoryBundle()
     {
-        foreach (var memory in
-            ((IEnumerable<ITheoryMemory>)new TheoryMemoryBundle())
-                .Where(memory => memory is RamTheoryMemory or FileTheoryMemory)
-        )
-            Add(memory);
+        Add(new RamTheoryMemory());
+        Add(new FileTheoryMemory());
     }
 }

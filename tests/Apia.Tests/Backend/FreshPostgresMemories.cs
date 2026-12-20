@@ -4,6 +4,7 @@ using Apia.Memory.Store;
 using Apia.Memory;
 using Apia.Postgres;
 using Apia.Query;
+using Apia.Test.Shared.Databases;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using JasperFx;
@@ -17,7 +18,7 @@ namespace Apia.Tests.Backend;
 /// the features.
 /// </summary>
 public sealed class FreshPostgresMemories(
-    string connection,
+    IServer server,
     int pool,
     IChangeStagingStores<IDocumentSession> changeStagingStores,
     Func<IDocumentStore, IDocumentStore> documentsAsRecallDocuments,
@@ -27,23 +28,23 @@ public sealed class FreshPostgresMemories(
 {
     private const int POOL_SIZE = 12;
 
-    public FreshPostgresMemories(string connection, int pool = POOL_SIZE)
-        : this(connection, pool, new EmptyChangeStagingStores<IDocumentSession>(), documents => documents, [])
+    public FreshPostgresMemories(IServer server, int pool = POOL_SIZE)
+        : this(server, pool, new EmptyChangeStagingStores<IDocumentSession>(), documents => documents, [])
     {
     }
 
-    public FreshPostgresMemories(string connection, IChangeStagingStores<IDocumentSession> changeStagingStores)
-        : this(connection, POOL_SIZE, changeStagingStores, documents => documents, [])
+    public FreshPostgresMemories(IServer server, IChangeStagingStores<IDocumentSession> changeStagingStores)
+        : this(server, POOL_SIZE, changeStagingStores, documents => documents, [])
     {
     }
 
-    public FreshPostgresMemories(string connection, Func<IDocumentStore, IDocumentStore> documentsAsRecallDocuments)
-        : this(connection, POOL_SIZE, new EmptyChangeStagingStores<IDocumentSession>(), documentsAsRecallDocuments, [])
+    public FreshPostgresMemories(IServer server, Func<IDocumentStore, IDocumentStore> documentsAsRecallDocuments)
+        : this(server, POOL_SIZE, new EmptyChangeStagingStores<IDocumentSession>(), documentsAsRecallDocuments, [])
     {
     }
 
-    public FreshPostgresMemories(string connection, IFeature[] commonPostFeatures)
-        : this(connection, POOL_SIZE, new EmptyChangeStagingStores<IDocumentSession>(), documents => documents, commonPostFeatures)
+    public FreshPostgresMemories(IServer server, IFeature[] commonPostFeatures)
+        : this(server, POOL_SIZE, new EmptyChangeStagingStores<IDocumentSession>(), documents => documents, commonPostFeatures)
     {
     }
 
@@ -66,7 +67,8 @@ public sealed class FreshPostgresMemories(
             warps,
             changeStagingStores,
             documents => new PostgresContents(documents),
-            PostFeatures(commonPostFeatures, postFeatures)
+            new JoinedFeatures(commonPostFeatures, postFeatures)
+                .ToArray()
         );
 
     /// <summary>A memory of the example entities in a fresh schema, its posts with the features.</summary>
@@ -112,7 +114,7 @@ public sealed class FreshPostgresMemories(
         DocumentStore.For(options =>
         {
             options.Connection(
-                Pooled(connection, pool)
+                Pooled(server.Connection(), pool)
             );
             options.AutoCreateSchemaObjects = AutoCreate.All;
             options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
@@ -145,12 +147,4 @@ public sealed class FreshPostgresMemories(
             ConnectionIdleLifetime = 1,
             ConnectionPruningInterval = 1
         }.ConnectionString;
-
-    /// <summary>The given post features, behind each common one of a kind they lack.</summary>
-    private static IFeature[] PostFeatures(IFeature[] common, IFeature[] given) =>
-        // A feature of one kind twice would imprint the store of posts twice, and raise its count twice.
-        [
-            .. common.Where(feature => given.All(each => each.GetType() != feature.GetType())),
-            .. given
-        ];
 }
