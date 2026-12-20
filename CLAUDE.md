@@ -24,6 +24,10 @@ Read this file, `docs/writing.md` and `GLOSSARY.md` whole before the first text 
 - A type argument names a class of the code by its interface (STRICT1019): `IBlob<Poster>` where `AsBlob<Poster>` stood.
 - A branch and the parts it stages through, such as `KeyedStaging` and `LocationNotingContents`, add to their collections after construction (docs/adr/0034). They are the exception to the Home rule that nothing changes after it is built.
 
+### Types are settled at compile time
+
+- STRICT1021 to STRICT1024 give way where a platform tells things apart by class alone, or where an interface or a map serves every entity. They give way on a hot path that would pay for a function, and where Match cannot infer its result: `is { Value: Stale stale }`.
+
 ### Interfaces
 
 - `src/Apia` holds only interfaces that every backend shares. What one backend needs stays in its project.
@@ -122,7 +126,7 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 
 - An iterator yields where its elements come from. Joining two streams in one `yield return` made a stream for each element and cost a tenth more (docs/adr/0041).
 - `OutcomeSmarts` chains what is still on its way, so an expression keeps its one await: `await recall.Entities<Post>().Entity(id).Match(…)`.
-- Where Match cannot infer its result, a conditional takes its place: `await branch.Commit() is { Value: Stale stale } ? stale : tag`. Apia keeps this type pattern, which STRICT1022 turns down.
+- Where Match cannot infer its result, a conditional takes its place: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
 - STRICT3002 warns of a local that is read once. Its page lists where a local stays.
 
 ### Layout

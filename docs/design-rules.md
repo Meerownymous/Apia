@@ -18,6 +18,12 @@ page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds, and wh
   collections after construction ([ADR-0034](adr/0034-several-tasks-may-use-one-branch-at-once.md)). They are the
   exception to the Home rule that nothing changes after it is built.
 
+### Types are settled at compile time
+
+- STRICT1021 to STRICT1024 give way where a platform tells things apart by class alone, or where an interface or a map
+  serves every entity. They give way on a hot path that would pay for a function, and where `Match` cannot infer its
+  result: `is { Value: Stale stale }`.
+
 ### Interfaces
 
 - `src/Apia` holds only interfaces that every backend shares. What one backend needs stays in its project.
@@ -206,8 +212,7 @@ await new Seed<Timeline>(
 - `OutcomeSmarts` chains and matches what is still on its way, so an expression keeps its one await:
   `await recall.Entities<Post>().Entity(id).Match(post => post.OwnerId == ownerId, _ => false)`.
 - Where `Match` cannot infer its result from its cases, a conditional takes its place and is typed by its target:
-  `await branch.Commit() is { Value: Stale stale } ? stale : tag`. Apia keeps this type pattern, which
-  [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) turns down.
+  `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
 - A local is declared where it is read twice, or where its value cannot stand where it is read.
   [STRICT3002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT3002.md) warns of every other
   one, and its page lists where a local stays.
@@ -260,19 +265,29 @@ excepted ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
 
 ### Exceptions to Strictify
 
-`.editorconfig` names what passes a rule everywhere or in a whole project:
+`.editorconfig` names what passes a rule everywhere, in a whole project or in one file:
 
 | Rule | What passes | Why |
 | --- | --- | --- |
 | [STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md) | an analyzer in `src/Apia.Rules` and `src/Apia.Modelling` | Roslyn knows an analyzer by its base class. |
 | [STRICT1008](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1008.md) | an empty `Terms` | A query without values still needs them, for its warp is made for them. |
+| [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the code in `src/Apia.Rules` and `src/Apia.Modelling` | Roslyn tells symbols and operations apart by their class alone. |
+| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | `ConditionResolvingEntities`, `LanguageHeldCondition` and `IndexedValues` | They read expressions, whose nodes have their class alone to tell them apart. |
+| [STRICT1024](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1024.md) | `RamStore` | `StrongBox` declares its value as maybe missing, and each one there always has one. |
 | [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) | the classes of `ICondition`, `IFact` and `IUseCase` | A condition and a fact are named for what they state, and a use case for what it does. |
 | [STRICT4004](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4004.md) | the names in `src/Apia.Modelling` | APIA7001 is about the types of members. |
 
-A single place passes behind a pragma, and a comment above it names the library that asks for it:
+A single place passes behind a pragma, and a comment above it gives the reason:
 
 | Rule | What passes | Why |
 | --- | --- | --- |
 | [STRICT1002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1002.md) | an operation of Marten that translates failures too | Marten asks the operations of a failed batch to translate its failure. |
 | [STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md) | a converter, an expression visitor and a stream | .NET knows each of them by its base class. |
 | [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md) | a statement at the border of a third-party API | The API answers null: [Null](#null). |
+| [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md) | the object that a map keeps for an entity | C# has no type that ties the key to the value. |
+| [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | an object made for one entity behind an interface open to any | The type alone links the two. |
+| [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | a node of an expression, a failure, an operation of Marten, a member, a value handed over as an object | Its class alone tells what it is. |
+| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the class of a query, its terms and its warp | A query has no other name, and it meets every warp. |
+| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | an outcome on a path that every read takes | A `Match` would make a function for each read. |
+| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | `is { Value: Stale stale }` | `Match` cannot infer its result there. |
+| [STRICT1024](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1024.md) | a value that a library or an open type parameter declares as maybe missing | The value is always there. |
