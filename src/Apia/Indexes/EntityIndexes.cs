@@ -19,12 +19,17 @@ public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, objec
     );
 
     public IReadOnlyList<EntityIndex<T>> Of<T>() =>
+        // The interface is open to any entity and this class is made for one, so the type alone links the two.
+#pragma warning disable STRICT1022
         own is Lazy<IReadOnlyList<EntityIndex<T>>> ownIndexes
             ? ownIndexes.Value
             : [];
+#pragma warning restore STRICT1022
 
     /// <summary>The members the index holds, in the order it names them.</summary>
     private static IReadOnlyList<MemberInfo> Members(Expression<Func<TEntity, object>> index) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         Unboxed(index.Body) switch
         {
             MemberExpression { Expression: ParameterExpression } member => [member.Member],
@@ -32,18 +37,25 @@ public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, objec
                 .ToList(),
             _ => throw Refusal(index)
         };
+#pragma warning restore STRICT1022
 
     /// <summary>The member of the entity the argument reads.</summary>
     private static MemberInfo OwnMember(Expression argument, Expression<Func<TEntity, object>> index) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         argument is MemberExpression { Expression: ParameterExpression } member
             ? member.Member
             : throw Refusal(index);
+#pragma warning restore STRICT1022
 
     /// <summary>The expression without the conversion to object that a value member brings.</summary>
     private static Expression Unboxed(Expression body) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         body is UnaryExpression { NodeType: ExpressionType.Convert } conversion
             ? conversion.Operand
             : body;
+#pragma warning restore STRICT1022
 
     /// <summary>The exception naming an index that is neither a member nor an anonymous object of members.</summary>
     private static ArgumentException Refusal(Expression<Func<TEntity, object>> index) =>

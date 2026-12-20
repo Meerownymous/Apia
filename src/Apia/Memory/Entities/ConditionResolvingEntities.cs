@@ -100,7 +100,10 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner)
                     array => Expression.Call(
                         typeof(Enumerable),
                         nameof(Enumerable.Contains),
+                        // .NET answers null for what is no array, and SpannedArray hands over arrays alone.
+#pragma warning disable STRICT1024
                         [array.Type.GetElementType()!],
+#pragma warning restore STRICT1024
                         array,
                         call.Arguments[1]
                     ),

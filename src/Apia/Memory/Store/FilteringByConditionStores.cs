@@ -16,9 +16,12 @@ public sealed class FilteringByConditionStores<TEntity>(IStores inner) : IStores
     );
 
     public IStore<T> Store<T>() =>
+        // The interface is open to any entity and this class is made for one, so the type alone links the two.
+#pragma warning disable STRICT1021
         typeof(T) == typeof(TEntity)
             ? (IStore<T>)filteringStore.Value
             : inner.Store<T>();
+#pragma warning restore STRICT1021
 
     /// <summary>
     /// The given store, read by the parts of a condition in Apia's condition language, the others tested in the app over
@@ -85,7 +88,10 @@ public sealed class FilteringByConditionStores<TEntity>(IStores inner) : IStores
 
         /// <summary>The parts of a body that an &amp;&amp; at its top joins, the body itself where none does.</summary>
         private static IEnumerable<Expression> PartBodies(Expression body) =>
+            // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
             body is BinaryExpression { NodeType: ExpressionType.AndAlso } both
+#pragma warning restore STRICT1022
                 ? PartBodies(both.Left)
                     .Concat(
                         PartBodies(both.Right)

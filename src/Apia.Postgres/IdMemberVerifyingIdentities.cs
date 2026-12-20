@@ -16,7 +16,10 @@ public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentitie
     public OneOf<EntityId<T>, None> Identity<T>() =>
         inner.Identity<T>()
             .Match(
+                // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
                 stated => stated.Expression.Body is MemberExpression { Expression: ParameterExpression } named
+#pragma warning restore STRICT1022
                     && StoredIdMember<T>() != named.Member.Name
                     ? throw new InvalidOperationException(
                         $"The document store keeps {typeof(T).Name} under {StoredIdMember<T>()}, and its identity names "

@@ -61,15 +61,21 @@ public sealed class BatchCommittingTransformOperation : IStorageOperation, IExce
                 )
             )
             : new InvalidOperationException($"Postgres failed this commit: {original.Message}", original);
+        // .NET tells failures apart by their class alone, and Marten hands this one over.
+#pragma warning disable STRICT1022
         return original is NpgsqlException or MartenCommandException;
+#pragma warning restore STRICT1022
     }
 
     /// <summary>Whether the failure comes of other commits: a moved read, a serialization failure or a deadlock.</summary>
     private bool Refuses(Exception failure) =>
+        // .NET tells failures apart by their class alone, and no catch clause sees the ones they wrap.
+#pragma warning disable STRICT1022
         refusals.Count > 0
             || failure is PostgresException
             {
                 SqlState: PostgresErrorCodes.SerializationFailure or PostgresErrorCodes.DeadlockDetected
             }
             || (failure.InnerException is { } inner && Refuses(inner));
+#pragma warning restore STRICT1022
 }

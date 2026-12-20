@@ -44,11 +44,14 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
         public Task<T> Projection<T>(IProjectionQuery<T> query) => inner.Projection(query);
 
         public IEntities<T> Entities<T>() =>
+            // The map keeps one object for each entity, and C# has no type that ties the key to the value.
+#pragma warning disable STRICT1021
             (IEntities<T>)entities.GetOrAdd(
                 typeof(T),
                 static (_, recall) => new RememberingEntities<T>(recall.Entities<T>()),
                 inner
             );
+#pragma warning restore STRICT1021
     }
 
     /// <summary>The given entities, answering a repeated read by id with the entity it read before.</summary>

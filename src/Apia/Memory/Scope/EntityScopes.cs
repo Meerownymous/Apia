@@ -37,6 +37,8 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
     }
 
     public OneOf<IScope<T>, None> Scope<T>() =>
+        // The interface is open to any entity and this class is made for one, so the type alone links the two.
+#pragma warning disable STRICT1022
         scope is IScope<T> given
             ? OneOf<IScope<T>, None>.FromT0(given)
             : typeof(T).IsAssignableTo(typeof(IBlob<TEntity>))
@@ -44,13 +46,17 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
                     DetailsScope<T>(scope)
                 )
                 : new None(typeof(T));
+#pragma warning restore STRICT1022
 
     /// <summary>The scope of a blob, which lets it be where the scope of its details lets them be.</summary>
     private static BlobScope<T> DetailsScope<T>(IScope<TEntity> details) =>
         new(
+            // The interface is open to any entity and this class is made for one, so the type alone links the two.
+#pragma warning disable STRICT1022
             entity => entity is IBlob<TEntity> blob && details.CanRead(blob.Details()),
             entity => entity is IBlob<TEntity> blob && details.CanWrite(blob.Details()),
             entity => entity is IBlob<TEntity> blob && details.CanDelete(blob.Details())
+#pragma warning restore STRICT1022
         );
 
     /// <summary>A scope that answers as the given functions do.</summary>

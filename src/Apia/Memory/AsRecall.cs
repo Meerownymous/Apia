@@ -15,9 +15,12 @@ public sealed class AsRecall(IAllEntities all) : IRecall
     public Task<T> Projection<T>(IProjectionQuery<T> query) => query.Result(this);
 
     public IEntities<T> Entities<T>() =>
+        // The map keeps one object for each entity, and C# has no type that ties the key to the value.
+#pragma warning disable STRICT1021
         (IEntities<T>)resolvingEntities.GetOrAdd(
             typeof(T),
             static (_, entities) => new ConditionResolvingEntities<T>(entities.Entities<T>()),
             all
         );
+#pragma warning restore STRICT1021
 }

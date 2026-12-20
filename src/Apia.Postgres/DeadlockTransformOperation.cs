@@ -39,6 +39,9 @@ public sealed class DeadlockTransformOperation : IStorageOperation, IExceptionTr
     }
 
     private static bool IsDeadlock(Exception exception) =>
+        // .NET tells failures apart by their class alone, and no catch clause sees the ones they wrap.
+#pragma warning disable STRICT1022
         exception is PostgresException { SqlState: PostgresErrorCodes.DeadlockDetected }
             || (exception is not DBConcurrencyException && exception.InnerException is { } inner && IsDeadlock(inner));
+#pragma warning restore STRICT1022
 }

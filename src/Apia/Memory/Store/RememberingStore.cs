@@ -85,7 +85,10 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
         RememberedEntities remembered;
         lock (rememberedEntities)
         {
+            // StrongBox declares its value as maybe missing, and this one always has one.
+#pragma warning disable STRICT1024
             if (count > rememberedEntities.Value!.Count)
+#pragma warning restore STRICT1024
                 rememberedEntities.Value = UnreadEntities(count);
             remembered = count == rememberedEntities.Value.Count ? rememberedEntities.Value : UnreadEntities(count);
         }

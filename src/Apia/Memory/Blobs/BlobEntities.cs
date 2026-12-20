@@ -19,7 +19,10 @@ public sealed class BlobEntities<TDetails>(
         {
             // A blob read by id is mostly opened, so its location is read beside its details.
             var located = locations.Entity(id);
+            // Every read of a blob by id passes here, and a Match would make a function for each.
+#pragma warning disable STRICT1022
             return await details.Entity(id) is { Value: TDetails found }
+#pragma warning restore STRICT1022
                 ? OneOf<IBlob<TDetails>, NotFound>.FromT0(
                     Blob(id, found, () => located, locations, contents)
                 )

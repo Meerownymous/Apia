@@ -15,7 +15,10 @@ public sealed class OwnAndAddedStores<TChangeSet>(
     private readonly ConcurrentDictionary<Type, object> madeStores = new();
 
     public IStore<T> Store<T>() =>
+        // The map keeps one object for each entity, and C# has no type that ties the key to the value.
+#pragma warning disable STRICT1021
         (IStore<T>)madeStores.GetOrAdd(typeof(T), static (_, stores) => stores.Resolved<T>(), this);
+#pragma warning restore STRICT1021
 
     /// <summary>The added store of an entity where there is one, its own otherwise.</summary>
     private IStore<T> Resolved<T>() =>

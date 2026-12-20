@@ -15,7 +15,10 @@ public sealed class WarpsWithProjection<TTerms, TResult>(
         inner.Results(query, recall, scopes);
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IScopes scopes) =>
+        // A query meets every warp, and their terms and results alone tell which fits.
+#pragma warning disable STRICT1022
         warp is IProjectionWarp<TTerms, T> fittingWarp
+#pragma warning restore STRICT1022
             ? query.Result(fittingWarp, recall, scopes)
                 .Match(
                     OneOf<Task<T>, None>.FromT0,

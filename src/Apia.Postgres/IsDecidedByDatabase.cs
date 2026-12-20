@@ -18,6 +18,8 @@ public sealed class IsDecidedByDatabase(IDocumentSession session)
 {
     /// <summary>Whether Marten leaves the operation where it was queued, and compares nothing once it ran.</summary>
     private static bool Decided(IDocumentSession session, IStorageOperation operation) =>
+        // Marten tells its operations apart by their class alone.
+#pragma warning disable STRICT1022
         operation switch
         {
             ReadVerifyingOperation or ChunkUpsertOperation or IDocumentStorageOperation or IDeletion =>
@@ -26,6 +28,7 @@ public sealed class IsDecidedByDatabase(IDocumentSession session)
                 ),
             _ => operation is NoDataReturnedCall
         };
+#pragma warning restore STRICT1022
 
     /// <summary>Whether the documents refer to no other table, and Marten compares no version of them.</summary>
     private static bool StandsAlone(IDocumentType mapping) =>

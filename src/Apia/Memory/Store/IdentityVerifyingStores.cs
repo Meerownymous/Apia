@@ -13,7 +13,10 @@ public sealed class IdentityVerifyingStores(IIdentities identities, IStores inne
     private readonly ConcurrentDictionary<Type, object> verifyingStores = new();
 
     public IStore<T> Store<T>() =>
+        // The map keeps one object for each entity, and C# has no type that ties the key to the value.
+#pragma warning disable STRICT1021
         (IStore<T>)verifyingStores.GetOrAdd(typeof(T), static (_, stores) => stores.VerifyingStore<T>(), this);
+#pragma warning restore STRICT1021
 
     /// <summary>The store of one entity, verifying that it has an identity.</summary>
     private IStore<T> VerifyingStore<T>() =>

@@ -9,9 +9,12 @@ public sealed class AllBlobEntities<TDetails>(IIdentity<TDetails> identity, ICon
     : IAllEntities
 {
     public IEntities<T> Entities<T>() =>
+        // The interface is open to any entity and this class is made for one, so the type alone links the two.
+#pragma warning disable STRICT1021
         typeof(T) == typeof(IBlob<TDetails>)
             ? (IEntities<T>)Blobs()
             : inner.Entities<T>();
+#pragma warning restore STRICT1021
 
     /// <summary>The blobs, their details and locations kept as entities of the recall.</summary>
     private IEntities<IBlob<TDetails>> Blobs() =>

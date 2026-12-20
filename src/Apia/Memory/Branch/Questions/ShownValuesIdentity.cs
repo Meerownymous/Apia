@@ -76,6 +76,8 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
         Lazy<JsonSerializerOptions> jsonOptions, ConcurrentDictionary<JsonTypeInfo, bool> plainShapes, Utf8JsonWriter json, object? value
     )
     {
+        // The value comes as an object, so its class alone tells what it is.
+#pragma warning disable STRICT1022
         if (IsAbsent(value))
             json.WriteNullValue();
         else if (value is IOneOf union)
@@ -90,6 +92,7 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
                     value.GetType()
                 )
             );
+#pragma warning restore STRICT1022
     }
 
     private static void WriteValue(
@@ -100,7 +103,10 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
             JsonSerializer.Serialize(json, value, shape);
         else if (shape.Kind == JsonTypeInfoKind.Object && shape.Properties.Any(HasGetter))
             WriteMembers(jsonOptions, plainShapes, json, value, shape);
+        // The value comes as an object, so its class alone tells what it is.
+#pragma warning disable STRICT1022
         else if (shape.Kind != JsonTypeInfoKind.Object && value is IEnumerable elements && !IsGrouping(shape.Type))
+#pragma warning restore STRICT1022
             WriteElements(jsonOptions, plainShapes, json, elements);
         else
             WriteFreshValue(json);

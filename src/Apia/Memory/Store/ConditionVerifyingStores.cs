@@ -16,9 +16,12 @@ public sealed class ConditionVerifyingStores<TEntity>(IStores inner) : IStores
     );
 
     public IStore<T> Store<T>() =>
+        // The interface is open to any entity and this class is made for one, so the type alone links the two.
+#pragma warning disable STRICT1021
         typeof(T) == typeof(TEntity)
             ? (IStore<T>)verifyingStore.Value
             : inner.Store<T>();
+#pragma warning restore STRICT1021
 
     /// <summary>
     /// The given store, read only by conditions in Apia's condition language; any other throws, naming the construct.

@@ -13,7 +13,10 @@ public sealed class RevisionNotingStores(IStores inner, IIdentities identities, 
     private readonly ConcurrentDictionary<Type, object> notingStores = new(1, 2);
 
     public IStore<T> Store<T>() =>
+        // The map keeps one object for each entity, and C# has no type that ties the key to the value.
+#pragma warning disable STRICT1021
         (IStore<T>)notingStores.GetOrAdd(typeof(T), static (_, stores) => stores.NotingStore<T>(), this);
+#pragma warning restore STRICT1021
 
     private IStore<T> NotingStore<T>() =>
         identities.Identity<Revision<T>>()

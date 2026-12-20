@@ -105,7 +105,10 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
 
         /// <summary>A scope joined with the scopes that cover its entity too.</summary>
         private static IScope<T> Joined<T>(IScope<T> firstScope, IScopes second) =>
+            // Every warp asked within two scopes passes here, and a Match would make a function for each.
+#pragma warning disable STRICT1022
             second.Scope<T>() is { Value: IScope<T> secondScope }
+#pragma warning restore STRICT1022
                 ? new JoinedScope<T>(firstScope, secondScope)
                 : firstScope;
 
@@ -134,8 +137,11 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
 
             /// <summary>The condition an entity meets where it meets both, or None where a scope has none.</summary>
             private static OneOf<Expression<Func<T, bool>>, None> JoinedCondition(IScope<T> first, IScope<T> second) =>
+                // Every warp asked within two scopes passes here, and a Match would make a function for each.
+#pragma warning disable STRICT1022
                 first.Condition() is { Value: Expression<Func<T, bool>> firstStatement }
                 && second.Condition() is { Value: Expression<Func<T, bool>> secondStatement }
+#pragma warning restore STRICT1022
                     ? JoinedStatement(firstStatement, secondStatement)
                     : new None(typeof(T));
 
@@ -145,11 +151,14 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                 Expression<Func<T, bool>> secondStatement
             ) =>
                 // A warp reads a constant as a shortcut: true lets it count in the store, false lets it read nothing.
+                // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
                 firstStatement.Body is ConstantExpression { Value: true } || secondStatement.Body is ConstantExpression { Value: false }
                     ? secondStatement
                     : secondStatement.Body is ConstantExpression { Value: true } || firstStatement.Body is ConstantExpression { Value: false }
                         ? firstStatement
                         : Conjunction(firstStatement, secondStatement);
+#pragma warning restore STRICT1022
 
             /// <summary>The statement that an entity meets where it meets both, as one expression.</summary>
             private static Expression<Func<T, bool>> Conjunction(

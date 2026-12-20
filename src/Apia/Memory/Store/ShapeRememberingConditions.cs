@@ -179,6 +179,8 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
     /// </summary>
     // C# 14 binds a search through an array to MemoryExtensions.Contains over the array as a span.
     private static bool SearchesValues(MethodCallExpression call) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         call.Method.Name == nameof(Enumerable.Contains)
             && (
                 call.Method.DeclaringType == typeof(Enumerable)
@@ -191,14 +193,18 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
                     && IsList(list)
                     && call.Arguments.Count == 1
             );
+#pragma warning restore STRICT1022
 
     /// <summary>The values a search goes through.</summary>
     private static ConstantExpression SearchedValues(MethodCallExpression call) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1021, STRICT1022
         call.Object is ConstantExpression list
             ? list
             : call.Arguments[0] is MethodCallExpression spanning
                 ? (ConstantExpression)spanning.Arguments[0]
                 : (ConstantExpression)call.Arguments[0];
+#pragma warning restore STRICT1021, STRICT1022
 
     /// <summary>The item a search looks for.</summary>
     private static Expression SoughtItem(MethodCallExpression call) => call.Arguments[^1];

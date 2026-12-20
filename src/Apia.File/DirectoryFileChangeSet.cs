@@ -349,23 +349,29 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     /// <summary>The waiting steps of this state's log that are still to be carried out, each once.</summary>
     private static IReadOnlyCollection<string> Unsettled(StagedSteps staged, LogState state)
     {
+        // StrongBox declares its value as maybe missing, and this one always has one.
+#pragma warning disable STRICT1024
         if (staged.SettledSteps.Value!.Generation != state.Generation)
             staged.SettledSteps.Value = new SettledSteps(state.Generation, 0, ImmutableHashSet<string>.Empty);
         return state.WaitingSteps
             .Skip(staged.SettledSteps.Value!.FirstCount)
             .Except(staged.SettledSteps.Value!.Lines)
             .ToList();
+#pragma warning restore STRICT1024
     }
 
     /// <summary>Notes these steps of this state's log as carried out.</summary>
     private static void Note(StagedSteps staged, LogState state, IEnumerable<string> lines)
     {
+        // StrongBox declares its value as maybe missing, and this one always has one.
+#pragma warning disable STRICT1024
         var settledLines = staged.SettledSteps.Value!.Lines.Union(lines);
         // The steps settled up to the first one that waits are counted, so a log that grows long is not read over again.
         var firstCount = staged.SettledSteps.Value!.FirstCount + state.WaitingSteps
             .Skip(staged.SettledSteps.Value!.FirstCount)
             .TakeWhile(settledLines.Contains)
             .Count();
+#pragma warning restore STRICT1024
         staged.SettledSteps.Value = new SettledSteps(
             state.Generation,
             firstCount,
