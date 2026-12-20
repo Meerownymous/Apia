@@ -41,7 +41,12 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
     {
         var warp = (INamedTypeSymbol)context.Symbol;
         foreach (var worn in warp.AllInterfaces.Where(_ => warp.TypeKind != TypeKind.Interface))
-            if (queryInterfaceByWarp.TryGetValue(worn.NamespacedMetadataName(), out var queryInterfaceName) &&
+            if (
+                queryInterfaceByWarp.TryGetValue(
+                    new NamespacedMetadataName(worn)
+                        .Text(),
+                    out var queryInterfaceName
+                ) &&
                 !(warp.IsAbstract && worn.TypeArguments[0].TypeKind == TypeKind.TypeParameter) &&
                 Flaw(worn.TypeArguments[0], worn.TypeArguments[1], queryInterfaceName) is { Length: > 0 } flaw
             )
@@ -60,9 +65,10 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
     private static string Flaw(ITypeSymbol terms, ITypeSymbol result, string queryInterfaceName) =>
         terms.TypeKind == TypeKind.TypeParameter
             ? "which is a type parameter the warp leaves open"
-            : terms.IsNestedTerms()
-                ? ResultFlaw(terms.ContainingType, result, queryInterfaceName)
-                : "which is no record named Terms nested in a query";
+            : new IsNestedTerms(terms)
+                .Holds()
+                    ? ResultFlaw(terms.ContainingType, result, queryInterfaceName)
+                    : "which is no record named Terms nested in a query";
 
     /// <summary>What is wrong with the result the query answers, or nothing where it is the warp's.</summary>
     private static string ResultFlaw(ITypeSymbol query, ITypeSymbol result, string queryInterfaceName) =>
@@ -77,7 +83,9 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
     /// </summary>
     private static ITypeSymbol? AnsweredResult(ITypeSymbol query, string queryInterfaceName) =>
         query.AllInterfaces
-            .Where(worn => worn.NamespacedMetadataName() == queryInterfaceName)
-            .Select(worn => worn.TypeArguments[0])
+            .Where(worn =>
+                new NamespacedMetadataName(worn)
+                    .Text() == queryInterfaceName
+            ).Select(worn => worn.TypeArguments[0])
             .FirstOrDefault();
 }

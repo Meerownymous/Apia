@@ -58,7 +58,11 @@ public sealed class TermsRule : DiagnosticAnalyzer
             operation =>
             {
                 foreach (var terms in TermsOfMade(operation.Operation))
-                    if (terms.IsNestedTerms() && SymbolEqualityComparer.Default.Equals(terms.ContainingType, declared))
+                    if (
+                        new IsNestedTerms(terms)
+                            .Holds()
+                        && SymbolEqualityComparer.Default.Equals(terms.ContainingType, declared)
+                    )
                         System.Threading.Interlocked.Increment(ref handed);
                     else
                         operation.ReportDiagnostic(
@@ -77,7 +81,10 @@ public sealed class TermsRule : DiagnosticAnalyzer
             {
                 if (handed == 0
                     && declared.GetTypeMembers("Terms")
-                        .Any(nested => nested.IsNestedTerms())
+                        .Any(nested =>
+                            new IsNestedTerms(nested)
+                                .Holds()
+                        )
                 )
                     ended.ReportDiagnostic(
                         Diagnostic.Create(unhandedTerms, declared.Locations[0], declared.Name)
@@ -89,7 +96,10 @@ public sealed class TermsRule : DiagnosticAnalyzer
     /// <summary>The terms of the termed query the operation makes, or nothing where it makes another object.</summary>
     private IEnumerable<ITypeSymbol> TermsOfMade(IOperation operation) =>
         ((IObjectCreationOperation)operation).Type is INamedTypeSymbol made &&
-        termedQueryNames.Contains(made.NamespacedMetadataName())
+        termedQueryNames.Contains(
+            new NamespacedMetadataName(made)
+                .Text()
+        )
             ? [made.TypeArguments[0]]
             : [];
 }
