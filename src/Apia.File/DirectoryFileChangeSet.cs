@@ -485,7 +485,11 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         {
             unheld = true;
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (IOException)
+        {
+            unheld = false;
+        }
+        catch (UnauthorizedAccessException)
         {
             unheld = false;
         }
