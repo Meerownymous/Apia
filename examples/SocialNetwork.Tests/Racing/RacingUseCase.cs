@@ -11,7 +11,7 @@ namespace SocialNetwork.Tests.Racing;
 /// </summary>
 public sealed class RacingUseCase<TWish, TOutcome>(
     IMemorizing memorizing,
-    Func<IMemorizing, IUseCase<TWish, TOutcome>> branchesAsUseCase
+    Func<IMemorizing, IUseCase<TWish, TOutcome>> memorizingAsUseCase
 )
     : UseCaseEnvelope<Func<int, IReadOnlyCollection<TWish>>, IReadOnlyCollection<IReadOnlyCollection<TOutcome>>>(
         async roundAsWishes =>
@@ -21,7 +21,7 @@ public sealed class RacingUseCase<TWish, TOutcome>(
                 outcomes.Add(
                     await RoundOutcomes(
                         memorizing,
-                        branchesAsUseCase,
+                        memorizingAsUseCase,
                         roundAsWishes(round)
                     )
                 );
@@ -34,11 +34,11 @@ public sealed class RacingUseCase<TWish, TOutcome>(
     /// <summary>The outcomes of the wishes, all run at once.</summary>
     private static async Task<IReadOnlyCollection<TOutcome>> RoundOutcomes(
         IMemorizing memorizing,
-        Func<IMemorizing, IUseCase<TWish, TOutcome>> branchesAsUseCase,
+        Func<IMemorizing, IUseCase<TWish, TOutcome>> memorizingAsUseCase,
         IReadOnlyCollection<TWish> wishes
     )
     {
-        var useCase = branchesAsUseCase(
+        var useCase = memorizingAsUseCase(
             new CommitHoldingMemorizing(memorizing, wishes.Count)
         );
         return await Task.WhenAll(

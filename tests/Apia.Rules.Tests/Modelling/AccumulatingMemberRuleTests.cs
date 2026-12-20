@@ -18,7 +18,7 @@ public sealed class AccumulatingMemberRuleTests
             ["APIA7001"],
             new ReportedIds(
                 new AccumulatingMemberRule(),
-                new SavingSnippet(changedPost)
+                new SaveSnippet(changedPost)
             )
         );
 
@@ -35,7 +35,7 @@ public sealed class AccumulatingMemberRuleTests
             ["APIA7001"],
             new ReportedIds(
                 new AccumulatingMemberRule(),
-                new SavingSnippet(changedPost)
+                new SaveSnippet(changedPost)
             )
         );
 
@@ -57,7 +57,7 @@ public sealed class AccumulatingMemberRuleTests
         Assert.Empty(
             new ReportedIds(
                 new AccumulatingMemberRule(),
-                new SavingSnippet(changedPost)
+                new SaveSnippet(changedPost)
             )
         );
 
@@ -70,7 +70,7 @@ public sealed class AccumulatingMemberRuleTests
             ["APIA7001"],
             new ReportedIds(
                 new AccumulatingMemberRule(),
-                new SavingSnippet(
+                new SaveSnippet(
                     "post",
                     $$"""
                     public sealed record Counter(int Sum) { {{method}} }
@@ -86,7 +86,7 @@ public sealed class AccumulatingMemberRuleTests
             ["APIA7001"],
             new ReportedIds(
                 new AccumulatingMemberRule(),
-                new SavingSnippet(
+                new SaveSnippet(
                     "post",
                     """
                     public abstract record Counted { public int Sum { get; init; } }
@@ -108,7 +108,7 @@ public sealed class AccumulatingMemberRuleTests
             ["APIA7001"],
             new ReportedIds(
                 new AccumulatingMemberRule(),
-                new SavingSnippet(
+                new SaveSnippet(
                     "post",
                     $$"""public sealed class Counting(IBranch branch) { public async Task Run(Post post) { {{body}} } }"""
                 )
@@ -121,7 +121,7 @@ public sealed class AccumulatingMemberRuleTests
             ["APIA7001"],
             new ReportedIds(
                 new AccumulatingMemberRule(),
-                new SavingSnippet(
+                new SaveSnippet(
                     "post",
                     """
                     public sealed record Stock(int Count);
@@ -141,7 +141,7 @@ public sealed class AccumulatingMemberRuleTests
         Assert.Empty(
             new ReportedIds(
                 new AccumulatingMemberRule(),
-                new SavingSnippet(
+                new SaveSnippet(
                     "post",
                     """
                     public sealed record Tally(int Sum);
@@ -157,7 +157,7 @@ public sealed class AccumulatingMemberRuleTests
             ["APIA7001"],
             new ReportedIds(
                 new AccumulatingMemberRule(),
-                new SavingSnippet(
+                new SaveSnippet(
                     "post",
                     """
                     public sealed record Tally(int Sum);
@@ -177,7 +177,7 @@ public sealed class AccumulatingMemberRuleTests
             "'Post.Likes' is made from its own old value",
             new ReportedDiagnostics(
                 new AccumulatingMemberRule(),
-                new SavingSnippet("post with { Likes = post.Likes + 1 }")
+                new SaveSnippet("post with { Likes = post.Likes + 1 }")
             ).Single()
                 .GetMessage()
         );

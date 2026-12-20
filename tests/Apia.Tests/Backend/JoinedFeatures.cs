@@ -4,11 +4,11 @@ using Apia.Memory.Store;
 namespace Apia.Tests.Backend;
 
 /// <summary>The given features, behind each common one of a kind they lack.</summary>
-public sealed class JoinedFeatures(IReadOnlyCollection<IFeature> common, IReadOnlyCollection<IFeature> given)
+public sealed class JoinedFeatures(IReadOnlyCollection<IFeature> commonFeatures, IReadOnlyCollection<IFeature> given)
     : ReadOnlyCollectionEnvelope<IFeature>(() =>
         // A feature of one kind twice would imprint the store of posts twice, and raise its count twice.
         [
-            .. common.Where(feature => !given.Any(each => AreOfOneKind(feature, each))),
+            .. commonFeatures.Where(feature => !given.Any(each => AreOfOneKind(feature, each))),
             .. given
         ]
     )

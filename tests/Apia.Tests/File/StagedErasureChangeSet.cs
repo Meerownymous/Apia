@@ -4,10 +4,10 @@ using Apia.Memory.Store;
 namespace Apia.Tests.File;
 
 /// <summary>A change set that has written the file kept and staged the erasure of its second word.</summary>
-public sealed class ErasingChangeSet : FileChangeSetEnvelope
+public sealed class StagedErasureChangeSet : FileChangeSetEnvelope
 {
-    /// <summary>The change set of the directory, erasing in a turn of its own.</summary>
-    public ErasingChangeSet(string directory)
+    /// <summary>The change set of the directory, publishing in a turn of its own.</summary>
+    public StagedErasureChangeSet(string directory)
         : this(
             directory,
             new ProcessGuard(
@@ -17,15 +17,15 @@ public sealed class ErasingChangeSet : FileChangeSetEnvelope
     {
     }
 
-    /// <summary>The change set of the directory, erasing in the turn of the given guard.</summary>
-    public ErasingChangeSet(string directory, IGuard visible)
+    /// <summary>The change set of the directory, publishing in the turn of the given guard.</summary>
+    public StagedErasureChangeSet(string directory, IGuard visibilityGuard)
         : this(
-            new Lazy<IFileChangeSet>(() => Staged(directory, visible))
+            new Lazy<IFileChangeSet>(() => Staged(directory, visibilityGuard))
         )
     {
     }
 
-    private ErasingChangeSet(Lazy<IFileChangeSet> inner)
+    private StagedErasureChangeSet(Lazy<IFileChangeSet> inner)
         : base(
             steps => inner.Value.Stage(steps),
             () => inner.Value.Publish(),
@@ -36,13 +36,13 @@ public sealed class ErasingChangeSet : FileChangeSetEnvelope
     {
     }
 
-    private static IFileChangeSet Staged(string directory, IGuard visible)
+    private static IFileChangeSet Staged(string directory, IGuard visibilityGuard)
     {
         var keptPath = Path.Combine(directory, "kept");
         System.IO.File.WriteAllText(keptPath, "visible secret");
         var changeSet = new DirectoryFileChangeSet(
             directory,
-            visible,
+            visibilityGuard,
             new FileCommitLog(directory)
         );
         changeSet.Stage(

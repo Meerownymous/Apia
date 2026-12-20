@@ -40,7 +40,7 @@ public sealed class PostgresCommitTests
                 () =>
                     new AnyPost()
                         .Plant(memory)
-            ).Taken()
+            ).Number()
         );
     }
 
@@ -72,7 +72,7 @@ public sealed class PostgresCommitTests
                     await branch.Save(post with { LikeCount = 1 });
                     await branch.Commit();
                 }
-            ).Taken()
+            ).Number()
         );
     }
 
@@ -125,7 +125,7 @@ public sealed class PostgresCommitTests
             documents =>
                 new EmptyWarps()
                     .With(
-                        new TimeoutSettingWarp(documents, timeouts)
+                        new SessionTimeoutWarp(documents, timeouts)
                     ),
             new EntityBlueprint<Post>(post => post.PostId)
         );
@@ -180,7 +180,7 @@ public sealed class PostgresCommitTests
             await new StatementCount(
                 database,
                 $"select count(*) from pg_locks where locktype = 'advisory' and objid = {LOCK_KEY}"
-            ).Taken()
+            ).Number()
         );
     }
 }

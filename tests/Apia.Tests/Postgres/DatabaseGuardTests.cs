@@ -30,7 +30,7 @@ public sealed class DatabaseGuardTests
         await new Seed<User>(
             new User(Guid.NewGuid(), "seed")
         ).Plant(memory);
-        await new SlowingTrigger(database, schema, delayMs: 50)
+        await new InsertDelayTrigger(database, schema, delayMs: 50)
             .Create();
         await Task.WhenAll(
             Enumerable.Range(0, 16)
@@ -79,7 +79,7 @@ public sealed class DatabaseGuardTests
         await new Seed<User>(
             new User(Guid.NewGuid(), "second seed")
         ).Plant(secondMemory);
-        await new SlowingTrigger(firstDatabase, schema, delayMs: 50)
+        await new InsertDelayTrigger(firstDatabase, schema, delayMs: 50)
             .Create();
         await Task.WhenAll(
             Enumerable.Range(0, 16)

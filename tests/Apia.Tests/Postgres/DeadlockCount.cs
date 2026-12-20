@@ -17,7 +17,7 @@ public sealed class DeadlockCount(
     /// <summary>How long the backends of a database take at most to end once their connections closed.</summary>
     private const int MAX_BACKEND_EXIT_MS = 10_000;
 
-    public async Task<long> Taken()
+    public async Task<long> Number()
     {
         var variable = $"APIA_{Guid.NewGuid():N}";
         Environment.SetEnvironmentVariable(
@@ -64,14 +64,14 @@ public sealed class DeadlockCount(
             await new StatementCount(
                 source,
                 "select count(*) from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()"
-            ).Taken() > 0
+            ).Number() > 0
         )
             await Task.Delay(50);
         await new StatementCount(source, "select count(*) from (select pg_stat_clear_snapshot()) cleared")
-            .Taken();
+            .Number();
         return await new StatementCount(
             source,
             "select deadlocks from pg_stat_database where datname = current_database()"
-        ).Taken();
+        ).Number();
     }
 }

@@ -8,7 +8,7 @@ namespace Apia.Tests.Postgres;
 /// <summary>
 /// A warp that counts no post, noting the statement timeout of its session and setting one for the session.
 /// </summary>
-public sealed class TimeoutSettingWarp(IDocumentStore documents, ICollection<string> timeouts)
+public sealed class SessionTimeoutWarp(IDocumentStore documents, ICollection<string> timeouts)
     : ProjectionWarpEnvelope<PostCountQuery.Terms, int>(
         async (_, _, _) =>
         {

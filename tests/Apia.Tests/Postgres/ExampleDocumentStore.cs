@@ -20,12 +20,13 @@ public sealed class ExampleDocumentStore : DocumentStore
     /// <summary>The Marten store over the given schema, its options changed further as the action does.</summary>
     public ExampleDocumentStore(string connection, string schema, Action<StoreOptions> configured)
         : base(
-            Configured(connection, schema, configured)
+            MartenOptions(connection, schema, configured)
         )
     {
     }
 
-    private static StoreOptions Configured(string connection, string schema, Action<StoreOptions> configured)
+    /// <summary>The options of a store over the schema, changed further as the action does.</summary>
+    private static StoreOptions MartenOptions(string connection, string schema, Action<StoreOptions> configured)
     {
         var options = new StoreOptions();
         options.Connection($"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1");

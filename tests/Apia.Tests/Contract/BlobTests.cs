@@ -407,7 +407,7 @@ public sealed class BlobTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Entities_Entity_ReturnsNotFound_WhenTheCommitFailed(IFreshMemories memories)
     {
-        var memory = memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>());
+        var memory = memories.Memory(new EmptyWarps(), new ReadOnlyStore<Comment>());
         var id = Guid.NewGuid();
         var failingBranch = memory.NewBranch();
         await failingBranch.Save<IBlob<Poster>>(
@@ -987,7 +987,7 @@ public sealed class BlobTests
         var failingBranch = new BlobMemory<Poster>(
             new RWChangeNotingContents(new RamContents(), writtenLocations, removed),
             new AsIdentity<Poster>(poster => poster.PosterId),
-            memories.Memory(new EmptyWarps(), new WriteRefusingStore<Comment>())
+            memories.Memory(new EmptyWarps(), new ReadOnlyStore<Comment>())
         ).NewBranch();
         await failingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(

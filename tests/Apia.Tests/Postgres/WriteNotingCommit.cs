@@ -9,7 +9,7 @@ public sealed class WriteNotingCommit(ICommit inner, List<int> writes)
     {
         lock (writes)
             writes.Add(
-                staged.Changes(new WriteRefusingStores())
+                staged.Changes(new ReadOnlyStores())
                     .Writes()
                     .Count
             );

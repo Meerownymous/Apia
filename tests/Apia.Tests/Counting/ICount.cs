@@ -4,5 +4,5 @@ namespace Apia.Tests.Counting;
 public interface ICount
 {
     /// <summary>The number, counted anew each time it is asked for.</summary>
-    Task<long> Taken();
+    Task<long> Number();
 }

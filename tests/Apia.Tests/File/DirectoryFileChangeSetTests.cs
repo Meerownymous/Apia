@@ -112,7 +112,7 @@ public sealed class DirectoryFileChangeSetTests
         var directory = Directory.CreateDirectory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
         ).FullName;
-        await new ErasingChangeSet(directory)
+        await new StagedErasureChangeSet(directory)
             .Publish();
 
         Assert.Equal(
@@ -129,7 +129,7 @@ public sealed class DirectoryFileChangeSetTests
         var directory = Directory.CreateDirectory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
         ).FullName;
-        var changeSet = new ErasingChangeSet(directory);
+        var changeSet = new StagedErasureChangeSet(directory);
         await changeSet.Publish();
         await changeSet.Publish();
 
@@ -147,9 +147,9 @@ public sealed class DirectoryFileChangeSetTests
         var directory = Directory.CreateDirectory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
         ).FullName;
-        var changeSet = new ErasingChangeSet(
+        var changeSet = new StagedErasureChangeSet(
             directory,
-            new MarkLeavingGuard(
+            new MarkOpeningGuard(
                 Path.Combine(directory, "Kept.1.reading"),
                 []
             )

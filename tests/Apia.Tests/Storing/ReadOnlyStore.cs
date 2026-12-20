@@ -4,7 +4,7 @@ using OneOf;
 namespace Apia.Tests.Storing;
 
 /// <summary>A store that holds nothing and throws on every write.</summary>
-public sealed class WriteRefusingStore<T>()
+public sealed class ReadOnlyStore<T>()
     : StoreEnvelope<T>(
         id =>
             Task.FromResult<OneOf<Versioned<T>, NotFound>>(

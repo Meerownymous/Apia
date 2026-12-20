@@ -32,7 +32,7 @@ public sealed class PostgresWriteOrderTests
                     foreach (var user in Enumerable.Reverse(users))
                         await branch.Save(user);
                 }
-            ).Taken()
+            ).Number()
         );
     }
 
@@ -68,7 +68,7 @@ public sealed class PostgresWriteOrderTests
                     foreach (var user in users)
                         await branch.Save(user);
                 }
-            ).Taken()
+            ).Number()
         );
     }
 
@@ -100,14 +100,15 @@ public sealed class PostgresWriteOrderTests
                     foreach (var user in firstUsers)
                         await branch.Delete<User>(user.UserId);
                 }
-            ).Taken()
+            ).Number()
         );
     }
 
     [SkippableFact]
     public async Task Commit_MeetsNoDeadlock_WhenTwoBranchesSaveManyEntitiesInOppositeOrders()
     {
-        var users = new BulkWrittenUsers();
+        // Two hundred users are more than a commit saves or removes one at a time.
+        var users = new NumberedUsers(200);
 
         Assert.Equal(
             0,
@@ -127,15 +128,16 @@ public sealed class PostgresWriteOrderTests
                     foreach (var user in Enumerable.Reverse(users))
                         await branch.Save(user);
                 }
-            ).Taken()
+            ).Number()
         );
     }
 
     [SkippableFact]
     public async Task Commit_MeetsNoDeadlock_WhenEachBranchDeletesTheManyEntitiesTheOtherSaves()
     {
-        var firstUsers = new BulkWrittenUsers();
-        var secondUsers = new BulkWrittenUsers();
+        // Two hundred users are more than a commit saves or removes one at a time.
+        var firstUsers = new NumberedUsers(200);
+        var secondUsers = new NumberedUsers(200);
 
         Assert.Equal(
             0,
@@ -159,7 +161,7 @@ public sealed class PostgresWriteOrderTests
                     foreach (var user in firstUsers)
                         await branch.Delete<User>(user.UserId);
                 }
-            ).Taken()
+            ).Number()
         );
     }
 }

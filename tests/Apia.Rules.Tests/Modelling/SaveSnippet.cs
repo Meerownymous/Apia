@@ -1,10 +1,10 @@
 namespace Apia.Rules.Tests.Modelling;
 
-/// <summary>A use case that saves the changed post, beside the further code.</summary>
-public sealed class SavingSnippet(string changedPost, string furtherCode) : ISnippet
+/// <summary>A snippet of a use case that saves the changed post, beside the further code.</summary>
+public sealed class SaveSnippet(string changedPost, string furtherCode) : ISnippet
 {
-    /// <summary>A use case that saves the changed post.</summary>
-    public SavingSnippet(string changedPost) : this(changedPost, string.Empty) { }
+    /// <summary>A snippet of a use case that saves the changed post.</summary>
+    public SaveSnippet(string changedPost) : this(changedPost, string.Empty) { }
 
     public string Code() =>
         $$"""

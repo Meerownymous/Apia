@@ -5,8 +5,8 @@ using Xunit;
 namespace Apia.Tests.Backend;
 
 /// <summary>
-/// Fresh memories over every backend that refuse a condition outside the language: on their own stores, with posts
-/// apart or seldom written, on a replica.
+/// Fresh memories over every backend that refuse a condition outside the language: on own stores, with posts
+/// apart or seldom written, with a read-only recall.
 /// </summary>
 public sealed class ConditionVerifyingMemoriesBundle : TheoryData<IFreshMemories>
 {
@@ -29,7 +29,7 @@ public sealed class ConditionVerifyingMemoriesBundle : TheoryData<IFreshMemories
             new PostStorePostgresMemories(new PostgresServer())
         );
         Add(
-            new ReplicaPostgresMemories(new PostgresServer())
+            new ReadOnlyRecallMemories(new PostgresServer())
         );
         Add(
             new FreshPostgresMemories(

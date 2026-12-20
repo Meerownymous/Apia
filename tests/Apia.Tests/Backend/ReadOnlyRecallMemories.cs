@@ -5,10 +5,9 @@ using Npgsql;
 namespace Apia.Tests.Backend;
 
 /// <summary>
-/// Memories in Postgres on the given server, whose recall reads through connections that only read, as a replica
-/// does.
+/// Memories in Postgres on the given server, whose recall reads through connections that only read.
 /// </summary>
-public sealed class ReplicaPostgresMemories(IServer server) : FreshMemoriesEnvelope(
+public sealed class ReadOnlyRecallMemories(IServer server) : FreshMemoriesEnvelope(
     new FreshPostgresMemories(
         server,
         documents => ReadOnlyDocuments(server, documents)

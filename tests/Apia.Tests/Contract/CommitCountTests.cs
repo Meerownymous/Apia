@@ -31,7 +31,7 @@ public sealed class CommitCountTests
         Assert.Equal(
             3,
             await new EntityCommitCount<Post>(notedReads[0])
-                .Taken()
+                .Number()
         );
     }
 
@@ -49,7 +49,7 @@ public sealed class CommitCountTests
         Assert.Equal(
             0,
             await new EntityCommitCount<Post>(notedReads[0])
-                .Taken()
+                .Number()
         );
     }
 
@@ -73,7 +73,7 @@ public sealed class CommitCountTests
         Assert.Equal(
             1,
             await new EntityCommitCount<Post>(notedReads[0])
-                .Taken()
+                .Number()
         );
     }
 
@@ -98,7 +98,7 @@ public sealed class CommitCountTests
         Assert.Equal(
             1,
             await new EntityCommitCount<Post>(notedReads[0])
-                .Taken()
+                .Number()
         );
     }
 
@@ -120,7 +120,7 @@ public sealed class CommitCountTests
         Assert.Equal(
             0,
             await new EntityCommitCount<User>(notedReads[0])
-                .Taken()
+                .Number()
         );
     }
 
@@ -145,7 +145,7 @@ public sealed class CommitCountTests
         Assert.Equal(
             2,
             await new EntityCommitCount<Post>(notedReads[0])
-                .Taken()
+                .Number()
         );
     }
 
@@ -181,7 +181,7 @@ public sealed class CommitCountTests
         Assert.Equal(
             RACING_BRANCHES,
             await new EntityCommitCount<Post>(notedReads[0])
-                .Taken()
+                .Number()
         );
     }
 }

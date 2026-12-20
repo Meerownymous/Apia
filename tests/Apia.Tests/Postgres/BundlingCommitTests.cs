@@ -138,8 +138,8 @@ public sealed class BundlingCommitTests
             await new SortedBundle(
                 new GatheredBundle(
                     documents,
-                    new CountedPost(author),
-                    new CountedPost(author)
+                    new PostAfterCounting(author),
+                    new PostAfterCounting(author)
                 )
             ).Outcome()
         );
