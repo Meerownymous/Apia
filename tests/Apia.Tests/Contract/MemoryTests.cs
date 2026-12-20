@@ -13,8 +13,6 @@ namespace Apia.Tests.Contract;
 /// <summary>What a memory of every backend promises.</summary>
 public sealed class MemoryTests
 {
-    // The most changes a file log takes before a commit merges them into the index.
-
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Branch_Commit_IsStale_WhenAnEntityItReadAgainMovedInBetween(IFreshMemories memories)
@@ -231,6 +229,7 @@ public sealed class MemoryTests
     public async Task Entities_All_StreamsEntitiesInTheOrderOfTheirIds_WhenCommittedApart(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
+        // The most changes a file log takes before a commit merges them into the index.
         const int MAX_FILE_LOG_CHANGES = 256;
         var earlierIds = new AscendingIds(MAX_FILE_LOG_CHANGES + 1);
         var laterIds = new AscendingIds(8);

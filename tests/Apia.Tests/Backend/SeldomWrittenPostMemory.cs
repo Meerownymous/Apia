@@ -5,7 +5,7 @@ using Apia.Query;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>A fresh memory whose posts are seldom written, the given feature noting the reads that go past the kept ones.</summary>
+/// <summary>A fresh memory whose posts are seldom written, the given feature noting the reads beneath the kept ones.</summary>
 public sealed class SeldomWrittenPostMemory(IFreshMemories memories, IFeature notingFeature)
     : MemoryEnvelope(() =>
         memories.Memory(
