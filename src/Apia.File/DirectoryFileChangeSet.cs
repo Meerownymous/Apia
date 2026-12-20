@@ -165,7 +165,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
                 run = (folder, name, Into(mergedLogs, folder, name));
             run.Changes.Add(change);
         }
-        return mergedLogs.Values.Select<(EntityLog Log, List<OneOf<EntitySave, EntityRemoval>> Changes), (EntityLog Log, IEnumerable<OneOf<EntitySave, EntityRemoval>> Changes)>(entity => (entity.Log, entity.Changes))
+        return mergedLogs.Values.Select(entity => (entity.Log, entity.Changes.AsEnumerable()))
             .ToList();
     }
 
