@@ -168,7 +168,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     }
 
     /// <summary>The name Marten records for the entity, empty where .NET gives it none.</summary>
-    private static string ClassName(T entity) => entity!.GetType().FullName ?? string.Empty;
+    private static string ClassName(T entity) => entity!.GetType().FullName is { } name ? name : string.Empty;
 
     /// <summary>Whether the document alone fills every column of its table, as it does without tenants.</summary>
     private static async Task<bool> IsFilledFromDocument(IDocumentSession session, IDocumentType mapping) =>
@@ -240,7 +240,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                     Compared(binary.Right)
                 ),
                 MethodCallExpression { Method.Name: "Contains", Arguments: [.., MemberExpression { Type.IsEnum: true } member] } call
-                    when (call.Object ?? call.Arguments[0]) is ConstantExpression { Value: IEnumerable values }
+                    when (call.Object is { } instance ? instance : call.Arguments[0]) is ConstantExpression { Value: IEnumerable values }
                     => Comparisons(member, values),
                 _ => piece
             };

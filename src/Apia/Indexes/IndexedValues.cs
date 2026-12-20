@@ -76,5 +76,5 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
             );
 
     /// <summary>The kind a nullable one holds, or the kind itself.</summary>
-    private static Type Underlying(Type given) => Nullable.GetUnderlyingType(given) ?? given;
+    private static Type Underlying(Type given) => Nullable.GetUnderlyingType(given) is { } underlying ? underlying : given;
 }

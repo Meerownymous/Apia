@@ -192,7 +192,7 @@ public sealed class PostgresCommit(
 
     /// <summary>The moved reads the exception and every exception it wraps name.</summary>
     private static IEnumerable<Changed> MovedReads(Exception exception) =>
-        (exception.Data[typeof(Changed)] as IReadOnlyCollection<Changed> ?? Array.Empty<Changed>())
+        (exception.Data[typeof(Changed)] is IReadOnlyCollection<Changed> movedReads ? movedReads : Array.Empty<Changed>())
             .Concat(
                 WrappedExceptions(exception)
                     .SelectMany(MovedReads)

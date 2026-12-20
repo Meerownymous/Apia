@@ -11,7 +11,7 @@ public sealed class IsKeptInColumn(MemberInfo member)
     private static bool HoldsItsText(MemberInfo member)
     {
         var named = member is PropertyInfo property ? property.PropertyType : ((FieldInfo)member).FieldType;
-        var kind = Nullable.GetUnderlyingType(named) ?? named;
+        var kind = Nullable.GetUnderlyingType(named) is { } underlying ? underlying : named;
         return kind == typeof(Guid)
             || kind == typeof(string)
             || kind == typeof(int)

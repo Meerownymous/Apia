@@ -16,8 +16,9 @@ public sealed class SystemTextEntityJson<T> : EntityJsonEnvelope<T>
     private SystemTextEntityJson(JsonSerializerOptions options)
         : base(
             body =>
-                JsonSerializer.Deserialize<T>(body, options)
-                    ?? throw new InvalidOperationException(
+                JsonSerializer.Deserialize<T>(body, options) is { } entity
+                    ? entity
+                    : throw new InvalidOperationException(
                         $"A line of the file holding {typeof(T).Name} entities held no entity at all."
                     ),
             entity => JsonSerializer.SerializeToUtf8Bytes(entity, options)
