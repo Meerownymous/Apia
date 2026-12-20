@@ -604,7 +604,7 @@ There are two different readings, and both work, with different trade-offs.
   - Reads never throw.
   - `Stale` can still name the changed reads that the comparison found.
   - A 40001 during the commit section can be retried *internally*. Only validation and writing are
-    repeated, never the use case, which fits CONTEXT.md's "a memory never repeats a branch on its own".
+    repeated, never the use case, which fits GLOSSARY.md's "a memory never repeats a branch on its own".
     After a bounded number of retries, report `Stale`.
 - **Costs:**
   - It still re-runs every query.
@@ -709,7 +709,7 @@ general mechanism.
    - Ram/File: one async commit mutex per memory, covering re-checks and writes.
    - Postgres: one transaction holding the checks and the writes, started with
      `pg_advisory_xact_lock`. Optionally also turn on Marten's expected-version check for the id reads.
-2. **Keep answer comparison as the contract.** CONTEXT.md already says a branch goes Stale if it "asked
+2. **Keep answer comparison as the contract.** GLOSSARY.md already says a branch goes Stale if it "asked
    a query whose answer would now be different".
    - It is sound: value-based validation, the §3.3 argument.
    - It is the most precise optimistic option.
