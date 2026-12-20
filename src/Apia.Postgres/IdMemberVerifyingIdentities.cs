@@ -34,9 +34,9 @@ public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentitie
         try
         {
             // Marten's document mapping answers its id member as null where it names none.
-#pragma warning disable APIA1016
+#pragma warning disable STRICT1016
             name = store.Options.FindOrResolveDocumentType(typeof(T)).IdMember?.Name ?? name;
-#pragma warning restore APIA1016
+#pragma warning restore STRICT1016
         }
         catch (InvalidDocumentException)
         {

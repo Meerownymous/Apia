@@ -137,15 +137,15 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
 
     /// <summary>Whether the given value is absent.</summary>
     // System.Text.Json hands the value of a property that holds none as null.
-#pragma warning disable APIA1016
+#pragma warning disable STRICT1016
     private static bool IsAbsent([NotNullWhen(false)] object? value) => value is null;
-#pragma warning restore APIA1016
+#pragma warning restore STRICT1016
 
     /// <summary>Whether the property can be read.</summary>
     // System.Text.Json marks a property without a getter by a null Get.
-#pragma warning disable APIA1016
+#pragma warning disable STRICT1016
     private static bool HasGetter(JsonPropertyInfo member) => member.Get is not null;
-#pragma warning restore APIA1016
+#pragma warning restore STRICT1016
 
     /// <summary>Writes a value that equals none.</summary>
     private static void WriteFreshValue(Utf8JsonWriter json) =>

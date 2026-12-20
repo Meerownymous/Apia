@@ -166,7 +166,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                 );
 
 // System.Linq.Expressions rewrites a tree through a class derived from its own.
-#pragma warning disable APIA1003
+#pragma warning disable STRICT1003
             /// <summary>A visitor that puts the given parameter in place of the replaced one.</summary>
             private sealed class ParameterReplacingVisitor(
                 ParameterExpression replacedParameter,
@@ -176,7 +176,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                 protected override Expression VisitParameter(ParameterExpression node) =>
                     node == replacedParameter ? parameter : base.VisitParameter(node);
             }
-#pragma warning restore APIA1003
+#pragma warning restore STRICT1003
         }
     }
 

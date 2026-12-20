@@ -14,9 +14,9 @@ namespace Apia.Postgres;
 /// An operation that commits the transaction of its batch, unless a read the batch verifies has moved.
 /// </summary>
 // Marten asks the operations of a failed batch to translate the failure, so the one class carries both interfaces.
-#pragma warning disable APIA1002
+#pragma warning disable STRICT1002
 public sealed class BatchCommittingTransformOperation : IStorageOperation, IExceptionTransform
-#pragma warning restore APIA1002
+#pragma warning restore STRICT1002
 {
     // ReadVerifyingOperation gives the setting its yes where a read has moved.
     private const string MOVED_READ_SETTING = "apia.moved_read";

@@ -1,6 +1,6 @@
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
-using Apia.Rules.Types;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
@@ -44,51 +44,52 @@ public sealed class TermsRule : DiagnosticAnalyzer
     {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
-        context.RegisterSymbolStartAction(AnalyzeType, SymbolKind.NamedType);
+        context.RegisterSymbolStartAction(Analyze, SymbolKind.NamedType);
     }
 
     /// <summary>
-    /// Reports the terms each query of the type is made of, and its own terms where none is made of them.
+    /// Reports the terms each query of the class is made of, and its own terms where none is made of them.
     /// </summary>
-    private void AnalyzeType(SymbolStartAnalysisContext context)
+    private void Analyze(SymbolStartAnalysisContext context)
     {
-        var type = (INamedTypeSymbol)context.Symbol;
+        var declared = (INamedTypeSymbol)context.Symbol;
         var handed = 0;
         context.RegisterOperationAction(
             operation =>
             {
-                if (TermsOfMade(operation.Operation) is { } terms)
-                {
-                    if (terms.IsNestedTerms() && SymbolEqualityComparer.Default.Equals(terms.ContainingType, type))
+                foreach (var terms in TermsOfMade(operation.Operation))
+                    if (terms.IsNestedTerms() && SymbolEqualityComparer.Default.Equals(terms.ContainingType, declared))
                         System.Threading.Interlocked.Increment(ref handed);
                     else
                         operation.ReportDiagnostic(
                             Diagnostic.Create(
                                 foreignTerms,
                                 operation.Operation.Syntax.GetLocation(),
-                                type.Name,
+                                declared.Name,
                                 terms.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)
                             )
                         );
-                }
             },
             OperationKind.ObjectCreation
         );
         context.RegisterSymbolEndAction(
             ended =>
             {
-                if (handed == 0 && type.GetTypeMembers("Terms").Any(nested => nested.IsNestedTerms()))
+                if (handed == 0
+                    && declared.GetTypeMembers("Terms")
+                        .Any(nested => nested.IsNestedTerms())
+                )
                     ended.ReportDiagnostic(
-                        Diagnostic.Create(unhandedTerms, type.Locations[0], type.Name)
+                        Diagnostic.Create(unhandedTerms, declared.Locations[0], declared.Name)
                     );
             }
         );
     }
 
     /// <summary>The terms of the termed query the operation makes, or nothing where it makes another object.</summary>
-    private ITypeSymbol? TermsOfMade(IOperation operation) =>
+    private IEnumerable<ITypeSymbol> TermsOfMade(IOperation operation) =>
         ((IObjectCreationOperation)operation).Type is INamedTypeSymbol made &&
         termedQueryNames.Contains(made.NamespacedMetadataName())
-            ? made.TypeArguments[0]
-            : null;
+            ? [made.TypeArguments[0]]
+            : [];
 }

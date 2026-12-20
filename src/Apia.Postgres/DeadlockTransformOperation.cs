@@ -14,9 +14,9 @@ namespace Apia.Postgres;
 /// cref="DBConcurrencyException"/>.
 /// </summary>
 // Marten asks the operations of a failed batch to translate the failure, so the one class carries both interfaces.
-#pragma warning disable APIA1002
+#pragma warning disable STRICT1002
 public sealed class DeadlockTransformOperation : IStorageOperation, IExceptionTransform
-#pragma warning restore APIA1002
+#pragma warning restore STRICT1002
 {
     // Marten's interface asks for the property; StorageFeatures stands there for an operation that is about no entity.
     public Type DocumentType => typeof(StorageFeatures);

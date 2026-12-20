@@ -212,7 +212,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
     private readonly record struct Lifted(ConstantExpression Constant, bool Searched);
 
 // System.Linq.Expressions walks a tree through a class derived from its own.
-#pragma warning disable APIA1003
+#pragma warning disable STRICT1003
     /// <summary>
     /// A visitor that notes the shape of a condition in the given key and its values in order; a node it cannot key
     /// refuses.
@@ -440,7 +440,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
                 )
                 : base.VisitMethodCall(node);
     }
-#pragma warning restore APIA1003
+#pragma warning restore STRICT1003
 }
 
 /// <summary>

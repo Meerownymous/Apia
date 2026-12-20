@@ -1,7 +1,10 @@
 namespace Apia.Tests.Counting;
 
 /// <summary>The given raw data as a stream, noting how many bytes each read asks for.</summary>
+// .NET knows a stream by its base class.
+#pragma warning disable STRICT1003
 public sealed class ReadSizeNotingStream(byte[] raw, List<int> asked) : Stream
+#pragma warning restore STRICT1003
 {
     private readonly MemoryStream inner = new(raw, writable: false);
 

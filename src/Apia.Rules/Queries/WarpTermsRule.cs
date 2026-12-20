@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using System.Linq;
-using Apia.Rules.Types;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -10,7 +9,7 @@ namespace Apia.Rules.Queries;
 /// Fails the build where a warp is made for anything but the Terms of a query of its own kind and result.
 /// </summary>
 /// <remarks>
-/// A warp that leaves its terms open as a type parameter fails as well; only the abstract envelopes may.
+/// A warp that leaves its terms open fails as well; only the abstract envelopes may.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class WarpTermsRule : DiagnosticAnalyzer
@@ -25,7 +24,7 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
     );
 
     // Each warp interface with the name of the query interface its terms belong to.
-    private readonly ImmutableDictionary<string, string> queryInterfaceNameByWarp = ImmutableDictionary<string, string>.Empty
+    private readonly ImmutableDictionary<string, string> queryInterfaceByWarp = ImmutableDictionary<string, string>.Empty
         .Add("Apia.Query.IAggregateWarp`2", "Apia.Query.IAggregateQuery`1")
         .Add("Apia.Query.IProjectionWarp`2", "Apia.Query.IProjectionQuery`1");
 
@@ -42,9 +41,9 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
     {
         var warp = (INamedTypeSymbol)context.Symbol;
         foreach (var worn in warp.AllInterfaces.Where(_ => warp.TypeKind != TypeKind.Interface))
-            if (queryInterfaceNameByWarp.TryGetValue(worn.NamespacedMetadataName(), out var queryInterfaceName) &&
+            if (queryInterfaceByWarp.TryGetValue(worn.NamespacedMetadataName(), out var queryInterfaceName) &&
                 !(warp.IsAbstract && worn.TypeArguments[0].TypeKind == TypeKind.TypeParameter) &&
-                Flaw(worn.TypeArguments[0], worn.TypeArguments[1], queryInterfaceName) is { } flaw
+                Flaw(worn.TypeArguments[0], worn.TypeArguments[1], queryInterfaceName) is { Length: > 0 } flaw
             )
                 context.ReportDiagnostic(
                     Diagnostic.Create(
@@ -58,7 +57,7 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
     }
 
     /// <summary>What is wrong with a warp of the given result made for the terms, or nothing where they fit.</summary>
-    private static string? Flaw(ITypeSymbol terms, ITypeSymbol result, string queryInterfaceName) =>
+    private static string Flaw(ITypeSymbol terms, ITypeSymbol result, string queryInterfaceName) =>
         terms.TypeKind == TypeKind.TypeParameter
             ? "which is a type parameter the warp leaves open"
             : terms.IsNestedTerms()
@@ -66,10 +65,10 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
                 : "which is no record named Terms nested in a query";
 
     /// <summary>What is wrong with the result the query answers, or nothing where it is the warp's.</summary>
-    private static string? ResultFlaw(ITypeSymbol query, ITypeSymbol result, string queryInterfaceName) =>
+    private static string ResultFlaw(ITypeSymbol query, ITypeSymbol result, string queryInterfaceName) =>
         AnsweredResult(query, queryInterfaceName) is { } answered
             ? SymbolEqualityComparer.Default.Equals(answered, result)
-                ? null
+                ? string.Empty
                 : $"whose query answers '{answered.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)}'"
             : "whose type is no query of this kind";
 
