@@ -86,7 +86,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             new ConstantReplacingVisitor(
                 lifted.Select((each, index) => Replacement(values, each, prepared[index], index))
                     .ToDictionary()
-            ).Visit(condition.Body)!,
+            ).Visit(condition.Body),
             [values, .. condition.Parameters]
         );
         var compiled = new Lazy<Func<object?[], T, bool>>(() => test.Compile());
@@ -118,9 +118,9 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         Expression prepared,
         int index
     ) =>
-        KeyValuePair.Create(
+        KeyValuePair.Create<ConstantExpression, Expression>(
             lifted.Constant,
-            (Expression)Expression.Convert(
+            Expression.Convert(
                 Expression.ArrayIndex(
                     values,
                     Expression.Constant(index)
@@ -170,8 +170,8 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
 
     /// <summary>What an array or a list holds.</summary>
     private static Type Element(Type collection) =>
-        collection.IsArray
-            ? collection.GetElementType()!
+        collection.GetElementType() is { } element
+            ? element
             : collection.GetGenericArguments()[0];
 
     /// <summary>
@@ -436,7 +436,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
                     [],
                     Visit(
                         SoughtItem(node)
-                    )!
+                    )
                 )
                 : base.VisitMethodCall(node);
     }
