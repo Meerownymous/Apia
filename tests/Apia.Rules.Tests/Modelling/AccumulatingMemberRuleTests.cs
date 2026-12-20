@@ -16,7 +16,10 @@ public sealed class AccumulatingMemberRuleTests
     public void Rule_ReportsANumberMadeFromItsOldValue(string changedPost) =>
         Assert.Equal(
             ["APIA7001"],
-            IdsOfSaving(changedPost)
+            new ReportedIds(
+                new AccumulatingMemberRule(),
+                new SavingSnippet(changedPost)
+            )
         );
 
     [Theory]
@@ -30,7 +33,10 @@ public sealed class AccumulatingMemberRuleTests
     public void Rule_ReportsACollectionMadeFromItsOldValue(string changedPost) =>
         Assert.Equal(
             ["APIA7001"],
-            IdsOfSaving(changedPost)
+            new ReportedIds(
+                new AccumulatingMemberRule(),
+                new SavingSnippet(changedPost)
+            )
         );
 
     [Theory]
@@ -49,7 +55,10 @@ public sealed class AccumulatingMemberRuleTests
     [InlineData("post with { Likes = new Post().Likes + 1 }")]
     public void Rule_PassesAMemberMadeOfNewValues(string changedPost) =>
         Assert.Empty(
-            IdsOfSaving(changedPost)
+            new ReportedIds(
+                new AccumulatingMemberRule(),
+                new SavingSnippet(changedPost)
+            )
         );
 
     [Theory]
@@ -59,12 +68,15 @@ public sealed class AccumulatingMemberRuleTests
     public void Rule_ReportsAnEntityThatChangesItself(string method) =>
         Assert.Equal(
             ["APIA7001"],
-            IdsOfSaving(
-                "post",
-                $$"""
-                public sealed record Counter(int Sum) { {{method}} }
-                public sealed class Counting(IBranch branch) { public Task Run(Counter counter) => branch.Save(counter.Next()); }
-                """
+            new ReportedIds(
+                new AccumulatingMemberRule(),
+                new SavingSnippet(
+                    "post",
+                    $$"""
+                    public sealed record Counter(int Sum) { {{method}} }
+                    public sealed class Counting(IBranch branch) { public Task Run(Counter counter) => branch.Save(counter.Next()); }
+                    """
+                )
             )
         );
 
@@ -72,16 +84,19 @@ public sealed class AccumulatingMemberRuleTests
     public void Rule_ReportsAnInheritedMember() =>
         Assert.Equal(
             ["APIA7001"],
-            IdsOfSaving(
-                "post",
-                """
-                public abstract record Counted { public int Sum { get; init; } }
-                public sealed record Tally : Counted;
-                public sealed class Counting(IBranch branch)
-                {
-                    public Task Run(Tally tally) => branch.Save(tally with { Sum = tally.Sum + 1 });
-                }
-                """
+            new ReportedIds(
+                new AccumulatingMemberRule(),
+                new SavingSnippet(
+                    "post",
+                    """
+                    public abstract record Counted { public int Sum { get; init; } }
+                    public sealed record Tally : Counted;
+                    public sealed class Counting(IBranch branch)
+                    {
+                        public Task Run(Tally tally) => branch.Save(tally with { Sum = tally.Sum + 1 });
+                    }
+                    """
+                )
             )
         );
 
@@ -91,9 +106,12 @@ public sealed class AccumulatingMemberRuleTests
     public void Rule_ReportsAValueKeptInALocal(string body) =>
         Assert.Equal(
             ["APIA7001"],
-            IdsOfSaving(
-                "post",
-                $$"""public sealed class Counting(IBranch branch) { public async Task Run(Post post) { {{body}} } }"""
+            new ReportedIds(
+                new AccumulatingMemberRule(),
+                new SavingSnippet(
+                    "post",
+                    $$"""public sealed class Counting(IBranch branch) { public async Task Run(Post post) { {{body}} } }"""
+                )
             )
         );
 
@@ -101,29 +119,35 @@ public sealed class AccumulatingMemberRuleTests
     public void Rule_ReportsARecordNestedInASavedOne() =>
         Assert.Equal(
             ["APIA7001"],
-            IdsOfSaving(
-                "post",
-                """
-                public sealed record Stock(int Count);
-                public sealed record Product(Stock Stock);
-                public sealed class Selling(IBranch branch)
-                {
-                    public Task Run(Product product) =>
-                        branch.Save(product with { Stock = product.Stock with { Count = product.Stock.Count - 1 } });
-                }
-                """
+            new ReportedIds(
+                new AccumulatingMemberRule(),
+                new SavingSnippet(
+                    "post",
+                    """
+                    public sealed record Stock(int Count);
+                    public sealed record Product(Stock Stock);
+                    public sealed class Selling(IBranch branch)
+                    {
+                        public Task Run(Product product) =>
+                            branch.Save(product with { Stock = product.Stock with { Count = product.Stock.Count - 1 } });
+                    }
+                    """
+                )
             )
         );
 
     [Fact]
     public void Rule_PassesARecordThatNoBranchSaves() =>
         Assert.Empty(
-            IdsOfSaving(
-                "post",
-                """
-                public sealed record Tally(int Sum);
-                public sealed class Counting { public Tally Next(Tally tally) => tally with { Sum = tally.Sum + 1 }; }
-                """
+            new ReportedIds(
+                new AccumulatingMemberRule(),
+                new SavingSnippet(
+                    "post",
+                    """
+                    public sealed record Tally(int Sum);
+                    public sealed class Counting { public Tally Next(Tally tally) => tally with { Sum = tally.Sum + 1 }; }
+                    """
+                )
             )
         );
 
@@ -131,16 +155,19 @@ public sealed class AccumulatingMemberRuleTests
     public void Rule_ReportsTheSaveOfABranchNamedByItsClass() =>
         Assert.Equal(
             ["APIA7001"],
-            IdsOfSaving(
-                "post",
-                """
-                public sealed record Tally(int Sum);
-                public sealed class StoreBranch : IBranch { public Task Save<T>(T entity) => Task.CompletedTask; }
-                public sealed class Counting(StoreBranch branch)
-                {
-                    public Task Run(Tally tally) => branch.Save(tally with { Sum = tally.Sum + 1 });
-                }
-                """
+            new ReportedIds(
+                new AccumulatingMemberRule(),
+                new SavingSnippet(
+                    "post",
+                    """
+                    public sealed record Tally(int Sum);
+                    public sealed class StoreBranch : IBranch { public Task Save<T>(T entity) => Task.CompletedTask; }
+                    public sealed class Counting(StoreBranch branch)
+                    {
+                        public Task Run(Tally tally) => branch.Save(tally with { Sum = tally.Sum + 1 });
+                    }
+                    """
+                )
             )
         );
 
@@ -150,51 +177,8 @@ public sealed class AccumulatingMemberRuleTests
             "'Post.Likes' is made from its own old value",
             new ReportedDiagnostics(
                 new AccumulatingMemberRule(),
-                Snippet("post with { Likes = post.Likes + 1 }", "")
+                new SavingSnippet("post with { Likes = post.Likes + 1 }")
             ).Single()
                 .GetMessage()
         );
-
-    /// <summary>The ids reported for a use case that saves the changed post, beside the further code.</summary>
-    private static ReportedIds IdsOfSaving(string changedPost, string furtherCode = "") =>
-        new(
-            new AccumulatingMemberRule(),
-            Snippet(changedPost, furtherCode)
-        );
-
-    /// <summary>A use case that saves the changed post, beside the further code.</summary>
-    private static string Snippet(string changedPost, string furtherCode) =>
-        $$"""
-        using System;
-        using System.Collections.Generic;
-        using System.Collections.Immutable;
-        using System.Linq;
-        using System.Threading.Tasks;
-        using Apia.Memory.Branch;
-
-        namespace Apia.Memory.Branch
-        {
-            public interface IBranch { Task Save<T>(T entity); }
-        }
-
-        public sealed record Post(
-            Guid PostId = default,
-            string Title = "",
-            int Likes = 0,
-            decimal? Rating = null,
-            bool Hidden = false,
-            DateTime Due = default
-        )
-        {
-            public IReadOnlyList<string> LikedBy { get; init; } = [];
-            public ImmutableDictionary<string, int> Votes { get; init; } = ImmutableDictionary<string, int>.Empty;
-        }
-
-        public sealed class PostLiking(IBranch branch)
-        {
-            public Task Run(Post post, string title) => branch.Save({{changedPost}});
-        }
-
-        {{furtherCode}}
-        """;
 }

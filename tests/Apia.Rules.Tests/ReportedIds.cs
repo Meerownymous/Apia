@@ -6,7 +6,7 @@ namespace Apia.Rules.Tests;
 /// <summary>
 /// The ids a snippet compiles with under one rule: the rule's diagnostics and any error of the compiler.
 /// </summary>
-public sealed class ReportedIds(DiagnosticAnalyzer rule, string snippet) : IEnumerable<string>
+public sealed class ReportedIds(DiagnosticAnalyzer rule, ISnippet snippet) : IEnumerable<string>
 {
     public IEnumerator<string> GetEnumerator() =>
         new ReportedDiagnostics(rule, snippet)
