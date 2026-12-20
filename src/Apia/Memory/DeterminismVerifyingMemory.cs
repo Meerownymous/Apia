@@ -206,12 +206,16 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
         public Task<OneOf<Committed, Stale>> Commit() => writes.Run(() => CommitNamingAskedAnswers(inner));
 
         /// <summary>The commit of the branch, a changed answer named for every other one the branch noted.</summary>
-        private static Task<OneOf<Committed, Stale>> CommitNamingAskedAnswers(IBranch branch) =>
-            branch.Commit()
-                .Match<Committed, Stale, OneOf<Committed, Stale>>(
-                    committed => committed,
-                    stale => stale with { Answers = AskedAnswers(stale.Answers) }
-                );
+        private static async Task<OneOf<Committed, Stale>> CommitNamingAskedAnswers(IBranch branch)
+        {
+            var outcome = await branch.Commit();
+            // Match cannot infer its result from these cases, and measured on every commit it cost 16 bytes more (#49).
+#pragma warning disable STRICT1022
+            return outcome is { Value: Stale stale }
+                ? stale with { Answers = AskedAnswers(stale.Answers) }
+                : outcome;
+#pragma warning restore STRICT1022
+        }
 
         /// <summary>The answers as often as they were asked: half of those alike, the odd one included.</summary>
         private static IReadOnlyCollection<ChangedAnswer> AskedAnswers(IReadOnlyCollection<ChangedAnswer> answers) =>
