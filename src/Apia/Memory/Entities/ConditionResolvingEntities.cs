@@ -41,6 +41,8 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner)
         /// entity.
         /// </summary>
         private static Piece Restated(Expression node) =>
+            // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
             node switch
             {
                 ParameterExpression => new Piece(node, true),
@@ -78,12 +80,16 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner)
                 LambdaExpression lambda => Rebuilt(lambda),
                 _ => new Piece(node, true),
             };
+#pragma warning restore STRICT1022
 
         /// <summary>The piece, evaluated where it is free of parameters; one naming a parameter, or a span, stays.</summary>
         private static Piece Valued(Piece piece) =>
+            // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
             piece.NamesEntity || piece.Expression is ConstantExpression || piece.Expression.Type.IsByRefLike
                 ? piece
                 : Value(piece);
+#pragma warning restore STRICT1022
 
         /// <summary>Whether this call is the span search C# 14 writes for the Contains of an array.</summary>
         private static bool SearchesASpan(MethodCallExpression call) =>
@@ -112,12 +118,15 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner)
 
         /// <summary>The array this piece takes as a span, or <see cref="None"/> where it is no such conversion.</summary>
         private static OneOf<Expression, None> SpannedArray(Expression piece) =>
+            // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
             piece switch
             {
                 MethodCallExpression { Method.Name: "op_Implicit", Arguments: [{ Type.IsArray: true } array] } => array,
                 UnaryExpression { Method.Name: "op_Implicit", Operand: { Type.IsArray: true } array } => array,
                 _ => new None(typeof(Expression))
             };
+#pragma warning restore STRICT1022
 
         /// <summary>That piece as the value it evaluates to, typed as the piece it replaces.</summary>
         // Interpreting takes 1,4 µs, where compiling takes 28 µs.
@@ -137,6 +146,8 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner)
 
         /// <summary>That value, the time zone dropped from every DateTime it is or holds.</summary>
         private static object? Clocked(object? evaluated) =>
+            // The value comes as an object, so its class alone tells what it is.
+#pragma warning disable STRICT1022
             evaluated switch
             {
                 DateTime instant => Unzoned(instant),
@@ -147,6 +158,7 @@ public sealed class ConditionResolvingEntities<T>(IEntities<T> inner)
                     .ToHashSet(),
                 _ => evaluated
             };
+#pragma warning restore STRICT1022
 
         /// <summary>The clock time of the instant, without a zone.</summary>
         private static DateTime Unzoned(DateTime instant) => DateTime.SpecifyKind(instant, DateTimeKind.Unspecified);

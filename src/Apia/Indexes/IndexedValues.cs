@@ -21,6 +21,8 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
 {
     /// <summary>The values each part of the condition joined by &amp;&amp; asks one of the members for.</summary>
     private static IEnumerable<MemberValues> Asked(Expression condition, IReadOnlySet<MemberInfo> members) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         condition switch
         {
             BinaryExpression { NodeType: ExpressionType.AndAlso } both => Asked(both.Left, members)
@@ -37,9 +39,12 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
                 Asked(member, values, members),
             _ => []
         };
+#pragma warning restore STRICT1022
 
     /// <summary>The values asked of the member, where it is indexed and compares by Equals; none otherwise.</summary>
     private static IEnumerable<MemberValues> Asked(Expression member, IEnumerable values, IReadOnlySet<MemberInfo> members) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         member is MemberExpression { Expression: ParameterExpression } own && members.Contains(own.Member) && IsPlainValue(own.Type) && AreOwnValues(values, own.Type)
             ? [
                 new MemberValues(
@@ -49,14 +54,18 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
                 )
             ]
             : [];
+#pragma warning restore STRICT1022
 
     /// <summary>
     /// Whether the values are an array or a list, whose Contains compares by Equals, each a value the given kind holds.
     /// </summary>
     private static bool AreOwnValues(IEnumerable values, Type kind) =>
+        // The values come as objects, so their class alone tells what they are.
+#pragma warning disable STRICT1022
         (values is Array || IsList(values.GetType()))
             && values.Cast<object>()
                 .All(value => value is { } present && present.GetType() == Underlying(kind));
+#pragma warning restore STRICT1022
 
     /// <summary>Whether the kind is a list.</summary>
     private static bool IsList(Type kind) => kind.IsGenericType && kind.GetGenericTypeDefinition() == typeof(List<>);

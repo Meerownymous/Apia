@@ -220,18 +220,19 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
     /// <summary>A value of the condition, taken out of its shape, and whether a hash set answers the search in it.</summary>
     private readonly record struct Lifted(ConstantExpression Constant, bool Searched);
 
-// System.Linq.Expressions walks a tree through a class derived from its own.
-#pragma warning disable STRICT1003
     /// <summary>
     /// A visitor that notes the shape of a condition in the given key and its values in order; a node it cannot key
     /// refuses.
     /// </summary>
+    // System.Linq.Expressions walks a tree through a class derived from its own.
+#pragma warning disable STRICT1003
     private sealed class ShapeNotingVisitor(
         StringBuilder key,
         List<Lifted> lifted,
         Dictionary<ParameterExpression, int> parameters,
         StrongBox<bool> refusal
     ) : ExpressionVisitor
+#pragma warning restore STRICT1003
     {
         public override Expression? Visit(Expression? node)
         {
@@ -428,8 +429,11 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
     /// <summary>
     /// A visitor that puts the given expression in place of each value, and a hash set's search in place of a search.
     /// </summary>
+    // System.Linq.Expressions rewrites a tree through a class derived from its own.
+#pragma warning disable STRICT1003
     private sealed class ConstantReplacingVisitor(IReadOnlyDictionary<ConstantExpression, Expression> replacements)
         : ExpressionVisitor
+#pragma warning restore STRICT1003
     {
         protected override Expression VisitConstant(ConstantExpression node) =>
             replacements.TryGetValue(node, out var replacement) ? replacement : node;
@@ -449,7 +453,6 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
                 )
                 : base.VisitMethodCall(node);
     }
-#pragma warning restore STRICT1003
 }
 
 /// <summary>

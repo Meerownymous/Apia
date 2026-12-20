@@ -16,23 +16,3 @@ dotnet_diagnostic.STRICT1022.severity = none
 [src/Apia.Modelling/**.cs]
 # APIA7001 is about the types of members, and its names speak of them.
 dotnet_diagnostic.STRICT4004.severity = none
-
-[src/Apia/Memory/Entities/ConditionResolvingEntities.cs]
-# It puts values into a condition (docs/adr/0016). System.Linq.Expressions tells its nodes apart by their class alone,
-# and what a piece evaluates to comes as an object.
-dotnet_diagnostic.STRICT1022.severity = none
-
-[src/Apia/Memory/Entities/LanguageHeldCondition.cs]
-# It reads a condition for the language (docs/adr/0016). System.Linq.Expressions tells its nodes apart by their class
-# alone, and the value of a constant comes as an object.
-dotnet_diagnostic.STRICT1022.severity = none
-
-[src/Apia/Indexes/IndexedValues.cs]
-# It reads a condition for indexed members (docs/adr/0043). System.Linq.Expressions tells its nodes apart by their class
-# alone, and the value of a constant comes as an object.
-dotnet_diagnostic.STRICT1022.severity = none
-
-[src/Apia.Ram/RamStore.cs]
-# Every read and commit reads what the store keeps from a StrongBox (docs/adr/0056). StrongBox declares its value as
-# maybe missing, and each one here always has one.
-dotnet_diagnostic.STRICT1024.severity = none

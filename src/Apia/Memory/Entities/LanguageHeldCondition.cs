@@ -21,6 +21,8 @@ public sealed class LanguageHeldCondition<T>(
     /// them all.
     /// </summary>
     private static OneOf<string, None> Refused(Expression piece) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         piece switch
         {
             ConstantExpression constant when !HoldsStorableTexts(constant.Value) => "a text with a NUL or half of a surrogate pair",
@@ -35,9 +37,12 @@ public sealed class LanguageHeldCondition<T>(
             MethodCallExpression call when AsksAnItem(call) => new None(typeof(string)),
             _ => Construct(piece),
         };
+#pragma warning restore STRICT1022
 
     /// <summary>Whether every text of the value is storable, as it is where the value holds none.</summary>
     private static bool HoldsStorableTexts(object? value) =>
+        // The value comes as an object, so its class alone tells what it is.
+#pragma warning disable STRICT1022
         value switch
         {
             string text => new IsStorable(text)
@@ -45,6 +50,7 @@ public sealed class LanguageHeldCondition<T>(
             IEnumerable<string> texts => texts.All(HoldsStorableTexts),
             _ => true
         };
+#pragma warning restore STRICT1022
 
     /// <summary>The first construct these pieces hold outside the language.</summary>
     private static OneOf<string, None> Refused(IEnumerable<Expression> pieces) =>
@@ -86,17 +92,22 @@ public sealed class LanguageHeldCondition<T>(
     /// Whether this call is a string's Contains, StartsWith or EndsWith, taking strings only and asked with values.
     /// </summary>
     private static bool NarrowsAString(MethodCallExpression call) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         call.Method.DeclaringType == typeof(string)
             && call.Method.Name is "Contains" or "StartsWith" or "EndsWith"
             && call.Method.GetParameters()
                 .All(parameter => parameter.ParameterType == typeof(string))
             && call.Arguments.All(argument => argument is ConstantExpression);
+#pragma warning restore STRICT1022
 
     /// <summary>
     /// Whether this call is Any over a member array, asking whether a collection of values holds a Guid or string
     /// of the item.
     /// </summary>
     private static bool AsksAnItem(MethodCallExpression call) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         call.Method.DeclaringType == typeof(Enumerable)
             && call.Method.Name == "Any"
             && call.Arguments is
@@ -106,12 +117,16 @@ public sealed class LanguageHeldCondition<T>(
             ]
             && TestsAContainment(test)
             && NamesAKey(test.Arguments[^1], item.Parameters[0]);
+#pragma warning restore STRICT1022
 
     /// <summary>Whether the piece is a Guid or string member of the item.</summary>
     private static bool NamesAKey(Expression piece, ParameterExpression item) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         piece is MemberExpression member
             && member.Expression == item
             && (member.Type == typeof(Guid) || member.Type == typeof(string));
+#pragma warning restore STRICT1022
 
     /// <summary>
     /// Whether this call asks a collection of values whether it holds a member's value, in either shape C# writes
@@ -121,20 +136,28 @@ public sealed class LanguageHeldCondition<T>(
         call.Method.Name == "Contains" && (Enumerates(call) || Collects(call));
 
     private static bool Enumerates(MethodCallExpression call) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         call.Method.DeclaringType == typeof(Enumerable)
             && call.Arguments is [ConstantExpression, _];
+#pragma warning restore STRICT1022
 
     private static bool Collects(MethodCallExpression call) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         call.Object is ConstantExpression
             && call.Method.DeclaringType is { } holder
             && holder.GetInterfaces()
                 .Any(IsCollection);
+#pragma warning restore STRICT1022
 
     private static bool IsCollection(Type shape) =>
         shape.IsGenericType && shape.GetGenericTypeDefinition() == typeof(ICollection<>);
 
     /// <summary>The construct this piece is, named beside the C# the author wrote it as.</summary>
     private static string Construct(Expression piece) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         piece switch
         {
             MethodCallExpression { Method.DeclaringType: { } holder } call
@@ -142,4 +165,5 @@ public sealed class LanguageHeldCondition<T>(
             MethodCallExpression call => $"{call.Method.Name} in {call}",
             _ => $"{piece.NodeType} in {piece}",
         };
+#pragma warning restore STRICT1022
 }
