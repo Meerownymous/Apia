@@ -112,7 +112,7 @@ public sealed class DirectoryFileChangeSetTests
         var directory = Directory.CreateDirectory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
         ).FullName;
-        await ErasingChangeSet(directory)
+        await new ErasingChangeSet(directory)
             .Publish();
 
         Assert.Equal(
@@ -129,7 +129,7 @@ public sealed class DirectoryFileChangeSetTests
         var directory = Directory.CreateDirectory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
         ).FullName;
-        var changeSet = ErasingChangeSet(directory);
+        var changeSet = new ErasingChangeSet(directory);
         await changeSet.Publish();
         await changeSet.Publish();
 
@@ -147,7 +147,7 @@ public sealed class DirectoryFileChangeSetTests
         var directory = Directory.CreateDirectory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
         ).FullName;
-        var changeSet = ErasingChangeSet(
+        var changeSet = new ErasingChangeSet(
             directory,
             new MarkLeavingGuard(
                 Path.Combine(directory, "Kept.1.reading"),
@@ -205,51 +205,4 @@ public sealed class DirectoryFileChangeSetTests
             System.IO.File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         }
     }
-
-    /// <summary>A change set that has staged the erasure of the second word in the file kept.</summary>
-    private static DirectoryFileChangeSet ErasingChangeSet(string directory) =>
-        ErasingChangeSet(
-            directory,
-            new ProcessGuard(
-                new SemaphoreSlim(1, 1)
-            )
-        );
-
-    /// <summary>A change set under the guard that has staged the erasure of the second word in the file kept.</summary>
-    private static DirectoryFileChangeSet ErasingChangeSet(string directory, IGuard visible)
-    {
-        var keptPath = Path.Combine(directory, "kept");
-        System.IO.File.WriteAllText(keptPath, "visible secret");
-        var changeSet = new DirectoryFileChangeSet(
-            directory,
-            visible,
-            new FileCommitLog(directory)
-        );
-        changeSet.Stage(
-            [
-                new Erasure(
-                    keptPath,
-                    8,
-                    6,
-                    new Readers(directory, "Kept", 1)
-                )
-            ]
-        );
-        return changeSet;
-    }
-
-    /// <summary>A guard whose turn comes once the last reader ahead of it has left its mark.</summary>
-    private sealed class MarkLeavingGuard(string markPath, List<FileStream> marks)
-        : GuardEnvelope(
-            new LambdaPairGuard(
-                () =>
-                {
-                    marks.Add(
-                        new FileStream(markPath, FileMode.OpenOrCreate, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)
-                    );
-                    return Task.CompletedTask;
-                },
-                () => { }
-            )
-        );
 }

@@ -1,5 +1,4 @@
 using Apia.File;
-using Apia.Memory.Store;
 using Xunit;
 
 namespace Apia.Tests.File;
@@ -20,14 +19,4 @@ public sealed class JoinedGuardTests
         });
         Assert.Equal(["first", "second", "work"], order);
     }
-
-    /// <summary>A guard that notes its name into the given order as its turn begins.</summary>
-    private sealed class NotingGuard(string name, List<string> order)
-        : GuardEnvelope(
-            new LambdaGuard(work =>
-            {
-                order.Add(name);
-                return work();
-            })
-        );
 }

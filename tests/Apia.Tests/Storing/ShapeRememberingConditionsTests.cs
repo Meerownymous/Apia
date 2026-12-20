@@ -13,12 +13,8 @@ public sealed class ShapeRememberingConditionsTests
     {
         var shapes = new ConcurrentDictionary<string, Shape<Comment>>();
         var conditions = new ShapeRememberingConditions<Comment>(shapes);
-        conditions.Compiled(
-            OnPost(Guid.NewGuid())
-        );
-        conditions.Compiled(
-            OnPost(Guid.NewGuid())
-        );
+        foreach (var post in new[] { Guid.NewGuid(), Guid.NewGuid() })
+            conditions.Compiled(comment => comment.PostId == post);
 
         Assert.Single(shapes);
     }
@@ -31,8 +27,15 @@ public sealed class ShapeRememberingConditionsTests
         Assert.Equal(
             2500,
             Enumerable.Range(0, 5000)
-                .Select(index => Commenting(index % 2 == 0 ? posts[1] : Guid.NewGuid(), Guid.NewGuid()))
-                .ToList()
+                .Select(index =>
+                    new Comment(
+                        Guid.NewGuid(),
+                        index % 2 == 0 ? posts[1] : Guid.NewGuid(),
+                        Guid.NewGuid(),
+                        "text",
+                        DateTime.UnixEpoch
+                    )
+                ).ToList()
                 .Count(
                     new ShapeRememberingConditions<Comment>()
                         .Compiled(comment => posts.Contains(comment.PostId))
@@ -50,7 +53,7 @@ public sealed class ShapeRememberingConditionsTests
 
         Assert.True(
             conditions.Compiled(comment => comment.PostId == secondPost)(
-                Commenting(secondPost, Guid.NewGuid())
+                new Comment(Guid.NewGuid(), secondPost, Guid.NewGuid(), "text", DateTime.UnixEpoch)
             )
         );
     }
@@ -64,7 +67,7 @@ public sealed class ShapeRememberingConditionsTests
 
         Assert.False(
             conditions.Compiled(comment => comment.AuthorId == post)(
-                Commenting(post, Guid.NewGuid())
+                new Comment(Guid.NewGuid(), post, Guid.NewGuid(), "text", DateTime.UnixEpoch)
             )
         );
     }
@@ -77,7 +80,7 @@ public sealed class ShapeRememberingConditionsTests
         Assert.True(
             new ShapeRememberingConditions<Comment>()
                 .Compiled(comment => posts.Contains(comment.PostId))(
-                    Commenting(posts[1], Guid.NewGuid())
+                    new Comment(Guid.NewGuid(), posts[1], Guid.NewGuid(), "text", DateTime.UnixEpoch)
                 )
         );
     }
@@ -90,7 +93,7 @@ public sealed class ShapeRememberingConditionsTests
         Assert.True(
             new ShapeRememberingConditions<Comment>()
                 .Compiled(comment => posts.Contains(comment.PostId))(
-                    Commenting(posts[1], Guid.NewGuid())
+                    new Comment(Guid.NewGuid(), posts[1], Guid.NewGuid(), "text", DateTime.UnixEpoch)
                 )
         );
     }
@@ -121,15 +124,8 @@ public sealed class ShapeRememberingConditionsTests
 
         Assert.True(
             conditions.Compiled(written => written.PostId == post && written.AuthorId == author)(
-                Commenting(post, author)
+                new Comment(Guid.NewGuid(), post, author, "text", DateTime.UnixEpoch)
             )
         );
     }
-
-    /// <summary>The condition that a comment is on the post, the same shape for every post.</summary>
-    private static Expression<Func<Comment, bool>> OnPost(Guid post) => comment => comment.PostId == post;
-
-    /// <summary>A comment on the post by the author.</summary>
-    private static Comment Commenting(Guid post, Guid author) =>
-        new(Guid.NewGuid(), post, author, "text", DateTime.UnixEpoch);
 }
