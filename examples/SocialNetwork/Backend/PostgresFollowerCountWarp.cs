@@ -29,10 +29,13 @@ public sealed class PostgresFollowerCountWarp(string connection, string schema)
         Expression<Func<Follow, bool>> followInScope
     ) =>
         // A scope that includes every follow leaves the count to the database.
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         followInScope.Body is ConstantExpression { Value: true }
             ? await CountOfStoredFollows(connection, schema, memberId)
             : (await FollowsToMember(connection, schema, memberId))
                 .Count(followInScope.Compile());
+#pragma warning restore STRICT1022
 
     /// <summary>The number of stored follows of the member.</summary>
     private static async Task<int> CountOfStoredFollows(string connection, string schema, Guid memberId)
@@ -47,7 +50,9 @@ public sealed class PostgresFollowerCountWarp(string connection, string schema)
                 database
             );
             command.Parameters.AddWithValue("member", memberId);
-            count = await command.ExecuteScalarAsync() is int counted ? counted : 0;
+            count = Convert.ToInt32(
+                await command.ExecuteScalarAsync()
+            );
         }
         // A table holds the entities of its kind from the first one stored; before that, there are none.
         catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UndefinedTable)
@@ -74,7 +79,9 @@ public sealed class PostgresFollowerCountWarp(string connection, string schema)
                 follows.Add(
                     JsonSerializer.Deserialize<Follow>(
                         rows.GetString(0)
-                    ) ?? throw new InvalidOperationException("A follow was stored as JSON null.")
+                    ) is { } follow
+                        ? follow
+                        : throw new InvalidOperationException("A follow was stored as JSON null.")
                 );
         }
         // A table holds the entities of its kind from the first one stored; before that, there are none.

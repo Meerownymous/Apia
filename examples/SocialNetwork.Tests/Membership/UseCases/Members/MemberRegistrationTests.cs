@@ -13,9 +13,6 @@ namespace SocialNetwork.Tests.Membership.UseCases.Members;
 
 public sealed class MemberRegistrationTests
 {
-    private const int ROUNDS = 20;
-    private const int RACERS = 8;
-
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_MakesThePersonAMember(IFreshMemories memories)
@@ -205,6 +202,8 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersOneMember_WhenManyRaceForOneUsername(IFreshMemories memories)
     {
+        const int ROUNDS = 20;
+        const int RACERS = 8;
         var registrations = memories.Memory()
             .Scoped(new MembershipScopes())
             .Memorizing()
@@ -231,6 +230,8 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersUsernameTakenToEveryOther_WhenManyRaceForOneUsername(IFreshMemories memories)
     {
+        const int ROUNDS = 20;
+        const int RACERS = 8;
         var registrations = memories.Memory()
             .Scoped(new MembershipScopes())
             .Memorizing()
@@ -257,6 +258,7 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersOneMember_WhenManyRaceForOneUsernameInDifferentSpellings(IFreshMemories memories)
     {
+        const int ROUNDS = 20;
         var registrations = memories.Memory()
             .Scoped(new MembershipScopes())
             .Memorizing()
@@ -285,6 +287,7 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsTheMemberItAnswers_WhenManyRaceForOneUsernameInDifferentSpellings(IFreshMemories memories)
     {
+        const int ROUNDS = 20;
         var membership = memories.Memory()
             .Scoped(new MembershipScopes());
         var registrations = membership.Memorizing()
@@ -320,6 +323,8 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersEveryMember_WhenManyRegisterDistinctUsernamesAtOnce(IFreshMemories memories)
     {
+        const int ROUNDS = 20;
+        const int RACERS = 8;
         var registrations = memories.Memory()
             .Scoped(new MembershipScopes())
             .Memorizing()

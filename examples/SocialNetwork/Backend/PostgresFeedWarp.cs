@@ -73,10 +73,14 @@ public sealed class PostgresFeedWarp(string connection, string schema)
                     (
                         JsonSerializer.Deserialize<Follow>(
                             rows.GetString(0)
-                        ) ?? throw new InvalidOperationException("A follow was stored as JSON null."),
+                        ) is { } follow
+                            ? follow
+                            : throw new InvalidOperationException("A follow was stored as JSON null."),
                         JsonSerializer.Deserialize<Post>(
                             rows.GetString(1)
-                        ) ?? throw new InvalidOperationException("A post was stored as JSON null.")
+                        ) is { } post
+                            ? post
+                            : throw new InvalidOperationException("A post was stored as JSON null.")
                     )
                 );
         }

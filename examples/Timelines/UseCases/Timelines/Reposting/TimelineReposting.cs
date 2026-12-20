@@ -33,7 +33,10 @@ public sealed class TimelineReposting(IMemorizing memorizing, Func<DateTime> now
                 // The commit stands on the read of the source post: deleting it, which takes its blobs along when no
                 // other post shows them, makes this commit stale.
                 await branch.Save(post);
+                // Match cannot infer its result from these cases.
+#pragma warning disable STRICT1022
                 return await branch.Commit() is { Value: Stale stale } ? stale : post;
+#pragma warning restore STRICT1022
             });
     })
 {

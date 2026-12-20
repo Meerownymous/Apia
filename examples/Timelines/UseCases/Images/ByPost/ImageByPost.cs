@@ -19,10 +19,11 @@ public sealed class ImageByPost(IRecall recall)
                         .ToArray(),
                 _ => []
             );
-        return imageIds is [var imageId, ..] && await recall.Entities<IBlob<Image>>()
-            .Entity(imageId) is { Value: IBlob<Image> image }
-                ? OneOf<IBlob<Image>, NoSuchImage>.FromT0(image)
-                : new NoSuchImage(wish.PostId);
+        return imageIds is [var imageId, ..]
+            ? await recall.Entities<IBlob<Image>>()
+                .Entity(imageId)
+                .Match(OneOf<IBlob<Image>, NoSuchImage>.FromT0, _ => new NoSuchImage(wish.PostId))
+            : new NoSuchImage(wish.PostId);
     })
 {
     /// <summary>A person's wish to see the picture of one of their image posts.</summary>

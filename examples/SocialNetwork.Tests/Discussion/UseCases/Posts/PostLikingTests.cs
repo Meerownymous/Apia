@@ -3,7 +3,6 @@ using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
-using OneOf;
 using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Likes;
 using SocialNetwork.Discussion.UseCases.Posts;
@@ -12,16 +11,12 @@ using SocialNetwork.SocialGraph.UseCases.Follows;
 using SocialNetwork.Tests.Backend;
 using SocialNetwork.Tests.Racing;
 using SocialNetwork.Tests.Scenarios;
-using SocialNetwork.UseCases;
 using Xunit;
 
 namespace SocialNetwork.Tests.Discussion.UseCases.Posts;
 
 public sealed class PostLikingTests
 {
-    private const int ROUNDS = 20;
-    private const int RACERS = 8;
-
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AddsTheLikeOfTheMemberToThePost(IFreshMemories memories)
@@ -192,12 +187,14 @@ public sealed class PostLikingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersOneLike_WhenOneMemberRacesToLikeAPost(IFreshMemories memories)
     {
+        const int ROUNDS = 20;
+        const int RACERS = 8;
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(memory);
         var likings = memory.Memorizing()
-            .RacingUseCase(memorizing => ScopedLiking(memory.Recall(), memorizing));
+            .RacingUseCase(memorizing => new ScopedLiking(memory.Recall(), memorizing));
         var likeCounts = new List<int>();
         foreach (var _ in Enumerable.Range(0, ROUNDS))
         {
@@ -220,12 +217,14 @@ public sealed class PostLikingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersEveryLike_WhenManyLikeAPostAtOnce(IFreshMemories memories)
     {
+        const int ROUNDS = 20;
+        const int RACERS = 8;
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(memory);
         var likings = memory.Memorizing()
-            .RacingUseCase(memorizing => ScopedLiking(memory.Recall(), memorizing));
+            .RacingUseCase(memorizing => new ScopedLiking(memory.Recall(), memorizing));
         var likeCounts = new List<int>();
         foreach (var _ in Enumerable.Range(0, ROUNDS))
         {
@@ -242,15 +241,4 @@ public sealed class PostLikingTests
 
         Assert.Equal([RACERS], likeCounts.Distinct());
     }
-
-    /// <summary>The liking of a post, run as the member who wishes it sees the memory.</summary>
-    private static IUseCase<PostLiking.Wish, OneOf<Like, NoSuchPost, AlreadyLiked>> ScopedLiking(
-        IRecall recall,
-        IMemorizing memorizing
-    ) =>
-        new AsMemory(recall, memorizing)
-            .ScopedUseCase(
-                wish => wish.MemberId,
-                discussion => new PostLiking(discussion.Memorizing())
-            );
 }

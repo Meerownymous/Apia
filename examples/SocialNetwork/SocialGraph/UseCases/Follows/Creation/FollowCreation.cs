@@ -1,7 +1,6 @@
 using Apia;
 using Apia.Identity;
 using Apia.Memory.Branch;
-using Apia.Memory.Branch.Commit;
 using OneOf;
 using SocialNetwork.Membership.UseCases.Members;
 using SocialNetwork.SocialGraph.UseCases.Follows;
@@ -30,7 +29,10 @@ public sealed class FollowCreation(IMemorizing socialGraph)
             {
                 await branch.Save(follow);
                 // A member stays once registered, so a stale commit met the same follow from elsewhere.
-                return await branch.Commit() is { Value: Stale } ? new AlreadyFollowed(wish.FollowedId) : follow;
+                return await branch.Commit()
+                    .Match(_ => false, stale => true)
+                        ? new AlreadyFollowed(wish.FollowedId)
+                        : follow;
             });
     })
 {

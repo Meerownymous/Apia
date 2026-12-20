@@ -27,7 +27,10 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
             {
                 await branch.Delete<Timeline>(wish.TimelineId);
                 await DeletePostsAndBelongings(branch, wish.TimelineId);
+                // Match cannot infer its result from these cases.
+#pragma warning disable STRICT1022
                 return await branch.Commit() is { Value: Stale stale } ? stale : new Deleted(wish.TimelineId);
+#pragma warning restore STRICT1022
             });
     })
 {

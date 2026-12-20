@@ -1,7 +1,6 @@
 using Apia;
 using Apia.Identity;
 using Apia.Memory.Branch;
-using Apia.Memory.Branch.Commit;
 using OneOf;
 using SocialNetwork.Discussion.UseCases.Likes;
 using SocialNetwork.UseCases;
@@ -28,7 +27,10 @@ public sealed class PostLiking(IMemorizing discussion)
             {
                 await branch.Save(like);
                 // A post stays as it was posted, so a stale commit met the same like from elsewhere.
-                return await branch.Commit() is { Value: Stale } ? new AlreadyLiked(wish.PostId) : like;
+                return await branch.Commit()
+                    .Match(_ => false, stale => true)
+                        ? new AlreadyLiked(wish.PostId)
+                        : like;
             });
     })
 {

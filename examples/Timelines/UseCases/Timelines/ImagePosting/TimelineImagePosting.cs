@@ -28,7 +28,10 @@ public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> 
             {
                 await branch.Save(post);
                 await branch.Save(image);
+                // Match cannot infer its result from these cases.
+#pragma warning disable STRICT1022
                 return await branch.Commit() is { Value: Stale stale } ? stale : post;
+#pragma warning restore STRICT1022
             });
     })
 {

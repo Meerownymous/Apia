@@ -13,7 +13,13 @@ public sealed class FollowerScopesTests
             new EntityScope<Post>(
                 new FollowerScopes(Guid.NewGuid(), [])
             ).CanRead(
-                Greeting(Guid.NewGuid(), Audience.Everyone)
+                new Post(
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    "Hello",
+                    new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
+                    Audience.Everyone
+                )
             )
         );
 
@@ -26,7 +32,13 @@ public sealed class FollowerScopesTests
             new EntityScope<Post>(
                 new FollowerScopes(Guid.NewGuid(), [graceId])
             ).CanRead(
-                Greeting(graceId, Audience.Followers)
+                new Post(
+                    Guid.NewGuid(),
+                    graceId,
+                    "Hello",
+                    new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
+                    Audience.Followers
+                )
             )
         );
     }
@@ -40,7 +52,13 @@ public sealed class FollowerScopesTests
             new EntityScope<Post>(
                 new FollowerScopes(adaId, [])
             ).CanRead(
-                Greeting(adaId, Audience.Followers)
+                new Post(
+                    Guid.NewGuid(),
+                    adaId,
+                    "Hello",
+                    new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
+                    Audience.Followers
+                )
             )
         );
     }
@@ -51,7 +69,13 @@ public sealed class FollowerScopesTests
             new EntityScope<Post>(
                 new FollowerScopes(Guid.NewGuid(), [Guid.NewGuid()])
             ).CanRead(
-                Greeting(Guid.NewGuid(), Audience.Followers)
+                new Post(
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    "Hello",
+                    new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
+                    Audience.Followers
+                )
             )
         );
 
@@ -64,7 +88,13 @@ public sealed class FollowerScopesTests
                 .Match(
                     condition =>
                         condition.Compile()(
-                            Greeting(Guid.NewGuid(), Audience.Followers)
+                            new Post(
+                                Guid.NewGuid(),
+                                Guid.NewGuid(),
+                                "Hello",
+                                new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
+                                Audience.Followers
+                            )
                         ),
                     _ => true
                 )
@@ -76,17 +106,13 @@ public sealed class FollowerScopesTests
             new EntityScope<Post>(
                 new FollowerScopes(Guid.NewGuid(), [])
             ).CanWrite(
-                Greeting(Guid.NewGuid(), Audience.Everyone)
+                new Post(
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    "Hello",
+                    new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
+                    Audience.Everyone
+                )
             )
-        );
-
-    /// <summary>A post that says hello, by the author for the audience.</summary>
-    private static Post Greeting(Guid authorId, Audience audience) =>
-        new(
-            Guid.NewGuid(),
-            authorId,
-            "Hello",
-            new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
-            audience
         );
 }

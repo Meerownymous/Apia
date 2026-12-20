@@ -16,9 +16,6 @@ namespace SocialNetwork.Tests.SocialGraph.UseCases.Follows;
 
 public sealed class FollowCreationTests
 {
-    private const int ROUNDS = 20;
-    private const int RACERS = 8;
-
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_MakesTheMemberAFollowerOfTheOther(IFreshMemories memories)
@@ -178,6 +175,8 @@ public sealed class FollowCreationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersOneFollow_WhenOneMemberRacesToFollowAnother(IFreshMemories memories)
     {
+        const int ROUNDS = 20;
+        const int RACERS = 8;
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
         await new Seed<Member>(ada)
@@ -207,6 +206,8 @@ public sealed class FollowCreationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersEveryFollow_WhenManyFollowOneMemberAtOnce(IFreshMemories memories)
     {
+        const int ROUNDS = 20;
+        const int RACERS = 8;
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
         await new Seed<Member>(ada)
