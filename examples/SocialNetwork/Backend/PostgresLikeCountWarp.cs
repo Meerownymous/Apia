@@ -52,9 +52,9 @@ public sealed class PostgresLikeCountWarp(string connection, string schema)
                 database
             );
             command.Parameters.AddWithValue("post", postId);
-            count = Convert.ToInt32(
-                await command.ExecuteScalarAsync()
-            );
+            await using var rows = await command.ExecuteReaderAsync();
+            await rows.ReadAsync();
+            count = rows.GetInt32(0);
         }
         // A table holds the entities of its kind from the first one stored; before that, there are none.
         catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UndefinedTable)

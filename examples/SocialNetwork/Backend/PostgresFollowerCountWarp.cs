@@ -50,9 +50,9 @@ public sealed class PostgresFollowerCountWarp(string connection, string schema)
                 database
             );
             command.Parameters.AddWithValue("member", memberId);
-            count = Convert.ToInt32(
-                await command.ExecuteScalarAsync()
-            );
+            await using var rows = await command.ExecuteReaderAsync();
+            await rows.ReadAsync();
+            count = rows.GetInt32(0);
         }
         // A table holds the entities of its kind from the first one stored; before that, there are none.
         catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UndefinedTable)
