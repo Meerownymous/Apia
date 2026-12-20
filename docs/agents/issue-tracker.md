@@ -11,7 +11,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: `gh issue close <number> --comment "..."`
 
-An issue's body states the situation, then `## Why`: what goes wrong today and what the change gains. `## Wish` and `## Done when` follow. A pull request states `## What`, `## Why` and `## Verified`. `docs/writing.md` holds the form and the limit of both; run `scripts/prose-check issue <file>` or `scripts/prose-check pr <file>` on the body and `scripts/prose-check title "<title>"` on the title before `gh` sends them.
+An issue's body states the situation, then `## Why`: what goes wrong today and what the change gains. `## Wish` with its goal first, and `## Done when` follow. A pull request states `## What`, `## Why` and `## Verified`. `docs/writing.md` holds the form and the limit of both; run `scripts/prose-check issue <file>` or `scripts/prose-check pr <file>` on the body and `scripts/prose-check title "<title>"` on the title before `gh` sends them.
 
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
 
@@ -30,7 +30,8 @@ GitHub shares one number space across issues and PRs, so a bare `#42` may be eit
 ## When a skill says "publish to the issue tracker"
 
 Create a GitHub issue. Its body takes the form of `docs/writing.md`, whatever template the skill brings: the situation, `## Why`,
-`## Wish` and `## Done when`, in 150 words. Run `scripts/prose-check issue` on the body before `gh` sends it.
+`## Wish` with its goal first, and `## Done when`, in 150 words. Run `scripts/prose-check issue` on the body before
+`gh` sends it.
 
 ## When a skill says "fetch the relevant ticket"
 

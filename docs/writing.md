@@ -17,7 +17,7 @@ workflow `prose` and the analyzer APIA4008 hold a text to them.
 | Doc comment | one sentence | 25 words |
 | Commit message | an order that begins with its verb | 20 words |
 | Issue title | an order that begins with its verb | 15 words |
-| Issue | Situation, `## Why`, `## Wish`, `## Done when` | 150 words |
+| Issue | Situation, `## Why`, `## Wish` with its goal first, `## Done when` | 150 words |
 | Pull request title | an order that begins with its verb, with what it changes and what that reaches | 15 words |
 | Pull request | `## What`, `## Why`, `## Verified` | 120 words |
 | ADR | `## Decision`, `## Why`, `## Consequences`, `## Rejected` | 250 words |
@@ -27,6 +27,9 @@ workflow `prose` and the analyzer APIA4008 hold a text to them.
 
 Code blocks, tables and links count for nothing. An ADR that describes a format on disk or a measurement keeps that
 in a block `## Format` or `## Measured`, which is free of the limit.
+
+The goal of an issue is a line of its own, `**Goal:** …`, which says what is reached once the issue is done. An issue
+that is part of work across several repos names the goal they share.
 
 ## Doc comment
 

@@ -12,6 +12,8 @@ about: A situation, why it matters, the wish and when it is done
 
 ## Wish
 
+**Goal:** <!-- What is reached once this is done. Work across several repos names the goal they share. -->
+
 ## Done when
 
 - 
