@@ -2,7 +2,8 @@
 
 The general rules for every text live in `docs/writing.md` of the maintainer's Home repo, which is private. This file
 keeps the forms and the limits that Apia's checks hold a text to, and what Apia adds. `scripts/prose-check`, the
-workflow `prose` and the analyzer APIA4008 hold a text to them.
+workflow `prose` and the analyzer [STRICT4008](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4008.md)
+hold a text to them.
 
 ## Sentences
 
@@ -62,4 +63,4 @@ package. `AGENTS.md` is a copy from the day the project began.
 - A storage that is replaced is a muted orange, and a picture says storage where the text says backend.
 - A use case that is broken is grey and cracked.
 - A picture of a flow or a composition draws the object that a helper such as `AsRecall` wraps, in the helper's place.
-- Code in a text follows the layout that APIA2001 to APIA2006 check ([design-rules.md](design-rules.md#layout)).
+- Code in a text follows the layout that STRICT2001 to STRICT2006 check ([design-rules.md](design-rules.md#layout)).
