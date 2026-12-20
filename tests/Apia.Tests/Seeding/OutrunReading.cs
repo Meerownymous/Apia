@@ -6,7 +6,7 @@ using Apia.Tests.Query;
 
 namespace Apia.Tests.Seeding;
 
-/// <summary>A user saved on the strength of all users and all posts, one of which arrives in the memory meanwhile.</summary>
+/// <summary>A user saved on the strength of all users and all posts, one of which another branch adds.</summary>
 public sealed class OutrunReading(IMemory memory)
     : PlantableEnvelope(async branch =>
     {

@@ -1,4 +1,4 @@
 namespace Apia.Tests.Identity;
 
-/// <summary>A picture, left to its heirs.</summary>
+/// <summary>A picture with a number.</summary>
 public abstract record Picture(int Number);

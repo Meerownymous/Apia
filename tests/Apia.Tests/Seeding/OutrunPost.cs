@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Seeding;
 
-/// <summary>A change of the stored post, which another branch of the memory outruns once it is staged.</summary>
+/// <summary>A change of the stored post, made stale by a concurrent change of that post.</summary>
 public sealed class OutrunPost(IMemory memory, Post post)
     : PlantableEnvelope(async branch =>
     {

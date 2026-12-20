@@ -4,7 +4,7 @@ using Marten;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>The plan for the posts of the author, as a memory with an index by author asks for them.</summary>
+/// <summary>The plan for the posts of the author, where a column of its own holds the author.</summary>
 public sealed class AuthorPostsPlan(string connection, string schema, Guid authorId) : IPlan
 {
     public async Task<string> Text()
