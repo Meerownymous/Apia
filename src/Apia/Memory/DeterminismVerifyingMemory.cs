@@ -113,7 +113,11 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
             {
                 second = await ask();
             }
-            catch (Exception failure) when (failure is not OperationCanceledException)
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception failure)
             {
                 if (quiet())
                     throw new InvalidOperationException(
@@ -202,13 +206,12 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
         public Task<OneOf<Committed, Stale>> Commit() => writes.Run(() => CommitNamingAskedAnswers(inner));
 
         /// <summary>The commit of the branch, a changed answer named for every other one the branch noted.</summary>
-        private static async Task<OneOf<Committed, Stale>> CommitNamingAskedAnswers(IBranch branch)
-        {
-            var outcome = await branch.Commit();
-            return outcome is { Value: Stale stale }
-                ? stale with { Answers = AskedAnswers(stale.Answers) }
-                : outcome;
-        }
+        private static Task<OneOf<Committed, Stale>> CommitNamingAskedAnswers(IBranch branch) =>
+            branch.Commit()
+                .Match<Committed, Stale, OneOf<Committed, Stale>>(
+                    committed => committed,
+                    stale => stale with { Answers = AskedAnswers(stale.Answers) }
+                );
 
         /// <summary>The answers as often as they were asked: half of those alike, the odd one included.</summary>
         private static IReadOnlyCollection<ChangedAnswer> AskedAnswers(IReadOnlyCollection<ChangedAnswer> answers) =>
