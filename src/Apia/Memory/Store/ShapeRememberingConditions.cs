@@ -170,8 +170,11 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
 
     /// <summary>What an array or a list holds.</summary>
     private static Type Element(Type collection) =>
-        collection.GetElementType() is { } element
-            ? element
+        collection.IsArray
+            // .NET answers null for the element of what is no array, and this is one.
+#pragma warning disable STRICT1024
+            ? collection.GetElementType()!
+#pragma warning restore STRICT1024
             : collection.GetGenericArguments()[0];
 
     /// <summary>

@@ -77,11 +77,11 @@ public sealed class PostgresFollowerCountWarp(string connection, string schema)
             await using var rows = await command.ExecuteReaderAsync();
             while (await rows.ReadAsync())
                 follows.Add(
-                    JsonSerializer.Deserialize<Follow>(
-                        rows.GetString(0)
-                    ) is { } follow
-                        ? follow
-                        : throw new InvalidOperationException("A follow was stored as JSON null.")
+                    StoredFollow(
+                        JsonSerializer.Deserialize<Follow>(
+                            rows.GetString(0)
+                        )
+                    )
                 );
         }
         // A table holds the entities of its kind from the first one stored; before that, there are none.
@@ -90,4 +90,13 @@ public sealed class PostgresFollowerCountWarp(string connection, string schema)
         }
         return follows;
     }
+
+    /// <summary>The follow that a row holds as JSON, refusing a row that holds none.</summary>
+    private static Follow StoredFollow(Follow? follow) =>
+        // System.Text.Json answers null for the JSON literal null.
+#pragma warning disable STRICT1016
+        follow == null
+            ? throw new InvalidOperationException("A follow was stored as JSON null.")
+            : follow;
+#pragma warning restore STRICT1016
 }

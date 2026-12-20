@@ -173,8 +173,15 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// <summary>The name Marten records for the entity, empty where .NET gives it none.</summary>
     // Marten records the class of each document, and a store is open to any entity, so the compiler allows for null.
 #pragma warning disable STRICT1022, STRICT1024
-    private static string ClassName(T entity) => entity!.GetType().FullName is { } name ? name : string.Empty;
+    private static string ClassName(T entity) => ClassName(entity!.GetType().FullName);
 #pragma warning restore STRICT1022, STRICT1024
+
+    /// <summary>The full name of a class, empty where .NET gives it none.</summary>
+    private static string ClassName(string? fullName) =>
+        // System.Type answers null for the full name of a class it cannot name.
+#pragma warning disable STRICT1016
+        fullName == null ? string.Empty : fullName;
+#pragma warning restore STRICT1016
 
     /// <summary>Whether the document alone fills every column of its table, as it does without tenants.</summary>
     private static async Task<bool> IsFilledFromDocument(IDocumentSession session, IDocumentType mapping) =>
@@ -247,9 +254,17 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                     binary.Conversion,
                     Compared(binary.Right)
                 ),
-                MethodCallExpression { Method.Name: "Contains", Arguments: [.., MemberExpression { Type.IsEnum: true } member] } call
-                    when (call.Object is { } instance ? instance : call.Arguments[0]) is ConstantExpression { Value: IEnumerable values }
-                    => Comparisons(member, values),
+                MethodCallExpression
+                {
+                    Method.Name: "Contains",
+                    Object: ConstantExpression { Value: IEnumerable values },
+                    Arguments: [.., MemberExpression { Type.IsEnum: true } member]
+                } => Comparisons(member, values),
+                MethodCallExpression
+                {
+                    Method: { Name: "Contains", IsStatic: true },
+                    Arguments: [ConstantExpression { Value: IEnumerable values }, .., MemberExpression { Type.IsEnum: true } member]
+                } => Comparisons(member, values),
                 _ => piece
             };
 #pragma warning restore STRICT1022

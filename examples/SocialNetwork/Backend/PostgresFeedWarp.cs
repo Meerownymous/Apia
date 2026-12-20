@@ -71,16 +71,16 @@ public sealed class PostgresFeedWarp(string connection, string schema)
             while (await rows.ReadAsync())
                 followedPosts.Add(
                     (
-                        JsonSerializer.Deserialize<Follow>(
-                            rows.GetString(0)
-                        ) is { } follow
-                            ? follow
-                            : throw new InvalidOperationException("A follow was stored as JSON null."),
-                        JsonSerializer.Deserialize<Post>(
-                            rows.GetString(1)
-                        ) is { } post
-                            ? post
-                            : throw new InvalidOperationException("A post was stored as JSON null.")
+                        StoredFollow(
+                            JsonSerializer.Deserialize<Follow>(
+                                rows.GetString(0)
+                            )
+                        ),
+                        StoredPost(
+                            JsonSerializer.Deserialize<Post>(
+                                rows.GetString(1)
+                            )
+                        )
                     )
                 );
         }
@@ -90,4 +90,22 @@ public sealed class PostgresFeedWarp(string connection, string schema)
         }
         return followedPosts;
     }
+
+    /// <summary>The follow that a row holds as JSON, refusing a row that holds none.</summary>
+    private static Follow StoredFollow(Follow? follow) =>
+        // System.Text.Json answers null for the JSON literal null.
+#pragma warning disable STRICT1016
+        follow == null
+            ? throw new InvalidOperationException("A follow was stored as JSON null.")
+            : follow;
+#pragma warning restore STRICT1016
+
+    /// <summary>The post that a row holds as JSON, refusing a row that holds none.</summary>
+    private static Post StoredPost(Post? post) =>
+        // System.Text.Json answers null for the JSON literal null.
+#pragma warning disable STRICT1016
+        post == null
+            ? throw new InvalidOperationException("A post was stored as JSON null.")
+            : post;
+#pragma warning restore STRICT1016
 }

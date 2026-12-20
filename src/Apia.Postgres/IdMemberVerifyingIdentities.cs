@@ -36,9 +36,11 @@ public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentitie
         var name = "no member";
         try
         {
+            var member = store.Options.FindOrResolveDocumentType(typeof(T)).IdMember;
             // Marten's document mapping answers its id member as null where it names none.
-            if (store.Options.FindOrResolveDocumentType(typeof(T)).IdMember is { } member)
-                name = member.Name;
+#pragma warning disable STRICT1016
+            name = member == null ? name : member.Name;
+#pragma warning restore STRICT1016
         }
         catch (InvalidDocumentException)
         {

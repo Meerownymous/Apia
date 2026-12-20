@@ -79,11 +79,11 @@ public sealed class PostgresLikeCountWarp(string connection, string schema)
             await using var rows = await command.ExecuteReaderAsync();
             while (await rows.ReadAsync())
                 likes.Add(
-                    JsonSerializer.Deserialize<Like>(
-                        rows.GetString(0)
-                    ) is { } like
-                        ? like
-                        : throw new InvalidOperationException("A like was stored as JSON null.")
+                    StoredLike(
+                        JsonSerializer.Deserialize<Like>(
+                            rows.GetString(0)
+                        )
+                    )
                 );
         }
         // A table holds the entities of its kind from the first one stored; before that, there are none.
@@ -92,4 +92,13 @@ public sealed class PostgresLikeCountWarp(string connection, string schema)
         }
         return likes;
     }
+
+    /// <summary>The like that a row holds as JSON, refusing a row that holds none.</summary>
+    private static Like StoredLike(Like? like) =>
+        // System.Text.Json answers null for the JSON literal null.
+#pragma warning disable STRICT1016
+        like == null
+            ? throw new InvalidOperationException("A like was stored as JSON null.")
+            : like;
+#pragma warning restore STRICT1016
 }
