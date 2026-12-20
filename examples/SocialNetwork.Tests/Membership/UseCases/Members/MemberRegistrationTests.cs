@@ -202,73 +202,61 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersOneMember_WhenManyRaceForOneUsername(IFreshMemories memories)
     {
-        const int ROUNDS = 20;
         const int RACERS = 8;
-        var registrations = memories.Memory()
-            .Scoped(new MembershipScopes())
-            .Memorizing()
-            .RacingUseCase(memorizing => new MemberRegistration(memorizing));
-        var memberCounts = new List<int>();
-        foreach (var round in Enumerable.Range(0, ROUNDS))
-        {
-            memberCounts.Add(
-                (
-                    await registrations.Run(
+
+        Assert.Equal(
+            [1],
+            (
+                await memories.Memory()
+                    .Scoped(new MembershipScopes())
+                    .Memorizing()
+                    .RacingUseCase(memorizing => new MemberRegistration(memorizing))
+                    .Run(round =>
                         Enumerable.Repeat(
                             new MemberRegistration.Wish($"ada-{round}"),
                             RACERS
                         ).ToList()
                     )
-                ).Count(outcome => outcome.Match(member => true, _ => false, _ => false))
-            );
-        }
-
-        Assert.Equal([1], memberCounts.Distinct());
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(member => true, _ => false, _ => false)))
+                .Distinct()
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersUsernameTakenToEveryOther_WhenManyRaceForOneUsername(IFreshMemories memories)
     {
-        const int ROUNDS = 20;
         const int RACERS = 8;
-        var registrations = memories.Memory()
-            .Scoped(new MembershipScopes())
-            .Memorizing()
-            .RacingUseCase(memorizing => new MemberRegistration(memorizing));
-        var refusalCounts = new List<int>();
-        foreach (var round in Enumerable.Range(0, ROUNDS))
-        {
-            refusalCounts.Add(
-                (
-                    await registrations.Run(
+
+        Assert.Equal(
+            [RACERS - 1],
+            (
+                await memories.Memory()
+                    .Scoped(new MembershipScopes())
+                    .Memorizing()
+                    .RacingUseCase(memorizing => new MemberRegistration(memorizing))
+                    .Run(round =>
                         Enumerable.Repeat(
                             new MemberRegistration.Wish($"ada-{round}"),
                             RACERS
                         ).ToList()
                     )
-                ).Count(outcome => outcome.Match(_ => false, _ => false, usernameTaken => true))
-            );
-        }
-
-        Assert.Equal([RACERS - 1], refusalCounts.Distinct());
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(_ => false, _ => false, usernameTaken => true)))
+                .Distinct()
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersOneMember_WhenManyRaceForOneUsernameInDifferentSpellings(IFreshMemories memories)
-    {
-        const int ROUNDS = 20;
-        var registrations = memories.Memory()
-            .Scoped(new MembershipScopes())
-            .Memorizing()
-            .RacingUseCase(memorizing => new MemberRegistration(memorizing));
-        var memberCounts = new List<int>();
-        foreach (var round in Enumerable.Range(0, ROUNDS))
-        {
-            memberCounts.Add(
-                (
-                    await registrations.Run(
+    public async Task Run_AnswersOneMember_WhenManyRaceForOneUsernameInDifferentSpellings(IFreshMemories memories) =>
+        Assert.Equal(
+            [1],
+            (
+                await memories.Memory()
+                    .Scoped(new MembershipScopes())
+                    .Memorizing()
+                    .RacingUseCase(memorizing => new MemberRegistration(memorizing))
+                    .Run(round =>
                         [
                             new($"ada-{round}"),
                             new($"ADA-{round}"),
@@ -276,41 +264,32 @@ public sealed class MemberRegistrationTests
                             new($"aDa-{round} ")
                         ]
                     )
-                ).Count(outcome => outcome.Match(member => true, _ => false, _ => false))
-            );
-        }
-
-        Assert.Equal([1], memberCounts.Distinct());
-    }
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(member => true, _ => false, _ => false)))
+                .Distinct()
+        );
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsTheMemberItAnswers_WhenManyRaceForOneUsernameInDifferentSpellings(IFreshMemories memories)
     {
-        const int ROUNDS = 20;
         var membership = memories.Memory()
             .Scoped(new MembershipScopes());
-        var registrations = membership.Memorizing()
-            .RacingUseCase(memorizing => new MemberRegistration(memorizing));
-        var answeredUsernames = new List<string>();
-        foreach (var round in Enumerable.Range(0, ROUNDS))
-        {
-            answeredUsernames.AddRange(
-                (
-                    await registrations.Run(
-                        [
-                            new($"ada-{round}"),
-                            new($"ADA-{round}"),
-                            new($" Ada-{round}"),
-                            new($"aDa-{round} ")
-                        ]
-                    )
-                ).SelectMany(outcome => outcome.Match<string[]>(member => [member.Username], _ => [], _ => []))
+        var outcomes = await membership.Memorizing()
+            .RacingUseCase(memorizing => new MemberRegistration(memorizing))
+            .Run(round =>
+                [
+                    new($"ada-{round}"),
+                    new($"ADA-{round}"),
+                    new($" Ada-{round}"),
+                    new($"aDa-{round} ")
+                ]
             );
-        }
 
         Assert.Equal(
-            answeredUsernames.Order(),
+            outcomes
+                .SelectMany(round => round)
+                .SelectMany(outcome => outcome.Match<string[]>(member => [member.Username], _ => [], _ => []))
+                .Order(),
             await membership.Entities<Member>()
                 .All()
                 .Select(member => member.Username)
@@ -323,26 +302,22 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersEveryMember_WhenManyRegisterDistinctUsernamesAtOnce(IFreshMemories memories)
     {
-        const int ROUNDS = 20;
         const int RACERS = 8;
-        var registrations = memories.Memory()
-            .Scoped(new MembershipScopes())
-            .Memorizing()
-            .RacingUseCase(memorizing => new MemberRegistration(memorizing));
-        var memberCounts = new List<int>();
-        foreach (var round in Enumerable.Range(0, ROUNDS))
-        {
-            memberCounts.Add(
-                (
-                    await registrations.Run(
+
+        Assert.Equal(
+            [RACERS],
+            (
+                await memories.Memory()
+                    .Scoped(new MembershipScopes())
+                    .Memorizing()
+                    .RacingUseCase(memorizing => new MemberRegistration(memorizing))
+                    .Run(round =>
                         Enumerable.Range(0, RACERS)
                             .Select(racer => new MemberRegistration.Wish($"ada-{round}-{racer}"))
                             .ToList()
                     )
-                ).Count(outcome => outcome.Match(member => true, _ => false, _ => false))
-            );
-        }
-
-        Assert.Equal([RACERS], memberCounts.Distinct());
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(member => true, _ => false, _ => false)))
+                .Distinct()
+        );
     }
 }

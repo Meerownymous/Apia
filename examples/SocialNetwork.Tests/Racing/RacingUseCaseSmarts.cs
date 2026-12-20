@@ -10,7 +10,10 @@ namespace SocialNetwork.Tests.Racing;
 public static class RacingUseCaseSmarts
 {
     /// <summary>The use case, racing over these branches.</summary>
-    public static IUseCase<IReadOnlyCollection<TWish>, IReadOnlyCollection<TOutcome>> RacingUseCase<TWish, TOutcome>(
+    public static IUseCase<
+        Func<int, IReadOnlyCollection<TWish>>,
+        IReadOnlyCollection<IReadOnlyCollection<TOutcome>>
+    > RacingUseCase<TWish, TOutcome>(
         this IMemorizing memorizing,
         Func<IMemorizing, IUseCase<TWish, TOutcome>> branchesAsUseCase
     ) =>

@@ -187,58 +187,50 @@ public sealed class PostLikingTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersOneLike_WhenOneMemberRacesToLikeAPost(IFreshMemories memories)
     {
-        const int ROUNDS = 20;
         const int RACERS = 8;
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(memory);
-        var likings = memory.Memorizing()
-            .RacingUseCase(memorizing => new ScopedLiking(memory.Recall(), memorizing));
-        var likeCounts = new List<int>();
-        foreach (var _ in Enumerable.Range(0, ROUNDS))
-        {
-            likeCounts.Add(
-                (
-                    await likings.Run(
+
+        Assert.Equal(
+            [1],
+            (
+                await memory.Memorizing()
+                    .RacingUseCase(memorizing => new ScopedLiking(memory.Recall(), memorizing))
+                    .Run(_ =>
                         Enumerable.Repeat(
                             new PostLiking.Wish(Guid.NewGuid(), postId),
                             RACERS
                         ).ToList()
                     )
-                ).Count(outcome => outcome.Match(like => true, _ => false, _ => false))
-            );
-        }
-
-        Assert.Equal([1], likeCounts.Distinct());
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(like => true, _ => false, _ => false)))
+                .Distinct()
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersEveryLike_WhenManyLikeAPostAtOnce(IFreshMemories memories)
     {
-        const int ROUNDS = 20;
         const int RACERS = 8;
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(memory);
-        var likings = memory.Memorizing()
-            .RacingUseCase(memorizing => new ScopedLiking(memory.Recall(), memorizing));
-        var likeCounts = new List<int>();
-        foreach (var _ in Enumerable.Range(0, ROUNDS))
-        {
-            likeCounts.Add(
-                (
-                    await likings.Run(
+
+        Assert.Equal(
+            [RACERS],
+            (
+                await memory.Memorizing()
+                    .RacingUseCase(memorizing => new ScopedLiking(memory.Recall(), memorizing))
+                    .Run(_ =>
                         Enumerable.Range(0, RACERS)
                             .Select(_ => new PostLiking.Wish(Guid.NewGuid(), postId))
                             .ToList()
                     )
-                ).Count(outcome => outcome.Match(like => true, _ => false, _ => false))
-            );
-        }
-
-        Assert.Equal([RACERS], likeCounts.Distinct());
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(like => true, _ => false, _ => false)))
+                .Distinct()
+        );
     }
 }

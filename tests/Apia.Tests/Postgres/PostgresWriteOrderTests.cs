@@ -107,9 +107,7 @@ public sealed class PostgresWriteOrderTests
     [SkippableFact]
     public async Task Commit_MeetsNoDeadlock_WhenTwoBranchesSaveManyEntitiesInOppositeOrders()
     {
-        // More entities than a commit saves one at a time, and more than it removes one at a time.
-        const int MANY_USERS = 200;
-        var users = new NumberedUsers(MANY_USERS);
+        var users = new BulkWrittenUsers();
 
         Assert.Equal(
             0,
@@ -136,10 +134,8 @@ public sealed class PostgresWriteOrderTests
     [SkippableFact]
     public async Task Commit_MeetsNoDeadlock_WhenEachBranchDeletesTheManyEntitiesTheOtherSaves()
     {
-        // More entities than a commit saves one at a time, and more than it removes one at a time.
-        const int MANY_USERS = 200;
-        var firstUsers = new NumberedUsers(MANY_USERS);
-        var secondUsers = new NumberedUsers(MANY_USERS);
+        var firstUsers = new BulkWrittenUsers();
+        var secondUsers = new BulkWrittenUsers();
 
         Assert.Equal(
             0,
