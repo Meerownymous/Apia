@@ -13,8 +13,12 @@ public sealed class ShapeRememberingConditionsTests
     {
         var shapes = new ConcurrentDictionary<string, Shape<Comment>>();
         var conditions = new ShapeRememberingConditions<Comment>(shapes);
-        conditions.Compiled(OnPost(Guid.NewGuid()));
-        conditions.Compiled(OnPost(Guid.NewGuid()));
+        conditions.Compiled(
+            OnPost(Guid.NewGuid())
+        );
+        conditions.Compiled(
+            OnPost(Guid.NewGuid())
+        );
 
         Assert.Single(shapes);
     }
@@ -23,14 +27,16 @@ public sealed class ShapeRememberingConditionsTests
     public void Compiled_AnswersAlike_OnceTheShapeHasTestedEnoughToCompile()
     {
         var posts = new List<Guid> { Guid.NewGuid(), Guid.NewGuid() };
-        var test = new ShapeRememberingConditions<Comment>().Compiled(comment => posts.Contains(comment.PostId));
-        var comments = Enumerable.Range(0, 5000)
-            .Select(index => Commenting(index % 2 == 0 ? posts[1] : Guid.NewGuid(), Guid.NewGuid()))
-            .ToList();
 
         Assert.Equal(
             2500,
-            comments.Count(test)
+            Enumerable.Range(0, 5000)
+                .Select(index => Commenting(index % 2 == 0 ? posts[1] : Guid.NewGuid(), Guid.NewGuid()))
+                .ToList()
+                .Count(
+                    new ShapeRememberingConditions<Comment>()
+                        .Compiled(comment => posts.Contains(comment.PostId))
+                )
         );
     }
 
@@ -69,9 +75,10 @@ public sealed class ShapeRememberingConditionsTests
         var posts = new[] { Guid.NewGuid(), Guid.NewGuid() };
 
         Assert.True(
-            new ShapeRememberingConditions<Comment>().Compiled(comment => posts.Contains(comment.PostId))(
-                Commenting(posts[1], Guid.NewGuid())
-            )
+            new ShapeRememberingConditions<Comment>()
+                .Compiled(comment => posts.Contains(comment.PostId))(
+                    Commenting(posts[1], Guid.NewGuid())
+                )
         );
     }
 
@@ -81,9 +88,10 @@ public sealed class ShapeRememberingConditionsTests
         var posts = new List<Guid> { Guid.NewGuid(), Guid.NewGuid() };
 
         Assert.True(
-            new ShapeRememberingConditions<Comment>().Compiled(comment => posts.Contains(comment.PostId))(
-                Commenting(posts[1], Guid.NewGuid())
-            )
+            new ShapeRememberingConditions<Comment>()
+                .Compiled(comment => posts.Contains(comment.PostId))(
+                    Commenting(posts[1], Guid.NewGuid())
+                )
         );
     }
 

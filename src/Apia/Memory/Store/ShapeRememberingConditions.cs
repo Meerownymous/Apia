@@ -91,7 +91,12 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         );
         var compiled = new Lazy<Func<object?[], T, bool>>(() => test.Compile());
         var current = new StrongBox<Func<object?[], T, bool>>();
-        current.Value = Counted(test.Compile(true), compiled, current, new StrongBox<int>(0));
+        current.Value = Counted(
+            test.Compile(true),
+            compiled,
+            current,
+            new StrongBox<int>(0)
+        );
         // The compiling runs beside the first reads, which interpret until it is done.
         _ = Task.Run(() => Volatile.Write(ref current.Value, compiled.Value));
         return new Shape<T>(
@@ -282,8 +287,17 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             foreach (var argument in node.Method.GetGenericArguments())
                 NoteKind(argument);
             if (searches)
-                Lift(SearchedValues(node), true);
-            foreach (var part in searches ? [SoughtItem(node)] : KeyedParts(node))
+                Lift(
+                    SearchedValues(node),
+                    true
+                );
+            foreach (var part in
+                searches
+                    ? [
+                        SoughtItem(node)
+                    ]
+                    : KeyedParts(node)
+            )
                 Visit(part);
             key.Append(')');
             return node;
@@ -412,12 +426,17 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             replacements.TryGetValue(node, out var replacement) ? replacement : node;
 
         protected override Expression VisitMethodCall(MethodCallExpression node) =>
-            SearchesValues(node) && replacements.TryGetValue(SearchedValues(node), out var set)
+            SearchesValues(node) && replacements.TryGetValue(
+                SearchedValues(node),
+                out var set
+            )
                 ? Expression.Call(
                     set,
                     nameof(HashSet<object>.Contains),
                     [],
-                    Visit(SoughtItem(node))!
+                    Visit(
+                        SoughtItem(node)
+                    )!
                 )
                 : base.VisitMethodCall(node);
     }
