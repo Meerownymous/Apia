@@ -30,14 +30,8 @@ public sealed class DatabaseGuardTests
         await new Seed<User>(
             new User(Guid.NewGuid(), "seed")
         ).Plant(memory);
-        // Each insert of a user takes fifty milliseconds.
-        await using (var slowing = database.CreateCommand(
-            $"create function {schema}.slowed() returns trigger language plpgsql as "
-            + "$$ begin perform pg_sleep(0.05); return new; end $$; "
-            + $"create trigger slowed before insert on {schema}.mt_doc_user "
-            + $"for each row execute function {schema}.slowed()"
-        ))
-            await slowing.ExecuteNonQueryAsync();
+        await new SlowingTrigger(database, schema, delayMs: 50)
+            .Create();
         await Task.WhenAll(
             Enumerable.Range(0, 16)
                 .Select(index =>
@@ -85,14 +79,8 @@ public sealed class DatabaseGuardTests
         await new Seed<User>(
             new User(Guid.NewGuid(), "second seed")
         ).Plant(secondMemory);
-        // Each insert of a user takes fifty milliseconds.
-        await using (var slowing = firstDatabase.CreateCommand(
-            $"create function {schema}.slowed() returns trigger language plpgsql as "
-            + "$$ begin perform pg_sleep(0.05); return new; end $$; "
-            + $"create trigger slowed before insert on {schema}.mt_doc_user "
-            + $"for each row execute function {schema}.slowed()"
-        ))
-            await slowing.ExecuteNonQueryAsync();
+        await new SlowingTrigger(firstDatabase, schema, delayMs: 50)
+            .Create();
         await Task.WhenAll(
             Enumerable.Range(0, 16)
                 .Select(index =>

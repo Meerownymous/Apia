@@ -1,4 +1,3 @@
-using Apia.Tests.Entities;
 using Apia.Tests.Scoping;
 using Xunit;
 
@@ -15,7 +14,8 @@ public sealed class ScopeEnvelopeTests
             own,
             new StatedAuthorScope(Guid.Empty)
                 .CanRead(
-                    new Post(Guid.NewGuid(), own ? Guid.Empty : Guid.NewGuid(), "Hello", 0, DateTime.UtcNow)
+                    new PostExample(own ? Guid.Empty : Guid.NewGuid())
+                        .Entity()
                 )
         );
 
@@ -27,7 +27,8 @@ public sealed class ScopeEnvelopeTests
             own,
             new StatedAuthorScope(Guid.Empty)
                 .CanWrite(
-                    new Post(Guid.NewGuid(), own ? Guid.Empty : Guid.NewGuid(), "Hello", 0, DateTime.UtcNow)
+                    new PostExample(own ? Guid.Empty : Guid.NewGuid())
+                        .Entity()
                 )
         );
 
@@ -39,7 +40,8 @@ public sealed class ScopeEnvelopeTests
             own,
             new StatedAuthorScope(Guid.Empty)
                 .CanDelete(
-                    new Post(Guid.NewGuid(), own ? Guid.Empty : Guid.NewGuid(), "Hello", 0, DateTime.UtcNow)
+                    new PostExample(own ? Guid.Empty : Guid.NewGuid())
+                        .Entity()
                 )
         );
 
@@ -54,7 +56,8 @@ public sealed class ScopeEnvelopeTests
                 .Match(
                     condition =>
                         condition.Compile()(
-                            new Post(Guid.NewGuid(), own ? Guid.Empty : Guid.NewGuid(), "Hello", 0, DateTime.UtcNow)
+                            new PostExample(own ? Guid.Empty : Guid.NewGuid())
+                                .Entity()
                         ),
                     _ => !own
                 )

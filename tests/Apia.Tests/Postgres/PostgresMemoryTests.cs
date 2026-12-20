@@ -31,23 +31,14 @@ public sealed class PostgresMemoryTests
         var connection = new PostgresServer()
             .Connection();
         var schema = $"apia_{Guid.NewGuid():N}";
-        var reading = new PostgresMemory(
-            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            schema,
-            new EntityBlueprint<Post>(post => post.PostId)
-                .SeldomWritten()
-        );
+        var reading = new SeldomWrittenPostgresMemory(connection, schema);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
         await reading.CommitOrThrow(branch => branch.Save(post));
         await reading.Entities<Post>()
             .All()
             .ToListAsync();
-        await new PostgresMemory(
-            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            schema,
-            new EntityBlueprint<Post>(post => post.PostId)
-                .SeldomWritten()
-        ).CommitOrThrow(branch => branch.Save(post with { Content = "second" }));
+        await new SeldomWrittenPostgresMemory(connection, schema)
+            .CommitOrThrow(branch => branch.Save(post with { Content = "second" }));
 
         Assert.Equal(
             "second",
@@ -595,13 +586,8 @@ public sealed class PostgresMemoryTests
         );
         await seedingBranch.Commit();
         await using var database = NpgsqlDataSource.Create(connection);
-        await using var command = database.CreateCommand(
-            $"create function {schema}.slowed() returns trigger language plpgsql as "
-            + "$$ begin perform pg_sleep(0.8); return new; end $$; "
-            + $"create trigger slowed before insert on {schema}.mt_doc_user "
-            + $"for each row execute function {schema}.slowed()"
-        );
-        await command.ExecuteNonQueryAsync();
+        await new SlowingTrigger(database, schema, delayMs: 800)
+            .Create();
 
         Assert.Equal(
             8,

@@ -1,4 +1,3 @@
-using Apia.Memory.Store;
 using Xunit;
 
 namespace Apia.Tests.Storing;
@@ -9,18 +8,12 @@ public sealed class LambdaPairGuardTests
     public async Task Run_WorksBetweenTheTwoLambdas()
     {
         var order = new List<string>();
-        await new LambdaPairGuard(
-            () =>
+        await new TurnNotingGuard(order)
+            .Run(() =>
             {
-                order.Add("taken");
-                return Task.CompletedTask;
-            },
-            () => order.Add("given back")
-        ).Run(() =>
-        {
-            order.Add("work");
-            return Task.FromResult(0);
-        });
+                order.Add("work");
+                return Task.FromResult(0);
+            });
         Assert.Equal(["taken", "work", "given back"], order);
     }
 
@@ -29,14 +22,8 @@ public sealed class LambdaPairGuardTests
     {
         var order = new List<string>();
         await Record.ExceptionAsync(() =>
-            new LambdaPairGuard(
-                () =>
-                {
-                    order.Add("taken");
-                    return Task.CompletedTask;
-                },
-                () => order.Add("given back")
-            ).Run<int>(() => throw new InvalidOperationException())
+            new TurnNotingGuard(order)
+                .Run<int>(() => throw new InvalidOperationException())
         );
         Assert.Equal(["taken", "given back"], order);
     }
