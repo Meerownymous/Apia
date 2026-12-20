@@ -8,7 +8,7 @@ public sealed class RetryingUseCase<TWish, TOutcome>(IUseCase<TWish, TOutcome> i
     : UseCaseEnvelope<TWish, TOutcome>(async wish =>
     {
         var outcome = await inner.Run(wish);
-        // The value comes as an object, so its class alone tells what it is.
+        // The outcome is open to any union, whose value comes as an object, so its class alone tells the case.
 #pragma warning disable STRICT1022
         return outcome is { Value: StalePlan }
             ? await inner.Run(wish)
