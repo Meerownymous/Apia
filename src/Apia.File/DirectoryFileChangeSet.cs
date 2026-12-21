@@ -369,16 +369,14 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     {
         // StrongBox declares its value as maybe missing, and this one always has one.
 #pragma warning disable STRICT1024
-        var settledLines = staged.SettledSteps.Value!.Lines.Union(lines);
+        var settled = staged.SettledSteps.Value!;
 #pragma warning restore STRICT1024
+        var settledLines = settled.Lines.Union(lines);
         // The steps settled up to the first one that waits are counted, so a log that grows long is not read over again.
-        // StrongBox declares its value as maybe missing, and this one always has one.
-#pragma warning disable STRICT1024
-        var firstCount = staged.SettledSteps.Value!.FirstCount + state.WaitingSteps
-            .Skip(staged.SettledSteps.Value!.FirstCount)
+        var firstCount = settled.FirstCount + state.WaitingSteps
+            .Skip(settled.FirstCount)
             .TakeWhile(settledLines.Contains)
             .Count();
-#pragma warning restore STRICT1024
         staged.SettledSteps.Value = new SettledSteps(
             state.Generation,
             firstCount,
