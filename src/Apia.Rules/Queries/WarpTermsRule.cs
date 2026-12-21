@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -23,10 +24,11 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    // Each warp interface with the name of the query interface its terms belong to.
-    private readonly ImmutableDictionary<string, string> queryInterfaceByWarp = ImmutableDictionary<string, string>.Empty
-        .Add("Apia.Query.IAggregateWarp`2", "Apia.Query.IAggregateQuery`1")
-        .Add("Apia.Query.IProjectionWarp`2", "Apia.Query.IProjectionQuery`1");
+    // Each warp interface with the name of the query interface its terms belong to, both as metadata spells them.
+    private readonly ImmutableDictionary<string, string> queryNameByWarp =
+        ImmutableDictionary<string, string>.Empty
+            .Add("Apia.Query.IAggregateWarp`2", "Apia.Query.IAggregateQuery`1")
+            .Add("Apia.Query.IProjectionWarp`2", "Apia.Query.IProjectionQuery`1");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
@@ -34,21 +36,45 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
     {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
-        context.RegisterSymbolAction(Analyze, SymbolKind.NamedType);
+        context.RegisterCompilationStartAction(
+            started =>
+            {
+                var queryInterfacesByWarp = ImmutableDictionary
+                    .Create<INamedTypeSymbol, ImmutableHashSet<INamedTypeSymbol>>(SymbolEqualityComparer.Default)
+                    .AddRange(
+                        queryNameByWarp.SelectMany(names =>
+                            started.Compilation
+                                .GetTypesByMetadataName(names.Key)
+                                .Select(warp =>
+                                    new KeyValuePair<INamedTypeSymbol, ImmutableHashSet<INamedTypeSymbol>>(
+                                        warp,
+                                        started.Compilation
+                                            .GetTypesByMetadataName(names.Value)
+                                            .ToImmutableHashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default)
+                                    )
+                                )
+                        )
+                    );
+                started.RegisterSymbolAction(
+                    symbol => Analyze(symbol, queryInterfacesByWarp),
+                    SymbolKind.NamedType
+                );
+            }
+        );
     }
 
-    private void Analyze(SymbolAnalysisContext context)
+    /// <summary>Reports each warp interface the class wears that is made for terms other than its query's.</summary>
+    private void Analyze(
+        SymbolAnalysisContext context,
+        ImmutableDictionary<INamedTypeSymbol, ImmutableHashSet<INamedTypeSymbol>> queryInterfacesByWarp
+    )
     {
         var warp = (INamedTypeSymbol)context.Symbol;
         foreach (var worn in warp.AllInterfaces.Where(_ => warp.TypeKind != TypeKind.Interface))
             if (
-                queryInterfaceByWarp.TryGetValue(
-                    new NamespacedMetadataName(worn)
-                        .Text(),
-                    out var queryInterfaceName
-                ) &&
+                queryInterfacesByWarp.TryGetValue(worn.OriginalDefinition, out var queryInterfaces) &&
                 !(warp.IsAbstract && worn.TypeArguments[0].TypeKind == TypeKind.TypeParameter) &&
-                Flaw(worn.TypeArguments[0], worn.TypeArguments[1], queryInterfaceName) is { Length: > 0 } flaw
+                Flaw(worn.TypeArguments[0], worn.TypeArguments[1], queryInterfaces) is { Length: > 0 } flaw
             )
                 context.ReportDiagnostic(
                     Diagnostic.Create(
@@ -62,30 +88,39 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
     }
 
     /// <summary>What is wrong with a warp of the given result made for the terms, or nothing where they fit.</summary>
-    private static string Flaw(ITypeSymbol terms, ITypeSymbol result, string queryInterfaceName) =>
+    private static string Flaw(
+        ITypeSymbol terms,
+        ITypeSymbol result,
+        ImmutableHashSet<INamedTypeSymbol> queryInterfaces
+    ) =>
         terms.TypeKind == TypeKind.TypeParameter
             ? "which is a type parameter the warp leaves open"
             : new IsNestedTerms(terms)
                 .Holds()
-                    ? ResultFlaw(terms.ContainingType, result, queryInterfaceName)
+                    ? ResultFlaw(terms.ContainingType, result, queryInterfaces)
                     : "which is no record named Terms nested in a query";
 
     /// <summary>What is wrong with the result the query answers, or nothing where it is the warp's.</summary>
-    private static string ResultFlaw(ITypeSymbol query, ITypeSymbol result, string queryInterfaceName) =>
-        AnsweredResult(query, queryInterfaceName) is { } answered
+    private static string ResultFlaw(
+        ITypeSymbol query,
+        ITypeSymbol result,
+        ImmutableHashSet<INamedTypeSymbol> queryInterfaces
+    ) =>
+        AnsweredResult(query, queryInterfaces) is { } answered
             ? SymbolEqualityComparer.Default.Equals(answered, result)
                 ? string.Empty
                 : $"whose query answers '{answered.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)}'"
             : "whose type is no query of this kind";
 
     /// <summary>
-    /// The result of the named query interface on the query, or nothing where the query lacks that interface.
+    /// The result of the given query interface on the query, or nothing where the query lacks that interface.
     /// </summary>
-    private static ITypeSymbol? AnsweredResult(ITypeSymbol query, string queryInterfaceName) =>
+    private static ITypeSymbol? AnsweredResult(
+        ITypeSymbol query,
+        ImmutableHashSet<INamedTypeSymbol> queryInterfaces
+    ) =>
         query.AllInterfaces
-            .Where(worn =>
-                new NamespacedMetadataName(worn)
-                    .Text() == queryInterfaceName
-            ).Select(worn => worn.TypeArguments[0])
+            .Where(worn => queryInterfaces.Contains(worn.OriginalDefinition))
+            .Select(worn => worn.TypeArguments[0])
             .FirstOrDefault();
 }

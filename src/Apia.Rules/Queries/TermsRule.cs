@@ -44,20 +44,31 @@ public sealed class TermsRule : DiagnosticAnalyzer
     {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
-        context.RegisterSymbolStartAction(Analyze, SymbolKind.NamedType);
+        context.RegisterCompilationStartAction(
+            started =>
+            {
+                var termedQueries = termedQueryNames
+                    .SelectMany(name => started.Compilation.GetTypesByMetadataName(name))
+                    .ToImmutableHashSet<ISymbol>(SymbolEqualityComparer.Default);
+                started.RegisterSymbolStartAction(
+                    symbol => Analyze(symbol, termedQueries),
+                    SymbolKind.NamedType
+                );
+            }
+        );
     }
 
     /// <summary>
-    /// Reports the terms each query of the class is made of, and its own terms where none is made of them.
+    /// Reports the terms each termed query of the class is made of, and its own terms where none is made of them.
     /// </summary>
-    private void Analyze(SymbolStartAnalysisContext context)
+    private void Analyze(SymbolStartAnalysisContext context, ImmutableHashSet<ISymbol> termedQueries)
     {
         var declared = (INamedTypeSymbol)context.Symbol;
         var handed = 0;
         context.RegisterOperationAction(
             operation =>
             {
-                foreach (var terms in TermsOfMade(operation.Operation))
+                foreach (var terms in TermsOfMade(operation.Operation, termedQueries))
                     if (
                         new IsNestedTerms(terms)
                             .Holds()
@@ -94,12 +105,12 @@ public sealed class TermsRule : DiagnosticAnalyzer
     }
 
     /// <summary>The terms of the termed query the operation makes, or nothing where it makes another object.</summary>
-    private IEnumerable<ITypeSymbol> TermsOfMade(IOperation operation) =>
+    private static IEnumerable<ITypeSymbol> TermsOfMade(
+        IOperation operation,
+        ImmutableHashSet<ISymbol> termedQueries
+    ) =>
         ((IObjectCreationOperation)operation).Type is INamedTypeSymbol made &&
-        termedQueryNames.Contains(
-            new NamespacedMetadataName(made)
-                .Text()
-        )
+        termedQueries.Contains(made.OriginalDefinition)
             ? [made.TypeArguments[0]]
             : [];
 }
