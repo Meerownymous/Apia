@@ -6,7 +6,6 @@ namespace Apia.Memory.Store;
 /// <summary>The given stores, whose store of the entity remembers all entities while their commit count stands.</summary>
 public sealed class RememberingStores<TEntity>(IStores inner, ICountedReads reads, ICommitCounts counts) : IStores
 {
-    private readonly ComparedOwnKind<IStore<TEntity>> storeKind = new();
     private readonly Lazy<IStore<TEntity>> rememberingStore = new(() =>
         new RememberingStore<TEntity>(
             inner.Store<TEntity>(),
@@ -16,12 +15,10 @@ public sealed class RememberingStores<TEntity>(IStores inner, ICountedReads read
     );
 
     public IStore<T> Store<T>() =>
-        storeKind.Value(
-            this,
-            static stores => stores.rememberingStore.Value,
-            static stores => stores.Inner<T>()
-        );
+        StoreKind.IsOwn<IStore<T>>()
+            ? StoreKind.Own<IStore<T>>(rememberingStore.Value)
+            : inner.Store<T>();
 
-    /// <summary>The inner store of another entity.</summary>
-    private IStore<T> Inner<T>() => inner.Store<T>();
+    /// <summary>The kind of the store of the entity, made where it is asked, for it holds nothing.</summary>
+    private static ComparedOwnKind<IStore<TEntity>> StoreKind => new();
 }

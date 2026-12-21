@@ -21,20 +21,15 @@ public sealed class ConditionNotingFeature(List<string> askedConditions) : IFeat
     /// <summary>The given stores, whose store of the entity notes the conditions of every narrowed read.</summary>
     private sealed class ConditionNotingStores<TEntity>(IStores inner, List<string> askedConditions) : IStores
     {
-        private readonly ComparedOwnKind<IStore<TEntity>> storeKind = new();
-
         public IStore<T> Store<T>() =>
-            storeKind.Value(
-                this,
-                static stores => stores.NotingStore(),
-                static stores => stores.Inner<T>()
-            );
+            StoreKind.IsOwn<IStore<T>>()
+                ? StoreKind.Own<IStore<T>>(
+                    new ConditionNotingStore<TEntity>(inner.Store<TEntity>(), askedConditions)
+                )
+                : inner.Store<T>();
 
-        /// <summary>The store of the entity, noting the conditions of every narrowed read.</summary>
-        private IStore<TEntity> NotingStore() => new ConditionNotingStore<TEntity>(inner.Store<TEntity>(), askedConditions);
-
-        /// <summary>The inner store of another entity.</summary>
-        private IStore<T> Inner<T>() => inner.Store<T>();
+        /// <summary>The kind of the store of the entity, made where it is asked, for it holds nothing.</summary>
+        private static ComparedOwnKind<IStore<TEntity>> StoreKind => new();
     }
 
     /// <summary>The given store, noting the conditions of every narrowed read as one text.</summary>

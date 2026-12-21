@@ -1,64 +1,57 @@
 using Apia.Kinds;
-using OneOf;
 using Xunit;
 
 namespace Apia.Tests.Kinds;
 
-/// <summary>The own kind, which answers its value as the kind asked where the two are the same.</summary>
+/// <summary>The own kind, which hands its own value over as the kind asked where the two are the same.</summary>
 public sealed class ComparedOwnKindTests
 {
     [Fact]
-    public void Value_AnswersTheOwnValue_ForTheOwnKind() =>
-        Assert.Equal(
-            "own",
+    public void IsOwn_Holds_ForTheOwnKind() =>
+        Assert.True(
             new ComparedOwnKind<string>()
-                .Value("own", static text => text, static _ => "other")
+                .IsOwn<string>()
         );
 
     [Fact]
-    public void Value_AnswersTheOtherValue_ForAnotherKind() =>
-        Assert.Equal(
-            new Uri("https://apia.example/other"),
+    public void IsOwn_Fails_ForAnotherKind() =>
+        Assert.False(
             new ComparedOwnKind<string>()
-                .Value(
-                    "other",
-                    static text => text,
-                    static text => new Uri($"https://apia.example/{text}")
-                )
+                .IsOwn<Uri>()
         );
 
     [Fact]
-    public void Value_AnswersTheOtherValue_ForAKindTheOwnOneConvertsTo() =>
-        Assert.Empty(
+    public void IsOwn_Fails_ForAKindTheOwnOneConvertsTo() =>
+        Assert.False(
             new ComparedOwnKind<IEnumerable<string>>()
-                .Value<IEnumerable<object>, string>(
-                    "own",
-                    static text => [text],
-                    static _ => []
-                )
+                .IsOwn<IEnumerable<object>>()
         );
 
     [Fact]
-    public void Answer_AnswersTheOwnValue_ForTheOwnKind() =>
+    public void Own_AnswersTheOwnValue_ForTheOwnKind() =>
         Assert.Equal(
             "own",
             new ComparedOwnKind<string>()
-                .Answer<string, string>(
-                    "own",
-                    static text => text,
-                    static _ => new None(typeof(string))
-                ).Match(text => text, _ => "none")
+                .Own<string>("own")
         );
 
     [Fact]
-    public void Answer_AnswersTheOtherAnswer_ForAnotherKind() =>
-        Assert.Equal(
-            typeof(Uri),
+    public void Own_Throws_ForAnotherKind() =>
+        Assert.Throws<InvalidOperationException>(() =>
             new ComparedOwnKind<string>()
-                .Answer<Uri, string>(
-                    "own",
-                    static text => text,
-                    static _ => new None(typeof(Uri))
-                ).Match(_ => typeof(string), none => none.Sought)
+                .Own<Uri>("own")
         );
+
+    [Fact]
+    public void Own_TakesNoBytes_ForTheOwnKind()
+    {
+        // Asked once before, so that what the first ask loads is not counted.
+        new ComparedOwnKind<string>()
+            .Own<string>("own");
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        new ComparedOwnKind<string>()
+            .Own<string>("own");
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
 }

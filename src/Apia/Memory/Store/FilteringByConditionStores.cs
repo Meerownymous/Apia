@@ -10,7 +10,6 @@ namespace Apia.Memory.Store;
 /// </summary>
 public sealed class FilteringByConditionStores<TEntity>(IStores inner) : IStores
 {
-    private readonly ComparedOwnKind<IStore<TEntity>> storeKind = new();
     private readonly Lazy<IStore<TEntity>> filteringStore = new(() =>
         new FilteringByConditionStore(
             inner.Store<TEntity>()
@@ -18,14 +17,12 @@ public sealed class FilteringByConditionStores<TEntity>(IStores inner) : IStores
     );
 
     public IStore<T> Store<T>() =>
-        storeKind.Value(
-            this,
-            static stores => stores.filteringStore.Value,
-            static stores => stores.Inner<T>()
-        );
+        StoreKind.IsOwn<IStore<T>>()
+            ? StoreKind.Own<IStore<T>>(filteringStore.Value)
+            : inner.Store<T>();
 
-    /// <summary>The inner store of another entity.</summary>
-    private IStore<T> Inner<T>() => inner.Store<T>();
+    /// <summary>The kind of the store of the entity, made where it is asked, for it holds nothing.</summary>
+    private static ComparedOwnKind<IStore<TEntity>> StoreKind => new();
 
     /// <summary>
     /// The given store, read by the parts of a condition in Apia's condition language, the others tested in the app over
