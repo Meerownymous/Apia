@@ -209,6 +209,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
         private static async Task<OneOf<Committed, Stale>> CommitNamingAskedAnswers(IBranch branch)
         {
             var outcome = await branch.Commit();
+            // Match cannot infer its result from these cases, and measured on every commit it cost 16 bytes more (#49).
             return outcome is { Value: Stale stale }
                 ? stale with { Answers = AskedAnswers(stale.Answers) }
                 : outcome;
