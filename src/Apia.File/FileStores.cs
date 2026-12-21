@@ -17,7 +17,7 @@ public sealed class FileStores(
 {
     private readonly KeptKindValues stores = new();
 
-    public IStore<T> Store<T>() => stores.Value(this, static stores => stores.FileStore<T>());
+    public IStore<T> Store<T>() => stores.Value(this, static fileStores => fileStores.FileStore<T>());
 
     /// <summary>The store of one entity in its files.</summary>
     private IStore<T> FileStore<T>() =>

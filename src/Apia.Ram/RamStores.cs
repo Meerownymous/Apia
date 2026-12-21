@@ -17,7 +17,7 @@ public sealed class RamStores(IIdentities identities, IIndexes indexes, IWriting
     {
     }
 
-    public IStore<T> Store<T>() => stores.Value(this, static stores => stores.RamStore<T>());
+    public IStore<T> Store<T>() => stores.Value(this, static ramStores => ramStores.RamStore<T>());
 
     /// <summary>The store of one entity in the process.</summary>
     private IStore<T> RamStore<T>() =>

@@ -21,7 +21,7 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
     public IStaging<T> Staging<T>()
     {
         lock (changesAndCopies)
-            return stagings.Value(this, static stagings => stagings.FirstStaging<T>());
+            return stagings.Value(this, static keyedStagings => keyedStagings.FirstStaging<T>());
     }
 
     public IStagedChanges Changes(IStores stores) =>
