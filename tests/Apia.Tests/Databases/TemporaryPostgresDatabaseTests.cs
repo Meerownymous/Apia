@@ -16,7 +16,7 @@ public sealed class TemporaryPostgresDatabaseTests
         var database = new TemporaryPostgresDatabase(variable);
         database.Create();
         using var source = NpgsqlDataSource.Create(
-            $"{new EnvironmentVariable(variable).Text()};Pooling=false"
+            $"{new EnvironmentVariables().GetValueOrDefault(variable, "")};Pooling=false"
         );
         using var command = source.CreateCommand("select current_database()");
         var databaseName = command.ExecuteScalar();
@@ -35,8 +35,8 @@ public sealed class TemporaryPostgresDatabaseTests
         var database = new TemporaryPostgresDatabase(variable);
         database.Create();
         var databaseName = new NpgsqlConnectionStringBuilder(
-            new EnvironmentVariable(variable)
-                .Text()
+            new EnvironmentVariables()
+                .GetValueOrDefault(variable, "")
         ).Database;
         database.Drop();
         using var source = NpgsqlDataSource.Create($"{connection};Pooling=false");
@@ -54,8 +54,8 @@ public sealed class TemporaryPostgresDatabaseTests
         database.Drop();
 
         Assert.Empty(
-            new EnvironmentVariable(variable)
-                .Text()
+            new EnvironmentVariables()
+                .GetValueOrDefault(variable, "")
         );
     }
 }

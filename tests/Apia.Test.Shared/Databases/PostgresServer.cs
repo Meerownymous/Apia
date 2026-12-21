@@ -7,8 +7,8 @@ public sealed class PostgresServer : IServer
 {
     public string ConnectionString() =>
         ConnectionString(
-            new EnvironmentVariable("APIA_POSTGRES_CONNECTION")
-                .Text()
+            new EnvironmentVariables()
+                .GetValueOrDefault("APIA_POSTGRES_CONNECTION", "")
         );
 
     /// <summary>The connection string the variable holds; empty, it skips the test.</summary>
