@@ -126,6 +126,7 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 
 - An iterator yields where its elements come from. Joining two streams in one `yield return` made a stream for each element and cost a tenth more (docs/adr/0041).
 - `OutcomeSmarts` chains what is still on its way, so an expression keeps its one await: `await recall.Entities<Post>().Entity(id).Match(…)`.
+- A union is spelled once, where it is declared.
 - Where Match cannot infer its result, a conditional takes its place: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
 - STRICT3002 warns of a local that is read once. Its page lists where a local stays.
 
