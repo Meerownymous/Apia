@@ -22,7 +22,16 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
     {
         // Every ask of the stagings holds this lock, so one factory runs at a time and notes the staging it keeps.
         lock (changesAndCopies)
-            return stagings.Value(this, static keyedStagings => keyedStagings.FirstStaging<T>());
+            return stagings.Value(
+                (identities, changesAndCopies),
+                static parts =>
+                    Noted(
+                        parts.changesAndCopies,
+                        new KeyedStaging<T>(
+                            new IdVerifyingIdentity<T>(parts.identities)
+                        )
+                    )
+            );
     }
 
     public IStagedChanges Changes(IStores stores) =>
@@ -41,28 +50,23 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
         return copy;
     }
 
-    /// <summary>An empty staging, noted.</summary>
-    private IStaging<T> FirstStaging<T>() =>
-        Noted(
-            new KeyedStaging<T>(
-                new IdVerifyingIdentity<T>(identities)
-            )
-        );
-
     /// <summary>The given staging, kept.</summary>
     private IStaging<T> Kept<T>(IStaging<T> staging)
     {
         lock (changesAndCopies)
             return stagings.Value(
-                (Stagings: this, Staging: staging),
-                static kept => kept.Stagings.Noted(kept.Staging)
+                (changesAndCopies, staging),
+                static kept => Noted(kept.changesAndCopies, kept.staging)
             );
     }
 
-    /// <summary>The given staging, its changes and its copy noted.</summary>
-    private IStaging<T> Noted<T>(IStaging<T> staging)
+    /// <summary>The given staging, its changes and its copy noted among the others.</summary>
+    private static IStaging<T> Noted<T>(
+        Dictionary<Type, (StagingChanges Changes, StagingCopy Copy)> noted,
+        IStaging<T> staging
+    )
     {
-        changesAndCopies[typeof(T)] =
+        noted[typeof(T)] =
         (
             stores => staging.Changes(stores.Store<T>()),
             copy => copy.Kept(staging.Snapshot())

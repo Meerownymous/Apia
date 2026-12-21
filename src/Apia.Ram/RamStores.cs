@@ -17,13 +17,14 @@ public sealed class RamStores(IIdentities identities, IIndexes indexes, IWriting
     {
     }
 
-    public IStore<T> Store<T>() => stores.Value(this, static ramStores => ramStores.RamStore<T>());
-
-    /// <summary>The store of one entity in the process.</summary>
-    private IStore<T> RamStore<T>() =>
-        new RamStore<T>(
-            new IdVerifyingIdentity<T>(identities),
-            indexes.Of<T>(),
-            changeSet
+    public IStore<T> Store<T>() =>
+        stores.Value(
+            (identities, indexes, changeSet),
+            static parts =>
+                new RamStore<T>(
+                    new IdVerifyingIdentity<T>(parts.identities),
+                    parts.indexes.Of<T>(),
+                    parts.changeSet
+                )
         );
 }

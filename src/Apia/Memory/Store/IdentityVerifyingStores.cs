@@ -13,13 +13,13 @@ public sealed class IdentityVerifyingStores(IIdentities identities, IStores inne
     private readonly KeptKindValues verifyingStores = new();
 
     public IStore<T> Store<T>() =>
-        verifyingStores.Value(this, static stores => stores.VerifyingStore<T>());
-
-    /// <summary>The store of one entity, verifying that it has an identity.</summary>
-    private IStore<T> VerifyingStore<T>() =>
-        new IdentityVerifyingStore<T>(
-            new KnownIdentity<T>(identities),
-            inner.Store<T>()
+        verifyingStores.Value(
+            (identities, inner),
+            static parts =>
+                new IdentityVerifyingStore<T>(
+                    new KnownIdentity<T>(parts.identities),
+                    parts.inner.Store<T>()
+                )
         );
 
     /// <summary>

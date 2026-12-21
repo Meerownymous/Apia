@@ -15,10 +15,11 @@ public sealed class OwnAndAddedStores<TChangeSet>(
     private readonly KeptKindValues madeStores = new();
 
     public IStore<T> Store<T>() =>
-        madeStores.Value(this, static stores => stores.Resolved<T>());
-
-    /// <summary>The added store of an entity where there is one, its own otherwise.</summary>
-    private IStore<T> Resolved<T>() =>
-        addedStores.Store<T>(changeSet)
-            .Match(store => store, _ => ownStores.Store<T>());
+        madeStores.Value(
+            (ownStores, addedStores, changeSet),
+            // The added store of an entity where there is one, its own otherwise.
+            static parts =>
+                parts.addedStores.Store<T>(parts.changeSet)
+                    .Match(store => store, _ => parts.ownStores.Store<T>())
+        );
 }

@@ -13,17 +13,18 @@ public sealed class RevisionNotingStores(IStores inner, IIdentities identities, 
     private readonly KeptKindValues notingStores = new();
 
     public IStore<T> Store<T>() =>
-        notingStores.Value(this, static stores => stores.NotingStore<T>());
-
-    private IStore<T> NotingStore<T>() =>
-        identities.Identity<Revision<T>>()
-            .Match<IStore<T>>(
-                _ =>
-                    new RevisionNotingStore<T>(
-                        inner.Store<T>(),
-                        inner.Store<Revision<T>>(),
-                        stagings.Staging<Revision<T>>()
-                    ),
-                _ => inner.Store<T>()
-            );
+        notingStores.Value(
+            (identities, inner, stagings),
+            static parts =>
+                parts.identities.Identity<Revision<T>>()
+                    .Match<IStore<T>>(
+                        _ =>
+                            new RevisionNotingStore<T>(
+                                parts.inner.Store<T>(),
+                                parts.inner.Store<Revision<T>>(),
+                                parts.stagings.Staging<Revision<T>>()
+                            ),
+                        _ => parts.inner.Store<T>()
+                    )
+        );
 }

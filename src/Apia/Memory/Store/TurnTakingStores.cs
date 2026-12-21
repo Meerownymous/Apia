@@ -8,7 +8,12 @@ public sealed class TurnTakingStores(IGuard guard, IStores inner) : IStores
     private readonly KeptKindValues turnTakingStores = new();
 
     public IStore<T> Store<T>() =>
-        turnTakingStores.Value(this, static stores => stores.TurnTakingStore<T>());
-
-    private IStore<T> TurnTakingStore<T>() => new TurnTakingStore<T>(guard, inner.Store<T>());
+        turnTakingStores.Value(
+            (guard, inner),
+            static parts =>
+                new TurnTakingStore<T>(
+                    parts.guard,
+                    parts.inner.Store<T>()
+                )
+        );
 }

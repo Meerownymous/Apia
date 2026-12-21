@@ -17,15 +17,16 @@ public sealed class FileStores(
 {
     private readonly KeptKindValues stores = new();
 
-    public IStore<T> Store<T>() => stores.Value(this, static fileStores => fileStores.FileStore<T>());
-
-    /// <summary>The store of one entity in its files.</summary>
-    private IStore<T> FileStore<T>() =>
-        new FileStore<T>(
-            new IdVerifyingIdentity<T>(identities),
-            indexes.Of<T>(),
-            changeSet,
-            guard,
-            new IndexedEntityFiles<T>(directory, new SystemTextEntityJson<T>())
+    public IStore<T> Store<T>() =>
+        stores.Value(
+            (directory, identities, indexes, changeSet, guard),
+            static parts =>
+                new FileStore<T>(
+                    new IdVerifyingIdentity<T>(parts.identities),
+                    parts.indexes.Of<T>(),
+                    parts.changeSet,
+                    parts.guard,
+                    new IndexedEntityFiles<T>(parts.directory, new SystemTextEntityJson<T>())
+                )
         );
 }
