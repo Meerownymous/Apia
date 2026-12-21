@@ -1,5 +1,5 @@
-using System.Collections.Concurrent;
 using Apia.Identity;
+using Apia.Kinds;
 
 namespace Apia.Memory.Store;
 
@@ -10,13 +10,10 @@ namespace Apia.Memory.Store;
 public sealed class IdentityVerifyingStores(IIdentities identities, IStores inner) : IStores
 {
     // A store is kept for each entity, so that a read looks its identity up once.
-    private readonly ConcurrentDictionary<Type, object> verifyingStores = new();
+    private readonly KeptKindValues verifyingStores = new();
 
     public IStore<T> Store<T>() =>
-        // The map keeps one object for each entity, and C# has no type that ties the key to the value.
-#pragma warning disable STRICT1021
-        (IStore<T>)verifyingStores.GetOrAdd(typeof(T), static (_, stores) => stores.VerifyingStore<T>(), this);
-#pragma warning restore STRICT1021
+        verifyingStores.Value(this, static stores => stores.VerifyingStore<T>());
 
     /// <summary>The store of one entity, verifying that it has an identity.</summary>
     private IStore<T> VerifyingStore<T>() =>

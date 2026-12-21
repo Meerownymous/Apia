@@ -1,6 +1,6 @@
-using System.Collections.Concurrent;
 using Apia.Identity;
 using Apia.Indexes;
+using Apia.Kinds;
 using Apia.Memory.Store;
 
 namespace Apia.File;
@@ -15,21 +15,17 @@ public sealed class FileStores(
 )
     : IStores
 {
-    private readonly ConcurrentDictionary<Type, object> stores = new();
+    private readonly KeptKindValues stores = new();
 
-    public IStore<T> Store<T>() =>
-        // The map keeps one object for each entity, and C# has no type that ties the key to the value.
-#pragma warning disable STRICT1021
-        (IStore<T>)stores.GetOrAdd(
-            typeof(T),
-            _ =>
-                new FileStore<T>(
-                    new IdVerifyingIdentity<T>(identities),
-                    indexes.Of<T>(),
-                    changeSet,
-                    guard,
-                    new IndexedEntityFiles<T>(directory, new SystemTextEntityJson<T>())
-                )
+    public IStore<T> Store<T>() => stores.Value(this, static stores => stores.FileStore<T>());
+
+    /// <summary>The store of one entity in its files.</summary>
+    private IStore<T> FileStore<T>() =>
+        new FileStore<T>(
+            new IdVerifyingIdentity<T>(identities),
+            indexes.Of<T>(),
+            changeSet,
+            guard,
+            new IndexedEntityFiles<T>(directory, new SystemTextEntityJson<T>())
         );
-#pragma warning restore STRICT1021
 }
