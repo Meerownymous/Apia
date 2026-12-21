@@ -170,12 +170,14 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
 
     /// <summary>What an array or a list holds.</summary>
     private static Type Element(Type collection) =>
-        collection.IsArray
-            // .NET answers null for the element of what is no array, and this is one.
-#pragma warning disable STRICT1024
-            ? collection.GetElementType()!
-#pragma warning restore STRICT1024
-            : collection.GetGenericArguments()[0];
+        // System.Type answers null for the element of what is no array.
+#pragma warning disable STRICT1016
+        collection.GetElementType() switch
+        {
+            null => collection.GetGenericArguments()[0],
+            var element => element
+        };
+#pragma warning restore STRICT1016
 
     /// <summary>
     /// Whether this call asks an array or a list of values for an item, the way a hash set answers alike.
