@@ -665,6 +665,42 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Matching_StreamsTheEntitiesACollectionNames_WhenEnumerableSearchesItForAValueOfAnEnum(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var days = new HashSet<DayOfWeek> { DayOfWeek.Friday, DayOfWeek.Sunday };
+        var branch = memory.NewBranch();
+        await branch.Save(
+            new Album(
+                Guid.NewGuid(),
+                "friday",
+                [],
+                DayOfWeek.Friday
+            )
+        );
+        await branch.Save(
+            new Album(
+                Guid.NewGuid(),
+                "monday",
+                [],
+                DayOfWeek.Monday
+            )
+        );
+        await branch.Commit();
+
+        Assert.Equal(
+            ["friday"],
+            await memory.Entities<Album>()
+                .Matching(album => Enumerable.Contains(days, album.Released))
+                .Select(album => album.Title)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Entities_Matching_StreamsTheEntitiesACollectionNames_WhenItHoldsTimesInUtc(
         IFreshMemories memories
     )
