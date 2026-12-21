@@ -238,17 +238,19 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 ids => ids.ToImmutableSortedSet()
             );
 
-    /// <summary>The value of the box as the latest write published it, for a reader beside the writer.</summary>
+    /// <summary>The value of the box as the latest write left it.</summary>
     private static TValue Published<TValue>(StrongBox<TValue> box)
         where TValue : class =>
-        // StrongBox declares its value as maybe missing, and every box here is made with one.
+        // A volatile read, for a reader beside the writer. StrongBox declares its value as maybe missing, and every box
+        // here is made with one.
 #pragma warning disable STRICT1024
         Volatile.Read(ref box.Value!);
 #pragma warning restore STRICT1024
 
-    /// <summary>The value of the box, read plainly, as the writing that replaces it reads it.</summary>
+    /// <summary>The value of the box, for the writing that replaces it.</summary>
     private static TValue Written<TValue>(StrongBox<TValue> box) =>
-        // StrongBox declares its value as maybe missing, and every box here is made with one.
+        // A plain read: only the writing replaces the value. StrongBox declares its value as maybe missing, and every
+        // box here is made with one.
 #pragma warning disable STRICT1024
         box.Value!;
 #pragma warning restore STRICT1024
