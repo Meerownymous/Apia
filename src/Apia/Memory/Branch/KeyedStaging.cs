@@ -130,10 +130,7 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
                 // An absence staged here goes unnoted, so reading a staged removal back leaves the reads as they are.
                 Stages(staged, id, out var found)
                     ? found
-                    // Every read by id in a branch passes here, and a Match would make two functions for each.
-#pragma warning disable STRICT1022
                     : await store.Entity(id) is { Value: Versioned<T> stored }
-#pragma warning restore STRICT1022
                         ? Noted(identity, staged, stored)
                         : NotedAbsence(staged, id),
             () => Overlay(identity, staged, store.All(), _ => true),

@@ -26,7 +26,7 @@ Read this file, `docs/writing.md` and `GLOSSARY.md` whole before the first text 
 
 ### Types are settled at compile time
 
-- STRICT1021 to STRICT1024 give way where a platform tells things apart by class alone, or where an interface or a map serves every entity. They give way on a hot path that would pay for a function, and where Match cannot infer its result: `is { Value: Stale stale }`.
+- STRICT1021 to STRICT1024 give way where a platform tells things apart by class alone, or where an interface or a map serves every entity. A type pattern that names a case on the `Value` of a `OneOf` passes STRICT1022 by itself: `is { Value: Stale stale }`.
 
 ### Interfaces
 

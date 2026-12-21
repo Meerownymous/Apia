@@ -29,10 +29,7 @@ public sealed class PostDeletion(IMemorizing memorizing)
             await branch.Delete<Post>(wish.PostId);
             await DeleteTags(branch, wish.PostId);
             await DeleteUnshownBlobs(branch, forgottenPosts);
-            // Match cannot infer its result from these cases.
-#pragma warning disable STRICT1022
             return await branch.Commit() is { Value: Stale stale } ? stale : new Deleted(wish.PostId);
-#pragma warning restore STRICT1022
         });
     })
 {

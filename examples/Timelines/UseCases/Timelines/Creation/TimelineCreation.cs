@@ -16,10 +16,7 @@ public sealed class TimelineCreation(IMemorizing memorizing)
         ).Then(async () =>
         {
             await branch.Save(timeline);
-            // Match cannot infer its result from these cases.
-#pragma warning disable STRICT1022
             return await branch.Commit() is { Value: Stale stale } ? stale : timeline;
-#pragma warning restore STRICT1022
         });
     })
 {

@@ -82,10 +82,7 @@ public static class CommitSmarts
     )
     {
         var result = await branchAsResult(branch);
-        // Match cannot infer its result from these cases.
-#pragma warning disable STRICT1022
         return await branch.Commit() is { Value: Stale stale } ? stale : result;
-#pragma warning restore STRICT1022
     }
 
     /// <summary>The result of the work, whose changes are committed or thrown out.</summary>

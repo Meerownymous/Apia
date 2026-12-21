@@ -24,10 +24,7 @@ public sealed class PostCommenting(IMemorizing discussion, Func<DateTime> now)
             ).Then(async () =>
             {
                 await branch.Save(comment);
-                // Match cannot infer its result from these cases.
-#pragma warning disable STRICT1022
                 return await branch.Commit() is { Value: Stale stale } ? stale : comment;
-#pragma warning restore STRICT1022
             });
     })
 {

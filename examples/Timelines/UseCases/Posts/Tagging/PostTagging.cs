@@ -27,10 +27,7 @@ public sealed class PostTagging(IMemorizing memorizing)
             ).Then(async () =>
             {
                 await branch.Save(tag);
-                // Match cannot infer its result from these cases.
-#pragma warning disable STRICT1022
                 return await branch.Commit() is { Value: Stale stale } ? stale : tag;
-#pragma warning restore STRICT1022
             });
     })
 {
