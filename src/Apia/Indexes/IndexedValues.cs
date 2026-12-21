@@ -84,17 +84,14 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
                 Underlying(given)
             );
 
-    /// <summary>The kind a nullable one holds, or the kind itself.</summary>
+    /// <summary>The kind underlying the given one: what it holds where it is a nullable, else the kind itself.</summary>
     private static Type Underlying(Type given) =>
-        Underlying(
-            given,
-            Nullable.GetUnderlyingType(given)
-        );
-
-    /// <summary>The kind that a nullable holds, or the given kind where it is no nullable.</summary>
-    private static Type Underlying(Type given, Type? heldKind) =>
         // Nullable.GetUnderlyingType answers null for a kind that is no nullable.
 #pragma warning disable STRICT1016
-        heldKind == null ? given : heldKind;
+        Nullable.GetUnderlyingType(given) switch
+        {
+            null => given,
+            var held => held
+        };
 #pragma warning restore STRICT1016
 }

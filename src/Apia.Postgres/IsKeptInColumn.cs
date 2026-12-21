@@ -14,23 +14,18 @@ public sealed class IsKeptInColumn(MemberInfo member)
 #pragma warning disable STRICT1021, STRICT1022
         var named = member is PropertyInfo property ? property.PropertyType : ((FieldInfo)member).FieldType;
 #pragma warning restore STRICT1021, STRICT1022
-        var kind = Underlying(
-            named,
-            Nullable.GetUnderlyingType(named)
-        );
-        return kind == typeof(Guid)
-            || kind == typeof(string)
-            || kind == typeof(int)
-            || kind == typeof(long)
-            || kind == typeof(bool)
-            || kind == typeof(decimal)
-            || kind == typeof(DateOnly);
+        return named == typeof(Guid)
+            || named == typeof(Guid?)
+            || named == typeof(string)
+            || named == typeof(int)
+            || named == typeof(int?)
+            || named == typeof(long)
+            || named == typeof(long?)
+            || named == typeof(bool)
+            || named == typeof(bool?)
+            || named == typeof(decimal)
+            || named == typeof(decimal?)
+            || named == typeof(DateOnly)
+            || named == typeof(DateOnly?);
     }
-
-    /// <summary>The kind that a nullable holds, or the given kind where it is no nullable.</summary>
-    private static Type Underlying(Type given, Type? heldKind) =>
-        // Nullable.GetUnderlyingType answers null for a kind that is no nullable.
-#pragma warning disable STRICT1016
-        heldKind == null ? given : heldKind;
-#pragma warning restore STRICT1016
 }
