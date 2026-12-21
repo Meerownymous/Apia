@@ -40,9 +40,9 @@ public sealed class GatheredBundle(
     public async Task<(string Outcomes, string Writes)> Outcome()
     {
         var writes = new List<int>();
-        var leads = new SemaphoreSlim(RUNNING_BUNDLES, RUNNING_BUNDLES);
+        var runningBundles = new SemaphoreSlim(RUNNING_BUNDLES, RUNNING_BUNDLES);
         var entryCountdown = new CountdownEvent(members.Length - 1);
-        var memorizing = Memorizing(writes, leads, entryCountdown);
+        var memorizing = Memorizing(writes, runningBundles, entryCountdown);
         var branches = new List<IBranch>();
         foreach (var member in members)
         {
@@ -51,17 +51,18 @@ public sealed class GatheredBundle(
             branches.Add(branch);
         }
         foreach (var _ in Enumerable.Range(0, RUNNING_BUNDLES))
-            await leads.WaitAsync();
+            await runningBundles.WaitAsync();
         var waiting = branches.SkipLast(1)
             .Select(branch => Outcome(branch.Commit()))
             .ToList();
-        // Every member but the last waits, for each lead is held; the last one finds them free and leads all.
+        // Every member but the last waits, for each place of a running bundle is held; the last one finds them free and
+        // leads all.
         await Task.Run(() =>
             entryCountdown.Wait(
                 TimeSpan.FromSeconds(30)
             )
         );
-        leads.Release(RUNNING_BUNDLES);
+        runningBundles.Release(RUNNING_BUNDLES);
         waiting.Add(
             Outcome(branches[^1].Commit())
         );
@@ -79,7 +80,7 @@ public sealed class GatheredBundle(
     }
 
     /// <summary>A memorizing whose refused commit asks its reads again and tries anew.</summary>
-    private IMemorizing Memorizing(List<int> writes, SemaphoreSlim leads, CountdownEvent entryCountdown)
+    private IMemorizing Memorizing(List<int> writes, SemaphoreSlim runningBundles, CountdownEvent entryCountdown)
     {
         var stores = new PostgresStores(documents.LightweightSession(), new ExampleIdentities(), changeStagingStores);
         return new StoreMemorizing(
@@ -95,7 +96,7 @@ public sealed class GatheredBundle(
                         documents,
                         changeStagingStores,
                         new WriteNotingCommit(bundledCommit, writes),
-                        leads
+                        runningBundles
                     ),
                     entryCountdown
                 )
