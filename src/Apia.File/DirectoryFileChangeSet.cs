@@ -351,16 +351,17 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     {
         // StrongBox declares its value as maybe missing, and this one always has one.
 #pragma warning disable STRICT1024
-        if (staged.SettledSteps.Value!.Generation != state.Generation)
+        var settled = staged.SettledSteps.Value!;
 #pragma warning restore STRICT1024
-            staged.SettledSteps.Value = new SettledSteps(state.Generation, 0, ImmutableHashSet<string>.Empty);
-        // StrongBox declares its value as maybe missing, and this one always has one.
-#pragma warning disable STRICT1024
+        if (settled.Generation != state.Generation)
+        {
+            settled = new SettledSteps(state.Generation, 0, ImmutableHashSet<string>.Empty);
+            staged.SettledSteps.Value = settled;
+        }
         return state.WaitingSteps
-            .Skip(staged.SettledSteps.Value!.FirstCount)
-            .Except(staged.SettledSteps.Value!.Lines)
+            .Skip(settled.FirstCount)
+            .Except(settled.Lines)
             .ToList();
-#pragma warning restore STRICT1024
     }
 
     /// <summary>Notes these steps of this state's log as carried out.</summary>
