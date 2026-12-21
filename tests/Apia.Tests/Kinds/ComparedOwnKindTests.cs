@@ -37,7 +37,7 @@ public sealed class ComparedOwnKindTests
 
     [Fact]
     public void Own_Throws_ForAnotherKind() =>
-        Assert.Throws<InvalidOperationException>(() =>
+        Assert.Throws<InvalidCastException>(() =>
             new ComparedOwnKind<string>()
                 .Own<Uri>("own")
         );

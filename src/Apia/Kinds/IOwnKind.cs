@@ -7,6 +7,6 @@ public interface IOwnKind<TOwn>
     /// <summary>Whether the kind asked is the own one.</summary>
     bool IsOwn<TValue>();
 
-    /// <summary>The own value as the kind asked, which has to be the own one.</summary>
+    /// <summary>The own value as the kind asked, which has to be the own one or throws.</summary>
     TValue Own<TValue>(TOwn own);
 }

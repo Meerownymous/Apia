@@ -14,11 +14,11 @@ public sealed class RememberingStores<TEntity>(IStores inner, ICountedReads read
         )
     );
 
-    public IStore<T> Store<T>() =>
-        StoreKind.IsOwn<IStore<T>>()
-            ? StoreKind.Own<IStore<T>>(rememberingStore.Value)
+    public IStore<T> Store<T>()
+    {
+        var storeKind = new ComparedOwnKind<IStore<TEntity>>();
+        return storeKind.IsOwn<IStore<T>>()
+            ? storeKind.Own<IStore<T>>(rememberingStore.Value)
             : inner.Store<T>();
-
-    /// <summary>The kind of the store of the entity, made where it is asked, for it holds nothing.</summary>
-    private static ComparedOwnKind<IStore<TEntity>> StoreKind => new();
+    }
 }

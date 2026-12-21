@@ -16,13 +16,13 @@ public sealed class FilteringByConditionStores<TEntity>(IStores inner) : IStores
         )
     );
 
-    public IStore<T> Store<T>() =>
-        StoreKind.IsOwn<IStore<T>>()
-            ? StoreKind.Own<IStore<T>>(filteringStore.Value)
+    public IStore<T> Store<T>()
+    {
+        var storeKind = new ComparedOwnKind<IStore<TEntity>>();
+        return storeKind.IsOwn<IStore<T>>()
+            ? storeKind.Own<IStore<T>>(filteringStore.Value)
             : inner.Store<T>();
-
-    /// <summary>The kind of the store of the entity, made where it is asked, for it holds nothing.</summary>
-    private static ComparedOwnKind<IStore<TEntity>> StoreKind => new();
+    }
 
     /// <summary>
     /// The given store, read by the parts of a condition in Apia's condition language, the others tested in the app over
