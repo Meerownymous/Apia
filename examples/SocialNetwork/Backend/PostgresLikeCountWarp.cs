@@ -11,13 +11,13 @@ namespace SocialNetwork.Backend;
 /// <summary>
 /// A warp of <see cref="LikeCountQuery"/> that counts the likes in Postgres.
 /// </summary>
-public sealed class PostgresLikeCountWarp(string connection, string schema, ISerializer serializer)
+public sealed class PostgresLikeCountWarp(string connection, string schema, Lazy<ISerializer> serializer)
     : ProjectionWarpEnvelope<LikeCountQuery.Terms, int>(
         (terms, _, scopes) =>
             LikeCount(
                 connection,
                 schema,
-                serializer,
+                serializer.Value,
                 terms.PostId,
                 new IsInScope<Like>(scopes)
                     .Statement()
@@ -86,7 +86,7 @@ public sealed class PostgresLikeCountWarp(string connection, string schema, ISer
             await using var rows = await command.ExecuteReaderAsync();
             while (await rows.ReadAsync())
                 likes.Add(
-                    serializer.FromJson<Like>(rows, 0)
+                    await serializer.FromJsonAsync<Like>(rows, 0)
                 );
         }
         // A table holds the entities of its kind from the first one stored; before that, there are none.

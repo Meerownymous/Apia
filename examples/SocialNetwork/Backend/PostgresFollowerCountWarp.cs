@@ -9,13 +9,13 @@ using SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
 namespace SocialNetwork.Backend;
 
 /// <summary>A warp of <see cref="FollowerCountQuery"/> that counts the followers in Postgres.</summary>
-public sealed class PostgresFollowerCountWarp(string connection, string schema, ISerializer serializer)
+public sealed class PostgresFollowerCountWarp(string connection, string schema, Lazy<ISerializer> serializer)
     : ProjectionWarpEnvelope<FollowerCountQuery.Terms, int>(
         (terms, _, scopes) =>
             FollowerCount(
                 connection,
                 schema,
-                serializer,
+                serializer.Value,
                 terms.MemberId,
                 new IsInScope<Follow>(scopes)
                     .Statement()
@@ -84,7 +84,7 @@ public sealed class PostgresFollowerCountWarp(string connection, string schema, 
             await using var rows = await command.ExecuteReaderAsync();
             while (await rows.ReadAsync())
                 follows.Add(
-                    serializer.FromJson<Follow>(rows, 0)
+                    await serializer.FromJsonAsync<Follow>(rows, 0)
                 );
         }
         // A table holds the entities of its kind from the first one stored; before that, there are none.

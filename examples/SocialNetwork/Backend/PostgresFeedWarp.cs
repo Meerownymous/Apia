@@ -10,13 +10,13 @@ using SocialNetwork.SocialGraph.UseCases.Follows;
 namespace SocialNetwork.Backend;
 
 /// <summary>A warp of <see cref="FeedQuery"/> that reads the feed in one SQL command.</summary>
-public sealed class PostgresFeedWarp(string connection, string schema, ISerializer serializer)
+public sealed class PostgresFeedWarp(string connection, string schema, Lazy<ISerializer> serializer)
     : AggregateWarpEnvelope<FeedQuery.Terms, Post>(
         (terms, _, scopes) =>
             Feed(
                 connection,
                 schema,
-                serializer,
+                serializer.Value,
                 terms.MemberId,
                 new IsInScope<Follow>(scopes),
                 new IsInScope<Post>(scopes)
@@ -72,25 +72,18 @@ public sealed class PostgresFeedWarp(string connection, string schema, ISerializ
             command.Parameters.AddWithValue("member", memberId);
             await using var rows = await command.ExecuteReaderAsync();
             while (await rows.ReadAsync())
+            {
+                // A reader keeps one stream open at a time, and each read closes the stream of its column.
+                var follow = await serializer.FromJsonAsync<Follow>(rows, 0);
                 followedPosts.Add(
-                    (
-                        Entity<Follow>(serializer, rows, 0),
-                        Entity<Post>(serializer, rows, 1)
-                    )
+                    (follow, await serializer.FromJsonAsync<Post>(rows, 1))
                 );
+            }
         }
         // A table holds the entities of its kind from the first one stored; before that, there are none.
         catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UndefinedTable)
         {
         }
         return followedPosts;
-    }
-
-    /// <summary>The entity whose JSON the column of the row holds.</summary>
-    private static T Entity<T>(ISerializer serializer, NpgsqlDataReader rows, int column)
-    {
-        // A reader keeps one stream open at a time, so each column's stream is closed before the next one opens.
-        using var json = rows.GetStream(column);
-        return serializer.FromJson<T>(json);
     }
 }
