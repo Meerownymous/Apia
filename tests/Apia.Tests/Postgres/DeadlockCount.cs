@@ -29,7 +29,7 @@ public sealed class DeadlockCount(
         database.Create();
         try
         {
-            var raced = $"{Environment.GetEnvironmentVariable(variable)};Pooling=false";
+            var raced = $"{new EnvironmentVariable(variable).Text()};Pooling=false";
             var deadlocksBefore = await Deadlocks(raced);
             // Without a pool the connections of the store end their backend once they close.
             using (var documents = new ExampleDocumentStore(raced))
