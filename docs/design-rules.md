@@ -280,7 +280,7 @@ A single place passes behind a pragma, and a comment above it gives the reason:
 | Rule | What passes | Why |
 | --- | --- | --- |
 | [STRICT1002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1002.md) | an operation of Marten that translates failures too | Marten asks the operations of a failed batch to translate its failure. |
-| [STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md) | a converter, an expression visitor and a stream | .NET knows each of them by its base class. |
+| [STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md) | the converter `TextVerifyingConverter`, the expression visitors `ParameterReplacingVisitor`, `ShapeNotingVisitor` and `ConstantReplacingVisitor`, and the streams `SeekableRawDataStream` and `ReadSizeNotingStream` | .NET knows each of them by its base class. |
 | [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md) | a statement at the border of a third-party API | The API answers null: [Null](#null). |
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md) | the object that a map keeps for an entity | C# has no type that ties the key to the value. |
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | an object made for one entity behind an interface open to any | The type alone links the two. |
@@ -289,6 +289,6 @@ A single place passes behind a pragma, and a comment above it gives the reason:
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | an outcome on a path that every read takes | A `Match` would make a function for each read. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | `is { Value: Stale stale }` | `Match` cannot infer its result there. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the case of an outcome open to any union: `StalePlan` in `RetryingUseCase` | `IOneOf` hands its value over as an object. |
-| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the scope that a blob takes from its details, in `JoinedScopes` | A scope given for the blob comes first, and `IScopes` answers both alike. |
+| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the scope that a blob takes from its details, in `JoinedScopes` | `IScopes` answers both as an `IScope<T>`, which names no origin, so its class alone tells the scope of the details from a given one. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the class of a document, in `PostgresStore` | Marten records it beside each document, and a store is open to any entity. |
 | [STRICT1024](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1024.md) | a value that a library or an open type parameter declares as maybe missing | The value is always there. |
