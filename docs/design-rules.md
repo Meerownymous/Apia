@@ -211,7 +211,8 @@ await new Seed<Timeline>(
   for each element and cost a tenth more ([ADR-0041](adr/0041-a-read-streams-entities-in-the-order-of-their-ids.md)).
 - `OutcomeSmarts` chains and matches what is still on its way, so an expression keeps its one await:
   `await recall.Entities<Post>().Entity(id).Match(post => post.OwnerId == ownerId, _ => false)`.
-- A union is spelled once, where it is declared.
+- A union is spelled once, where it is declared. Where its case is an interface, `FromT0` spells it once more, for C#
+  converts no interface to it by itself: `EntityScopes.Scope<T>`.
 - Where `Match` cannot infer its result from its cases, a conditional takes its place and is typed by its target:
   `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
 - A local is declared where it is read twice, or where its value cannot stand where it is read.

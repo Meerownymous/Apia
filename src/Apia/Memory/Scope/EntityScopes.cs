@@ -40,15 +40,15 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
     public OneOf<IScope<T>, None> Scope<T>()
     {
         var scopeKind = new ComparedOwnKind<IScope<TEntity>>();
-        return scopeKind.IsOwn<IScope<T>>()
+        var own = scopeKind.IsOwn<IScope<T>>();
+        // C# converts no interface to a union by itself, so the scope found takes FromT0, once for both cases.
+        return own || typeof(T).IsAssignableTo(typeof(IBlob<TEntity>))
             ? OneOf<IScope<T>, None>.FromT0(
-                scopeKind.Own<IScope<T>>(scope)
+                own
+                    ? scopeKind.Own<IScope<T>>(scope)
+                    : DetailsScope<T>(scope)
             )
-            : typeof(T).IsAssignableTo(typeof(IBlob<TEntity>))
-                ? OneOf<IScope<T>, None>.FromT0(
-                    DetailsScope<T>(scope)
-                )
-                : new None(typeof(T));
+            : new None(typeof(T));
     }
 
     /// <summary>The scope of a blob, which lets it be where the scope of its details lets them be.</summary>
