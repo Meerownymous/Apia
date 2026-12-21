@@ -80,10 +80,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     // and a list would be made for nothing, so a state that many streams read is listed.
     private static IEnumerable<T> Entities(StoredState stored)
     {
-        // StrongBox declares its value as maybe missing, and this one always has one.
-#pragma warning disable STRICT1024
-        var listed = Volatile.Read(ref stored.Listed.Value!);
-#pragma warning restore STRICT1024
+        var listed = Published(stored.Listed);
         return listed.Count == stored.Entities.Count
             ? listed
             : Interlocked.Increment(ref stored.Walks.Value) % WALKS_PER_LIST == 0
@@ -153,14 +150,8 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     /// <summary>What is stored now, sorted.</summary>
     private static StoredState State(KeptEntities kept)
     {
-        // StrongBox declares its value as maybe missing, and this one always has one.
-#pragma warning disable STRICT1024
-        var sequence = Volatile.Read(ref kept.Log.Value!).Sequence;
-#pragma warning restore STRICT1024
-        // StrongBox declares its value as maybe missing, and this one always has one.
-#pragma warning disable STRICT1024
-        var found = Volatile.Read(ref kept.Sorted.Value!);
-#pragma warning restore STRICT1024
+        var sequence = Published(kept.Log).Sequence;
+        var found = Published(kept.Sorted);
         return found.Sequence >= sequence ? found : SharedState(kept, sequence);
     }
 
@@ -170,10 +161,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         // Streams that sort side by side leave a tree each to the garbage collector, and its pauses hold up the commits.
         lock (kept.Sorted)
         {
-            // StrongBox declares its value as maybe missing, and this one always has one.
-#pragma warning disable STRICT1024
-            var found = Volatile.Read(ref kept.Sorted.Value!);
-#pragma warning restore STRICT1024
+            var found = Published(kept.Sorted);
             return found.Sequence >= sequence
                 ? found
                 : Remembered(
@@ -181,10 +169,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                     SortedState(
                         kept,
                         found,
-                        // StrongBox declares its value as maybe missing, and this one always has one.
-#pragma warning disable STRICT1024
-                        Volatile.Read(ref kept.Log.Value!)
-#pragma warning restore STRICT1024
+                        Published(kept.Log)
                     )
                 );
         }
@@ -207,10 +192,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     private static StoredState SortedAnew(KeptEntities kept, long sequence)
     {
         var entities = new Dictionary<Guid, Versioned<T>>(kept.Latest);
-        // StrongBox declares its value as maybe missing, and this one always has one.
-#pragma warning disable STRICT1024
-        var reached = Volatile.Read(ref kept.Log.Value!);
-#pragma warning restore STRICT1024
+        var reached = Published(kept.Log);
         // A commit logs its changes ahead of making them. So the copy may have half of this commit and of every later
         // one, and their logged changes make it whole.
         foreach (var change in
@@ -255,6 +237,21 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 ids => ids.Key,
                 ids => ids.ToImmutableSortedSet()
             );
+
+    /// <summary>The value of the box as the latest write published it, for a reader beside the writer.</summary>
+    private static TValue Published<TValue>(StrongBox<TValue> box)
+        where TValue : class =>
+        // StrongBox declares its value as maybe missing, and every box here is made with one.
+#pragma warning disable STRICT1024
+        Volatile.Read(ref box.Value!);
+#pragma warning restore STRICT1024
+
+    /// <summary>The value of the box, read plainly, as the writing that replaces it reads it.</summary>
+    private static TValue Written<TValue>(StrongBox<TValue> box) =>
+        // StrongBox declares its value as maybe missing, and every box here is made with one.
+#pragma warning disable STRICT1024
+        box.Value!;
+#pragma warning restore STRICT1024
 
     /// <summary>The given state, kept for the next stream.</summary>
     private static StoredState Remembered(KeptEntities kept, StoredState state)
@@ -508,10 +505,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     )
         : WritingEnvelope(() =>
         {
-            // StrongBox declares its value as maybe missing, and this one always has one.
-#pragma warning disable STRICT1024
-            var before = log.Value!;
-#pragma warning restore STRICT1024
+            var before = Written(log);
             var change = new LoggedChange(
                 before.Sequence + 1,
                 Versioned(saved),
@@ -539,10 +533,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                     )
             );
             // No stream has asked for a while, so the state of the last one holds on to entities for nothing.
-            // StrongBox declares its value as maybe missing, and this one always has one.
-#pragma warning disable STRICT1024
-            if (startsAnew && sorted.Value!.Sequence < before.Sequence)
-#pragma warning restore STRICT1024
+            if (startsAnew && Written(sorted).Sequence < before.Sequence)
                 Volatile.Write(
                     ref sorted.Value,
                     NothingStored()
