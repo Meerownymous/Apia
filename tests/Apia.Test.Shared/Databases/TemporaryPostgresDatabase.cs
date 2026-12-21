@@ -13,9 +13,8 @@ public sealed class TemporaryPostgresDatabase : TemporaryDatabaseEnvelope
         : this(
             variable,
             new Lazy<string>(() =>
-                Server(
-                    Environment.GetEnvironmentVariable(variable)
-                )
+                new EnvironmentVariable(variable)
+                    .Text()
             ),
             new Lazy<string>(() => $"apia_run_{Guid.NewGuid():N}")
         )
@@ -42,13 +41,6 @@ public sealed class TemporaryPostgresDatabase : TemporaryDatabaseEnvelope
         )
     {
     }
-
-    /// <summary>The server the variable names, empty where it is not set.</summary>
-    private static string Server(string? server) =>
-        // Environment answers null for a variable that is not set.
-#pragma warning disable STRICT1016
-        server == null ? string.Empty : server;
-#pragma warning restore STRICT1016
 
     private static void Execute(string server, string statement)
     {
