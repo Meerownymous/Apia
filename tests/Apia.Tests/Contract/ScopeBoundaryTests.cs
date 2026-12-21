@@ -525,7 +525,7 @@ public sealed class ScopeBoundaryTests
         var reader = Guid.NewGuid();
         Assert.Equal(
             ["mine"],
-            await new RunningBranchMemory(
+            await new BranchMemory(
                 memories.Memory(
                     new EmptyWarps()
                         .With(

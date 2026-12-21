@@ -7,17 +7,17 @@ using Apia.Tests.Identity;
 namespace Apia.Tests.Counting;
 
 /// <summary>A memorizing in the process, on stores that note every id they are asked for.</summary>
-public sealed class IdNotingMemorizing : MemorizingEnvelope
+public sealed class IdNotingStoreMemorizing : MemorizingEnvelope
 {
     /// <summary>A memorizing of the example entities, noting the asked ids one entry per read.</summary>
-    public IdNotingMemorizing(List<IReadOnlyCollection<Guid>> askedIds)
+    public IdNotingStoreMemorizing(List<IReadOnlyCollection<Guid>> askedIds)
         : this(
             new Lazy<IMemorizing>(() => Memorizing(askedIds))
         )
     {
     }
 
-    private IdNotingMemorizing(Lazy<IMemorizing> inner) : base(() => inner.Value.NewBranch()) { }
+    private IdNotingStoreMemorizing(Lazy<IMemorizing> inner) : base(() => inner.Value.NewBranch()) { }
 
     private static IMemorizing Memorizing(List<IReadOnlyCollection<Guid>> askedIds)
     {

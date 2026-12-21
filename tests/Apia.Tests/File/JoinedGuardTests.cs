@@ -10,8 +10,8 @@ public sealed class JoinedGuardTests
     {
         var order = new List<string>();
         await new JoinedGuard(
-            new NotingGuard("first", order),
-            new NotingGuard("second", order)
+            new OrderGuard("first", order),
+            new OrderGuard("second", order)
         ).Run(() =>
         {
             order.Add("work");

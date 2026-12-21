@@ -17,7 +17,7 @@ public sealed class ScopedBranchTests
     {
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch);
-        var memorizing = new IdNotingMemorizing(askedIds);
+        var memorizing = new IdNotingStoreMemorizing(askedIds);
         await memorizing.Commit(branch => branch.Save(post));
         var branch = new ScopedMemorizing(
             memorizing,
@@ -36,7 +36,7 @@ public sealed class ScopedBranchTests
     {
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch);
-        var memorizing = new IdNotingMemorizing(askedIds);
+        var memorizing = new IdNotingStoreMemorizing(askedIds);
         await memorizing.Commit(branch => branch.Save(post));
         var branch = new ScopedMemorizing(
             memorizing,

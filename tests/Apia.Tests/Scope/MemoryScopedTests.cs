@@ -105,7 +105,7 @@ public sealed class MemoryScopedTests
     public async Task Projection_IsTheWarpAnswer_WhenAMemoryBuiltFromARunningBranchIsScoped(IFreshMemories memories) =>
         Assert.Equal(
             41,
-            await new RunningBranchMemory(
+            await new BranchMemory(
                 memories.Memory(
                     new EmptyWarps()
                         .With(
@@ -128,7 +128,7 @@ public sealed class MemoryScopedTests
     {
         var statements = new List<Expression<Func<Post, bool>>>();
         var author = Guid.NewGuid();
-        await new RunningBranchMemory(
+        await new BranchMemory(
             memories.Memory(
                 new EmptyWarps()
                     .With(
@@ -216,7 +216,7 @@ public sealed class MemoryScopedTests
         var chosen = new Post(Guid.NewGuid(), author, "mine, chosen", 0, DateTime.UtcNow);
         Assert.Equal(
             ["mine, chosen"],
-            await new RunningBranchMemory(
+            await new BranchMemory(
                 memories.Memory(
                     new EmptyWarps()
                         .With(
