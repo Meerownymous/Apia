@@ -78,17 +78,8 @@ public sealed class KeptKindValuesTests
     [Fact]
     public void Value_FindsTheLastOfSixtyFourKinds_AboutAsFastAsTheFirst()
     {
-        var values = new KeptKindValues();
-        // Each ask names a kind of its own: a list of the kind before, so the sixty-four differ.
-        static IReadOnlyList<Func<object>> Asks<TKind>(KeptKindValues values, int kinds) =>
-            kinds == 0
-                ? []
-                :
-                [
-                    () => values.Value(values, static _ => new List<TKind>()),
-                    .. Asks<List<TKind>>(values, kinds - 1)
-                ];
-        var asks = Asks<Uri>(values, 64);
+        var asks = new KindAsks<Uri>(new KeptKindValues(), 64)
+            .ToArray();
         foreach (var ask in asks)
             ask();
         var firstTicks = long.MaxValue;
@@ -107,5 +98,43 @@ public sealed class KeptKindValuesTests
         }
 
         Assert.InRange(lastTicks, 0, 3 * firstTicks);
+    }
+
+    [Fact]
+    public async Task Value_AnswersEveryAskerOneValueOfEachKind_WhereAsksRace()
+    {
+        var keptCounts = new List<int>();
+        foreach (var round in Enumerable.Range(0, 20))
+        {
+            var asks = new KindAsks<Uri>(new KeptKindValues(), 32)
+                .ToArray();
+            var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            // Each racer has a thread of its own and waits there, so that all of them start as the gate opens.
+            var racers = Enumerable.Range(0, 8)
+                .Select(_ =>
+                    Task.Factory.StartNew(
+                        () =>
+                        {
+                            gate.Task.Wait();
+                            return asks.Select(ask => ask())
+                                .ToArray();
+                        },
+                        TaskCreationOptions.LongRunning
+                    )
+                ).ToArray();
+            gate.SetResult();
+            var answers = await Task.WhenAll(racers);
+            // Asked once more behind the race, so that a value lost in it shows as one more.
+            keptCounts.AddRange(
+                asks.Select((ask, kind) =>
+                    answers.Select(answer => answer[kind])
+                        .Append(ask())
+                        .Distinct(ReferenceEqualityComparer.Instance)
+                        .Count()
+                )
+            );
+        }
+
+        Assert.Equal([1], keptCounts.Distinct());
     }
 }
