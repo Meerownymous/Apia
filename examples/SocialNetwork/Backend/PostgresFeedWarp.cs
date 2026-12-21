@@ -70,11 +70,11 @@ public sealed class PostgresFeedWarp(string connection, string schema)
             while (await rows.ReadAsync())
                 followedPosts.Add(
                     (
-                        new SystemTextStoredJson<Follow>()
+                        new SystemTextJson<Follow>()
                             .Entity(
                                 rows.GetString(0)
                             ),
-                        new SystemTextStoredJson<Post>()
+                        new SystemTextJson<Post>()
                             .Entity(
                                 rows.GetString(1)
                             )

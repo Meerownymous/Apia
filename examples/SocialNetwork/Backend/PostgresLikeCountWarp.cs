@@ -78,7 +78,7 @@ public sealed class PostgresLikeCountWarp(string connection, string schema)
             await using var rows = await command.ExecuteReaderAsync();
             while (await rows.ReadAsync())
                 likes.Add(
-                    new SystemTextStoredJson<Like>()
+                    new SystemTextJson<Like>()
                         .Entity(
                             rows.GetString(0)
                         )

@@ -2,8 +2,8 @@ using System.Text.Json;
 
 namespace SocialNetwork.Backend;
 
-/// <summary>The JSON of a row, read by System.Text.Json, refusing a row that holds JSON null.</summary>
-public sealed class SystemTextStoredJson<T> : IStoredJson<T>
+/// <summary>Stored JSON as System.Text.Json reads it, which refuses a row that holds JSON null.</summary>
+public sealed class SystemTextJson<T> : IStoredJson<T>
 {
     public T Entity(string json) =>
         Entity(

@@ -76,7 +76,7 @@ public sealed class PostgresFollowerCountWarp(string connection, string schema)
             await using var rows = await command.ExecuteReaderAsync();
             while (await rows.ReadAsync())
                 follows.Add(
-                    new SystemTextStoredJson<Follow>()
+                    new SystemTextJson<Follow>()
                         .Entity(
                             rows.GetString(0)
                         )
