@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Apia.Kinds;
 using Apia.Memory.Blobs;
 using OneOf;
 
@@ -36,17 +37,19 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
     {
     }
 
-    public OneOf<IScope<T>, None> Scope<T>() =>
-        // The interface is open to any entity and this class is made for one, so the type alone links the two.
-#pragma warning disable STRICT1022
-        scope is IScope<T> given
-            ? OneOf<IScope<T>, None>.FromT0(given)
+    public OneOf<IScope<T>, None> Scope<T>()
+    {
+        var scopeKind = new ComparedOwnKind<IScope<TEntity>>();
+        return scopeKind.IsOwn<IScope<T>>()
+            ? OneOf<IScope<T>, None>.FromT0(
+                scopeKind.Own<IScope<T>>(scope)
+            )
             : typeof(T).IsAssignableTo(typeof(IBlob<TEntity>))
                 ? OneOf<IScope<T>, None>.FromT0(
                     DetailsScope<T>(scope)
                 )
                 : new None(typeof(T));
-#pragma warning restore STRICT1022
+    }
 
     /// <summary>The scope of a blob, which lets it be where the scope of its details lets them be.</summary>
     private static BlobScope<T> DetailsScope<T>(IScope<TEntity> details) =>

@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using System.Reflection;
+using Apia.Kinds;
 
 namespace Apia.Indexes;
 
@@ -18,13 +19,13 @@ public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, objec
         ).ToList()
     );
 
-    public IReadOnlyList<EntityIndex<T>> Of<T>() =>
-        // The interface is open to any entity and this class is made for one, so the type alone links the two.
-#pragma warning disable STRICT1022
-        own is Lazy<IReadOnlyList<EntityIndex<T>>> ownIndexes
-            ? ownIndexes.Value
+    public IReadOnlyList<EntityIndex<T>> Of<T>()
+    {
+        var indexesKind = new ComparedOwnKind<IReadOnlyList<EntityIndex<TEntity>>>();
+        return indexesKind.IsOwn<IReadOnlyList<EntityIndex<T>>>()
+            ? indexesKind.Own<IReadOnlyList<EntityIndex<T>>>(own.Value)
             : [];
-#pragma warning restore STRICT1022
+    }
 
     /// <summary>The members the index holds, in the order it names them.</summary>
     private static IReadOnlyList<MemberInfo> Members(Expression<Func<TEntity, object>> index) =>
