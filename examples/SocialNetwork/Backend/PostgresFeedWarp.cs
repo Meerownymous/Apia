@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using Apia.Query;
@@ -71,16 +70,14 @@ public sealed class PostgresFeedWarp(string connection, string schema)
             while (await rows.ReadAsync())
                 followedPosts.Add(
                     (
-                        StoredFollow(
-                            JsonSerializer.Deserialize<Follow>(
+                        new SystemTextStoredJson<Follow>()
+                            .Entity(
                                 rows.GetString(0)
-                            )
-                        ),
-                        StoredPost(
-                            JsonSerializer.Deserialize<Post>(
+                            ),
+                        new SystemTextStoredJson<Post>()
+                            .Entity(
                                 rows.GetString(1)
                             )
-                        )
                     )
                 );
         }
@@ -90,22 +87,4 @@ public sealed class PostgresFeedWarp(string connection, string schema)
         }
         return followedPosts;
     }
-
-    /// <summary>The follow that a row holds as JSON, refusing a row that holds none.</summary>
-    private static Follow StoredFollow(Follow? follow) =>
-        // System.Text.Json answers null for the JSON literal null.
-#pragma warning disable STRICT1016
-        follow == null
-            ? throw new InvalidOperationException("A follow was stored as JSON null.")
-            : follow;
-#pragma warning restore STRICT1016
-
-    /// <summary>The post that a row holds as JSON, refusing a row that holds none.</summary>
-    private static Post StoredPost(Post? post) =>
-        // System.Text.Json answers null for the JSON literal null.
-#pragma warning disable STRICT1016
-        post == null
-            ? throw new InvalidOperationException("A post was stored as JSON null.")
-            : post;
-#pragma warning restore STRICT1016
 }
