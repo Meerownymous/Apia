@@ -82,10 +82,7 @@ public sealed class TextVerifyingMemory(IMemory inner)
     }
 
     /// <summary>A converter that writes the values whose texts are storable and throws at the rest.</summary>
-    // System.Text.Json takes a converter as a class derived from its own.
-#pragma warning disable STRICT1003
     private sealed class TextVerifyingConverter<T>(Func<T, string> valueAsText) : JsonConverter<T>
-#pragma warning restore STRICT1003
     {
         public override T Read(ref Utf8JsonReader reader, Type converted, JsonSerializerOptions options) =>
             throw new NotSupportedException("This converter writes.");

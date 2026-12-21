@@ -307,10 +307,7 @@ public sealed class PostgresContents : ContentsEnvelope
     /// Raw data of the given length as a stream; a seek opens the part its offset lies in and passes over the bytes
     /// before it.
     /// </summary>
-    // .NET knows a stream by its base class.
-#pragma warning disable STRICT1003
     private sealed class SeekableRawDataStream(long length, Stream first, Func<int, Task<Stream>> partAsStream) : Stream
-#pragma warning restore STRICT1003
     {
         private long position;
         private long readerPosition;

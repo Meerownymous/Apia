@@ -279,7 +279,6 @@ A single place passes behind a pragma, and a comment above it gives the reason:
 | Rule | What passes | Why |
 | --- | --- | --- |
 | [STRICT1002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1002.md) | an operation of Marten that translates failures too | Marten asks the operations of a failed batch to translate its failure. |
-| [STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md) | the converter `TextVerifyingConverter`, the expression visitors `ParameterReplacingVisitor`, `ShapeNotingVisitor` and `ConstantReplacingVisitor`, and the streams `SeekableRawDataStream` and `ReadSizeNotingStream` | .NET knows each of them by its base class. |
 | [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md) | a statement at the border of a third-party API | The API answers null: [Null](#null). |
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md) | the value that `KeptKindValues` keeps under its kind, and the own value that `ComparedOwnKind` hands over as the kind asked | C# ties neither the key of a map to its value nor an interface open to any entity to one. Each class is the one place of its cast. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | an object made for one entity behind an interface open to any | The type alone links the two. |

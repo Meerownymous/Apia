@@ -175,13 +175,10 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                 );
 
             /// <summary>A visitor that puts the given parameter in place of the replaced one.</summary>
-            // System.Linq.Expressions rewrites a tree through a class derived from its own.
-#pragma warning disable STRICT1003
             private sealed class ParameterReplacingVisitor(
                 ParameterExpression replacedParameter,
                 ParameterExpression parameter
             ) : ExpressionVisitor
-#pragma warning restore STRICT1003
             {
                 protected override Expression VisitParameter(ParameterExpression node) =>
                     node == replacedParameter ? parameter : base.VisitParameter(node);
