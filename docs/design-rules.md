@@ -269,7 +269,6 @@ excepted ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
 
 | Rule | What passes | Why |
 | --- | --- | --- |
-| [STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md) | an analyzer in `src/Apia.Rules` and `src/Apia.Modelling` | Roslyn knows an analyzer by its base class. |
 | [STRICT1008](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1008.md) | an empty `Terms` | A query without values still needs them, for its warp is made for them. |
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the code in `src/Apia.Rules` and `src/Apia.Modelling` | Roslyn tells symbols and operations apart by their class alone. |
 | [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) | the classes of `ICondition`, `IFact` and `IUseCase` | A condition and a fact are named for what they state, and a use case for what it does. |

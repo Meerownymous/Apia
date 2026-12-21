@@ -7,8 +7,6 @@ strictify.interfaces_without_noun = ICondition, IFact, IUseCase
 strictify.empty_types = Terms
 
 [src/{Apia.Rules,Apia.Modelling}/**.cs]
-# Roslyn knows an analyzer by its base class, so it implements no interface.
-dotnet_diagnostic.STRICT1003.severity = none
 # Roslyn hands over symbols and operations, and tells what they are by their class alone.
 dotnet_diagnostic.STRICT1021.severity = none
 dotnet_diagnostic.STRICT1022.severity = none
