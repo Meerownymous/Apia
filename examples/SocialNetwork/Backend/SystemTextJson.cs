@@ -15,7 +15,7 @@ public sealed class SystemTextJson<T> : IStoredJson<T>
         // System.Text.Json answers null for the JSON literal null.
 #pragma warning disable STRICT1016
         entity == null
-            ? throw new InvalidOperationException($"A {typeof(T).Name} was stored as JSON null.")
+            ? throw new InvalidOperationException($"A {typeof(T).Name.ToLowerInvariant()} was stored as JSON null.")
             : entity;
 #pragma warning restore STRICT1016
 }
