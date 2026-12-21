@@ -289,3 +289,9 @@ A single place passes behind a pragma, and a comment above it gives the reason:
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the scope that a blob takes from its details, in `JoinedScopes` | `IScopes` answers both as an `IScope<T>`, which names no origin, so its class alone tells the scope of the details from a given one. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the class of a document, in `PostgresStore` | Marten records it beside each document, and a store is open to any entity. |
 | [STRICT1024](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1024.md) | a value that a library or an open type parameter declares as maybe missing | The value is always there. |
+
+A rule of the Home repo that no analyzer holds gives way in one place:
+
+| Rule | What passes | Why |
+| --- | --- | --- |
+| Home `csharp-design.md`, Interfaces: a new object asks three questions before it takes an interface | `IOwnKind`, with `ComparedOwnKind` as its one form | The first question finds `IKindValues`, whose words fit, and the third finds no second form of `IOwnKind`. It stays as the one place that casts an own value, for every other way costs: a form of `IKindValues` asks through its delegate, slower than `ComparedOwnKind` in every case and up to 20 % slower than main where the first layer holds the value; a struct without an interface breaks [STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md); main's type tests would bring back about nine pragmas of [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md). |
