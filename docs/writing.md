@@ -22,7 +22,7 @@ hold a text to them.
 | Pull request title | an order that begins with its verb, with what it changes and what that reaches | 15 words |
 | Pull request | `## What`, `## Why`, `## Verified` | 120 words |
 | ADR | `## Decision`, `## Why`, `## Consequences`, `## Rejected` | 250 words |
-| README section | a user story, text, code, a link to the ADR | 4 sentences in a row, 72 characters in a line of code |
+| README section | a user story, text, code, and a link to the ADR where a special decision stands behind it | 4 sentences in a row, 72 characters in a line of code |
 | Entry in a standing document | | 2 sentences |
 | Entry in `templates/apia/AGENTS.md` | a question or a rule, a table or code where one helps | 2 sentences |
 
