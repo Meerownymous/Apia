@@ -149,7 +149,7 @@ public sealed class DirectoryFileChangeSetTests
         ).FullName;
         var changeSet = new StagedErasureChangeSet(
             directory,
-            new MarkOpeningGuard(
+            new MarkGuard(
                 Path.Combine(directory, "Kept.1.reading"),
                 []
             )

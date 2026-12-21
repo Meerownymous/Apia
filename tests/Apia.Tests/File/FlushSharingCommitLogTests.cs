@@ -17,7 +17,7 @@ public sealed class FlushSharingCommitLogTests
             new ProcessGuard(
                 new SemaphoreSlim(1, 1)
             ),
-            new FlushCountingLog(flushes, firstFlushRuns, firstFlushLeaves)
+            new FlushCountCommitLog(flushes, firstFlushRuns, firstFlushLeaves)
         );
         var runningFlush = log.Flush();
         await firstFlushRuns.Task;
@@ -41,7 +41,7 @@ public sealed class FlushSharingCommitLogTests
             new ProcessGuard(
                 new SemaphoreSlim(1, 1)
             ),
-            new FlushCountingLog(flushes, firstFlushRuns, firstFlushLeaves)
+            new FlushCountCommitLog(flushes, firstFlushRuns, firstFlushLeaves)
         );
         var runningFlush = log.Flush();
         await firstFlushRuns.Task;

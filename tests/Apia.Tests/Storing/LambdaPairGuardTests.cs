@@ -8,7 +8,7 @@ public sealed class LambdaPairGuardTests
     public async Task Run_WorksBetweenTheTwoLambdas()
     {
         var order = new List<string>();
-        await new TurnNotingGuard(order)
+        await new TurnOrderGuard(order)
             .Run(() =>
             {
                 order.Add("work");
@@ -22,7 +22,7 @@ public sealed class LambdaPairGuardTests
     {
         var order = new List<string>();
         await Record.ExceptionAsync(() =>
-            new TurnNotingGuard(order)
+            new TurnOrderGuard(order)
                 .Run<int>(() => throw new InvalidOperationException())
         );
         Assert.Equal(["taken", "given back"], order);

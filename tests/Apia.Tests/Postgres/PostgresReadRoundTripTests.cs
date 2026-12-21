@@ -11,7 +11,7 @@ public sealed class PostgresReadRoundTripTests
     public async Task Read_ThroughABranch_SendsOneCommand()
     {
         var commands = new List<string>();
-        var memory = new CommandNotingMemory(new PostgresServer(), commands);
+        var memory = new CommandMemory(new PostgresServer(), commands);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
@@ -29,7 +29,7 @@ public sealed class PostgresReadRoundTripTests
     {
         const int READS = 1000;
         var commands = new List<string>();
-        var memory = new CommandNotingMemory(new PostgresServer(), commands);
+        var memory = new CommandMemory(new PostgresServer(), commands);
         // The memory's first answer is about another entity, so it reads no post ahead of the counted ones.
         await memory.Entities<User>()
             .Entity(Guid.NewGuid());
