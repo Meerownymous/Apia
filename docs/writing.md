@@ -5,6 +5,9 @@ keeps the forms and the limits that Apia's checks hold a text to, and what Apia 
 workflow `prose` and the analyzer [STRICT4008](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4008.md)
 hold a text to them.
 
+The workflow holds the title of each commit that a pull request brings with `prose-check commit`, and leaves
+the commits of its base alone.
+
 ## Sentences
 
 - A sentence carries one statement and twenty-five words at most.
