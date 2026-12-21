@@ -38,9 +38,7 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
     private sealed class RememberingRecall(IRecall inner) : IRecall
     {
         // Made for each branch, and a branch reads few kinds of entities.
-        private readonly KeptKindValues entities = new(
-            new ConcurrentDictionary<Type, object>(1, 2)
-        );
+        private readonly KeptKindValues entities = new();
 
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => inner.Aggregate(query);
 
