@@ -368,12 +368,12 @@ public sealed class PostgresMemoryTests
         await branch.Commit();
 
         Assert.Contains(
-            "Index Scan",
-            await new AuthorPostsPlan(
+            new AuthorPostsPlan(
                 connection,
                 schema,
                 Guid.NewGuid()
-            ).Text()
+            ),
+            step => step.Contains("Index Scan")
         );
     }
 
@@ -393,11 +393,11 @@ public sealed class PostgresMemoryTests
         await branch.Commit();
 
         Assert.Contains(
-            "Index Only Scan",
-            await new StatementPlan(
+            new StatementPlan(
                 connection,
                 new NpgsqlCommand($"select count(*) from {schema}.mt_doc_post where member_author_id = '{author}'")
-            ).Text()
+            ),
+            step => step.Contains("Index Only Scan")
         );
     }
 

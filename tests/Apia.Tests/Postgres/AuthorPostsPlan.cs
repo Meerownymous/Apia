@@ -1,13 +1,14 @@
+using System.Collections;
 using Apia.Tests.Entities;
 using JasperFx;
 using Marten;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>The plan for the posts of the author, where a column of its own holds the author.</summary>
-public sealed class AuthorPostsPlan(string connection, string schema, Guid authorId) : IPlan
+/// <summary>The steps of the plan for the posts of the author, where a column of its own holds the author.</summary>
+public sealed class AuthorPostsPlan(string connection, string schema, Guid authorId) : IEnumerable<string>
 {
-    public async Task<string> Text()
+    public IEnumerator<string> GetEnumerator()
     {
         using var documents = new ExampleDocumentStore(
             connection,
@@ -24,12 +25,18 @@ public sealed class AuthorPostsPlan(string connection, string schema, Guid autho
                 });
             }
         );
-        await using var session = documents.QuerySession();
-        return await new StatementPlan(
-            connection,
-            session.Query<Post>()
-                .Where(post => post.AuthorId == authorId)
-                .ToCommand()
-        ).Text();
+        using var session = documents.QuerySession();
+        foreach (
+            var step in
+                new StatementPlan(
+                    connection,
+                    session.Query<Post>()
+                        .Where(post => post.AuthorId == authorId)
+                        .ToCommand()
+                )
+        )
+            yield return step;
     }
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

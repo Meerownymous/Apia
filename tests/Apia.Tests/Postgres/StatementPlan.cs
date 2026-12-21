@@ -1,25 +1,27 @@
+using System.Collections;
 using Npgsql;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>The plan of Postgres for the statement, without a scan of the whole table where another way is open.</summary>
-public sealed class StatementPlan(string connection, NpgsqlCommand statement) : IPlan
+/// <summary>
+/// The steps of the Postgres plan for the statement, one line each, without a scan of the whole table where another way
+/// is open.
+/// </summary>
+public sealed class StatementPlan(string connection, NpgsqlCommand statement) : IEnumerable<string>
 {
-    public async Task<string> Text()
+    public IEnumerator<string> GetEnumerator()
     {
-        await using var database = NpgsqlDataSource.Create(connection);
-        await using var opened = await database.OpenConnectionAsync();
-        await using (var scanRuling = new NpgsqlCommand("set enable_seqscan = off; set enable_bitmapscan = off", opened))
-            await scanRuling.ExecuteNonQueryAsync();
-        await using var explaining = new NpgsqlCommand($"explain {statement.CommandText}", opened);
+        using var database = NpgsqlDataSource.Create(connection);
+        using var opened = database.OpenConnection();
+        using (var scanRuling = new NpgsqlCommand("set enable_seqscan = off; set enable_bitmapscan = off", opened))
+            scanRuling.ExecuteNonQuery();
+        using var explaining = new NpgsqlCommand($"explain {statement.CommandText}", opened);
         foreach (NpgsqlParameter parameter in statement.Parameters)
             explaining.Parameters.Add(parameter.Clone());
-        var lines = new List<string>();
-        await using (var reader = await explaining.ExecuteReaderAsync())
-            while (await reader.ReadAsync())
-                lines.Add(
-                    reader.GetString(0)
-                );
-        return string.Join("\n", lines);
+        using var reader = explaining.ExecuteReader();
+        while (reader.Read())
+            yield return reader.GetString(0);
     }
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
