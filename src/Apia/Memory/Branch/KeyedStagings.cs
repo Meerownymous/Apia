@@ -20,6 +20,7 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
 
     public IStaging<T> Staging<T>()
     {
+        // Every ask of the stagings holds this lock, so one factory runs at a time and notes the staging it keeps.
         lock (changesAndCopies)
             return stagings.Value(this, static keyedStagings => keyedStagings.FirstStaging<T>());
     }
@@ -49,11 +50,14 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
         );
 
     /// <summary>The given staging, kept.</summary>
-    private IStaging<T> Kept<T>(IStaging<T> staging) =>
-        stagings.Value(
-            (Stagings: this, Staging: staging),
-            static kept => kept.Stagings.Noted(kept.Staging)
-        );
+    private IStaging<T> Kept<T>(IStaging<T> staging)
+    {
+        lock (changesAndCopies)
+            return stagings.Value(
+                (Stagings: this, Staging: staging),
+                static kept => kept.Stagings.Noted(kept.Staging)
+            );
+    }
 
     /// <summary>The given staging, its changes and its copy noted.</summary>
     private IStaging<T> Noted<T>(IStaging<T> staging)
