@@ -1,11 +1,15 @@
+using System.Runtime.CompilerServices;
+
 namespace Apia.Kinds;
 
-/// <summary>Values of many kinds, each made on first ask and kept under its own kind: the one place that casts one back.</summary>
+/// <summary>Values of many kinds, one kept for each: the one place that casts a value back to its kind.</summary>
 public sealed class KeptKindValues : IKindValues
 {
-    // Most of these maps are made for each read or branch and hold a kind or two. A list that is replaced by a longer
-    // copy as it grows reads them without a lock, and costs a tenth of the bytes of a ConcurrentDictionary. Its one
-    // slot holds the latest list.
+    // Up to four kinds a list read from the front finds one as fast as a table by hash, and takes no free places.
+    private const int LISTED_KINDS = 4;
+    // A table by hash keeps at least half of its places free, so a search ends after a step or two.
+    private const int FEWEST_PLACES = 16;
+    // An ask that adds a value replaces the values by a copy, so a read takes no lock. The one slot holds the latest.
     private readonly (Type Kind, object Value)[][] kept = [[]];
 
     public TValue Value<TValue, TState>(TState state, Func<TState, TValue> stateAsValue)
@@ -16,13 +20,13 @@ public sealed class KeptKindValues : IKindValues
             stateAsValue
         );
 
-    /// <summary>The value kept under its kind in the list, or the one made from the state and kept.</summary>
+    /// <summary>The value of its kind among the values, or the one made from the state where they hold none.</summary>
     private TValue Found<TValue, TState>((Type Kind, object Value)[] values, TState state, Func<TState, TValue> stateAsValue)
         where TValue : notnull
     {
         var place = Place(values, typeof(TValue));
         return place < values.Length
-            // The list files each value under its own kind, so a value read back is always of the kind asked.
+            // The values are kept each under its own kind, so a value read back is always of the kind asked.
 #pragma warning disable STRICT1021
             ? (TValue)values[place].Value
 #pragma warning restore STRICT1021
@@ -32,7 +36,7 @@ public sealed class KeptKindValues : IKindValues
             );
     }
 
-    /// <summary>The made value, kept where the list is still the one it was sought in, the value kept first otherwise.</summary>
+    /// <summary>The made value where it is the first of its kind, the value kept before it otherwise.</summary>
     private TValue Added<TValue>((Type Kind, object Value)[] sought, TValue made)
         where TValue : notnull =>
         Interlocked.CompareExchange(
@@ -50,8 +54,14 @@ public sealed class KeptKindValues : IKindValues
                 static made => made
             );
 
-    /// <summary>The place of the kind among the values, or their count where none of them has it.</summary>
-    private static int Place((Type Kind, object Value)[] values, Type kind)
+    /// <summary>The place of the kind among the values, or their length where none of them has it.</summary>
+    private static int Place((Type Kind, object Value)[] values, Type kind) =>
+        values.Length <= LISTED_KINDS
+            ? ListedPlace(values, kind)
+            : HashedPlace(values, kind);
+
+    /// <summary>The place of the kind in a list, or its length where no value has the kind.</summary>
+    private static int ListedPlace((Type Kind, object Value)[] values, Type kind)
     {
         var place = 0;
         while (place < values.Length && values[place].Kind != kind)
@@ -59,12 +69,47 @@ public sealed class KeptKindValues : IKindValues
         return place;
     }
 
-    /// <summary>A copy of the values, one longer, with the given value last.</summary>
-    private static (Type Kind, object Value)[] Grown((Type Kind, object Value)[] values, (Type Kind, object Value) value)
+    /// <summary>The place of the kind in a table by hash, or its length where no value has the kind.</summary>
+    private static int HashedPlace((Type Kind, object Value)[] values, Type kind)
     {
-        var grown = new (Type Kind, object Value)[values.Length + 1];
-        values.CopyTo(grown, 0);
-        grown[values.Length] = value;
-        return grown;
+        var place = OpenPlace(values, kind);
+        return values[place].Kind == kind ? place : values.Length;
     }
+
+    /// <summary>The place of the kind in a table by hash, or the free place it would take.</summary>
+    private static int OpenPlace((Type Kind, object Value)[] values, Type kind)
+    {
+        var place = Hash(kind, values.Length);
+        while (values[place].Kind != kind && values[place].Kind != typeof(void))
+            place = (place + 1) & (values.Length - 1);
+        return place;
+    }
+
+    /// <summary>The values with one more: a list one longer, or a table by hash beyond a few kinds.</summary>
+    private static (Type Kind, object Value)[] Grown((Type Kind, object Value)[] values, (Type Kind, object Value) value) =>
+        values.Length < LISTED_KINDS
+            ? [.. values, value]
+            : Hashed(
+                [
+                    .. values.Where(kept => kept.Kind != typeof(void)),
+                    value
+                ]
+            );
+
+    /// <summary>A table of the values by the hash of their kind, at least half of its places free.</summary>
+    private static (Type Kind, object Value)[] Hashed(IReadOnlyList<(Type Kind, object Value)> values)
+    {
+        var length = FEWEST_PLACES;
+        while (length < 2 * values.Count)
+            length *= 2;
+        // A free place holds the kind void, which no value has.
+        var table = Enumerable.Repeat<(Type Kind, object Value)>((typeof(void), typeof(void)), length)
+            .ToArray();
+        foreach (var value in values)
+            table[OpenPlace(table, value.Kind)] = value;
+        return table;
+    }
+
+    /// <summary>The first place of the kind in a table of the given length, a power of two.</summary>
+    private static int Hash(Type kind, int length) => RuntimeHelpers.GetHashCode(kind) & (length - 1);
 }

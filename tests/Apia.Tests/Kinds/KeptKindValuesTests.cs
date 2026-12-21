@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Apia.Kinds;
 using Xunit;
 
@@ -72,5 +73,39 @@ public sealed class KeptKindValuesTests
             .Value(uri, kept);
 
         Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 128);
+    }
+
+    [Fact]
+    public void Value_FindsTheLastOfSixtyFourKinds_AboutAsFastAsTheFirst()
+    {
+        var values = new KeptKindValues();
+        // Each ask names a kind of its own: a list of the kind before, so the sixty-four differ.
+        static IReadOnlyList<Func<object>> Asks<TKind>(KeptKindValues values, int kinds) =>
+            kinds == 0
+                ? []
+                :
+                [
+                    () => values.Value(values, static _ => new List<TKind>()),
+                    .. Asks<List<TKind>>(values, kinds - 1)
+                ];
+        var asks = Asks<Uri>(values, 64);
+        foreach (var ask in asks)
+            ask();
+        var firstTicks = long.MaxValue;
+        var lastTicks = long.MaxValue;
+        // The fastest of many rounds, so that a pause of the machine counts for neither kind.
+        for (var round = 0; round < 1000; round++)
+        {
+            var started = Stopwatch.GetTimestamp();
+            for (var ask = 0; ask < 1000; ask++)
+                asks[0]();
+            var between = Stopwatch.GetTimestamp();
+            for (var ask = 0; ask < 1000; ask++)
+                asks[^1]();
+            firstTicks = Math.Min(firstTicks, between - started);
+            lastTicks = Math.Min(lastTicks, Stopwatch.GetTimestamp() - between);
+        }
+
+        Assert.InRange(lastTicks, 0, 3 * firstTicks);
     }
 }
