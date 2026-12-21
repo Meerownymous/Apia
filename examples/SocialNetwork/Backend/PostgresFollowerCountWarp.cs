@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Apia.Memory.Scope;
 using Apia.Query;
+using Marten;
 using Npgsql;
 using SocialNetwork.SocialGraph.UseCases.Follows;
 using SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
@@ -8,12 +9,13 @@ using SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
 namespace SocialNetwork.Backend;
 
 /// <summary>A warp of <see cref="FollowerCountQuery"/> that counts the followers in Postgres.</summary>
-public sealed class PostgresFollowerCountWarp(string connection, string schema)
+public sealed class PostgresFollowerCountWarp(string connection, string schema, ISerializer serializer)
     : ProjectionWarpEnvelope<FollowerCountQuery.Terms, int>(
         (terms, _, scopes) =>
             FollowerCount(
                 connection,
                 schema,
+                serializer,
                 terms.MemberId,
                 new IsInScope<Follow>(scopes)
                     .Statement()
@@ -24,6 +26,7 @@ public sealed class PostgresFollowerCountWarp(string connection, string schema)
     private static async Task<int> FollowerCount(
         string connection,
         string schema,
+        ISerializer serializer,
         Guid memberId,
         Expression<Func<Follow, bool>> followInScope
     ) =>
@@ -32,7 +35,7 @@ public sealed class PostgresFollowerCountWarp(string connection, string schema)
 #pragma warning disable STRICT1022
         followInScope.Body is ConstantExpression { Value: true }
             ? await CountOfStoredFollows(connection, schema, memberId)
-            : (await FollowsToMember(connection, schema, memberId))
+            : (await FollowsToMember(connection, schema, serializer, memberId))
                 .Count(followInScope.Compile());
 #pragma warning restore STRICT1022
 
@@ -61,7 +64,12 @@ public sealed class PostgresFollowerCountWarp(string connection, string schema)
     }
 
     /// <summary>The stored follows of the member.</summary>
-    private static async Task<IReadOnlyList<Follow>> FollowsToMember(string connection, string schema, Guid memberId)
+    private static async Task<IReadOnlyList<Follow>> FollowsToMember(
+        string connection,
+        string schema,
+        ISerializer serializer,
+        Guid memberId
+    )
     {
         var follows = new List<Follow>();
         try
@@ -76,10 +84,7 @@ public sealed class PostgresFollowerCountWarp(string connection, string schema)
             await using var rows = await command.ExecuteReaderAsync();
             while (await rows.ReadAsync())
                 follows.Add(
-                    new SystemTextJson<Follow>()
-                        .Entity(
-                            rows.GetString(0)
-                        )
+                    serializer.FromJson<Follow>(rows, 0)
                 );
         }
         // A table holds the entities of its kind from the first one stored; before that, there are none.
