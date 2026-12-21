@@ -1,4 +1,5 @@
 using Apia.Identity;
+using Apia.Kinds;
 using Apia.Memory;
 using Apia.Memory.Entities;
 
@@ -8,13 +9,17 @@ namespace Apia.Memory.Blobs;
 public sealed class AllBlobEntities<TDetails>(IIdentity<TDetails> identity, IContents contents, IRecall inner)
     : IAllEntities
 {
+    private readonly ComparedOwnKind<IEntities<IBlob<TDetails>>> blobsKind = new();
+
     public IEntities<T> Entities<T>() =>
-        // The interface is open to any entity and this class is made for one, so the type alone links the two.
-#pragma warning disable STRICT1021
-        typeof(T) == typeof(IBlob<TDetails>)
-            ? (IEntities<T>)Blobs()
-            : inner.Entities<T>();
-#pragma warning restore STRICT1021
+        blobsKind.Value(
+            this,
+            static entities => entities.Blobs(),
+            static entities => entities.Inner<T>()
+        );
+
+    /// <summary>The entities of the given recall.</summary>
+    private IEntities<T> Inner<T>() => inner.Entities<T>();
 
     /// <summary>The blobs, their details and locations kept as entities of the recall.</summary>
     private IEntities<IBlob<TDetails>> Blobs() =>

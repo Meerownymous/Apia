@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Apia.Kinds;
 using Apia.Memory.Entities;
 
 namespace Apia.Memory.Store;
@@ -9,6 +10,7 @@ namespace Apia.Memory.Store;
 /// </summary>
 public sealed class FilteringByConditionStores<TEntity>(IStores inner) : IStores
 {
+    private readonly ComparedOwnKind<IStore<TEntity>> storeKind = new();
     private readonly Lazy<IStore<TEntity>> filteringStore = new(() =>
         new FilteringByConditionStore(
             inner.Store<TEntity>()
@@ -16,12 +18,14 @@ public sealed class FilteringByConditionStores<TEntity>(IStores inner) : IStores
     );
 
     public IStore<T> Store<T>() =>
-        // The interface is open to any entity and this class is made for one, so the type alone links the two.
-#pragma warning disable STRICT1021
-        typeof(T) == typeof(TEntity)
-            ? (IStore<T>)filteringStore.Value
-            : inner.Store<T>();
-#pragma warning restore STRICT1021
+        storeKind.Value(
+            this,
+            static stores => stores.filteringStore.Value,
+            static stores => stores.Inner<T>()
+        );
+
+    /// <summary>The inner store of another entity.</summary>
+    private IStore<T> Inner<T>() => inner.Store<T>();
 
     /// <summary>
     /// The given store, read by the parts of a condition in Apia's condition language, the others tested in the app over

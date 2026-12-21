@@ -1,3 +1,4 @@
+using Apia.Kinds;
 using OneOf;
 
 namespace Apia.Memory.Store;
@@ -9,13 +10,18 @@ public sealed class ChangeStagingStoresWith<TChangeSet, TEntity>(
 )
     : IChangeStagingStores<TChangeSet>
 {
+    private readonly ComparedOwnKind<IStore<TEntity>> storeKind = new();
+
     public OneOf<IStore<T>, None> Store<T>(TChangeSet changeSet) =>
-        typeof(T) == typeof(TEntity)
-            ? OneOf<IStore<T>, None>.FromT0(
-                // The interface is open to any entity and this class is made for one, so the type alone links the two.
-#pragma warning disable STRICT1021
-                (IStore<T>)changeSetAsStore(changeSet)
-#pragma warning restore STRICT1021
-            )
-            : inner.Store<T>(changeSet);
+        storeKind.Answer(
+            (Stores: this, ChangeSet: changeSet),
+            static asked => asked.Stores.Own(asked.ChangeSet),
+            static asked => asked.Stores.Inner<T>(asked.ChangeSet)
+        );
+
+    /// <summary>The store of the one more entity, made for the change set.</summary>
+    private IStore<TEntity> Own(TChangeSet changeSet) => changeSetAsStore(changeSet);
+
+    /// <summary>The inner store of another entity, where there is one.</summary>
+    private OneOf<IStore<T>, None> Inner<T>(TChangeSet changeSet) => inner.Store<T>(changeSet);
 }

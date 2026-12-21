@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Apia.Identity;
+using Apia.Kinds;
 using Apia.Memory;
 using Apia.Memory.Blueprint;
 using Apia.Memory.Branch.Counts;
@@ -20,13 +21,20 @@ public sealed class ConditionNotingFeature(List<string> askedConditions) : IFeat
     /// <summary>The given stores, whose store of the entity notes the conditions of every narrowed read.</summary>
     private sealed class ConditionNotingStores<TEntity>(IStores inner, List<string> askedConditions) : IStores
     {
+        private readonly ComparedOwnKind<IStore<TEntity>> storeKind = new();
+
         public IStore<T> Store<T>() =>
-            // The interface is open to any entity and this class is made for one, so the type alone links the two.
-#pragma warning disable STRICT1021
-            typeof(T) == typeof(TEntity)
-                ? (IStore<T>)(IStore<TEntity>)new ConditionNotingStore<TEntity>(inner.Store<TEntity>(), askedConditions)
-                : inner.Store<T>();
-#pragma warning restore STRICT1021
+            storeKind.Value(
+                this,
+                static stores => stores.NotingStore(),
+                static stores => stores.Inner<T>()
+            );
+
+        /// <summary>The store of the entity, noting the conditions of every narrowed read.</summary>
+        private IStore<TEntity> NotingStore() => new ConditionNotingStore<TEntity>(inner.Store<TEntity>(), askedConditions);
+
+        /// <summary>The inner store of another entity.</summary>
+        private IStore<T> Inner<T>() => inner.Store<T>();
     }
 
     /// <summary>The given store, noting the conditions of every narrowed read as one text.</summary>
