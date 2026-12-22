@@ -10,6 +10,7 @@ namespace Apia.Memory.Blobs;
 /// </summary>
 public sealed class BlobMemory<TDetails> : MemoryEnvelope
 {
+    /// <summary>The given memory, which keeps the raw data of its blobs in the contents.</summary>
     public BlobMemory(IContents contents, IIdentity<TDetails> identity, IMemory inner)
         : this(
             new PresetKindValues<Func<IRecall, IEntities<IBlob<TDetails>>>>(recall =>
