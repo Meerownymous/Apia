@@ -4,14 +4,16 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 
 ## Conventions
 
-- **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies. The title is an order that begins with its verb (`docs/writing.md`, Forms).
-- **Read an issue**: `gh issue view <number> --comments`, filtering comments by `jq` and also fetching labels.
-- **List issues**: `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'` with appropriate `--label` and `--state` filters.
-- **Comment on an issue**: `gh issue comment <number> --body "..."`
-- **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
-- **Close**: `gh issue close <number> --comment "..."`
+| Operation | Command |
+| --- | --- |
+| Create an issue | `gh issue create --title "..." --body "..."`, with a heredoc for a body of several lines. The title is an order that begins with its verb (`docs/writing.md`, Forms). |
+| Read an issue | `gh issue view <number> --comments`, filtering comments by `jq` and also fetching labels. |
+| List issues | `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] \| {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'` with appropriate `--label` and `--state` filters. |
+| Comment on an issue | `gh issue comment <number> --body "..."` |
+| Apply / remove labels | `gh issue edit <number> --add-label "..."` / `--remove-label "..."` |
+| Close | `gh issue close <number> --comment "..."` |
 
-An issue's body states the situation, then `## Why`: what goes wrong today and what the change gains. `## Wish` with its goal first, and `## Done when` follow. A pull request states `## What`, `## Why` and `## Verified`. `docs/writing.md` holds the form and the limit of both; run `scripts/prose-check issue <file>` or `scripts/prose-check pr <file>` on the body and `scripts/prose-check title "<title>"` on the title before `gh` sends them.
+An issue's body opens with its goal on a line of its own, `**Goal:** …`, then `## Why` in relation to the goal, `## Today` and `## Done when`. A pull request states `## What`, `## Why` and `## Verified`. `docs/writing.md` holds the form and the limit of both; run `scripts/prose-check issue <file>` or `scripts/prose-check pr <file>` on the body and `scripts/prose-check title "<title>"` on the title before `gh` sends them.
 
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
 
@@ -29,8 +31,8 @@ GitHub shares one number space across issues and PRs, so a bare `#42` may be eit
 
 ## When a skill says "publish to the issue tracker"
 
-Create a GitHub issue. Its body takes the form of `docs/writing.md`, whatever template the skill brings: the situation, `## Why`,
-`## Wish` with its goal first, and `## Done when`, in 150 words. Run `scripts/prose-check issue` on the body before
+Create a GitHub issue. Its body takes the form of `docs/writing.md`, whatever template the skill brings: the line `**Goal:** …`,
+`## Why`, `## Today` and `## Done when`, in 150 words. Run `scripts/prose-check issue` on the body before
 `gh` sends it.
 
 ## When a skill says "fetch the relevant ticket"

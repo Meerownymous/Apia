@@ -21,7 +21,7 @@ the commits of its base alone.
 | Doc comment | one sentence | 25 words |
 | Commit message | an order that begins with its verb | 20 words |
 | Issue title | an order that begins with its verb | 15 words |
-| Issue | Situation, `## Why`, `## Wish` with its goal first, `## Done when` | 150 words |
+| Issue | `**Goal:** …`, `## Why` in relation to the goal, `## Today`, `## Done when` | 150 words |
 | Pull request title | an order that begins with its verb, with what it changes and what that reaches | 15 words |
 | Pull request | `## What`, `## Why`, `## Verified` | 120 words |
 | ADR | `## Decision`, `## Why`, `## Consequences`, `## Rejected` | 250 words |
@@ -32,8 +32,8 @@ the commits of its base alone.
 Code blocks, tables and links count for nothing. An ADR that describes a format on disk or a measurement keeps that
 in a block `## Format` or `## Measured`, which is free of the limit.
 
-The goal of an issue is a line of its own, `**Goal:** …`, which says what is reached once the issue is done. An issue
-that is part of work across several repos names the goal they share.
+An issue opens with its goal, a line of its own, `**Goal:** …`, which says what is reached once the issue is done.
+An issue that is part of work across several repos names the goal they share.
 
 ## Doc comment
 
