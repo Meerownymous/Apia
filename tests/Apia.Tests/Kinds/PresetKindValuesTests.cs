@@ -41,4 +41,21 @@ public sealed class PresetKindValuesTests
             values.Value("second", static text => new Uri($"https://apia.example/{text}"))
         );
     }
+
+    [Fact]
+    public void KeptValue_AnswersThePreset_ForItsKind() =>
+        Assert.Equal(
+            "preset",
+            new PresetKindValues<string>("preset")
+                .KeptValue<string>()
+                .Match(kept => kept, _ => string.Empty)
+        );
+
+    [Fact]
+    public void KeptValue_AnswersNone_ForAnotherKind() =>
+        Assert.True(
+            new PresetKindValues<string>("preset")
+                .KeptValue<Uri>()
+                .Match(_ => false, none => true)
+        );
 }

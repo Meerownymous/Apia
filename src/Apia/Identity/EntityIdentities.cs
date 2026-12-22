@@ -10,8 +10,8 @@ namespace Apia.Identity;
 /// </summary>
 public sealed class EntityIdentities<TEntity>(Expression<Func<TEntity, Guid>> member) : IIdentities
 {
-    private readonly PresetKindValues<Lazy<OneOf<EntityId<TEntity>, None>>> ids = new(
-        new Lazy<OneOf<EntityId<TEntity>, None>>(() =>
+    private readonly PresetKindValues<Lazy<EntityId<TEntity>>> ids = new(
+        new Lazy<EntityId<TEntity>>(() =>
             CompiledId(
                 OwnMember(member)
             )
@@ -19,10 +19,8 @@ public sealed class EntityIdentities<TEntity>(Expression<Func<TEntity, Guid>> me
     );
 
     public OneOf<EntityId<T>, None> Identity<T>() =>
-        ids.Value(
-            typeof(T),
-            static sought => new Lazy<OneOf<EntityId<T>, None>>(() => new None(sought))
-        ).Value;
+        ids.KeptValue<Lazy<EntityId<T>>>()
+            .Match<OneOf<EntityId<T>, None>>(id => id.Value, _ => new None(typeof(T)));
 
     /// <summary>The id that the member holds.</summary>
     private static EntityId<TEntity> CompiledId(Expression<Func<TEntity, Guid>> member) => new(member, member.Compile());

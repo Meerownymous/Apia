@@ -82,8 +82,6 @@ public sealed class EntityBlueprint<TEntity> : IBlueprint
     public IMemory Imprinted(IMemory memory) => feature.Imprinted<TEntity>(identities, memory);
 
     public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
-        imprints.Value<Func<IStore<T>, ICountedReads, ICommitCounts, IStore<T>>, IIndexes>(
-            indexes,
-            static _ => static (other, _, _) => other
-        )(store, reads, counts);
+        imprints.KeptValue<Func<IStore<T>, ICountedReads, ICommitCounts, IStore<T>>>()
+            .Match(imprint => imprint(store, reads, counts), _ => store);
 }

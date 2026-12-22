@@ -22,10 +22,8 @@ public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, objec
     );
 
     public IReadOnlyList<EntityIndex<T>> Of<T>() =>
-        own.Value(
-            new EmptyIndexes(),
-            static others => new Lazy<IReadOnlyList<EntityIndex<T>>>(others.Of<T>)
-        ).Value;
+        own.KeptValue<Lazy<IReadOnlyList<EntityIndex<T>>>>()
+            .Match(entityIndexes => entityIndexes.Value, _ => []);
 
     /// <summary>The members the index holds, in the order it names them.</summary>
     private static IReadOnlyList<MemberInfo> Members(Expression<Func<TEntity, object>> index) =>

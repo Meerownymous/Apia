@@ -1,7 +1,9 @@
 using Apia.Identity;
+using Apia.Kinds;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
+using Apia.Memory.Entities;
 using OneOf;
 
 namespace Apia.Memory.Blobs;
@@ -10,14 +12,17 @@ namespace Apia.Memory.Blobs;
 /// The given branch, which saves and deletes blobs as well; details saved by themselves keep their blob's raw data.
 /// </summary>
 /// <remarks>Details saved without a committed or saved blob throw InvalidOperationException.</remarks>
-public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails> identity, IBranch inner)
+public sealed class BlobBranch<TDetails>(
+    PresetKindValues<Func<IRecall, IEntities<IBlob<TDetails>>>> recallAsBlobs,
+    IContents contents,
+    IIdentity<TDetails> identity,
+    IBranch inner
+)
     : IBranch
 {
-    // Every read of the branch passes here, so what stands around its entities is made once.
-    private readonly Lazy<IRecall> recall = new(() => new BlobRecall<TDetails>(identity, contents, inner.Recall()));
     private bool hasRead;
 
-    public IRecall Recall() => recall.Value;
+    public IRecall Recall() => new BlobRecall<TDetails>(recallAsBlobs, inner.Recall());
 
     public Task Save<T>(T entity) =>
         // The interface is open to any entity and this class is made for one, so the type alone links the two.

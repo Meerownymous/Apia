@@ -1,3 +1,5 @@
+using OneOf;
+
 namespace Apia.Kinds;
 
 /// <summary>Values of many kinds, each made on its first ask and answered to every later one.</summary>
@@ -21,6 +23,22 @@ public sealed class KeptKindValues : IKindValues
             stateAsValue
         );
 
+    public OneOf<TValue, None> KeptValue<TValue>()
+        where TValue : notnull =>
+        KeptValue<TValue>(
+            Volatile.Read(ref kept[0].Values)
+        );
+
+    /// <summary>The value of its kind among the values, or None where they hold none.</summary>
+    private static OneOf<TValue, None> KeptValue<TValue>((nint Kind, object Value)[] values)
+        where TValue : notnull
+    {
+        var place = Place(values, typeof(TValue).TypeHandle.Value);
+        return place < values.Length
+            ? OfKind<TValue>(values[place].Value)
+            : new None(typeof(TValue));
+    }
+
     /// <summary>The value of its kind among the values, or the one made from the state where they hold none.</summary>
     private TValue Found<TValue, TState>((nint Kind, object Value)[] values, TState state, Func<TState, TValue> stateAsValue)
         where TValue : notnull
@@ -28,18 +46,21 @@ public sealed class KeptKindValues : IKindValues
         // A kind is known by its handle in the runtime, which a shared generic method reads faster than its Type.
         var kind = typeof(TValue).TypeHandle.Value;
         var place = Place(values, kind);
+        return OfKind<TValue>(
+            place < values.Length
+                ? values[place].Value
+                : Kept(
+                    (kind, stateAsValue(state))
+                )
+        );
+    }
+
+    /// <summary>The kept value as its kind.</summary>
+    private static TValue OfKind<TValue>(object value) =>
         // The one place that casts a value back: each value is kept under its own kind, so it is of the kind asked.
 #pragma warning disable STRICT1021
-        return (TValue)
-            (
-                place < values.Length
-                    ? values[place].Value
-                    : Kept(
-                        (kind, stateAsValue(state))
-                    )
-            );
+        (TValue)value;
 #pragma warning restore STRICT1021
-    }
 
     /// <summary>The value kept under the kind of the given one, which is that one where the kind had none yet.</summary>
     private object Kept((nint Kind, object Value) value)
