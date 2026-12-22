@@ -7,6 +7,7 @@ using Weasel.Postgresql;
 namespace Apia.Postgres;
 
 /// <summary>A lock on every stored row among the ids of one table, taken in the order Postgres sorts ids in.</summary>
+// Queued as plain SQL, the lock would leave its row to the next operation, which reads it as its own answer.
 public sealed class RowLockingOperation(IDocumentType mapping, Guid[] ids) : IStorageOperation
 {
     // Marten's interface asks for the property; it names the entities whose table is locked.

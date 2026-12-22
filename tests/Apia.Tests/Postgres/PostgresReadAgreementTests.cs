@@ -11,29 +11,23 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>What every read and every commit of a Postgres memory sees of soft deletes and hierarchies.</summary>
-public sealed class PostgresVisibilityTests
+/// <summary>How every read and every commit of a Postgres memory agree on soft deletes and hierarchies.</summary>
+public sealed class PostgresReadAgreementTests
 {
     [SkippableFact]
     public async Task Entity_IsNotFound_AfterASoftDelete()
     {
         using var documents = new ExampleDocumentStore(
-            new PostgresServer()
-                .ConnectionString(),
-            $"apia_{Guid.NewGuid():N}",
+            new PostgresServer(),
             options =>
                 options.Schema.For<Post>()
                     .SoftDeleted()
         );
-        var memory = new MediaPostgresMemory(documents);
+        var memory = new ExamplePostgresMemory(documents);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         await new Seed<Post>(post)
             .Plant(memory);
-        await using (var deleting = documents.LightweightSession())
-        {
-            deleting.Delete<Post>(post.PostId);
-            await deleting.SaveChangesAsync();
-        }
+        await memory.CommitOrThrow(branch => branch.Delete<Post>(post.PostId));
 
         Assert.IsType<NotFound>(
             (
@@ -48,22 +42,16 @@ public sealed class PostgresVisibilityTests
     public async Task Versions_LeaveOutASoftDeletedEntity()
     {
         using var documents = new ExampleDocumentStore(
-            new PostgresServer()
-                .ConnectionString(),
-            $"apia_{Guid.NewGuid():N}",
+            new PostgresServer(),
             options =>
                 options.Schema.For<Post>()
                     .SoftDeleted()
         );
-        var memory = new MediaPostgresMemory(documents);
+        var memory = new ExamplePostgresMemory(documents);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         await new Seed<Post>(post)
             .Plant(memory);
-        await using (var deleting = documents.LightweightSession())
-        {
-            deleting.Delete<Post>(post.PostId);
-            await deleting.SaveChangesAsync();
-        }
+        await memory.CommitOrThrow(branch => branch.Delete<Post>(post.PostId));
         await using var session = documents.LightweightSession();
 
         Assert.Empty(
@@ -76,14 +64,12 @@ public sealed class PostgresVisibilityTests
     public async Task Commit_IsStale_WhenAnEntityItReadWasSoftDeletedSince()
     {
         using var documents = new ExampleDocumentStore(
-            new PostgresServer()
-                .ConnectionString(),
-            $"apia_{Guid.NewGuid():N}",
+            new PostgresServer(),
             options =>
                 options.Schema.For<Post>()
                     .SoftDeleted()
         );
-        var memory = new MediaPostgresMemory(documents);
+        var memory = new ExamplePostgresMemory(documents);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         await new Seed<Post>(post)
             .Plant(memory);
@@ -93,11 +79,7 @@ public sealed class PostgresVisibilityTests
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "answer", 0, DateTime.UnixEpoch)
         );
-        await using (var deleting = documents.LightweightSession())
-        {
-            deleting.Delete<Post>(post.PostId);
-            await deleting.SaveChangesAsync();
-        }
+        await memory.CommitOrThrow(deleting => deleting.Delete<Post>(post.PostId));
 
         Assert.Equal(
             [new Changed(typeof(Post), post.PostId)],
@@ -112,14 +94,12 @@ public sealed class PostgresVisibilityTests
     public async Task Commit_RestoresASoftDeletedEntity_WhenItSavesItsId(int savedCount)
     {
         using var documents = new ExampleDocumentStore(
-            new PostgresServer()
-                .ConnectionString(),
-            $"apia_{Guid.NewGuid():N}",
+            new PostgresServer(),
             options =>
                 options.Schema.For<Post>()
                     .SoftDeleted()
         );
-        var memory = new MediaPostgresMemory(documents);
+        var memory = new ExamplePostgresMemory(documents);
         var posts = Enumerable.Range(0, savedCount)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToArray();
@@ -149,22 +129,16 @@ public sealed class PostgresVisibilityTests
     public async Task Commit_RestoresAnEntity_AndLeavesNoRowInThePartitionOfDeletedOnes()
     {
         using var documents = new ExampleDocumentStore(
-            new PostgresServer()
-                .ConnectionString(),
-            $"apia_{Guid.NewGuid():N}",
+            new PostgresServer(),
             options =>
                 options.Schema.For<Post>()
                     .SoftDeletedWithPartitioning()
         );
-        var memory = new MediaPostgresMemory(documents);
+        var memory = new ExamplePostgresMemory(documents);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         await new Seed<Post>(post)
             .Plant(memory);
-        await using (var deleting = documents.LightweightSession())
-        {
-            deleting.Delete<Post>(post.PostId);
-            await deleting.SaveChangesAsync();
-        }
+        await memory.CommitOrThrow(branch => branch.Delete<Post>(post.PostId));
         await new Seed<Post>(post)
             .Plant(memory);
         await using var session = documents.LightweightSession();
@@ -181,22 +155,16 @@ public sealed class PostgresVisibilityTests
     public async Task Commit_RestoresAnEntity_ThatItReadAsAbsent()
     {
         using var documents = new ExampleDocumentStore(
-            new PostgresServer()
-                .ConnectionString(),
-            $"apia_{Guid.NewGuid():N}",
+            new PostgresServer(),
             options =>
                 options.Schema.For<Post>()
                     .SoftDeleted()
         );
-        var memory = new MediaPostgresMemory(documents);
+        var memory = new ExamplePostgresMemory(documents);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         await new Seed<Post>(post)
             .Plant(memory);
-        await using (var deleting = documents.LightweightSession())
-        {
-            deleting.Delete<Post>(post.PostId);
-            await deleting.SaveChangesAsync();
-        }
+        await memory.CommitOrThrow(branch => branch.Delete<Post>(post.PostId));
         var branch = memory.NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
@@ -215,9 +183,7 @@ public sealed class PostgresVisibilityTests
     public async Task Write_RestoresTheDocumentOfItsTenantAlone()
     {
         using var documents = new ExampleDocumentStore(
-            new PostgresServer()
-                .ConnectionString(),
-            $"apia_{Guid.NewGuid():N}",
+            new PostgresServer(),
             options =>
                 options.Schema.For<Post>()
                     .MultiTenanted()
@@ -253,17 +219,9 @@ public sealed class PostgresVisibilityTests
     [SkippableFact]
     public async Task Entity_IsNotFound_UnderTheIdOfASiblingSubclass()
     {
-        using var documents = new ExampleDocumentStore(
+        var memory = new MediaPostgresMemory(
             new PostgresServer()
-                .ConnectionString(),
-            $"apia_{Guid.NewGuid():N}",
-            options =>
-                options.Schema.For<Medium>()
-                    .Identity(medium => medium.MediumId)
-                    .AddSubClass<Photo>()
-                    .AddSubClass<Clip>()
         );
-        var memory = new MediaPostgresMemory(documents);
         var clip = new Clip(Guid.NewGuid());
         await new Seed<Clip>(clip)
             .Plant(memory);
@@ -280,17 +238,9 @@ public sealed class PostgresVisibilityTests
     [SkippableFact]
     public async Task Entity_GivesTheStoredSubclass_WhenReadAsItsBase()
     {
-        using var documents = new ExampleDocumentStore(
+        var memory = new MediaPostgresMemory(
             new PostgresServer()
-                .ConnectionString(),
-            $"apia_{Guid.NewGuid():N}",
-            options =>
-                options.Schema.For<Medium>()
-                    .Identity(medium => medium.MediumId)
-                    .AddSubClass<Photo>()
-                    .AddSubClass<Clip>()
         );
-        var memory = new MediaPostgresMemory(documents);
         var clip = new Clip(Guid.NewGuid());
         await new Seed<Clip>(clip)
             .Plant(memory);
@@ -306,17 +256,9 @@ public sealed class PostgresVisibilityTests
     [SkippableFact]
     public async Task Commit_NamesTheSubclassItRead_WhenAnotherBranchHasWrittenIt()
     {
-        using var documents = new ExampleDocumentStore(
+        var memory = new MediaPostgresMemory(
             new PostgresServer()
-                .ConnectionString(),
-            $"apia_{Guid.NewGuid():N}",
-            options =>
-                options.Schema.For<Medium>()
-                    .Identity(medium => medium.MediumId)
-                    .AddSubClass<Photo>()
-                    .AddSubClass<Clip>()
         );
-        var memory = new MediaPostgresMemory(documents);
         var photo = new Photo(Guid.NewGuid());
         await new Seed<Photo>(photo)
             .Plant(memory);
@@ -337,17 +279,9 @@ public sealed class PostgresVisibilityTests
     [SkippableFact]
     public async Task Commit_IsStale_WhenASiblingSubclassTookTheIdItRead()
     {
-        using var documents = new ExampleDocumentStore(
+        var memory = new MediaPostgresMemory(
             new PostgresServer()
-                .ConnectionString(),
-            $"apia_{Guid.NewGuid():N}",
-            options =>
-                options.Schema.For<Medium>()
-                    .Identity(medium => medium.MediumId)
-                    .AddSubClass<Photo>()
-                    .AddSubClass<Clip>()
         );
-        var memory = new MediaPostgresMemory(documents);
         var photo = new Photo(Guid.NewGuid());
         await new Seed<Photo>(photo)
             .Plant(memory);
@@ -361,6 +295,102 @@ public sealed class PostgresVisibilityTests
 
         Assert.IsType<Stale>(
             (await branch.Commit()).Value
+        );
+    }
+
+    [SkippableFact]
+    public async Task Commit_IsStale_WhenAForeignKeySortsItsWrites_AndItsReadWasSoftDeleted()
+    {
+        using var documents = new ExampleDocumentStore(
+            new PostgresServer(),
+            options =>
+                options.Schema.For<Post>()
+                    .SoftDeleted()
+                    .ForeignKey<User>(post => post.AuthorId)
+        );
+        var memory = new ExamplePostgresMemory(documents);
+        var user = new User(Guid.NewGuid(), "ada");
+        var post = new Post(Guid.NewGuid(), user.UserId, "post", 0, DateTime.UnixEpoch);
+        await memory.CommitOrThrow(async planting =>
+        {
+            await planting.Save(user);
+            await planting.Save(post);
+        });
+        var branch = memory.NewBranch();
+        await branch.Entities<Post>()
+            .Entity(post.PostId);
+        await branch.Save(user);
+        await branch.Save(post);
+        await memory.CommitOrThrow(deleting => deleting.Delete<Post>(post.PostId));
+
+        Assert.Equal(
+            [new Changed(typeof(Post), post.PostId)],
+            (await branch.Commit())
+                .Match(_ => [], stale => stale.Changes)
+        );
+    }
+
+    [SkippableFact]
+    public async Task Commit_RemovesAnEntityItRead_WhenAForeignKeySortsItsWrites()
+    {
+        using var documents = new ExampleDocumentStore(
+            new PostgresServer(),
+            options =>
+                options.Schema.For<Post>()
+                    .SoftDeleted()
+                    .ForeignKey<User>(post => post.AuthorId)
+        );
+        var memory = new ExamplePostgresMemory(documents);
+        var user = new User(Guid.NewGuid(), "ada");
+        var post = new Post(Guid.NewGuid(), user.UserId, "post", 0, DateTime.UnixEpoch);
+        await memory.CommitOrThrow(async planting =>
+        {
+            await planting.Save(user);
+            await planting.Save(post);
+        });
+        var branch = memory.NewBranch();
+        await branch.Entities<Post>()
+            .Entity(post.PostId);
+        await branch.Save(user);
+        await branch.Delete<Post>(post.PostId);
+
+        Assert.IsType<Committed>(
+            (
+                await branch.Commit()
+            ).Value
+        );
+    }
+
+    [SkippableFact]
+    public async Task Commit_SavesAnEntity_WhoseIdHasALiveRowAndADeletedOne()
+    {
+        using var documents = new ExampleDocumentStore(
+            new PostgresServer(),
+            options =>
+                options.Schema.For<Post>()
+                    .SoftDeletedWithPartitioning()
+        );
+        var memory = new ExamplePostgresMemory(documents);
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
+        await using (var duplicating = documents.LightweightSession())
+        {
+            duplicating.Store(post);
+            await duplicating.SaveChangesAsync();
+            duplicating.Delete<Post>(post.PostId);
+            await duplicating.SaveChangesAsync();
+            duplicating.Store(post);
+            await duplicating.SaveChangesAsync();
+        }
+        await new Seed<Post>(post with { Content = "rewritten" })
+            .Plant(memory);
+
+        Assert.Equal(
+            "rewritten",
+            (
+                await memory.Recall()
+                    .Entities<Post>()
+                    .EntityOrThrow(post.PostId)
+            ).Content
         );
     }
 }

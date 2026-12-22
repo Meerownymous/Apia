@@ -18,16 +18,20 @@ A read by id, the versions and the check of a commit leave out what Marten's own
   of the deletion away.
 - A stale commit names the class the branch read, where it named the root of the hierarchy.
 
+This amends [ADR-0026](0026-a-commit-removes-and-erases-many-entities-together.md): a read, a check and a
+restoration spell the filters themselves.
+
 ## Why
 
-We do not want a branch to build on a document that someone has deleted. We do not want `Entity(id)` and `All()` to
-disagree about one id.
+We do not want a branch to build on a document that someone has deleted.
 
 ## Consequences
 
-- `VisibilityClauses` holds the filters once, for each statement that Apia writes itself.
+- `MartenFilterClauses` holds the filters of deletions and subclasses once, for each read and check that Apia writes itself.
 - A soft delete keeps the version of its row. The commit is `Stale` because the row is filtered out.
 - An entity that Marten deletes for good, and one without subclasses, sends the same statements as before.
+- In a store with foreign keys, Marten sorts a batch, deletions first. So a commit checks its reads ahead of it: one round
+  trip more for each entity it read.
 - A save under the id of a sibling subclass still replaces that document.
 
 ## Rejected

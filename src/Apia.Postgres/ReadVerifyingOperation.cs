@@ -41,7 +41,7 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, R
         }
         builder.Append(
             string.Concat(
-                new VisibilityClauses(mapping, entity)
+                new MartenFilterClauses(mapping, entity)
             )
         );
         // The answer is one row: Npgsql loses count of its prepared statements where a batch fails between two rows.

@@ -1,26 +1,26 @@
 using Apia.Memory;
 using Apia.Memory.Blueprint;
-using Apia.Memory.Store;
-using Apia.Postgres;
-using Apia.Query;
+using Apia.Test.Shared.Databases;
 using Apia.Tests.Entities;
-using Marten;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>A memory over the Marten store that keeps posts, comments, media, photos and clips.</summary>
-public sealed class MediaPostgresMemory(IDocumentStore documents)
+/// <summary>A memory on the server that keeps media, photos and clips in one table of a document hierarchy.</summary>
+public sealed class MediaPostgresMemory(IServer server)
     : MemoryEnvelope(
-        new PostgresMemory(
-            documents,
-            new EmptyWarps(),
-            new ProcessGuard(
-                new SemaphoreSlim(4, 4)
+        new ExamplePostgresMemory(
+            new ExampleDocumentStore(
+                server,
+                options =>
+                    options.Schema.For<Medium>()
+                        .Identity(medium => medium.MediumId)
+                        .AddSubClass<Photo>()
+                        .AddSubClass<Clip>()
             ),
-            new EntityBlueprint<Post>(post => post.PostId),
-            new EntityBlueprint<Comment>(comment => comment.CommentId),
-            new EntityBlueprint<Medium>(medium => medium.MediumId),
-            new EntityBlueprint<Photo>(photo => photo.MediumId),
-            new EntityBlueprint<Clip>(clip => clip.MediumId)
+            new JoinedBlueprint(
+                new EntityBlueprint<Medium>(medium => medium.MediumId),
+                new EntityBlueprint<Photo>(photo => photo.MediumId),
+                new EntityBlueprint<Clip>(clip => clip.MediumId)
+            )
         )
     );

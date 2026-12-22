@@ -591,17 +591,15 @@ public sealed class PostgresStoreTests
     }
 
     [SkippableFact]
-    public async Task Commit_ComparesAReadPost_BehindManySavedComments()
+    public async Task Commit_NamesAMovedPost_BehindManySavedComments()
     {
         using var documents = new ExampleDocumentStore(
-            new PostgresServer()
-                .ConnectionString(),
-            $"apia_{Guid.NewGuid():N}",
+            new PostgresServer(),
             options =>
                 options.Schema.For<Comment>()
                     .Identity(comment => comment.CommentId)
         );
-        var memory = new MediaPostgresMemory(documents);
+        var memory = new ExamplePostgresMemory(documents);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         await new Seed<Post>(post)
             .Plant(memory);
@@ -612,12 +610,13 @@ public sealed class PostgresStoreTests
             );
         await branch.Entities<Post>()
             .Entity(post.PostId);
-        await branch.Save(post with { Content = "rewritten" });
+        await new Seed<Post>(post with { Content = "rewritten" })
+            .Plant(memory);
 
-        Assert.IsType<Committed>(
-            (
-                await branch.Commit()
-            ).Value
+        Assert.Equal(
+            [new Changed(typeof(Post), post.PostId)],
+            (await branch.Commit())
+                .Match(_ => [], stale => stale.Changes)
         );
     }
 }
