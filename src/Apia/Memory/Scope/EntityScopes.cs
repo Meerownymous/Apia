@@ -1,5 +1,4 @@
 using System.Linq.Expressions;
-using Apia.Kinds;
 using Apia.Memory.Blobs;
 using OneOf;
 
@@ -8,8 +7,6 @@ namespace Apia.Memory.Scope;
 /// <summary>Scopes that cover one entity, and its blobs as well.</summary>
 public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
 {
-    private readonly PresetKindValues<IScope<TEntity>> scopes = new(scope);
-
     /// <summary>Scopes of one entity whose entities may be read, saved and removed where they meet the statement.</summary>
     public EntityScopes(Expression<Func<TEntity, bool>> statement)
         : this(
@@ -40,12 +37,20 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
     }
 
     public OneOf<IScope<T>, None> Scope<T>() =>
-        scopes.KeptValue<IScope<T>>()
-            .Match(
-                // C# converts no interface to a union by itself, so the scope found takes FromT0.
-                static own => OneOf<IScope<T>, None>.FromT0(own),
-                _ => BlobsScope<T>()
-            );
+        // Scopes are made for each request, so a map of their one value would cost more than it answers.
+        typeof(T) == typeof(TEntity)
+            // C# converts no interface to a union by itself, so the scope found takes FromT0.
+            ? OneOf<IScope<T>, None>.FromT0(
+                OwnScope<T>()
+            )
+            : BlobsScope<T>();
+
+    /// <summary>The scope of the entity, as that of the kind asked.</summary>
+    private IScope<T> OwnScope<T>() =>
+        // The interface is open to any entity and this class is made for one, so the type alone links the two.
+#pragma warning disable STRICT1021
+        (IScope<T>)scope;
+#pragma warning restore STRICT1021
 
     /// <summary>The scope of the blobs of the entity, or None for any other kind.</summary>
     private OneOf<IScope<T>, None> BlobsScope<T>() =>
