@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text;
 using Apia.Memory;
 using Apia.File;
@@ -367,25 +366,12 @@ public sealed class FileCommitLogTests
     [Fact]
     public async Task State_Throws_WhereAWholeFrameHoldsAnUnknownLine()
     {
-        var directory = Directory.CreateDirectory(
-            Path.Combine(Path.GetTempPath(), $"apia-log-{Guid.NewGuid():N}")
-        ).FullName;
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-log-{Guid.NewGuid():N}");
         try
         {
             // As an earlier version wrote the removal of an entity whose directory has a tab in its name.
-            var line = $"R\tposts of a\ttab\tPost\t{Guid.NewGuid():N}\n";
-            var frame = $"H {1:D19} {line.Length:D19}\n{line}";
-            var checksum = Convert.ToHexString(
-                SHA256.HashData(
-                    Encoding.UTF8.GetBytes(frame)
-                ).AsSpan(0, 16)
-            );
-            await System.IO.File.WriteAllTextAsync(
-                Path.Combine(directory, ".apia.1.log"),
-                $"{0:D19}\n{frame}{checksum}\n"
-            );
             await Assert.ThrowsAsync<InvalidOperationException>(
-                new FileCommitLog(directory)
+                new OneFrameCommitLog(directory, $"R\tposts of a\ttab\tPost\t{Guid.NewGuid():N}")
                     .State
             );
         }
@@ -396,32 +382,43 @@ public sealed class FileCommitLogTests
     }
 
     [Fact]
-    public async Task State_KeepsAUsualPathAsItStands()
+    public async Task State_KeepsAUsualPathOfAnEarlierVersionAsItStands()
     {
-        var directory = Directory.CreateDirectory(
-            Path.Combine(Path.GetTempPath(), $"apia-log-{Guid.NewGuid():N}")
-        ).FullName;
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-log-{Guid.NewGuid():N}");
         try
         {
-            // As an earlier version wrote it.
-            var line = $"R\tC:\\new\\tenants 100%\tPost\t{Guid.NewGuid():N}\n";
-            var frame = $"H {1:D19} {line.Length:D19}\n{line}";
-            var checksum = Convert.ToHexString(
-                SHA256.HashData(
-                    Encoding.UTF8.GetBytes(frame)
-                ).AsSpan(0, 16)
-            );
-            await System.IO.File.WriteAllTextAsync(
-                Path.Combine(directory, ".apia.1.log"),
-                $"{0:D19}\n{frame}{checksum}\n"
-            );
             Assert.Equal(
                 ["C:\\new\\tenants 100%"],
                 (
-                    await new FileCommitLog(directory)
+                    await new OneFrameCommitLog(directory, $"R\tC:\\new\\tenants 100%\tPost\t{Guid.NewGuid():N}")
                         .State()
                 ).EntityLogs.Values
                     .Select(entity => entity.Directory)
+            );
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task Append_WritesAUsualPathAsItStands()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-log-{Guid.NewGuid():N}");
+        try
+        {
+            var log = new FileCommitLog(directory);
+            await log.Append(
+                await log.State(),
+                [new EntityRemoval("C:\\new\\tenants 100%", "Post", Guid.NewGuid())],
+                []
+            );
+            Assert.Contains(
+                "R\tC:\\new\\tenants 100%\tPost\t",
+                await System.IO.File.ReadAllTextAsync(
+                    (await log.State()).Log
+                )
             );
         }
         finally

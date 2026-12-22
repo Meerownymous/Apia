@@ -29,28 +29,28 @@ public sealed class StepLineFormat(ILineFormat<IReadOnlyList<string>> fieldsForm
     private static OneOf<OneOf<PendingMove, Erasure, Leftover>, None> Step(IReadOnlyList<string> fields) =>
         fields switch
         {
-            ["M", var pending, var target] => Known(new PendingMove(pending, target)),
+            ["M", var pending, var target] => AsAnswer(new PendingMove(pending, target)),
             ["E", var file, var offset, var length, var directory, var name, var generation]
-                when long.TryParse(offset, out var start) && int.TryParse(length, out var byteCount) && long.TryParse(generation, out var last) =>
-                Known(
+                when long.TryParse(offset, out var start) && int.TryParse(length, out var byteCount) && long.TryParse(generation, out var lastGeneration) =>
+                AsAnswer(
                     new Erasure(
                         file,
                         start,
                         byteCount,
-                        new Readers(directory, name, last)
+                        new Readers(directory, name, lastGeneration)
                     )
                 ),
             ["L", var file, var directory, var name, var generation]
-                when long.TryParse(generation, out var last) =>
-                Known(
+                when long.TryParse(generation, out var lastGeneration) =>
+                AsAnswer(
                     new Leftover(
                         file,
-                        new Readers(directory, name, last)
+                        new Readers(directory, name, lastGeneration)
                     )
                 ),
             _ => new None(typeof(OneOf<PendingMove, Erasure, Leftover>))
         };
 
-    /// <summary>The given step as an answer.</summary>
-    private static OneOf<OneOf<PendingMove, Erasure, Leftover>, None> Known(OneOf<PendingMove, Erasure, Leftover> step) => step;
+    /// <summary>The given step, as the case beside <see cref="None"/>.</summary>
+    private static OneOf<OneOf<PendingMove, Erasure, Leftover>, None> AsAnswer(OneOf<PendingMove, Erasure, Leftover> step) => step;
 }

@@ -25,9 +25,9 @@ a line into too many fields, and the reader skipped it. A carriage return lost e
 ## Consequences
 
 - A directory under a usual path opens as before, and its lines keep their bytes.
-- A directory whose path has a tab or a newline, written by an earlier version, throws. What it lost is not restored.
-- A damaged list of waiting steps throws at each commit, after the commit is stored.
-- A merge reads that list first, so it writes no file where the list is damaged.
+- A directory whose path has a tab, a newline or U+001B, written by an earlier version, is not supported. What it lost is not restored.
+- A commit reads the list of waiting steps first. A damaged list throws, and nothing of the commit is stored.
+- After a carriage return in the path, the list of an earlier version is damaged: reads go on, and commits throw.
 
 ## Rejected
 

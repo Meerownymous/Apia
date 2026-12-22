@@ -10,40 +10,30 @@ public sealed class FieldsLineFormat() : LineFormatEnvelope<IReadOnlyList<string
             fields.Select(Escaped)
         ),
     line =>
-        line.Contains(ESCAPE)
-            ? Fields(
+        line.Contains(ESCAPE_CHARACTER)
+            ? Unescaped(
                 line.Split('\t')
             )
             : line.Split('\t')
 )
 {
     // A control character, which no usual path holds. So a line that an earlier version wrote reads as it did there.
-    private const char ESCAPE = '\u001b';
-    // The letters behind an escape, each at the place of the character it stands for.
+    private const char ESCAPE_CHARACTER = '\u001b';
+    // The letters behind an escape character: e for itself, t for a tab, n for a newline, r for a carriage return.
     private const string ESCAPE_LETTERS = "etnr";
-    private const string ESCAPED_CHARACTERS = "\u001b\t\n\r";
 
-    /// <summary>The field with a letter behind an escape in place of each character that would end it.</summary>
+    /// <summary>The field with a letter behind an escape character for each character that would end it.</summary>
     private static string Escaped(string field) =>
-        // The escape itself goes first, so the ones added here stay as they are.
-        NeedsEscape(field)
-            ? ESCAPED_CHARACTERS
-                .Zip(ESCAPE_LETTERS)
-                .Aggregate(
-                    field,
-                    (text, escape) => text.Replace($"{escape.First}", $"{ESCAPE}{escape.Second}")
-                )
-            : field;
+        // The escape character itself goes first, so the ones added here stay as they are.
+        field.Replace("\u001b", "\u001be")
+            .Replace("\t", "\u001bt")
+            .Replace("\n", "\u001bn")
+            .Replace("\r", "\u001br");
 
-    /// <summary>Whether the field holds a character that a line cannot hold within a field.</summary>
-    private static bool NeedsEscape(string field) =>
-        field.AsSpan()
-            .IndexOfAny(ESCAPED_CHARACTERS) >= 0;
-
-    /// <summary>The fields as they were ahead of escaping, or <see cref="None"/> where an escape has no known letter.</summary>
-    private static OneOf<IReadOnlyList<string>, None> Fields(IReadOnlyList<string> escapedFields) =>
+    /// <summary>The fields these escaped ones spell, or <see cref="None"/> where an escape has no known letter.</summary>
+    private static OneOf<IReadOnlyList<string>, None> Unescaped(IReadOnlyList<string> escapedFields) =>
         escapedFields.All(field =>
-            field.Split(ESCAPE)
+            field.Split(ESCAPE_CHARACTER)
                 .Skip(1)
                 .All(part => part.Length > 0 && ESCAPE_LETTERS.Contains(part[0]))
         )
@@ -52,9 +42,10 @@ public sealed class FieldsLineFormat() : LineFormatEnvelope<IReadOnlyList<string
             : new None(typeof(IReadOnlyList<string>));
 
     /// <summary>The field with the character each escape stands for.</summary>
-    private static string Unescaped(string field) =>
-        string.Concat(
-            field.Split(ESCAPE)
-                .Select((part, at) => at == 0 ? part : $"{ESCAPED_CHARACTERS[ESCAPE_LETTERS.IndexOf(part[0])]}{part[1..]}")
-        );
+    private static string Unescaped(string escapedField) =>
+        // The escape character itself goes last, so none that it leaves is taken for an escape.
+        escapedField.Replace("\u001br", "\r")
+            .Replace("\u001bn", "\n")
+            .Replace("\u001bt", "\t")
+            .Replace("\u001be", "\u001b");
 }

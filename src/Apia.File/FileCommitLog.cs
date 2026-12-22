@@ -455,6 +455,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
     }
 
     /// <summary>How many bytes of an entity follow this line, zero where it names no save.</summary>
+    // The line is split as it stands, for an escape changes no length. A line with an unknown escape is thus still read.
     private static int BodyLength(ReadOnlySpan<byte> line) =>
         line.StartsWith("S\t"u8)
             ? BodyLength(
@@ -592,7 +593,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
                 saved =>
                 {
                     body.Write(
-                        AsBytes(
+                        WithLineBreak(
                             format.Line(
                                 [
                                     "S",
@@ -611,7 +612,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
                 },
                 removed =>
                     body.Write(
-                        AsBytes(
+                        WithLineBreak(
                             format.Line(
                                 ["R", removed.Directory, removed.Name, $"{removed.Id:N}"]
                             )
@@ -620,7 +621,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
             );
         foreach (var line in waitingSteps)
             body.Write(
-                AsBytes(line)
+                WithLineBreak(line)
             );
         using var frame = new MemoryStream();
         frame.Write(
@@ -642,7 +643,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
     }
 
     /// <summary>The bytes of a line and its line break.</summary>
-    private static byte[] AsBytes(string line) => Encoding.UTF8.GetBytes($"{line}\n");
+    private static byte[] WithLineBreak(string line) => Encoding.UTF8.GetBytes($"{line}\n");
 
     /// <summary>The number these decimal digits spell, or <see cref="None"/> where they spell none.</summary>
     private static OneOf<long, None> Number(ReadOnlySpan<byte> digits) =>

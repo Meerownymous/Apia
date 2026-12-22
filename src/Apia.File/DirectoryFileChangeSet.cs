@@ -73,7 +73,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         )
             await Merge(directory, visible, log, staged, state);
         else
-            await Append(log, staged, state);
+            await Append(directory, log, staged, state);
     }
 
     private static Task Discard(StagedSteps staged)
@@ -92,12 +92,14 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             : Task.CompletedTask;
 
     /// <summary>Appends the change set to the log, what it replaces left to the next empty publication.</summary>
-    private static async Task Append(ICommitLog log, StagedSteps staged, LogState state)
+    private static async Task Append(string directory, ICommitLog log, StagedSteps staged, LogState state)
     {
+        // The flush reads this list once the commit is stored, so a damaged one throws here, ahead of it.
+        await WaitingSteps(directory);
         await log.Append(
             state,
             staged.Changes,
-            WaitingLines(
+            StepLines(
                 Later(staged.KeptSteps)
             ).ToList()
         );
@@ -109,7 +111,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     {
         var sequence = state.Sequence + 1;
         // Read ahead of the merge, so a damaged list stops it before any file is written.
-        var deferredSteps = await DeferredSteps(directory);
+        var waitingSteps = await WaitingSteps(directory);
         var mergedSteps = new List<OneOf<PendingMove, Erasure, Leftover>>();
         try
         {
@@ -146,7 +148,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             ).Concat(
                 Unsettled(staged, state)
             ).Concat(
-                WaitingLines(deferredSteps)
+                StepLines(waitingSteps)
             )
         );
         await Settle(directory, visible, log, staged, await log.State());
@@ -270,13 +272,14 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     private static IReadOnlyCollection<PendingMove> Discarded(string directory, IEnumerable<string> recordedLines)
     {
         // The record may end within a line, which then names no step.
-        var format = new StepLineFormat();
-        foreach (var line in recordedLines)
-            format.Value(line)
-                .Switch(
-                    step => step.Switch(move => Delete(move.Pending), _ => { }, _ => { }),
-                    _ => { }
-                );
+        foreach (var move in
+            Moves(
+                recordedLines
+                    .Select(new StepLineFormat().Value)
+                    .SelectMany(read => read.Match(step => new[] { step }, _ => []))
+            )
+        )
+            Delete(move.Pending);
         System.IO.File.Delete(
             RecordPath(directory)
         );
@@ -391,7 +394,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     /// </summary>
     private static async Task SettleDeferred(string directory)
     {
-        var waitingSteps = await DeferredSteps(directory);
+        var waitingSteps = await WaitingSteps(directory);
         var due = Due(waitingSteps);
         if (due.Count == 0)
             return;
@@ -409,7 +412,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     }
 
     /// <summary>The waiting steps the directory lists, each once.</summary>
-    private static async Task<IReadOnlyCollection<OneOf<Erasure, Leftover>>> DeferredSteps(string directory) =>
+    private static async Task<IReadOnlyCollection<OneOf<Erasure, Leftover>>> WaitingSteps(string directory) =>
         Later(
             Steps(
                 await Lines(
@@ -528,7 +531,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
                 directory,
                 DeferredPath(directory),
                 DeferringPath(directory),
-                WaitingLines(waitingSteps)
+                StepLines(waitingSteps)
             );
         else
             System.IO.File.Delete(
@@ -572,13 +575,13 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     private static long Size(IEnumerable<OneOf<EntitySave, EntityRemoval>> changes) =>
         changes.Sum(change => change.Match(saved => saved.Body.Length + 128L, _ => 128L));
 
-    /// <summary>The lines that steps waiting on readers are recorded as.</summary>
-    private static IEnumerable<string> WaitingLines(IEnumerable<OneOf<Erasure, Leftover>> steps) =>
+    /// <summary>Each of these waiting steps as a line.</summary>
+    private static IEnumerable<string> StepLines(IEnumerable<OneOf<Erasure, Leftover>> steps) =>
         StepLines(
             steps.Select(step => step.Match<OneOf<PendingMove, Erasure, Leftover>>(erasure => erasure, leftover => leftover))
         );
 
-    /// <summary>The lines these steps are recorded as.</summary>
+    /// <summary>Each of these steps as a line.</summary>
     private static IEnumerable<string> StepLines(IEnumerable<OneOf<PendingMove, Erasure, Leftover>> steps) =>
         steps.Select(new StepLineFormat().Line);
 
