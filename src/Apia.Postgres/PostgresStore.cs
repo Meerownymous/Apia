@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Data.Common;
 using System.Linq.Expressions;
 using Apia;
 using Apia.Identity;
@@ -64,7 +65,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         // Queued ahead of the writes, the question reads the versions they replace, and goes out in their batch.
         if (new ReadIds(reads).Count > 0)
             session.QueueOperation(
-                new ReadVerifyingOperation(mapping, reads)
+                new ReadVerifyingOperation(mapping, typeof(T), reads)
             );
         // A removal in bulk alone stays within the subclass of a document hierarchy.
         var removesInBulk = removed.Count >= MIN_BULK_REMOVALS || removed.Count > 0 && mapping.DocumentType != typeof(T);
@@ -76,6 +77,16 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                 mapping,
                 saved.Select(identity.Of)
                     .Concat(removed)
+                    .ToArray()
+            );
+        if (saved.Count > 0
+            && new IsSoftDeleted(mapping)
+                .Holds()
+        )
+            QueueRestoration(
+                session,
+                mapping,
+                saved.Select(identity.Of)
                     .ToArray()
             );
         if (savesInBulk)
@@ -124,12 +135,21 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     {
         // Read through the key, the lock touches the rows it writes and no other.
         session.QueueSqlCommand("set local enable_seqscan = off");
-        session.QueueSqlCommand(
-            $"select count(*) from (select d.id from {mapping.TableName.QualifiedName} d where d.id = any(?) "
-            + "order by d.id for update) locked",
-            ids
+        session.QueueOperation(
+            new RowLockingOperation(mapping, ids)
         );
     }
+
+    /// <summary>Queues the return of every soft deleted document among the ids, for the session's tenant.</summary>
+    // Marten's upsert leaves the mark of a deletion as it is. Queued ahead of it, the return also brings the row back
+    // from a partition of deleted rows, where the upsert would miss it.
+    private static void QueueRestoration(IDocumentSession session, IDocumentType mapping, Guid[] ids) =>
+        session.QueueSqlCommand(
+            $"update {mapping.TableName.QualifiedName} d set {mapping.Metadata.IsSoftDeleted.Name} = false, "
+            + $"{mapping.Metadata.SoftDeletedAt.Name} = null where d.id = any(?) and d.{mapping.Metadata.IsSoftDeleted.Name}"
+            + (mapping.TenancyStyle == TenancyStyle.Conjoined ? $" and d.{mapping.Metadata.TenantId.Name} = ?" : string.Empty),
+            mapping.TenancyStyle == TenancyStyle.Conjoined ? [ids, session.TenantId] : [ids]
+        );
 
     /// <summary>The id as hexadecimal text, which sorts ordinally as Postgres sorts uuids.</summary>
     private static string HexId(Guid id) => id.ToString("N");
@@ -296,8 +316,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         await using var rows = await session.ExecuteReaderAsync(
             Asked(
                 session,
-                $"select d.data, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d "
-                + $"where d.id = @id{Tenanted(mapping)}",
+                $"select d.data, d.{mapping.Metadata.Version.Name}{ClassColumn(mapping)} "
+                + $"from {mapping.TableName.QualifiedName} d where d.id = @id{Tenanted(mapping)}{Visible(mapping)}",
                 mapping,
                 id
             )
@@ -305,13 +325,34 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         return await rows.ReadAsync()
             ? OneOf<Versioned<T>, NotFound>.FromT0(
                 new Versioned<T>(
-                    session.DocumentStore.Options.Serializer()
-                        .FromJson<T>(rows, 0),
+                    // Marten reads a document of a class known at run time as an object.
+#pragma warning disable STRICT1021
+                    (T)session.DocumentStore.Options.Serializer()
+                        .FromJson(
+                            StoredClass(mapping, rows),
+                            rows,
+                            0
+                        ),
+#pragma warning restore STRICT1021
                     rows.GetGuid(1)
                 )
             )
             : new NotFound(id);
     }
+
+    /// <summary>The column that names the class of each document, empty where the table holds one class.</summary>
+    private static string ClassColumn(IDocumentType mapping) =>
+        mapping.IsHierarchy()
+            ? $", d.{mapping.Metadata.DocumentType.Name}"
+            : string.Empty;
+
+    /// <summary>The class the row was stored as.</summary>
+    private static Type StoredClass(IDocumentType mapping, DbDataReader rows) =>
+        mapping.IsHierarchy()
+            ? mapping.TypeFor(
+                rows.GetString(2)
+            )
+            : typeof(T);
 
     /// <summary>The version each id is stored at, for the session's tenant.</summary>
     private static async Task<IReadOnlyDictionary<Guid, Guid>> Stored(IDocumentSession session, Guid[] ids)
@@ -319,7 +360,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         var mapping = await Mapping(session);
         var query = new NpgsqlCommand(
             $"select d.id, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d "
-            + $"where d.id = any(@ids){Tenanted(mapping)}"
+            + $"where d.id = any(@ids){Tenanted(mapping)}{Visible(mapping)}"
         );
         query.Parameters.AddWithValue("ids", ids);
         if (mapping.TenancyStyle == TenancyStyle.Conjoined)
@@ -336,6 +377,12 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         mapping.TenancyStyle == TenancyStyle.Conjoined
             ? $" and d.{mapping.Metadata.TenantId.Name} = @tenant"
             : string.Empty;
+
+    /// <summary>The clauses confining the query to the documents that Marten's own queries give.</summary>
+    private static string Visible(IDocumentType mapping) =>
+        string.Concat(
+            new VisibilityClauses(mapping, typeof(T))
+        );
 
     /// <summary>That statement with its id, plus the session's tenant for documents held per tenant.</summary>
     private static NpgsqlCommand Asked(IDocumentSession session, string statement, IDocumentType mapping, Guid id)

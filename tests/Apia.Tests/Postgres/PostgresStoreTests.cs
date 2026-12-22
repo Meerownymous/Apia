@@ -1,8 +1,10 @@
 using Apia.Memory;
+using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
 using Apia.Test.Shared.Databases;
+using Apia.Test.Shared.Seeding;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -585,6 +587,37 @@ public sealed class PostgresStoreTests
             await session.Query<Comment>()
                 .Where(comment => comment.IsDeleted())
                 .CountAsync()
+        );
+    }
+
+    [SkippableFact]
+    public async Task Commit_ComparesAReadPost_BehindManySavedComments()
+    {
+        using var documents = new ExampleDocumentStore(
+            new PostgresServer()
+                .ConnectionString(),
+            $"apia_{Guid.NewGuid():N}",
+            options =>
+                options.Schema.For<Comment>()
+                    .Identity(comment => comment.CommentId)
+        );
+        var memory = new MediaPostgresMemory(documents);
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
+        await new Seed<Post>(post)
+            .Plant(memory);
+        var branch = memory.NewBranch();
+        foreach (var index in Enumerable.Range(0, 100))
+            await branch.Save(
+                new Comment(Guid.NewGuid(), post.PostId, Guid.NewGuid(), $"comment-{index}", DateTime.UnixEpoch)
+            );
+        await branch.Entities<Post>()
+            .Entity(post.PostId);
+        await branch.Save(post with { Content = "rewritten" });
+
+        Assert.IsType<Committed>(
+            (
+                await branch.Commit()
+            ).Value
         );
     }
 }
