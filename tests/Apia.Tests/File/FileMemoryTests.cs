@@ -78,8 +78,8 @@ public sealed class FileMemoryTests
                     new Entities.Sales.Customer(Guid.NewGuid(), $"customer {index}")
                 );
         });
-        var reopened = new FileMemory(directory, new SharedNameBlueprint());
-        var buyer = await reopened.Entities<Entities.Sales.Customer>()
+        var reopenedMemory = new FileMemory(directory, new SharedNameBlueprint());
+        var buyer = await reopenedMemory.Entities<Entities.Sales.Customer>()
             .EntityOrThrow(id);
 
         Assert.Equal(
@@ -87,7 +87,7 @@ public sealed class FileMemoryTests
             (
                 buyer.Name,
                 (
-                    await reopened.Entities<Entities.Shipping.Customer>()
+                    await reopenedMemory.Entities<Entities.Shipping.Customer>()
                         .EntityOrThrow(id)
                 ).Address,
                 Directory.GetFiles(directory, "*.ids")

@@ -21,7 +21,8 @@ This amends [ADR-0013](0013-a-point-read-costs-the-index-and-the-entity.md),
 
 ## Why
 
-We do not want `Sales.Customer` to overwrite `Shipping.Customer`. On File both shared files and log entries. On Postgres, Marten threw `AmbiguousDocumentTypeAliasesException` where Ram stored both.
+We do not want `Sales.Customer` to overwrite `Shipping.Customer`. On File both shared files and log entries.
+On Postgres, Marten threw `AmbiguousDocumentTypeAliasesException` where Ram stored both.
 
 ## Consequences
 
@@ -43,7 +44,7 @@ We do not want `Sales.Customer` to overwrite `Shipping.Customer`. On File both s
 
 - `<Full name>.ids`: the index, which was `<Entity>.index`.
 - `<Full name>.<generation>.bodies` and `<Full name>.<generation>.reading`: as before, under the full name.
-- A frame of the log starts with `H`. A log with a frame that starts with `F` or `G` is refused.
+- A frame of the log starts with `H`. A log whose first frame starts with `F` or `G` is refused.
 - `mt_doc_<alias>_<digest>`: the alias that Marten gives, cut behind 39 letters, and the first eight digits of the
   SHA-256 of the full name.
 - Weasel shortens the name of a long index.
