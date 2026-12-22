@@ -1,4 +1,4 @@
-using System.Linq.Expressions;
+using Apia.Memory.Entities;
 using OneOf;
 
 namespace Apia.Memory.Scope;
@@ -19,5 +19,5 @@ public interface IScope<T>
     /// The rule of <see cref="CanRead"/> in Apia's condition language, or <see cref="None"/> where it lies outside
     /// the language, as every rule over an <see cref="Blobs.IBlob{T}"/> does.
     /// </summary>
-    OneOf<Expression<Func<T, bool>>, None> Condition();
+    OneOf<ICondition<T>, AllIncluded, NoneIncluded, None> Condition();
 }

@@ -414,6 +414,62 @@ sees more than a user. For a new role, we add one line to the `switch`.
 We do not want Bob to see Ada's posts if a warp answers his query. So Apia gives each warp the scopes, and the warp
 narrows by them.
 
+In SQL, we read from the rows that the scope lets through:
+
+```csharp
+// The warp counts the followers of a member in one statement.
+public sealed class PostgresFollowerCountWarp(IDocumentStore store)
+    : ProjectionWarpEnvelope<FollowerCountQuery.Terms, int>(
+        (terms, _, scopes) =>
+            new ScopeNarrowing<Follow>(scopes)
+                .Condition()
+                .Match(
+                    // The scope narrows: we count the rows within it.
+                    followInScope =>
+                        FollowerCount(
+                            store,
+                            new PostgresRows<Follow>(
+                                store,
+                                followInScope
+                            ),
+                            terms.MemberId
+                        ),
+                    // The scope lets all through: we count the table.
+                    _ =>
+                        FollowerCount(
+                            store,
+                            new AllPostgresRows<Follow>(store),
+                            terms.MemberId
+                        )
+                )
+    )
+{
+    private static async Task<int> FollowerCount(
+        IDocumentStore store,
+        IRows follows,
+        Guid memberId
+    )
+    {
+        await using var database = store.Storage.Database
+            .CreateConnection();
+        await database.OpenAsync();
+        await using var command = database.CreateCommand();
+        // The rows bring their values as parameters.
+        var source = await follows.Source(command.Parameters);
+        command.CommandText =
+            $"select count(*)::int from {source} f "
+            + "where f.member_followed_id = @member";
+        command.Parameters.AddWithValue("member", memberId);
+        await using var rows = await command.ExecuteReaderAsync();
+        await rows.ReadAsync();
+        return rows.GetInt32(0);
+    }
+}
+```
+
+A warp in C# narrows by `new IsInScope<Follow>(scopes)`. Details:
+[ADR-0080](docs/adr/0080-a-scope-says-how-far-it-narrows.md).
+
 We name the warps once, where we build the memory. With `Scoped` we take them along
 ([ADR-0051](docs/adr/0051-a-memory-scopes-itself-and-takes-its-warps-along.md),
 [ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md)).

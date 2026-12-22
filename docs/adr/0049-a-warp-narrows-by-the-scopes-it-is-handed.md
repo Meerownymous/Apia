@@ -4,6 +4,9 @@ status: accepted
 
 # A warp narrows by the scopes it is handed
 
+Amended by [ADR-0080](0080-a-scope-says-how-far-it-narrows.md): a warp may ask `ScopeNarrowing<T>`
+and read the rows in SQL.
+
 ## Decision
 
 A warp is handed the scopes it answers within. It narrows every entity it reads past its recall by the condition of

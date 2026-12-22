@@ -180,3 +180,7 @@ _Avoid_: Parameters, Arguments, Wish (the request of a use case)
 The rule deciding which entities are visible, writable and deletable, such as those of the signed-in user. An entity
 no **Scope** covers is visible, and a scoped **Branch** refuses every change to it. A **Memory** scopes itself,
 `memory.Scoped(scopes)`, and its **Warps** answer within the scopes too.
+
+**Narrowing**:
+How far a **Scope** narrows the reads of a **Warp**: by a **Condition**, or not at all (`ScopeNarrowing<T>`,
+[ADR-0080](docs/adr/0080-a-scope-says-how-far-it-narrows.md)).

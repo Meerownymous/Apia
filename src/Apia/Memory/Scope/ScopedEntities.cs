@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Apia.Memory.Store;
 using Apia.Memory.Entities;
 using OneOf;
@@ -19,17 +18,25 @@ public sealed class ScopedEntities<T>(IEntities<T> inner, IScope<T> scope)
         () =>
             scope.Condition()
                 .Match(
-                    condition => inner.Matching(condition),
+                    condition =>
+                        inner.Matching(
+                            condition.Statement()
+                        ),
+                    _ => inner.All(),
+                    _ => AsyncEnumerable.Empty<T>(),
                     _ => IncludedEntities(scope, inner.All())
                 ),
         conditions =>
             scope.Condition()
                 .Match(
-                    stated =>
+                    condition =>
                         inner.Matching(
-                            conditions.Append(stated)
-                                .ToArray()
+                            conditions.Append(
+                                condition.Statement()
+                            ).ToArray()
                         ),
+                    _ => inner.Matching(conditions),
+                    _ => AsyncEnumerable.Empty<T>(),
                     _ =>
                         IncludedEntities(
                             scope,

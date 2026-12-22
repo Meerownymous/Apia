@@ -1,7 +1,10 @@
+using Apia.Memory;
+using Apia.Memory.Scope;
 using Apia.Test.Shared.Databases;
 using Apia.Test.Shared.Seeding;
 using SocialNetwork.Backend;
 using SocialNetwork.Discussion;
+using SocialNetwork.Discussion.UseCases.Likes;
 using SocialNetwork.Discussion.UseCases.Likes.CountByPost;
 using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.Discussion.UseCases.Posts.Feed;
@@ -93,5 +96,57 @@ public sealed class PostgresWarpsTests
         ).Run(new(adaId));
 
         Assert.Equal([nameof(FollowerCountQuery)], answeredQueryNames);
+    }
+
+    [SkippableFact]
+    public async Task Result_CountsTheLikesWithinTheScope_WhereItNarrows()
+    {
+        var adaId = Guid.NewGuid();
+        var otherId = Guid.NewGuid();
+        var memory = new PostgresSocialNetworkMemory(
+            new PostgresServer()
+                .ConnectionString(),
+            $"apia_{Guid.NewGuid():N}"
+        );
+        await new Scenario(
+            new Seed<Like>(new(Guid.NewGuid(), adaId, otherId)),
+            new Seed<Like>(new(Guid.NewGuid(), Guid.NewGuid(), otherId))
+        ).Plant(memory);
+
+        Assert.Equal(
+            1,
+            await memory.Scoped(
+                new OwnerScopes<Like>(like => like.MemberId, adaId)
+            ).Recall()
+                .Projection(
+                    new LikeCountQuery(otherId)
+                )
+        );
+    }
+
+    [SkippableFact]
+    public async Task Result_CountsTheFollowersWithinTheScope_WhereItNarrows()
+    {
+        var adaId = Guid.NewGuid();
+        var otherId = Guid.NewGuid();
+        var memory = new PostgresSocialNetworkMemory(
+            new PostgresServer()
+                .ConnectionString(),
+            $"apia_{Guid.NewGuid():N}"
+        );
+        await new Scenario(
+            new Seed<Follow>(new(Guid.NewGuid(), adaId, otherId)),
+            new Seed<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), otherId))
+        ).Plant(memory);
+
+        Assert.Equal(
+            1,
+            await memory.Scoped(
+                new OwnerScopes<Follow>(follow => follow.FollowerId, adaId)
+            ).Recall()
+                .Projection(
+                    new FollowerCountQuery(otherId)
+                )
+        );
     }
 }

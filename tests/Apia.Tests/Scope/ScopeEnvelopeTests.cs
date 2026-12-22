@@ -55,10 +55,13 @@ public sealed class ScopeEnvelopeTests
                 .Condition()
                 .Match(
                     condition =>
-                        condition.Compile()(
-                            new PostExample(own ? Guid.Empty : Guid.NewGuid())
-                                .Entity()
-                        ),
+                        condition.Statement()
+                            .Compile()(
+                                new PostExample(own ? Guid.Empty : Guid.NewGuid())
+                                    .Entity()
+                            ),
+                    _ => !own,
+                    _ => !own,
                     _ => !own
                 )
         );

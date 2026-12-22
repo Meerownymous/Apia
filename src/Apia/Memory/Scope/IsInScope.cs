@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Apia.Memory.Entities;
 
 namespace Apia.Memory.Scope;
@@ -8,16 +7,12 @@ namespace Apia.Memory.Scope;
 /// </summary>
 public sealed class IsInScope<T>(IScopes scopes)
     : ConditionEnvelope<T>(() =>
-        scopes.Scope<T>()
+        new ScopeNarrowing<T>(scopes)
+            .Condition()
             .Match(
-                scope =>
-                    scope.Condition()
-                        .Match(stated => stated, _ => UnnarrowedStatement()),
-                _ => UnnarrowedStatement()
+                condition => condition.Statement(),
+                _ =>
+                    new AlwaysTrue<T>()
+                        .Statement()
             )
-    )
-{
-    private static Expression<Func<T, bool>> UnnarrowedStatement() =>
-        new AlwaysTrue<T>()
-            .Statement();
-}
+    );

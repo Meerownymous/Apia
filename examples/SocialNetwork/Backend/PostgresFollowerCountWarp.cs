@@ -1,5 +1,5 @@
-using System.Linq.Expressions;
 using Apia.Memory.Scope;
+using Apia.Postgres;
 using Apia.Query;
 using Marten;
 using Npgsql;
@@ -12,77 +12,35 @@ namespace SocialNetwork.Backend;
 public sealed class PostgresFollowerCountWarp(IDocumentStore documents)
     : ProjectionWarpEnvelope<FollowerCountQuery.Terms, int>(
         (terms, _, scopes) =>
-            FollowerCount(
-                documents,
-                terms.MemberId,
-                new IsInScope<Follow>(scopes)
-                    .Statement()
-            )
+            new ScopeNarrowing<Follow>(scopes)
+                .Condition()
+                .Match(
+                    followInScope =>
+                        FollowerCount(
+                            documents,
+                            new PostgresRows<Follow>(documents, followInScope),
+                            terms.MemberId
+                        ),
+                    _ =>
+                        FollowerCount(
+                            documents,
+                            new AllPostgresRows<Follow>(documents),
+                            terms.MemberId
+                        )
+                )
     )
 {
-    /// <summary>The number of followers of the member, counted within the scope of follows.</summary>
-    private static async Task<int> FollowerCount(
-        IDocumentStore documents,
-        Guid memberId,
-        Expression<Func<Follow, bool>> followInScope
-    ) =>
-        // A scope that includes every follow leaves the count to the database.
-        // System.Linq.Expressions tells its nodes apart by their class alone.
-#pragma warning disable STRICT1022
-        followInScope.Body is ConstantExpression { Value: true }
-            ? await CountOfStoredFollows(documents, memberId)
-            : (await FollowsToMember(documents, memberId))
-                .Count(followInScope.Compile());
-#pragma warning restore STRICT1022
-
-    /// <summary>The number of stored follows of the member.</summary>
-    private static async Task<int> CountOfStoredFollows(IDocumentStore documents, Guid memberId)
+    /// <summary>The number of followers of the member among the follows.</summary>
+    private static async Task<int> FollowerCount(IDocumentStore documents, IRows follows, Guid memberId)
     {
-        var count = 0;
-        try
-        {
-            await using var database = documents.Storage.Database.CreateConnection();
-            await database.OpenAsync();
-            await using var command = new NpgsqlCommand(
-                $"select count(*)::int from {documents.Options.Schema.For<Follow>()} where (data ->> 'FollowedId')::uuid = @member",
-                database
-            );
-            command.Parameters.AddWithValue("member", memberId);
-            await using var rows = await command.ExecuteReaderAsync();
-            await rows.ReadAsync();
-            count = rows.GetInt32(0);
-        }
-        // A table holds the entities of its kind from the first one stored; before that, there are none.
-        catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UndefinedTable)
-        {
-        }
-        return count;
-    }
-
-    /// <summary>The stored follows of the member.</summary>
-    private static async Task<IReadOnlyList<Follow>> FollowsToMember(IDocumentStore documents, Guid memberId)
-    {
-        var follows = new List<Follow>();
-        try
-        {
-            await using var database = documents.Storage.Database.CreateConnection();
-            await database.OpenAsync();
-            await using var command = new NpgsqlCommand(
-                $"select data from {documents.Options.Schema.For<Follow>()} where (data ->> 'FollowedId')::uuid = @member",
-                database
-            );
-            command.Parameters.AddWithValue("member", memberId);
-            await using var rows = await command.ExecuteReaderAsync();
-            var serializer = documents.Options.Serializer();
-            while (await rows.ReadAsync())
-                follows.Add(
-                    await serializer.FromJsonAsync<Follow>(rows, 0)
-                );
-        }
-        // A table holds the entities of its kind from the first one stored; before that, there are none.
-        catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UndefinedTable)
-        {
-        }
-        return follows;
+        await using var database = documents.Storage.Database.CreateConnection();
+        await database.OpenAsync();
+        await using var command = database.CreateCommand();
+        command.CommandText =
+            $"select count(*)::int from {await follows.Source(command.Parameters)} f where f.member_followed_id = @member";
+        command.Parameters.AddWithValue("member", memberId);
+        await using var rows = await command.ExecuteReaderAsync();
+        await rows.ReadAsync();
+        return rows.GetInt32(0);
     }
 }

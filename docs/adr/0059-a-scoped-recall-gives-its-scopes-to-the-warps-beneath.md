@@ -4,6 +4,8 @@ status: accepted
 
 # A scoped recall gives its scopes to the warps beneath
 
+Amended by [ADR-0080](0080-a-scope-says-how-far-it-narrows.md): a scope
+answers `AllIncluded` and `NoneIncluded` in place of a constant.
 Amends [ADR-0051](0051-a-memory-scopes-itself-and-takes-its-warps-along.md).
 
 ## Decision
