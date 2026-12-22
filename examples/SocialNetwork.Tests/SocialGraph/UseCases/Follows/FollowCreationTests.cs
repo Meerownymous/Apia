@@ -16,9 +16,6 @@ namespace SocialNetwork.Tests.SocialGraph.UseCases.Follows;
 
 public sealed class FollowCreationTests
 {
-    private const int ROUNDS = 20;
-    private const int RACERS = 8;
-
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_MakesTheMemberAFollowerOfTheOther(IFreshMemories memories)
@@ -178,56 +175,52 @@ public sealed class FollowCreationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersOneFollow_WhenOneMemberRacesToFollowAnother(IFreshMemories memories)
     {
+        const int RACERS = 8;
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
         await new Seed<Member>(ada)
             .Plant(memory);
-        var creations = memory.Scoped(new SocialGraphScopes())
-            .Memorizing()
-            .RacingUseCase(memorizing => new FollowCreation(memorizing));
-        var followCounts = new List<int>();
-        foreach (var _ in Enumerable.Range(0, ROUNDS))
-        {
-            followCounts.Add(
-                (
-                    await creations.Run(
+
+        Assert.Equal(
+            [1],
+            (
+                await memory.Scoped(new SocialGraphScopes())
+                    .Memorizing()
+                    .RacingUseCase(memorizing => new FollowCreation(memorizing))
+                    .Run(_ =>
                         Enumerable.Repeat(
                             new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId),
                             RACERS
                         ).ToList()
                     )
-                ).Count(outcome => outcome.Match(follow => true, _ => false, _ => false, _ => false))
-            );
-        }
-
-        Assert.Equal([1], followCounts.Distinct());
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(follow => true, _ => false, _ => false, _ => false)))
+                .Distinct()
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersEveryFollow_WhenManyFollowOneMemberAtOnce(IFreshMemories memories)
     {
+        const int RACERS = 8;
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
         await new Seed<Member>(ada)
             .Plant(memory);
-        var creations = memory.Scoped(new SocialGraphScopes())
-            .Memorizing()
-            .RacingUseCase(memorizing => new FollowCreation(memorizing));
-        var followCounts = new List<int>();
-        foreach (var _ in Enumerable.Range(0, ROUNDS))
-        {
-            followCounts.Add(
-                (
-                    await creations.Run(
+
+        Assert.Equal(
+            [RACERS],
+            (
+                await memory.Scoped(new SocialGraphScopes())
+                    .Memorizing()
+                    .RacingUseCase(memorizing => new FollowCreation(memorizing))
+                    .Run(_ =>
                         Enumerable.Range(0, RACERS)
                             .Select(_ => new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId))
                             .ToList()
                     )
-                ).Count(outcome => outcome.Match(follow => true, _ => false, _ => false, _ => false))
-            );
-        }
-
-        Assert.Equal([RACERS], followCounts.Distinct());
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(follow => true, _ => false, _ => false, _ => false)))
+                .Distinct()
+        );
     }
 }

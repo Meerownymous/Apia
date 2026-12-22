@@ -2,7 +2,11 @@
 
 The general rules for every text live in `docs/writing.md` of the maintainer's Home repo, which is private. This file
 keeps the forms and the limits that Apia's checks hold a text to, and what Apia adds. `scripts/prose-check`, the
-workflow `prose` and the analyzer APIA4008 hold a text to them.
+workflow `prose` and the analyzer [STRICT4008](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4008.md)
+hold a text to them.
+
+The workflow holds the title of each commit that a pull request brings with `prose-check commit`, and leaves
+the commits of its base alone.
 
 ## Sentences
 
@@ -17,19 +21,19 @@ workflow `prose` and the analyzer APIA4008 hold a text to them.
 | Doc comment | one sentence | 25 words |
 | Commit message | an order that begins with its verb | 20 words |
 | Issue title | an order that begins with its verb | 15 words |
-| Issue | Situation, `## Why`, `## Wish` with its goal first, `## Done when` | 150 words |
+| Issue | `**Goal:** …`, `## Why` in relation to the goal, `## Today`, `## Done when` | 150 words |
 | Pull request title | an order that begins with its verb, with what it changes and what that reaches | 15 words |
 | Pull request | `## What`, `## Why`, `## Verified` | 120 words |
 | ADR | `## Decision`, `## Why`, `## Consequences`, `## Rejected` | 250 words |
-| README section | a user story, text, code, a link to the ADR | 4 sentences in a row, 72 characters in a line of code |
+| README section | a user story, text, code, and a link to the ADR where a special decision stands behind it | 4 sentences in a row, 72 characters in a line of code |
 | Entry in a standing document | | 2 sentences |
 | Entry in `templates/apia/AGENTS.md` | a question or a rule, a table or code where one helps | 2 sentences |
 
 Code blocks, tables and links count for nothing. An ADR that describes a format on disk or a measurement keeps that
 in a block `## Format` or `## Measured`, which is free of the limit.
 
-The goal of an issue is a line of its own, `**Goal:** …`, which says what is reached once the issue is done. An issue
-that is part of work across several repos names the goal they share.
+An issue opens with its goal, a line of its own, `**Goal:** …`, which says what is reached once the issue is done.
+An issue that is part of work across several repos names the goal they share.
 
 ## Doc comment
 
@@ -62,4 +66,4 @@ package. `AGENTS.md` is a copy from the day the project began.
 - A storage that is replaced is a muted orange, and a picture says storage where the text says backend.
 - A use case that is broken is grey and cracked.
 - A picture of a flow or a composition draws the object that a helper such as `AsRecall` wraps, in the helper's place.
-- Code in a text follows the layout that APIA2001 to APIA2006 check ([design-rules.md](design-rules.md#layout)).
+- Code in a text follows the layout that STRICT2001 to STRICT2006 check ([design-rules.md](design-rules.md#layout)).

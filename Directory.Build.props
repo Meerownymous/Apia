@@ -7,8 +7,8 @@
 
       CS1591 (missing XML comment) stays off. Documentation lives at the interface level, and CS1591 cannot
       express that: switched on it would demand a comment on every public member of every implementation
-      too. APIA1014 and APIA1015 of Apia.Rules hold the build to the comment on every public type, interface
-      member and extension method.
+      too. STRICT1014 and STRICT1015 hold the build to the comment on every public type, interface member and
+      extension method.
     -->
     <PropertyGroup>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -17,19 +17,23 @@
     </PropertyGroup>
 
     <!--
-      Apia.Rules enforces the rules of docs/design-rules.md, Analyzers, at compile time on every project, and its
-      diagnostics are errors, save APIA1008, APIA1009, APIA2002 to APIA2006, APIA3001, APIA3002 and APIA4009, which warn.
-      Apia.Rules itself builds without it, since a project cannot analyse itself
-      with its own output. Apia.Rules.Tests references it as an analyser and as an assembly at once, so
-      it states that reference in its own project file.
+      Strictify.Harsh holds every project to the general rules, and .editorconfig names the exceptions of Apia. It
+      serves the build alone, so PrivateAssets keeps it out of the packages of Apia.
 
-      CS8032 and CS8033 report an analyser that failed to load. They are errors, so that a compiler older
-      than the Roslyn version Apia.Rules is built against fails the build.
+      Strictify.Harsh turns CS8032, CS8033, CS8034 and CS9057 into errors, which report an analyzer that failed to load.
+      A compiler older than the Roslyn version of Apia.Rules or Apia.Modelling fails the build for that reason.
     -->
-    <PropertyGroup>
-        <WarningsAsErrors>$(WarningsAsErrors);CS8032;CS8033</WarningsAsErrors>
-    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Strictify.Harsh" Version="0.1.0-preview.1" PrivateAssets="all" />
+    </ItemGroup>
 
+    <!--
+      Apia.Rules adds APIA6001 to APIA6003, the rules for queries and warps. docs/design-rules.md, Analyzers, says
+      what each of them asks.
+
+      Apia.Rules itself builds without it, since a project cannot analyse itself with its own output. Apia.Rules.Tests
+      references it as an analyser and as an assembly at once, so it states that reference in its own project file.
+    -->
     <PropertyGroup>
         <HeldToRules Condition="'$(MSBuildProjectName)' != 'Apia.Rules' And '$(MSBuildProjectName)' != 'Apia.Rules.Tests'">true</HeldToRules>
     </PropertyGroup>

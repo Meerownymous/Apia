@@ -54,7 +54,11 @@ public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim 
         {
             stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (IOException)
+        {
+            stream = default;
+        }
+        catch (UnauthorizedAccessException)
         {
             stream = default;
         }

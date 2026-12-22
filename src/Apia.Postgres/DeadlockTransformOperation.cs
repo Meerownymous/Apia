@@ -14,9 +14,9 @@ namespace Apia.Postgres;
 /// cref="DBConcurrencyException"/>.
 /// </summary>
 // Marten asks the operations of a failed batch to translate the failure, so the one class carries both interfaces.
-#pragma warning disable APIA1002
+#pragma warning disable STRICT1002
 public sealed class DeadlockTransformOperation : IStorageOperation, IExceptionTransform
-#pragma warning restore APIA1002
+#pragma warning restore STRICT1002
 {
     // Marten's interface asks for the property; StorageFeatures stands there for an operation that is about no entity.
     public Type DocumentType => typeof(StorageFeatures);
@@ -39,6 +39,9 @@ public sealed class DeadlockTransformOperation : IStorageOperation, IExceptionTr
     }
 
     private static bool IsDeadlock(Exception exception) =>
+        // .NET tells failures apart by their class alone, and no catch clause sees the ones they wrap.
+#pragma warning disable STRICT1022
         exception is PostgresException { SqlState: PostgresErrorCodes.DeadlockDetected }
             || (exception is not DBConcurrencyException && exception.InnerException is { } inner && IsDeadlock(inner));
+#pragma warning restore STRICT1022
 }

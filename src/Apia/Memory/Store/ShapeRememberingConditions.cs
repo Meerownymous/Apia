@@ -86,12 +86,17 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             new ConstantReplacingVisitor(
                 lifted.Select((each, index) => Replacement(values, each, prepared[index], index))
                     .ToDictionary()
-            ).Visit(condition.Body)!,
+            ).Visit(condition.Body),
             [values, .. condition.Parameters]
         );
         var compiled = new Lazy<Func<object?[], T, bool>>(() => test.Compile());
         var current = new StrongBox<Func<object?[], T, bool>>();
-        current.Value = Counted(test.Compile(true), compiled, current, new StrongBox<int>(0));
+        current.Value = Counted(
+            test.Compile(true),
+            compiled,
+            current,
+            new StrongBox<int>(0)
+        );
         // The compiling runs beside the first reads, which interpret until it is done.
         _ = Task.Run(() => Volatile.Write(ref current.Value, compiled.Value));
         return new Shape<T>(
@@ -113,9 +118,9 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         Expression prepared,
         int index
     ) =>
-        KeyValuePair.Create(
+        KeyValuePair.Create<ConstantExpression, Expression>(
             lifted.Constant,
-            (Expression)Expression.Convert(
+            Expression.Convert(
                 Expression.ArrayIndex(
                     values,
                     Expression.Constant(index)
@@ -165,15 +170,22 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
 
     /// <summary>What an array or a list holds.</summary>
     private static Type Element(Type collection) =>
-        collection.IsArray
-            ? collection.GetElementType()!
-            : collection.GetGenericArguments()[0];
+        // System.Type answers null for the element of what is no array.
+#pragma warning disable STRICT1016
+        collection.GetElementType() switch
+        {
+            null => collection.GetGenericArguments()[0],
+            var element => element
+        };
+#pragma warning restore STRICT1016
 
     /// <summary>
     /// Whether this call asks an array or a list of values for an item, the way a hash set answers alike.
     /// </summary>
     // C# 14 binds a search through an array to MemoryExtensions.Contains over the array as a span.
     private static bool SearchesValues(MethodCallExpression call) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         call.Method.Name == nameof(Enumerable.Contains)
             && (
                 call.Method.DeclaringType == typeof(Enumerable)
@@ -186,14 +198,18 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
                     && IsList(list)
                     && call.Arguments.Count == 1
             );
+#pragma warning restore STRICT1022
 
     /// <summary>The values a search goes through.</summary>
     private static ConstantExpression SearchedValues(MethodCallExpression call) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1021, STRICT1022
         call.Object is ConstantExpression list
             ? list
             : call.Arguments[0] is MethodCallExpression spanning
                 ? (ConstantExpression)spanning.Arguments[0]
                 : (ConstantExpression)call.Arguments[0];
+#pragma warning restore STRICT1021, STRICT1022
 
     /// <summary>The item a search looks for.</summary>
     private static Expression SoughtItem(MethodCallExpression call) => call.Arguments[^1];
@@ -206,8 +222,6 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
     /// <summary>A value of the condition, taken out of its shape, and whether a hash set answers the search in it.</summary>
     private readonly record struct Lifted(ConstantExpression Constant, bool Searched);
 
-// System.Linq.Expressions walks a tree through a class derived from its own.
-#pragma warning disable APIA1003
     /// <summary>
     /// A visitor that notes the shape of a condition in the given key and its values in order; a node it cannot key
     /// refuses.
@@ -282,8 +296,17 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             foreach (var argument in node.Method.GetGenericArguments())
                 NoteKind(argument);
             if (searches)
-                Lift(SearchedValues(node), true);
-            foreach (var part in searches ? [SoughtItem(node)] : KeyedParts(node))
+                Lift(
+                    SearchedValues(node),
+                    true
+                );
+            foreach (var part in
+                searches
+                    ? [
+                        SoughtItem(node)
+                    ]
+                    : KeyedParts(node)
+            )
                 Visit(part);
             key.Append(')');
             return node;
@@ -412,16 +435,20 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             replacements.TryGetValue(node, out var replacement) ? replacement : node;
 
         protected override Expression VisitMethodCall(MethodCallExpression node) =>
-            SearchesValues(node) && replacements.TryGetValue(SearchedValues(node), out var set)
+            SearchesValues(node) && replacements.TryGetValue(
+                SearchedValues(node),
+                out var set
+            )
                 ? Expression.Call(
                     set,
                     nameof(HashSet<object>.Contains),
                     [],
-                    Visit(SoughtItem(node))!
+                    Visit(
+                        SoughtItem(node)
+                    )
                 )
                 : base.VisitMethodCall(node);
     }
-#pragma warning restore APIA1003
 }
 
 /// <summary>

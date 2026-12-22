@@ -32,7 +32,10 @@ public sealed class FileStore<T>(
         },
         () => All(changeSet, guard, files),
         conditions =>
+            // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
             conditions.Any(condition => condition.Body is ConstantExpression { Value: false })
+#pragma warning restore STRICT1022
                 ? AsyncEnumerable.Empty<T>()
                 : Indexed(indexes, changeSet, guard, files, compiledConditions, conditions),
         (saved, removed, reads) => Write(identity, changeSet, guard, files, saved, removed, reads)

@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    types: [opened, edited, synchronize]
+    types: [opened, edited, reopened, synchronize]
   issues:
     types: [opened, edited]
 
@@ -60,3 +60,30 @@ jobs:
             gh "$KIND" comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md"
             exit 1
           fi
+
+  commits:
+    # An edit of the title or the text leaves the commits as they were; a new base changes which are its own.
+    # The commits on the base came before the pull request and are not checked, so nothing old turns red.
+    if: github.event_name == 'pull_request' && (github.event.action != 'edited' || github.event.changes.base)
+    runs-on: ubuntu-latest
+    env:
+      BASE: ${{ github.event.pull_request.base.sha }}
+      HEAD: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          commits=$(git rev-list --reverse "$BASE..$HEAD")
+          failed=0
+          for commit in $commits; do
+            # The title reaches the script as an argument, so no word of it is read as a command.
+            subject=$(git log -1 --format=%s "$commit")
+            if ! faults=$(scripts/prose-check commit "$subject"); then
+              # A commit is no text of the pull request, so the faults go to the log and to no comment.
+              echo "$commit $subject"
+              echo "$faults" | sed "s|^commit: |  - |"
+              failed=1
+            fi
+          done
+          exit "$failed"

@@ -203,8 +203,11 @@ public sealed class BundlingCommit : CommitEnvelope
 
     /// <summary>Whether the database fell silent, as the exception or one it wraps reports, where it may have committed.</summary>
     private static bool LosesTheDatabase(Exception exception) =>
+        // .NET tells failures apart by their class alone, and no catch clause sees the ones they wrap.
+#pragma warning disable STRICT1022
         exception is NpgsqlException and not PostgresException
             || (exception.InnerException is { } innerException && LosesTheDatabase(innerException));
+#pragma warning restore STRICT1022
 
     /// <summary>
     /// The members, in order, that keep nothing in an added store and touch nothing an earlier one writes, each with its

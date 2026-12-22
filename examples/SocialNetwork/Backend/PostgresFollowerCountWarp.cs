@@ -1,5 +1,4 @@
 using System.Linq.Expressions;
-using System.Text.Json;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Marten;
@@ -28,10 +27,13 @@ public sealed class PostgresFollowerCountWarp(IDocumentStore documents)
         Expression<Func<Follow, bool>> followInScope
     ) =>
         // A scope that includes every follow leaves the count to the database.
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         followInScope.Body is ConstantExpression { Value: true }
             ? await CountOfStoredFollows(documents, memberId)
             : (await FollowsToMember(documents, memberId))
                 .Count(followInScope.Compile());
+#pragma warning restore STRICT1022
 
     /// <summary>The number of stored follows of the member.</summary>
     private static async Task<int> CountOfStoredFollows(IDocumentStore documents, Guid memberId)
@@ -46,7 +48,9 @@ public sealed class PostgresFollowerCountWarp(IDocumentStore documents)
                 database
             );
             command.Parameters.AddWithValue("member", memberId);
-            count = await command.ExecuteScalarAsync() is int counted ? counted : 0;
+            await using var rows = await command.ExecuteReaderAsync();
+            await rows.ReadAsync();
+            count = rows.GetInt32(0);
         }
         // A table holds the entities of its kind from the first one stored; before that, there are none.
         catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UndefinedTable)
@@ -69,11 +73,10 @@ public sealed class PostgresFollowerCountWarp(IDocumentStore documents)
             );
             command.Parameters.AddWithValue("member", memberId);
             await using var rows = await command.ExecuteReaderAsync();
+            var serializer = documents.Options.Serializer();
             while (await rows.ReadAsync())
                 follows.Add(
-                    JsonSerializer.Deserialize<Follow>(
-                        rows.GetString(0)
-                    ) ?? throw new InvalidOperationException("A follow was stored as JSON null.")
+                    await serializer.FromJsonAsync<Follow>(rows, 0)
                 );
         }
         // A table holds the entities of its kind from the first one stored; before that, there are none.

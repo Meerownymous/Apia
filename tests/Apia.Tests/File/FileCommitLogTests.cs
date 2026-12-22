@@ -203,11 +203,23 @@ public sealed class FileCommitLogTests
         try
         {
             var log = new FileCommitLog(directory);
-            await Appended(log, "first");
+            await log.Append(
+                await log.State(),
+                new PostChanges("first"),
+                []
+            );
             var firstState = await log.State();
-            await Appended(log, "second");
+            await log.Append(
+                await log.State(),
+                new PostChanges("second"),
+                []
+            );
             var secondState = await log.State();
-            await Appended(log, "third");
+            await log.Append(
+                await log.State(),
+                new PostChanges("third"),
+                []
+            );
             // A crash left the second frame's bytes unwritten, while the third one reached the disk.
             await using (var file = new FileStream(firstState.Log, FileMode.Open, FileAccess.Write, FileShare.ReadWrite))
             {
@@ -235,8 +247,16 @@ public sealed class FileCommitLogTests
         try
         {
             var log = new FileCommitLog(directory);
-            await Appended(log, "first");
-            await Appended(log, "second");
+            await log.Append(
+                await log.State(),
+                new PostChanges("first"),
+                []
+            );
+            await log.Append(
+                await log.State(),
+                new PostChanges("second"),
+                []
+            );
             await log.Flush();
             Assert.Equal(
                 2,
@@ -282,10 +302,22 @@ public sealed class FileCommitLogTests
         try
         {
             var log = new FileCommitLog(directory);
-            await Appended(log, "first");
+            await log.Append(
+                await log.State(),
+                new PostChanges("first"),
+                []
+            );
             var firstState = await log.State();
-            await Appended(log, "second");
-            await Appended(log, "third");
+            await log.Append(
+                await log.State(),
+                new PostChanges("second"),
+                []
+            );
+            await log.Append(
+                await log.State(),
+                new PostChanges("third"),
+                []
+            );
             var text = await System.IO.File.ReadAllTextAsync(firstState.Log);
             await System.IO.File.WriteAllTextAsync(
                 firstState.Log,
@@ -329,23 +361,5 @@ public sealed class FileCommitLogTests
         {
             Directory.Delete(directory, true);
         }
-    }
-
-    private static async Task Appended(FileCommitLog log, string body)
-    {
-        var basis = await log.State();
-        await log.Append(
-            basis,
-            [
-                new EntitySave(
-                    "posts",
-                    "Post",
-                    Guid.NewGuid(),
-                    Guid.NewGuid(),
-                    Encoding.UTF8.GetBytes(body)
-                )
-            ],
-            []
-        );
     }
 }

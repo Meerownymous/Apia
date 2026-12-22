@@ -18,7 +18,6 @@ public sealed class ScopedRecall(IRecall inner, IScopes scopes) : IRecall
         );
 
     public IEntities<T> Entities<T>() =>
-        // Every scoped read passes here, and a Match would make two functions for each.
         scopes.Scope<T>() is { Value: IScope<T> scope }
             ? new ScopedEntities<T>(inner.Entities<T>(), scope)
             : inner.Entities<T>();

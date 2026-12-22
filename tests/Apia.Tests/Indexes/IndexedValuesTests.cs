@@ -1,9 +1,5 @@
-using System.Linq.Expressions;
 using Apia.Indexes;
-using Apia.Memory.Entities;
-using Apia.Memory.Store;
 using Apia.Tests.Entities;
-using OneOf;
 using Xunit;
 
 namespace Apia.Tests.Indexes;
@@ -21,9 +17,7 @@ public sealed class IndexedValuesTests
             new IndexedValues<Post>(
                 new EntityIndexes<Post>(post => new { post.AuthorId, post.CreatedAt })
                     .Of<Post>(),
-                [
-                    Resolved(post => post.AuthorId == author)
-                ]
+                new ResolvedCondition(post => post.AuthorId == author)
             ).Single()
                 .Values
         );
@@ -39,9 +33,7 @@ public sealed class IndexedValuesTests
             new IndexedValues<Post>(
                 new EntityIndexes<Post>(post => post.AuthorId)
                     .Of<Post>(),
-                [
-                    Resolved(post => authors.Contains(post.AuthorId))
-                ]
+                new ResolvedCondition(post => authors.Contains(post.AuthorId))
             ).Single()
                 .Values
         );
@@ -54,9 +46,7 @@ public sealed class IndexedValuesTests
             new IndexedValues<Post>(
                 new EntityIndexes<Post>(post => post.Content)
                     .Of<Post>(),
-                [
-                    Resolved(post => post.LikeCount > 2 && post.Content == "hello")
-                ]
+                new ResolvedCondition(post => post.LikeCount > 2 && post.Content == "hello")
             ).Single()
                 .Values
         );
@@ -67,9 +57,7 @@ public sealed class IndexedValuesTests
             new IndexedValues<Post>(
                 new EntityIndexes<Post>(post => post.Content)
                     .Of<Post>(),
-                [
-                    Resolved(post => post.Content == "hello" || post.Content == "hi")
-                ]
+                new ResolvedCondition(post => post.Content == "hello" || post.Content == "hi")
             )
         );
 
@@ -79,9 +67,7 @@ public sealed class IndexedValuesTests
             new IndexedValues<Post>(
                 new EntityIndexes<Post>(post => new { post.AuthorId, post.Content })
                     .Of<Post>(),
-                [
-                    Resolved(post => post.Content == "hello")
-                ]
+                new ResolvedCondition(post => post.Content == "hello")
             )
         );
 
@@ -94,9 +80,7 @@ public sealed class IndexedValuesTests
             new IndexedValues<Post>(
                 new EntityIndexes<Post>(post => post.Content)
                     .Of<Post>(),
-                [
-                    Resolved(post => contents.Contains(post.Content))
-                ]
+                new ResolvedCondition(post => contents.Contains(post.Content))
             )
         );
     }
@@ -107,36 +91,7 @@ public sealed class IndexedValuesTests
             new IndexedValues<Post>(
                 new EntityIndexes<Post>(post => post.Content)
                     .Of<Post>(),
-                [
-                    Resolved(post => "hello world".Contains(post.Content))
-                ]
+                new ResolvedCondition(post => "hello world".Contains(post.Content))
             )
-        );
-
-    /// <summary>
-    /// The condition with every piece free of the entity replaced by its value, as a memory reads it.
-    /// </summary>
-    private static Expression<Func<Post, bool>> Resolved(Expression<Func<Post, bool>> condition)
-    {
-        var noted = new List<Expression<Func<Post, bool>>>();
-        new ConditionResolvingEntities<Post>(
-            new ConditionNotingEntities(noted)
-        ).Matching(condition);
-        return noted.Single();
-    }
-
-    /// <summary>No entities, noting every condition they are read by.</summary>
-    private sealed class ConditionNotingEntities(List<Expression<Func<Post, bool>>> noted)
-        : EntitiesEnvelope<Post>(
-            id =>
-                Task.FromResult<OneOf<Post, NotFound>>(
-                    new NotFound(id)
-                ),
-            AsyncEnumerable.Empty<Post>,
-            conditions =>
-            {
-                noted.AddRange(conditions);
-                return AsyncEnumerable.Empty<Post>();
-            }
         );
 }

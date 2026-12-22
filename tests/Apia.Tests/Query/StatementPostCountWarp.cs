@@ -21,6 +21,8 @@ public sealed class StatementPostCountWarp(IDocumentStore documents) : Projectio
             $"select count(*)::int from {documents.Options.Schema.For<Post>()} where data->>'AuthorId' = '{terms.AuthorId}'",
             connection
         );
-        return await statement.ExecuteScalarAsync() is int count ? count : 0;
+        return Convert.ToInt32(
+            await statement.ExecuteScalarAsync()
+        );
     }
 );

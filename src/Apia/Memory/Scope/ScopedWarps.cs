@@ -145,11 +145,14 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                 Expression<Func<T, bool>> secondStatement
             ) =>
                 // A warp reads a constant as a shortcut: true lets it count in the store, false lets it read nothing.
+                // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
                 firstStatement.Body is ConstantExpression { Value: true } || secondStatement.Body is ConstantExpression { Value: false }
                     ? secondStatement
                     : secondStatement.Body is ConstantExpression { Value: true } || firstStatement.Body is ConstantExpression { Value: false }
                         ? firstStatement
                         : Conjunction(firstStatement, secondStatement);
+#pragma warning restore STRICT1022
 
             /// <summary>The statement that an entity meets where it meets both, as one expression.</summary>
             private static Expression<Func<T, bool>> Conjunction(
@@ -165,8 +168,6 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                     firstStatement.Parameters
                 );
 
-// System.Linq.Expressions rewrites a tree through a class derived from its own.
-#pragma warning disable APIA1003
             /// <summary>A visitor that puts the given parameter in place of the replaced one.</summary>
             private sealed class ParameterReplacingVisitor(
                 ParameterExpression replacedParameter,
@@ -176,7 +177,6 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                 protected override Expression VisitParameter(ParameterExpression node) =>
                     node == replacedParameter ? parameter : base.VisitParameter(node);
             }
-#pragma warning restore APIA1003
         }
     }
 

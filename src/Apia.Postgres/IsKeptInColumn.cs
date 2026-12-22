@@ -10,14 +10,22 @@ public sealed class IsKeptInColumn(MemberInfo member)
     // Postgres rounds a time to the microsecond where .NET counts further, and an enum is a number or a text by choice.
     private static bool HoldsItsText(MemberInfo member)
     {
+        // .NET tells a property from a field by its class alone.
+#pragma warning disable STRICT1021, STRICT1022
         var named = member is PropertyInfo property ? property.PropertyType : ((FieldInfo)member).FieldType;
-        var kind = Nullable.GetUnderlyingType(named) ?? named;
-        return kind == typeof(Guid)
-            || kind == typeof(string)
-            || kind == typeof(int)
-            || kind == typeof(long)
-            || kind == typeof(bool)
-            || kind == typeof(decimal)
-            || kind == typeof(DateOnly);
+#pragma warning restore STRICT1021, STRICT1022
+        return named == typeof(Guid)
+            || named == typeof(Guid?)
+            || named == typeof(string)
+            || named == typeof(int)
+            || named == typeof(int?)
+            || named == typeof(long)
+            || named == typeof(long?)
+            || named == typeof(bool)
+            || named == typeof(bool?)
+            || named == typeof(decimal)
+            || named == typeof(decimal?)
+            || named == typeof(DateOnly)
+            || named == typeof(DateOnly?);
     }
 }

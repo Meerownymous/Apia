@@ -1,4 +1,5 @@
 using Apia.Memory.Store;
+using Apia.Test.Shared.Databases;
 using Xunit;
 
 namespace Apia.Tests.Backend;
@@ -15,16 +16,10 @@ public sealed class UnwarpedFilteringMemoriesBundle : TheoryData<IFreshMemories>
             new FreshFileMemories([new UnwarpedFilteringFeature()])
         );
         Add(
-            Postgres(Connection(), connection => new FreshPostgresMemories(connection, [new UnwarpedFilteringFeature()]))
+            new FreshPostgresMemories(
+                new PostgresServer(),
+                [new UnwarpedFilteringFeature()]
+            )
         );
     }
-
-    private static string Connection() => Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-
-    private static IFreshMemories Postgres(string connection, Func<string, IFreshMemories> connectionAsMemories) =>
-        connection.Length == 0
-            ? new UnreachableFreshMemories(
-                "APIA_POSTGRES_CONNECTION is not set, so no database was available to run against"
-            )
-            : connectionAsMemories(connection);
 }

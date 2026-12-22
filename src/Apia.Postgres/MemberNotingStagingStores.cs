@@ -24,7 +24,10 @@ public sealed class MemberNotingStagingStores(
     private void Note<T>(EntityId<T> id)
     {
         // Looking first spares every later read the lock a write takes; writing twice writes the same member.
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         if (id.Expression.Body is MemberExpression { Expression: ParameterExpression } named && !members.ContainsKey(typeof(T)))
+#pragma warning restore STRICT1022
             members[typeof(T)] = named.Member;
     }
 }

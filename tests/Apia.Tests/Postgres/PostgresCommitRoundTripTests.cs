@@ -2,6 +2,7 @@ using Apia.Memory;
 using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
+using Apia.Test.Shared.Databases;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -18,11 +19,8 @@ public sealed class PostgresCommitRoundTripTests
     [SkippableFact]
     public async Task Commit_SendsAsManyCommands_AfterFiftyReadsAsAfterOne()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .ConnectionString();
         var counts = new List<int>();
         foreach (var readCount in new[] { 1, 50 })
         {
@@ -70,11 +68,8 @@ public sealed class PostgresCommitRoundTripTests
     [SkippableFact]
     public async Task Commit_SendsOneBatch_AfterARead()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .ConnectionString();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -113,11 +108,8 @@ public sealed class PostgresCommitRoundTripTests
     [SkippableFact]
     public async Task Commit_SendsOneBatch_WritingTwoDifferentEntitiesItDidNotRead()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .ConnectionString();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -162,11 +154,8 @@ public sealed class PostgresCommitRoundTripTests
     [SkippableFact]
     public async Task Commit_SendsOneBatch_AfterReadingTwoDifferentEntities()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .ConnectionString();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -212,11 +201,8 @@ public sealed class PostgresCommitRoundTripTests
     [SkippableFact]
     public async Task Commit_SendsOneBatch_WhenAReadMoved()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .ConnectionString();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -259,11 +245,8 @@ public sealed class PostgresCommitRoundTripTests
     [SkippableFact]
     public async Task Commit_SendsItsBatchOnce_WhenPostgresFailsIt()
     {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
+        var connection = new PostgresServer()
+            .ConnectionString();
         var statements = new List<string>();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresMemory(

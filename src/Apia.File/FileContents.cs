@@ -54,15 +54,23 @@ public sealed class FileContents(string directory)
                 )
             );
         }
-        catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
+        catch (FileNotFoundException exception)
         {
-            throw new InvalidOperationException(
-                $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
-                + "since that blob was read. Read the blob again.",
-                exception
-            );
+            throw Refusal(location, exception);
+        }
+        catch (DirectoryNotFoundException exception)
+        {
+            throw Refusal(location, exception);
         }
     }
+
+    /// <summary>The refusal to read raw data that lies there no more.</summary>
+    private static InvalidOperationException Refusal(Guid location, Exception exception) =>
+        new(
+            $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
+            + "since that blob was read. Read the blob again.",
+            exception
+        );
 
     private static Task Remove(string directory, IReadOnlyCollection<Guid> locations)
     {

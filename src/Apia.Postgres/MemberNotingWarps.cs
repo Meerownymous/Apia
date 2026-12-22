@@ -59,7 +59,10 @@ public sealed class MemberNotingWarps(
                     .Switch(
                         id =>
                         {
+                            // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
                             if (id.Expression.Body is MemberExpression { Expression: ParameterExpression } named)
+#pragma warning restore STRICT1022
                                 idMembers[typeof(T)] = named.Member;
                         },
                         _ => { }

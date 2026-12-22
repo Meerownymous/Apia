@@ -1,7 +1,6 @@
 using Apia;
 using Apia.Memory;
 using Apia.Memory.Branch;
-using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
 using OneOf;
 using ResourcePlanning.UseCases.Teams;
@@ -30,7 +29,10 @@ public sealed class AllocationDeletion(IMemorizing memorizing, IScopes scopes)
             ).Then(async () =>
             {
                 await branch.Delete<Allocation>(wish.AllocationId);
-                return await branch.Commit() is { Value: Stale } ? new StalePlan(employeeId) : new Deleted(wish.AllocationId);
+                return await branch.Commit()
+                    .Match(_ => false, stale => true)
+                        ? new StalePlan(employeeId)
+                        : new Deleted(wish.AllocationId);
             });
     })
 {

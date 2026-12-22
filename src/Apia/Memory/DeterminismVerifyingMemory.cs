@@ -113,7 +113,11 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
             {
                 second = await ask();
             }
-            catch (Exception failure) when (failure is not OperationCanceledException)
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception failure)
             {
                 if (quiet())
                     throw new InvalidOperationException(
@@ -205,6 +209,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
         private static async Task<OneOf<Committed, Stale>> CommitNamingAskedAnswers(IBranch branch)
         {
             var outcome = await branch.Commit();
+            // Match cannot infer its result from these cases, and measured on every commit it cost 16 bytes more (#49).
             return outcome is { Value: Stale stale }
                 ? stale with { Answers = AskedAnswers(stale.Answers) }
                 : outcome;

@@ -46,7 +46,11 @@ public sealed class SharedDirectoryGuard(string directory, string name)
         {
             stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite);
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (IOException)
+        {
+            stream = default;
+        }
+        catch (UnauthorizedAccessException)
         {
             stream = default;
         }

@@ -1,4 +1,3 @@
-using Apia.Memory.Store;
 using Xunit;
 
 namespace Apia.Tests.Storing;
@@ -9,7 +8,7 @@ public sealed class LambdaPairGuardTests
     public async Task Run_WorksBetweenTheTwoLambdas()
     {
         var order = new List<string>();
-        await GuardNotingInto(order)
+        await new TurnOrderGuard(order)
             .Run(() =>
             {
                 order.Add("work");
@@ -23,20 +22,9 @@ public sealed class LambdaPairGuardTests
     {
         var order = new List<string>();
         await Record.ExceptionAsync(() =>
-            GuardNotingInto(order)
+            new TurnOrderGuard(order)
                 .Run<int>(() => throw new InvalidOperationException())
         );
         Assert.Equal(["taken", "given back"], order);
     }
-
-    /// <summary>A guard that notes into the given order when its turn is taken and given back.</summary>
-    private static LambdaPairGuard GuardNotingInto(List<string> order) =>
-        new(
-            () =>
-            {
-                order.Add("taken");
-                return Task.CompletedTask;
-            },
-            () => order.Add("given back")
-        );
 }

@@ -1,12 +1,13 @@
 using Apia.Identity;
 using Apia.Indexes;
-using Apia.Memory;
 using Apia.Memory.Blueprint;
 using Apia.Memory.Store;
 using Apia.Query;
+using Apia.Test.Shared.Seeding;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
+using Apia.Tests.Seeding;
 using Apia.Tests.Storing;
 using Apia.Ram;
 using Xunit;
@@ -69,7 +70,8 @@ public sealed class RamMemoryTests
         var committing = Task.Run(async () =>
         {
             foreach (var _ in Enumerable.Range(0, 20_000))
-                await CommitPair(memory, authorId);
+                await new PostPair(authorId)
+                    .Plant(memory);
         });
         var partialCounts = new List<int>();
         while (!committing.IsCompleted)
@@ -94,12 +96,14 @@ public sealed class RamMemoryTests
             new EntityBlueprint<User>(user => user.UserId)
         );
         var user = new User(Guid.NewGuid(), "Ada");
-        await CommitUser(memory, user);
+        await new Seed<User>(user)
+            .Plant(memory);
         foreach (var _ in Enumerable.Range(0, 3))
             await memory.Entities<User>()
                 .All()
                 .CountAsync();
-        await CommitUser(memory, user with { Username = "Grace" });
+        await new Seed<User>(user with { Username = "Grace" })
+            .Plant(memory);
 
         Assert.Equal(
             ["Grace"],
@@ -117,10 +121,9 @@ public sealed class RamMemoryTests
             new EntityBlueprint<Post>(post => post.PostId)
         );
         foreach (var _ in Enumerable.Range(0, 3_000))
-            await CommitPair(
-                memory,
+            await new PostPair(
                 Guid.NewGuid()
-            );
+            ).Plant(memory);
 
         Assert.Equal(
             6_000,
@@ -128,25 +131,5 @@ public sealed class RamMemoryTests
                 .All()
                 .CountAsync()
         );
-    }
-
-    /// <summary>Commits two posts of the author at once.</summary>
-    private static async Task CommitPair(IMemory memory, Guid authorId)
-    {
-        var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), authorId, "first", 0, DateTime.UnixEpoch)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), authorId, "second", 0, DateTime.UnixEpoch)
-        );
-        await branch.Commit();
-    }
-
-    private static async Task CommitUser(IMemory memory, User user)
-    {
-        var branch = memory.NewBranch();
-        await branch.Save(user);
-        await branch.Commit();
     }
 }

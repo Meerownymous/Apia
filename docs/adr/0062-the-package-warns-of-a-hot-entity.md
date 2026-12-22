@@ -32,7 +32,7 @@ answers it with `Stale` once many change it. The build tells the consumer while 
 
 - Hot entities named at the composition: the marker would make the hot entity official, and a kind of entity is never
   hot as a whole.
-- The rule in `Apia.Rules`: that project holds the style of this repo.
+- The rule in `Apia.Rules`: that project serves this repo alone.
 - An error: the analyzer cannot count the writers.
 
 ## Measured

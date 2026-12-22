@@ -15,7 +15,10 @@ public sealed class JoinedScopes(params IScopes[] given) : IScopes
         {
             var answer = scopes.Scope<T>();
             // Match reads the union without boxing the None it may hold.
+            // A scope that a blob takes from its details gives way to a given one, and its class alone tells it.
+#pragma warning disable STRICT1022
             var direct = answer.Match(scope => scope is not BlobScope<T>, _ => false);
+#pragma warning restore STRICT1022
             // A scope given for a blob comes ahead of the one the blob takes from its details, wherever it stands.
             chosen = direct || Covers(answer) && !Covers(chosen)
                 ? answer

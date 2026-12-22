@@ -81,8 +81,6 @@ public sealed class TextVerifyingMemory(IMemory inner)
         }
     }
 
-// System.Text.Json takes a converter as a class derived from its own.
-#pragma warning disable APIA1003
     /// <summary>A converter that writes the values whose texts are storable and throws at the rest.</summary>
     private sealed class TextVerifyingConverter<T>(Func<T, string> valueAsText) : JsonConverter<T>
     {
@@ -109,5 +107,4 @@ public sealed class TextVerifyingMemory(IMemory inner)
                     : throw new JsonException($"The text of this {typeof(T).Name} is not storable.");
         }
     }
-#pragma warning restore APIA1003
 }

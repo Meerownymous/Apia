@@ -7,7 +7,7 @@ status: accepted
 ## Decision
 
 A type argument is an interface or a record. A generic names an object by its interface and data by its record. This
-holds for every class of the code, abstract ones included. The classes of packages and of the SDK pass. APIA1019 holds
+holds for every class of the code, abstract ones included. The classes of packages and of the SDK pass. STRICT1019 holds
 the build to it.
 
 ```csharp

@@ -1,12 +1,7 @@
-using Apia;
-using Apia.Memory;
-using Apia.Memory.Branch;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
 using ResourcePlanning.Tests.Backend;
 using ResourcePlanning.Tests.Scenarios;
-using ResourcePlanning.UseCases;
-using ResourcePlanning.UseCases.Allocations;
 using ResourcePlanning.UseCases.Allocations.Creation;
 using ResourcePlanning.UseCases.Employees;
 using ResourcePlanning.UseCases.Projects;
@@ -41,11 +36,20 @@ public sealed class RacingAllocationTests
                     .ToArray<IBelonging<Employee>>()
             ).Plant(memory);
             plannedCounts.Add(
-                await PlannedCount(
-                    memory,
-                    managerIds.Select(managerId => RacingWish(managerId, ada, relaunch))
-                        .ToList()
-                )
+                await new RacingAllocation(memory)
+                    .Run(
+                        managerIds
+                            .Select(managerId =>
+                                new AllocationCreation.Wish(
+                                    managerId,
+                                    ada.EmployeeId,
+                                    relaunch.ProjectId,
+                                    new DateOnly(2026, 3, 2),
+                                    new DateOnly(2026, 3, 6),
+                                    60
+                                )
+                            ).ToList()
+                    )
             );
         }
 
@@ -77,74 +81,23 @@ public sealed class RacingAllocationTests
                     ).ToArray<IPlantable>()
             ).Plant(memory);
             plannedCounts.Add(
-                await PlannedCount(
-                    memory,
-                    employees.Select(employee => RacingWish(managerId, employee, relaunch))
-                        .ToList()
-                )
+                await new RacingAllocation(memory)
+                    .Run(
+                        employees
+                            .Select(employee =>
+                                new AllocationCreation.Wish(
+                                    managerId,
+                                    employee.EmployeeId,
+                                    relaunch.ProjectId,
+                                    new DateOnly(2026, 3, 2),
+                                    new DateOnly(2026, 3, 6),
+                                    60
+                                )
+                            ).ToList()
+                    )
             );
         }
 
         Assert.Equal(new[] { 8 }, plannedCounts.Distinct());
     }
-
-    /// <summary>The wish for more than half of what the employee can take.</summary>
-    private static AllocationCreation.Wish RacingWish(Guid managerId, Employee employee, Project project)
-    {
-        var monday = new DateOnly(2026, 3, 2);
-        return new AllocationCreation.Wish(
-            managerId,
-            employee.EmployeeId,
-            project.ProjectId,
-            monday,
-            monday.AddDays(4),
-            60
-        );
-    }
-
-    /// <summary>How many of the wishes came true, all of them decided before the first one commits.</summary>
-    private static async Task<int> PlannedCount(IMemory memory, IReadOnlyCollection<AllocationCreation.Wish> wishes)
-    {
-        using var decisions = new CountdownEvent(wishes.Count);
-        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        // Held in a variable: every wish has to be on its way before the gate opens.
-        var racingUseCases = wishes
-            .Select(wish => Task.Run(() => ComesTrue(
-                memory,
-                wish,
-                async () =>
-                {
-                    decisions.Signal();
-                    await release.Task;
-                }
-            ))).ToList();
-        // Every wish is decided before the gate opens.
-        var decided = await Task.Run(() =>
-            decisions.Wait(
-                TimeSpan.FromSeconds(30)
-            )
-        );
-        release.SetResult();
-        return decided
-            ? (
-                await Task.WhenAll(racingUseCases)
-            ).Count(cameTrue => cameTrue)
-            : throw new TimeoutException("A racing wish was refused before its commit.");
-    }
-
-    /// <summary>Whether the wish comes true, its commit delayed by the given work.</summary>
-    private static async Task<bool> ComesTrue(IMemory memory, AllocationCreation.Wish wish, Func<Task> workAhead) =>
-        (
-            await memory.ScopedUseCase(
-                given => given.ManagerId,
-                (scopedMemory, scopes) =>
-                    new AllocationCreation(
-                        new CommitDelayingMemorizing(
-                            scopedMemory.Memorizing(),
-                            workAhead
-                        ),
-                        scopes
-                    )
-            ).Run(wish)
-        ).Match(allocation => true, _ => false, _ => false, _ => false, _ => false, _ => false);
 }

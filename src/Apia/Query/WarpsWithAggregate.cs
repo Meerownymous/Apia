@@ -12,7 +12,10 @@ public sealed class WarpsWithAggregate<TTerms, TResult>(
     : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>
+        // A query meets every warp, and their terms and results alone tell which fits.
+#pragma warning disable STRICT1022
         warp is IAggregateWarp<TTerms, T> fittingWarp
+#pragma warning restore STRICT1022
             ? query.Results(fittingWarp, recall, scopes)
                 .Match(
                     OneOf<IAsyncEnumerable<T>, None>.FromT0,

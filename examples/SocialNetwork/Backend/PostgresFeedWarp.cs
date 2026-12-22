@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using Apia.Query;
@@ -66,17 +65,15 @@ public sealed class PostgresFeedWarp(IDocumentStore documents)
             );
             command.Parameters.AddWithValue("member", memberId);
             await using var rows = await command.ExecuteReaderAsync();
+            var serializer = documents.Options.Serializer();
             while (await rows.ReadAsync())
+            {
+                // A reader keeps one stream open at a time, and each read closes the stream of its column.
+                var follow = await serializer.FromJsonAsync<Follow>(rows, 0);
                 followedPosts.Add(
-                    (
-                        JsonSerializer.Deserialize<Follow>(
-                            rows.GetString(0)
-                        ) ?? throw new InvalidOperationException("A follow was stored as JSON null."),
-                        JsonSerializer.Deserialize<Post>(
-                            rows.GetString(1)
-                        ) ?? throw new InvalidOperationException("A post was stored as JSON null.")
-                    )
+                    (follow, await serializer.FromJsonAsync<Post>(rows, 1))
                 );
+            }
         }
         // A table holds the entities of its kind from the first one stored; before that, there are none.
         catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UndefinedTable)

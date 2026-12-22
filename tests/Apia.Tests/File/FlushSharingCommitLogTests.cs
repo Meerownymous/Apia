@@ -17,7 +17,7 @@ public sealed class FlushSharingCommitLogTests
             new ProcessGuard(
                 new SemaphoreSlim(1, 1)
             ),
-            new FlushCountingLog(flushes, firstFlushRuns, firstFlushLeaves)
+            new FlushCountCommitLog(flushes, firstFlushRuns, firstFlushLeaves)
         );
         var runningFlush = log.Flush();
         await firstFlushRuns.Task;
@@ -41,7 +41,7 @@ public sealed class FlushSharingCommitLogTests
             new ProcessGuard(
                 new SemaphoreSlim(1, 1)
             ),
-            new FlushCountingLog(flushes, firstFlushRuns, firstFlushLeaves)
+            new FlushCountCommitLog(flushes, firstFlushRuns, firstFlushLeaves)
         );
         var runningFlush = log.Flush();
         await firstFlushRuns.Task;
@@ -51,18 +51,4 @@ public sealed class FlushSharingCommitLogTests
         await laterFlush;
         Assert.Equal(2, flushes.Value);
     }
-
-    /// <summary>A log that counts its flushes, the first one waiting until it is let go.</summary>
-    private sealed class FlushCountingLog(StrongBox<int> flushes, TaskCompletionSource firstRuns, TaskCompletionSource firstLeaves)
-        : CommitLogEnvelope(
-            new FileCommitLog("never written"),
-            async () =>
-            {
-                if (Interlocked.Increment(ref flushes.Value) == 1)
-                {
-                    firstRuns.SetResult();
-                    await firstLeaves.Task;
-                }
-            }
-        );
 }

@@ -1,3 +1,4 @@
+using Apia.Kinds;
 using OneOf;
 
 namespace Apia.Memory.Store;
@@ -9,10 +10,15 @@ public sealed class ChangeStagingStoresWith<TChangeSet, TEntity>(
 )
     : IChangeStagingStores<TChangeSet>
 {
-    public OneOf<IStore<T>, None> Store<T>(TChangeSet changeSet) =>
-        typeof(T) == typeof(TEntity)
+    public OneOf<IStore<T>, None> Store<T>(TChangeSet changeSet)
+    {
+        var storeKind = new ComparedOwnKind<IStore<TEntity>>();
+        return storeKind.IsOwn<IStore<T>>()
             ? OneOf<IStore<T>, None>.FromT0(
-                (IStore<T>)changeSetAsStore(changeSet)
+                storeKind.Own<IStore<T>>(
+                    changeSetAsStore(changeSet)
+                )
             )
             : inner.Store<T>(changeSet);
+    }
 }

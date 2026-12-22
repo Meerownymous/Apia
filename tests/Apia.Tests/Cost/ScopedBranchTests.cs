@@ -1,8 +1,4 @@
 using Apia.Memory;
-using Apia.Memory.Branch;
-using Apia.Memory.Branch.Commit;
-using Apia.Memory.Store;
-using Apia.Query;
 using Apia.Ram;
 using Apia.Memory.Scope;
 using Apia.Tests.Counting;
@@ -21,7 +17,12 @@ public sealed class ScopedBranchTests
     {
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch);
-        var branch = await AuthorScopedBranch(askedIds, post);
+        var memorizing = new IdNotingStoreMemorizing(askedIds);
+        await memorizing.Commit(branch => branch.Save(post));
+        var branch = new ScopedMemorizing(
+            memorizing,
+            new AuthorScopes(post.AuthorId)
+        ).NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
         askedIds.Clear();
@@ -35,7 +36,12 @@ public sealed class ScopedBranchTests
     {
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch);
-        var branch = await AuthorScopedBranch(askedIds, post);
+        var memorizing = new IdNotingStoreMemorizing(askedIds);
+        await memorizing.Commit(branch => branch.Save(post));
+        var branch = new ScopedMemorizing(
+            memorizing,
+            new AuthorScopes(post.AuthorId)
+        ).NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
         askedIds.Clear();
@@ -62,40 +68,5 @@ public sealed class ScopedBranchTests
             .Entity(post.PostId);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<Post>(post.PostId));
-    }
-
-    /// <summary>
-    /// A branch within the scope of the author of the stored post, on stores that note every id they are asked for.
-    /// </summary>
-    private static async Task<IBranch> AuthorScopedBranch(List<IReadOnlyCollection<Guid>> askedIds, Post post)
-    {
-        var identities = new ExampleBlueprint()
-            .Identities();
-        var changeSet = new RamWritingChangeSet();
-        var stores = new IdNotingStores(
-            new RamStores(identities, changeSet),
-            askedIds
-        );
-        var guard = new ProcessGuard(
-            new SemaphoreSlim(1, 1)
-        );
-        var memorizing = new StoreMemorizing(
-            new TurnTakingStores(guard, stores),
-            identities,
-            new TurnTakingCommit(
-                guard,
-                new WritingPublishingCommit(
-                    changeSet,
-                    new StoreCommit(stores)
-                )
-            )
-        );
-        var seedingBranch = memorizing.NewBranch();
-        await seedingBranch.Save(post);
-        await seedingBranch.Commit();
-        return new ScopedMemorizing(
-            memorizing,
-            new AuthorScopes(post.AuthorId)
-        ).NewBranch();
     }
 }
