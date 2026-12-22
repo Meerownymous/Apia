@@ -362,4 +362,68 @@ public sealed class FileCommitLogTests
             Directory.Delete(directory, true);
         }
     }
+
+    [Fact]
+    public async Task State_Throws_WhereAWholeFrameHoldsAnUnknownLine()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-log-{Guid.NewGuid():N}");
+        try
+        {
+            // As an earlier version wrote the removal of an entity whose directory has a tab in its name.
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                new OneFrameCommitLog(directory, $"R\tposts of a\ttab\tPost\t{Guid.NewGuid():N}")
+                    .State
+            );
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task State_ReadsAUsualPathAsAnEarlierVersionWroteIt()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-log-{Guid.NewGuid():N}");
+        try
+        {
+            Assert.Equal(
+                ["C:\\new\\tenants 100%"],
+                (
+                    await new OneFrameCommitLog(directory, $"R\tC:\\new\\tenants 100%\tPost\t{Guid.NewGuid():N}")
+                        .State()
+                ).EntityLogs.Values
+                    .Select(entity => entity.Directory)
+            );
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task Append_WritesAUsualPathAsItStands()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-log-{Guid.NewGuid():N}");
+        try
+        {
+            var log = new FileCommitLog(directory);
+            await log.Append(
+                await log.State(),
+                [new EntityRemoval("C:\\new\\tenants 100%", "Post", Guid.NewGuid())],
+                []
+            );
+            Assert.Contains(
+                "R\tC:\\new\\tenants 100%\tPost\t",
+                await System.IO.File.ReadAllTextAsync(
+                    (await log.State()).Log
+                )
+            );
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
 }

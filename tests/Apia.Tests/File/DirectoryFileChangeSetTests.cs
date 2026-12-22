@@ -1,5 +1,6 @@
 using Apia.File;
 using Apia.Memory.Store;
+using OneOf;
 using Xunit;
 
 namespace Apia.Tests.File;
@@ -204,5 +205,163 @@ public sealed class DirectoryFileChangeSetTests
         {
             System.IO.File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         }
+    }
+
+    [Theory]
+    [InlineData("M\tone field too many\tnext\tbeside")]
+    [InlineData("E\tkept\tno number\t6\tfolder\tKept\t1")]
+    [InlineData("L\tan unknown letter behind the escape \u001bx\tfolder\tKept\t1")]
+    [InlineData("an unknown kind")]
+    public async Task Resume_Throws_WhenALineOfTheRecordNamesNoStep(string damagedLine)
+    {
+        var directory = Directory.CreateDirectory(
+            Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
+        ).FullName;
+        await System.IO.File.WriteAllTextAsync(
+            Path.Combine(directory, ".apia.publication"),
+            $"{damagedLine}\n.\n"
+        );
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            new DirectoryFileChangeSet(
+                directory,
+                new ProcessGuard(
+                    new SemaphoreSlim(1, 1)
+                ),
+                new FileCommitLog(directory)
+            ).Resume
+        );
+    }
+
+    [Fact]
+    public async Task Resume_LeavesTheRecordAndItsFiles_WhenALineNamesNoStep()
+    {
+        var directory = Directory.CreateDirectory(
+            Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
+        ).FullName;
+        var pendingPath = Path.Combine(directory, "next.pending");
+        await System.IO.File.WriteAllTextAsync(pendingPath, "next");
+        await System.IO.File.WriteAllTextAsync(
+            Path.Combine(directory, ".apia.publication"),
+            $"M\t{pendingPath}\t{Path.Combine(directory, "next")}\nan unknown kind\n.\n"
+        );
+        await Record.ExceptionAsync(
+            new DirectoryFileChangeSet(
+                directory,
+                new ProcessGuard(
+                    new SemaphoreSlim(1, 1)
+                ),
+                new FileCommitLog(directory)
+            ).Resume
+        );
+
+        Assert.Equal(
+            [".apia.publication", "next.pending"],
+            Directory.GetFiles(directory)
+                .Select(Path.GetFileName)
+                .Order()
+        );
+    }
+
+    [Fact]
+    public async Task Resume_DiscardsTheRecordAndItsFiles_WhenItEndsWithinALine()
+    {
+        var directory = Directory.CreateDirectory(
+            Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
+        ).FullName;
+        var pendingPath = Path.Combine(directory, "next.pending");
+        await System.IO.File.WriteAllTextAsync(pendingPath, "next");
+        await System.IO.File.WriteAllTextAsync(
+            Path.Combine(directory, ".apia.publication"),
+            $"M\t{pendingPath}\t{Path.Combine(directory, "next")}\nE\tkept\t8\t6\tfolder\tKept\t"
+        );
+        await new DirectoryFileChangeSet(
+            directory,
+            new ProcessGuard(
+                new SemaphoreSlim(1, 1)
+            ),
+            new FileCommitLog(directory)
+        ).Resume();
+
+        Assert.Empty(
+            Directory.GetFiles(directory)
+        );
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1025)]
+    public async Task Publish_WritesNoFile_WhenALineOfTheWaitingStepsNamesNoStep(int changeCount)
+    {
+        var directory = Directory.CreateDirectory(
+            Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
+        ).FullName;
+        await System.IO.File.WriteAllTextAsync(
+            Path.Combine(directory, ".apia.deferred"),
+            "a kind that is unknown\n"
+        );
+        var changeSet = new DirectoryFileChangeSet(
+            directory,
+            new ProcessGuard(
+                new SemaphoreSlim(1, 1)
+            ),
+            new FileCommitLog(directory)
+        );
+        // One change goes into the log, and more than it holds are merged.
+        changeSet.Stage(
+            Enumerable.Range(0, changeCount)
+                .Select<int, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(_ =>
+                    new EntitySave(
+                        directory,
+                        "Post",
+                        Guid.NewGuid(),
+                        Guid.NewGuid(),
+                        [(byte)'1']
+                    )
+                ).ToList()
+        );
+        await Record.ExceptionAsync(changeSet.Publish);
+
+        Assert.Equal(
+            [".apia.deferred"],
+            Directory.GetFiles(directory)
+                .Select(Path.GetFileName)
+        );
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1025)]
+    public async Task Publish_Throws_WhenALineOfTheWaitingStepsNamesNoStep(int changeCount)
+    {
+        var directory = Directory.CreateDirectory(
+            Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
+        ).FullName;
+        await System.IO.File.WriteAllTextAsync(
+            Path.Combine(directory, ".apia.deferred"),
+            "a kind that is unknown\n"
+        );
+        var changeSet = new DirectoryFileChangeSet(
+            directory,
+            new ProcessGuard(
+                new SemaphoreSlim(1, 1)
+            ),
+            new FileCommitLog(directory)
+        );
+        // One change goes into the log, and more than it holds are merged.
+        changeSet.Stage(
+            Enumerable.Range(0, changeCount)
+                .Select<int, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(_ =>
+                    new EntitySave(
+                        directory,
+                        "Post",
+                        Guid.NewGuid(),
+                        Guid.NewGuid(),
+                        [(byte)'1']
+                    )
+                ).ToList()
+        );
+
+        await Assert.ThrowsAsync<InvalidOperationException>(changeSet.Publish);
     }
 }

@@ -10,6 +10,8 @@ Amended by [ADR-0026](0026-a-commit-removes-and-erases-many-entities-together.md
 Amended by [ADR-0076](0076-an-entity-is-stored-under-its-full-name.md): files carry the full name of the entity,
 and the index ends in `.ids`.
 
+Amended by [ADR-0077](0077-a-path-is-escaped-in-the-lines-of-a-publication.md): a path is escaped in its lines.
+
 ## Decision
 
 On the file backend a commit appends the entities it changed. It writes a new index beside the current one. The

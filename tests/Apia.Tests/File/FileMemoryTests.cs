@@ -934,4 +934,39 @@ public sealed class FileMemoryTests
 
         Assert.Equal([1], askings);
     }
+
+    [Theory]
+    [InlineData("a tab\there")]
+    [InlineData("a newline\nhere")]
+    [InlineData("a return\rhere")]
+    [InlineData("an escape\u001bthere")]
+    [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
+    public async Task Entities_All_ReturnsEveryCommit_WhateverThePathHolds(string folder)
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}", folder);
+        var memory = new FileMemory(directory, new ExampleBlueprint());
+        var counts = new List<int>();
+        // The second commit outgrows the log and merges it, and the third one starts on the log that follows.
+        foreach (var userCount in new[] { 10, 1100, 10 })
+        {
+            await memory.CommitOrThrow(async branch =>
+            {
+                foreach (var index in Enumerable.Range(0, userCount))
+                    await branch.Save(
+                        new User(Guid.NewGuid(), $"user {index}")
+                    );
+            });
+            counts.Add(
+                await new FileMemory(directory, new ExampleBlueprint())
+                    .Entities<User>()
+                    .All()
+                    .CountAsync()
+            );
+        }
+
+        Assert.Equal(
+            new[] { 10, 1110, 1120 },
+            counts
+        );
+    }
 }

@@ -455,6 +455,8 @@ public sealed class FileCommitLog : CommitLogEnvelope
     }
 
     /// <summary>How many bytes of an entity follow this line, zero where it names no save.</summary>
+    // The line is split as it stands: the field of the length holds digits alone. So an unknown escape in another field
+    // hides no length, and the frame is read whole.
     private static int BodyLength(ReadOnlySpan<byte> line) =>
         line.StartsWith("S\t"u8)
             ? BodyLength(
@@ -474,6 +476,8 @@ public sealed class FileCommitLog : CommitLogEnvelope
     {
         var changes = new List<LoggedChange>();
         var waitingSteps = new List<string>();
+        var fieldsFormat = new FieldsLineFormat();
+        var stepFormat = new StepLineFormat(fieldsFormat);
         var at = (int)frame.Start + FRAME_HEAD_BYTES;
         var end = at + frame.BodyLength;
         while (at < end)
@@ -481,7 +485,10 @@ public sealed class FileCommitLog : CommitLogEnvelope
             var newline = Array.IndexOf(bytes, (byte)'\n', at, end - at);
             var line = Encoding.UTF8.GetString(bytes, at, newline - at);
             at = newline + 1;
-            switch (line.Split('\t'))
+            switch (
+                fieldsFormat.Value(line)
+                    .Match(fields => fields, _ => [])
+            )
             {
                 case ["S", var folder, var name, var id, var version, var length, var checksum]:
                     changes.Add(
@@ -512,7 +519,17 @@ public sealed class FileCommitLog : CommitLogEnvelope
                     );
                     break;
                 default:
-                    waitingSteps.Add(line);
+                    waitingSteps.Add(
+                        stepFormat.Value(line)
+                            .Match(
+                                _ => line,
+                                _ => throw new InvalidOperationException(
+                                    $"{log} holds a line that names neither a change nor a step: \"{line}\". An earlier version "
+                                    + "wrote it for a directory with a control character in its path, or a later one did. The "
+                                    + "log stays as it stands."
+                                )
+                            )
+                    );
                     break;
             }
         }
@@ -571,13 +588,24 @@ public sealed class FileCommitLog : CommitLogEnvelope
     )
     {
         using var body = new MemoryStream();
+        var format = new FieldsLineFormat();
         foreach (var change in changes)
             change.Switch(
                 saved =>
                 {
                     body.Write(
-                        Encoding.UTF8.GetBytes(
-                            $"S\t{saved.Directory}\t{saved.Name}\t{saved.Id:N}\t{saved.Version:N}\t{saved.Body.Length}\t{Checksum(saved.Body)}\n"
+                        WithLineBreak(
+                            format.Line(
+                                [
+                                    "S",
+                                    saved.Directory,
+                                    saved.Name,
+                                    $"{saved.Id:N}",
+                                    $"{saved.Version:N}",
+                                    $"{saved.Body.Length}",
+                                    Checksum(saved.Body)
+                                ]
+                            )
                         )
                     );
                     body.Write(saved.Body);
@@ -585,12 +613,16 @@ public sealed class FileCommitLog : CommitLogEnvelope
                 },
                 removed =>
                     body.Write(
-                        Encoding.UTF8.GetBytes($"R\t{removed.Directory}\t{removed.Name}\t{removed.Id:N}\n")
+                        WithLineBreak(
+                            format.Line(
+                                ["R", removed.Directory, removed.Name, $"{removed.Id:N}"]
+                            )
+                        )
                     )
             );
         foreach (var line in waitingSteps)
             body.Write(
-                Encoding.UTF8.GetBytes($"{line}\n")
+                WithLineBreak(line)
             );
         using var frame = new MemoryStream();
         frame.Write(
@@ -610,6 +642,9 @@ public sealed class FileCommitLog : CommitLogEnvelope
         frame.WriteByte((byte)'\n');
         return frame.ToArray();
     }
+
+    /// <summary>The bytes of a line and its line break.</summary>
+    private static byte[] WithLineBreak(string line) => Encoding.UTF8.GetBytes($"{line}\n");
 
     /// <summary>The number these decimal digits spell, or <see cref="None"/> where they spell none.</summary>
     private static OneOf<long, None> Number(ReadOnlySpan<byte> digits) =>
