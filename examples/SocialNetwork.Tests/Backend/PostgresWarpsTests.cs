@@ -1,9 +1,5 @@
-using Apia;
-using Apia.Memory;
-using Apia.Memory.Scope;
-using Apia.Query;
+using Apia.Test.Shared.Databases;
 using Apia.Test.Shared.Seeding;
-using OneOf;
 using SocialNetwork.Backend;
 using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Likes.CountByPost;
@@ -22,7 +18,8 @@ public sealed class PostgresWarpsTests
     [SkippableFact]
     public async Task Results_AnswerTheFeedQuery_WhenRunInTheDiscussion()
     {
-        var connection = ConnectionString();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var answeredQueryNames = new List<string>();
         var memory = new PostgresSocialNetworkMemory(
@@ -50,7 +47,8 @@ public sealed class PostgresWarpsTests
     [SkippableFact]
     public async Task Result_AnswersTheLikeCountQuery_WhenRunInTheDiscussion()
     {
-        var connection = ConnectionString();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var answeredQueryNames = new List<string>();
         var memory = new PostgresSocialNetworkMemory(
@@ -77,7 +75,8 @@ public sealed class PostgresWarpsTests
     [SkippableFact]
     public async Task Result_AnswersTheFollowerCountQuery_WhenRunInTheSocialGraph()
     {
-        var connection = ConnectionString();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var answeredQueryNames = new List<string>();
         var memory = new PostgresSocialNetworkMemory(
@@ -97,41 +96,5 @@ public sealed class PostgresWarpsTests
         ).Run(new(adaId));
 
         Assert.Equal([nameof(FollowerCountQuery)], answeredQueryNames);
-    }
-
-    /// <summary>
-    /// The connection string in APIA_POSTGRES_CONNECTION, which skips the test where the variable is empty.
-    /// </summary>
-    private static string ConnectionString()
-    {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(connection.Length == 0, "APIA_POSTGRES_CONNECTION is not set, so no database was available to run against");
-        return connection;
-    }
-
-    /// <summary>Warps that note the name of each query they answer.</summary>
-    private sealed class AnsweredQueryNotingWarps(IWarps inner, ICollection<string> answeredQueryNames) : IWarps
-    {
-        public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>
-            inner.Results(query, recall, scopes)
-                .Match(
-                    results =>
-                    {
-                        answeredQueryNames.Add(query.GetType().Name);
-                        return OneOf<IAsyncEnumerable<T>, None>.FromT0(results);
-                    },
-                    none => none
-                );
-
-        public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IScopes scopes) =>
-            inner.Result(query, recall, scopes)
-                .Match(
-                    result =>
-                    {
-                        answeredQueryNames.Add(query.GetType().Name);
-                        return OneOf<Task<T>, None>.FromT0(result);
-                    },
-                    none => none
-                );
     }
 }

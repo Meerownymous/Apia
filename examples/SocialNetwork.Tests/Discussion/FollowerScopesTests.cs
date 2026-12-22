@@ -1,6 +1,7 @@
 using Apia.Memory.Scope;
 using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Posts;
+using SocialNetwork.Tests.Scenarios;
 using Xunit;
 
 namespace SocialNetwork.Tests.Discussion;
@@ -13,7 +14,8 @@ public sealed class FollowerScopesTests
             new EntityScope<Post>(
                 new FollowerScopes(Guid.NewGuid(), [])
             ).CanRead(
-                Greeting(Guid.NewGuid(), Audience.Everyone)
+                new GreetingPostExample(Guid.NewGuid(), Audience.Everyone)
+                    .Entity()
             )
         );
 
@@ -26,7 +28,8 @@ public sealed class FollowerScopesTests
             new EntityScope<Post>(
                 new FollowerScopes(Guid.NewGuid(), [graceId])
             ).CanRead(
-                Greeting(graceId, Audience.Followers)
+                new GreetingPostExample(graceId, Audience.Followers)
+                    .Entity()
             )
         );
     }
@@ -40,7 +43,8 @@ public sealed class FollowerScopesTests
             new EntityScope<Post>(
                 new FollowerScopes(adaId, [])
             ).CanRead(
-                Greeting(adaId, Audience.Followers)
+                new GreetingPostExample(adaId, Audience.Followers)
+                    .Entity()
             )
         );
     }
@@ -51,7 +55,8 @@ public sealed class FollowerScopesTests
             new EntityScope<Post>(
                 new FollowerScopes(Guid.NewGuid(), [Guid.NewGuid()])
             ).CanRead(
-                Greeting(Guid.NewGuid(), Audience.Followers)
+                new GreetingPostExample(Guid.NewGuid(), Audience.Followers)
+                    .Entity()
             )
         );
 
@@ -64,7 +69,8 @@ public sealed class FollowerScopesTests
                 .Match(
                     condition =>
                         condition.Compile()(
-                            Greeting(Guid.NewGuid(), Audience.Followers)
+                            new GreetingPostExample(Guid.NewGuid(), Audience.Followers)
+                                .Entity()
                         ),
                     _ => true
                 )
@@ -76,17 +82,8 @@ public sealed class FollowerScopesTests
             new EntityScope<Post>(
                 new FollowerScopes(Guid.NewGuid(), [])
             ).CanWrite(
-                Greeting(Guid.NewGuid(), Audience.Everyone)
+                new GreetingPostExample(Guid.NewGuid(), Audience.Everyone)
+                    .Entity()
             )
-        );
-
-    /// <summary>A post that says hello, by the author for the audience.</summary>
-    private static Post Greeting(Guid authorId, Audience audience) =>
-        new(
-            Guid.NewGuid(),
-            authorId,
-            "Hello",
-            new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
-            audience
         );
 }

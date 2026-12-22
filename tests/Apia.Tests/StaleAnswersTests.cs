@@ -1,4 +1,3 @@
-using Apia.Memory;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
 using Apia.Query;
@@ -7,6 +6,7 @@ using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Query;
 using Apia.Tests.Scoping;
+using Apia.Tests.Seeding;
 using Xunit;
 
 namespace Apia.Tests;
@@ -14,40 +14,34 @@ namespace Apia.Tests;
 public sealed class StaleAnswersTests
 {
     [Fact]
-    public async Task Answers_NameTheAggregateAnsweredDifferently() =>
+    public async Task Answers_NameTheAggregateAnsweredDifferently()
+    {
+        var memory = new RamMemory(new ExampleBlueprint());
+
         Assert.Contains(
             new ChangedAnswer($"{new AllPostsQuery()}"),
-            (await StaleOutcome()).Answers
+            await new OutrunReading(memory)
+                .Plant(
+                    memory.Scoped(
+                        new UsernameScopes("Ada")
+                    )
+                ).Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Answers)
         );
+    }
 
     [Fact]
-    public async Task Answers_LeaveOutTheAggregateAnsweredTheSame() =>
+    public async Task Answers_LeaveOutTheAggregateAnsweredTheSame()
+    {
+        var memory = new RamMemory(new ExampleBlueprint());
+
         Assert.DoesNotContain(
             new ChangedAnswer($"{new AllEntitiesQuery<User>()}"),
-            (await StaleOutcome()).Answers
+            await new OutrunReading(memory)
+                .Plant(
+                    memory.Scoped(
+                        new UsernameScopes("Ada")
+                    )
+                ).Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Answers)
         );
-
-    /// <summary>What came of a commit, within a scope, that rests on all users and on all posts, one of which arrived meanwhile.</summary>
-    private static async Task<Stale> StaleOutcome()
-    {
-        IMemory memory = new RamMemory(new ExampleBlueprint());
-        var branch =
-            memory.Scoped(
-                new UsernameScopes("Ada")
-            ).NewBranch();
-        await branch.Aggregate(new AllPostsQuery())
-            .ToListAsync();
-        await branch.Aggregate(new AllEntitiesQuery<User>())
-            .ToListAsync();
-        var meddlingBranch = memory.NewBranch();
-        await meddlingBranch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch)
-        );
-        await meddlingBranch.Commit();
-        await branch.Save(
-            new User(Guid.NewGuid(), "Ada")
-        );
-        return await branch.Commit()
-            .Match(_ => throw new InvalidOperationException("Committed"), stale => stale);
     }
 }

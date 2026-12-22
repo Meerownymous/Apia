@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using System.Reflection;
+using Apia.Kinds;
 
 namespace Apia.Indexes;
 
@@ -18,13 +19,18 @@ public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, objec
         ).ToList()
     );
 
-    public IReadOnlyList<EntityIndex<T>> Of<T>() =>
-        own is Lazy<IReadOnlyList<EntityIndex<T>>> ownIndexes
-            ? ownIndexes.Value
+    public IReadOnlyList<EntityIndex<T>> Of<T>()
+    {
+        var indexesKind = new ComparedOwnKind<IReadOnlyList<EntityIndex<TEntity>>>();
+        return indexesKind.IsOwn<IReadOnlyList<EntityIndex<T>>>()
+            ? indexesKind.Own<IReadOnlyList<EntityIndex<T>>>(own.Value)
             : [];
+    }
 
     /// <summary>The members the index holds, in the order it names them.</summary>
     private static IReadOnlyList<MemberInfo> Members(Expression<Func<TEntity, object>> index) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         Unboxed(index.Body) switch
         {
             MemberExpression { Expression: ParameterExpression } member => [member.Member],
@@ -32,18 +38,25 @@ public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, objec
                 .ToList(),
             _ => throw Refusal(index)
         };
+#pragma warning restore STRICT1022
 
     /// <summary>The member of the entity the argument reads.</summary>
     private static MemberInfo OwnMember(Expression argument, Expression<Func<TEntity, object>> index) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         argument is MemberExpression { Expression: ParameterExpression } member
             ? member.Member
             : throw Refusal(index);
+#pragma warning restore STRICT1022
 
     /// <summary>The expression without the conversion to object that a value member brings.</summary>
     private static Expression Unboxed(Expression body) =>
+        // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
         body is UnaryExpression { NodeType: ExpressionType.Convert } conversion
             ? conversion.Operand
             : body;
+#pragma warning restore STRICT1022
 
     /// <summary>The exception naming an index that is neither a member nor an anonymous object of members.</summary>
     private static ArgumentException Refusal(Expression<Func<TEntity, object>> index) =>

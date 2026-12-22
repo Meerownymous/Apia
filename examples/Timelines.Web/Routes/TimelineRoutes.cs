@@ -117,7 +117,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
                 Id(person),
                 timelineId,
                 caption,
-                request.ContentType ?? string.Empty
+                request.Headers.ContentType.ToString()
             )
         ).Match(
             posted => Results.Ok(posted),
@@ -141,7 +141,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
                 Id(person),
                 timelineId,
                 caption,
-                request.ContentType ?? string.Empty
+                request.Headers.ContentType.ToString()
             )
         ).Match(
             posted => Results.Ok(posted),

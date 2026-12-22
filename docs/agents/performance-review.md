@@ -71,6 +71,10 @@ Report these as confirmations, or as regressions against their bound.
   and at 200 000 entities on macOS, where one `F_FULLFSYNC` takes 4 ms; eight commits at once run 217–244 a
   second; seeding 200 000 in one commit takes 322–328 ms with `DOTNET_TieredPGO=0`, against 367–418 ms
   for the code before.
+- **[KeptKindValues](../../src/Apia/Kinds/KeptKindValues.cs)** finds a kind by its hash beyond four kinds —
+  bound: the last of 64 kinds is found within three times the first; each counts the fastest of 1 000 rounds of
+  1 000 asks. An ask took 4,9 / 6,5 / 6,5 / 7,0 ns at 1 / 8 / 32 / 64 kinds. A `ConcurrentDictionary` took 7,4 /
+  7,9 / 7,5 / 8,0.
 - **[README](../../README.md), the commit atomicity and racing tables** what each backend promises —
   bound: racing commits end as one commit and one `Stale`.
 
@@ -86,7 +90,8 @@ Report these as confirmations, or as regressions against their bound.
 - Model types to avoid, and why: `Note`. `ExampleIdentities` leaves it out on purpose, so its first commit
   throws `No identity was given for Note`.
 - Reusable: `Apia.Tests.Counting` (`IdNotingStore`, `StatementNotingLogger` and others count calls and
-  statements); `Apia.Tests.Cost` holds the existing cost tests as a pattern.
+  statements); `Apia.Tests.Cost` holds the existing cost tests as a pattern;
+  `Apia.Tests.Kinds.KindAsks` asks values of as many kinds as given.
 - Build in the Bash tool: `dotnet build Apia.sln --no-restore /nodeReuse:false /m:1`. A fresh worktree
   needs one `dotnet restore` with `api.nuget.org` allowed first.
 - Run from the Terminal panel, since the sandbox refuses VSTest's port bind:

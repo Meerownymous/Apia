@@ -3,6 +3,7 @@ using Apia.Memory;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Query;
@@ -20,7 +21,7 @@ public sealed class DeterminismVerifyingMemoryTests
             $"{new TimesAskedQuery([])}",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                    VerifyingMemory()
+                    new VerifiedRamMemory()
                         .Recall()
                         .Projection(
                             new TimesAskedQuery([])
@@ -37,7 +38,7 @@ public sealed class DeterminismVerifyingMemoryTests
             $"{new TimesAskedResultsQuery([])}",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
-                    await VerifyingMemory()
+                    await new VerifiedRamMemory()
                         .Aggregate(
                             new TimesAskedResultsQuery([])
                         ).ToListAsync()
@@ -53,7 +54,7 @@ public sealed class DeterminismVerifyingMemoryTests
             $"{new TimesAskedQuery([])}",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                    VerifyingMemory()
+                    new VerifiedRamMemory()
                         .NewBranch()
                         .Recall()
                         .Projection(
@@ -71,7 +72,7 @@ public sealed class DeterminismVerifyingMemoryTests
             $"{new TimesAskedResultsQuery([])}",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
-                    await VerifyingMemory()
+                    await new VerifiedRamMemory()
                         .NewBranch()
                         .Aggregate(
                             new TimesAskedResultsQuery([])
@@ -134,7 +135,7 @@ public sealed class DeterminismVerifyingMemoryTests
             "AsProjectionQuery",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                    VerifyingMemory()
+                    new VerifiedRamMemory()
                         .Recall()
                         .Projection(
                             new AsProjectionQuery<int>(recall =>
@@ -155,7 +156,7 @@ public sealed class DeterminismVerifyingMemoryTests
             $"{new AskedAgainFailingQuery([])}",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                    VerifyingMemory()
+                    new VerifiedRamMemory()
                         .Recall()
                         .Projection(
                             new AskedAgainFailingQuery([])
@@ -174,7 +175,7 @@ public sealed class DeterminismVerifyingMemoryTests
             "AsAggregateQuery",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
-                    await VerifyingMemory()
+                    await new VerifiedRamMemory()
                         .Aggregate(
                             new AsAggregateQuery<int>(_ =>
                             {
@@ -196,7 +197,7 @@ public sealed class DeterminismVerifyingMemoryTests
         var askings = new List<int>();
 
         await Assert.ThrowsAsync<OperationCanceledException>(() =>
-            VerifyingMemory()
+            new VerifiedRamMemory()
                 .Recall()
                 .Projection(
                     new AsProjectionQuery<int>(_ =>
@@ -217,7 +218,7 @@ public sealed class DeterminismVerifyingMemoryTests
             "first ask",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                    VerifyingMemory()
+                    new VerifiedRamMemory()
                         .Recall()
                         .Projection(
                             new AsProjectionQuery<int>(_ => throw new InvalidOperationException("first ask"))
@@ -231,7 +232,7 @@ public sealed class DeterminismVerifyingMemoryTests
     public async Task Recall_Projection_AnswersAsBefore_ForADeterministicQuery()
     {
         var author = Guid.NewGuid();
-        var memory = VerifyingMemory();
+        var memory = new VerifiedRamMemory();
         var branch = memory.NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
@@ -250,7 +251,7 @@ public sealed class DeterminismVerifyingMemoryTests
     [Fact]
     public async Task Recall_Aggregate_AnswersAsBefore_ForADeterministicQuery()
     {
-        var memory = VerifyingMemory();
+        var memory = new VerifiedRamMemory();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow);
         var branch = memory.NewBranch();
         await branch.Save(post);
@@ -266,7 +267,7 @@ public sealed class DeterminismVerifyingMemoryTests
     [Fact]
     public async Task Recall_Aggregate_AnswersAsBefore_ForAQueryThatMakesNewResultsEachTime()
     {
-        var memory = VerifyingMemory();
+        var memory = new VerifiedRamMemory();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow);
         var branch = memory.NewBranch();
         await branch.Save(post);
@@ -291,7 +292,7 @@ public sealed class DeterminismVerifyingMemoryTests
 
         Assert.Equal(
             [1, 2],
-            await VerifyingMemory()
+            await new VerifiedRamMemory()
                 .Aggregate(
                     new AsAggregateQuery<int>(_ =>
                     {
@@ -307,7 +308,7 @@ public sealed class DeterminismVerifyingMemoryTests
     public async Task BranchRecall_Projection_AnswersWithTheStagedChanges_ForADeterministicQuery()
     {
         var author = Guid.NewGuid();
-        var branch = VerifyingMemory()
+        var branch = new VerifiedRamMemory()
             .NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
@@ -325,7 +326,7 @@ public sealed class DeterminismVerifyingMemoryTests
     [Fact]
     public async Task Recall_Aggregate_AnswersAsBefore_ForAnAnswerThatShowsNoValues()
     {
-        var memory = VerifyingMemory();
+        var memory = new VerifiedRamMemory();
         var branch = memory.NewBranch();
         await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
@@ -352,7 +353,7 @@ public sealed class DeterminismVerifyingMemoryTests
     {
         var askings = new List<int>();
 
-        await VerifyingMemory()
+        await new VerifiedRamMemory()
             .Recall()
             .Projection(
                 new AsProjectionQuery<int>(async recall =>
@@ -372,7 +373,7 @@ public sealed class DeterminismVerifyingMemoryTests
     {
         var askings = new List<int>();
 
-        await VerifyingMemory()
+        await new VerifiedRamMemory()
             .NewBranch()
             .Recall()
             .Projection(
@@ -395,7 +396,7 @@ public sealed class DeterminismVerifyingMemoryTests
     {
         var askings = new List<int>();
 
-        await VerifyingMemory()
+        await new VerifiedRamMemory()
             .Recall()
             .Projection(
                 new NestedAskingQuery(depth, askings)
@@ -408,7 +409,7 @@ public sealed class DeterminismVerifyingMemoryTests
     public async Task Branch_Commit_NamesAChangedQueryOnce_WhenItWasAskedOnce()
     {
         var author = Guid.NewGuid();
-        var memory = VerifyingMemory();
+        var memory = new VerifiedRamMemory();
         var branch = memory.NewBranch();
         await branch.Recall()
             .Projection(
@@ -430,7 +431,7 @@ public sealed class DeterminismVerifyingMemoryTests
     public async Task Recall_Projection_AnswersTheFirstAnswer_WhenAnotherBranchCommitsBetweenTheAsks()
     {
         var author = Guid.NewGuid();
-        var memory = VerifyingMemory();
+        var memory = new VerifiedRamMemory();
 
         Assert.Equal(
             0,
@@ -459,7 +460,7 @@ public sealed class DeterminismVerifyingMemoryTests
     public async Task BranchRecall_Projection_AnswersTheFirstAnswer_WhenTheBranchStagesASaveBetweenTheAsks()
     {
         var author = Guid.NewGuid();
-        var branch = VerifyingMemory()
+        var branch = new VerifiedRamMemory()
             .NewBranch();
 
         Assert.Equal(
@@ -485,7 +486,7 @@ public sealed class DeterminismVerifyingMemoryTests
     public async Task BranchRecall_Projection_AnswersTheFirstAnswer_WhenTheBranchStagesADeleteBetweenTheAsks()
     {
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "planted", 0, DateTime.UtcNow);
-        var memory = VerifyingMemory();
+        var memory = new VerifiedRamMemory();
         var planting = memory.NewBranch();
         await planting.Save(post);
         await planting.Commit();
@@ -511,7 +512,7 @@ public sealed class DeterminismVerifyingMemoryTests
     [Fact]
     public async Task Recall_Projection_AnswersTheFirstAnswer_WhenTheSecondAskThrowsAfterACommit()
     {
-        var memory = VerifyingMemory();
+        var memory = new VerifiedRamMemory();
         var askings = 0;
 
         Assert.Equal(
@@ -533,7 +534,7 @@ public sealed class DeterminismVerifyingMemoryTests
     [Fact]
     public async Task Recall_Projection_Throws_WhenNothingIsWrittenSinceAnEarlierCommit()
     {
-        var memory = VerifyingMemory();
+        var memory = new VerifiedRamMemory();
         await memory.NewBranch()
             .Commit();
 
@@ -544,11 +545,4 @@ public sealed class DeterminismVerifyingMemoryTests
                 )
         );
     }
-
-    private static IMemory VerifyingMemory() =>
-        new DeterminismVerifyingMemory(
-            new RamMemory(
-                new ExampleBlueprint()
-            )
-        );
 }

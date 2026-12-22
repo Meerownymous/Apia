@@ -1,0 +1,19 @@
+namespace Apia.Rules.Tests.Queries;
+
+/// <summary>A query beside the interfaces and envelopes of Apia that it uses.</summary>
+public sealed class QuerySnippet(string query) : ISnippet
+{
+    public string Code() =>
+        $$"""
+        namespace Apia.Query
+        {
+            public interface IAggregateQuery<T> { int Results(); }
+            public interface IProjectionQuery<T> { int Result(); }
+            public sealed class TermedAggregateQuery<TTerms, T>(TTerms terms) : IAggregateQuery<T> { public int Results() => 0; }
+            public sealed class TermedProjectionQuery<TTerms, T>(TTerms terms) : IProjectionQuery<T> { public int Result() => 0; }
+            public abstract class AggregateQueryEnvelope<T>(IAggregateQuery<T> inner) : IAggregateQuery<T> { public int Results() => inner.Results(); }
+            public abstract class ProjectionQueryEnvelope<T>(IProjectionQuery<T> inner) : IProjectionQuery<T> { public int Result() => inner.Result(); }
+        }
+        {{query}}
+        """;
+}

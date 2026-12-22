@@ -1,4 +1,5 @@
 using Apia.Identity;
+using Apia.Kinds;
 using Apia.Memory;
 using Apia.Memory.Entities;
 
@@ -8,10 +9,15 @@ namespace Apia.Memory.Blobs;
 public sealed class AllBlobEntities<TDetails>(IIdentity<TDetails> identity, IContents contents, IRecall inner)
     : IAllEntities
 {
-    public IEntities<T> Entities<T>() =>
-        typeof(T) == typeof(IBlob<TDetails>)
-            ? (IEntities<T>)Blobs()
+    public IEntities<T> Entities<T>()
+    {
+        var blobsKind = new ComparedOwnKind<IEntities<IBlob<TDetails>>>();
+        return blobsKind.IsOwn<IEntities<T>>()
+            ? blobsKind.Own<IEntities<T>>(
+                Blobs()
+            )
             : inner.Entities<T>();
+    }
 
     /// <summary>The blobs, their details and locations kept as entities of the recall.</summary>
     private IEntities<IBlob<TDetails>> Blobs() =>

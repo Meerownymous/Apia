@@ -1,3 +1,4 @@
+using Apia.Test.Shared.Databases;
 using Xunit;
 
 namespace Apia.Test.Shared.Theories;
@@ -8,10 +9,9 @@ public sealed class DurableTheoryMemoryBundle : TheoryData<ITheoryMemory>
     /// <summary>The durable theory memories whose memories answer every query by its own implementation.</summary>
     public DurableTheoryMemoryBundle()
     {
-        foreach (var memory in
-            ((IEnumerable<ITheoryMemory>)new TheoryMemoryBundle())
-                .Where(memory => memory is not RamTheoryMemory)
-        )
-            Add(memory);
+        Add(new FileTheoryMemory());
+        Add(
+            new PostgresTheoryMemory(new PostgresServer())
+        );
     }
 }

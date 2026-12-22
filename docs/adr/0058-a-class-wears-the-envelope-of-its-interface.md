@@ -6,7 +6,7 @@ status: accepted
 
 ## Decision
 
-A class derives from the envelope of its interface and hands it lambdas or a composed object. APIA1020 holds the build
+A class derives from the envelope of its interface and hands it lambdas or a composed object. STRICT1020 holds the build
 to it.
 
 - The envelope itself passes: it is abstract and named for the interface, `StoreEnvelope` for `IStore`.

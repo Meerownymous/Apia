@@ -18,6 +18,8 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
     public IRecall Recall() => new BlobRecall<TDetails>(identity, contents, inner.Recall());
 
     public Task Save<T>(T entity) =>
+        // The interface is open to any entity and this class is made for one, so the type alone links the two.
+#pragma warning disable STRICT1022
         entity is IBlob<TDetails> blob
             ? Keep(
                 blob,
@@ -35,6 +37,7 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
             : entity is TDetails details
                 ? Restamped(details)
                 : inner.Save(entity);
+#pragma warning restore STRICT1022
 
     public Task Delete<T>(Guid id) =>
         typeof(T) == typeof(IBlob<TDetails>) || typeof(T) == typeof(TDetails)
@@ -42,11 +45,14 @@ public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails>
             : inner.Delete<T>(id);
 
     public Guid Id<T>(T entity) =>
+        // The interface is open to any entity and this class is made for one, so the type alone links the two.
+#pragma warning disable STRICT1022
         entity is IBlob<TDetails> blob
             ? identity.Of(
                 blob.Details()
             )
             : inner.Id(entity);
+#pragma warning restore STRICT1022
 
     public Task<OneOf<Committed, Stale>> Commit() =>
         inner.Commit()

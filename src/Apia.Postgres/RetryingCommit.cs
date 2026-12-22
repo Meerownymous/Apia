@@ -58,9 +58,15 @@ public sealed class RetryingCommit(IStores stores, ICommit inner)
 
     /// <summary>Whether a moved read refused the commit, as the exception or one it wraps reports.</summary>
     private static bool ReportsAMovedRead(Exception exception) =>
+        // .NET tells failures apart by their class alone, and no catch clause sees the ones they wrap.
+#pragma warning disable STRICT1022
         exception is DBConcurrencyException || (exception.InnerException is { } innerException && ReportsAMovedRead(innerException));
+#pragma warning restore STRICT1022
 
     private static bool Reports(Exception exception, string state) =>
+        // .NET tells failures apart by their class alone, and no catch clause sees the ones they wrap.
+#pragma warning disable STRICT1022
         exception is PostgresException reported && reported.SqlState == state
             || (exception.InnerException is { } innerException && Reports(innerException, state));
+#pragma warning restore STRICT1022
 }

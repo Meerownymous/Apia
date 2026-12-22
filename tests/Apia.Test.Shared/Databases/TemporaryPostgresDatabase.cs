@@ -12,7 +12,10 @@ public sealed class TemporaryPostgresDatabase : TemporaryDatabaseEnvelope
     public TemporaryPostgresDatabase(string variable)
         : this(
             variable,
-            new Lazy<string>(() => Environment.GetEnvironmentVariable(variable) ?? string.Empty),
+            new Lazy<string>(() =>
+                new EnvironmentVariables()
+                    .GetValueOrDefault(variable, "")
+            ),
             new Lazy<string>(() => $"apia_run_{Guid.NewGuid():N}")
         )
     {

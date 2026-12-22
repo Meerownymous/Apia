@@ -1,3 +1,4 @@
+using Apia.Kinds;
 using Apia.Memory.Branch.Counts;
 
 namespace Apia.Memory.Store;
@@ -13,8 +14,11 @@ public sealed class RememberingStores<TEntity>(IStores inner, ICountedReads read
         )
     );
 
-    public IStore<T> Store<T>() =>
-        typeof(T) == typeof(TEntity)
-            ? (IStore<T>)rememberingStore.Value
+    public IStore<T> Store<T>()
+    {
+        var storeKind = new ComparedOwnKind<IStore<TEntity>>();
+        return storeKind.IsOwn<IStore<T>>()
+            ? storeKind.Own<IStore<T>>(rememberingStore.Value)
             : inner.Store<T>();
+    }
 }

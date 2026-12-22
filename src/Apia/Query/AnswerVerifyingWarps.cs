@@ -56,7 +56,10 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         var answer = await warpResults.ToListAsync();
         var openedEntities = new ConcurrentDictionary<Type, bool>();
         Verify(
+            // A query has no name but that of its class.
+#pragma warning disable STRICT1022
             query.GetType(),
+#pragma warning restore STRICT1022
             AsSortedJson(answer),
             AsSortedJson(
                 await query.Results(
@@ -80,7 +83,10 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         var answer = await warpResult;
         var openedEntities = new ConcurrentDictionary<Type, bool>();
         Verify(
+            // A query has no name but that of its class.
+#pragma warning disable STRICT1022
             query.GetType(),
+#pragma warning restore STRICT1022
             AsJson(answer),
             AsJson(
                 await query.Result(

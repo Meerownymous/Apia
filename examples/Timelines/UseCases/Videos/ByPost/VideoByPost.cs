@@ -19,10 +19,11 @@ public sealed class VideoByPost(IRecall recall)
                         .ToArray(),
                 _ => []
             );
-        return videoIds is [var videoId, ..] && await recall.Entities<IBlob<Video>>()
-            .Entity(videoId) is { Value: IBlob<Video> video }
-                ? OneOf<IBlob<Video>, NoSuchVideo>.FromT0(video)
-                : new NoSuchVideo(wish.PostId);
+        return videoIds is [var videoId, ..]
+            ? await recall.Entities<IBlob<Video>>()
+                .Entity(videoId)
+                .Match(OneOf<IBlob<Video>, NoSuchVideo>.FromT0, _ => new NoSuchVideo(wish.PostId))
+            : new NoSuchVideo(wish.PostId);
     })
 {
     /// <summary>A person's wish to see the footage of one of their video posts.</summary>

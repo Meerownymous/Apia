@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Apia.Kinds;
 using Apia.Memory.Blobs;
 using OneOf;
 
@@ -36,21 +37,29 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
     {
     }
 
-    public OneOf<IScope<T>, None> Scope<T>() =>
-        scope is IScope<T> given
-            ? OneOf<IScope<T>, None>.FromT0(given)
-            : typeof(T).IsAssignableTo(typeof(IBlob<TEntity>))
-                ? OneOf<IScope<T>, None>.FromT0(
-                    DetailsScope<T>(scope)
-                )
-                : new None(typeof(T));
+    public OneOf<IScope<T>, None> Scope<T>()
+    {
+        var scopeKind = new ComparedOwnKind<IScope<TEntity>>();
+        var own = scopeKind.IsOwn<IScope<T>>();
+        // C# converts no interface to a union by itself, so the scope found takes FromT0, once for both cases.
+        return own || typeof(T).IsAssignableTo(typeof(IBlob<TEntity>))
+            ? OneOf<IScope<T>, None>.FromT0(
+                own
+                    ? scopeKind.Own<IScope<T>>(scope)
+                    : DetailsScope<T>(scope)
+            )
+            : new None(typeof(T));
+    }
 
     /// <summary>The scope of a blob, which lets it be where the scope of its details lets them be.</summary>
     private static BlobScope<T> DetailsScope<T>(IScope<TEntity> details) =>
         new(
+            // The interface is open to any entity and this class is made for one, so the type alone links the two.
+#pragma warning disable STRICT1022
             entity => entity is IBlob<TEntity> blob && details.CanRead(blob.Details()),
             entity => entity is IBlob<TEntity> blob && details.CanWrite(blob.Details()),
             entity => entity is IBlob<TEntity> blob && details.CanDelete(blob.Details())
+#pragma warning restore STRICT1022
         );
 
     /// <summary>A scope that answers as the given functions do.</summary>

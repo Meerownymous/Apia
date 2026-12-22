@@ -1,4 +1,3 @@
-using System.Reflection;
 using Apia.Postgres;
 using Apia.Tests.Entities;
 using Xunit;
@@ -14,7 +13,8 @@ public sealed class IsKeptInColumnTests
     public void Holds_WhereTheTextOfTheMemberIsItsValue(string name) =>
         Assert.True(
             new IsKeptInColumn(
-                Member<Post>(name)
+                typeof(Post).GetMember(name)
+                    .Single()
             ).Holds()
         );
 
@@ -22,7 +22,8 @@ public sealed class IsKeptInColumnTests
     public void Fails_ForATime_WhoseTextHoldsMoreDigitsThanPostgres() =>
         Assert.False(
             new IsKeptInColumn(
-                Member<Post>(nameof(Post.CreatedAt))
+                typeof(Post).GetMember(nameof(Post.CreatedAt))
+                    .Single()
             ).Holds()
         );
 
@@ -30,12 +31,8 @@ public sealed class IsKeptInColumnTests
     public void Fails_ForACollection() =>
         Assert.False(
             new IsKeptInColumn(
-                Member<Sign>(nameof(Sign.Meanings))
+                typeof(Sign).GetMember(nameof(Sign.Meanings))
+                    .Single()
             ).Holds()
         );
-
-    private static MemberInfo Member<T>(string name) =>
-        typeof(T)
-            .GetMember(name)
-            .Single();
 }

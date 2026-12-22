@@ -1,6 +1,6 @@
-using System.Collections.Concurrent;
 using Apia.Identity;
 using Apia.Indexes;
+using Apia.Kinds;
 using Apia.Memory.Store;
 
 namespace Apia.File;
@@ -15,18 +15,18 @@ public sealed class FileStores(
 )
     : IStores
 {
-    private readonly ConcurrentDictionary<Type, object> stores = new();
+    private readonly KeptKindValues stores = new();
 
     public IStore<T> Store<T>() =>
-        (IStore<T>)stores.GetOrAdd(
-            typeof(T),
-            _ =>
+        stores.Value(
+            (directory, identities, indexes, changeSet, guard),
+            static parts =>
                 new FileStore<T>(
-                    new IdVerifyingIdentity<T>(identities),
-                    indexes.Of<T>(),
-                    changeSet,
-                    guard,
-                    new IndexedEntityFiles<T>(directory, new SystemTextEntityJson<T>())
+                    new IdVerifyingIdentity<T>(parts.identities),
+                    parts.indexes.Of<T>(),
+                    parts.changeSet,
+                    parts.guard,
+                    new IndexedEntityFiles<T>(parts.directory, new SystemTextEntityJson<T>())
                 )
         );
 }

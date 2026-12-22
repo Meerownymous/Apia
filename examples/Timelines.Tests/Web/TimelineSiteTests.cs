@@ -18,11 +18,6 @@ namespace Timelines.Tests.Web;
 
 public sealed class TimelineSiteTests
 {
-    private const int MEBIBYTE_BYTES = 1024 * 1024;
-
-    /// <summary>More than the 30 MiB that Kestrel accepts in a request body by default.</summary>
-    private const int LONG_VIDEO_BYTES = 40 * MEBIBYTE_BYTES;
-
     [Fact]
     public async Task Open_ServesThePage()
     {
@@ -388,6 +383,9 @@ public sealed class TimelineSiteTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Open_StreamsAVideoBeyondTheLimitOfARequestBody(IFreshMemories memories)
     {
+        const int MEBIBYTE_BYTES = 1024 * 1024;
+        // More than the 30 MiB that Kestrel accepts in a request body by default.
+        const int LONG_VIDEO_BYTES = 40 * MEBIBYTE_BYTES;
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
         var raw = RandomNumberGenerator.GetBytes(LONG_VIDEO_BYTES);

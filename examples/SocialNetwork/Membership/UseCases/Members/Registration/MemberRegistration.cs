@@ -1,7 +1,6 @@
 using Apia;
 using Apia.Identity;
 using Apia.Memory.Branch;
-using Apia.Memory.Branch.Commit;
 using OneOf;
 using SocialNetwork.UseCases;
 using System.Text;
@@ -24,7 +23,10 @@ public sealed class MemberRegistration(IMemorizing membership)
             {
                 await branch.Save(member);
                 // The branch read the username as free, so a stale commit met another registration of it.
-                return await branch.Commit() is { Value: Stale } ? new UsernameTaken(member.Username) : member;
+                return await branch.Commit()
+                    .Match(_ => false, stale => true)
+                        ? new UsernameTaken(member.Username)
+                        : member;
             });
     })
 {

@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Linq.Expressions;
+using Apia.Kinds;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Apia.Memory.Entities;
@@ -37,17 +38,16 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
     private sealed class RememberingRecall(IRecall inner) : IRecall
     {
         // Made for each branch, and a branch reads few kinds of entities.
-        private readonly ConcurrentDictionary<Type, object> entities = new(1, 2);
+        private readonly KeptKindValues entities = new();
 
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => inner.Aggregate(query);
 
         public Task<T> Projection<T>(IProjectionQuery<T> query) => inner.Projection(query);
 
         public IEntities<T> Entities<T>() =>
-            (IEntities<T>)entities.GetOrAdd(
-                typeof(T),
-                static (_, recall) => new RememberingEntities<T>(recall.Entities<T>()),
-                inner
+            entities.Value<IEntities<T>, IRecall>(
+                inner,
+                static recall => new RememberingEntities<T>(recall.Entities<T>())
             );
     }
 

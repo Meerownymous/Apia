@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Apia.Kinds;
 using Apia.Memory.Entities;
 
 namespace Apia.Memory.Store;
@@ -15,10 +16,13 @@ public sealed class ConditionVerifyingStores<TEntity>(IStores inner) : IStores
         )
     );
 
-    public IStore<T> Store<T>() =>
-        typeof(T) == typeof(TEntity)
-            ? (IStore<T>)verifyingStore.Value
+    public IStore<T> Store<T>()
+    {
+        var storeKind = new ComparedOwnKind<IStore<TEntity>>();
+        return storeKind.IsOwn<IStore<T>>()
+            ? storeKind.Own<IStore<T>>(verifyingStore.Value)
             : inner.Store<T>();
+    }
 
     /// <summary>
     /// The given store, read only by conditions in Apia's condition language; any other throws, naming the construct.

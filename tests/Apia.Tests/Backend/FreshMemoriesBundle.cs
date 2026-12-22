@@ -7,9 +7,10 @@ public sealed class FreshMemoriesBundle : TheoryData<IFreshMemories>
 {
     public FreshMemoriesBundle()
     {
-        foreach (var memories in (IEnumerable<IFreshMemories>)new ConditionVerifyingMemoriesBundle())
-            Add(memories);
-        foreach (var memories in (IEnumerable<IFreshMemories>)new UnwarpedFilteringMemoriesBundle())
+        foreach (var memories in
+            new ConditionVerifyingMemoriesBundle()
+                .Concat<IFreshMemories>(new UnwarpedFilteringMemoriesBundle())
+        )
             Add(memories);
     }
 }

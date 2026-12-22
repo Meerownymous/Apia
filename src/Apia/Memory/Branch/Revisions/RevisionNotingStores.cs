@@ -1,5 +1,5 @@
-using System.Collections.Concurrent;
 using Apia.Identity;
+using Apia.Kinds;
 using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch.Revisions;
@@ -10,20 +10,21 @@ namespace Apia.Memory.Branch.Revisions;
 public sealed class RevisionNotingStores(IStores inner, IIdentities identities, IStagings stagings) : IStores
 {
     // Made for each branch, and a branch reads few kinds of entities.
-    private readonly ConcurrentDictionary<Type, object> notingStores = new(1, 2);
+    private readonly KeptKindValues notingStores = new();
 
     public IStore<T> Store<T>() =>
-        (IStore<T>)notingStores.GetOrAdd(typeof(T), static (_, stores) => stores.NotingStore<T>(), this);
-
-    private IStore<T> NotingStore<T>() =>
-        identities.Identity<Revision<T>>()
-            .Match<IStore<T>>(
-                _ =>
-                    new RevisionNotingStore<T>(
-                        inner.Store<T>(),
-                        inner.Store<Revision<T>>(),
-                        stagings.Staging<Revision<T>>()
-                    ),
-                _ => inner.Store<T>()
-            );
+        notingStores.Value(
+            (identities, inner, stagings),
+            static parts =>
+                parts.identities.Identity<Revision<T>>()
+                    .Match<IStore<T>>(
+                        _ =>
+                            new RevisionNotingStore<T>(
+                                parts.inner.Store<T>(),
+                                parts.inner.Store<Revision<T>>(),
+                                parts.stagings.Staging<Revision<T>>()
+                            ),
+                        _ => parts.inner.Store<T>()
+                    )
+        );
 }

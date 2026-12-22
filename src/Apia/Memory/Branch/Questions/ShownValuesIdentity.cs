@@ -76,6 +76,8 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
         Lazy<JsonSerializerOptions> jsonOptions, ConcurrentDictionary<JsonTypeInfo, bool> plainShapes, Utf8JsonWriter json, object? value
     )
     {
+        // The value comes as an object, so its class alone tells what it is.
+#pragma warning disable STRICT1022
         if (IsAbsent(value))
             json.WriteNullValue();
         else if (value is IOneOf union)
@@ -90,6 +92,7 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
                     value.GetType()
                 )
             );
+#pragma warning restore STRICT1022
     }
 
     private static void WriteValue(
@@ -100,7 +103,10 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
             JsonSerializer.Serialize(json, value, shape);
         else if (shape.Kind == JsonTypeInfoKind.Object && shape.Properties.Any(HasGetter))
             WriteMembers(jsonOptions, plainShapes, json, value, shape);
+        // The value comes as an object, so its class alone tells what it is.
+#pragma warning disable STRICT1022
         else if (shape.Kind != JsonTypeInfoKind.Object && value is IEnumerable elements && !IsGrouping(shape.Type))
+#pragma warning restore STRICT1022
             WriteElements(jsonOptions, plainShapes, json, elements);
         else
             WriteFreshValue(json);
@@ -137,15 +143,15 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
 
     /// <summary>Whether the given value is absent.</summary>
     // System.Text.Json hands the value of a property that holds none as null.
-#pragma warning disable APIA1016
+#pragma warning disable STRICT1016
     private static bool IsAbsent([NotNullWhen(false)] object? value) => value is null;
-#pragma warning restore APIA1016
+#pragma warning restore STRICT1016
 
     /// <summary>Whether the property can be read.</summary>
     // System.Text.Json marks a property without a getter by a null Get.
-#pragma warning disable APIA1016
+#pragma warning disable STRICT1016
     private static bool HasGetter(JsonPropertyInfo member) => member.Get is not null;
-#pragma warning restore APIA1016
+#pragma warning restore STRICT1016
 
     /// <summary>Writes a value that equals none.</summary>
     private static void WriteFreshValue(Utf8JsonWriter json) =>

@@ -7,13 +7,8 @@ namespace SocialNetwork.Tests.Scenarios;
 public sealed class GreetingPost(Guid postId, Guid authorId, Audience audience, params IBelonging<Post>[] belongings)
     : PlantableEnvelope(() =>
         new Seed<Post>(
-            new Post(
-                postId,
-                authorId,
-                "Hello",
-                new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
-                audience
-            ),
+            new GreetingPostExample(postId, authorId, audience)
+                .Entity(),
             belongings
         )
     )

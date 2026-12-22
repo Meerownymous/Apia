@@ -1,11 +1,12 @@
 using Apia.Memory.Store;
+using Apia.Test.Shared.Databases;
 using Xunit;
 
 namespace Apia.Tests.Backend;
 
 /// <summary>
-/// Fresh memories over every backend that refuse a condition outside the language: on their own stores, with posts
-/// apart or seldom written, on a replica.
+/// Fresh memories over every backend that refuse a condition outside the language: on own stores, with posts
+/// apart or seldom written, with a read-only recall.
 /// </summary>
 public sealed class ConditionVerifyingMemoriesBundle : TheoryData<IFreshMemories>
 {
@@ -22,32 +23,19 @@ public sealed class ConditionVerifyingMemoriesBundle : TheoryData<IFreshMemories
             new FreshFileMemories([new SeldomWrittenFeature()])
         );
         Add(
-            Postgres(Connection(), connection => new FreshPostgresMemories(connection))
+            new FreshPostgresMemories(new PostgresServer())
         );
         Add(
-            Postgres(Connection(), connection => new PostStorePostgresMemories(connection))
+            new PostStorePostgresMemories(new PostgresServer())
         );
         Add(
-            Postgres(Connection(), connection => new ReplicaPostgresMemories(connection))
+            new ReadOnlyRecallMemories(new PostgresServer())
         );
         Add(
-            Postgres(
-                Connection(),
-                connection =>
-                    new FreshPostgresMemories(
-                        connection,
-                        [new SeldomWrittenFeature()]
-                    )
+            new FreshPostgresMemories(
+                new PostgresServer(),
+                [new SeldomWrittenFeature()]
             )
         );
     }
-
-    private static string Connection() => Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-
-    private static IFreshMemories Postgres(string connection, Func<string, IFreshMemories> connectionAsMemories) =>
-        connection.Length == 0
-            ? new UnreachableFreshMemories(
-                "APIA_POSTGRES_CONNECTION is not set, so no database was available to run against"
-            )
-            : connectionAsMemories(connection);
 }

@@ -1,7 +1,6 @@
 using Apia;
 using Apia.Memory;
 using Apia.Memory.Branch;
-using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
 using OneOf;
 using ResourcePlanning.UseCases.Allocations.SharedQueries;
@@ -32,7 +31,10 @@ public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
             .Then(async () =>
             {
                 await branch.Save(allocation);
-                return await branch.Commit() is { Value: Stale } ? new StalePlan(wish.EmployeeId) : allocation;
+                return await branch.Commit()
+                    .Match(_ => false, stale => true)
+                        ? new StalePlan(wish.EmployeeId)
+                        : allocation;
             });
     })
 {

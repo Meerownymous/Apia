@@ -1,7 +1,7 @@
-using System.Text.Json;
 using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using Apia.Query;
+using Marten;
 using Npgsql;
 using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.Discussion.UseCases.Posts.Feed;
@@ -10,12 +10,13 @@ using SocialNetwork.SocialGraph.UseCases.Follows;
 namespace SocialNetwork.Backend;
 
 /// <summary>A warp of <see cref="FeedQuery"/> that reads the feed in one SQL command.</summary>
-public sealed class PostgresFeedWarp(string connection, string schema)
+public sealed class PostgresFeedWarp(string connection, string schema, Lazy<ISerializer> serializer)
     : AggregateWarpEnvelope<FeedQuery.Terms, Post>(
         (terms, _, scopes) =>
             Feed(
                 connection,
                 schema,
+                serializer.Value,
                 terms.MemberId,
                 new IsInScope<Follow>(scopes),
                 new IsInScope<Post>(scopes)
@@ -28,6 +29,7 @@ public sealed class PostgresFeedWarp(string connection, string schema)
     private static async IAsyncEnumerable<Post> Feed(
         string connection,
         string schema,
+        ISerializer serializer,
         Guid memberId,
         ICondition<Follow> followInScope,
         ICondition<Post> postInScope
@@ -39,7 +41,7 @@ public sealed class PostgresFeedWarp(string connection, string schema)
         var postIncluded = postInScope.Statement()
             .Compile();
         foreach (var post in
-            (await FollowedPosts(connection, schema, memberId))
+            (await FollowedPosts(connection, schema, serializer, memberId))
                 .Where(followedPost => followIncluded(followedPost.Follow) && postIncluded(followedPost.Post))
                 .Select(followedPost => followedPost.Post)
                 .OrderByDescending(post => post.PostedAt)
@@ -52,6 +54,7 @@ public sealed class PostgresFeedWarp(string connection, string schema)
     private static async Task<IReadOnlyList<(Follow Follow, Post Post)>> FollowedPosts(
         string connection,
         string schema,
+        ISerializer serializer,
         Guid memberId
     )
     {
@@ -69,16 +72,13 @@ public sealed class PostgresFeedWarp(string connection, string schema)
             command.Parameters.AddWithValue("member", memberId);
             await using var rows = await command.ExecuteReaderAsync();
             while (await rows.ReadAsync())
+            {
+                // A reader keeps one stream open at a time, and each read closes the stream of its column.
+                var follow = await serializer.FromJsonAsync<Follow>(rows, 0);
                 followedPosts.Add(
-                    (
-                        JsonSerializer.Deserialize<Follow>(
-                            rows.GetString(0)
-                        ) ?? throw new InvalidOperationException("A follow was stored as JSON null."),
-                        JsonSerializer.Deserialize<Post>(
-                            rows.GetString(1)
-                        ) ?? throw new InvalidOperationException("A post was stored as JSON null.")
-                    )
+                    (follow, await serializer.FromJsonAsync<Post>(rows, 1))
                 );
+            }
         }
         // A table holds the entities of its kind from the first one stored; before that, there are none.
         catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UndefinedTable)

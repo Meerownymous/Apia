@@ -1,6 +1,6 @@
 namespace Apia;
 
-/// <summary>A fact that holds or fails.</summary>
+/// <summary>A fact, which holds or does not.</summary>
 public interface IFact
 {
     /// <summary>Whether the fact holds.</summary>

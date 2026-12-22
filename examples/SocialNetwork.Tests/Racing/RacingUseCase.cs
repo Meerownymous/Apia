@@ -5,14 +5,40 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Tests.Racing;
 
-/// <summary>A use case run for several wishes at once, each commit held until the commits of all of them have come.</summary>
+/// <summary>
+/// A use case run for twenty rounds of several wishes at once, each commit held until the commits of its whole round
+/// have come.
+/// </summary>
 public sealed class RacingUseCase<TWish, TOutcome>(
     IMemorizing memorizing,
-    Func<IMemorizing, IUseCase<TWish, TOutcome>> branchesAsUseCase
+    Func<IMemorizing, IUseCase<TWish, TOutcome>> memorizingAsUseCase
 )
-    : UseCaseEnvelope<IReadOnlyCollection<TWish>, IReadOnlyCollection<TOutcome>>(async wishes =>
+    : UseCaseEnvelope<Func<int, IReadOnlyCollection<TWish>>, IReadOnlyCollection<IReadOnlyCollection<TOutcome>>>(
+        async roundAsWishes =>
+        {
+            var outcomes = new List<IReadOnlyCollection<TOutcome>>();
+            foreach (var round in Enumerable.Range(0, ROUNDS))
+                outcomes.Add(
+                    await RoundOutcomes(
+                        memorizing,
+                        memorizingAsUseCase,
+                        roundAsWishes(round)
+                    )
+                );
+            return outcomes;
+        }
+    )
+{
+    private const int ROUNDS = 20;
+
+    /// <summary>The outcomes of the wishes, all run at once.</summary>
+    private static async Task<IReadOnlyCollection<TOutcome>> RoundOutcomes(
+        IMemorizing memorizing,
+        Func<IMemorizing, IUseCase<TWish, TOutcome>> memorizingAsUseCase,
+        IReadOnlyCollection<TWish> wishes
+    )
     {
-        var useCase = branchesAsUseCase(
+        var useCase = memorizingAsUseCase(
             new CommitHoldingMemorizing(memorizing, wishes.Count)
         );
         return await Task.WhenAll(
@@ -20,8 +46,8 @@ public sealed class RacingUseCase<TWish, TOutcome>(
                 Task.Run(() => useCase.Run(wish))
             )
         );
-    })
-{
+    }
+
     /// <summary>A memorizing whose branches hold every commit until as many as the given count have come.</summary>
     private sealed class CommitHoldingMemorizing : MemorizingEnvelope
     {

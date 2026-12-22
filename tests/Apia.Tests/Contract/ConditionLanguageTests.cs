@@ -1,6 +1,7 @@
 using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Memory.Scope;
+using Apia.Test.Shared.Seeding;
 using Apia.Tests.Backend;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
@@ -664,6 +665,42 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Matching_StreamsTheEntitiesACollectionNames_WhenEnumerableSearchesItForAValueOfAnEnum(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var days = new HashSet<DayOfWeek> { DayOfWeek.Friday, DayOfWeek.Sunday };
+        var branch = memory.NewBranch();
+        await branch.Save(
+            new Album(
+                Guid.NewGuid(),
+                "friday",
+                [],
+                DayOfWeek.Friday
+            )
+        );
+        await branch.Save(
+            new Album(
+                Guid.NewGuid(),
+                "monday",
+                [],
+                DayOfWeek.Monday
+            )
+        );
+        await branch.Commit();
+
+        Assert.Equal(
+            ["friday"],
+            await memory.Entities<Album>()
+                .Matching(album => Enumerable.Contains(days, album.Released))
+                .Select(album => album.Title)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Entities_Matching_StreamsTheEntitiesACollectionNames_WhenItHoldsTimesInUtc(
         IFreshMemories memories
     )
@@ -726,11 +763,10 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        await Plant(
-            memory,
-            PostOf("short", 0),
-            PostOf("a longer one", 0)
-        );
+        await new Seeds<Post>(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "short", 0, DateTime.UnixEpoch),
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "a longer one", 0, DateTime.UnixEpoch)
+        ).Plant(memory);
 
         Assert.Equal(
             ["a longer one"],
@@ -746,11 +782,10 @@ public sealed class ConditionLanguageTests
     public async Task Entities_Matching_FiltersTheEntities_WhenTheConditionCountsOnAMember(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await Plant(
-            memory,
-            PostOf("liked", 7),
-            PostOf("unliked", 1)
-        );
+        await new Seeds<Post>(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch),
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 1, DateTime.UnixEpoch)
+        ).Plant(memory);
 
         Assert.Equal(
             ["liked"],
@@ -768,11 +803,10 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        await Plant(
-            memory,
-            PostOf("liked", 0),
-            PostOf("other", 0)
-        );
+        await new Seeds<Post>(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch),
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "other", 0, DateTime.UnixEpoch)
+        ).Plant(memory);
 
         Assert.Equal(
             ["liked"],
@@ -790,11 +824,10 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        await Plant(
-            memory,
-            PostOf("liked", 0),
-            PostOf("other", 0)
-        );
+        await new Seeds<Post>(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch),
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "other", 0, DateTime.UnixEpoch)
+        ).Plant(memory);
 
         Assert.Equal(
             ["liked"],
@@ -815,11 +848,10 @@ public sealed class ConditionLanguageTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var authors = new[] { Guid.Empty, author };
-        await Plant(
-            memory,
+        await new Seeds<Post>(
             new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch),
-            PostOf("theirs", 0)
-        );
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "theirs", 0, DateTime.UnixEpoch)
+        ).Plant(memory);
 
         Assert.Equal(
             ["mine"],
@@ -837,11 +869,10 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        await Plant(
-            memory,
-            PostOf("liked", 0),
-            PostOf("unliked", 0)
-        );
+        await new Seeds<Post>(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch),
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch)
+        ).Plant(memory);
 
         Assert.Equal(
             ["liked"],
@@ -857,11 +888,10 @@ public sealed class ConditionLanguageTests
     public async Task Scoped_Entities_All_FiltersTheEntities_WhenTheScopeStatesSuchACondition(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await Plant(
-            memory,
-            PostOf("mine", 0),
-            PostOf("theirs", 0)
-        );
+        await new Seeds<Post>(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch),
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "theirs", 0, DateTime.UnixEpoch)
+        ).Plant(memory);
 
         Assert.Equal(
             ["mine"],
@@ -882,8 +912,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory();
-        await Plant(
-            memory,
+        await new Seeds<Album>(
             new Album(
                 Guid.NewGuid(),
                 "holding",
@@ -900,7 +929,7 @@ public sealed class ConditionLanguageTests
                 ],
                 DayOfWeek.Friday
             )
-        );
+        ).Plant(memory);
 
         Assert.Equal(
             ["holding"],
@@ -918,8 +947,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory();
-        await Plant(
-            memory,
+        await new Seeds<Album>(
             new Album(
                 Guid.NewGuid(),
                 "Dawn",
@@ -942,7 +970,7 @@ public sealed class ConditionLanguageTests
                 ],
                 DayOfWeek.Friday
             )
-        );
+        ).Plant(memory);
 
         Assert.Equal(
             ["Dawn"],
@@ -960,9 +988,11 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(0, 12)
-            .Select(index => PostOf($"post number {index}", index))
-            .ToArray();
-        await Plant(memory, posts);
+            .Select(index =>
+                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post number {index}", index, DateTime.UnixEpoch)
+            ).ToArray();
+        await new Seeds<Post>(posts)
+            .Plant(memory);
 
         Assert.Equal(
             posts.Where(post => post.LikeCount % 2 == 0)
@@ -980,17 +1010,16 @@ public sealed class ConditionLanguageTests
     public async Task BranchEntities_Matching_FiltersTheStoredAndTheStagedEntities(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        var stored = PostOf("a stored long one", 0);
-        var staged = PostOf("a staged long one", 0);
-        await Plant(
-            memory,
+        var stored = new Post(Guid.NewGuid(), Guid.NewGuid(), "a stored long one", 0, DateTime.UnixEpoch);
+        var staged = new Post(Guid.NewGuid(), Guid.NewGuid(), "a staged long one", 0, DateTime.UnixEpoch);
+        await new Seeds<Post>(
             stored,
-            PostOf("short", 0)
-        );
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "short", 0, DateTime.UnixEpoch)
+        ).Plant(memory);
         var branch = memory.NewBranch();
         await branch.Save(staged);
         await branch.Save(
-            PostOf("tiny", 0)
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "tiny", 0, DateTime.UnixEpoch)
         );
 
         Assert.Equal(
@@ -1017,7 +1046,7 @@ public sealed class ConditionLanguageTests
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(
-            PostOf("a long thought", 0)
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "a long thought", 0, DateTime.UnixEpoch)
         );
         await meddlingBranch.Commit();
         await askingBranch.Save(
@@ -1095,17 +1124,4 @@ public sealed class ConditionLanguageTests
                 )
             ).Message
         );
-
-    /// <summary>A post of a new author with the content and the likes.</summary>
-    private static Post PostOf(string content, int likes) =>
-        new(Guid.NewGuid(), Guid.NewGuid(), content, likes, DateTime.UnixEpoch);
-
-    /// <summary>Commits the entities to the memory.</summary>
-    private static async Task Plant<T>(Apia.Memory.IMemory memory, params T[] entities)
-    {
-        var branch = memory.NewBranch();
-        foreach (var entity in entities)
-            await branch.Save(entity);
-        await branch.Commit();
-    }
 }

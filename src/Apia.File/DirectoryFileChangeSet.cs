@@ -165,7 +165,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
                 run = (folder, name, Into(mergedLogs, folder, name));
             run.Changes.Add(change);
         }
-        return mergedLogs.Values.Select(entity => (entity.Log, (IEnumerable<OneOf<EntitySave, EntityRemoval>>)entity.Changes))
+        return mergedLogs.Values.Select(entity => (entity.Log, entity.Changes.AsEnumerable()))
             .ToList();
     }
 
@@ -349,21 +349,33 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     /// <summary>The waiting steps of this state's log that are still to be carried out, each once.</summary>
     private static IReadOnlyCollection<string> Unsettled(StagedSteps staged, LogState state)
     {
-        if (staged.SettledSteps.Value!.Generation != state.Generation)
-            staged.SettledSteps.Value = new SettledSteps(state.Generation, 0, ImmutableHashSet<string>.Empty);
+        var settled = Settled(staged);
+        if (settled.Generation != state.Generation)
+        {
+            settled = new SettledSteps(state.Generation, 0, ImmutableHashSet<string>.Empty);
+            staged.SettledSteps.Value = settled;
+        }
         return state.WaitingSteps
-            .Skip(staged.SettledSteps.Value!.FirstCount)
-            .Except(staged.SettledSteps.Value!.Lines)
+            .Skip(settled.FirstCount)
+            .Except(settled.Lines)
             .ToList();
     }
+
+    /// <summary>The steps of the log noted as carried out last.</summary>
+    private static SettledSteps Settled(StagedSteps staged) =>
+        // StrongBox declares its value as maybe missing, and this one always has one.
+#pragma warning disable STRICT1024
+        staged.SettledSteps.Value!;
+#pragma warning restore STRICT1024
 
     /// <summary>Notes these steps of this state's log as carried out.</summary>
     private static void Note(StagedSteps staged, LogState state, IEnumerable<string> lines)
     {
-        var settledLines = staged.SettledSteps.Value!.Lines.Union(lines);
+        var settled = Settled(staged);
+        var settledLines = settled.Lines.Union(lines);
         // The steps settled up to the first one that waits are counted, so a log that grows long is not read over again.
-        var firstCount = staged.SettledSteps.Value!.FirstCount + state.WaitingSteps
-            .Skip(staged.SettledSteps.Value!.FirstCount)
+        var firstCount = settled.FirstCount + state.WaitingSteps
+            .Skip(settled.FirstCount)
             .TakeWhile(settledLines.Contains)
             .Count();
         staged.SettledSteps.Value = new SettledSteps(
@@ -485,7 +497,11 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         {
             unheld = true;
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (IOException)
+        {
+            unheld = false;
+        }
+        catch (UnauthorizedAccessException)
         {
             unheld = false;
         }

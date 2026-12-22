@@ -1,6 +1,5 @@
 using Apia.Memory;
 using Apia.Memory.Branch;
-using SocialNetwork.UseCases;
 using Xunit;
 
 namespace SocialNetwork.Tests.Surface;
@@ -13,7 +12,7 @@ public sealed class UseCaseSurfaceTests
     [Fact]
     public void UseCase_IsHandedTheBranchesOrTheRecallOnceAtMost() =>
         Assert.DoesNotContain(
-            UseCases()
+            new AllUseCases()
                 .SelectMany(useCase => useCase.GetConstructors()),
             constructor =>
                 constructor.GetParameters()
@@ -23,36 +22,12 @@ public sealed class UseCaseSurfaceTests
     [Fact]
     public void UseCase_IsHandedNoMemory() =>
         Assert.DoesNotContain(
-            UseCases()
-                .Where(useCase => !WrapsUseCase(useCase))
-                .SelectMany(useCase => useCase.GetConstructors())
+            new AllUseCases()
+                .Where(useCase =>
+                    !new WrapsUseCase(useCase)
+                        .Holds()
+                ).SelectMany(useCase => useCase.GetConstructors())
                 .SelectMany(constructor => constructor.GetParameters()),
             parameter => parameter.ParameterType == typeof(IMemory)
         );
-
-    /// <summary>Whether the use case wraps another, which it makes of a memory.</summary>
-    private static bool WrapsUseCase(Type useCase) =>
-        useCase.GetConstructors()
-            .SelectMany(constructor => constructor.GetParameters())
-            .Select(parameter => parameter.ParameterType)
-            .Any(parameter =>
-                parameter.IsGenericType
-                && parameter.GetGenericTypeDefinition() == typeof(Func<,>)
-                && parameter.GetGenericArguments()[0] == typeof(IMemory)
-                && IsUseCase(parameter.GetGenericArguments()[1])
-            );
-
-    /// <summary>Whether the declared interface is a use case, for any wish and outcome.</summary>
-    private static bool IsUseCase(Type declared) =>
-        declared.IsGenericType && declared.GetGenericTypeDefinition() == typeof(IUseCase<,>);
-
-    /// <summary>The use cases of the social network.</summary>
-    private static IEnumerable<Type> UseCases() =>
-        typeof(IUseCase<,>)
-            .Assembly
-            .GetTypes()
-            .Where(declared =>
-                declared.GetInterfaces()
-                    .Any(IsUseCase)
-            );
 }

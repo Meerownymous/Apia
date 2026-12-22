@@ -8,6 +8,8 @@ using Apia.Memory;
 using Apia.Postgres;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Test.Shared.Databases;
+using Apia.Test.Shared.Seeding;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
@@ -26,15 +28,16 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task All_HoldsThePostAnotherMemoryRewrote_WherePostsAreSeldomWritten()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
-        var reading = SeldomWrittenPostMemory(connection, schema);
+        var reading = new SeldomWrittenPostgresMemory(connection, schema);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
         await reading.CommitOrThrow(branch => branch.Save(post));
         await reading.Entities<Post>()
             .All()
             .ToListAsync();
-        await SeldomWrittenPostMemory(connection, schema)
+        await new SeldomWrittenPostgresMemory(connection, schema)
             .CommitOrThrow(branch => branch.Save(post with { Content = "second" }));
 
         Assert.Equal(
@@ -49,9 +52,11 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_Fails_ForAnIdentityNamingNoMember()
     {
+        var connection = new PostgresServer()
+            .ConnectionString();
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
-                $"{RequiredConnection()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+                $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
                 $"apia_{Guid.NewGuid():N}",
                 new EntityBlueprint<Post>(
                     new AsIdentity<Post>(post => post.PostId)
@@ -76,9 +81,11 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_Fails_ForABlobWhoseDetailsAnIdentityNamingNoMemberIdentifies()
     {
+        var connection = new PostgresServer()
+            .ConnectionString();
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
-                $"{RequiredConnection()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+                $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
                 $"apia_{Guid.NewGuid():N}",
                 new EntityBlueprint<Poster>(
                     new AsIdentity<Poster>(poster => poster.PosterId),
@@ -109,7 +116,8 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Entity_Fails_ForAnIdentityNamingNoMember()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
 
         await Assert.ThrowsAsync<InvalidOperationException>(
             () =>
@@ -129,9 +137,11 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Delete_Fails_ForAnIdentityNamingNoMember()
     {
+        var connection = new PostgresServer()
+            .ConnectionString();
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
-                $"{RequiredConnection()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+                $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
                 $"apia_{Guid.NewGuid():N}",
                 new EntityBlueprint<Post>(
                     new AsIdentity<Post>(post => post.PostId)
@@ -145,8 +155,10 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Entity_Finds_AnEntityWhoseIdentityClassNamesAMember()
     {
+        var connection = new PostgresServer()
+            .ConnectionString();
         var memory = new PostgresMemory(
-            $"{RequiredConnection()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
             new EntityBlueprint<Post>(new PostIdentity())
         );
@@ -166,10 +178,12 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Recall_Projection_AnswersThroughAWarpOfItsDocumentStore_AsTheFirstThingAskedAndAfter()
     {
+        var connection = new PostgresServer()
+            .ConnectionString();
         var authors = new List<Guid>();
         var author = Guid.NewGuid();
         var memory = new PostgresMemory(
-            $"{RequiredConnection()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
             documents =>
                 new EmptyWarps()
@@ -207,9 +221,11 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Entity_Answers_ThroughTheAddedStore_OfAMemoryOfAConnectionString()
     {
+        var connection = new PostgresServer()
+            .ConnectionString();
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var memory = new PostgresMemory(
-            $"{RequiredConnection()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
             _ => new EmptyWarps(),
             new EmptyChangeStagingStores<IDocumentSession>()
@@ -240,7 +256,8 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_Throws_WhereTheDocumentStoreNamesNoIdMember()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var branch = new PostgresMemory(
             DocumentStore.For(options =>
             {
@@ -272,7 +289,8 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_Throws_WhereTheDocumentStoreNamesAnotherIdMember()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var branch = new PostgresMemory(
             DocumentStore.For(options =>
             {
@@ -306,7 +324,8 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_IndexesTheMembers_WhereTheBlueprintNamesThem()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var branch = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
@@ -338,9 +357,10 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Matching_ReadsTheIndex_ForAConditionOnAnIndexedMember()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
-        var branch = IndexedMemory(connection, schema)
+        var branch = new IndexedPostMemory(connection, schema)
             .NewBranch();
         await branch.Save(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UtcNow)
@@ -348,22 +368,23 @@ public sealed class PostgresMemoryTests
         await branch.Commit();
 
         Assert.Contains(
-            "Index Scan",
-            await Plan(
+            new AuthorPostsPlan(
                 connection,
                 schema,
                 Guid.NewGuid()
-            )
+            ),
+            step => step.Contains("Index Scan")
         );
     }
 
     [SkippableFact]
     public async Task Branch_Commit_LetsPostgresCountByTheIndexAlone_ForAnIndexedMember()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var author = Guid.NewGuid();
-        var branch = IndexedMemory(connection, schema)
+        var branch = new IndexedPostMemory(connection, schema)
             .NewBranch();
         foreach (var index in Enumerable.Range(0, 100))
             await branch.Save(
@@ -372,18 +393,19 @@ public sealed class PostgresMemoryTests
         await branch.Commit();
 
         Assert.Contains(
-            "Index Only Scan",
-            await Explained(
+            new StatementPlan(
                 connection,
                 new NpgsqlCommand($"select count(*) from {schema}.mt_doc_post where member_author_id = '{author}'")
-            )
+            ),
+            step => step.Contains("Index Only Scan")
         );
     }
 
     [SkippableFact]
     public async Task Entities_Matching_FindsThePostsOfATable_WhoseIndexReadTheDocument()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var author = Guid.NewGuid();
         using (var documents = DocumentStore.For(options =>
@@ -404,7 +426,7 @@ public sealed class PostgresMemoryTests
 
         Assert.Equal(
             1,
-            await IndexedMemory(connection, schema)
+            await new IndexedPostMemory(connection, schema)
                 .Entities<Post>()
                 .Matching(post => post.AuthorId == author)
                 .CountAsync()
@@ -414,7 +436,8 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_WritesToMartensDefaultSchema()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -436,7 +459,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Entity_Finds_WhatAnotherMemorySaved_AsTheFirstThingAsked()
     {
-        var backend = new PostgresTheoryMemory(RequiredConnection());
+        var backend = new PostgresTheoryMemory(new PostgresServer());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         var seedingBranch = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend)
@@ -457,7 +480,8 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Matching_ReadsThePrimaryKey_ForAConditionOnTheIdMember()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -489,7 +513,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_Removes_AsTheFirstThingAskedOfAMemory()
     {
-        var backend = new PostgresTheoryMemory(RequiredConnection());
+        var backend = new PostgresTheoryMemory(new PostgresServer());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         var seedingBranch = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend)
@@ -513,7 +537,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Entity_Answers_WhenManyReadsAreTheFirstThingAsked()
     {
-        var backend = new PostgresTheoryMemory(RequiredConnection());
+        var backend = new PostgresTheoryMemory(new PostgresServer());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         var seedingBranch = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend)
@@ -546,7 +570,8 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_WaitsForItsTurn_WhereThePoolIsTaken()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -561,13 +586,8 @@ public sealed class PostgresMemoryTests
         );
         await seedingBranch.Commit();
         await using var database = NpgsqlDataSource.Create(connection);
-        await using var command = database.CreateCommand(
-            $"create function {schema}.slowed() returns trigger language plpgsql as "
-            + "$$ begin perform pg_sleep(0.8); return new; end $$; "
-            + $"create trigger slowed before insert on {schema}.mt_doc_user "
-            + $"for each row execute function {schema}.slowed()"
-        );
-        await command.ExecuteNonQueryAsync();
+        await new InsertDelayTrigger(database, schema, delayMs: 800)
+            .Create();
 
         Assert.Equal(
             8,
@@ -594,7 +614,8 @@ public sealed class PostgresMemoryTests
         string setting, bool prepared
     )
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -627,15 +648,22 @@ public sealed class PostgresMemoryTests
         }
         await using var countCommand = database.CreateCommand($"select max(statements) from {schema}.prepared");
 
-        Assert.Equal(prepared, (long)(await countCommand.ExecuteScalarAsync())! > 0);
+        Assert.Equal(
+            prepared,
+            Convert.ToInt64(
+                await countCommand.ExecuteScalarAsync()
+            ) > 0
+        );
     }
 
     [SkippableFact]
     public async Task Entities_All_HoldsNoMoreConnectionsThanTheBoundedPool()
     {
+        var connection = new PostgresServer()
+            .ConnectionString();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
-                $"{RequiredConnection()};Timeout=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
+                $"{connection};Timeout=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
                 $"apia_{Guid.NewGuid():N}",
                 new EntityBlueprint<User>(user => user.UserId)
             )
@@ -666,7 +694,8 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_RunsThroughTheTurnItWasGiven()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var notedCounts = new List<int>();
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -699,7 +728,8 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_OpensNoMoreTransactionsAtOnce_ThanTheTurnAdmits()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var notedCounts = new List<int>();
         var memorizing = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -739,7 +769,8 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_CreatesTheTablesItNeeds_WhenTheTurnIsAsWideAsThePool()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var memorizing = new DeterminismVerifyingMemory(
             new PostgresMemory(
                 DocumentStore.For(options =>
@@ -780,10 +811,12 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Recall_Projection_AsksTheQueryOnce()
     {
+        var connection = new PostgresServer()
+            .ConnectionString();
         var askings = new List<int>();
 
         await new PostgresMemory(
-            $"{RequiredConnection()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
             new ExampleBlueprint()
         ).Recall()
@@ -797,7 +830,8 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_IsStale_WhenAPostWasStoredThatAWarpCountsByAStatement()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var author = Guid.NewGuid();
         var memorizing = new DeterminismVerifyingMemory(
@@ -843,7 +877,8 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_IsCommitted_AfterARefusalBetweenTwoRows()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var store = DocumentStore.For(options =>
         {
@@ -915,21 +950,19 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Entity_AnswersFromTheRecallDocuments()
     {
-        var connection = RequiredConnection();
-        var recallDocuments = FreshSchemaDocuments(connection);
+        var connection = new PostgresServer()
+            .ConnectionString();
+        var recallDocuments = new ExampleDocumentStore(connection);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
-        await Commit(
-            new PostgresMemory(recallDocuments, new EmptyWarps(), Guard(), new ExampleBlueprint()),
-            post
-        );
+        await new Seed<Post>(post)
+            .Plant(
+                new ExamplePostgresMemory(recallDocuments)
+            );
 
         Assert.True(
-            await new PostgresMemory(
+            await new ExamplePostgresMemory(
                 recallDocuments,
-                FreshSchemaDocuments(connection),
-                new EmptyWarps(),
-                Guard(),
-                new ExampleBlueprint()
+                new ExampleDocumentStore(connection)
             ).Entities<Post>()
                 .Entity(post.PostId)
                 .Match(_ => true, _ => false)
@@ -939,40 +972,47 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_ReachesTheMemorizingDocumentsAlone()
     {
-        var connection = RequiredConnection();
-        var recallDocuments = FreshSchemaDocuments(connection);
-        var memorizingDocuments = FreshSchemaDocuments(connection);
+        var connection = new PostgresServer()
+            .ConnectionString();
+        var recallDocuments = new ExampleDocumentStore(connection);
+        var memorizingDocuments = new ExampleDocumentStore(connection);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
-        await Commit(
-            new PostgresMemory(recallDocuments, memorizingDocuments, new EmptyWarps(), Guard(), new ExampleBlueprint()),
-            post
-        );
-        var memorizingHolds = await Holds(memorizingDocuments, post);
+        await new Seed<Post>(post)
+            .Plant(
+                new ExamplePostgresMemory(recallDocuments, memorizingDocuments)
+            );
 
         Assert.Equal(
             (true, false),
-            (memorizingHolds, await Holds(recallDocuments, post))
+            (
+                await new ExamplePostgresMemory(memorizingDocuments)
+                    .Entities<Post>()
+                    .Entity(post.PostId)
+                    .Match(_ => true, _ => false),
+                await new ExamplePostgresMemory(recallDocuments)
+                    .Entities<Post>()
+                    .Entity(post.PostId)
+                    .Match(_ => true, _ => false)
+            )
         );
     }
 
     [SkippableFact]
     public async Task Branch_Entities_ReadTheMemorizingDocuments()
     {
-        var connection = RequiredConnection();
-        var memorizingDocuments = FreshSchemaDocuments(connection);
+        var connection = new PostgresServer()
+            .ConnectionString();
+        var memorizingDocuments = new ExampleDocumentStore(connection);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
-        await Commit(
-            new PostgresMemory(memorizingDocuments, new EmptyWarps(), Guard(), new ExampleBlueprint()),
-            post
-        );
+        await new Seed<Post>(post)
+            .Plant(
+                new ExamplePostgresMemory(memorizingDocuments)
+            );
 
         Assert.True(
-            await new PostgresMemory(
-                FreshSchemaDocuments(connection),
-                memorizingDocuments,
-                new EmptyWarps(),
-                Guard(),
-                new ExampleBlueprint()
+            await new ExamplePostgresMemory(
+                new ExampleDocumentStore(connection),
+                memorizingDocuments
             ).NewBranch()
                 .Entities<Post>()
                 .Entity(post.PostId)
@@ -983,22 +1023,20 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Entity_FindsNothing_ThroughRecallDocumentsThatOnlyRead_BeforeAnyTableStands()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
 
         Assert.True(
-            await new PostgresMemory(
-                Documents(
+            await new ExamplePostgresMemory(
+                new ExampleDocumentStore(
                     new NpgsqlConnectionStringBuilder(connection)
                     {
                         Options = "-c default_transaction_read_only=on"
                     }.ConnectionString,
                     schema
                 ),
-                Documents(connection, schema),
-                new EmptyWarps(),
-                Guard(),
-                new ExampleBlueprint()
+                new ExampleDocumentStore(connection, schema)
             ).Entities<Post>()
                 .Entity(Guid.NewGuid())
                 .Match(_ => false, notFound => true)
@@ -1008,14 +1046,12 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Entities_FindWhatTheBranchStaged_WhereTheRecallHasDocumentsOfItsOwn()
     {
-        var connection = RequiredConnection();
+        var connection = new PostgresServer()
+            .ConnectionString();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
-        var branch = new PostgresMemory(
-            FreshSchemaDocuments(connection),
-            FreshSchemaDocuments(connection),
-            new EmptyWarps(),
-            Guard(),
-            new ExampleBlueprint()
+        var branch = new ExamplePostgresMemory(
+            new ExampleDocumentStore(connection),
+            new ExampleDocumentStore(connection)
         ).NewBranch();
         await branch.Save(post);
 
@@ -1025,117 +1061,4 @@ public sealed class PostgresMemoryTests
                 .Match(_ => true, _ => false)
         );
     }
-
-    /// <summary>The connection string the environment names, which skips the test where it names none.</summary>
-    private static string RequiredConnection()
-    {
-        var connection = Environment.GetEnvironmentVariable("APIA_POSTGRES_CONNECTION") ?? string.Empty;
-        Skip.If(
-            connection.Length == 0,
-            "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available"
-        );
-        return connection;
-    }
-
-    /// <summary>A Marten store over a fresh schema of the database, keeping posts under their ids.</summary>
-    private static IDocumentStore FreshSchemaDocuments(string connection) =>
-        Documents(connection, $"apia_{Guid.NewGuid():N}");
-
-    /// <summary>A Marten store over the schema of the database, keeping posts under their ids.</summary>
-    private static IDocumentStore Documents(string connection, string schema) =>
-        DocumentStore.For(options =>
-        {
-            options.Connection(connection);
-            options.AutoCreateSchemaObjects = AutoCreate.All;
-            options.DatabaseSchemaName = schema;
-            options.Schema.For<Post>()
-                .Identity(post => post.PostId);
-        });
-
-    /// <summary>A guard that admits four commits at once.</summary>
-    private static IGuard Guard() =>
-        new ProcessGuard(
-            new SemaphoreSlim(4, 4)
-        );
-
-    /// <summary>Commits the post through a new branch of the memory.</summary>
-    private static async Task Commit(IMemory memory, Post post)
-    {
-        var branch = memory.NewBranch();
-        await branch.Save(post);
-        await branch.Commit();
-    }
-
-    /// <summary>Whether a memory over the Marten store finds the post.</summary>
-    private static async Task<bool> Holds(IDocumentStore documents, Post post) => await
-        new PostgresMemory(documents, new EmptyWarps(), Guard(), new ExampleBlueprint())
-            .Entities<Post>()
-            .Entity(post.PostId)
-            .Match(_ => true, _ => false);
-
-    /// <summary>A memory in the schema whose blueprint names an index of posts by author.</summary>
-    private static IMemory IndexedMemory(string connection, string schema) =>
-        new PostgresMemory(
-            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            schema,
-            new EntityBlueprint<Post>(
-                post => post.PostId,
-                new EntityIndexes<Post>(post => post.AuthorId)
-            )
-        );
-
-    /// <summary>The plan of Postgres for the posts of the author, as a memory with an index by author asks for them.</summary>
-    private static async Task<string> Plan(string connection, string schema, Guid authorId)
-    {
-        using var documents = DocumentStore.For(options =>
-        {
-            options.Connection(connection);
-            options.DatabaseSchemaName = schema;
-            options.AutoCreateSchemaObjects = AutoCreate.None;
-            options.Schema.For<Post>()
-                .Identity(post => post.PostId);
-            options.Policies.ForAllDocuments(mapping =>
-            {
-                // Marten asks the policy for documents of its own as well.
-                if (mapping.DocumentType == typeof(Post))
-                    mapping.DuplicateField(nameof(Post.AuthorId))
-                        .ColumnName = "member_author_id";
-            });
-        });
-        await using var session = documents.QuerySession();
-        return await Explained(
-            connection,
-            session.Query<Post>()
-                .Where(post => post.AuthorId == authorId)
-                .ToCommand()
-        );
-    }
-
-    /// <summary>The plan of Postgres for the statement, with a scan of the whole table ruled out where another way is open.</summary>
-    private static async Task<string> Explained(string connection, NpgsqlCommand statement)
-    {
-        await using var database = NpgsqlDataSource.Create(connection);
-        await using var opened = await database.OpenConnectionAsync();
-        await using (var scanRuling = new NpgsqlCommand("set enable_seqscan = off; set enable_bitmapscan = off", opened))
-            await scanRuling.ExecuteNonQueryAsync();
-        await using var explaining = new NpgsqlCommand($"explain {statement.CommandText}", opened);
-        foreach (NpgsqlParameter parameter in statement.Parameters)
-            explaining.Parameters.Add(parameter.Clone());
-        var lines = new List<string>();
-        await using (var reader = await explaining.ExecuteReaderAsync())
-            while (await reader.ReadAsync())
-                lines.Add(
-                    reader.GetString(0)
-                );
-        return string.Join("\n", lines);
-    }
-
-    /// <summary>A memory in the schema whose posts are seldom written.</summary>
-    private static IMemory SeldomWrittenPostMemory(string connection, string schema) =>
-        new PostgresMemory(
-            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            schema,
-            new EntityBlueprint<Post>(post => post.PostId)
-                .SeldomWritten()
-        );
 }

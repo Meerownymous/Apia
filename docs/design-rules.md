@@ -2,28 +2,36 @@
 
 The general rules of this repo live in the Home repo of its maintainer, which is private. Its files are `naming.md`,
 `csharp-design.md`, `csharp-stack.md`, `writing.md` and `workflow.md`. This file keeps what Apia adds to them or does
-differently. [Analyzers](#analyzers) lists every rule the build checks, so a failing build names its rule here.
+differently.
+
+[Strictify](https://github.com/Meerownymous/Strictify) holds the build to the general rules, and its message links to the
+page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds, and what it lets pass.
 
 `CLAUDE.md` states the same rules under the same headings for agents, so a change to a rule changes both files.
 
 ## Objects
 
 - A type argument is an interface or a record. A class of the code, abstract or not, is named by the interface it
-  implements: `IEntities<IBlob<Poster>>`, where `AsBlob<Poster>` stood. The classes of packages and of the SDK pass.
+  implements: `IEntities<IBlob<Poster>>`, where `AsBlob<Poster>` stood
+  ([STRICT1019](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1019.md)).
 - A branch and the parts it stages through, such as `KeyedStaging` and `LocationNotingContents`, add to their
   collections after construction ([ADR-0034](adr/0034-several-tasks-may-use-one-branch-at-once.md)). They are the
   exception to the Home rule that nothing changes after it is built.
 
+### Types are settled at compile time
+
+- STRICT1021 to STRICT1024 give way where a platform tells things apart by class alone, or where an interface or a map
+  serves every entity. A type pattern that names a case on the `Value` of a `OneOf` passes STRICT1022 by itself:
+  `is { Value: Stale stale }`.
+
 ### Interfaces
 
 - `src/Apia` holds only interfaces that every backend shares. What one backend needs stays in its project.
-- APIA1002 counts every interface a class declares, the contracts of .NET included. Only the `IEquatable` that the
-  compiler gives a record passes.
 
 ### Null
 
 - Null stays at the border of a third-party API, and is replaced there at once. The border is marked by
-  `#pragma warning disable APIA1016` around the one statement that touches it, and a comment above names the API:
+  `#pragma warning disable STRICT1016` around the one statement that touches it, and a comment above names the API:
   `ShownValuesIdentity.IsAbsent`.
 - Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
 - `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it.
@@ -35,7 +43,8 @@ differently. [Analyzers](#analyzers) lists every rule the build checks, so a fai
   lends its picture to the names around it: a memory memorizes, a blueprint imprints, a warp bypasses.
 - A participle names its doer by the verb, which belongs to one pillar alone: blueprints imprint, warps warp, scopes
   scope. So `ImprintedMemory` stands beside `WarpedMemory` and `ScopedMemory`.
-- APIA4001 to APIA4009 hold the build to the names. [Analyzers](#analyzers) says what each one asks.
+- STRICT4001 to STRICT4009 hold the build to the names. The classes of `ICondition`, `IFact` and `IUseCase` leave the
+  noun out, as [Exceptions to Strictify](#exceptions-to-strictify) says.
 
 ### Words
 
@@ -75,7 +84,7 @@ the words for what objects do. The first four are standing adjectives:
 ### Envelope
 
 - A lambda states no generic member. So a class whose interface has one, such as `IRecall` or `IStores`, implements it
-  by itself ([ADR-0058](adr/0058-a-class-wears-the-envelope-of-its-interface.md)). APIA1020 holds the build to the
+  by itself ([ADR-0058](adr/0058-a-class-wears-the-envelope-of-its-interface.md)). STRICT1020 holds the build to the
   envelope.
 - The scopes of an entity state their rule once, as an expression, where it holds for reading, saving and removing:
   `ScopesEnvelope(new EntityScopes<Post>(post => post.AuthorId == authorId))`.
@@ -172,7 +181,6 @@ new AsMemory(
 
 - The whole suite runs against a real Postgres, with nothing skipped.
 - A suite that holds a surface to its promises is named for what it holds to.
-- A `Verify` method of the Roslyn testing packages is an assertion (APIA5002).
 - An entity made for tests stands in `Entities`.
 
 ### Scenario
@@ -203,21 +211,18 @@ await new Seed<Timeline>(
   for each element and cost a tenth more ([ADR-0041](adr/0041-a-read-streams-entities-in-the-order-of-their-ids.md)).
 - `OutcomeSmarts` chains and matches what is still on its way, so an expression keeps its one await:
   `await recall.Entities<Post>().Entity(id).Match(post => post.OwnerId == ownerId, _ => false)`.
+- A union is spelled once, where it is declared. Where its case is an interface, `FromT0` spells it once more, for C#
+  converts no interface to it by itself: `EntityScopes.Scope<T>`.
 - Where `Match` cannot infer its result from its cases, a conditional takes its place and is typed by its target:
-  `await branch.Commit() is { Value: Stale stale } ? stale : tag`. Apia keeps this type pattern, which the Home rules
-  turn down.
-- A local is declared where it is read twice, or where its value cannot stand where it is read. Its value cannot stand
-  there in a lambda, a loop, a `try` or a `lock`. Nor can it behind a step it would overtake, converted by its declared
-  type, or awaited where another await stands. Everywhere else APIA3002 warns of it.
+  `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
+- A local is declared where it is read twice, or where its value cannot stand where it is read.
+  [STRICT3002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT3002.md) warns of every other
+  one, and its page lists where a local stays.
 
 ### Layout
 
-The analyzers APIA2001 to APIA2006 check the layout in every file, tests and examples included. They add three details
-to the Home layout:
-
-- A `)` that begins a line stands behind at most the other closing signs of the same level.
-- A further call of a broken chain may follow the closing line, in place of a line of its own.
-- A broken conditional whose condition is a broken chain sets `?` and `:` two levels deeper.
+STRICT2001 to STRICT2006 check the layout in every file, tests and examples included. Their
+[pages](https://github.com/Meerownymous/Strictify/tree/main/docs/rules) show each detail.
 
 ```csharp
 await recall
@@ -231,57 +236,23 @@ await recall
 ## Prose
 
 [`docs/writing.md`](writing.md) holds the forms and the limits that Apia's checks hold a text to.
-`scripts/prose-check` and APIA4008 hold the build to it.
+`scripts/prose-check` and STRICT4008 hold the build to it.
 
 ## Working on a change
 
-- A rule of Apia is written here and in `CLAUDE.md`. A rule for every repo goes to the Home repo.
+- A rule of Apia is written here and in `CLAUDE.md`. A rule for every repo goes to the Home repo, and its analyzer
+  to Strictify.
 
 ## Analyzers
 
-`Apia.Rules` runs on every project, itself and its tests excepted.
+`Strictify.Harsh` runs on every project of the solution and holds it to the general rules, STRICT1001 to STRICT5002. Each
+rule has a page with its reason, an example and its severity:
+[docs/rules](https://github.com/Meerownymous/Strictify/tree/main/docs/rules).
+
+`Apia.Rules` runs on every project of the solution but itself, and holds the rules for queries and warps:
 
 | ID | Build | Rule |
 | --- | --- | --- |
-| APIA1001 | fails | A static class holds extension methods. |
-| APIA1002 | fails | A class implements at most one interface. |
-| APIA1003 | fails | A class implements an interface; a record that only carries values passes. |
-| APIA1004 | fails | An interface stands alone, with no base interface. |
-| APIA1005 | fails | An interface member is declared without a body. |
-| APIA1006 | fails | An interface declares members. |
-| APIA1007 | fails | Types and members are public or private; a primary constructor passes. |
-| APIA1008 | warns | A type carries data or behaviour; the empty `Terms` of a query passes. |
-| APIA1009 | warns | A record is pure data. |
-| APIA1010 | fails | A public member is one an interface defines, and an interface declares no property. |
-| APIA1011 | fails | A record holds values. |
-| APIA1012 | fails | A class has no static field; a `const` passes. |
-| APIA1013 | fails | An interface declares at most five methods. |
-| APIA1014 | fails | A public type carries a doc comment; a test class passes. |
-| APIA1015 | fails | A public interface member and a public extension method carry a doc comment; a class member that implements an interface member passes. |
-| APIA1016 | fails | The code holds no `null` literal; a statement at the border of a third-party API passes behind `#pragma warning disable APIA1016`. |
-| APIA1017 | fails | A `OneOf` is answered with `Match`, never through its `IsT`, `AsT` or `TryPickT` members. |
-| APIA1018 | fails | Reflection inspects types: a call that invokes, reads, writes or instantiates through it fails. |
-| APIA1019 | fails | A type argument is an interface or a record; the classes of packages and of the SDK pass ([ADR-0047](adr/0047-a-type-argument-is-an-interface-or-a-record.md)). |
-| APIA1020 | fails | A class wears the envelope of its interface; where a member is generic, it passes until a class of lambdas stands beside the envelope ([ADR-0058](adr/0058-a-class-wears-the-envelope-of-its-interface.md)). |
-| APIA2001 | fails | A `)` stands level with the line that opened its pair. |
-| APIA2002 | warns | A broken chain gives every call behind its first step a line of its own. |
-| APIA2003 | warns | A broken conditional begins a line with `?` and with `:`. |
-| APIA2004 | warns | A broken expression body begins below its `=>`, and `await` stands beside the arrow. |
-| APIA2005 | warns | A line holds one step. |
-| APIA2006 | warns | A call follows the closing line before it. |
-| APIA3001 | warns | A method, accessor, local function or lambda holds one return statement. |
-| APIA3002 | warns | A local that a declaration gives a value and that is read once is written where it is read, wherever its value can stand there. |
-| APIA4001 | fails | A class carries a word of its own and the noun of its interface, in the interface's number; conditions, facts, use cases and what an interface in -able describes pass. |
-| APIA4002 | fails | A `const` is written in capitals, and it alone. |
-| APIA4003 | fails | A doc comment speaks of the entity and leaves out the word type; a media type passes. |
-| APIA4004 | fails | A name leaves out the word type; a media type and the members of an interface pass. |
-| APIA4005 | fails | A function that makes one thing of another is named for both, `identitiesAsMemory`. |
-| APIA4006 | fails | A method that gives back what it is handed is named for the change: `Imprinted(memory)`. |
-| APIA4007 | fails | A type is not named Handler, Producer or Factory. |
-| APIA4008 | fails | A doc comment is one sentence of twenty-five words at most, and says "the given" once at most. |
-| APIA4009 | warns | A name holds four words at most; a test, the `Tests` of a test class and a name taken from a base or an interface pass. |
-| APIA5001 | fails | A test class holds tests; a private static helper, a private nested type and a private constant pass. |
-| APIA5002 | fails | A test asserts once; a helper that asserts and `Assert.Multiple` count, and an assertion that only hands its value to another one does not. |
 | APIA6001 | fails | A query is made of terms that are a record named `Terms`, nested in that query. |
 | APIA6002 | fails | A warp is made for the `Terms` of a query of its own kind and result; only an abstract warp leaves them open as a type parameter. |
 | APIA6003 | fails | A query that declares `Terms` is made of a termed query of them. |
@@ -293,3 +264,35 @@ excepted ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
 | --- | --- | --- |
 | APIA7001 | warns | A saved entity gets no number and no collection made from its own old value. |
 | APIA7002 | warns | The outcome of a commit is read. |
+
+### Exceptions to Strictify
+
+`.editorconfig` names what passes a rule everywhere or in a whole project:
+
+| Rule | What passes | Why |
+| --- | --- | --- |
+| [STRICT1008](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1008.md) | an empty `Terms` | A query without values still needs them, for its warp is made for them. |
+| [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the code in `src/Apia.Rules` and `src/Apia.Modelling` | Roslyn tells symbols and operations apart by their class alone. |
+| [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) | the classes of `ICondition`, `IFact` and `IUseCase` | A condition and a fact are named for what they state, and a use case for what it does. |
+| [STRICT4004](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4004.md) | the names in `src/Apia.Modelling` | APIA7001 is about the types of members. |
+
+A single place passes behind a pragma, and a comment above it gives the reason:
+
+| Rule | What passes | Why |
+| --- | --- | --- |
+| [STRICT1002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1002.md) | an operation of Marten that translates failures too | Marten asks the operations of a failed batch to translate its failure. |
+| [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md) | a statement at the border of a third-party API | The API answers null: [Null](#null). |
+| [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md) | the value that `KeptKindValues` keeps under its kind, and the own value that `ComparedOwnKind` hands over as the kind asked | C# ties neither the key of a map to its value nor an interface open to any entity to one. Each type is the one place of its cast. |
+| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | an object made for one entity behind an interface open to any | The type alone links the two. |
+| [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | a node of an expression, a failure, an operation of Marten, a member, a value handed over as an object | Its class alone tells what it is. |
+| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the class of a query, its terms and its warp, and that of a feature | Neither has another name, and a query meets every warp. |
+| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the case of an outcome open to any union: `StalePlan` in `RetryingUseCase` | `IOneOf` hands its value over as an object. |
+| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the scope that a blob takes from its details, in `JoinedScopes` | `IScopes` answers both as an `IScope<T>`, which names no origin, so its class alone tells the scope of the details from a given one. |
+| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the class of a document, in `PostgresStore` | Marten records it beside each document, and a store is open to any entity. |
+| [STRICT1024](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1024.md) | a value that a library or an open type parameter declares as maybe missing | The value is always there. |
+
+A rule of the Home repo that no analyzer holds gives way in one place:
+
+| Rule | What passes | Why |
+| --- | --- | --- |
+| Home `csharp-design.md`, Interfaces: a new object asks three questions before it takes an interface | `IOwnKind`, with `ComparedOwnKind` as its one form | The first question finds `IKindValues`, whose words fit. The third finds no second form of `IOwnKind`. `ComparedOwnKind` is the one place that casts an own value. A form of `IKindValues` asks through its delegate. It measured up to 20 % slower than main where the first layer holds the value. A struct without an interface breaks [STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md). Main's type tests would bring back about nine pragmas of [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md). The exception stands until [#201](https://github.com/Meerownymous/Apia/issues/201) composes the stores of each entity once. Then no layer asks for its kind. |

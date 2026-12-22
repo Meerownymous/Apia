@@ -142,7 +142,10 @@ public sealed class PostgresCommit(
         var commitsInBatch = new IsDecidedByDatabase(session)
             .Holds();
         var writesInBulk = session.PendingChanges.Operations()
+            // Marten tells its operations apart by their class alone.
+#pragma warning disable STRICT1022
             .Any(operation => operation is ChunkUpsertOperation);
+#pragma warning restore STRICT1022
         // Marten repeats a batch that failed with a deadlock inside the transaction the deadlock has aborted, and throws
         // what comes of that.
         session.QueueOperation(
@@ -192,19 +195,25 @@ public sealed class PostgresCommit(
 
     /// <summary>The moved reads the exception and every exception it wraps name.</summary>
     private static IEnumerable<Changed> MovedReads(Exception exception) =>
-        (exception.Data[typeof(Changed)] as IReadOnlyCollection<Changed> ?? Array.Empty<Changed>())
+        // The value comes as an object, so its class alone tells what it is.
+#pragma warning disable STRICT1022
+        (exception.Data[typeof(Changed)] is IReadOnlyCollection<Changed> movedReads ? movedReads : Array.Empty<Changed>())
+#pragma warning restore STRICT1022
             .Concat(
                 WrappedExceptions(exception)
                     .SelectMany(MovedReads)
             );
 
     private static IEnumerable<Exception> WrappedExceptions(Exception exception) =>
+        // .NET tells failures apart by their class alone, and no catch clause sees the ones they wrap.
+#pragma warning disable STRICT1022
         exception switch
         {
             AggregateException many => many.InnerExceptions,
             { InnerException: { } one } => new[] { one },
             _ => Array.Empty<Exception>()
         };
+#pragma warning restore STRICT1022
 
     /// <summary>The given change staging stores, noting every entity they hold a store for.</summary>
     private sealed class PresenceNotingStagingStores(IChangeStagingStores<IDocumentSession> inner, ICollection<Type> documents)

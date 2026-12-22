@@ -11,12 +11,12 @@ public sealed class WarpedTheoryMemoryBundle : TheoryData<ITheoryMemory>
     public WarpedTheoryMemoryBundle()
     {
         foreach (var memory in
-            (IEnumerable<ITheoryMemory>)new TheoryMemoryBundle(
+            new TheoryMemoryBundle(
                 new EmptyWarps()
                     .With(
                         new GivenPostCountWarp(7)
                     )
-            )
+            ).AsEnumerable<ITheoryMemory>()
         )
             Add(memory);
     }

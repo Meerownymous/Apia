@@ -17,9 +17,12 @@ public sealed class TermedAggregateQuery<TTerms, T>(
         IRecall recall,
         IScopes scopes
     ) =>
+        // A query meets every warp, and their terms and results alone tell which fits.
+#pragma warning disable STRICT1022
         terms is TWarpTerms fittingTerms
             ? OneOf<IAsyncEnumerable<T>, None>.FromT0(
                 warp.Results(fittingTerms, recall, scopes)
             )
             : new None(typeof(TWarpTerms));
+#pragma warning restore STRICT1022
 }

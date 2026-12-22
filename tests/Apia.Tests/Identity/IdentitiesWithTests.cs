@@ -16,7 +16,7 @@ public sealed class IdentitiesWithTests
                 .With(
                     new AsIdentity<Post>(post => post.PostId)
                 ).Identity<Post>()
-                .Match(stated => stated.Expression.Body is MemberExpression, none => true)
+                .Match(stated => stated.Expression.Body.NodeType == ExpressionType.MemberAccess, none => true)
         );
 
     [Fact]
@@ -26,7 +26,10 @@ public sealed class IdentitiesWithTests
             new EmptyIdentities()
                 .With(new PostIdentity())
                 .Identity<Post>()
+                // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1021
                 .Match(stated => ((MemberExpression)stated.Expression.Body).Member.Name, _ => string.Empty)
+#pragma warning restore STRICT1021
         );
 
     [Fact]

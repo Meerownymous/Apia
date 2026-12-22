@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+using Apia.Kinds;
 
 namespace Apia.Memory.Store;
 
@@ -12,13 +12,14 @@ public sealed class OwnAndAddedStores<TChangeSet>(
 )
     : IStores
 {
-    private readonly ConcurrentDictionary<Type, object> madeStores = new();
+    private readonly KeptKindValues madeStores = new();
 
     public IStore<T> Store<T>() =>
-        (IStore<T>)madeStores.GetOrAdd(typeof(T), static (_, stores) => stores.Resolved<T>(), this);
-
-    /// <summary>The added store of an entity where there is one, its own otherwise.</summary>
-    private IStore<T> Resolved<T>() =>
-        addedStores.Store<T>(changeSet)
-            .Match(store => store, _ => ownStores.Store<T>());
+        madeStores.Value(
+            (ownStores, addedStores, changeSet),
+            // The added store of an entity where there is one, its own otherwise.
+            static parts =>
+                parts.addedStores.Store<T>(parts.changeSet)
+                    .Match(store => store, _ => parts.ownStores.Store<T>())
+        );
 }

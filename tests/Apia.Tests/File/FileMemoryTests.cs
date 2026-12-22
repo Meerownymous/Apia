@@ -1,5 +1,3 @@
-using Apia.Memory.Store;
-using Apia.Memory.Blueprint;
 using Apia.Memory;
 using Apia.File;
 using Apia.Memory.Branch.Commit;
@@ -18,13 +16,13 @@ public sealed class FileMemoryTests
     public async Task All_HoldsThePostAnotherMemoryRewrote_WherePostsAreSeldomWritten()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var reading = SeldomWrittenPostMemory(directory);
+        var reading = new SeldomWrittenFileMemory(directory);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
         await reading.CommitOrThrow(branch => branch.Save(post));
         await reading.Entities<Post>()
             .All()
             .ToListAsync();
-        await SeldomWrittenPostMemory(directory)
+        await new SeldomWrittenFileMemory(directory)
             .CommitOrThrow(branch => branch.Save(post with { Content = "second" }));
 
         Assert.Equal(
@@ -876,12 +874,4 @@ public sealed class FileMemoryTests
 
         Assert.Equal([1], askings);
     }
-
-    /// <summary>A memory in the directory whose posts are seldom written.</summary>
-    private static IMemory SeldomWrittenPostMemory(string directory) =>
-        new FileMemory(
-            directory,
-            new EntityBlueprint<Post>(post => post.PostId)
-                .SeldomWritten()
-        );
 }

@@ -28,11 +28,11 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<IReadOnlyList<Picture>>();
         IReadOnlyList<Picture> result =
         [
-            new Labelled(1, "sunrise")
+            new LabelledPicture(1, "sunrise")
         ];
         IReadOnlyList<Picture> otherValue =
         [
-            new Labelled(1, "sunset")
+            new LabelledPicture(1, "sunset")
         ];
 
         Assert.NotEqual(
@@ -44,17 +44,17 @@ public sealed class ShownValuesIdentityTests
     [Fact]
     public void Of_Differs_WhereAnHeirInAMemberShowsAnotherValue()
     {
-        var identity = new ShownValuesIdentity<Framed>();
+        var identity = new ShownValuesIdentity<FramedPicture>();
 
         Assert.NotEqual(
             identity.Of(
-                new Framed(
-                    new Labelled(1, "sunrise")
+                new FramedPicture(
+                    new LabelledPicture(1, "sunrise")
                 )
             ),
             identity.Of(
-                new Framed(
-                    new Labelled(1, "sunset")
+                new FramedPicture(
+                    new LabelledPicture(1, "sunset")
                 )
             )
         );
@@ -164,13 +164,4 @@ public sealed class ShownValuesIdentityTests
             identity.Of(none)
         );
     }
-
-    /// <summary>A picture, left to its heirs.</summary>
-    private abstract record Picture(int Number);
-
-    /// <summary>A picture with a label.</summary>
-    private sealed record Labelled(int Number, string Label) : Picture(Number);
-
-    /// <summary>A picture in a frame.</summary>
-    private sealed record Framed(Picture Picture);
 }

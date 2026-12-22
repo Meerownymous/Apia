@@ -10,6 +10,9 @@ The general rules live in the maintainer's Home repo, which is private.
 - `docs/workflow.md`: how we work on a change, from the first question to the push.
 - `docs/dotnet-sandbox.md`: building and testing .NET in the agent sandbox.
 
+`Strictify.Harsh` holds the build to these rules, and https://github.com/Meerownymous/Strictify has a page for each one
+in `docs/rules`. `.editorconfig` names what Apia lets pass, and `docs/design-rules.md` gives the reasons.
+
 This file names only what Apia adds to those rules or does differently, under their headings.
 `docs/design-rules.md` states the same for a public reader, with the table of analyzers. A change to a rule here
 changes that file too.
@@ -18,27 +21,28 @@ Read this file, `docs/writing.md` and `GLOSSARY.md` whole before the first text 
 
 ## Objects
 
-- APIA1019 holds a type argument to an interface or a record. A class of the code is named by its interface: `IBlob<Poster>` where `AsBlob<Poster>` stood.
+- A type argument names a class of the code by its interface (STRICT1019): `IBlob<Poster>` where `AsBlob<Poster>` stood.
 - A branch and the parts it stages through, such as `KeyedStaging` and `LocationNotingContents`, add to their collections after construction (docs/adr/0034). They are the exception to the Home rule that nothing changes after it is built.
+
+### Types are settled at compile time
+
+- STRICT1021 to STRICT1024 give way where a platform tells things apart by class alone, or where an interface or a map serves every entity. A type pattern that names a case on the `Value` of a `OneOf` passes STRICT1022 by itself: `is { Value: Stale stale }`.
 
 ### Interfaces
 
 - `src/Apia` holds only interfaces that every backend shares. What one backend needs stays in its project.
-- APIA1002 counts every interface a class declares, the contracts of .NET included. Only the `IEquatable` that the compiler gives a record passes.
 
 ### Null
 
-- The statement at the border stands behind `#pragma warning disable APIA1016`, and a comment above names the API.
+- The statement at the border stands behind `#pragma warning disable STRICT1016`, and a comment above names the API.
 - Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
 - `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it. APIA7002 warns of a commit whose outcome nothing reads.
 
 ## Names
 
 - The pillars of the library are pictures and carry its story: Memory, Recall, Blueprint, Branch, Warp. Each lends its picture to the names around it: a memory memorizes, a blueprint imprints, a warp bypasses.
-- APIA4001 holds a class to the noun of its interface, and APIA4002 holds capitals to constants alone.
-- APIA4003 and APIA4004 hold doc comments and names to leaving out the word type.
-- APIA4005 holds a function handed over to XasY, and APIA4006 a method to the participle.
-- APIA4007 turns down Handler, Producer and Factory. APIA4009 warns of a name of more than four words.
+- STRICT4001 to STRICT4009 hold the build to the names of the Home repo.
+- A condition and a fact are named for what they state, and a use case for what it does. `.editorconfig` lists `ICondition`, `IFact` and `IUseCase` for STRICT4001, so their classes leave the noun out.
 
 ### Words
 
@@ -58,7 +62,7 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 
 ### Envelope
 
-- A class whose interface has a generic member, such as `IRecall` or `IStores`, implements it by itself (docs/adr/0058). APIA1020 holds the build to the envelope.
+- A class whose interface has a generic member, such as `IRecall` or `IStores`, implements it by itself (docs/adr/0058). STRICT1020 holds the build to the envelope.
 - The scopes of an entity state their rule once, as an expression, where it holds for reading, saving and removing:
   `ScopesEnvelope(new EntityScopes<Post>(post => post.AuthorId == authorId))`.
 - A bundle lists its scopes flat, and the first that covers an entity decides:
@@ -79,7 +83,7 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 - A query is a class that wears AggregateQueryEnvelope or ProjectionQueryEnvelope, and its name ends in `Query`.
 - A warp's name ends in `Warp`: GivenPostCountWarp.
 - A query keeps the values it asks with private. A query that a warp answers hands them as a record named `Terms`, nested in the query. It hands them to the TermedAggregateQuery or TermedProjectionQuery it is made of: `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
-- A query that a warp answers and that asks with no values hands an empty `Terms`. A warp wears AggregateWarpEnvelope or ProjectionWarpEnvelope, made for the `Terms` of its query. It names those `Terms`; only an abstract warp leaves them open as a type parameter. It narrows every entity it reads past its recall by the scopes it is handed: `new IsInScope<Post>(scopes)`. APIA6001 to APIA6003 hold the build to this.
+- A query that a warp answers and that asks with no values hands an empty `Terms`, which `.editorconfig` lists for STRICT1008. A warp wears AggregateWarpEnvelope or ProjectionWarpEnvelope, made for the `Terms` of its query. It names those `Terms`; only an abstract warp leaves them open as a type parameter. It narrows every entity it reads past its recall by the scopes it is handed: `new IsInScope<Post>(scopes)`. APIA6001 to APIA6003 hold the build to this.
 
 ## Application
 
@@ -109,7 +113,6 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 
 - The whole suite runs against a real Postgres, with nothing skipped.
 - A suite that holds a surface to its promises is named for what it holds to.
-- A `Verify` method of the Roslyn testing packages is an assertion (APIA5002).
 - An entity made for tests stands in `Entities`.
 
 ### Scenario
@@ -123,24 +126,21 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 
 - An iterator yields where its elements come from. Joining two streams in one `yield return` made a stream for each element and cost a tenth more (docs/adr/0041).
 - `OutcomeSmarts` chains what is still on its way, so an expression keeps its one await: `await recall.Entities<Post>().Entity(id).Match(…)`.
-- Where Match cannot infer its result, a conditional takes its place: `await branch.Commit() is { Value: Stale stale } ? stale : tag`. Apia keeps this type pattern, which the Home rule on types settled at compile time turns down.
-- APIA3002 warns of a local that is read once. A local stays where its value cannot stand where it is read: in a lambda, a loop, a `try` or a `lock`. It also stays behind a step it would overtake, converted by its declared type, or awaited where another await stands.
+- A union is spelled once, where it is declared. Where its case is an interface, `FromT0` spells it once more, for C# converts no interface to it by itself: `EntityScopes.Scope<T>`.
+- Where Match cannot infer its result, a conditional takes its place: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
+- STRICT3002 warns of a local that is read once. Its page lists where a local stays.
 
 ### Layout
 
-The analyzers APIA2001 to APIA2006 check the layout in every file, tests and examples included. They add three details to the Home layout:
-
-- A `)` that begins a line stands behind at most the other closing signs of the same level.
-- A further call of a broken chain may follow the closing line, in place of a line of its own.
-- A broken conditional whose condition is a broken chain sets `?` and `:` two levels deeper.
+STRICT2001 to STRICT2006 check the layout in every file, tests and examples included. Their pages show each detail.
 
 ## Prose
 
-`docs/writing.md` holds the forms and the limits that Apia's checks hold a text to, and what Apia adds to the Home rules. `scripts/prose-check` and APIA4008 hold the build to it.
+`docs/writing.md` holds the forms and the limits that Apia's checks hold a text to, and what Apia adds to the Home rules. `scripts/prose-check` and STRICT4008 hold the build to it.
 
 ## Working on a change
 
-- A rule of Apia is written here and in `docs/design-rules.md`. A rule for every repo goes to the Home repo.
+- A rule of Apia is written here and in `docs/design-rules.md`. A rule for every repo goes to the Home repo, and its analyzer to Strictify.
 - The External Memory Pattern as the user tells it is the target, and the code lags behind it. Where the two differ, a report names a gap in the code.
 - Apia is in alpha and runs in no production database, so a change takes the better stored format without a migration.
 - Apia's Postgres stays free to start and stop, as its builds and its tests do.

@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Apia.Kinds;
 using Apia.Memory.Entities;
 
 namespace Apia.Memory.Store;
@@ -15,10 +16,13 @@ public sealed class FilteringByConditionStores<TEntity>(IStores inner) : IStores
         )
     );
 
-    public IStore<T> Store<T>() =>
-        typeof(T) == typeof(TEntity)
-            ? (IStore<T>)filteringStore.Value
+    public IStore<T> Store<T>()
+    {
+        var storeKind = new ComparedOwnKind<IStore<TEntity>>();
+        return storeKind.IsOwn<IStore<T>>()
+            ? storeKind.Own<IStore<T>>(filteringStore.Value)
             : inner.Store<T>();
+    }
 
     /// <summary>
     /// The given store, read by the parts of a condition in Apia's condition language, the others tested in the app over
@@ -85,7 +89,10 @@ public sealed class FilteringByConditionStores<TEntity>(IStores inner) : IStores
 
         /// <summary>The parts of a body that an &amp;&amp; at its top joins, the body itself where none does.</summary>
         private static IEnumerable<Expression> PartBodies(Expression body) =>
+            // System.Linq.Expressions tells its nodes apart by their class alone.
+#pragma warning disable STRICT1022
             body is BinaryExpression { NodeType: ExpressionType.AndAlso } both
+#pragma warning restore STRICT1022
                 ? PartBodies(both.Left)
                     .Concat(
                         PartBodies(both.Right)

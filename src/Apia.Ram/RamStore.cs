@@ -80,7 +80,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     // and a list would be made for nothing, so a state that many streams read is listed.
     private static IEnumerable<T> Entities(StoredState stored)
     {
-        var listed = Volatile.Read(ref stored.Listed.Value!);
+        var listed = Published(stored.Listed);
         return listed.Count == stored.Entities.Count
             ? listed
             : Interlocked.Increment(ref stored.Walks.Value) % WALKS_PER_LIST == 0
@@ -150,8 +150,8 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     /// <summary>What is stored now, sorted.</summary>
     private static StoredState State(KeptEntities kept)
     {
-        var sequence = Volatile.Read(ref kept.Log.Value!).Sequence;
-        var found = Volatile.Read(ref kept.Sorted.Value!);
+        var sequence = Published(kept.Log).Sequence;
+        var found = Published(kept.Sorted);
         return found.Sequence >= sequence ? found : SharedState(kept, sequence);
     }
 
@@ -161,7 +161,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         // Streams that sort side by side leave a tree each to the garbage collector, and its pauses hold up the commits.
         lock (kept.Sorted)
         {
-            var found = Volatile.Read(ref kept.Sorted.Value!);
+            var found = Published(kept.Sorted);
             return found.Sequence >= sequence
                 ? found
                 : Remembered(
@@ -169,7 +169,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                     SortedState(
                         kept,
                         found,
-                        Volatile.Read(ref kept.Log.Value!)
+                        Published(kept.Log)
                     )
                 );
         }
@@ -192,7 +192,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     private static StoredState SortedAnew(KeptEntities kept, long sequence)
     {
         var entities = new Dictionary<Guid, Versioned<T>>(kept.Latest);
-        var reached = Volatile.Read(ref kept.Log.Value!);
+        var reached = Published(kept.Log);
         // A commit logs its changes ahead of making them. So the copy may have half of this commit and of every later
         // one, and their logged changes make it whole.
         foreach (var change in
@@ -237,6 +237,23 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 ids => ids.Key,
                 ids => ids.ToImmutableSortedSet()
             );
+
+    /// <summary>The value of the box as the latest write left it.</summary>
+    private static TValue Published<TValue>(StrongBox<TValue> box)
+        where TValue : class =>
+        // A volatile read, for a reader beside the writer. StrongBox declares its value as maybe missing, and every box
+        // here is made with one.
+#pragma warning disable STRICT1024
+        Volatile.Read(ref box.Value!);
+#pragma warning restore STRICT1024
+
+    /// <summary>The value of the box, for the writing that replaces it.</summary>
+    private static TValue Written<TValue>(StrongBox<TValue> box) =>
+        // A plain read: only the writing replaces the value. StrongBox declares its value as maybe missing, and every
+        // box here is made with one.
+#pragma warning disable STRICT1024
+        box.Value!;
+#pragma warning restore STRICT1024
 
     /// <summary>The given state, kept for the next stream.</summary>
     private static StoredState Remembered(KeptEntities kept, StoredState state)
@@ -490,7 +507,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     )
         : WritingEnvelope(() =>
         {
-            var before = log.Value!;
+            var before = Written(log);
             var change = new LoggedChange(
                 before.Sequence + 1,
                 Versioned(saved),
@@ -518,7 +535,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                     )
             );
             // No stream has asked for a while, so the state of the last one holds on to entities for nothing.
-            if (startsAnew && sorted.Value!.Sequence < before.Sequence)
+            if (startsAnew && Written(sorted).Sequence < before.Sequence)
                 Volatile.Write(
                     ref sorted.Value,
                     NothingStored()
