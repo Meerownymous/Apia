@@ -29,11 +29,11 @@ public sealed class JoinedFeature(params IFeature[] given) : IFeature
 
     /// <summary>The store imprinted with the features ahead and then the last, which reads through those ahead too.</summary>
     private static IStore<T> Imprinted<T>(
-        IFeature last, IFeature ahead, IStore<T> store, ICountedReads reads, ICommitCounts counts
+        IFeature lastFeature, IFeature featuresAhead, IStore<T> store, ICountedReads reads, ICommitCounts counts
     ) =>
-        last.Imprinted(
-            ahead.Imprinted(store, reads, counts),
-            new ImprintedCountedReads(reads, ahead, counts),
+        lastFeature.Imprinted(
+            featuresAhead.Imprinted(store, reads, counts),
+            new ImprintedCountedReads(reads, featuresAhead, counts),
             counts
         );
 }

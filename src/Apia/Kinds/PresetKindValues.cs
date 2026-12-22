@@ -6,20 +6,22 @@ namespace Apia.Kinds;
 public sealed class PresetKindValues<TPreset>(TPreset preset) : IKindValues
     where TPreset : notnull
 {
-    private readonly KeptKindValues values = Holding(preset);
+    private readonly KeptKindValues values = new();
 
     public TValue Value<TValue, TState>(TState state, Func<TState, TValue> stateAsValue)
         where TValue : notnull =>
-        values.Value(state, stateAsValue);
+        PresetValues()
+            .Value(state, stateAsValue);
 
     public OneOf<TValue, None> KeptValue<TValue>()
         where TValue : notnull =>
-        values.KeptValue<TValue>();
+        PresetValues()
+            .KeptValue<TValue>();
 
-    /// <summary>Values that hold the given one, for the first value of a kind stays.</summary>
-    private static KeptKindValues Holding(TPreset preset)
+    /// <summary>The values, holding the preset as the value of its kind.</summary>
+    private KeptKindValues PresetValues()
     {
-        var values = new KeptKindValues();
+        // The first value of a kind stays, so every ask but the first finds the preset there.
         values.Value(preset, static own => own);
         return values;
     }

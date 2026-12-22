@@ -1,9 +1,7 @@
 using Apia.Identity;
-using Apia.Kinds;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
-using Apia.Memory.Entities;
 using OneOf;
 
 namespace Apia.Memory.Blobs;
@@ -13,7 +11,7 @@ namespace Apia.Memory.Blobs;
 /// </summary>
 /// <remarks>Details saved without a committed or saved blob throw InvalidOperationException.</remarks>
 public sealed class BlobBranch<TDetails>(
-    PresetKindValues<Func<IRecall, IEntities<IBlob<TDetails>>>> recallAsBlobs,
+    Func<IRecall, IRecall> recallAsBlobRecall,
     IContents contents,
     IIdentity<TDetails> identity,
     IBranch inner
@@ -22,7 +20,7 @@ public sealed class BlobBranch<TDetails>(
 {
     private bool hasRead;
 
-    public IRecall Recall() => new BlobRecall<TDetails>(recallAsBlobs, inner.Recall());
+    public IRecall Recall() => recallAsBlobRecall(inner.Recall());
 
     public Task Save<T>(T entity) =>
         // The interface is open to any entity and this class is made for one, so the type alone links the two.

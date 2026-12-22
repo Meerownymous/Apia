@@ -44,7 +44,7 @@ public sealed class EntityBlueprint<TEntity> : IBlueprint
     /// <summary>An entity whose id the given identity derives, found by the indexes.</summary>
     public EntityBlueprint(IIdentity<TEntity> identity, EntityIndexes<TEntity> indexes, params IFeature[] features)
         : this(
-            new IdentitiesWith<TEntity>(new EmptyIdentities(), identity),
+            new EntityIdentities<TEntity>(identity),
             indexes,
             new JoinedFeature([new ConditionVerifyingFeature(), .. features])
         )

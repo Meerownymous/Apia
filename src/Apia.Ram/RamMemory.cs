@@ -88,7 +88,6 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
         var verifyingStores = new ImprintedStores(
             blueprint,
             readStores,
-            new StoreCountedReads(readStores, readCounts),
             readCounts
         );
         return new AsMemory(
@@ -107,7 +106,6 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
                             new ImprintedStores(
                                 blueprint,
                                 commitStores,
-                                new StoreCountedReads(commitStores, commitCounts),
                                 commitCounts
                             )
                         )

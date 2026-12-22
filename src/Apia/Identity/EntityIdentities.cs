@@ -8,15 +8,25 @@ namespace Apia.Identity;
 /// Identities of one entity, whose id the given member holds: <c>new EntityIdentities&lt;Post&gt;(post =>
 /// post.PostId)</c>.
 /// </summary>
-public sealed class EntityIdentities<TEntity>(Expression<Func<TEntity, Guid>> member) : IIdentities
+public sealed class EntityIdentities<TEntity>(Func<EntityId<TEntity>> id) : IIdentities
 {
-    private readonly PresetKindValues<Lazy<EntityId<TEntity>>> ids = new(
-        new Lazy<EntityId<TEntity>>(() =>
+    private readonly PresetKindValues<Lazy<EntityId<TEntity>>> ids = new(new Lazy<EntityId<TEntity>>(id));
+
+    /// <summary>Identities of one entity, whose id the member holds.</summary>
+    public EntityIdentities(Expression<Func<TEntity, Guid>> member)
+        : this(() =>
             CompiledId(
                 OwnMember(member)
             )
         )
-    );
+    {
+    }
+
+    /// <summary>Identities of one entity, whose id the given identity derives.</summary>
+    public EntityIdentities(IIdentity<TEntity> identity)
+        : this(() => new EntityId<TEntity>(identity.Statement(), identity.Of))
+    {
+    }
 
     public OneOf<EntityId<T>, None> Identity<T>() =>
         ids.KeptValue<Lazy<EntityId<T>>>()

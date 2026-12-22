@@ -11,7 +11,7 @@ namespace Apia.Indexes;
 /// </summary>
 public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, object>>[] indexes) : IIndexes
 {
-    private readonly PresetKindValues<Lazy<IReadOnlyList<EntityIndex<TEntity>>>> own = new(
+    private readonly PresetKindValues<Lazy<IReadOnlyList<EntityIndex<TEntity>>>> ownIndexes = new(
         new Lazy<IReadOnlyList<EntityIndex<TEntity>>>(() =>
             indexes.Select(index =>
                 new EntityIndex<TEntity>(
@@ -22,7 +22,7 @@ public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, objec
     );
 
     public IReadOnlyList<EntityIndex<T>> Of<T>() =>
-        own.KeptValue<Lazy<IReadOnlyList<EntityIndex<T>>>>()
+        ownIndexes.KeptValue<Lazy<IReadOnlyList<EntityIndex<T>>>>()
             .Match(entityIndexes => entityIndexes.Value, _ => []);
 
     /// <summary>The members the index holds, in the order it names them.</summary>

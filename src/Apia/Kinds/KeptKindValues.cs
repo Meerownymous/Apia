@@ -35,7 +35,7 @@ public sealed class KeptKindValues : IKindValues
     {
         var place = Place(values, typeof(TValue).TypeHandle.Value);
         return place < values.Length
-            ? OfKind<TValue>(values[place].Value)
+            ? AsKind<TValue>(values[place].Value)
             : new None(typeof(TValue));
     }
 
@@ -46,7 +46,7 @@ public sealed class KeptKindValues : IKindValues
         // A kind is known by its handle in the runtime, which a shared generic method reads faster than its Type.
         var kind = typeof(TValue).TypeHandle.Value;
         var place = Place(values, kind);
-        return OfKind<TValue>(
+        return AsKind<TValue>(
             place < values.Length
                 ? values[place].Value
                 : Kept(
@@ -56,7 +56,7 @@ public sealed class KeptKindValues : IKindValues
     }
 
     /// <summary>The kept value as its kind.</summary>
-    private static TValue OfKind<TValue>(object value) =>
+    private static TValue AsKind<TValue>(object value) =>
         // The one place that casts a value back: each value is kept under its own kind, so it is of the kind asked.
 #pragma warning disable STRICT1021
         (TValue)value;

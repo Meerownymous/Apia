@@ -15,9 +15,9 @@ public sealed class ChangeStagingStoresWith<TChangeSet, TEntity>(
     public OneOf<IStore<T>, None> Store<T>(TChangeSet changeSet) =>
         stores.KeptValue<Func<TChangeSet, IStore<T>>>()
             .Match(
-                store =>
+                setAsOwnStore =>
                     OneOf<IStore<T>, None>.FromT0(
-                        store(changeSet)
+                        setAsOwnStore(changeSet)
                     ),
                 _ => inner.Store<T>(changeSet)
             );

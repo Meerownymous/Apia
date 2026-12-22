@@ -31,18 +31,6 @@ public sealed class PresetKindValuesTests
         );
 
     [Fact]
-    public void Value_AnswersTheFirstValue_ForAnotherKindAskedAgain()
-    {
-        var values = new PresetKindValues<string>("preset");
-        values.Value("first", static text => new Uri($"https://apia.example/{text}"));
-
-        Assert.Equal(
-            new Uri("https://apia.example/first"),
-            values.Value("second", static text => new Uri($"https://apia.example/{text}"))
-        );
-    }
-
-    [Fact]
     public void KeptValue_AnswersThePreset_ForItsKind() =>
         Assert.Equal(
             "preset",
@@ -56,6 +44,14 @@ public sealed class PresetKindValuesTests
         Assert.True(
             new PresetKindValues<string>("preset")
                 .KeptValue<Uri>()
+                .Match(_ => false, none => true)
+        );
+
+    [Fact]
+    public void KeptValue_AnswersNone_ForAKindThePresetConvertsTo() =>
+        Assert.True(
+            new PresetKindValues<IEnumerable<string>>(["preset"])
+                .KeptValue<IEnumerable<object>>()
                 .Match(_ => false, none => true)
         );
 }

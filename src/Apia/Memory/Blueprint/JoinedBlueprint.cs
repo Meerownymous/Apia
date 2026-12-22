@@ -8,11 +8,6 @@ namespace Apia.Memory.Blueprint;
 /// <summary>The given blueprints as one; where two identify an entity, the later one holds.</summary>
 public sealed class JoinedBlueprint(params IBlueprint[] given) : IBlueprint
 {
-    private readonly JoinedFeature feature = new(
-        given.Select(each => new BlueprintFeature(each))
-            .ToArray<IFeature>()
-    );
-
     public IIdentities Identities() =>
         new JoinedIdentities(
             given.Select(each => each.Identities())
@@ -29,5 +24,8 @@ public sealed class JoinedBlueprint(params IBlueprint[] given) : IBlueprint
         given.Aggregate(memory, (imprinted, each) => each.Imprinted(imprinted));
 
     public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
-        feature.Imprinted(store, reads, counts);
+        new JoinedFeature(
+            given.Select(each => new BlueprintFeature(each))
+                .ToArray<IFeature>()
+        ).Imprinted(store, reads, counts);
 }

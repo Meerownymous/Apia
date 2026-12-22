@@ -126,7 +126,6 @@ public sealed class FileMemory(
         var verifyingStores = new ImprintedStores(
             blueprint,
             readStores,
-            new StoreCountedReads(readStores, readCounts),
             readCounts
         );
         return new AsMemory(
@@ -151,7 +150,6 @@ public sealed class FileMemory(
                                 new ImprintedStores(
                                     blueprint,
                                     commitStores,
-                                    new StoreCountedReads(commitStores, commitCounts),
                                     commitCounts
                                 )
                             )

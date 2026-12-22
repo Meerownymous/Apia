@@ -9,6 +9,17 @@ public sealed class ImprintedStores(IBlueprint blueprint, IStores inner, ICounte
 {
     private readonly KeptKindValues imprintedStores = new();
 
+    /// <summary>The given stores, imprinted by the blueprint, whose entities are read behind their commit counts.</summary>
+    public ImprintedStores(IBlueprint blueprint, IStores inner, ICommitCounts counts)
+        : this(
+            blueprint,
+            inner,
+            new StoreCountedReads(inner, counts),
+            counts
+        )
+    {
+    }
+
     public IStore<T> Store<T>() =>
         imprintedStores.Value(
             (blueprint, inner, reads, counts),
