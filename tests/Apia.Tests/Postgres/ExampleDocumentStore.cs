@@ -14,6 +14,12 @@ public sealed class ExampleDocumentStore : DocumentStore
     /// <summary>The Marten store over a fresh schema of the database at the connection string.</summary>
     public ExampleDocumentStore(string connection) : this(connection, $"apia_{Guid.NewGuid():N}") { }
 
+    /// <summary>The Marten store over a fresh schema of the server, its options changed further as the action does.</summary>
+    public ExampleDocumentStore(IServer server, Action<StoreOptions> configured)
+        : this(server.ConnectionString(), $"apia_{Guid.NewGuid():N}", configured)
+    {
+    }
+
     /// <summary>The Marten store over the given schema of the database at the connection string.</summary>
     public ExampleDocumentStore(string connection, string schema) : this(connection, schema, _ => { }) { }
 

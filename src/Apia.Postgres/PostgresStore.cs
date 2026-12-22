@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Data;
+using System.Data.Common;
 using System.Linq.Expressions;
 using Apia;
 using Apia.Identity;
@@ -48,8 +50,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     // Marten's session spends time quadratic in the documents it deletes one by one.
     private const int MIN_BULK_REMOVALS = 16;
 
-    /// <summary>The arguments Marten gives the upsert function of every table, in alphabetical order.</summary>
-    private const string DOCUMENT_ARGUMENTS = "doc,docdotnettype,docid,docversion";
+    /// <summary>The setting that has the rest of a transaction read through keys.</summary>
+    private const string KEY_READS = "set local enable_seqscan = off; ";
 
     /// <summary>Queues the saves and the removals in the session, resting on the reads.</summary>
     private static async Task Write(
@@ -61,14 +63,15 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     )
     {
         var mapping = await Mapping(session);
-        // Queued ahead of the writes, the question reads the versions they replace, and goes out in their batch.
         if (new ReadIds(reads).Count > 0)
-            session.QueueOperation(
-                new ReadVerifyingOperation(mapping, reads)
-            );
+            await Verify(session, mapping, reads);
         // A removal in bulk alone stays within the subclass of a document hierarchy.
         var removesInBulk = removed.Count >= MIN_BULK_REMOVALS || removed.Count > 0 && mapping.DocumentType != typeof(T);
         var savesInBulk = saved.Count >= MIN_BULK_SAVES;
+        // A listener looks for the documents among the operations of Marten. Plain ones in bulk were never there.
+        var savesDirectly = (session.Listeners.Count == 0 || savesInBulk && IsPlain(mapping))
+            && new IsUpsertedDirectly(mapping)
+                .Holds();
         // A statement in bulk locks its rows in an order of its own, so the stored rows are locked in id order ahead.
         if (savesInBulk || removesInBulk)
             QueueLocks(
@@ -79,39 +82,112 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                     .ToArray()
             );
         if (savesInBulk)
-            await QueueMany(session, identity, mapping, saved);
+            QueueMany(session, identity, mapping, saved, savesDirectly);
         if (removesInBulk)
             QueueRemoval(session, removed.ToArray());
-        QueueEach(session, identity, savesInBulk ? [] : saved, removesInBulk ? [] : removed);
+        QueueEach(
+            session,
+            identity,
+            savesInBulk ? [] : saved,
+            removesInBulk ? [] : removed,
+            savesDirectly
+                ? entity =>
+                    session.QueueOperation(
+                        Upsert(identity, mapping, [entity])
+                    )
+                : entity => session.Store(entity)
+        );
+        // Marten's upsert leaves the mark of a deletion as it is. Queued behind it, the restoration reads the rows once
+        // they are written. A read ahead of an insert has Postgres refuse commits that save entities of their own.
+        if (saved.Count > 0
+            && !savesDirectly
+            && new KeepsDeletedRows(mapping)
+                .Holds()
+        )
+            session.QueueOperation(
+                new RowRestoringOperation(
+                    mapping,
+                    saved.Select(identity.Of)
+                        .ToArray()
+                )
+            );
+    }
+
+    /// <summary>Queues the check of the reads, or makes it at once in a store with foreign keys.</summary>
+    private static async Task Verify(IDocumentSession session, IDocumentType mapping, Reads reads)
+    {
+        // Marten sorts a batch over tables that refer to each other, its deletions first. A check in it would take a
+        // removal of the same commit for a moved read.
+        if (session.DocumentStore.Options.AllKnownDocumentTypes()
+            .Any(known => known.ForeignKeys.Count > 0)
+        )
+            Refuse(
+                reads,
+                // A scan of a small table would lock all of it, as the settings of the batch come too late for this read.
+                await Stored(
+                    session,
+                    mapping,
+                    new ReadIds(reads)
+                        .ToArray(),
+                    KEY_READS
+                )
+            );
+        else
+            // Queued ahead of the writes, the question reads the versions they replace, and goes out in their batch.
+            session.QueueOperation(
+                new ReadVerifyingOperation(mapping, typeof(T), reads)
+            );
+    }
+
+    /// <summary>Throws where the stored versions contradict a read.</summary>
+    private static void Refuse(Reads reads, IReadOnlyDictionary<Guid, Guid> stored)
+    {
+        if (new StaleIds(reads, stored)
+            .Any()
+        )
+            throw new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.");
     }
 
     /// <summary>The version each id is stored at.</summary>
     private static async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IDocumentSession session, Guid[] ids) =>
         ids.Length == 0
             ? new Dictionary<Guid, Guid>()
-            : await Stored(session, ids);
+            : await Stored(
+                session,
+                await Mapping(session),
+                ids,
+                string.Empty
+            );
 
-    /// <summary>Queues the saves.</summary>
-    private static async Task QueueMany(IDocumentSession session, IIdentity<T> identity, IDocumentType mapping, IReadOnlyCollection<T> saved)
+    /// <summary>Whether the table holds one class, for no tenant.</summary>
+    private static bool IsPlain(IDocumentType mapping) =>
+        mapping.TenancyStyle != TenancyStyle.Conjoined && !mapping.IsHierarchy();
+
+    /// <summary>Queues the saves of a write in bulk.</summary>
+    private static void QueueMany(
+        IDocumentSession session, IIdentity<T> identity, IDocumentType mapping, IReadOnlyCollection<T> saved, bool savesDirectly
+    )
     {
-        // The upsert function reads every row back by a plan the connection keeps. A plan made while the table was small
-        // scans it, so that n saves read n²/2 rows; it is dropped, and planned anew with scans ruled out. The commit rules
-        // them out for its whole transaction, so the setting stays.
-        session.QueueSqlCommand("set local enable_seqscan = off");
-        session.QueueSqlCommand("discard plans");
-        if (await IsFilledFromDocument(session, mapping))
+        // Marten's upsert function reads every row back, and Postgres looks up each row a foreign key refers to, by a plan
+        // the connection keeps. A plan made while the table was small scans it, so that n saves read n²/2 rows; it is
+        // dropped, and planned anew with scans ruled out.
+        if (!savesDirectly || mapping.ForeignKeys.Count > 0)
+            session.QueueSqlCommand("discard plans");
+        if (savesDirectly)
             QueueUpserts(session, identity, mapping, saved);
         else
-            QueueEach(session, identity, saved, []);
+            QueueEach(session, identity, saved, [], entity => session.Store(entity));
     }
 
     /// <summary>
-    /// Stores each entity in the session and deletes each id, in the order Postgres sorts their ids in.
+    /// Queues the save of each entity and the deletion of each id, in the order Postgres sorts their ids in.
     /// </summary>
-    private static void QueueEach(IDocumentSession session, IIdentity<T> identity, IEnumerable<T> saved, IEnumerable<Guid> removed)
+    private static void QueueEach(
+        IDocumentSession session, IIdentity<T> identity, IEnumerable<T> saved, IEnumerable<Guid> removed, Action<T> queueSave
+    )
     {
         foreach (var change in
-            saved.Select(entity => (Id: identity.Of(entity), Queue: (Action)(() => session.Store(entity))))
+            saved.Select(entity => (Id: identity.Of(entity), Queue: (Action)(() => queueSave(entity))))
                 .Concat(
                     removed.Select(id => (Id: id, Queue: (Action)(() => session.Delete<T>(id))))
                 ).OrderBy(change => HexId(change.Id), StringComparer.Ordinal)
@@ -124,10 +200,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     {
         // Read through the key, the lock touches the rows it writes and no other.
         session.QueueSqlCommand("set local enable_seqscan = off");
-        session.QueueSqlCommand(
-            $"select count(*) from (select d.id from {mapping.TableName.QualifiedName} d where d.id = any(?) "
-            + "order by d.id for update) locked",
-            ids
+        session.QueueOperation(
+            new RowLockingOperation(mapping, ids)
         );
     }
 
@@ -156,64 +230,19 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             ).Chunk(MAX_SAVES_PER_STATEMENT)
         )
             session.QueueOperation(
-                new ChunkUpsertOperation(
-                    mapping,
-                    chunk.Select(entity =>
-                        session.DocumentStore.Options.Serializer()
-                            .ToJson(entity)
-                    ).ToArray(),
-                    chunk.Select(ClassName)
-                        .ToArray(),
-                    chunk.Select(identity.Of)
-                        .ToArray()
-                )
+                Upsert(identity, mapping, chunk)
             );
     }
 
-    /// <summary>The name Marten records for the entity, empty where .NET gives it none.</summary>
-    // Marten records the class of each document, and a store is open to any entity, so the compiler allows for null.
-#pragma warning disable STRICT1022, STRICT1024
-    private static string ClassName(T entity) => ClassName(entity!.GetType().FullName);
-#pragma warning restore STRICT1022, STRICT1024
-
-    /// <summary>The full name of a class, empty where .NET gives it none.</summary>
-    private static string ClassName(string? fullName) =>
-        // System.Type answers null for the full name of a class it cannot name.
-#pragma warning disable STRICT1016
-        fullName == null ? string.Empty : fullName;
-#pragma warning restore STRICT1016
-
-    /// <summary>Whether the document alone fills every column of its table, as it does without tenants.</summary>
-    private static async Task<bool> IsFilledFromDocument(IDocumentSession session, IDocumentType mapping) =>
-        mapping.TenancyStyle != TenancyStyle.Conjoined
-            && mapping.DuplicatedFields.All(field =>
-                !field.OnlyForSearching
-                    && new IsKeptInColumn(field.Members[^1])
-                        .Holds()
-            )
-            && await UpsertsMembersAlone(session, mapping);
-
-    /// <summary>Whether the upsert function the database holds takes the document and its members alone.</summary>
-    private static async Task<bool> UpsertsMembersAlone(IDocumentSession session, IDocumentType mapping)
-    {
-        var query = new NpgsqlCommand(
-            "select array_to_string(p.proargnames, ',') from pg_proc p "
-            + "join pg_namespace n on n.oid = p.pronamespace where n.nspname = @schema and p.proname = @function"
+    /// <summary>The upsert of the entities in one statement.</summary>
+    private static DirectUpsertOperation Upsert(IIdentity<T> identity, IDocumentType mapping, T[] saved) =>
+        new(
+            mapping,
+            saved.Cast<object>()
+                .ToArray(),
+            saved.Select(identity.Of)
+                .ToArray()
         );
-        query.Parameters.AddWithValue("schema", mapping.UpsertFunction.Schema);
-        query.Parameters.AddWithValue("function", mapping.UpsertFunction.Name);
-        await using var rows = await session.ExecuteReaderAsync(query);
-        return await rows.ReadAsync()
-            && rows.GetString(0)
-                .Split(',')
-                .ToHashSet()
-                .SetEquals(
-                    DOCUMENT_ARGUMENTS.Split(',')
-                        .Concat(
-                            mapping.DuplicatedFields.Select(field => $"arg_{field.ColumnName}")
-                        )
-                );
-    }
 
     /// <summary>The query narrowed by every condition.</summary>
     private static IQueryable<T> Narrowed(
@@ -296,8 +325,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         await using var rows = await session.ExecuteReaderAsync(
             Asked(
                 session,
-                $"select d.data, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d "
-                + $"where d.id = @id{Tenanted(mapping)}",
+                $"select d.data, d.{mapping.Metadata.Version.Name}{KindColumn(mapping)} "
+                + $"from {mapping.TableName.QualifiedName} d where d.id = @id{Tenanted(mapping)}{FilterClauses(mapping)}",
                 mapping,
                 id
             )
@@ -305,21 +334,43 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         return await rows.ReadAsync()
             ? OneOf<Versioned<T>, NotFound>.FromT0(
                 new Versioned<T>(
-                    session.DocumentStore.Options.Serializer()
-                        .FromJson<T>(rows, 0),
+                    // Marten reads a document of a class known at run time as an object.
+#pragma warning disable STRICT1021
+                    (T)session.DocumentStore.Options.Serializer()
+                        .FromJson(
+                            StoredKind(mapping, rows),
+                            rows,
+                            0
+                        ),
+#pragma warning restore STRICT1021
                     rows.GetGuid(1)
                 )
             )
             : new NotFound(id);
     }
 
-    /// <summary>The version each id is stored at, for the session's tenant.</summary>
-    private static async Task<IReadOnlyDictionary<Guid, Guid>> Stored(IDocumentSession session, Guid[] ids)
+    /// <summary>The column that names the kind of each document, empty where the table holds one kind.</summary>
+    private static string KindColumn(IDocumentType mapping) =>
+        mapping.IsHierarchy()
+            ? $", d.{mapping.Metadata.DocumentType.Name}"
+            : string.Empty;
+
+    /// <summary>The kind the row was stored as.</summary>
+    private static Type StoredKind(IDocumentType mapping, DbDataReader rows) =>
+        mapping.IsHierarchy()
+            ? mapping.TypeFor(
+                rows.GetString(2)
+            )
+            : typeof(T);
+
+    /// <summary>The version each id is stored at, for the session's tenant, read under the settings.</summary>
+    private static async Task<IReadOnlyDictionary<Guid, Guid>> Stored(
+        IDocumentSession session, IDocumentType mapping, Guid[] ids, string settings
+    )
     {
-        var mapping = await Mapping(session);
         var query = new NpgsqlCommand(
-            $"select d.id, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d "
-            + $"where d.id = any(@ids){Tenanted(mapping)}"
+            $"{settings}select d.id, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d "
+            + $"where d.id = any(@ids){Tenanted(mapping)}{FilterClauses(mapping)}"
         );
         query.Parameters.AddWithValue("ids", ids);
         if (mapping.TenancyStyle == TenancyStyle.Conjoined)
@@ -336,6 +387,12 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         mapping.TenancyStyle == TenancyStyle.Conjoined
             ? $" and d.{mapping.Metadata.TenantId.Name} = @tenant"
             : string.Empty;
+
+    /// <summary>The clauses that leave out what Marten's own queries leave out, tenants aside.</summary>
+    private static string FilterClauses(IDocumentType mapping) =>
+        string.Concat(
+            new MartenFilterClauses(mapping, typeof(T))
+        );
 
     /// <summary>That statement with its id, plus the session's tenant for documents held per tenant.</summary>
     private static NpgsqlCommand Asked(IDocumentSession session, string statement, IDocumentType mapping, Guid id)

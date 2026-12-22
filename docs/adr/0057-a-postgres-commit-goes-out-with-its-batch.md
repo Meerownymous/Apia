@@ -6,6 +6,7 @@ status: accepted
 
 Amended by [ADR-0067](0067-a-postgres-connection-goes-back-unreset.md): a connection goes back unreset.
 Amended by [ADR-0069](0069-postgres-commits-that-wait-together-write-as-one.md): commits that wait together write as one.
+Amended by [ADR-0079](0079-a-postgres-save-is-a-statement-of-apia.md): a bulk write keeps its prepared statements.
 
 ## Decision
 
@@ -13,7 +14,7 @@ On Postgres the `COMMIT` is the last command of the batch that has the writes. A
 
 - The database compares the versions of the reads. A moved read sets `apia.moved_read` for the transaction.
 - `BatchCommittingTransformOperation` asks that setting ahead of the `COMMIT` and fails the batch where a read moved.
-- A session that Marten has a say in after the batch commits in a round trip of its own, as before
+- A session that Marten has a say in after the batch commits in a round trip of its own
   (`IsDecidedByTheDatabase`). Optimistic concurrency, revisions, foreign keys and listeners are such cases.
 
 This amends [ADR-0020](0020-a-postgres-commit-owns-its-transaction.md) and
@@ -28,9 +29,9 @@ than one.
 
 - Marten sends a failed batch once. Before, it sent it four times into an aborted transaction.
 - A failure that no other commit caused throws `InvalidOperationException` with Postgres' own message.
-- A refused commit keeps the prepared statements of its connection. A bulk write still gives them up, for Npgsql
-  loses count where a batch fails between two rows.
-- A Stale commit names every moved read, as before.
+- A refused commit keeps the prepared statements of its connection. A bulk write gives them up: Npgsql loses
+  count where a batch fails between rows.
+- A Stale commit names every moved read.
 
 ## Rejected
 

@@ -4,6 +4,8 @@ status: accepted
 
 # A commit removes and erases many entities together
 
+Amended by [ADR-0078](0078-a-soft-deleted-entity-is-absent.md): a save restores a soft deleted entity.
+
 ## Decision
 
 From 16 removals of one entity on, `PostgresStore` queues one delete that names every id, as Marten's `DeleteWhere`.

@@ -11,10 +11,10 @@ using Weasel.Postgresql;
 namespace Apia.Postgres;
 
 /// <summary>
-/// The given reads of one table, verified by the database; a <see cref="DBConcurrencyException"/> has the moved
+/// The given reads of one entity, verified by the database; a <see cref="DBConcurrencyException"/> has the moved
 /// reads in its data under <c>typeof(Changed)</c>.
 /// </summary>
-public sealed class ReadVerifyingOperation(IDocumentType mapping, Reads reads) : IStorageOperation
+public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, Reads reads) : IStorageOperation
 {
     // BatchCommittingTransformOperation asks the setting, which says yes for the rest of the transaction.
     private const string MOVED_READ_SETTING = "apia.moved_read";
@@ -39,6 +39,11 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Reads reads) :
             builder.Append($" and d.{mapping.Metadata.TenantId.Name} = ");
             builder.AppendParameter(session.TenantId);
         }
+        builder.Append(
+            string.Concat(
+                new MartenFilterClauses(mapping, entity)
+            )
+        );
         // The answer is one row: Npgsql loses count of its prepared statements where a batch fails between two rows.
         builder.Append(
             ") select coalesce(array_agg(r.id), '{}'), "
@@ -86,12 +91,12 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Reads reads) :
     {
         if (movedIds.Length > 0)
             exceptions.Add(
-                new DBConcurrencyException($"A read of {mapping.DocumentType.Name} has moved since the branch made it.")
+                new DBConcurrencyException($"A read of {entity.Name} has moved since the branch made it.")
                 {
                     Data =
                     {
                         [typeof(Changed)] = movedIds.Distinct()
-                            .Select(id => new Changed(mapping.DocumentType, id))
+                            .Select(id => new Changed(entity, id))
                             .ToList()
                     }
                 }

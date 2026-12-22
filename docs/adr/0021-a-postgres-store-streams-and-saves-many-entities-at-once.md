@@ -7,6 +7,7 @@ status: accepted
 Amended by [ADR-0022](0022-a-commit-writes-on-the-reads-it-stands-on.md): the version check goes in the write batch.
 Amended by [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md): a memory from a connection string sets `Max Auto Prepare`.
 Amended by [ADR-0030](0030-a-bulk-save-reads-each-row-back-by-index.md): a bulk save reads each row back by index.
+Amended by [ADR-0079](0079-a-postgres-save-is-a-statement-of-apia.md): a save is a statement of Apia.
 
 ## Decision
 
