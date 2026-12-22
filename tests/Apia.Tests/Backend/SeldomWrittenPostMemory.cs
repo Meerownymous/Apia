@@ -9,7 +9,7 @@ namespace Apia.Tests.Backend;
 /// <summary>A fresh memory whose posts are seldom written, the given feature noting the reads beneath the kept ones.</summary>
 public sealed class SeldomWrittenPostMemory(IFreshMemories memories, IFeature notingFeature)
     : MemoryEnvelope(() =>
-        PostAsking(
+        AskedForPosts(
             memories.Memory(
                 new EmptyWarps(),
                 [
@@ -21,10 +21,11 @@ public sealed class SeldomWrittenPostMemory(IFreshMemories memories, IFeature no
     )
 {
     /// <summary>The memory, asked for its posts once.</summary>
-    private static IMemory PostAsking(IMemory memory)
+    private static IMemory AskedForPosts(IMemory memory)
     {
         // A feature meets the store of its entity on the first ask, so it notes the reads of the recall ahead of a commit's.
-        memory.Entities<Post>();
+        memory.Recall()
+            .Entities<Post>();
         return memory;
     }
 }

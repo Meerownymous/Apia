@@ -31,16 +31,16 @@ public sealed class BlobMemory<TDetails> : MemoryEnvelope
     }
 
     private BlobMemory(
-        PresetKindValues<Func<IRecall, IEntities<IBlob<TDetails>>>> blobReads,
+        PresetKindValues<Func<IRecall, IEntities<IBlob<TDetails>>>> blobEntities,
         IContents contents,
         IIdentity<TDetails> identity,
         IMemory inner
     )
         : base(
-            () => new BlobRecall<TDetails>(blobReads, inner.Recall()),
+            () => new BlobRecall<TDetails>(blobEntities, inner.Recall()),
             () =>
                 new BlobMemorizing<TDetails>(
-                    recall => new BlobRecall<TDetails>(blobReads, recall),
+                    recall => new BlobRecall<TDetails>(blobEntities, recall),
                     contents,
                     identity,
                     inner
