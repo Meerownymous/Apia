@@ -13,7 +13,7 @@ public sealed class SharedNameTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Entities_Entity_ReturnsEachEntity_WhereBothStandUnderOneId(ITheoryMemory backend)
     {
-        var memory = new CustomersBlueprint()
+        var memory = new SharedNameBlueprint()
             .In(backend);
         var id = Guid.NewGuid();
         var buyer = new Entities.Sales.Customer(id, "Ada");
@@ -40,7 +40,7 @@ public sealed class SharedNameTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Entities_Entity_ReturnsEachGenericEntity_WhereTheirArgumentsShareAName(ITheoryMemory backend)
     {
-        var memory = new CustomersBlueprint()
+        var memory = new SharedNameBlueprint()
             .In(backend);
         var id = Guid.NewGuid();
         var buyer = new Draft<Entities.Sales.Customer>(
@@ -71,9 +71,9 @@ public sealed class SharedNameTests
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
-    public async Task Branch_Commit_Commits_WhereTheOtherEntityOfTheNameWasSavedSinceTheQuestion(ITheoryMemory backend)
+    public async Task Branch_Commit_Commits_WhereAnEntityOfTheSameNameWasSavedSinceTheQuestion(ITheoryMemory backend)
     {
-        var memory = new CustomersBlueprint()
+        var memory = new SharedNameBlueprint()
             .In(backend);
         var branch = memory.NewBranch();
         await branch.Entities<Entities.Sales.Customer>()

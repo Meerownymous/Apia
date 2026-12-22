@@ -771,7 +771,7 @@ var inPostgres = new PostgresMemory(
 );
 ```
 
-A table bears the name of its entity and a digest of its full name. A warp in SQL asks the store for it
+A table has the name of its entity and a digest of the name with its namespace. A warp in SQL asks the store for it
 ([ADR-0076](docs/adr/0076-an-entity-is-stored-under-its-full-name.md)):
 
 ```csharp

@@ -15,6 +15,7 @@ using Apia.Query;
 using Marten;
 using Marten.Schema;
 using Npgsql;
+using Weasel.Postgresql;
 
 namespace Apia.Postgres;
 
@@ -30,14 +31,12 @@ public sealed class PostgresMemory : MemoryEnvelope
     /// <summary>The statements a connection keeps prepared, where the connection string names no number.</summary>
     private const int DEFAULT_PREPARED_STATEMENTS = 32;
 
-    // What Postgres keeps of a name.
-    private const int MAX_NAME_LETTERS = 63;
     // The most that Marten puts around the alias of an entity: pkey_mt_doc_<alias>_id.
     private const int MARTEN_AFFIX_LETTERS = 15;
     private const int DIGEST_DIGITS = 8;
-    // What a name keeps ahead of its digest.
-    private const int KEPT_INDEX_LETTERS = MAX_NAME_LETTERS - DIGEST_DIGITS - 1;
-    private const int KEPT_ALIAS_LETTERS = KEPT_INDEX_LETTERS - MARTEN_AFFIX_LETTERS;
+    // What an alias keeps ahead of its digest, so that Postgres cuts no name made of it.
+    private const int KEPT_ALIAS_LETTERS =
+        PostgresqlIdentifier.DefaultMaxLength - MARTEN_AFFIX_LETTERS - DIGEST_DIGITS - 1;
 
     /// <summary>
     /// A memory in the database at the connection string, in the public schema, which it creates and updates.
@@ -273,7 +272,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             options.Policies.ForAllDocuments(mapping =>
             {
                 // The indexes take their names from the table, so the table is named ahead of them.
-                mapping.Alias = Digested(mapping.Alias, KEPT_ALIAS_LETTERS, $"{mapping.DocumentType}");
+                mapping.Alias = DigestSuffixed(mapping.Alias, $"{mapping.DocumentType}");
                 if (members.TryGetValue(mapping.DocumentType, out var member))
                     mapping.IdMember = member;
                 if (indexMembers.TryGetValue(mapping.DocumentType, out var indexes))
@@ -285,12 +284,12 @@ public sealed class PostgresMemory : MemoryEnvelope
             });
         });
 
-    /// <summary>The name, cut behind so many letters and followed by a digest of the full name.</summary>
-    private static string Digested(string name, int keptLetters, string fullName) =>
+    /// <summary>The alias, cut where it is long, with a digest of the full name behind it.</summary>
+    private static string DigestSuffixed(string alias, string fullName) =>
         string.Concat(
-            name.AsSpan(
+            alias.AsSpan(
                 0,
-                Math.Min(name.Length, keptLetters)
+                Math.Min(alias.Length, KEPT_ALIAS_LETTERS)
             ),
             "_",
             Convert.ToHexStringLower(
@@ -330,8 +329,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                     .ToArray()
             );
             // Marten throws at a name that Postgres would cut.
-            if (computedIndex.Name.Length > MAX_NAME_LETTERS)
-                computedIndex.Name = Digested(computedIndex.Name, KEPT_INDEX_LETTERS, computedIndex.Name);
+            computedIndex.Name = PostgresqlIdentifier.Shorten(computedIndex.Name);
             mapping.Indexes.Add(computedIndex);
         }
     }

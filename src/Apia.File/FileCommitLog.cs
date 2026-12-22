@@ -296,7 +296,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
         ).Aggregate(knownState, Added);
     }
 
-    /// <summary>The bytes behind the known part of this log, where no frame of an earlier version begins them.</summary>
+    /// <summary>These bytes of the log, where no frame of an earlier version begins them.</summary>
     private static byte[] FormatVerified(string log, byte[] bytes) =>
         bytes is [var letter, (byte)' ', ..] && EARLIER_FRAME_LETTERS.Contains((char)letter)
             ? throw new InvalidOperationException(
@@ -333,7 +333,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
 
     /// <summary>Whether the bytes of this change are the ones written, as a removal's are.</summary>
     private static bool Stands(LoggedChange change, byte[] bytes, long offset) =>
-        change.Checksum.Length == 0 || change.Entry.Match(
+        change.Entry.Match(
             place =>
                 change.Checksum == Checksum(
                     bytes.AsSpan((int)(place.Offset - offset), place.Length)
