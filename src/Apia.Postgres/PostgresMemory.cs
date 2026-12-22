@@ -34,7 +34,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     // The most that Marten puts around the alias of an entity: pkey_mt_doc_<alias>_id.
     private const int MARTEN_AFFIX_LETTERS = 15;
     private const int DIGEST_DIGITS = 8;
-    // What an alias keeps ahead of its digest, so that Postgres cuts no name made of it.
+    // What an alias keeps ahead of its digest, so that Postgres cuts neither the table nor its key.
     private const int KEPT_ALIAS_LETTERS =
         PostgresqlIdentifier.DefaultMaxLength - MARTEN_AFFIX_LETTERS - DIGEST_DIGITS - 1;
 

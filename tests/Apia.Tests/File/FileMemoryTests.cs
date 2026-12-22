@@ -59,6 +59,44 @@ public sealed class FileMemoryTests
     }
 
     [Fact]
+    public async Task Entities_Entity_ReturnsEachEntity_WhereTwoOfOneNameLeftTheLog()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
+        var id = Guid.NewGuid();
+        IMemory memory = new FileMemory(directory, new SharedNameBlueprint());
+        // A commit of more than 1024 entities merges the log into the files of the entities.
+        await memory.CommitOrThrow(async branch =>
+        {
+            await branch.Save(
+                new Entities.Sales.Customer(id, "Ada")
+            );
+            await branch.Save(
+                new Entities.Shipping.Customer(id, "1 Main Street")
+            );
+            foreach (var index in Enumerable.Range(0, 1024))
+                await branch.Save(
+                    new Entities.Sales.Customer(Guid.NewGuid(), $"customer {index}")
+                );
+        });
+        var reopened = new FileMemory(directory, new SharedNameBlueprint());
+        var buyer = await reopened.Entities<Entities.Sales.Customer>()
+            .EntityOrThrow(id);
+
+        Assert.Equal(
+            ("Ada", "1 Main Street", 2),
+            (
+                buyer.Name,
+                (
+                    await reopened.Entities<Entities.Shipping.Customer>()
+                        .EntityOrThrow(id)
+                ).Address,
+                Directory.GetFiles(directory, "*.ids")
+                    .Count(file => file.EndsWith("Customer.ids", StringComparison.Ordinal))
+            )
+        );
+    }
+
+    [Fact]
     public async Task Commit_Throws_WhenAnEntityCannotBeSerialised()
     {
         var branch = new DeterminismVerifyingMemory(
