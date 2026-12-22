@@ -8,7 +8,7 @@ using Weasel.Postgresql;
 namespace Apia.Postgres;
 
 /// <summary>
-/// The restoration of every saved row among the ids of one table and the session's tenant, which takes its deletion away.
+/// The restoration of the soft deleted documents among the ids, in one table and the session's tenant.
 /// </summary>
 public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : IStorageOperation
 {
@@ -17,7 +17,7 @@ public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : I
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
     {
-        // Compared this way, the mark keeps its own index out of the plan, which would read every deleted row.
+        // Compared this way, the mark is found without its own index. A read of that index would touch every deleted row.
         builder.Append(
             $"with restored as ({Restoration(mapping)} where d.{mapping.Metadata.IsSoftDeleted.Name} is distinct from false "
             + "and d.id = any("
