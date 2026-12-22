@@ -48,6 +48,31 @@ public sealed class KeptKindValuesTests
     }
 
     [Fact]
+    public void KeptValue_KeepsNothing_ForAKindNotMadeYet()
+    {
+        var values = new KeptKindValues();
+        values.KeptValue<string>();
+
+        Assert.Equal(
+            "made",
+            values.Value("made", static text => text)
+        );
+    }
+
+    [Fact]
+    public void KeptValue_AnswersTheValue_ForAKindMadeBefore()
+    {
+        var values = new KeptKindValues();
+        values.Value("made", static text => text);
+
+        Assert.Equal(
+            "made",
+            values.KeptValue<string>()
+                .Match(kept => kept, _ => string.Empty)
+        );
+    }
+
+    [Fact]
     public void Value_TellsKindsApart()
     {
         var values = new KeptKindValues();

@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Apia.Identity;
 using Apia.Indexes;
+using Apia.Kinds;
 using Apia.Memory.Branch.Counts;
 using Apia.Memory.Branch.Revisions;
 using Apia.Memory.Store;
@@ -11,95 +12,76 @@ namespace Apia.Memory.Blueprint;
 /// A blueprint of one entity: <c>new EntityBlueprint&lt;Follow&gt;(follow => follow.FollowId, new
 /// EntityIndexes&lt;Follow&gt;(follow => follow.FollowedId)).WithBlobs(contents)</c>.
 /// </summary>
-public sealed class EntityBlueprint<T> : BlueprintEnvelope
+public sealed class EntityBlueprint<TEntity> : IBlueprint
 {
     private readonly IIdentities identities;
     private readonly IIndexes indexes;
-    private readonly IReadOnlyCollection<IFeature> features;
+    private readonly IFeature feature;
+    private readonly PresetKindValues<Func<IStore<TEntity>, ICountedReads, ICommitCounts, IStore<TEntity>>> imprints;
 
     /// <summary>An entity whose id the given member holds.</summary>
-    public EntityBlueprint(Expression<Func<T, Guid>> id, params IFeature[] features)
-        : this(id, new EntityIndexes<T>(), features)
+    public EntityBlueprint(Expression<Func<TEntity, Guid>> id, params IFeature[] features)
+        : this(id, new EntityIndexes<TEntity>(), features)
     {
     }
 
     /// <summary>An entity whose id the given member holds, found by the indexes.</summary>
-    public EntityBlueprint(Expression<Func<T, Guid>> id, EntityIndexes<T> indexes, params IFeature[] features)
+    public EntityBlueprint(Expression<Func<TEntity, Guid>> id, EntityIndexes<TEntity> indexes, params IFeature[] features)
         : this(
-            new EntityIdentities<T>(id),
+            new EntityIdentities<TEntity>(id),
             indexes,
-            features
+            new JoinedFeature([new ConditionVerifyingFeature(), .. features])
         )
     {
     }
 
     /// <summary>An entity whose id the given identity derives.</summary>
-    public EntityBlueprint(IIdentity<T> identity, params IFeature[] features)
-        : this(identity, new EntityIndexes<T>(), features)
+    public EntityBlueprint(IIdentity<TEntity> identity, params IFeature[] features)
+        : this(identity, new EntityIndexes<TEntity>(), features)
     {
     }
 
     /// <summary>An entity whose id the given identity derives, found by the indexes.</summary>
-    public EntityBlueprint(IIdentity<T> identity, EntityIndexes<T> indexes, params IFeature[] features)
+    public EntityBlueprint(IIdentity<TEntity> identity, EntityIndexes<TEntity> indexes, params IFeature[] features)
         : this(
-            new IdentitiesWith<T>(new EmptyIdentities(), identity),
+            new EntityIdentities<TEntity>(identity),
             indexes,
-            features
+            new JoinedFeature([new ConditionVerifyingFeature(), .. features])
         )
     {
     }
 
     /// <summary>The given blueprint of the entity, with the feature as well.</summary>
-    public EntityBlueprint(EntityBlueprint<T> blueprint, IFeature feature)
+    public EntityBlueprint(EntityBlueprint<TEntity> blueprint, IFeature feature)
         : this(
             blueprint.identities,
             blueprint.indexes,
-            [.. blueprint.features, feature]
+            new JoinedFeature(blueprint.feature, feature)
         )
     {
     }
 
-    private EntityBlueprint(IIdentities identities, IIndexes indexes, IReadOnlyCollection<IFeature> features)
-        : base(
-            () =>
-                new JoinedIdentities(
-                    features.Select(feature => feature.Identities<T>())
-                        .Prepend(
-                            identities.With<Revision<T>>(revision => revision.Id)
-                        ).ToArray()
-                ),
-            () => indexes,
-            memory =>
-                features.Aggregate(memory, (imprinted, feature) => feature.Imprinted<T>(identities, imprinted)),
-            (stores, reads, counts) =>
-                ImprintedStores(
-                    features.ToArray(),
-                    stores,
-                    reads,
-                    counts
-                )
-        )
+    private EntityBlueprint(IIdentities identities, IIndexes indexes, IFeature feature)
     {
         this.identities = identities;
         this.indexes = indexes;
-        this.features = features;
+        this.feature = feature;
+        imprints = new PresetKindValues<Func<IStore<TEntity>, ICountedReads, ICommitCounts, IStore<TEntity>>>(
+            feature.Imprinted
+        );
     }
 
-    /// <summary>
-    /// The stores imprinted with the features in turn, over stores that verify conditions.
-    /// </summary>
-    private static IStores ImprintedStores(
-        IFeature[] features, IStores stores, ICountedReads reads, ICommitCounts counts
-    ) =>
-        features.Length == 0
-            ? new ConditionVerifyingStores<T>(stores)
-            : features[^1]
-                .Imprinted<T>(
-                    ImprintedStores(features[..^1], stores, reads, counts),
-                    new ImprintedCountedReads(
-                        reads,
-                        readStores => ImprintedStores(features[..^1], readStores, reads, counts)
-                    ),
-                    counts
-                );
+    public IIdentities Identities() =>
+        new JoinedIdentities(
+            identities.With<Revision<TEntity>>(revision => revision.Id),
+            feature.Identities<TEntity>()
+        );
+
+    public IIndexes Indexes() => indexes;
+
+    public IMemory Imprinted(IMemory memory) => feature.Imprinted<TEntity>(identities, memory);
+
+    public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
+        imprints.KeptValue<Func<IStore<T>, ICountedReads, ICommitCounts, IStore<T>>>()
+            .Match(imprint => imprint(store, reads, counts), _ => store);
 }

@@ -1,15 +1,16 @@
+using Apia.Memory.Blueprint;
 using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch.Counts;
 
-/// <summary>The given counted reads, whose stores are imprinted as the function imprints them.</summary>
-public sealed class ImprintedCountedReads(ICountedReads inner, Func<IStores, IStores> storesAsImprinted) : ICountedReads
+/// <summary>The given counted reads, each from a store imprinted with the feature.</summary>
+public sealed class ImprintedCountedReads(ICountedReads inner, IFeature feature, ICommitCounts counts) : ICountedReads
 {
-    public IAsyncEnumerable<T> Entities<T>(Func<long, IStores, IAsyncEnumerable<T>> entities) =>
-        inner.Entities<T>((count, stores) =>
+    public IAsyncEnumerable<T> Entities<T>(Func<long, IStore<T>, IAsyncEnumerable<T>> entities) =>
+        inner.Entities<T>((count, store) =>
             entities(
                 count,
-                storesAsImprinted(stores)
+                feature.Imprinted(store, inner, counts)
             )
         );
 }

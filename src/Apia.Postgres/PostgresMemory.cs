@@ -388,7 +388,8 @@ public sealed class PostgresMemory : MemoryEnvelope
         return new AsMemory(
             new AsRecall(
                 new AllStoredEntities(
-                    blueprint.Imprinted(
+                    new ImprintedStores(
+                        blueprint,
                         // A replica takes no table, so the primary creates each missing one, and replication carries it
                         // over.
                         ReadOnlyStores(recallDocuments, memorizingDocuments, identities, changeStagingStores),
@@ -405,7 +406,8 @@ public sealed class PostgresMemory : MemoryEnvelope
                 )
             ),
             new StoreMemorizing(
-                blueprint.Imprinted(
+                new ImprintedStores(
+                    blueprint,
                     stores,
                     new PostgresCountedReads(
                         memorizingDocuments,

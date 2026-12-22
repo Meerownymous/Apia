@@ -9,7 +9,7 @@ Amends [ADR-0016](0016-a-condition-reaches-a-backend-as-members-and-values.md).
 ## Decision
 
 By default the store of each entity refuses a condition outside the language: `EntityBlueprint` lays
-`ConditionVerifyingStores` beneath its features.
+`ConditionVerifyingStore` beneath its features.
 
 An entity may allow unwarped filtering in its blueprint:
 
@@ -37,7 +37,7 @@ author.
 ## Rejected
 
 - A function on the constructor of each backend: three memories gain a parameter, and all entities one stance.
-- An object over the conditions of one read: a new interface, which needs the stores decorator anyway.
+- An object over the conditions of one read: a new interface, which needs the store decorator anyway.
 - A decorator around all entities of a memory: every entity takes the same stance.
 - The word sifting: readers of English as a second language rarely know it.
 - `.AllowingSlowFiltering()`: on File a read by author costs a read of all.

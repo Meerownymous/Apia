@@ -11,21 +11,19 @@ namespace Apia.Indexes;
 /// </summary>
 public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, object>>[] indexes) : IIndexes
 {
-    private readonly Lazy<IReadOnlyList<EntityIndex<TEntity>>> own = new(() =>
-        indexes.Select(index =>
-            new EntityIndex<TEntity>(
-                Members(index)
-            )
-        ).ToList()
+    private readonly PresetKindValues<Lazy<IReadOnlyList<EntityIndex<TEntity>>>> ownIndexes = new(
+        new Lazy<IReadOnlyList<EntityIndex<TEntity>>>(() =>
+            indexes.Select(index =>
+                new EntityIndex<TEntity>(
+                    Members(index)
+                )
+            ).ToList()
+        )
     );
 
-    public IReadOnlyList<EntityIndex<T>> Of<T>()
-    {
-        var indexesKind = new ComparedOwnKind<IReadOnlyList<EntityIndex<TEntity>>>();
-        return indexesKind.IsOwn<IReadOnlyList<EntityIndex<T>>>()
-            ? indexesKind.Own<IReadOnlyList<EntityIndex<T>>>(own.Value)
-            : [];
-    }
+    public IReadOnlyList<EntityIndex<T>> Of<T>() =>
+        ownIndexes.KeptValue<Lazy<IReadOnlyList<EntityIndex<T>>>>()
+            .Match(entityIndexes => entityIndexes.Value, _ => []);
 
     /// <summary>The members the index holds, in the order it names them.</summary>
     private static IReadOnlyList<MemberInfo> Members(Expression<Func<TEntity, object>> index) =>

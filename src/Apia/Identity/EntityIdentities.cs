@@ -5,24 +5,31 @@ using OneOf;
 namespace Apia.Identity;
 
 /// <summary>
-/// Identities of one entity, whose id the given member holds: <c>new EntityIdentities&lt;Post&gt;(post =>
-/// post.PostId)</c>.
+/// Identities of one entity: <c>new EntityIdentities&lt;Post&gt;(post => post.PostId)</c>.
 /// </summary>
-public sealed class EntityIdentities<TEntity>(Expression<Func<TEntity, Guid>> member) : IIdentities
+public sealed class EntityIdentities<TEntity>(Func<EntityId<TEntity>> id) : IIdentities
 {
-    private readonly Lazy<EntityId<TEntity>> id = new(() =>
-        CompiledId(
-            OwnMember(member)
-        )
-    );
+    private readonly PresetKindValues<Lazy<EntityId<TEntity>>> ids = new(new Lazy<EntityId<TEntity>>(id));
 
-    public OneOf<EntityId<T>, None> Identity<T>()
+    /// <summary>Identities of one entity, whose id the member holds.</summary>
+    public EntityIdentities(Expression<Func<TEntity, Guid>> member)
+        : this(() =>
+            CompiledId(
+                OwnMember(member)
+            )
+        )
     {
-        var idKind = new ComparedOwnKind<EntityId<TEntity>>();
-        return idKind.IsOwn<EntityId<T>>()
-            ? idKind.Own<EntityId<T>>(id.Value)
-            : new None(typeof(T));
     }
+
+    /// <summary>Identities of one entity, whose id the given identity derives.</summary>
+    public EntityIdentities(IIdentity<TEntity> identity)
+        : this(() => new EntityId<TEntity>(identity.Statement(), identity.Of))
+    {
+    }
+
+    public OneOf<EntityId<T>, None> Identity<T>() =>
+        ids.KeptValue<Lazy<EntityId<T>>>()
+            .Match<OneOf<EntityId<T>, None>>(id => id.Value, _ => new None(typeof(T)));
 
     /// <summary>The id that the member holds.</summary>
     private static EntityId<TEntity> CompiledId(Expression<Func<TEntity, Guid>> member) => new(member, member.Compile());

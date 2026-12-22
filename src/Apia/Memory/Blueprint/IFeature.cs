@@ -13,6 +13,6 @@ public interface IFeature
     /// <summary>The given memory, offering this feature for an entity whose id the identities state.</summary>
     IMemory Imprinted<T>(IIdentities identities, IMemory memory);
 
-    /// <summary>The given stores, the store of the entity imprinted with this feature.</summary>
-    IStores Imprinted<T>(IStores stores, ICountedReads reads, ICommitCounts counts);
+    /// <summary>The given store of an entity, imprinted with this feature.</summary>
+    IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts);
 }

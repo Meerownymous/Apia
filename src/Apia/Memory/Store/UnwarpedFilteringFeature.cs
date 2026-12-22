@@ -11,6 +11,6 @@ public sealed class UnwarpedFilteringFeature : IFeature
 
     public IMemory Imprinted<T>(IIdentities identities, IMemory memory) => memory;
 
-    public IStores Imprinted<T>(IStores stores, ICountedReads reads, ICommitCounts counts) =>
-        new FilteringByConditionStores<T>(stores);
+    public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
+        new FilteringByConditionStore<T>(store);
 }

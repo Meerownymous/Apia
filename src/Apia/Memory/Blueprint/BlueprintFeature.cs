@@ -1,0 +1,16 @@
+using Apia.Identity;
+using Apia.Memory.Branch.Counts;
+using Apia.Memory.Store;
+
+namespace Apia.Memory.Blueprint;
+
+/// <summary>The features of all entities of the given blueprint as one.</summary>
+public sealed class BlueprintFeature(IBlueprint blueprint) : IFeature
+{
+    public IIdentities Identities<T>() => blueprint.Identities();
+
+    public IMemory Imprinted<T>(IIdentities identities, IMemory memory) => blueprint.Imprinted(memory);
+
+    public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
+        blueprint.Imprinted(store, reads, counts);
+}

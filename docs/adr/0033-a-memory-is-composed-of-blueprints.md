@@ -35,6 +35,8 @@ memory asked for the warps twice, for the identity of `BlobHead<T>` and for one 
 - Blueprints stand last, behind the warps and the added stores.
 - The details of a blob hold its id, as every entity does.
 - `RamContents` beside a durable memory lose the raw data with the process, and the heads that name it stay.
+- A feature decorates the store of its entity alone
+  ([ADR-0080](0080-a-feature-decorates-the-store-of-its-entity.md)).
 - Amends [ADR-0003](0003-memory-is-constructed.md),
   [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md) and
   [ADR-0032](0032-what-only-tests-use-stands-in-apia-test-shared.md).
