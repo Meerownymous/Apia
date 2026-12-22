@@ -26,12 +26,11 @@ public sealed class PostgresCountedReadsTests
         await memory.Commit(branch => branch.Save(post));
 
         // The count is read already, so the transaction holds its state, and the rewrite lands after it.
-        async IAsyncEnumerable<Post> RewriteCommittingPosts(IStores stores)
+        async IAsyncEnumerable<Post> RewriteCommittingPosts(IStore<Post> store)
         {
             await memory.Commit(branch => branch.Save(post with { Content = "second" }));
             await foreach (var stored in
-                stores.Store<Post>()
-                    .All()
+                store.All()
             )
                 yield return stored;
         }
@@ -47,7 +46,7 @@ public sealed class PostgresCountedReadsTests
                         new EmptyChangeStagingStores<IDocumentSession>()
                     ),
                 new PostgresCountTable(documents)
-            ).Entities<Post>((_, stores) => RewriteCommittingPosts(stores))
+            ).Entities<Post>((_, store) => RewriteCommittingPosts(store))
                 .Select(stored => stored.Content)
                 .SingleAsync()
         );

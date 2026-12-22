@@ -10,19 +10,19 @@ namespace Apia.Identity;
 /// </summary>
 public sealed class EntityIdentities<TEntity>(Expression<Func<TEntity, Guid>> member) : IIdentities
 {
-    private readonly Lazy<EntityId<TEntity>> id = new(() =>
-        CompiledId(
-            OwnMember(member)
+    private readonly PresetKindValues<Lazy<OneOf<EntityId<TEntity>, None>>> ids = new(
+        new Lazy<OneOf<EntityId<TEntity>, None>>(() =>
+            CompiledId(
+                OwnMember(member)
+            )
         )
     );
 
-    public OneOf<EntityId<T>, None> Identity<T>()
-    {
-        var idKind = new ComparedOwnKind<EntityId<TEntity>>();
-        return idKind.IsOwn<EntityId<T>>()
-            ? idKind.Own<EntityId<T>>(id.Value)
-            : new None(typeof(T));
-    }
+    public OneOf<EntityId<T>, None> Identity<T>() =>
+        ids.Value(
+            typeof(T),
+            static sought => new Lazy<OneOf<EntityId<T>, None>>(() => new None(sought))
+        ).Value;
 
     /// <summary>The id that the member holds.</summary>
     private static EntityId<TEntity> CompiledId(Expression<Func<TEntity, Guid>> member) => new(member, member.Compile());

@@ -23,6 +23,9 @@ public sealed class CommitCountTests
             memories,
             new CountedReadsNotingFeature(notedReads)
         );
+        // A feature meets the store of its entity on the first read, so the counted reads noted first are those of the recall.
+        await memory.Entities<Post>()
+            .Entity(Guid.NewGuid());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
         await memory.Commit(branch => branch.Save(post));
         await memory.Commit(branch => branch.Save(post with { Content = "rewritten" }));
@@ -62,6 +65,9 @@ public sealed class CommitCountTests
             memories,
             new CountedReadsNotingFeature(notedReads)
         );
+        // A feature meets the store of its entity on the first read, so the counted reads noted first are those of the recall.
+        await memory.Entities<Post>()
+            .Entity(Guid.NewGuid());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
         await memory.Commit(branch => branch.Save(post));
         await memory.Commit(
@@ -86,6 +92,9 @@ public sealed class CommitCountTests
             memories,
             new CountedReadsNotingFeature(notedReads)
         );
+        // A feature meets the store of its entity on the first read, so the counted reads noted first are those of the recall.
+        await memory.Entities<Post>()
+            .Entity(Guid.NewGuid());
         await new AnyPost()
             .Plant(memory);
         await memory.Commit(
@@ -107,10 +116,14 @@ public sealed class CommitCountTests
     public async Task Count_StandsStill_WhenACommitWritesAnEntityThatIsNotSeldomWritten(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
-        await new SeldomWrittenPostMemory(
+        var memory = new SeldomWrittenPostMemory(
             memories,
             new CountedReadsNotingFeature(notedReads)
-        ).Commit(
+        );
+        // A feature meets the store of its entity on the first read, so the counted reads noted first are those of the recall.
+        await memory.Entities<Post>()
+            .Entity(Guid.NewGuid());
+        await memory.Commit(
             branch =>
                 branch.Save(
                     new User(Guid.NewGuid(), "Ralph")
@@ -133,6 +146,9 @@ public sealed class CommitCountTests
             memories,
             new CountedReadsNotingFeature(notedReads)
         );
+        // A feature meets the store of its entity on the first read, so the counted reads noted first are those of the recall.
+        await memory.Entities<Post>()
+            .Entity(Guid.NewGuid());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
         await memory.Commit(branch => branch.Save(post));
         var staleBranch = memory.NewBranch();
@@ -159,6 +175,9 @@ public sealed class CommitCountTests
             memories,
             new CountedReadsNotingFeature(notedReads)
         );
+        // A feature meets the store of its entity on the first read, so the counted reads noted first are those of the recall.
+        await memory.Entities<Post>()
+            .Entity(Guid.NewGuid());
         var racingBranches = Enumerable.Range(0, RACING_BRANCHES)
             .Select(_ =>
                 memory.NewBranch()

@@ -10,15 +10,16 @@ public sealed class ChangeStagingStoresWith<TChangeSet, TEntity>(
 )
     : IChangeStagingStores<TChangeSet>
 {
-    public OneOf<IStore<T>, None> Store<T>(TChangeSet changeSet)
-    {
-        var storeKind = new ComparedOwnKind<IStore<TEntity>>();
-        return storeKind.IsOwn<IStore<T>>()
-            ? OneOf<IStore<T>, None>.FromT0(
-                storeKind.Own<IStore<T>>(
-                    changeSetAsStore(changeSet)
-                )
-            )
-            : inner.Store<T>(changeSet);
-    }
+    // What is kept for each entity asks for its store anew, for a store belongs to one change set.
+    private readonly PresetKindValues<Func<TChangeSet, OneOf<IStore<TEntity>, None>>> stores = new(changeSet =>
+        OneOf<IStore<TEntity>, None>.FromT0(
+            changeSetAsStore(changeSet)
+        )
+    );
+
+    public OneOf<IStore<T>, None> Store<T>(TChangeSet changeSet) =>
+        stores.Value<Func<TChangeSet, OneOf<IStore<T>, None>>, IChangeStagingStores<TChangeSet>>(
+            inner,
+            static others => others.Store<T>
+        )(changeSet);
 }

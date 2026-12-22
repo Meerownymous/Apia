@@ -13,9 +13,11 @@ namespace Apia.Memory.Blobs;
 public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails> identity, IBranch inner)
     : IBranch
 {
+    // Every read of the branch passes here, so what stands around its entities is made once.
+    private readonly Lazy<IRecall> recall = new(() => new BlobRecall<TDetails>(identity, contents, inner.Recall()));
     private bool hasRead;
 
-    public IRecall Recall() => new BlobRecall<TDetails>(identity, contents, inner.Recall());
+    public IRecall Recall() => recall.Value;
 
     public Task Save<T>(T entity) =>
         // The interface is open to any entity and this class is made for one, so the type alone links the two.

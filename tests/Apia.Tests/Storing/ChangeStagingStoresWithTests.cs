@@ -8,16 +8,43 @@ namespace Apia.Tests.Storing;
 public sealed class ChangeStagingStoresWithTests
 {
     [Fact]
-    public void New_TakesTheBytesOfItsOwnFieldsAlone()
+    public void Store_IsMadeForEachChangeSet()
     {
-        var inner = new EmptyChangeStagingStores<Guid>();
-        Func<Guid, IStore<Post>> changeSetAsStore = static _ => throw new InvalidOperationException("No store is asked.");
-        // Made once before, so that what the first construction loads is not counted.
-        new ChangeStagingStoresWith<Guid, Post>(inner, changeSetAsStore);
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        new ChangeStagingStoresWith<Guid, Post>(inner, changeSetAsStore);
+        var changeSets = new List<string>();
+        var stores = new EmptyChangeStagingStores<string>()
+            .With<string, Post>(changeSet =>
+            {
+                changeSets.Add(changeSet);
+                return new ReadOnlyStore<Post>();
+            });
+        stores.Store<Post>("first");
+        stores.Store<Post>("second");
 
-        // Postgres makes one for each entity of every commit: a header of 16 bytes and its two references.
-        Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 32);
+        Assert.Equal(["first", "second"], changeSets);
     }
+
+    [Fact]
+    public void Store_OfAnEntityGivenBefore_IsMadeForEachChangeSet()
+    {
+        var changeSets = new List<string>();
+        var stores = new EmptyChangeStagingStores<string>()
+            .With<string, User>(changeSet =>
+            {
+                changeSets.Add(changeSet);
+                return new ReadOnlyStore<User>();
+            }).With<string, Post>(_ => new ReadOnlyStore<Post>());
+        stores.Store<User>("first");
+        stores.Store<User>("second");
+
+        Assert.Equal(["first", "second"], changeSets);
+    }
+
+    [Fact]
+    public void Store_AnswersNone_ForAnotherEntity() =>
+        Assert.True(
+            new EmptyChangeStagingStores<string>()
+                .With<string, Post>(_ => new ReadOnlyStore<Post>())
+                .Store<User>("changes")
+                .Match(_ => false, none => true)
+        );
 }

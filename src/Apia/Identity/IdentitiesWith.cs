@@ -7,13 +7,13 @@ namespace Apia.Identity;
 public sealed class IdentitiesWith<TEntity>(IIdentities inner, IIdentity<TEntity> identity)
     : IIdentities
 {
-    private readonly Lazy<EntityId<TEntity>> id = new(() => new EntityId<TEntity>(identity.Statement(), identity.Of));
+    private readonly PresetKindValues<Lazy<OneOf<EntityId<TEntity>, None>>> ids = new(
+        new Lazy<OneOf<EntityId<TEntity>, None>>(() => new EntityId<TEntity>(identity.Statement(), identity.Of))
+    );
 
-    public OneOf<EntityId<T>, None> Identity<T>()
-    {
-        var idKind = new ComparedOwnKind<EntityId<TEntity>>();
-        return idKind.IsOwn<EntityId<T>>()
-            ? idKind.Own<EntityId<T>>(id.Value)
-            : inner.Identity<T>();
-    }
+    public OneOf<EntityId<T>, None> Identity<T>() =>
+        ids.Value(
+            inner,
+            static others => new Lazy<OneOf<EntityId<T>, None>>(others.Identity<T>)
+        ).Value;
 }

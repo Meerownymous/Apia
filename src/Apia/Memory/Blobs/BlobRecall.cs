@@ -8,6 +8,10 @@ namespace Apia.Memory.Blobs;
 /// <summary>The given recall, which gives back blobs as well.</summary>
 public sealed class BlobRecall<TDetails>(IIdentity<TDetails> identity, IContents contents, IRecall inner) : IRecall
 {
+    private readonly AsRecall entities = new(
+        new AllBlobEntities<TDetails>(identity, contents, inner)
+    );
+
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
         inner.Aggregate(
             new RecallDecoratingAggregateQuery<T>(recall => new BlobRecall<TDetails>(identity, contents, recall), query)
@@ -18,8 +22,5 @@ public sealed class BlobRecall<TDetails>(IIdentity<TDetails> identity, IContents
             new RecallDecoratingProjectionQuery<T>(recall => new BlobRecall<TDetails>(identity, contents, recall), query)
         );
 
-    public IEntities<T> Entities<T>() =>
-        new AsRecall(
-            new AllBlobEntities<TDetails>(identity, contents, inner)
-        ).Entities<T>();
+    public IEntities<T> Entities<T>() => entities.Entities<T>();
 }

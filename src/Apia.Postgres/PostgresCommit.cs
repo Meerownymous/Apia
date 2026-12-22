@@ -83,7 +83,8 @@ public sealed class PostgresCommit(
         var counts = new PostgresCommitCounts(session, table);
         // The stores of a seldom written entity queue the raise of its count into the transaction of the commit.
         var outcome = await new StoreCommit(
-            blueprint.Imprinted(
+            new ImprintedStores(
+                blueprint,
                 stores,
                 new StoreCountedReads(stores, counts),
                 counts

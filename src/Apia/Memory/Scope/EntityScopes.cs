@@ -8,6 +8,11 @@ namespace Apia.Memory.Scope;
 /// <summary>Scopes that cover one entity, and its blobs as well.</summary>
 public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
 {
+    // C# converts no interface to a union by itself, so the scope takes FromT0.
+    private readonly PresetKindValues<OneOf<IScope<TEntity>, None>> scopes = new(
+        OneOf<IScope<TEntity>, None>.FromT0(scope)
+    );
+
     /// <summary>Scopes of one entity whose entities may be read, saved and removed where they meet the statement.</summary>
     public EntityScopes(Expression<Func<TEntity, bool>> statement)
         : this(
@@ -37,19 +42,13 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
     {
     }
 
-    public OneOf<IScope<T>, None> Scope<T>()
-    {
-        var scopeKind = new ComparedOwnKind<IScope<TEntity>>();
-        var own = scopeKind.IsOwn<IScope<T>>();
-        // C# converts no interface to a union by itself, so the scope found takes FromT0, once for both cases.
-        return own || typeof(T).IsAssignableTo(typeof(IBlob<TEntity>))
-            ? OneOf<IScope<T>, None>.FromT0(
-                own
-                    ? scopeKind.Own<IScope<T>>(scope)
-                    : DetailsScope<T>(scope)
-            )
+    public OneOf<IScope<T>, None> Scope<T>() => scopes.Value(scope, static details => OtherScope<T>(details));
+
+    /// <summary>The scope of another entity: the one its details lend a blob, and none for any other.</summary>
+    private static OneOf<IScope<T>, None> OtherScope<T>(IScope<TEntity> details) =>
+        typeof(T).IsAssignableTo(typeof(IBlob<TEntity>))
+            ? DetailsScope<T>(details)
             : new None(typeof(T));
-    }
 
     /// <summary>The scope of a blob, which lets it be where the scope of its details lets them be.</summary>
     private static BlobScope<T> DetailsScope<T>(IScope<TEntity> details) =>

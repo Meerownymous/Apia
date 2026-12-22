@@ -9,22 +9,20 @@ namespace Apia.Memory.Blobs;
 public sealed class AllBlobEntities<TDetails>(IIdentity<TDetails> identity, IContents contents, IRecall inner)
     : IAllEntities
 {
-    public IEntities<T> Entities<T>()
-    {
-        var blobsKind = new ComparedOwnKind<IEntities<IBlob<TDetails>>>();
-        return blobsKind.IsOwn<IEntities<T>>()
-            ? blobsKind.Own<IEntities<T>>(
-                Blobs()
+    private readonly PresetKindValues<Lazy<IEntities<IBlob<TDetails>>>> entities = new(
+        new Lazy<IEntities<IBlob<TDetails>>>(() =>
+            new BlobEntities<TDetails>(
+                identity,
+                inner.Entities<TDetails>(),
+                inner.Entities<BlobLocation<TDetails>>(),
+                contents
             )
-            : inner.Entities<T>();
-    }
+        )
+    );
 
-    /// <summary>The blobs, their details and locations kept as entities of the recall.</summary>
-    private IEntities<IBlob<TDetails>> Blobs() =>
-        new BlobEntities<TDetails>(
-            identity,
-            inner.Entities<TDetails>(),
-            inner.Entities<BlobLocation<TDetails>>(),
-            contents
-        );
+    public IEntities<T> Entities<T>() =>
+        entities.Value(
+            inner,
+            static others => new Lazy<IEntities<T>>(others.Entities<T>)
+        ).Value;
 }

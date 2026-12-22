@@ -13,6 +13,6 @@ public sealed class AllReadNotingFeature(List<Type> allReads) : IFeature
 
     public IMemory Imprinted<T>(IIdentities identities, IMemory memory) => memory;
 
-    public IStores Imprinted<T>(IStores stores, ICountedReads reads, ICommitCounts counts) =>
-        new AllReadNotingStores(stores, allReads);
+    public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
+        new AllReadNotingStore<T>(store, allReads);
 }

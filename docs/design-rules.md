@@ -282,7 +282,7 @@ A single place passes behind a pragma, and a comment above it gives the reason:
 | --- | --- | --- |
 | [STRICT1002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1002.md) | an operation of Marten that translates failures too | Marten asks the operations of a failed batch to translate its failure. |
 | [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md) | a statement at the border of a third-party API | The API answers null: [Null](#null). |
-| [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md) | the value that `KeptKindValues` keeps under its kind, and the own value that `ComparedOwnKind` hands over as the kind asked | C# ties neither the key of a map to its value nor an interface open to any entity to one. Each type is the one place of its cast. |
+| [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md) | the value that `KeptKindValues` keeps under its kind | C# ties the key of a map to no type of its value. This is the one place of its cast. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | an object made for one entity behind an interface open to any | The type alone links the two. |
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | a node of an expression, a failure, an operation of Marten, a member, a value handed over as an object | Its class alone tells what it is. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the class of a query, its terms and its warp, and that of a feature | Neither has another name, and a query meets every warp. |
@@ -290,9 +290,3 @@ A single place passes behind a pragma, and a comment above it gives the reason:
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the scope that a blob takes from its details, in `JoinedScopes` | `IScopes` answers both as an `IScope<T>`, which names no origin, so its class alone tells the scope of the details from a given one. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the class of a document, in `PostgresStore` | Marten records it beside each document, and a store is open to any entity. |
 | [STRICT1024](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1024.md) | a value that a library or an open type parameter declares as maybe missing | The value is always there. |
-
-A rule of the Home repo that no analyzer holds gives way in one place:
-
-| Rule | What passes | Why |
-| --- | --- | --- |
-| Home `csharp-design.md`, Interfaces: a new object asks three questions before it takes an interface | `IOwnKind`, with `ComparedOwnKind` as its one form | The first question finds `IKindValues`, whose words fit. The third finds no second form of `IOwnKind`. `ComparedOwnKind` is the one place that casts an own value. A form of `IKindValues` asks through its delegate. It measured up to 20 % slower than main where the first layer holds the value. A struct without an interface breaks [STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md). Main's type tests would bring back about nine pragmas of [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md). The exception stands until [#201](https://github.com/Meerownymous/Apia/issues/201) composes the stores of each entity once. Then no layer asks for its kind. |
