@@ -97,9 +97,9 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         await log.Append(
             state,
             staged.Changes,
-            Later(staged.KeptSteps)
-                .Select(WaitingLine)
-                .ToList()
+            WaitingLines(
+                Later(staged.KeptSteps)
+            ).ToList()
         );
         Clear(staged);
     }
@@ -108,6 +108,8 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     private static async Task Merge(string directory, IGuard visible, ICommitLog log, StagedSteps staged, LogState state)
     {
         var sequence = state.Sequence + 1;
+        // Read ahead of the merge, so a damaged list stops it before any file is written.
+        var deferredSteps = await DeferredSteps(directory);
         var mergedSteps = new List<OneOf<PendingMove, Erasure, Leftover>>();
         try
         {
@@ -132,19 +134,20 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             directory,
             visible,
             staged,
-            staged.KeptSteps.Select(Line)
-                .Concat(
-                    mergedSteps.Select(step => step.Match(move => Line(move), erasure => Line(erasure), leftover => Line(leftover)))
-                ).Concat(
-                    Unsettled(staged, state)
-                ).Append(
-                    Line(
+            StepLines(
+                staged.KeptSteps
+                    .Concat(mergedSteps)
+                    .Append(
                         new Leftover(
                             state.Log,
                             new Readers(directory, LOG_READERS_PREFIX, state.Generation)
                         )
                     )
-                )
+            ).Concat(
+                Unsettled(staged, state)
+            ).Concat(
+                WaitingLines(deferredSteps)
+            )
         );
         await Settle(directory, visible, log, staged, await log.State());
     }
@@ -231,18 +234,14 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         return body;
     }
 
-    /// <summary>Records these steps beside every step recorded before, then moves the files under the guard.</summary>
+    /// <summary>Records these steps, then moves the files under the guard.</summary>
     private static async Task Move(string directory, IGuard visible, StagedSteps staged, IEnumerable<string> lines)
     {
         await Write(
             directory,
             RecordPath(directory),
             RecordingPath(directory),
-            lines.Concat(
-                await Lines(
-                    DeferredPath(directory)
-                )
-            ).Append(COMPLETE_MARK)
+            lines.Append(COMPLETE_MARK)
         );
         // Once recorded, the staged files belong to the record: a move that fails here leaves them to be moved later,
         // and discarding deletes none of them.
@@ -270,25 +269,27 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     /// <summary>The empty list of moves, once the files of an incomplete record and the record are gone.</summary>
     private static IReadOnlyCollection<PendingMove> Discarded(string directory, IEnumerable<string> recordedLines)
     {
-        foreach (var move in
-            Moves(
-                Steps(recordedLines)
-            )
-        )
-            Delete(move.Pending);
+        // The record may end within a line, which then names no step.
+        var format = new StepLineFormat();
+        foreach (var line in recordedLines)
+            format.Value(line)
+                .Switch(
+                    step => step.Switch(move => Delete(move.Pending), _ => { }, _ => { }),
+                    _ => { }
+                );
         System.IO.File.Delete(
             RecordPath(directory)
         );
         return [];
     }
 
-    /// <summary>The moves of a complete record, carried out.</summary>
+    /// <summary>The moves of a complete record, carried out; a line that names no step throws ahead of them.</summary>
     private static IReadOnlyCollection<PendingMove> Moved(string directory, IEnumerable<string> recordedLines)
     {
-        // Readers wait for these moves, so the lines of the steps that wait on readers are left unread.
         var moves = Moves(
             Steps(
-                recordedLines.Where(line => line.StartsWith('M'))
+                recordedLines,
+                RecordPath(directory)
             )
         ).Where(move => System.IO.File.Exists(move.Pending))
             .ToList();
@@ -329,7 +330,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             Task.FromResult(
                 Due(
                     Later(
-                        Steps(waitingSteps)
+                        Steps(waitingSteps, state.Log)
                     ).ToList()
                 )
             )
@@ -340,7 +341,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             state,
             waitingSteps.Where(line =>
                 Later(
-                    Steps([line])
+                    Steps([line], state.Log)
                 ).All(due.Contains)
             )
         );
@@ -390,14 +391,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     /// </summary>
     private static async Task SettleDeferred(string directory)
     {
-        var waitingSteps = Later(
-            Steps(
-                await Lines(
-                    DeferredPath(directory)
-                )
-            )
-        ).Distinct()
-            .ToList();
+        var waitingSteps = await DeferredSteps(directory);
         var due = Due(waitingSteps);
         if (due.Count == 0)
             return;
@@ -413,6 +407,18 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
                 ).ToList()
         );
     }
+
+    /// <summary>The waiting steps the directory lists, each once.</summary>
+    private static async Task<IReadOnlyCollection<OneOf<Erasure, Leftover>>> DeferredSteps(string directory) =>
+        Later(
+            Steps(
+                await Lines(
+                    DeferredPath(directory)
+                ),
+                DeferredPath(directory)
+            )
+        ).Distinct()
+            .ToList();
 
     /// <summary>The steps among these whose readers have all finished.</summary>
     private static IReadOnlyList<OneOf<Erasure, Leftover>> Due(IReadOnlyCollection<OneOf<Erasure, Leftover>> waitingSteps)
@@ -522,7 +528,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
                 directory,
                 DeferredPath(directory),
                 DeferringPath(directory),
-                waitingSteps.Select(WaitingLine)
+                WaitingLines(waitingSteps)
             );
         else
             System.IO.File.Delete(
@@ -566,46 +572,35 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     private static long Size(IEnumerable<OneOf<EntitySave, EntityRemoval>> changes) =>
         changes.Sum(change => change.Match(saved => saved.Body.Length + 128L, _ => 128L));
 
-    /// <summary>The line a step that waits on readers is recorded as.</summary>
-    private static string WaitingLine(OneOf<Erasure, Leftover> step) =>
-        step.Match(erasure => Line(erasure), leftover => Line(leftover));
-
-    /// <summary>The line a step is recorded as, its kind in the first field.</summary>
-    private static string Line(OneOf<PendingMove, Erasure, Leftover> step) =>
-        step.Match(
-            move => $"M\t{move.Pending}\t{move.Target}",
-            erasure => $"E\t{erasure.File}\t{erasure.Offset}\t{erasure.Length}\t{erasure.Waiting.Directory}\t{erasure.Waiting.Name}\t{erasure.Waiting.Generation}",
-            leftover => $"L\t{leftover.File}\t{leftover.Waiting.Directory}\t{leftover.Waiting.Name}\t{leftover.Waiting.Generation}"
+    /// <summary>The lines that steps waiting on readers are recorded as.</summary>
+    private static IEnumerable<string> WaitingLines(IEnumerable<OneOf<Erasure, Leftover>> steps) =>
+        StepLines(
+            steps.Select(step => step.Match<OneOf<PendingMove, Erasure, Leftover>>(erasure => erasure, leftover => leftover))
         );
 
-    /// <summary>Every step the lines name, each by its first field.</summary>
-    private static IEnumerable<OneOf<PendingMove, Erasure, Leftover>> Steps(IEnumerable<string> lines) =>
-        lines
-            .Select(line => line.Split('\t'))
-            .Where(fields => fields is ["M", _, _] or ["E", _, _, _, _, _, _] or ["L", _, _, _, _])
-            .Select<string[], OneOf<PendingMove, Erasure, Leftover>>(fields =>
-                fields[0] switch
-            {
-                "M" => new PendingMove(fields[1], fields[2]),
-                "E" => new Erasure(
-                    fields[1],
-                    long.Parse(fields[2]),
-                    int.Parse(fields[3]),
-                    new Readers(
-                        fields[4],
-                        fields[5],
-                        long.Parse(fields[6])
+    /// <summary>The lines these steps are recorded as.</summary>
+    private static IEnumerable<string> StepLines(IEnumerable<OneOf<PendingMove, Erasure, Leftover>> steps) =>
+        steps.Select(new StepLineFormat().Line);
+
+    /// <summary>Every step the lines of this file name; a line that names none throws.</summary>
+    private static IEnumerable<OneOf<PendingMove, Erasure, Leftover>> Steps(IEnumerable<string> lines, string file)
+    {
+        var format = new StepLineFormat();
+        // A list that was a record keeps its mark.
+        return lines
+            .Where(line => line != COMPLETE_MARK)
+            .Select(line =>
+                format.Value(line)
+                    .Match(
+                        step => step,
+                        _ => throw new InvalidOperationException(
+                            $"{file} holds a line that names no step of a publication: \"{line}\". The file is damaged, or an "
+                            + "earlier version wrote it for a directory with a tab or a line break in its path. It stays where "
+                            + "it stands, and none of its steps is carried out."
+                        )
                     )
-                ),
-                _ => new Leftover(
-                    fields[1],
-                    new Readers(
-                        fields[2],
-                        fields[3],
-                        long.Parse(fields[4])
-                    )
-                )
-            });
+            );
+    }
 
     private static IEnumerable<PendingMove> Moves(IEnumerable<OneOf<PendingMove, Erasure, Leftover>> steps) =>
         steps.SelectMany(step => step.Match(move => new[] { move }, _ => Array.Empty<PendingMove>(), _ => Array.Empty<PendingMove>()));
