@@ -455,7 +455,8 @@ public sealed class FileCommitLog : CommitLogEnvelope
     }
 
     /// <summary>How many bytes of an entity follow this line, zero where it names no save.</summary>
-    // The line is split as it stands, for an escape changes no length. A line with an unknown escape is thus still read.
+    // The line is split as it stands: the field of the length holds digits alone. So an unknown escape in another field
+    // hides no length, and the frame is read whole.
     private static int BodyLength(ReadOnlySpan<byte> line) =>
         line.StartsWith("S\t"u8)
             ? BodyLength(
@@ -524,7 +525,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
                                 _ => line,
                                 _ => throw new InvalidOperationException(
                                     $"{log} holds a line that names neither a change nor a step: \"{line}\". An earlier version "
-                                    + "wrote it for a directory with a tab or a line break in its path, or a later one did. The "
+                                    + "wrote it for a directory with a control character in its path, or a later one did. The "
                                     + "log stays as it stands."
                                 )
                             )

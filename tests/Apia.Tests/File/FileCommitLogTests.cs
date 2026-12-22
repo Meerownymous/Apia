@@ -382,7 +382,7 @@ public sealed class FileCommitLogTests
     }
 
     [Fact]
-    public async Task State_KeepsAUsualPathOfAnEarlierVersionAsItStands()
+    public async Task State_ReadsAUsualPathAsAnEarlierVersionWroteIt()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-log-{Guid.NewGuid():N}");
         try

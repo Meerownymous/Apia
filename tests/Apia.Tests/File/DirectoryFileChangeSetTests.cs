@@ -329,20 +329,39 @@ public sealed class DirectoryFileChangeSetTests
         );
     }
 
-    [Fact]
-    public async Task Publish_Throws_WhenALineOfTheWaitingStepsNamesNoStep()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1025)]
+    public async Task Publish_Throws_WhenALineOfTheWaitingStepsNamesNoStep(int changeCount)
     {
         var directory = Directory.CreateDirectory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
         ).FullName;
         await System.IO.File.WriteAllTextAsync(
             Path.Combine(directory, ".apia.deferred"),
-            "an unknown kind\n"
+            "a kind that is unknown\n"
+        );
+        var changeSet = new DirectoryFileChangeSet(
+            directory,
+            new ProcessGuard(
+                new SemaphoreSlim(1, 1)
+            ),
+            new FileCommitLog(directory)
+        );
+        // One change goes into the log, and more than it holds are merged.
+        changeSet.Stage(
+            Enumerable.Range(0, changeCount)
+                .Select<int, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(_ =>
+                    new EntitySave(
+                        directory,
+                        "Post",
+                        Guid.NewGuid(),
+                        Guid.NewGuid(),
+                        [(byte)'1']
+                    )
+                ).ToList()
         );
 
-        await Assert.ThrowsAsync<InvalidOperationException>(
-            new StagedErasureChangeSet(directory)
-                .Publish
-        );
+        await Assert.ThrowsAsync<InvalidOperationException>(changeSet.Publish);
     }
 }

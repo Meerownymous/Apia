@@ -598,7 +598,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
                         step => step,
                         _ => throw new InvalidOperationException(
                             $"{file} holds a line that names no step of a publication: \"{line}\". The file is damaged, or an "
-                            + "earlier version wrote it for a directory with a tab or a line break in its path. It stays where "
+                            + "earlier version wrote it for a directory with a control character in its path. It stays where "
                             + "it stands, and none of its steps is carried out."
                         )
                     )

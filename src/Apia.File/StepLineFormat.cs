@@ -29,10 +29,13 @@ public sealed class StepLineFormat(ILineFormat<IReadOnlyList<string>> fieldsForm
     private static OneOf<OneOf<PendingMove, Erasure, Leftover>, None> Step(IReadOnlyList<string> fields) =>
         fields switch
         {
-            ["M", var pending, var target] => AsAnswer(new PendingMove(pending, target)),
+            ["M", var pending, var target] =>
+                OneOf<OneOf<PendingMove, Erasure, Leftover>, None>.FromT0(
+                    new PendingMove(pending, target)
+                ),
             ["E", var file, var offset, var length, var directory, var name, var generation]
                 when long.TryParse(offset, out var start) && int.TryParse(length, out var byteCount) && long.TryParse(generation, out var lastGeneration) =>
-                AsAnswer(
+                OneOf<OneOf<PendingMove, Erasure, Leftover>, None>.FromT0(
                     new Erasure(
                         file,
                         start,
@@ -42,7 +45,7 @@ public sealed class StepLineFormat(ILineFormat<IReadOnlyList<string>> fieldsForm
                 ),
             ["L", var file, var directory, var name, var generation]
                 when long.TryParse(generation, out var lastGeneration) =>
-                AsAnswer(
+                OneOf<OneOf<PendingMove, Erasure, Leftover>, None>.FromT0(
                     new Leftover(
                         file,
                         new Readers(directory, name, lastGeneration)
@@ -50,7 +53,4 @@ public sealed class StepLineFormat(ILineFormat<IReadOnlyList<string>> fieldsForm
                 ),
             _ => new None(typeof(OneOf<PendingMove, Erasure, Leftover>))
         };
-
-    /// <summary>The given step, as the case beside <see cref="None"/>.</summary>
-    private static OneOf<OneOf<PendingMove, Erasure, Leftover>, None> AsAnswer(OneOf<PendingMove, Erasure, Leftover> step) => step;
 }
