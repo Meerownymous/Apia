@@ -41,12 +41,12 @@ public sealed class SortedIdIndex(string directory, string entity)
     private const int MAX_SEARCHED_IDS = 256;
 
     private static async Task<IndexedPlaces> Places(string directory, string entity, IReadOnlyCollection<Guid> ids) =>
-        Absent(directory, entity)
+        HasNoIndex(directory, entity)
             ? new IndexedPlaces(EmptyHead().Generation, new Dictionary<Guid, StoredPlace>())
             : await Located(directory, entity, ids);
 
     private static async Task<IndexedBodies> Entities(string directory, string entity) =>
-        Absent(directory, entity)
+        HasNoIndex(directory, entity)
             ? new IndexedBodies(EmptyHead().Generation, AsyncEnumerable.Empty<StoredEntity>())
             : await Streaming(directory, entity);
 
@@ -108,7 +108,7 @@ public sealed class SortedIdIndex(string directory, string entity)
         var sortedChanges = Sorted(changes);
         Directory.CreateDirectory(directory);
         return await (
-            Absent(directory, entity) ? Appended(directory, entity, Stream.Null, EmptyHead(), sortedChanges, sequence) : MergedOver(directory, entity, sortedChanges, sequence, waitingSequence)
+            HasNoIndex(directory, entity) ? Appended(directory, entity, Stream.Null, EmptyHead(), sortedChanges, sequence) : MergedOver(directory, entity, sortedChanges, sequence, waitingSequence)
         );
     }
 
@@ -155,7 +155,7 @@ public sealed class SortedIdIndex(string directory, string entity)
     }
 
     /// <summary>Whether no index is written here.</summary>
-    private static bool Absent(string directory, string entity) =>
+    private static bool HasNoIndex(string directory, string entity) =>
         !System.IO.File.Exists(
             IndexFile(directory, entity)
         );

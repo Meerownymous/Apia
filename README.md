@@ -771,11 +771,11 @@ var inPostgres = new PostgresMemory(
 );
 ```
 
-A table bears the name of its entity and a digest of its namespace. A warp in SQL asks the store for it
+A table bears the name of its entity and a digest of its full name. A warp in SQL asks the store for it
 ([ADR-0076](docs/adr/0076-an-entity-is-stored-under-its-full-name.md)):
 
 ```csharp
-// "shop.mt_doc_like_664886e3"
+// The table of the likes: "shop.mt_doc_like_664886e3".
 var likes = documents.Options.Schema.For<Like>();
 ```
 

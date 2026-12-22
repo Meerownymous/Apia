@@ -19,6 +19,8 @@ public sealed class FileCommitLog : CommitLogEnvelope
     // The bytes of an entity are erased once a later frame replaces them. So the checksum of a frame takes them as
     // blank, and each entity has a checksum of its own.
     private const char FRAME_LETTER = 'H';
+    // The letters that began the frames of earlier versions, which named an entity without its namespace.
+    private const string EARLIER_FRAME_LETTERS = "FG";
     // The digits of the widest long.
     private const int LONG_DIGITS = 19;
     // The head of a log: the sequence it starts at and a newline.
@@ -285,8 +287,8 @@ public sealed class FileCommitLog : CommitLogEnvelope
         // Several frames can stand unflushed at once, so a crash can cut any of them; the first one cut ends the log.
         return Uncut(
             Frames(
-                Verified(knownState.Log, bytes)
-            ).TakeWhile(frame => Holds(bytes, frame))
+                FormatVerified(knownState.Log, bytes)
+            ).TakeWhile(frame => ChecksumHolds(bytes, frame))
                 .Select(frame => Read(bytes, frame, knownState.Log, offset))
                 .ToList(),
             bytes,
@@ -295,8 +297,8 @@ public sealed class FileCommitLog : CommitLogEnvelope
     }
 
     /// <summary>The bytes behind the known part of this log, where no frame of an earlier version begins them.</summary>
-    private static byte[] Verified(string log, byte[] bytes) =>
-        bytes is [(byte)'F' or (byte)'G', (byte)' ', ..]
+    private static byte[] FormatVerified(string log, byte[] bytes) =>
+        bytes is [var letter, (byte)' ', ..] && EARLIER_FRAME_LETTERS.Contains((char)letter)
             ? throw new InvalidOperationException(
                 $"{log} was written by an earlier version of this backend, which named an entity without its namespace. "
                 + "This one names it by its full name, so that two entities of one name stay apart, and it leaves a log "
@@ -408,7 +410,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
         );
 
     /// <summary>Whether the checksum at the tail of this frame holds.</summary>
-    private static bool Holds(byte[] bytes, FrameSpan frame) =>
+    private static bool ChecksumHolds(byte[] bytes, FrameSpan frame) =>
         Encoding.ASCII.GetBytes(
             Checksum(
                 Blank(

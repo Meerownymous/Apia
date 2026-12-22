@@ -18,7 +18,7 @@ public sealed class PostgresSocialNetworkMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>The social network in a schema of a Postgres database, whose queries warps made of its Marten store answer.</summary>
+    /// <summary>The social network in a schema of a Postgres database, with warps made of its Marten store.</summary>
     public PostgresSocialNetworkMemory(string connection, string schema, Func<IDocumentStore, IWarps> documentsAsWarps)
         : base(
             new PostgresMemory(

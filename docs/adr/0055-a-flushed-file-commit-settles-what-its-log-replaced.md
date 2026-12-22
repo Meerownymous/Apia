@@ -4,11 +4,11 @@ status: accepted
 
 # A flushed File commit settles what its log replaced
 
-Amended by [ADR-0076](0076-an-entity-is-stored-under-its-full-name.md): frames start with `H`.
+Amended by [ADR-0076](0076-an-entity-is-stored-under-its-full-name.md): frames start with `H`, older ones are refused.
 
 ## Decision
 
-On the file backend a commit appends its frame alone. Whoever flushes the log then erases the bytes that its frames
+On the file backend a commit appends its frame alone. Whoever flushes the log erases the bytes that its frames
 replaced, once for all commits that share the flush.
 
 - A commit reads inside its own turn alone.
@@ -23,15 +23,15 @@ This amends ADR-0023 and [ADR-0054](0054-file-commits-that-wait-together-share-o
 ## Why
 
 With ADR-0054 an erasure ran ahead of the flush, so a power cut could take an acknowledged entity. The erasure also
-broke the checksum of its older frame. A memory that started afresh then ended the log there and lost every later
+broke the checksum of its older frame. A memory that started afresh ended the log there and lost every later
 commit.
 
-Each commit also waited for the readers' turn, beside counts most of its time.
+Each commit also waited for the readers' turn. Beside counts that took most of its time.
 
 ## Consequences
 
-- Replaced bytes stay in the log until the next flush.
-- A stream that marks late is seen: marks are read inside the readers' turn.
+- Replaced bytes stay until the next flush.
+- A stream that marks late is seen: marks are read in the readers' turn.
 - A merge writes up to four times the entities, a quarter as often.
 
 ## Rejected
@@ -43,7 +43,7 @@ Each commit also waited for the readers' turn, beside counts most of its time.
 
 - A frame starts with `G`. Its checksum covers the frame with blank bodies.
 - Each saved entity names the checksum of its body in a seventh field.
-- Frames that start with `F` stay readable. Their checksum covers the bodies, so only the last one is checked.
+- Frames that start with `F` stay readable.
 
 ## Measured
 
@@ -65,7 +65,7 @@ Each commit also waited for the readers' turn, beside counts most of its time.
 | 8 writers in two memories over one directory | 574 | 737 |
 | The same beside 8 point readers, commits then reads | 7, 18 844 | 43, 24 813 |
 
-Profile of the turn at 64 writers, per commit, ahead of the larger log:
+Profile of the turn at 64 writers, per commit, before the larger log:
 
 | Part | Before | After |
 | --- | --- | --- |
@@ -74,6 +74,6 @@ Profile of the turn at 64 writers, per commit, ahead of the larger log:
 | Erasure | 0,18 ms in each commit | 1,6 ms in each shared flush, 76 for 4 775 commits |
 | Merge | 34,5 ms each, 26 % of the turn | 38,6 ms each, 47 % of the turn |
 
-- One writer alone waits 3,5 ms of its commit for the flush.
+- One writer waits 3,5 ms of its commit for the flush.
 - Beside 8 counts a commit waited 18,5 ms for the readers' turn before.
 - The reopened directory answered `NotFound` for an entity saved once and changed twice, at 58ef142.

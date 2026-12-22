@@ -26,7 +26,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
             new Lazy<IIdIndex>(() =>
                 new FormatVerifyingIdIndex(
                     directory,
-                    EarlierName(typeof(T)),
+                    EarlierFileName(typeof(T)),
                     new SortedIdIndex(directory, $"{typeof(T)}")
                 )
             ),
@@ -336,9 +336,9 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
     }
 
     /// <summary>The name an earlier version gave the files of an entity, generic arguments spelled out.</summary>
-    private static string EarlierName(Type entity) =>
+    private static string EarlierFileName(Type entity) =>
         entity.IsGenericType
-            ? $"{entity.Name[..entity.Name.IndexOf('`')]}-{string.Join("-", entity.GetGenericArguments().Select(EarlierName))}"
+            ? $"{entity.Name.Split('`')[0]}-{string.Join("-", entity.GetGenericArguments().Select(EarlierFileName))}"
             : entity.Name;
 
     /// <summary>One erasure for each run of these places lying one behind another.</summary>
