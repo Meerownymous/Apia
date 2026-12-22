@@ -1,7 +1,6 @@
 using System.Data.Common;
 using Marten.Internal;
 using Marten.Internal.Operations;
-using Marten.Linq.Members;
 using Marten.Schema;
 using Weasel.Postgresql;
 
@@ -44,19 +43,13 @@ public sealed class ChunkUpsertOperation(IDocumentType mapping, string[] documen
     public Task PostprocessAsync(DbDataReader reader, IList<Exception> exceptions, CancellationToken token) =>
         Task.CompletedTask;
 
-    public OperationRole Role() => OperationRole.Other;
-
-    /// <summary>The member as Marten reads it from the column that holds the document.</summary>
-    // Marten writes the reading as the right side of an assignment to the column.
-    private static string ReadMember(DuplicatedField field) =>
-        field.UpdateSqlFragment()
-            .Split(" = ", 2)[1];
+    // Marten sorts a batch over tables that refer to each other by the tables its upserts write.
+    public OperationRole Role() => OperationRole.Upsert;
 
     /// <summary>The argument of each column, read from the document as Marten reads the member.</summary>
     private static string Columns(IDocumentType mapping) =>
         string.Concat(
-            mapping.DuplicatedFields.Select(field =>
-                $"arg_{field.ColumnName} => {ReadMember(field)}, "
-            )
+            new MemberColumns(mapping)
+                .Select(column => $"arg_{column.Name} => {column.Value}, ")
         );
 }

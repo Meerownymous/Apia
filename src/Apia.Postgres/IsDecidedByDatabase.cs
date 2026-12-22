@@ -23,7 +23,7 @@ public sealed class IsDecidedByDatabase(IDocumentSession session)
         operation switch
         {
             ReadVerifyingOperation or RowLockingOperation or RowRestoringOperation or ChunkUpsertOperation
-                or IDocumentStorageOperation or IDeletion =>
+                or RestoringUpsertOperation or IDocumentStorageOperation or IDeletion =>
                 StandsAlone(
                     session.DocumentStore.Options.FindOrResolveDocumentType(operation.DocumentType)
                 ),

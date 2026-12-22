@@ -392,4 +392,268 @@ public sealed class PostgresReadAgreementTests
                 .CountAsync()
         );
     }
+
+    [SkippableTheory]
+    [InlineData(1)]
+    [InlineData(100)]
+    public async Task Write_RestoresARow_AsMartenWritesIt(int savedCount)
+    {
+        using var documents = new ExampleDocumentStore(
+            new PostgresServer(),
+            options =>
+                options.Schema.For<Post>()
+                    .MultiTenanted()
+                    .SoftDeleted()
+                    .Duplicate(post => post.AuthorId)
+                    .Duplicate(post => post.LikeCount)
+        );
+        var changed = Enumerable.Range(0, savedCount)
+            .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+            .ToArray();
+        await using var restoring = documents.LightweightSession("tenant");
+        restoring.Store(
+            changed.Select(entity => entity with { AuthorId = Guid.NewGuid(), Content = "old", LikeCount = -1 })
+                .ToArray()
+        );
+        await restoring.SaveChangesAsync();
+        restoring.DeleteWhere<Post>(_ => true);
+        await restoring.SaveChangesAsync();
+        await new PostgresStore<Post>(restoring, new PostIdentity())
+            .Write(
+                changed,
+                [],
+                new Reads(new Dictionary<Guid, Guid>(), [])
+            );
+        await restoring.SaveChangesAsync();
+        var restored = await new StoredRows<Post>(restoring)
+            .ToArrayAsync();
+        await using var storing = documents.LightweightSession("tenant");
+        storing.HardDeleteWhere<Post>(_ => true);
+        await storing.SaveChangesAsync();
+        storing.Store(changed);
+        await storing.SaveChangesAsync();
+
+        Assert.Equal(
+            await new StoredRows<Post>(storing)
+                .ToArrayAsync(),
+            restored
+        );
+    }
+
+    [SkippableTheory]
+    [InlineData(1)]
+    [InlineData(100)]
+    public async Task Write_RestoresTheLeastAndTheLastDay_AsMartenWritesThem(int savedCount)
+    {
+        using var documents = new ExampleDocumentStore(
+            new PostgresServer(),
+            options =>
+                options.Schema.For<Rental>()
+                    .Identity(rental => rental.RentalId)
+                    .SoftDeleted()
+                    .Duplicate(rental => rental.DueOn)
+        );
+        var changed = Enumerable.Range(0, savedCount)
+            .Select(index => new Rental(Guid.NewGuid(), index % 2 == 0 ? DateOnly.MaxValue : DateOnly.MinValue))
+            .ToArray();
+        await using var restoring = documents.LightweightSession("tenant");
+        restoring.Store(
+            changed.Select(entity => entity with { DueOn = new DateOnly(2026, 1, 1) })
+                .ToArray()
+        );
+        await restoring.SaveChangesAsync();
+        restoring.DeleteWhere<Rental>(_ => true);
+        await restoring.SaveChangesAsync();
+        await new PostgresStore<Rental>(restoring, new RentalIdentity())
+            .Write(
+                changed,
+                [],
+                new Reads(new Dictionary<Guid, Guid>(), [])
+            );
+        await restoring.SaveChangesAsync();
+        var restored = await new StoredRows<Rental>(restoring)
+            .ToArrayAsync();
+        await using var storing = documents.LightweightSession("tenant");
+        storing.HardDeleteWhere<Rental>(_ => true);
+        await storing.SaveChangesAsync();
+        storing.Store(changed);
+        await storing.SaveChangesAsync();
+
+        Assert.Equal(
+            await new StoredRows<Rental>(storing)
+                .ToArrayAsync(),
+            restored
+        );
+    }
+
+    [SkippableTheory]
+    [InlineData(1)]
+    [InlineData(100)]
+    public async Task Write_RestoresASubclass_WithoutTheMemberOfItsSibling_AsMartenWritesIt(int savedCount)
+    {
+        using var documents = new ExampleDocumentStore(
+            new PostgresServer(),
+            options =>
+                options.Schema.For<Medium>()
+                    .Identity(medium => medium.MediumId)
+                    .AddSubClass<Photo>()
+                    .AddSubClass<Film>()
+                    .SoftDeleted()
+                    .Duplicate<Film>(film => film.Minutes)
+        );
+        var changed = Enumerable.Range(0, savedCount)
+            .Select(index => new Photo(Guid.NewGuid()))
+            .ToArray();
+        await using var restoring = documents.LightweightSession("tenant");
+        restoring.Store(
+            changed.Select(entity => entity)
+                .ToArray()
+        );
+        await restoring.SaveChangesAsync();
+        restoring.DeleteWhere<Medium>(_ => true);
+        await restoring.SaveChangesAsync();
+        await new PostgresStore<Photo>(restoring, new PhotoIdentity())
+            .Write(
+                changed,
+                [],
+                new Reads(new Dictionary<Guid, Guid>(), [])
+            );
+        await restoring.SaveChangesAsync();
+        var restored = await new StoredRows<Photo>(restoring)
+            .ToArrayAsync();
+        await using var storing = documents.LightweightSession("tenant");
+        storing.HardDeleteWhere<Medium>(_ => true);
+        await storing.SaveChangesAsync();
+        storing.Store(changed);
+        await storing.SaveChangesAsync();
+
+        Assert.Equal(
+            await new StoredRows<Photo>(storing)
+                .ToArrayAsync(),
+            restored
+        );
+    }
+
+    [SkippableTheory]
+    [InlineData(1)]
+    [InlineData(100)]
+    public async Task Write_RestoresATime_AsMartenWritesIt(int savedCount)
+    {
+        using var documents = new ExampleDocumentStore(
+            new PostgresServer(),
+            options =>
+                options.Schema.For<Post>()
+                    .SoftDeleted()
+                    .Duplicate(post => post.CreatedAt)
+        );
+        // Within a microsecond, Postgres rounds a text to the next one and Npgsql cuts.
+        var createdAt = new DateTime(2026, 1, 1)
+            .AddTicks(7);
+        var changed = Enumerable.Range(0, savedCount)
+            .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, createdAt))
+            .ToArray();
+        await using var restoring = documents.LightweightSession("tenant");
+        restoring.Store(
+            changed.Select(entity => entity with { Content = "old" })
+                .ToArray()
+        );
+        await restoring.SaveChangesAsync();
+        restoring.DeleteWhere<Post>(_ => true);
+        await restoring.SaveChangesAsync();
+        await new PostgresStore<Post>(restoring, new PostIdentity())
+            .Write(
+                changed,
+                [],
+                new Reads(new Dictionary<Guid, Guid>(), [])
+            );
+        await restoring.SaveChangesAsync();
+        var restored = await new StoredRows<Post>(restoring)
+            .ToArrayAsync();
+        await using var storing = documents.LightweightSession("tenant");
+        storing.HardDeleteWhere<Post>(_ => true);
+        await storing.SaveChangesAsync();
+        storing.Store(changed);
+        await storing.SaveChangesAsync();
+
+        Assert.Equal(
+            await new StoredRows<Post>(storing)
+                .ToArrayAsync(),
+            restored
+        );
+    }
+
+    [SkippableTheory]
+    [InlineData(1)]
+    [InlineData(100)]
+    public async Task Commit_RestoresASubclass_AsItsOwnClass(int savedCount)
+    {
+        using var documents = new ExampleDocumentStore(
+            new PostgresServer(),
+            options =>
+                options.Schema.For<Medium>()
+                    .Identity(medium => medium.MediumId)
+                    .AddSubClass<Photo>()
+                    .SoftDeleted()
+        );
+        var photos = Enumerable.Range(0, savedCount)
+            .Select(_ => new Photo(Guid.NewGuid()))
+            .ToArray();
+        await using var session = documents.LightweightSession();
+        session.Store(photos);
+        await session.SaveChangesAsync();
+        foreach (var photo in photos)
+            session.Delete(photo);
+        await session.SaveChangesAsync();
+        await new PostgresStore<Photo>(session, new PhotoIdentity())
+            .Write(
+                photos,
+                [],
+                new Reads(new Dictionary<Guid, Guid>(), [])
+            );
+        await session.SaveChangesAsync();
+
+        Assert.Equal(
+            savedCount,
+            await session.Query<Photo>()
+                .CountAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [InlineData(1)]
+    [InlineData(100)]
+    public async Task Commit_SavesEachEntityBehindTheOneItRefersTo(int savedCount)
+    {
+        using var documents = new ExampleDocumentStore(
+            new PostgresServer(),
+            options =>
+            {
+                options.Schema.For<Post>()
+                    .SoftDeleted()
+                    .ForeignKey<User>(post => post.AuthorId);
+                options.Schema.For<Comment>()
+                    .Identity(comment => comment.CommentId)
+                    .ForeignKey<Post>(comment => comment.PostId);
+            }
+        );
+        var user = new User(Guid.NewGuid(), "ada");
+        var posts = Enumerable.Range(0, savedCount)
+            .Select(index => new Post(Guid.NewGuid(), user.UserId, $"post-{index}", index, DateTime.UnixEpoch))
+            .ToArray();
+        var branch = new ExamplePostgresMemory(documents)
+            .NewBranch();
+        foreach (var post in posts)
+            await branch.Save(
+                new Comment(Guid.NewGuid(), post.PostId, user.UserId, "comment", DateTime.UnixEpoch)
+            );
+        foreach (var post in posts)
+            await branch.Save(post);
+        await branch.Save(user);
+
+        Assert.IsType<Committed>(
+            (
+                await branch.Commit()
+            ).Value
+        );
+    }
 }
