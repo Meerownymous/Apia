@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.Kinds;
 
-/// <summary>Values of many kinds, each made on its first ask and answered to every later one.</summary>
+/// <summary>Values of many kinds, each kept under its own kind and answered to every ask.</summary>
 public sealed class KeptKindValues : IKindValues
 {
     // Up to four kinds a list read from the front finds one as fast as a table by hash, and takes no free places.
@@ -20,7 +20,7 @@ public sealed class KeptKindValues : IKindValues
     {
     }
 
-    /// <summary>Values that hold the given one under the handle of its own kind.</summary>
+    /// <summary>Values that hold the given one from the start; it must be of the kind beside it.</summary>
     public KeptKindValues((nint Kind, object Value) given) : this([given])
     {
     }
@@ -73,6 +73,7 @@ public sealed class KeptKindValues : IKindValues
     /// <summary>The kept value as its kind.</summary>
     private static TValue AsKind<TValue>(object value) =>
         // The one place that casts a value back: each value is kept under its own kind, so it is of the kind asked.
+        // PresetKindValues pairs a given value with its kind.
 #pragma warning disable STRICT1021
         (TValue)value;
 #pragma warning restore STRICT1021
