@@ -13,7 +13,7 @@ any other answer of the domain is a query, and a warp answers it from the stored
 
 ```sql
 -- The store keeps each like. The warp counts them in the database.
-select count(*)::int from mt_doc_like where (data ->> 'PostId')::uuid = @post
+select count(*)::int from mt_doc_like_664886e3 where (data ->> 'PostId')::uuid = @post
 ```
 
 ## Why

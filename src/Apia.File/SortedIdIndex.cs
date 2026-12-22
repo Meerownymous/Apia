@@ -8,10 +8,7 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>
-/// An index of the ids of entities, sorted and of a fixed width; a directory in the format of an earlier version
-/// throws InvalidOperationException.
-/// </summary>
+/// <summary>An index of the ids of entities, sorted and of a fixed width.</summary>
 public sealed class SortedIdIndex(string directory, string entity)
     : IdIndexEnvelope(
         ids => Places(directory, entity, ids),
@@ -157,41 +154,14 @@ public sealed class SortedIdIndex(string directory, string entity)
         );
     }
 
-    /// <summary>Whether no index is written here; files in an earlier format throw.</summary>
-    private static bool Absent(string directory, string entity)
-    {
-        var absent = !System.IO.File.Exists(
+    /// <summary>Whether no index is written here.</summary>
+    private static bool Absent(string directory, string entity) =>
+        !System.IO.File.Exists(
             IndexFile(directory, entity)
         );
-        if (absent && System.IO.File.Exists(
-            SingleFile(directory, entity)
-        ))
-            throw new InvalidOperationException(
-                $"{SingleFile(directory, entity)} holds the whole of {entity}, index and entities, in one file, which is how "
-                + "an earlier version of this backend stored an entity. This one keeps the index in "
-                + $"{Path.GetFileName(IndexFile(directory, entity))} and appends entities to {entity}.<generation>.bodies, so that a "
-                + "commit writes only what it changed, and it leaves a file it cannot read where it stands."
-            );
-        if (absent && System.IO.File.Exists(
-            SingleDocument(directory, entity)
-        ))
-            throw new InvalidOperationException(
-                $"{SingleDocument(directory, entity)} holds the whole of {entity} in one JSON document, which is how an "
-                + "earlier version of this backend stored an entity. This one keeps an index in "
-                + $"{Path.GetFileName(IndexFile(directory, entity))}, so that a read of one entity reads that entity's own bytes, "
-                + "and it leaves a document it cannot read where it stands."
-            );
-        return absent;
-    }
 
     /// <summary>The path of the index.</summary>
-    private static string IndexFile(string directory, string entity) => Path.Combine(directory, $"{entity}.index");
-
-    /// <summary>The path of the one file in which an earlier version kept the index and the entities.</summary>
-    private static string SingleFile(string directory, string entity) => Path.Combine(directory, $"{entity}.entities");
-
-    /// <summary>The path of the one JSON document in which an earlier version kept the entities.</summary>
-    private static string SingleDocument(string directory, string entity) => Path.Combine(directory, $"{entity}.json");
+    private static string IndexFile(string directory, string entity) => Path.Combine(directory, $"{entity}.ids");
 
     /// <summary>An index opened for reading.</summary>
     private static FileStream Opened(string path) =>

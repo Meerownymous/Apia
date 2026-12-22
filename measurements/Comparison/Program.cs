@@ -118,7 +118,7 @@ async Task Seed(NpgsqlDataSource database, ApiaPosts apia)
 // Removes the posts that a round saved: their ids are random, and those of the seed begin with zeros.
 async Task Clean()
 {
-    foreach (var posted in new[] { "apia.mt_doc_post where id", "ef_posts where post_id", "dapper_posts where post_id" })
+    foreach (var posted in new[] { "apia.mt_doc_post_7f3f0552 where id", "ef_posts where post_id", "dapper_posts where post_id" })
         await Run(own, $"delete from {posted} > '00000001-0000-0000-0000-000000000000'");
     await Run(own, "vacuum (analyze, parallel 0)");
 }

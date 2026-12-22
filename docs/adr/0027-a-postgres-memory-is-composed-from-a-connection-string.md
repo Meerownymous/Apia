@@ -15,6 +15,8 @@ identity class names its member.
 Amended by [ADR-0044](0044-warps-and-added-stores-come-with-a-connection-string.md): warps and added stores come with
 the connection string.
 
+Amended by [ADR-0076](0076-an-entity-is-stored-under-its-full-name.md): tables carry a digest.
+
 ## Decision
 
 `new PostgresMemory(connection, identities)` builds the Marten document store itself. An identity given as a member
@@ -31,7 +33,7 @@ the pool. `PostgresCommit` creates its tables before it takes its connection.
 
 ## Why
 
-Every id was declared twice, in the identities and in Marten's mapping. The pool and the turn were tuned by hand.
+Every id was declared twice, in identities and Marten's mapping. The pool and the turn were tuned by hand.
 Commits waiting for a new table held every connection of the pool.
 
 ## Consequences

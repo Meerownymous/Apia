@@ -7,6 +7,9 @@ status: accepted
 Amended by [ADR-0023](0023-a-file-commit-is-one-frame-of-the-directorys-log.md): a commit appends a frame to a log.
 Amended by [ADR-0026](0026-a-commit-removes-and-erases-many-entities-together.md): adjoining entities share one erasing write.
 
+Amended by [ADR-0076](0076-an-entity-is-stored-under-its-full-name.md): files carry the full name of the entity,
+and the index ends in `.ids`.
+
 ## Decision
 
 On the file backend a commit appends the entities it changed. It writes a new index beside the current one. The

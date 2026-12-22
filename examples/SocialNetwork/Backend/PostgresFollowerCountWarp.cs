@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using System.Text.Json;
 using Apia.Memory.Scope;
 using Apia.Query;
+using Marten;
 using Npgsql;
 using SocialNetwork.SocialGraph.UseCases.Follows;
 using SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
@@ -9,12 +10,11 @@ using SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
 namespace SocialNetwork.Backend;
 
 /// <summary>A warp of <see cref="FollowerCountQuery"/> that counts the followers in Postgres.</summary>
-public sealed class PostgresFollowerCountWarp(string connection, string schema)
+public sealed class PostgresFollowerCountWarp(IDocumentStore documents)
     : ProjectionWarpEnvelope<FollowerCountQuery.Terms, int>(
         (terms, _, scopes) =>
             FollowerCount(
-                connection,
-                schema,
+                documents,
                 terms.MemberId,
                 new IsInScope<Follow>(scopes)
                     .Statement()
@@ -23,27 +23,26 @@ public sealed class PostgresFollowerCountWarp(string connection, string schema)
 {
     /// <summary>The number of followers of the member, counted within the scope of follows.</summary>
     private static async Task<int> FollowerCount(
-        string connection,
-        string schema,
+        IDocumentStore documents,
         Guid memberId,
         Expression<Func<Follow, bool>> followInScope
     ) =>
         // A scope that includes every follow leaves the count to the database.
         followInScope.Body is ConstantExpression { Value: true }
-            ? await CountOfStoredFollows(connection, schema, memberId)
-            : (await FollowsToMember(connection, schema, memberId))
+            ? await CountOfStoredFollows(documents, memberId)
+            : (await FollowsToMember(documents, memberId))
                 .Count(followInScope.Compile());
 
     /// <summary>The number of stored follows of the member.</summary>
-    private static async Task<int> CountOfStoredFollows(string connection, string schema, Guid memberId)
+    private static async Task<int> CountOfStoredFollows(IDocumentStore documents, Guid memberId)
     {
         var count = 0;
         try
         {
-            await using var database = new NpgsqlConnection(connection);
+            await using var database = documents.Storage.Database.CreateConnection();
             await database.OpenAsync();
             await using var command = new NpgsqlCommand(
-                $"select count(*)::int from {schema}.mt_doc_follow where (data ->> 'FollowedId')::uuid = @member",
+                $"select count(*)::int from {documents.Options.Schema.For<Follow>()} where (data ->> 'FollowedId')::uuid = @member",
                 database
             );
             command.Parameters.AddWithValue("member", memberId);
@@ -57,15 +56,15 @@ public sealed class PostgresFollowerCountWarp(string connection, string schema)
     }
 
     /// <summary>The stored follows of the member.</summary>
-    private static async Task<IReadOnlyList<Follow>> FollowsToMember(string connection, string schema, Guid memberId)
+    private static async Task<IReadOnlyList<Follow>> FollowsToMember(IDocumentStore documents, Guid memberId)
     {
         var follows = new List<Follow>();
         try
         {
-            await using var database = new NpgsqlConnection(connection);
+            await using var database = documents.Storage.Database.CreateConnection();
             await database.OpenAsync();
             await using var command = new NpgsqlCommand(
-                $"select data from {schema}.mt_doc_follow where (data ->> 'FollowedId')::uuid = @member",
+                $"select data from {documents.Options.Schema.For<Follow>()} where (data ->> 'FollowedId')::uuid = @member",
                 database
             );
             command.Parameters.AddWithValue("member", memberId);

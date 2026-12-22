@@ -1,17 +1,18 @@
 using Apia.Query;
+using Marten;
 
 namespace SocialNetwork.Backend;
 
 /// <summary>
-/// The warps of the feed, the like count and the follower count, which read a Postgres schema in SQL.
+/// The warps of the feed, the like count and the follower count, which read the tables of a Marten store in SQL.
 /// </summary>
-public sealed class PostgresWarps(string connection, string schema) : WarpsEnvelope(
+public sealed class PostgresWarps(IDocumentStore documents) : WarpsEnvelope(
     new EmptyWarps()
         .With(
-            new PostgresFeedWarp(connection, schema)
+            new PostgresFeedWarp(documents)
         ).With(
-            new PostgresLikeCountWarp(connection, schema)
+            new PostgresLikeCountWarp(documents)
         ).With(
-            new PostgresFollowerCountWarp(connection, schema)
+            new PostgresFollowerCountWarp(documents)
         )
 );

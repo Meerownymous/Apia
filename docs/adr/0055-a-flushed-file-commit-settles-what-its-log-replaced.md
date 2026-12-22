@@ -4,6 +4,8 @@ status: accepted
 
 # A flushed File commit settles what its log replaced
 
+Amended by [ADR-0076](0076-an-entity-is-stored-under-its-full-name.md): frames start with `H`.
+
 ## Decision
 
 On the file backend a commit appends its frame alone. Whoever flushes the log then erases the bytes that its frames
@@ -24,13 +26,13 @@ With ADR-0054 an erasure ran ahead of the flush, so a power cut could take an ac
 broke the checksum of its older frame. A memory that started afresh then ended the log there and lost every later
 commit.
 
-Each commit also waited for the readers' turn. Beside counts that took most of its time.
+Each commit also waited for the readers' turn, beside counts most of its time.
 
 ## Consequences
 
 - Replaced bytes stay in the log until the next flush.
-- A stream that leaves its mark late is seen, for the marks are read inside the readers' turn.
-- A merge writes up to four times as many entities, a quarter as often.
+- A stream that marks late is seen: marks are read inside the readers' turn.
+- A merge writes up to four times the entities, a quarter as often.
 
 ## Rejected
 

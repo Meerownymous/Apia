@@ -9,7 +9,8 @@ using Apia;
 namespace Apia.File;
 
 /// <summary>
-/// The commit log of one directory, kept in <c>.apia.&lt;generation&gt;.log</c>: a head, and a frame for each commit.
+/// The commit log of one directory, kept in <c>.apia.&lt;generation&gt;.log</c>; a log of an earlier version throws
+/// InvalidOperationException.
 /// </summary>
 public sealed class FileCommitLog : CommitLogEnvelope
 {
@@ -17,9 +18,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
     // bytes and the steps they leave waiting, and ends in a checksum. A frame cut short ends the log.
     // The bytes of an entity are erased once a later frame replaces them. So the checksum of a frame takes them as
     // blank, and each entity has a checksum of its own.
-    private const char FRAME_LETTER = 'G';
-    // The letter of a frame of an earlier version, whose one checksum takes the bytes of its entities as written.
-    private const char EARLIER_FRAME_LETTER = 'F';
+    private const char FRAME_LETTER = 'H';
     // The digits of the widest long.
     private const int LONG_DIGITS = 19;
     // The head of a log: the sequence it starts at and a newline.
@@ -284,16 +283,26 @@ public sealed class FileCommitLog : CommitLogEnvelope
     private static LogState Framed(LogState knownState, byte[] bytes, long offset)
     {
         // Several frames can stand unflushed at once, so a crash can cut any of them; the first one cut ends the log.
-        var frames = Frames(bytes);
         return Uncut(
-            frames
-                .TakeWhile(frame => Holds(bytes, frame, frame == frames[^1]))
+            Frames(
+                Verified(knownState.Log, bytes)
+            ).TakeWhile(frame => Holds(bytes, frame))
                 .Select(frame => Read(bytes, frame, knownState.Log, offset))
                 .ToList(),
             bytes,
             offset
         ).Aggregate(knownState, Added);
     }
+
+    /// <summary>The bytes behind the known part of this log, where no frame of an earlier version begins them.</summary>
+    private static byte[] Verified(string log, byte[] bytes) =>
+        bytes is [(byte)'F' or (byte)'G', (byte)' ', ..]
+            ? throw new InvalidOperationException(
+                $"{log} was written by an earlier version of this backend, which named an entity without its namespace. "
+                + "This one names it by its full name, so that two entities of one name stay apart, and it leaves a log "
+                + "it cannot read where it stands."
+            )
+            : bytes;
 
     /// <summary>
     /// The frames up to the first one with an entity whose bytes are other than written and that no later frame
@@ -320,7 +329,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
         return frames.Take(end);
     }
 
-    /// <summary>Whether the bytes of this change are the ones written, as a removal's and an earlier version's are.</summary>
+    /// <summary>Whether the bytes of this change are the ones written, as a removal's are.</summary>
     private static bool Stands(LoggedChange change, byte[] bytes, long offset) =>
         change.Checksum.Length == 0 || change.Entry.Match(
             place =>
@@ -368,7 +377,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
 
     /// <summary>The frame a head spells at this offset, or <see cref="None"/> where the bytes spell no head.</summary>
     private static OneOf<FrameSpan, None> Opened(ReadOnlySpan<byte> head, long at) =>
-        (head[0] == FRAME_LETTER || head[0] == EARLIER_FRAME_LETTER) && head[1] == (byte)' ' && head[FRAME_LENGTH_START - 1] == (byte)' ' && head[^1] == (byte)'\n'
+        head[0] == FRAME_LETTER && head[1] == (byte)' ' && head[FRAME_LENGTH_START - 1] == (byte)' ' && head[^1] == (byte)'\n'
             ? Spelled(
                 Number(
                     head.Slice(FRAME_SEQUENCE_START, LONG_DIGITS)
@@ -398,31 +407,15 @@ public sealed class FileCommitLog : CommitLogEnvelope
             none => none
         );
 
-    /// <summary>
-    /// Whether the checksum at the tail of this frame holds; of an earlier version's frames the last one alone is asked.
-    /// </summary>
-    private static bool Holds(byte[] bytes, FrameSpan frame, bool last)
-    {
-        var frameBytes = bytes.AsSpan((int)frame.Start, FRAME_HEAD_BYTES + frame.BodyLength);
-        return frameBytes[0] == EARLIER_FRAME_LETTER
-            ? !last || EndsIn(
-                bytes,
-                frame,
-                Checksum(frameBytes)
-            )
-            : EndsIn(
-                bytes,
-                frame,
-                Checksum(
-                    Blank(frameBytes)
+    /// <summary>Whether the checksum at the tail of this frame holds.</summary>
+    private static bool Holds(byte[] bytes, FrameSpan frame) =>
+        Encoding.ASCII.GetBytes(
+            Checksum(
+                Blank(
+                    bytes.AsSpan((int)frame.Start, FRAME_HEAD_BYTES + frame.BodyLength)
                 )
-            );
-    }
-
-    /// <summary>Whether this checksum stands at the tail of the frame.</summary>
-    private static bool EndsIn(byte[] bytes, FrameSpan frame, string checksum) =>
-        Encoding.ASCII.GetBytes(checksum)
-            .AsSpan()
+            )
+        ).AsSpan()
             .SequenceEqual(
                 bytes.AsSpan((int)frame.Start + FRAME_HEAD_BYTES + frame.BodyLength, CHECKSUM_DIGITS)
             );
@@ -488,7 +481,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
             at = newline + 1;
             switch (line.Split('\t'))
             {
-                case ["S", var folder, var name, var id, var version, var length, .. var checksum]:
+                case ["S", var folder, var name, var id, var version, var length, var checksum]:
                     changes.Add(
                         new LoggedChange(
                             folder,
@@ -500,7 +493,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
                                 offset + at,
                                 int.Parse(length)
                             ),
-                            string.Concat(checksum)
+                            checksum
                         )
                     );
                     at += int.Parse(length) + 1;
@@ -640,7 +633,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
         IReadOnlyList<string> WaitingSteps
     );
 
-    /// <summary>One entity saved or removed, with the checksum of its bytes where the frame names one.</summary>
+    /// <summary>One entity saved or removed, with the checksum of the bytes of a save.</summary>
     private sealed record LoggedChange(
         string Folder,
         string Name,

@@ -24,9 +24,10 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
             directory,
             json,
             new Lazy<IIdIndex>(() =>
-                new SortedIdIndex(
+                new FormatVerifyingIdIndex(
                     directory,
-                    Named(typeof(T))
+                    EarlierName(typeof(T)),
+                    new SortedIdIndex(directory, $"{typeof(T)}")
                 )
             ),
             new ConcurrentDictionary<MemberInfo, MemberIds>()
@@ -138,7 +139,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         Directory.CreateDirectory(directory);
         // Opened for reading, the marks are locked on every file system .NET locks at all.
         var marks = new List<IDisposable> { Mark(
-            Path.Combine(directory, $"{Named(typeof(T))}.{Math.Max(entries.Sequence, generation)}.reading")
+            Path.Combine(directory, $"{typeof(T)}.{Math.Max(entries.Sequence, generation)}.reading")
         ) };
         try
         {
@@ -281,7 +282,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
             .Select(entity =>
                 new EntitySave(
                     directory,
-                    Named(typeof(T)),
+                    $"{typeof(T)}",
                     entity.Key,
                     entity.Value.Version,
                     json.Body(entity.Value.Entity)
@@ -299,7 +300,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         );
         var readers = new Readers(
             directory,
-            Named(typeof(T)),
+            $"{typeof(T)}",
             Math.Max(entries.Sequence, indexState.Generation)
         );
         var steps = new List<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(ids.Count + indexState.Places.Count + 1);
@@ -311,7 +312,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
                 id =>
                     new EntityRemoval(
                         directory,
-                        Named(typeof(T)),
+                        $"{typeof(T)}",
                         id
                     )
             )
@@ -327,17 +328,17 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         );
         steps.Add(
             new Leftover(
-                Path.Combine(directory, $"{Named(typeof(T))}.{readers.Generation}.reading"),
+                Path.Combine(directory, $"{typeof(T)}.{readers.Generation}.reading"),
                 readers
             )
         );
         return steps;
     }
 
-    /// <summary>The name an entity has in its file names, generic arguments spelled out.</summary>
-    private static string Named(Type entity) =>
+    /// <summary>The name an earlier version gave the files of an entity, generic arguments spelled out.</summary>
+    private static string EarlierName(Type entity) =>
         entity.IsGenericType
-            ? $"{entity.Name[..entity.Name.IndexOf('`')]}-{string.Join("-", entity.GetGenericArguments().Select(Named))}"
+            ? $"{entity.Name[..entity.Name.IndexOf('`')]}-{string.Join("-", entity.GetGenericArguments().Select(EarlierName))}"
             : entity.Name;
 
     /// <summary>One erasure for each run of these places lying one behind another.</summary>
@@ -370,14 +371,14 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         logState.EntityLogs.TryGetValue(
             Path.Combine(
                 directory,
-                Named(typeof(T))
+                $"{typeof(T)}"
             ),
             out var entries
         )
             ? entries
             : new EntityLog(
                 directory,
-                Named(typeof(T)),
+                $"{typeof(T)}",
                 0,
                 ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty
             );
@@ -489,7 +490,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         var readBytes = RandomAccess.Read(file, into, offset);
         return readBytes > 0
             ? readBytes
-            : throw new EndOfStreamException($"The files of {Named(typeof(T))} end before the bytes their index or log names.");
+            : throw new EndOfStreamException($"The files of {typeof(T)} end before the bytes their index or log names.");
     }
 
     /// <summary>The places of the entities by the value their member holds, in one state of the index of ids.</summary>

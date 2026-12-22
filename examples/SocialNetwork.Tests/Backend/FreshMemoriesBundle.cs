@@ -15,8 +15,9 @@ public sealed class FreshMemoriesBundle()
             new PostgresSocialNetworkMemory(
                 connection,
                 schema,
-                new AnswerVerifyingWarps(
-                    new PostgresWarps(connection, schema)
-                )
+                documents =>
+                    new AnswerVerifyingWarps(
+                        new PostgresWarps(documents)
+                    )
             )
     );

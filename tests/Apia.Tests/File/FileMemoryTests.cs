@@ -36,6 +36,28 @@ public sealed class FileMemoryTests
         );
     }
 
+    [Theory]
+    [InlineData("User.index")]
+    [InlineData("User.entities")]
+    [InlineData("User.json")]
+    public async Task Entities_Entity_Throws_WhereAnEarlierVersionWroteTheDirectory(string file)
+    {
+        var directory = Directory.CreateDirectory(
+            Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
+        ).FullName;
+        // The head of an index that names no entity.
+        await System.IO.File.WriteAllTextAsync(
+            Path.Combine(directory, file),
+            $"{0:D19} {0:D19} {0:D19} {1:D19}\n"
+        );
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            new FileMemory(directory, new ExampleBlueprint())
+                .Entities<User>()
+                .Entity(Guid.NewGuid())
+        );
+    }
+
     [Fact]
     public async Task Commit_Throws_WhenAnEntityCannotBeSerialised()
     {

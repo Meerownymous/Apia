@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
 using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
 using Apia.Identity;
 using Apia.Indexes;
 using Apia.Memory.Blobs;
@@ -27,6 +29,12 @@ public sealed class PostgresMemory : MemoryEnvelope
 
     /// <summary>The statements a connection keeps prepared, where the connection string names no number.</summary>
     private const int DEFAULT_PREPARED_STATEMENTS = 32;
+
+    // Postgres keeps 63 letters of a name, and Marten puts up to 15 around the alias of an entity: pkey_mt_doc_<alias>_id.
+    private const int MAX_NAME_LETTERS = 63;
+    private const int DIGEST_DIGITS = 8;
+    private const int MAX_INDEX_LETTERS = MAX_NAME_LETTERS - DIGEST_DIGITS - 1;
+    private const int MAX_ALIAS_LETTERS = MAX_INDEX_LETTERS - 15;
 
     /// <summary>
     /// A memory in the database at the connection string, in the public schema, which it creates and updates.
@@ -261,6 +269,8 @@ public sealed class PostgresMemory : MemoryEnvelope
             options.DatabaseSchemaName = schema;
             options.Policies.ForAllDocuments(mapping =>
             {
+                // The indexes take their names from the table, so the table is named ahead of them.
+                mapping.Alias = Digested(mapping.Alias, MAX_ALIAS_LETTERS, $"{mapping.DocumentType}");
                 if (members.TryGetValue(mapping.DocumentType, out var member))
                     mapping.IdMember = member;
                 if (indexMembers.TryGetValue(mapping.DocumentType, out var indexes))
@@ -271,6 +281,21 @@ public sealed class PostgresMemory : MemoryEnvelope
                 }
             });
         });
+
+    /// <summary>The name, cut behind so many letters and followed by a digest of the full name.</summary>
+    private static string Digested(string name, int letters, string fullName) =>
+        string.Concat(
+            name.AsSpan(
+                0,
+                Math.Min(name.Length, letters)
+            ),
+            "_",
+            Convert.ToHexStringLower(
+                SHA256.HashData(
+                    Encoding.UTF8.GetBytes(fullName)
+                )
+            ).AsSpan(0, DIGEST_DIGITS)
+        );
 
     /// <summary>Gives each indexed member a column of its own, wherever one holds it.</summary>
     private static void AddColumns(DocumentMapping mapping, IReadOnlyCollection<IReadOnlyList<MemberInfo>> indexes)
@@ -295,13 +320,17 @@ public sealed class PostgresMemory : MemoryEnvelope
     private static void AddIndexes(DocumentMapping mapping, IReadOnlyCollection<IReadOnlyList<MemberInfo>> indexes)
     {
         foreach (var index in indexes)
-            mapping.Indexes.Add(
-                new ComputedIndex(
-                    mapping,
-                    index.Select(each => new[] { each })
-                        .ToArray()
-                )
+        {
+            var computed = new ComputedIndex(
+                mapping,
+                index.Select(each => new[] { each })
+                    .ToArray()
             );
+            // Marten throws at a name that Postgres would cut.
+            if (computed.Name.Length > MAX_NAME_LETTERS)
+                computed.Name = Digested(computed.Name, MAX_INDEX_LETTERS, computed.Name);
+            mapping.Indexes.Add(computed);
+        }
     }
 
     /// <summary>

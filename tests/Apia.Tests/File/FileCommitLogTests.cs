@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text;
 using Apia.Memory;
 using Apia.File;
@@ -27,7 +26,7 @@ public sealed class FileCommitLogTests
             await seedingBranch.Save(user);
         await seedingBranch.Commit();
         var indexedBytes = await System.IO.File.ReadAllBytesAsync(
-            Path.Combine(directory, "User.index")
+            Path.Combine(directory, "Apia.Tests.Entities.User.ids")
         );
         var changingBranch = memory.NewBranch();
         await changingBranch.Save(users[500] with { Username = "changed" });
@@ -36,7 +35,7 @@ public sealed class FileCommitLogTests
         Assert.Equal(
             indexedBytes,
             await System.IO.File.ReadAllBytesAsync(
-                Path.Combine(directory, "User.index")
+                Path.Combine(directory, "Apia.Tests.Entities.User.ids")
             )
         );
     }
@@ -306,44 +305,30 @@ public sealed class FileCommitLogTests
         }
     }
 
-    [Fact]
-    public async Task State_HoldsEveryFrameOfAnEarlierVersion_ThoughTheBytesOfAnEntityAreErased()
+    [Theory]
+    [InlineData('F')]
+    [InlineData('G')]
+    public async Task State_Throws_WhereAFrameOfAnEarlierVersionStands(char letter)
     {
         var directory = Directory.CreateDirectory(
             Path.Combine(Path.GetTempPath(), $"apia-log-{Guid.NewGuid():N}")
         ).FullName;
         try
         {
-            var id = Guid.NewGuid();
+            var change = $"R\tposts\tPost\t{Guid.NewGuid():N}\n";
             await System.IO.File.WriteAllTextAsync(
                 Path.Combine(directory, ".apia.1.log"),
-                $"{0:D19}\n"
-                + EarlierFrame(1, id, "first")
-                    .Replace("first", "     ")
-                + EarlierFrame(2, id, "later")
+                $"{0:D19}\n{letter} {1:D19} {change.Length:D19}\n{change}{new string('0', 32)}\n"
             );
-            Assert.Equal(
-                2,
-                (
-                    await new FileCommitLog(directory)
-                        .State()
-                ).Sequence
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                new FileCommitLog(directory)
+                    .State
             );
         }
         finally
         {
             Directory.Delete(directory, true);
         }
-    }
-
-    /// <summary>A frame as the version ahead of this one wrote it, one checksum over all its bytes.</summary>
-    private static string EarlierFrame(long sequence, Guid id, string body)
-    {
-        var change = $"S\tposts\tPost\t{id:N}\t{Guid.NewGuid():N}\t{body.Length}\n{body}\n";
-        var frame = $"F {sequence:D19} {change.Length:D19}\n{change}";
-        return $"{frame}{Convert.ToHexString(
-            SHA256.HashData(Encoding.UTF8.GetBytes(frame))
-        )[..32]}\n";
     }
 
     private static async Task Appended(FileCommitLog log, string body)

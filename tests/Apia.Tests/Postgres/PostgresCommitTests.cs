@@ -179,7 +179,7 @@ public sealed class PostgresCommitTests
     {
         await using var database = NpgsqlDataSource.Create(connection);
         await using var watching = await database.OpenConnectionAsync();
-        await using (var analysing = new NpgsqlCommand($"analyze {schema}.mt_doc_post, {schema}.mt_doc_revisionpost", watching))
+        await using (var analysing = new NpgsqlCommand($"analyze {schema}.mt_doc_post_ab04df70, {schema}.mt_doc_revisionpost_66a1f4ea", watching))
             await analysing.ExecuteNonQueryAsync();
         // A serializable transaction that began earlier and runs on keeps the predicate locks of the work after its commit.
         await using var overlapping = await database.OpenConnectionAsync();
