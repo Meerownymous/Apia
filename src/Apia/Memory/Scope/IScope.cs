@@ -16,8 +16,8 @@ public interface IScope<T>
     bool CanDelete(T entity);
 
     /// <summary>
-    /// The rule of <see cref="CanRead"/> in Apia's condition language, or <see cref="None"/> where it lies outside
-    /// the language, as every rule over an <see cref="Blobs.IBlob{T}"/> does.
+    /// The rule of <see cref="CanRead"/> as a condition, as all or as none, or <see cref="None"/> where it lies outside
+    /// Apia's condition language.
     /// </summary>
     OneOf<ICondition<T>, AllIncluded, NoneIncluded, None> Condition();
 }

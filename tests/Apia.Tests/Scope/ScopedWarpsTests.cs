@@ -159,7 +159,7 @@ public sealed class ScopedWarpsTests
                     new RamMemory(new ExampleBlueprint())
                 ).Recall(),
                 new EntityScopes<Post>(
-                    new ForbiddingPostScope()
+                    new ForbiddingScope<Post>()
                 )
             ).Match(result => result, _ => Task.FromResult(-1))
         );

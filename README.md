@@ -454,7 +454,8 @@ public sealed class PostgresFollowerCountWarp(IDocumentStore store)
             .CreateConnection();
         await database.OpenAsync();
         await using var command = database.CreateCommand();
-        // The rows bring their values as parameters.
+        // The rows bring their values as parameters. An indexed
+        // member has a column of its own.
         var source = await follows.Source(command.Parameters);
         command.CommandText =
             $"select count(*)::int from {source} f "

@@ -51,7 +51,7 @@ public sealed class ScopeNarrowingTests
         Assert.False(
             new ScopeNarrowing<Post>(
                 new EntityScopes<Post>(
-                    new ForbiddingPostScope()
+                    new ForbiddingScope<Post>()
                 )
             ).Condition()
                 .Match(

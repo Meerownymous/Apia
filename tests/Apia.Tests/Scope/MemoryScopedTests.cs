@@ -157,7 +157,7 @@ public sealed class MemoryScopedTests
         await memories.Memory(
             new EmptyWarps()
                 .With(
-                    new ConditionNotingPostsWarp(narrowed)
+                    new NarrowingNotingPostsWarp(narrowed)
                 )
         ).Scoped(
             new EntityScopes<Post>(
@@ -170,7 +170,7 @@ public sealed class MemoryScopedTests
         ).Aggregate(new AllPostsQuery())
             .ToListAsync();
 
-        Assert.DoesNotContain(true, narrowed);
+        Assert.Equal([false], narrowed.Distinct());
     }
 
     [SkippableTheory]

@@ -23,17 +23,17 @@ public sealed class PostgresRowsTests
         await using var connection = documents.Storage.Database.CreateConnection();
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
-        var byAda = new PostgresRows<Post>(
+        var adaRows = new PostgresRows<Post>(
             documents,
             new AsCondition<Post>(post => post.AuthorId == ada)
         );
-        var his = new PostgresRows<Post>(
+        var hisRows = new PostgresRows<Post>(
             documents,
             new AsCondition<Post>(post => post.Content == "his")
         );
+        var adaSource = await adaRows.Source(command.Parameters);
         command.CommandText =
-            $"select string_agg(a.data ->> 'Content' || ' ' || (h.data ->> 'Content'), ',') "
-            + $"from {await byAda.Source(command.Parameters)} a cross join {await his.Source(command.Parameters)} h";
+            $"select string_agg(a.data ->> 'Content' || ' ' || (h.data ->> 'Content'), ',') from {adaSource} a cross join {await hisRows.Source(command.Parameters)} h";
 
         Assert.Equal("hers his", await command.ExecuteScalarAsync());
     }
@@ -52,15 +52,31 @@ public sealed class PostgresRowsTests
     }
 
     [SkippableFact]
-    public async Task Source_IsReadable_BeforeTheFirstEntityIsStored()
+    public async Task Source_GivesTheRow_WhoseMemberArrayHoldsAWantedId()
     {
-        await using var documents = new ExampleDocumentStore(new PostgresServer());
+        var track = new Track(Guid.NewGuid(), "one");
+        Guid[] wantedIds = [track.TrackId];
+        await using var documents = new ExampleDocumentStore(
+            new PostgresServer(),
+            options =>
+                options.Schema.For<Album>()
+                    .Identity(album => album.AlbumId)
+        );
+        await using var session = documents.LightweightSession();
+        session.Store(
+            new Album(Guid.NewGuid(), "wanted", [track], DayOfWeek.Friday),
+            new Album(Guid.NewGuid(), "other", [new Track(Guid.NewGuid(), "two")], DayOfWeek.Friday)
+        );
+        await session.SaveChangesAsync();
         await using var connection = documents.Storage.Database.CreateConnection();
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
-        command.CommandText =
-            $"select count(*)::int from {await new AllPostgresRows<Post>(documents).Source(command.Parameters)} p";
+        var source = await new PostgresRows<Album>(
+            documents,
+            new AsCondition<Album>(album => album.Tracks.Any(held => wantedIds.Contains(held.TrackId)))
+        ).Source(command.Parameters);
+        command.CommandText = $"select string_agg(a.data ->> 'Title', ',') from {source} a";
 
-        Assert.Equal(0, await command.ExecuteScalarAsync());
+        Assert.Equal("wanted", await command.ExecuteScalarAsync());
     }
 }

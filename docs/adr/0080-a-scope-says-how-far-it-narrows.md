@@ -39,5 +39,22 @@ narrows it.
 
 ## Rejected
 
-- `PostgresRows<T>` for every scope: a scope that includes everything would pay for a translation.
+- `PostgresRows<T>` for every scope: a scope that includes everything would pay for the translation of a condition.
 - A translation of our own from expression to SQL: Marten has one, and the stores read by it.
+
+## Measured
+
+Counts a second in the social network at 50 000 likes and 50 000 follows, one and eight at work. Release, Postgres 16 in
+Docker on macOS, median of three rounds of 0.4 s, one run each.
+
+| Postgres | One | Eight |
+| --- | --- | --- |
+| Likes, no scope | 75 → 2 227 | 142 → 5 459 |
+| Likes, unrestricted scope | 68 → 2 261 | 154 → 5 816 |
+| Likes, scope of one member | 74 → 1 495 | 110 → 3 491 |
+| Followers, no scope | 72 → 2 105 | 155 → 5 766 |
+| Followers, scope of one member | 61 → 3 863 | 144 → 14 793 |
+
+The arrow leads from dade002d to this change, run one after the other. The warps now read the indexed column of
+[ADR-0064](0064-an-indexed-member-has-a-column-on-postgres.md) as well, and the numbers hold both gains. RAM and File have
+no warp here, and their numbers stay within the noise.

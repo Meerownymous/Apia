@@ -1,6 +1,8 @@
 using System.Linq.Expressions;
+using System.Runtime.CompilerServices;
 using Apia.Kinds;
 using Apia.Memory.Blobs;
+using Apia.Memory.Entities;
 using OneOf;
 
 namespace Apia.Memory.Scope;
@@ -25,6 +27,21 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
     }
 
     /// <summary>Scopes of one entity that answer as the given functions do.</summary>
+    public EntityScopes(
+        Func<TEntity, bool> canRead,
+        Func<TEntity, bool> canWrite,
+        Func<TEntity, bool> canDelete,
+        Func<OneOf<ICondition<TEntity>, AllIncluded, NoneIncluded, None>> condition
+    )
+        : this(
+            new GivenScope(canRead, canWrite, canDelete, condition)
+        )
+    {
+    }
+
+    /// <summary>Scopes of one entity that answer as the given functions do, their condition a statement.</summary>
+    // A lambda that answers None fits both unions, and the statement is the one that authors of scopes write.
+    [OverloadResolutionPriority(1)]
     public EntityScopes(
         Func<TEntity, bool> canRead,
         Func<TEntity, bool> canWrite,
@@ -71,6 +88,16 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
 
         public GivenScope(Func<TEntity, bool> holds, Func<OneOf<Expression<Func<TEntity, bool>>, None>> condition)
             : base(holds, condition)
+        {
+        }
+
+        public GivenScope(
+            Func<TEntity, bool> canRead,
+            Func<TEntity, bool> canWrite,
+            Func<TEntity, bool> canDelete,
+            Func<OneOf<ICondition<TEntity>, AllIncluded, NoneIncluded, None>> condition
+        )
+            : base(canRead, canWrite, canDelete, condition)
         {
         }
 

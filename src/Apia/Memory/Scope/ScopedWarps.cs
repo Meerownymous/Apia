@@ -144,13 +144,9 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                         _ => second.Condition(),
                         noneIncluded => noneIncluded,
                         none =>
-                            second.Condition()
-                                .Match<OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>>(
-                                    _ => none,
-                                    _ => none,
-                                    noneIncluded => noneIncluded,
-                                    _ => none
-                                )
+                            second.Condition() is { Value: NoneIncluded noneIncluded }
+                                ? noneIncluded
+                                : OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>.FromT3(none)
                     );
 
             /// <summary>The condition, narrowed by that of the scope.</summary>
@@ -231,11 +227,4 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             return new ForbiddingScope<T>();
         }
     }
-
-    /// <summary>A scope that no entity is in.</summary>
-    private sealed class ForbiddingScope<T>()
-        : ScopeEnvelope<T>(
-            _ => false,
-            () => new NoneIncluded(typeof(T))
-        );
 }

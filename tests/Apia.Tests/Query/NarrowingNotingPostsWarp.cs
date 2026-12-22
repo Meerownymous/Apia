@@ -5,7 +5,7 @@ using Apia.Tests.Entities;
 namespace Apia.Tests.Query;
 
 /// <summary>A warp of <see cref="AllPostsQuery"/> answering no post, noting whether its scope of posts narrows.</summary>
-public sealed class ConditionNotingPostsWarp(ICollection<bool> narrowed)
+public sealed class NarrowingNotingPostsWarp(ICollection<bool> narrowed)
     : AggregateWarpEnvelope<AllPostsQuery.Terms, Post>(
         (_, _, scopes) =>
         {
