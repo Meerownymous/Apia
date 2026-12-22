@@ -4,30 +4,15 @@ using Marten;
 namespace SocialNetwork.Backend;
 
 /// <summary>
-/// The warps of the feed, the like count and the follower count, which read a Postgres schema in SQL.
+/// The warps of the feed, the like count and the follower count, which read the tables of a Marten store in SQL.
 /// </summary>
-public sealed class PostgresWarps(string connection, string schema, Lazy<ISerializer> serializer) : WarpsEnvelope(
+public sealed class PostgresWarps(IDocumentStore documents) : WarpsEnvelope(
     new EmptyWarps()
         .With(
-            new PostgresFeedWarp(connection, schema, serializer)
+            new PostgresFeedWarp(documents)
         ).With(
-            new PostgresLikeCountWarp(connection, schema, serializer)
+            new PostgresLikeCountWarp(documents)
         ).With(
-            new PostgresFollowerCountWarp(connection, schema, serializer)
+            new PostgresFollowerCountWarp(documents)
         )
-)
-{
-    /// <summary>The warps over the schema, which read each entity through the serializer that Marten brings.</summary>
-    public PostgresWarps(string connection, string schema)
-        : this(
-            connection,
-            schema,
-            // The memory leaves Marten its default serializer, so the options of a new store bring the same one.
-            new Lazy<ISerializer>(() =>
-                new StoreOptions()
-                    .Serializer()
-            )
-        )
-    {
-    }
-}
+);

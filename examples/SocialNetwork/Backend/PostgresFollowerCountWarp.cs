@@ -9,13 +9,11 @@ using SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
 namespace SocialNetwork.Backend;
 
 /// <summary>A warp of <see cref="FollowerCountQuery"/> that counts the followers in Postgres.</summary>
-public sealed class PostgresFollowerCountWarp(string connection, string schema, Lazy<ISerializer> serializer)
+public sealed class PostgresFollowerCountWarp(IDocumentStore documents)
     : ProjectionWarpEnvelope<FollowerCountQuery.Terms, int>(
         (terms, _, scopes) =>
             FollowerCount(
-                connection,
-                schema,
-                serializer.Value,
+                documents,
                 terms.MemberId,
                 new IsInScope<Follow>(scopes)
                     .Statement()
@@ -24,9 +22,7 @@ public sealed class PostgresFollowerCountWarp(string connection, string schema, 
 {
     /// <summary>The number of followers of the member, counted within the scope of follows.</summary>
     private static async Task<int> FollowerCount(
-        string connection,
-        string schema,
-        ISerializer serializer,
+        IDocumentStore documents,
         Guid memberId,
         Expression<Func<Follow, bool>> followInScope
     ) =>
@@ -34,21 +30,21 @@ public sealed class PostgresFollowerCountWarp(string connection, string schema, 
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
         followInScope.Body is ConstantExpression { Value: true }
-            ? await CountOfStoredFollows(connection, schema, memberId)
-            : (await FollowsToMember(connection, schema, serializer, memberId))
+            ? await CountOfStoredFollows(documents, memberId)
+            : (await FollowsToMember(documents, memberId))
                 .Count(followInScope.Compile());
 #pragma warning restore STRICT1022
 
     /// <summary>The number of stored follows of the member.</summary>
-    private static async Task<int> CountOfStoredFollows(string connection, string schema, Guid memberId)
+    private static async Task<int> CountOfStoredFollows(IDocumentStore documents, Guid memberId)
     {
         var count = 0;
         try
         {
-            await using var database = new NpgsqlConnection(connection);
+            await using var database = documents.Storage.Database.CreateConnection();
             await database.OpenAsync();
             await using var command = new NpgsqlCommand(
-                $"select count(*)::int from {schema}.mt_doc_follow where (data ->> 'FollowedId')::uuid = @member",
+                $"select count(*)::int from {documents.Options.Schema.For<Follow>()} where (data ->> 'FollowedId')::uuid = @member",
                 database
             );
             command.Parameters.AddWithValue("member", memberId);
@@ -64,24 +60,20 @@ public sealed class PostgresFollowerCountWarp(string connection, string schema, 
     }
 
     /// <summary>The stored follows of the member.</summary>
-    private static async Task<IReadOnlyList<Follow>> FollowsToMember(
-        string connection,
-        string schema,
-        ISerializer serializer,
-        Guid memberId
-    )
+    private static async Task<IReadOnlyList<Follow>> FollowsToMember(IDocumentStore documents, Guid memberId)
     {
         var follows = new List<Follow>();
         try
         {
-            await using var database = new NpgsqlConnection(connection);
+            await using var database = documents.Storage.Database.CreateConnection();
             await database.OpenAsync();
             await using var command = new NpgsqlCommand(
-                $"select data from {schema}.mt_doc_follow where (data ->> 'FollowedId')::uuid = @member",
+                $"select data from {documents.Options.Schema.For<Follow>()} where (data ->> 'FollowedId')::uuid = @member",
                 database
             );
             command.Parameters.AddWithValue("member", memberId);
             await using var rows = await command.ExecuteReaderAsync();
+            var serializer = documents.Options.Serializer();
             while (await rows.ReadAsync())
                 follows.Add(
                     await serializer.FromJsonAsync<Follow>(rows, 0)

@@ -6,6 +6,9 @@ status: accepted
 
 Amended by [ADR-0019](0019-a-file-commit-appends-what-it-changed.md): the index and the bodies each get a file, and a commit appends.
 
+Amended by [ADR-0076](0076-an-entity-is-stored-under-its-full-name.md): a directory with files under the short
+name of an entity is refused.
+
 ## Decision
 
 On the file backend a point read costs the index of its entity and the bytes of that one entity. A read searches

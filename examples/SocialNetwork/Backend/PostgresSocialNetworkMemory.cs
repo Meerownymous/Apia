@@ -1,6 +1,7 @@
 using Apia.Memory;
 using Apia.Postgres;
 using Apia.Query;
+using Marten;
 
 namespace SocialNetwork.Backend;
 
@@ -12,18 +13,18 @@ public sealed class PostgresSocialNetworkMemory : MemoryEnvelope
         : this(
             connection,
             schema,
-            new PostgresWarps(connection, schema)
+            documents => new PostgresWarps(documents)
         )
     {
     }
 
-    /// <summary>The social network in a schema of a Postgres database, whose queries the warps answer.</summary>
-    public PostgresSocialNetworkMemory(string connection, string schema, IWarps warps)
+    /// <summary>The social network in a schema of a Postgres database, with warps made of its Marten store.</summary>
+    public PostgresSocialNetworkMemory(string connection, string schema, Func<IDocumentStore, IWarps> documentsAsWarps)
         : base(
             new PostgresMemory(
                 connection,
                 schema,
-                warps,
+                documentsAsWarps,
                 new SocialNetworkBlueprint()
             )
         )

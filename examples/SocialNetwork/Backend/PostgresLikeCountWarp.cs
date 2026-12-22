@@ -11,13 +11,11 @@ namespace SocialNetwork.Backend;
 /// <summary>
 /// A warp of <see cref="LikeCountQuery"/> that counts the likes in Postgres.
 /// </summary>
-public sealed class PostgresLikeCountWarp(string connection, string schema, Lazy<ISerializer> serializer)
+public sealed class PostgresLikeCountWarp(IDocumentStore documents)
     : ProjectionWarpEnvelope<LikeCountQuery.Terms, int>(
         (terms, _, scopes) =>
             LikeCount(
-                connection,
-                schema,
-                serializer.Value,
+                documents,
                 terms.PostId,
                 new IsInScope<Like>(scopes)
                     .Statement()
@@ -26,9 +24,7 @@ public sealed class PostgresLikeCountWarp(string connection, string schema, Lazy
 {
     /// <summary>The number of likes of the post, counted within the scope of likes.</summary>
     private static async Task<int> LikeCount(
-        string connection,
-        string schema,
-        ISerializer serializer,
+        IDocumentStore documents,
         Guid postId,
         Expression<Func<Like, bool>> likeInScope
     ) =>
@@ -36,21 +32,21 @@ public sealed class PostgresLikeCountWarp(string connection, string schema, Lazy
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
         likeInScope.Body is ConstantExpression { Value: true }
-            ? await CountOfStoredLikes(connection, schema, postId)
-            : (await LikesOfPost(connection, schema, serializer, postId))
+            ? await CountOfStoredLikes(documents, postId)
+            : (await LikesOfPost(documents, postId))
                 .Count(likeInScope.Compile());
 #pragma warning restore STRICT1022
 
     /// <summary>The number of stored likes of the post.</summary>
-    private static async Task<int> CountOfStoredLikes(string connection, string schema, Guid postId)
+    private static async Task<int> CountOfStoredLikes(IDocumentStore documents, Guid postId)
     {
         var count = 0;
         try
         {
-            await using var database = new NpgsqlConnection(connection);
+            await using var database = documents.Storage.Database.CreateConnection();
             await database.OpenAsync();
             await using var command = new NpgsqlCommand(
-                $"select count(*)::int from {schema}.mt_doc_like where (data ->> 'PostId')::uuid = @post",
+                $"select count(*)::int from {documents.Options.Schema.For<Like>()} where (data ->> 'PostId')::uuid = @post",
                 database
             );
             command.Parameters.AddWithValue("post", postId);
@@ -66,24 +62,20 @@ public sealed class PostgresLikeCountWarp(string connection, string schema, Lazy
     }
 
     /// <summary>The stored likes of the post.</summary>
-    private static async Task<IReadOnlyList<Like>> LikesOfPost(
-        string connection,
-        string schema,
-        ISerializer serializer,
-        Guid postId
-    )
+    private static async Task<IReadOnlyList<Like>> LikesOfPost(IDocumentStore documents, Guid postId)
     {
         var likes = new List<Like>();
         try
         {
-            await using var database = new NpgsqlConnection(connection);
+            await using var database = documents.Storage.Database.CreateConnection();
             await database.OpenAsync();
             await using var command = new NpgsqlCommand(
-                $"select data from {schema}.mt_doc_like where (data ->> 'PostId')::uuid = @post",
+                $"select data from {documents.Options.Schema.For<Like>()} where (data ->> 'PostId')::uuid = @post",
                 database
             );
             command.Parameters.AddWithValue("post", postId);
             await using var rows = await command.ExecuteReaderAsync();
+            var serializer = documents.Options.Serializer();
             while (await rows.ReadAsync())
                 likes.Add(
                     await serializer.FromJsonAsync<Like>(rows, 0)

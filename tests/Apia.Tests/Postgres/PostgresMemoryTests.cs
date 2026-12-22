@@ -395,7 +395,7 @@ public sealed class PostgresMemoryTests
         Assert.Contains(
             new StatementPlan(
                 connection,
-                new NpgsqlCommand($"select count(*) from {schema}.mt_doc_post where member_author_id = '{author}'")
+                new NpgsqlCommand($"select count(*) from {schema}.mt_doc_post_ab04df70 where member_author_id = '{author}'")
             ),
             step => step.Contains("Index Only Scan")
         );
@@ -413,6 +413,7 @@ public sealed class PostgresMemoryTests
             options.Connection(connection);
             options.DatabaseSchemaName = schema;
             options.Schema.For<Post>()
+                .DocumentAlias("post_ab04df70")
                 .Identity(post => post.PostId)
                 .Index(post => post.AuthorId);
         }))
@@ -434,6 +435,36 @@ public sealed class PostgresMemoryTests
     }
 
     [SkippableFact]
+    public async Task Branch_Commit_Commits_WhereTheNamesOfTheEntityAreTooLongForPostgres()
+    {
+        var backend = new PostgresTheoryMemory(
+            new PostgresServer()
+        );
+        var blueprint = new EntityBlueprint<InternationalTelecommunicationInfrastructureQuestionnaire>(
+            questionnaire => questionnaire.QuestionnaireId,
+            new EntityIndexes<InternationalTelecommunicationInfrastructureQuestionnaire>(
+                questionnaire => new { questionnaire.ResponsibleDepartmentId, questionnaire.AnsweringDepartmentId },
+                questionnaire => new { questionnaire.ResponsibleDepartmentId, questionnaire.QuestionnaireId }
+            )
+        );
+        // The second memory finds the table and the indexes that the first one made.
+        foreach (var memory in new[] { blueprint.In(backend), blueprint.In(backend) })
+            await memory.CommitOrThrow(branch =>
+                branch.Save(
+                    new InternationalTelecommunicationInfrastructureQuestionnaire(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid())
+                )
+            );
+
+        Assert.Equal(
+            2,
+            await blueprint.In(backend)
+                .Entities<InternationalTelecommunicationInfrastructureQuestionnaire>()
+                .All()
+                .CountAsync()
+        );
+    }
+
+    [SkippableFact]
     public async Task Branch_Commit_WritesToMartensDefaultSchema()
     {
         var connection = new PostgresServer()
@@ -450,7 +481,7 @@ public sealed class PostgresMemoryTests
         await branch.Commit();
         await using var database = NpgsqlDataSource.Create(connection);
         await using var command = database.CreateCommand(
-            $"select count(*) from public.mt_doc_user where id = '{ada.UserId}'"
+            $"select count(*) from public.mt_doc_user_8e03d6be where id = '{ada.UserId}'"
         );
 
         Assert.Equal(1L, await command.ExecuteScalarAsync());
@@ -499,7 +530,7 @@ public sealed class PostgresMemoryTests
         await using var database = NpgsqlDataSource.Create(connection);
         // The document now names another id than its row, so only a search of the row's key finds it.
         await using var command = database.CreateCommand(
-            $"update {schema}.mt_doc_post set data = jsonb_set(data, '{{PostId}}', to_jsonb(gen_random_uuid()))"
+            $"update {schema}.mt_doc_post_ab04df70 set data = jsonb_set(data, '{{PostId}}', to_jsonb(gen_random_uuid()))"
         );
         await command.ExecuteNonQueryAsync();
 
@@ -586,7 +617,7 @@ public sealed class PostgresMemoryTests
         );
         await seedingBranch.Commit();
         await using var database = NpgsqlDataSource.Create(connection);
-        await new InsertDelayTrigger(database, schema, delayMs: 800)
+        await new InsertionDelayingTrigger(database, schema, "mt_doc_user_8e03d6be", delayMs: 800)
             .Create();
 
         Assert.Equal(
@@ -634,7 +665,7 @@ public sealed class PostgresMemoryTests
             $"create table {schema}.prepared (statements bigint); "
             + $"create function {schema}.counted() returns trigger language plpgsql as "
             + $"$$ begin insert into {schema}.prepared select count(*) from pg_prepared_statements; return new; end $$; "
-            + $"create trigger counted before insert on {schema}.mt_doc_user "
+            + $"create trigger counted before insert on {schema}.mt_doc_user_8e03d6be "
             + $"for each row execute function {schema}.counted()"
         );
         await command.ExecuteNonQueryAsync();
@@ -830,18 +861,16 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_IsStale_WhenAPostWasStoredThatAWarpCountsByAStatement()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
-        var schema = $"apia_{Guid.NewGuid():N}";
         var author = Guid.NewGuid();
         var memorizing = new DeterminismVerifyingMemory(
             new PostgresMemory(
-                $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
-                schema,
-                new EmptyWarps()
-                    .With(
-                        new StatementPostCountWarp(connection, schema)
-                    ),
+                $"{new PostgresServer().ConnectionString()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+                $"apia_{Guid.NewGuid():N}",
+                documents =>
+                    new EmptyWarps()
+                        .With(
+                            new StatementPostCountWarp(documents)
+                        ),
                 new EntityBlueprint<Post>(post => post.PostId)
             )
         ).Memorizing();

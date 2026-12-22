@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
 using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
 using Apia.Identity;
 using Apia.Indexes;
 using Apia.Memory.Blobs;
@@ -13,6 +15,7 @@ using Apia.Query;
 using Marten;
 using Marten.Schema;
 using Npgsql;
+using Weasel.Postgresql;
 
 namespace Apia.Postgres;
 
@@ -27,6 +30,13 @@ public sealed class PostgresMemory : MemoryEnvelope
 
     /// <summary>The statements a connection keeps prepared, where the connection string names no number.</summary>
     private const int DEFAULT_PREPARED_STATEMENTS = 32;
+
+    // The most that Marten puts around the alias of an entity: pkey_mt_doc_<alias>_id.
+    private const int MARTEN_AFFIX_LETTERS = 15;
+    private const int DIGEST_DIGITS = 8;
+    // What an alias keeps ahead of its digest, so that Postgres cuts neither the table nor its key.
+    private const int KEPT_ALIAS_LETTERS =
+        PostgresqlIdentifier.DefaultMaxLength - MARTEN_AFFIX_LETTERS - DIGEST_DIGITS - 1;
 
     /// <summary>
     /// A memory in the database at the connection string, in the public schema, which it creates and updates.
@@ -261,6 +271,8 @@ public sealed class PostgresMemory : MemoryEnvelope
             options.DatabaseSchemaName = schema;
             options.Policies.ForAllDocuments(mapping =>
             {
+                // The indexes take their names from the table, so the table is named ahead of them.
+                mapping.Alias = DigestSuffixed(mapping.Alias, $"{mapping.DocumentType}");
                 if (members.TryGetValue(mapping.DocumentType, out var member))
                     mapping.IdMember = member;
                 if (indexMembers.TryGetValue(mapping.DocumentType, out var indexes))
@@ -271,6 +283,21 @@ public sealed class PostgresMemory : MemoryEnvelope
                 }
             });
         });
+
+    /// <summary>The alias, cut where it is long, with a digest of the full name behind it.</summary>
+    private static string DigestSuffixed(string alias, string fullName) =>
+        string.Concat(
+            alias.AsSpan(
+                0,
+                Math.Min(alias.Length, KEPT_ALIAS_LETTERS)
+            ),
+            "_",
+            Convert.ToHexStringLower(
+                SHA256.HashData(
+                    Encoding.UTF8.GetBytes(fullName)
+                )
+            ).AsSpan(0, DIGEST_DIGITS)
+        );
 
     /// <summary>Gives each indexed member a column of its own, wherever one holds it.</summary>
     private static void AddColumns(DocumentMapping mapping, IReadOnlyCollection<IReadOnlyList<MemberInfo>> indexes)
@@ -295,13 +322,16 @@ public sealed class PostgresMemory : MemoryEnvelope
     private static void AddIndexes(DocumentMapping mapping, IReadOnlyCollection<IReadOnlyList<MemberInfo>> indexes)
     {
         foreach (var index in indexes)
-            mapping.Indexes.Add(
-                new ComputedIndex(
-                    mapping,
-                    index.Select(each => new[] { each })
-                        .ToArray()
-                )
+        {
+            var computedIndex = new ComputedIndex(
+                mapping,
+                index.Select(each => new[] { each })
+                    .ToArray()
             );
+            // Marten throws at a name that Postgres would cut.
+            computedIndex.Name = PostgresqlIdentifier.Shorten(computedIndex.Name);
+            mapping.Indexes.Add(computedIndex);
+        }
     }
 
     /// <summary>

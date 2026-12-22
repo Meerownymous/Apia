@@ -771,6 +771,14 @@ var inPostgres = new PostgresMemory(
 );
 ```
 
+A table has the name of its entity and eight digits that stand for the name with its namespace. A warp
+in SQL asks the Marten store for the table ([ADR-0076](docs/adr/0076-an-entity-is-stored-under-its-full-name.md)):
+
+```csharp
+// The table of the likes, such as "shop.mt_doc_like_664886e3".
+var likeTable = documents.Options.Schema.For<Like>();
+```
+
 We can also hand it our own Marten store:
 
 ```csharp

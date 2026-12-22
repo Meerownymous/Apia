@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text;
 using Apia.Memory;
 using Apia.File;
@@ -27,7 +26,7 @@ public sealed class FileCommitLogTests
             await seedingBranch.Save(user);
         await seedingBranch.Commit();
         var indexedBytes = await System.IO.File.ReadAllBytesAsync(
-            Path.Combine(directory, "User.index")
+            Path.Combine(directory, "Apia.Tests.Entities.User.ids")
         );
         var changingBranch = memory.NewBranch();
         await changingBranch.Save(users[500] with { Username = "changed" });
@@ -36,7 +35,7 @@ public sealed class FileCommitLogTests
         Assert.Equal(
             indexedBytes,
             await System.IO.File.ReadAllBytesAsync(
-                Path.Combine(directory, "User.index")
+                Path.Combine(directory, "Apia.Tests.Entities.User.ids")
             )
         );
     }
@@ -338,38 +337,24 @@ public sealed class FileCommitLogTests
         }
     }
 
-    [Fact]
-    public async Task State_HoldsEveryFrameOfAnEarlierVersion_ThoughTheBytesOfAnEntityAreErased()
+    [Theory]
+    [InlineData('F')]
+    [InlineData('G')]
+    public async Task State_Throws_WhereAFrameOfAnEarlierVersionStands(char letter)
     {
         var directory = Directory.CreateDirectory(
             Path.Combine(Path.GetTempPath(), $"apia-log-{Guid.NewGuid():N}")
         ).FullName;
         try
         {
-            var id = Guid.NewGuid();
-            var log = new StringBuilder($"{0:D19}\n");
-            // The version ahead of this one wrote its frames with one checksum over all their bytes.
-            foreach (var (sequence, body) in new[] { (1, "first"), (2, "later") })
-            {
-                var change = $"S\tposts\tPost\t{id:N}\t{Guid.NewGuid():N}\t{body.Length}\n{body}\n";
-                var frame = $"F {sequence:D19} {change.Length:D19}\n{change}";
-                log.Append(
-                    $"{frame}{Convert.ToHexString(
-                        SHA256.HashData(Encoding.UTF8.GetBytes(frame))
-                    )[..32]}\n"
-                );
-            }
-            log.Replace("first", "     ");
+            var change = $"R\tposts\tPost\t{Guid.NewGuid():N}\n";
             await System.IO.File.WriteAllTextAsync(
                 Path.Combine(directory, ".apia.1.log"),
-                log.ToString()
+                $"{0:D19}\n{letter} {1:D19} {change.Length:D19}\n{change}{new string('0', 32)}\n"
             );
-            Assert.Equal(
-                2,
-                (
-                    await new FileCommitLog(directory)
-                        .State()
-                ).Sequence
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                new FileCommitLog(directory)
+                    .State
             );
         }
         finally

@@ -18,17 +18,16 @@ public sealed class PostgresWarpsTests
     [SkippableFact]
     public async Task Results_AnswerTheFeedQuery_WhenRunInTheDiscussion()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
-        var schema = $"apia_{Guid.NewGuid():N}";
         var answeredQueryNames = new List<string>();
         var memory = new PostgresSocialNetworkMemory(
-            connection,
-            schema,
-            new AnsweredQueryNotingWarps(
-                new PostgresWarps(connection, schema),
-                answeredQueryNames
-            )
+            new PostgresServer()
+                .ConnectionString(),
+            $"apia_{Guid.NewGuid():N}",
+            documents =>
+                new AnsweredQueryNotingWarps(
+                    new PostgresWarps(documents),
+                    answeredQueryNames
+                )
         );
         var adaId = Guid.NewGuid();
         var graceId = Guid.NewGuid();
@@ -47,17 +46,16 @@ public sealed class PostgresWarpsTests
     [SkippableFact]
     public async Task Result_AnswersTheLikeCountQuery_WhenRunInTheDiscussion()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
-        var schema = $"apia_{Guid.NewGuid():N}";
         var answeredQueryNames = new List<string>();
         var memory = new PostgresSocialNetworkMemory(
-            connection,
-            schema,
-            new AnsweredQueryNotingWarps(
-                new PostgresWarps(connection, schema),
-                answeredQueryNames
-            )
+            new PostgresServer()
+                .ConnectionString(),
+            $"apia_{Guid.NewGuid():N}",
+            documents =>
+                new AnsweredQueryNotingWarps(
+                    new PostgresWarps(documents),
+                    answeredQueryNames
+                )
         );
         var postId = Guid.NewGuid();
         await new GreetingPost(
@@ -75,17 +73,16 @@ public sealed class PostgresWarpsTests
     [SkippableFact]
     public async Task Result_AnswersTheFollowerCountQuery_WhenRunInTheSocialGraph()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
-        var schema = $"apia_{Guid.NewGuid():N}";
         var answeredQueryNames = new List<string>();
         var memory = new PostgresSocialNetworkMemory(
-            connection,
-            schema,
-            new AnsweredQueryNotingWarps(
-                new PostgresWarps(connection, schema),
-                answeredQueryNames
-            )
+            new PostgresServer()
+                .ConnectionString(),
+            $"apia_{Guid.NewGuid():N}",
+            documents =>
+                new AnsweredQueryNotingWarps(
+                    new PostgresWarps(documents),
+                    answeredQueryNames
+                )
         );
         var adaId = Guid.NewGuid();
         await new Seed<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), adaId))

@@ -16,6 +16,8 @@ public sealed class AuthorPostsPlan(string connection, string schema, Guid autho
             options =>
             {
                 options.AutoCreateSchemaObjects = AutoCreate.None;
+                options.Schema.For<Post>()
+                    .DocumentAlias("post_ab04df70");
                 options.Policies.ForAllDocuments(mapping =>
                 {
                     // Marten asks the policy for documents of its own as well.

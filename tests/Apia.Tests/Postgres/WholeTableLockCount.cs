@@ -13,7 +13,7 @@ public sealed class WholeTableLockCount(string connection, string schema, Func<T
     {
         await using var database = NpgsqlDataSource.Create(connection);
         await using (var analysing = database.CreateCommand(
-            $"analyze {schema}.mt_doc_post, {schema}.mt_doc_revisionpost"
+            $"analyze {schema}.mt_doc_post_ab04df70, {schema}.mt_doc_revisionpost_66a1f4ea"
         ))
             await analysing.ExecuteNonQueryAsync();
         // A serializable transaction that began earlier and runs on keeps the predicate locks of the work after its commit.
