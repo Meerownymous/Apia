@@ -362,7 +362,7 @@ public sealed class PostgresReadAgreementTests
     }
 
     [SkippableFact]
-    public async Task Commit_SavesAnEntity_WhoseIdHasALiveRowAndADeletedOne()
+    public async Task Commit_LeavesOneRow_WhereAnIdHadALiveOneAndADeletedOne()
     {
         using var documents = new ExampleDocumentStore(
             new PostgresServer(),
@@ -383,14 +383,13 @@ public sealed class PostgresReadAgreementTests
         }
         await new Seed<Post>(post with { Content = "rewritten" })
             .Plant(memory);
+        await using var session = documents.LightweightSession();
 
         Assert.Equal(
-            "rewritten",
-            (
-                await memory.Recall()
-                    .Entities<Post>()
-                    .EntityOrThrow(post.PostId)
-            ).Content
+            1,
+            await session.Query<Post>()
+                .Where(stored => stored.MaybeDeleted())
+                .CountAsync()
         );
     }
 }

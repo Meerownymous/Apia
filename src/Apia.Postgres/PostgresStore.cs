@@ -80,12 +80,17 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                     .Concat(removed)
                     .ToArray()
             );
+        if (savesInBulk)
+            await QueueMany(session, identity, mapping, saved);
+        if (removesInBulk)
+            QueueRemoval(session, removed.ToArray());
+        QueueEach(session, identity, savesInBulk ? [] : saved, removesInBulk ? [] : removed);
+        // Marten's upsert leaves the mark of a deletion as it is. Queued behind it, the restoration reads the rows once
+        // they are written. A read ahead of an insert has Postgres refuse commits that save entities of their own.
         if (saved.Count > 0
             && new KeepsDeletedRows(mapping)
                 .Holds()
         )
-            // Marten's upsert leaves the mark of a deletion as it is. Queued ahead of it, the restoration also brings a row
-            // back from a partition of deleted rows, where the upsert would miss it.
             session.QueueOperation(
                 new RowRestoringOperation(
                     mapping,
@@ -93,11 +98,6 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                         .ToArray()
                 )
             );
-        if (savesInBulk)
-            await QueueMany(session, identity, mapping, saved);
-        if (removesInBulk)
-            QueueRemoval(session, removed.ToArray());
-        QueueEach(session, identity, savesInBulk ? [] : saved, removesInBulk ? [] : removed);
     }
 
     /// <summary>Queues the check of the reads, or makes it at once in a store with foreign keys.</summary>

@@ -8,8 +8,7 @@ using Weasel.Postgresql;
 namespace Apia.Postgres;
 
 /// <summary>
-/// The restoration of every soft deleted row among the ids of one table and the session's tenant, except where a live
-/// row has the id.
+/// The restoration of every saved row among the ids of one table and the session's tenant, which takes its deletion away.
 /// </summary>
 public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : IStorageOperation
 {
@@ -18,24 +17,19 @@ public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : I
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
     {
-        var deleted = mapping.Metadata.IsSoftDeleted.Name;
-        // The rows are found and locked through the key, in id order. The index of the deletions would read, and in effect
-        // lock, every deleted row.
+        // Compared this way, the mark keeps its own index out of the plan, which would read every deleted row.
         builder.Append(
-            $"with stored as materialized (select d.id, d.{deleted} as deleted from {mapping.TableName.QualifiedName} d "
-            + "where d.id = any("
+            $"with restored as ({Restoration(mapping)} where d.{mapping.Metadata.IsSoftDeleted.Name} is distinct from false "
+            + "and d.id = any("
         );
         builder.AppendParameter(ids);
         builder.Append(")");
-        ConfineToTenant(builder, session);
-        // A table partitioned by its deletions may hold a live row and a deleted one under one id.
-        builder.Append(
-            $" order by d.id for update), restored as (update {mapping.TableName.QualifiedName} d set {deleted} = false, "
-            + $"{mapping.Metadata.SoftDeletedAt.Name} = null from stored where d.id = stored.id and stored.deleted "
-            + "and not exists (select 1 from stored live where live.id = stored.id and not live.deleted)"
-        );
-        ConfineToTenant(builder, session);
-        builder.Append(" returning d.id) select count(*) from restored");
+        if (mapping.TenancyStyle == TenancyStyle.Conjoined)
+        {
+            builder.Append($" and d.{mapping.Metadata.TenantId.Name} = ");
+            builder.AppendParameter(session.TenantId);
+        }
+        builder.Append(" returning 1) select count(*) from restored");
     }
 
     public void Postprocess(DbDataReader reader, IList<Exception> exceptions)
@@ -48,13 +42,19 @@ public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : I
 
     public OperationRole Role() => OperationRole.Other;
 
-    /// <summary>Confines the statement to the session's tenant, where the documents are held per tenant.</summary>
-    private void ConfineToTenant(ICommandBuilder builder, IMartenSession session)
-    {
-        if (mapping.TenancyStyle == TenancyStyle.Conjoined)
-        {
-            builder.Append($" and d.{mapping.Metadata.TenantId.Name} = ");
-            builder.AppendParameter(session.TenantId);
-        }
-    }
+    /// <summary>The change that leaves the saved row alone under its id, and live.</summary>
+    private static string Restoration(IDocumentType mapping) =>
+        // A table partitioned by its deletions takes a save as a second row, so the deleted one goes.
+        IsPartitionedByDeletion(mapping)
+            ? $"delete from {mapping.TableName.QualifiedName} d"
+            : $"update {mapping.TableName.QualifiedName} d set {mapping.Metadata.IsSoftDeleted.Name} = false, "
+                + $"{mapping.Metadata.SoftDeletedAt.Name} = null";
+
+    /// <summary>Whether the table keeps its deleted rows in a partition of their own.</summary>
+    private static bool IsPartitionedByDeletion(IDocumentType mapping) =>
+        // Marten states its partitions on the class of its mapping alone.
+#pragma warning disable STRICT1022
+        mapping is DocumentMapping { Partitioning: { } partitioning }
+#pragma warning restore STRICT1022
+            && partitioning.Columns.Contains(mapping.Metadata.IsSoftDeleted.Name);
 }
