@@ -13,7 +13,22 @@ public sealed class KeptKindValues : IKindValues
     private const ulong HASH_FACTOR = 0x9E3779B97F4A7C15;
     // A read takes the values without a lock. An add holds the lock of this slot and puts its value into a free place,
     // or replaces the values by a larger copy where they have no room.
-    private readonly ((nint Kind, object Value)[] Values, int Count)[] kept = [([], 0)];
+    private readonly ((nint Kind, object Value)[] Values, int Count)[] kept;
+
+    /// <summary>Values of no kind yet.</summary>
+    public KeptKindValues() : this([])
+    {
+    }
+
+    /// <summary>Values that hold the given one under the handle of its own kind.</summary>
+    public KeptKindValues((nint Kind, object Value) given) : this([given])
+    {
+    }
+
+    private KeptKindValues((nint Kind, object Value)[] given)
+    {
+        kept = [(given, given.Length)];
+    }
 
     public TValue Value<TValue, TState>(TState state, Func<TState, TValue> stateAsValue)
         where TValue : notnull =>

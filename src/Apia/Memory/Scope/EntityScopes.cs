@@ -40,11 +40,18 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
     }
 
     public OneOf<IScope<T>, None> Scope<T>() =>
+        scopes.KeptValue<IScope<T>>()
+            .Match(
+                // C# converts no interface to a union by itself, so the scope found takes FromT0.
+                static own => OneOf<IScope<T>, None>.FromT0(own),
+                _ => BlobsScope<T>()
+            );
+
+    /// <summary>The scope of the blobs of the entity, or None for any other kind.</summary>
+    private OneOf<IScope<T>, None> BlobsScope<T>() =>
         typeof(T).IsAssignableTo(typeof(IBlob<TEntity>))
             ? DetailsScope<T>(scope)
-            // C# converts no interface to a union by itself, so the scope found takes FromT0.
-            : scopes.KeptValue<IScope<T>>()
-                .Match(OneOf<IScope<T>, None>.FromT0, static _ => new None(typeof(T)));
+            : new None(typeof(T));
 
     /// <summary>The scope of a blob, which lets it be where the scope of its details lets them be.</summary>
     private static BlobScope<T> DetailsScope<T>(IScope<TEntity> details) =>

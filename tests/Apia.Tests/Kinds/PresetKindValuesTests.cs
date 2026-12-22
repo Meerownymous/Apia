@@ -54,4 +54,21 @@ public sealed class PresetKindValuesTests
                 .KeptValue<IEnumerable<object>>()
                 .Match(_ => false, none => true)
         );
+
+    [Fact]
+    public void KeptValue_AnswersThePreset_BesideManyOtherKinds()
+    {
+        var values = new PresetKindValues<string>("preset");
+        values.Value(1, static number => number);
+        values.Value(1, static number => (long)number);
+        values.Value(1, static number => (short)number);
+        values.Value(1, static number => (byte)number);
+        values.Value(1, static number => (double)number);
+
+        Assert.Equal(
+            "preset",
+            values.KeptValue<string>()
+                .Match(kept => kept, _ => string.Empty)
+        );
+    }
 }
