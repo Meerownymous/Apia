@@ -3,38 +3,55 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-public sealed class IsRestoredByUpsertTests
+public sealed class IsUpsertedDirectlyTests
 {
     [Fact]
     public void Holds_ForAPlainDocument() =>
         Assert.True(
-            new IsRestoredForPost(_ => { })
+            new IsDirectForPost(_ => { })
                 .Holds()
         );
 
     [Fact]
     public void Holds_WhereTheDocumentFillsAColumn() =>
         Assert.True(
-            new IsRestoredForPost(options =>
+            new IsDirectForPost(options =>
                 options.Schema.For<Post>()
                     .Duplicate(post => post.AuthorId)
             ).Holds()
         );
 
     [Fact]
-    public void Fails_WhereAListenerLooksForTheDocuments() =>
-        Assert.False(
-            new IsRestoredForPost(options =>
-                options.Listeners.Add(
-                    new IdleSessionListener()
-                )
+    public void Holds_ForASoftDeletedDocument() =>
+        Assert.True(
+            new IsDirectForPost(options =>
+                options.Schema.For<Post>()
+                    .SoftDeleted()
+            ).Holds()
+        );
+
+    [Fact]
+    public void Holds_ForTheDocumentOfATenant() =>
+        Assert.True(
+            new IsDirectForPost(options =>
+                options.Schema.For<Post>()
+                    .MultiTenanted()
+            ).Holds()
+        );
+
+    [Fact]
+    public void Holds_WhereAMemberPartsTheTable() =>
+        Assert.True(
+            new IsDirectForPost(options =>
+                options.Schema.For<Post>()
+                    .PartitionOn(post => post.AuthorId, partitions => partitions.ByHash("first", "second"))
             ).Holds()
         );
 
     [Fact]
     public void Fails_WhereMartenComparesTheVersion() =>
         Assert.False(
-            new IsRestoredForPost(options =>
+            new IsDirectForPost(options =>
                 options.Schema.For<Post>()
                     .UseOptimisticConcurrency(true)
             ).Holds()
@@ -43,7 +60,7 @@ public sealed class IsRestoredByUpsertTests
     [Fact]
     public void Fails_WhereMartenCountsRevisions() =>
         Assert.False(
-            new IsRestoredForPost(options =>
+            new IsDirectForPost(options =>
                 options.Schema.For<Post>()
                     .UseNumericRevisions(true)
             ).Holds()
@@ -52,7 +69,7 @@ public sealed class IsRestoredByUpsertTests
     [Fact]
     public void Fails_WhereDeletedRowsHaveAPartition() =>
         Assert.False(
-            new IsRestoredForPost(options =>
+            new IsDirectForPost(options =>
                 options.Schema.For<Post>()
                     .SoftDeletedWithPartitioning()
             ).Holds()
@@ -61,7 +78,7 @@ public sealed class IsRestoredByUpsertTests
     [Fact]
     public void Fails_WhereMartenKeepsTheTimeOfCreation() =>
         Assert.False(
-            new IsRestoredForPost(options =>
+            new IsDirectForPost(options =>
                 options.Schema.For<Post>()
                     .Metadata(metadata => metadata.CreatedAt.Enabled = true)
             ).Holds()
@@ -70,7 +87,7 @@ public sealed class IsRestoredByUpsertTests
     [Fact]
     public void Fails_WhereMartenKeepsHeaders() =>
         Assert.False(
-            new IsRestoredForPost(options =>
+            new IsDirectForPost(options =>
                 options.Schema.For<Post>()
                     .Metadata(metadata => metadata.Headers.Enabled = true)
             ).Holds()
@@ -79,7 +96,7 @@ public sealed class IsRestoredByUpsertTests
     [Fact]
     public void Fails_WhereMartenKeepsACorrelation() =>
         Assert.False(
-            new IsRestoredForPost(options =>
+            new IsDirectForPost(options =>
                 options.Schema.For<Post>()
                     .Metadata(metadata => metadata.CorrelationId.Enabled = true)
             ).Holds()
@@ -88,7 +105,7 @@ public sealed class IsRestoredByUpsertTests
     [Fact]
     public void Fails_WhereMartenKeepsACause() =>
         Assert.False(
-            new IsRestoredForPost(options =>
+            new IsDirectForPost(options =>
                 options.Schema.For<Post>()
                     .Metadata(metadata => metadata.CausationId.Enabled = true)
             ).Holds()
@@ -97,7 +114,7 @@ public sealed class IsRestoredByUpsertTests
     [Fact]
     public void Fails_WhereMartenKeepsTheUser() =>
         Assert.False(
-            new IsRestoredForPost(options =>
+            new IsDirectForPost(options =>
                 options.Schema.For<Post>()
                     .Metadata(metadata => metadata.LastModifiedBy.Enabled = true)
             ).Holds()
@@ -106,7 +123,7 @@ public sealed class IsRestoredByUpsertTests
     [Fact]
     public void Fails_WhereTheTableHasNoClassName() =>
         Assert.False(
-            new IsRestoredForPost(options =>
+            new IsDirectForPost(options =>
                 options.Schema.For<Post>()
                     .Metadata(metadata => metadata.DotNetType.Enabled = false)
             ).Holds()
@@ -115,18 +132,9 @@ public sealed class IsRestoredByUpsertTests
     [Fact]
     public void Fails_WhereAColumnHoldsATime() =>
         Assert.False(
-            new IsRestoredForPost(options =>
+            new IsDirectForPost(options =>
                 options.Schema.For<Post>()
                     .Duplicate(post => post.CreatedAt)
-            ).Holds()
-        );
-
-    [Fact]
-    public void Fails_WhereAColumnHoldsATextAsJson() =>
-        Assert.False(
-            new IsRestoredForPost(options =>
-                options.Schema.For<Post>()
-                    .Duplicate(post => post.Content, "jsonb")
             ).Holds()
         );
 }

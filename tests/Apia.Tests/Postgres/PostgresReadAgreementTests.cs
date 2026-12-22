@@ -489,20 +489,20 @@ public sealed class PostgresReadAgreementTests
     [SkippableTheory]
     [InlineData(1)]
     [InlineData(100)]
-    public async Task Write_RestoresASubclass_WithoutTheMemberOfItsSibling_AsMartenWritesIt(int savedCount)
+    public async Task Write_RestoresASubclass_WhoseMemberIsNamedLikeOneOfItsSibling_AsMartenWritesIt(int savedCount)
     {
         using var documents = new ExampleDocumentStore(
             new PostgresServer(),
             options =>
                 options.Schema.For<Medium>()
                     .Identity(medium => medium.MediumId)
-                    .AddSubClass<Photo>()
+                    .AddSubClass<Reel>()
                     .AddSubClass<Film>()
                     .SoftDeleted()
                     .Duplicate<Film>(film => film.Minutes)
         );
         var changed = Enumerable.Range(0, savedCount)
-            .Select(index => new Photo(Guid.NewGuid()))
+            .Select(index => new Reel(Guid.NewGuid(), "about ninety"))
             .ToArray();
         await using var restoring = documents.LightweightSession("tenant");
         restoring.Store(
@@ -512,14 +512,14 @@ public sealed class PostgresReadAgreementTests
         await restoring.SaveChangesAsync();
         restoring.DeleteWhere<Medium>(_ => true);
         await restoring.SaveChangesAsync();
-        await new PostgresStore<Photo>(restoring, new PhotoIdentity())
+        await new PostgresStore<Reel>(restoring, new ReelIdentity())
             .Write(
                 changed,
                 [],
                 new Reads(new Dictionary<Guid, Guid>(), [])
             );
         await restoring.SaveChangesAsync();
-        var restored = await new StoredRows<Photo>(restoring)
+        var restored = await new StoredRows<Reel>(restoring)
             .ToArrayAsync();
         await using var storing = documents.LightweightSession("tenant");
         storing.HardDeleteWhere<Medium>(_ => true);
@@ -528,7 +528,7 @@ public sealed class PostgresReadAgreementTests
         await storing.SaveChangesAsync();
 
         Assert.Equal(
-            await new StoredRows<Photo>(storing)
+            await new StoredRows<Reel>(storing)
                 .ToArrayAsync(),
             restored
         );

@@ -22,8 +22,8 @@ public sealed class IsDecidedByDatabase(IDocumentSession session)
 #pragma warning disable STRICT1022
         operation switch
         {
-            ReadVerifyingOperation or RowLockingOperation or RowRestoringOperation or ChunkUpsertOperation
-                or RestoringUpsertOperation or IDocumentStorageOperation or IDeletion =>
+            ReadVerifyingOperation or RowLockingOperation or RowRestoringOperation or DirectUpsertOperation
+                or IDocumentStorageOperation or IDeletion =>
                 StandsAlone(
                     session.DocumentStore.Options.FindOrResolveDocumentType(operation.DocumentType)
                 ),

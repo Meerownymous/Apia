@@ -141,11 +141,6 @@ public sealed class PostgresCommit(
         // Where Marten has a say after the batch, the transaction waits for it and takes a round trip more.
         var commitsInBatch = new IsDecidedByDatabase(session)
             .Holds();
-        var writesInBulk = session.PendingChanges.Operations()
-            // Marten tells its operations apart by their class alone.
-#pragma warning disable STRICT1022
-            .Any(operation => operation is ChunkUpsertOperation);
-#pragma warning restore STRICT1022
         // Marten repeats a batch that failed with a deadlock inside the transaction the deadlock has aborted, and throws
         // what comes of that.
         session.QueueOperation(
@@ -168,8 +163,8 @@ public sealed class PostgresCommit(
         catch
         {
             await transaction.DisposeAsync();
-            // A batch in bulk may fail between two rows of one statement, and so may one of an added store.
-            if (!commitsInBatch || writesInBulk)
+            // A batch of an added store may fail between two rows of one statement.
+            if (!commitsInBatch)
                 Forget(connection);
             throw;
         }

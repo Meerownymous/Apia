@@ -5,6 +5,7 @@ status: accepted
 # A bulk save reads each row back by index
 
 Amended by [ADR-0065](0065-a-postgres-commit-reads-by-key.md): the commit rules scans out for its whole transaction.
+Amended by [ADR-0079](0079-a-postgres-save-is-a-statement-of-apia.md): a save is a statement of Apia.
 
 ## Decision
 

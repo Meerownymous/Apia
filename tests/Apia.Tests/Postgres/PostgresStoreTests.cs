@@ -21,6 +21,58 @@ namespace Apia.Tests.Postgres;
 public sealed class PostgresStoreTests
 {
     [SkippableFact]
+    public async Task Commit_OfAPost_ReadsNoRowBack()
+    {
+        var statements = new List<string>();
+        using var documents = new ExampleDocumentStore(
+            new PostgresServer(),
+            options =>
+                options.Logger(
+                    new StatementNotingLogger(statements)
+                )
+        );
+        await new ExamplePostgresMemory(documents)
+            .CommitOrThrow(branch =>
+                branch.Save(
+                    new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch)
+                )
+            );
+
+        Assert.DoesNotContain(statements, statement => statement.StartsWith("select") && statement.Contains("mt_upsert_post("));
+    }
+
+    [SkippableTheory]
+    [InlineData(1)]
+    [InlineData(100)]
+    public async Task Write_ShowsAListenerEachPostOfATenant(int savedCount)
+    {
+        var noted = new List<object>();
+        using var documents = new ExampleDocumentStore(
+            new PostgresServer(),
+            options =>
+            {
+                options.Schema.For<Post>()
+                    .MultiTenanted();
+                options.Listeners.Add(
+                    new SaveNotingListener(noted)
+                );
+            }
+        );
+        await using var session = documents.LightweightSession("tenant");
+        await new PostgresStore<Post>(session, new PostIdentity())
+            .Write(
+                Enumerable.Range(0, savedCount)
+                    .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+                    .ToArray(),
+                [],
+                new Reads(new Dictionary<Guid, Guid>(), [])
+            );
+        await session.SaveChangesAsync();
+
+        Assert.Equal(savedCount, noted.Count);
+    }
+
+    [SkippableFact]
     public async Task Commit_OfAThousandPosts_UpsertsThemInOneStatement()
     {
         var connection = new PostgresServer()
@@ -59,7 +111,7 @@ public sealed class PostgresStoreTests
         statements.Clear();
         await branch.Commit();
 
-        Assert.Single(statements, statement => statement.Contains("mt_upsert_post"));
+        Assert.Single(statements, statement => statement.Contains("mt_doc_post (") && statement.Contains("insert into"));
     }
 
     [SkippableFact]
@@ -102,7 +154,7 @@ public sealed class PostgresStoreTests
         statements.Clear();
         await branch.Commit();
 
-        Assert.Single(statements, statement => statement.Contains("mt_upsert_post"));
+        Assert.Single(statements, statement => statement.Contains("mt_doc_post (") && statement.Contains("insert into"));
     }
 
     [SkippableFact]
@@ -185,7 +237,7 @@ public sealed class PostgresStoreTests
         await using var session = documents.LightweightSession(
             SessionOptions.ForTransaction(transaction)
         );
-        // Ten saves are enough for the connection to keep the plan the upsert function reads a row back with.
+        // Ten saves are enough for the connection to keep the plan of a statement.
         await new PostgresStore<Post>(session, new PostIdentity())
             .Write(
                 Enumerable.Range(0, 10)
@@ -226,13 +278,13 @@ public sealed class PostgresStoreTests
             options.DatabaseSchemaName = schema;
             options.Schema.For<Post>()
                 .Identity(post => post.PostId)
-                .Duplicate(post => post.AuthorId);
+                .Duplicate(post => post.CreatedAt);
         });
         await using (var seeding = documents.LightweightSession())
         {
             seeding.Store(
                 Enumerable.Range(0, 100)
-                    .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"seed-{index}", index, DateTime.UnixEpoch))
+                    .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"seed-{index}", index, new DateTime(2026, 1, 1)))
                     .ToArray()
             );
             await seeding.SaveChangesAsync();
@@ -253,7 +305,7 @@ public sealed class PostgresStoreTests
         await new PostgresStore<Post>(session, new PostIdentity())
             .Write(
                 Enumerable.Range(0, 1000)
-                    .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
+                    .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, new DateTime(2026, 1, 1)))
                     .ToArray(),
                 [],
                 new Reads(new Dictionary<Guid, Guid>(), [])

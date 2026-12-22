@@ -6,6 +6,7 @@ status: accepted
 
 Amended by [ADR-0067](0067-a-postgres-connection-goes-back-unreset.md): a connection goes back unreset.
 Amended by [ADR-0069](0069-postgres-commits-that-wait-together-write-as-one.md): commits that wait together write as one.
+Amended by [ADR-0079](0079-a-postgres-save-is-a-statement-of-apia.md): a bulk write keeps its prepared statements.
 
 ## Decision
 

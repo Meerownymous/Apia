@@ -7,7 +7,6 @@ using Apia.Identity;
 using Apia.Memory.Entities;
 using Apia.Memory.Store;
 using Marten;
-using Marten.Internal.Operations;
 using Marten.Linq.MatchesSql;
 using Marten.Schema;
 using Marten.Storage;
@@ -51,9 +50,6 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     // Marten's session spends time quadratic in the documents it deletes one by one.
     private const int MIN_BULK_REMOVALS = 16;
 
-    /// <summary>The arguments Marten gives the upsert function of every table, in alphabetical order.</summary>
-    private const string DOCUMENT_ARGUMENTS = "doc,docdotnettype,docid,docversion";
-
     /// <summary>The setting that has the rest of a transaction read through keys.</summary>
     private const string KEY_READS = "set local enable_seqscan = off; ";
 
@@ -72,8 +68,10 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         // A removal in bulk alone stays within the subclass of a document hierarchy.
         var removesInBulk = removed.Count >= MIN_BULK_REMOVALS || removed.Count > 0 && mapping.DocumentType != typeof(T);
         var savesInBulk = saved.Count >= MIN_BULK_SAVES;
-        var restoresByUpsert = new IsRestoredByUpsert(session, mapping)
-            .Holds();
+        // A listener looks for the documents among the operations of Marten. Plain ones in bulk were never there.
+        var savesDirectly = (session.Listeners.Count == 0 || savesInBulk && IsPlain(mapping))
+            && new IsUpsertedDirectly(mapping)
+                .Holds();
         // A statement in bulk locks its rows in an order of its own, so the stored rows are locked in id order ahead.
         if (savesInBulk || removesInBulk)
             QueueLocks(
@@ -83,10 +81,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                     .Concat(removed)
                     .ToArray()
             );
-        if (savesInBulk && restoresByUpsert)
-            QueueUpserts(session, identity, saved, chunk => RestoringUpsert(session, identity, mapping, chunk));
-        else if (savesInBulk)
-            await QueueMany(session, identity, mapping, saved);
+        if (savesInBulk)
+            QueueMany(session, identity, mapping, saved, savesDirectly);
         if (removesInBulk)
             QueueRemoval(session, removed.ToArray());
         QueueEach(
@@ -94,17 +90,17 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             identity,
             savesInBulk ? [] : saved,
             removesInBulk ? [] : removed,
-            restoresByUpsert
+            savesDirectly
                 ? entity =>
                     session.QueueOperation(
-                        RestoringUpsert(session, identity, mapping, [entity])
+                        Upsert(identity, mapping, [entity])
                     )
                 : entity => session.Store(entity)
         );
         // Marten's upsert leaves the mark of a deletion as it is. Queued behind it, the restoration reads the rows once
         // they are written. A read ahead of an insert has Postgres refuse commits that save entities of their own.
         if (saved.Count > 0
-            && !restoresByUpsert
+            && !savesDirectly
             && new KeepsDeletedRows(mapping)
                 .Holds()
         )
@@ -163,16 +159,22 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                 string.Empty
             );
 
-    /// <summary>Queues the saves.</summary>
-    private static async Task QueueMany(IDocumentSession session, IIdentity<T> identity, IDocumentType mapping, IReadOnlyCollection<T> saved)
+    /// <summary>Whether the table holds one class, for no tenant.</summary>
+    private static bool IsPlain(IDocumentType mapping) =>
+        mapping.TenancyStyle != TenancyStyle.Conjoined && !mapping.IsHierarchy();
+
+    /// <summary>Queues the saves of a write in bulk.</summary>
+    private static void QueueMany(
+        IDocumentSession session, IIdentity<T> identity, IDocumentType mapping, IReadOnlyCollection<T> saved, bool savesDirectly
+    )
     {
-        // The upsert function reads every row back by a plan the connection keeps. A plan made while the table was small
-        // scans it, so that n saves read n²/2 rows; it is dropped, and planned anew with scans ruled out. The commit rules
-        // them out for its whole transaction, so the setting stays.
-        session.QueueSqlCommand("set local enable_seqscan = off");
-        session.QueueSqlCommand("discard plans");
-        if (await IsFilledFromDocument(session, mapping))
-            QueueUpserts(session, identity, saved, chunk => ChunkUpsert(session, identity, mapping, chunk));
+        // Marten's upsert function reads every row back, and Postgres looks up each row a foreign key refers to, by a plan
+        // the connection keeps. A plan made while the table was small scans it, so that n saves read n²/2 rows; it is
+        // dropped, and planned anew with scans ruled out.
+        if (!savesDirectly || mapping.ForeignKeys.Count > 0)
+            session.QueueSqlCommand("discard plans");
+        if (savesDirectly)
+            QueueUpserts(session, identity, mapping, saved);
         else
             QueueEach(session, identity, saved, [], entity => session.Store(entity));
     }
@@ -216,9 +218,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
 #pragma warning restore STRICT1024
 
     /// <summary>Queues the saves, many to a statement.</summary>
-    private static void QueueUpserts(
-        IDocumentSession session, IIdentity<T> identity, IReadOnlyCollection<T> saved, Func<T[], IStorageOperation> entitiesAsUpsert
-    )
+    private static void QueueUpserts(IDocumentSession session, IIdentity<T> identity, IDocumentType mapping, IReadOnlyCollection<T> saved)
     {
         foreach (var chunk in
             saved.OrderBy(
@@ -230,95 +230,19 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             ).Chunk(MAX_SAVES_PER_STATEMENT)
         )
             session.QueueOperation(
-                entitiesAsUpsert(chunk)
+                Upsert(identity, mapping, chunk)
             );
     }
 
-    /// <summary>The upsert of the entities through Marten's own function.</summary>
-    private static ChunkUpsertOperation ChunkUpsert(
-        IDocumentSession session, IIdentity<T> identity, IDocumentType mapping, T[] saved
-    ) =>
+    /// <summary>The upsert of the entities in one statement.</summary>
+    private static DirectUpsertOperation Upsert(IIdentity<T> identity, IDocumentType mapping, T[] saved) =>
         new(
             mapping,
-            Documents(session, saved),
-            saved.Select(ClassName)
+            saved.Cast<object>()
                 .ToArray(),
             saved.Select(identity.Of)
                 .ToArray()
         );
-
-    /// <summary>The upsert of the entities that restores the soft deleted ones among them.</summary>
-    private static RestoringUpsertOperation RestoringUpsert(
-        IDocumentSession session, IIdentity<T> identity, IDocumentType mapping, T[] saved
-    ) =>
-        new(
-            mapping,
-            Documents(session, saved),
-            saved.Select(ClassName)
-                .ToArray(),
-            saved.Select(entity => Alias(mapping, entity))
-                .ToArray(),
-            saved.Select(identity.Of)
-                .ToArray()
-        );
-
-    /// <summary>The entities as Marten writes them.</summary>
-    private static string[] Documents(IDocumentSession session, T[] saved) =>
-        saved.Select(entity =>
-            session.DocumentStore.Options.Serializer()
-                .ToJson(entity)
-        ).ToArray();
-
-    /// <summary>The name of the entity's class in its hierarchy, empty where the table holds one class.</summary>
-    // Marten records the class of each document, and a store is open to any entity, so the compiler allows for null.
-#pragma warning disable STRICT1022, STRICT1024
-    private static string Alias(IDocumentType mapping, T entity) =>
-        mapping.IsHierarchy()
-            ? mapping.AliasFor(entity!.GetType())
-            : string.Empty;
-#pragma warning restore STRICT1022, STRICT1024
-
-    /// <summary>The name Marten records for the entity, empty where .NET gives it none.</summary>
-    // Marten records the class of each document, and a store is open to any entity, so the compiler allows for null.
-#pragma warning disable STRICT1022, STRICT1024
-    private static string ClassName(T entity) => ClassName(entity!.GetType().FullName);
-#pragma warning restore STRICT1022, STRICT1024
-
-    /// <summary>The full name of a class, empty where .NET gives it none.</summary>
-    private static string ClassName(string? fullName) =>
-        // System.Type answers null for the full name of a class it cannot name.
-#pragma warning disable STRICT1016
-        fullName == null ? string.Empty : fullName;
-#pragma warning restore STRICT1016
-
-    /// <summary>Whether the document alone fills every column of its table, as it does without tenants.</summary>
-    private static async Task<bool> IsFilledFromDocument(IDocumentSession session, IDocumentType mapping) =>
-        mapping.TenancyStyle != TenancyStyle.Conjoined
-            && new HasReadableMembers(mapping)
-                .Holds()
-            && await UpsertsMembersAlone(session, mapping);
-
-    /// <summary>Whether the upsert function the database holds takes the document and its members alone.</summary>
-    private static async Task<bool> UpsertsMembersAlone(IDocumentSession session, IDocumentType mapping)
-    {
-        var query = new NpgsqlCommand(
-            "select array_to_string(p.proargnames, ',') from pg_proc p "
-            + "join pg_namespace n on n.oid = p.pronamespace where n.nspname = @schema and p.proname = @function"
-        );
-        query.Parameters.AddWithValue("schema", mapping.UpsertFunction.Schema);
-        query.Parameters.AddWithValue("function", mapping.UpsertFunction.Name);
-        await using var rows = await session.ExecuteReaderAsync(query);
-        return await rows.ReadAsync()
-            && rows.GetString(0)
-                .Split(',')
-                .ToHashSet()
-                .SetEquals(
-                    DOCUMENT_ARGUMENTS.Split(',')
-                        .Concat(
-                            mapping.DuplicatedFields.Select(field => $"arg_{field.ColumnName}")
-                        )
-                );
-    }
 
     /// <summary>The query narrowed by every condition.</summary>
     private static IQueryable<T> Narrowed(
