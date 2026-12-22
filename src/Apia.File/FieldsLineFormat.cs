@@ -7,7 +7,7 @@ public sealed class FieldsLineFormat() : LineFormatEnvelope<IReadOnlyList<string
     fields =>
         string.Join(
             '\t',
-            fields.Select(Escaped)
+            fields.Any(NeedsEscaping) ? fields.Select(Escaped) : fields
         ),
     line =>
         line.Contains(ESCAPE_CHARACTER)
@@ -29,6 +29,12 @@ public sealed class FieldsLineFormat() : LineFormatEnvelope<IReadOnlyList<string
             .Replace("\t", "\u001bt")
             .Replace("\n", "\u001bn")
             .Replace("\r", "\u001br");
+
+    /// <summary>Whether the field holds an escape character, a tab or a line break.</summary>
+    // One look at a field in place of four, for a merge can write a line for each of many thousand entities.
+    private static bool NeedsEscaping(string field) =>
+        field.AsSpan()
+            .IndexOfAny("\u001b\t\n\r") >= 0;
 
     /// <summary>The fields these escaped ones spell, or <see cref="None"/> where an escape has no known letter.</summary>
     private static OneOf<IReadOnlyList<string>, None> Unescaped(IReadOnlyList<string> escapedFields) =>

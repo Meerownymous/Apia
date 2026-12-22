@@ -88,7 +88,8 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         System.IO.File.Exists(
             RecordPath(directory)
         )
-            ? visible.Run(() => Finish(directory))
+            // An earlier run left this record, so each of its lines is read ahead of the first move.
+            ? visible.Run(() => Finish(directory, _ => true))
             : Task.CompletedTask;
 
     /// <summary>Appends the change set to the log, what it replaces left to the next empty publication.</summary>
@@ -248,11 +249,12 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         // Once recorded, the staged files belong to the record: a move that fails here leaves them to be moved later,
         // and discarding deletes none of them.
         Clear(staged);
-        await visible.Run(() => Finish(directory));
+        // The lines written just now name steps, and readers wait for the moves. So the lines of the moves alone are read.
+        await visible.Run(() => Finish(directory, line => line.StartsWith('M')));
     }
 
     /// <summary>The moves the record names, carried out; an incomplete record is discarded with its files.</summary>
-    private static async Task<IReadOnlyCollection<PendingMove>> Finish(string directory) =>
+    private static async Task<IReadOnlyCollection<PendingMove>> Finish(string directory, Func<string, bool> isRead) =>
         System.IO.File.Exists(
             RecordPath(directory)
         )
@@ -260,13 +262,19 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
                 directory,
                 await System.IO.File.ReadAllLinesAsync(
                     RecordPath(directory)
-                )
+                ),
+                isRead
             )
             : [];
 
     /// <summary>The moves carried out for this record, none where the record is incomplete.</summary>
-    private static IReadOnlyCollection<PendingMove> Finished(string directory, IReadOnlyCollection<string> recordedLines) =>
-        recordedLines.LastOrDefault() == COMPLETE_MARK ? Moved(directory, recordedLines) : Discarded(directory, recordedLines);
+    private static IReadOnlyCollection<PendingMove> Finished(string directory, IReadOnlyCollection<string> recordedLines, Func<string, bool> isRead) =>
+        recordedLines.LastOrDefault() == COMPLETE_MARK
+            ? Moved(
+                directory,
+                recordedLines.Where(isRead)
+            )
+            : Discarded(directory, recordedLines);
 
     /// <summary>The empty list of moves, once the files of an incomplete record and the record are gone.</summary>
     private static IReadOnlyCollection<PendingMove> Discarded(string directory, IEnumerable<string> recordedLines)
@@ -286,7 +294,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         return [];
     }
 
-    /// <summary>The moves of a complete record, carried out; a line that names no step throws ahead of them.</summary>
+    /// <summary>The moves among these lines of a complete record, carried out; a line that names no step throws ahead of them.</summary>
     private static IReadOnlyCollection<PendingMove> Moved(string directory, IEnumerable<string> recordedLines)
     {
         var moves = Moves(

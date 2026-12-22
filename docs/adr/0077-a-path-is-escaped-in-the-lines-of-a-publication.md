@@ -10,8 +10,8 @@ On the file backend one format writes every line of the commit log, the publicat
 steps.
 
 - A field may hold any text. Tabs and line breaks in it are escaped.
-- A line that names no change or step throws `InvalidOperationException`. A complete record is read whole before its
-  first move, and it stays where it is.
+- A line that names no change or step throws `InvalidOperationException`. A complete record that an earlier run left
+  is read whole before its first move, and it stays where it is.
 - An incomplete record is discarded.
 
 This amends [ADR-0019](0019-a-file-commit-appends-what-it-changed.md) and
@@ -40,3 +40,8 @@ a line into too many fields, and the reader skipped it. A carriage return lost e
 - A tab stands between two fields, and a newline ends a line.
 - The escape is the control character U+001B, followed by a letter: `e` for itself, `t` for a tab, `n` for a newline,
   `r` for a carriage return.
+
+## Measured
+
+Every second of 50 000 posts deleted in one commit, so 25 000 erasures go into the record. Release, macOS, 20 runs
+each, median: 213 ms before, 230 ms after. Commits a second at 1, 8 and 64 writers stay as they were.
