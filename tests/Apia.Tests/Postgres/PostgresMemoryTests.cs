@@ -617,7 +617,7 @@ public sealed class PostgresMemoryTests
         );
         await seedingBranch.Commit();
         await using var database = NpgsqlDataSource.Create(connection);
-        await new InsertDelayTrigger(database, schema, "mt_doc_user_8e03d6be", delayMs: 800)
+        await new InsertionDelayTrigger(database, schema, "mt_doc_user_8e03d6be", delayMs: 800)
             .Create();
 
         Assert.Equal(

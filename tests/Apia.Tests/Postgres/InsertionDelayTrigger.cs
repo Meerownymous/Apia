@@ -3,7 +3,7 @@ using Npgsql;
 namespace Apia.Tests.Postgres;
 
 /// <summary>A trigger that makes each insert into the table of the schema take the given time.</summary>
-public sealed class InsertDelayTrigger(NpgsqlDataSource database, string schema, string table, int delayMs) : ITrigger
+public sealed class InsertionDelayTrigger(NpgsqlDataSource database, string schema, string table, int delayMs) : ITrigger
 {
     public async Task Create()
     {
