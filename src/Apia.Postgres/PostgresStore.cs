@@ -53,6 +53,9 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// <summary>The arguments Marten gives the upsert function of every table, in alphabetical order.</summary>
     private const string DOCUMENT_ARGUMENTS = "doc,docdotnettype,docid,docversion";
 
+    /// <summary>The setting that has the rest of a transaction read through keys.</summary>
+    private const string KEY_READS = "set local enable_seqscan = off; ";
+
     /// <summary>Queues the saves and the removals in the session, resting on the reads.</summary>
     private static async Task Write(
         IDocumentSession session,
@@ -97,9 +100,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         QueueEach(session, identity, savesInBulk ? [] : saved, removesInBulk ? [] : removed);
     }
 
-    /// <summary>
-    /// Queues the check of the reads, or throws DBConcurrencyException at once where foreign keys sort the batch.
-    /// </summary>
+    /// <summary>Queues the check of the reads, or makes it at once in a store with foreign keys.</summary>
     private static async Task Verify(IDocumentSession session, IDocumentType mapping, Reads reads)
     {
         // Marten sorts a batch over tables that refer to each other, its deletions first. A check in it would take a
@@ -109,10 +110,13 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         )
             Refuse(
                 reads,
+                // A scan of a small table would lock all of it, as the settings of the batch come too late for this read.
                 await Stored(
                     session,
+                    mapping,
                     new ReadIds(reads)
-                        .ToArray()
+                        .ToArray(),
+                    KEY_READS
                 )
             );
         else
@@ -135,7 +139,12 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     private static async Task<IReadOnlyDictionary<Guid, Guid>> Versions(IDocumentSession session, Guid[] ids) =>
         ids.Length == 0
             ? new Dictionary<Guid, Guid>()
-            : await Stored(session, ids);
+            : await Stored(
+                session,
+                await Mapping(session),
+                ids,
+                string.Empty
+            );
 
     /// <summary>Queues the saves.</summary>
     private static async Task QueueMany(IDocumentSession session, IIdentity<T> identity, IDocumentType mapping, IReadOnlyCollection<T> saved)
@@ -364,13 +373,13 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             : new NotFound(id);
     }
 
-    /// <summary>The column that names the class of each document, empty where the table holds one class.</summary>
+    /// <summary>The column that names the kind of each document, empty where the table holds one kind.</summary>
     private static string KindColumn(IDocumentType mapping) =>
         mapping.IsHierarchy()
             ? $", d.{mapping.Metadata.DocumentType.Name}"
             : string.Empty;
 
-    /// <summary>The class the row was stored as.</summary>
+    /// <summary>The kind the row was stored as.</summary>
     private static Type StoredKind(IDocumentType mapping, DbDataReader rows) =>
         mapping.IsHierarchy()
             ? mapping.TypeFor(
@@ -378,12 +387,13 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             )
             : typeof(T);
 
-    /// <summary>The version each id is stored at, for the session's tenant.</summary>
-    private static async Task<IReadOnlyDictionary<Guid, Guid>> Stored(IDocumentSession session, Guid[] ids)
+    /// <summary>The version each id is stored at, for the session's tenant, read under the settings.</summary>
+    private static async Task<IReadOnlyDictionary<Guid, Guid>> Stored(
+        IDocumentSession session, IDocumentType mapping, Guid[] ids, string settings
+    )
     {
-        var mapping = await Mapping(session);
         var query = new NpgsqlCommand(
-            $"select d.id, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d "
+            $"{settings}select d.id, d.{mapping.Metadata.Version.Name} from {mapping.TableName.QualifiedName} d "
             + $"where d.id = any(@ids){Tenanted(mapping)}{FilterClauses(mapping)}"
         );
         query.Parameters.AddWithValue("ids", ids);
@@ -402,7 +412,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             ? $" and d.{mapping.Metadata.TenantId.Name} = @tenant"
             : string.Empty;
 
-    /// <summary>The clauses that let pass the documents Marten's own queries give, whatever their tenant.</summary>
+    /// <summary>The clauses that leave out what Marten's own queries leave out, tenants aside.</summary>
     private static string FilterClauses(IDocumentType mapping) =>
         string.Concat(
             new MartenFilterClauses(mapping, typeof(T))

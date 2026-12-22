@@ -8,35 +8,33 @@ using Weasel.Postgresql;
 namespace Apia.Postgres;
 
 /// <summary>
-/// The restoration of every soft deleted row among the ids of one table and the session's tenant, save where a live row
-/// has the id.
+/// The restoration of every soft deleted row among the ids of one table and the session's tenant, except where a live
+/// row has the id.
 /// </summary>
 public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : IStorageOperation
 {
-    // Marten's interface asks for the property. Where foreign keys sort a batch, it keeps the restoration behind the
-    // writes of the tables this one refers to.
+    // Marten's interface asks for the property; it names the entities whose table is restored.
     public Type DocumentType => mapping.DocumentType;
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
     {
         var deleted = mapping.Metadata.IsSoftDeleted.Name;
-        var tenant = mapping.Metadata.TenantId.Name;
-        var isTenanted = mapping.TenancyStyle == TenancyStyle.Conjoined;
+        // The rows are found and locked through the key, in id order. The index of the deletions would read, and in effect
+        // lock, every deleted row.
         builder.Append(
-            $"with restored as (update {mapping.TableName.QualifiedName} d set {deleted} = false, "
-            + $"{mapping.Metadata.SoftDeletedAt.Name} = null where d.{deleted} = true and d.id = any("
+            $"with stored as materialized (select d.id, d.{deleted} as deleted from {mapping.TableName.QualifiedName} d "
+            + "where d.id = any("
         );
         builder.AppendParameter(ids);
+        builder.Append(")");
+        ConfineToTenant(builder, session);
         // A table partitioned by its deletions may hold a live row and a deleted one under one id.
         builder.Append(
-            $") and not exists (select 1 from {mapping.TableName.QualifiedName} live "
-            + $"where live.id = d.id and live.{deleted} = false{(isTenanted ? $" and live.{tenant} = d.{tenant}" : string.Empty)})"
+            $" order by d.id for update), restored as (update {mapping.TableName.QualifiedName} d set {deleted} = false, "
+            + $"{mapping.Metadata.SoftDeletedAt.Name} = null from stored where d.id = stored.id and stored.deleted "
+            + "and not exists (select 1 from stored live where live.id = stored.id and not live.deleted)"
         );
-        if (isTenanted)
-        {
-            builder.Append($" and d.{tenant} = ");
-            builder.AppendParameter(session.TenantId);
-        }
+        ConfineToTenant(builder, session);
         builder.Append(" returning d.id) select count(*) from restored");
     }
 
@@ -49,4 +47,14 @@ public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : I
         Task.CompletedTask;
 
     public OperationRole Role() => OperationRole.Other;
+
+    /// <summary>Confines the statement to the session's tenant, where the documents are held per tenant.</summary>
+    private void ConfineToTenant(ICommandBuilder builder, IMartenSession session)
+    {
+        if (mapping.TenancyStyle == TenancyStyle.Conjoined)
+        {
+            builder.Append($" and d.{mapping.Metadata.TenantId.Name} = ");
+            builder.AppendParameter(session.TenantId);
+        }
+    }
 }
