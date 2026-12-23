@@ -1,4 +1,8 @@
+using Apia.File;
 using Apia.Memory;
+using Apia.Postgres;
+using Apia.Ram;
+using Npgsql;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Timelines.Backend;
@@ -9,6 +13,9 @@ namespace Timelines.Web;
 /// <summary>The timelines of the memory as a website at the given URL, which takes every visitor's name on trust.</summary>
 public sealed class TimelineSite : SiteEnvelope
 {
+    private const string SCHEMA = "timelines";
+    private const int POOL_SIZE = 12;
+
     /// <summary>The timelines at the given URL, built when the site opens.</summary>
     public TimelineSite(IMemory memory, Func<DateTime> now, string url)
         : this(
@@ -49,13 +56,38 @@ public sealed class TimelineSite : SiteEnvelope
     private static IMemory Kept(string[] arguments) =>
         arguments switch
         {
-            [] => new RamTimelineMemory(),
-            ["--files", var directory] => new FileTimelineMemory(directory),
-            ["--postgres", var connection] => new PostgresTimelineMemory(connection, "timelines"),
+            [] =>
+                new RamMemory(
+                    new TimelineBlueprint(new RamContents())
+                ),
+            ["--files", var directory] =>
+                new FileMemory(
+                    directory,
+                    new TimelineBlueprint(
+                        new FileContents(
+                            Path.Combine(directory, "contents")
+                        )
+                    )
+                ),
+            ["--postgres", var connection] =>
+                new PostgresMemory(
+                    Pooled(connection),
+                    SCHEMA,
+                    new TimelineBlueprint(
+                        new PostgresContents(
+                            Pooled(connection),
+                            SCHEMA
+                        )
+                    )
+                ),
             _ => throw new ArgumentException(
                 "Start with no arguments, with --files <directory> or with --postgres <connection string>."
             )
         };
+
+    /// <summary>The connection string with a bounded pool.</summary>
+    private static string Pooled(string connection) =>
+        new NpgsqlConnectionStringBuilder(connection) { MaxPoolSize = POOL_SIZE }.ConnectionString;
 
     private static WebApplication Application(IMemory memory, Func<DateTime> now, string url)
     {

@@ -8,6 +8,9 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Timelines\Timelines.csproj" />
+        <ProjectReference Include="..\..\src\Apia.Ram\Apia.Ram.csproj" />
+        <ProjectReference Include="..\..\src\Apia.File\Apia.File.csproj" />
+        <ProjectReference Include="..\..\src\Apia.Postgres\Apia.Postgres.csproj" />
     </ItemGroup>
 
     <!-- The page travels with the build, so that every host of the site finds it beside the assemblies. -->
