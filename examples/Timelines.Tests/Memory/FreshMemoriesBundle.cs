@@ -1,6 +1,4 @@
-using Apia.File;
-using Apia.Postgres;
-using Apia.Ram;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Backends;
 using Timelines.Memory;
 
@@ -8,17 +6,6 @@ namespace Timelines.Tests.Memory;
 
 /// <summary>Fresh memories of timelines on every backend.</summary>
 public sealed class FreshMemoriesBundle()
-    : FreshMemoriesBundleEnvelope(
-        () => new RamMemory(new TimelineBlueprint()),
-        directory =>
-            new FileMemory(
-                directory,
-                new TimelineBlueprint()
-            ),
-        (connection, schema) =>
-            new PostgresMemory(
-                connection,
-                schema,
-                new TimelineBlueprint()
-            )
+    : EnumerableEnvelope<object[]>(
+        new FreshMemoriesPerBackend(new TimelineBlueprint())
     );

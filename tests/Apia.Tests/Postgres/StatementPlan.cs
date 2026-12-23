@@ -1,4 +1,4 @@
-using System.Collections;
+using Apia.Test.Shared;
 using Npgsql;
 
 namespace Apia.Tests.Postgres;
@@ -7,9 +7,12 @@ namespace Apia.Tests.Postgres;
 /// The steps of the Postgres plan for the statement, one line each, without a scan of the whole table where another way
 /// is open.
 /// </summary>
-public sealed class StatementPlan(string connection, NpgsqlCommand statement) : IEnumerable<string>
+public sealed class StatementPlan(string connection, NpgsqlCommand statement)
+    : EnumerableEnvelope<string>(
+        Steps(connection, statement)
+    )
 {
-    public IEnumerator<string> GetEnumerator()
+    private static IEnumerable<string> Steps(string connection, NpgsqlCommand statement)
     {
         using var database = NpgsqlDataSource.Create(connection);
         using var opened = database.OpenConnection();
@@ -22,6 +25,4 @@ public sealed class StatementPlan(string connection, NpgsqlCommand statement) : 
         while (reader.Read())
             yield return reader.GetString(0);
     }
-
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
