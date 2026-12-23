@@ -7,7 +7,6 @@ using Apia.Memory.Store;
 using Apia.Memory;
 using Apia.Postgres;
 using Apia.Query;
-using Apia.Ram;
 using Apia.Test.Shared.Databases;
 using Apia.Test.Shared.Seeding;
 using Apia.Test.Shared.Theories;
@@ -89,7 +88,7 @@ public sealed class PostgresMemoryTests
                 $"apia_{Guid.NewGuid():N}",
                 new EntityBlueprint<Poster>(
                     new AsIdentity<Poster>(poster => poster.PosterId),
-                    new BlobFeature(new RamContents())
+                    new BlobFeature()
                 )
             )
         ).NewBranch();

@@ -1,4 +1,7 @@
+using Apia.File;
+using Apia.Postgres;
 using Apia.Query;
+using Apia.Ram;
 using Apia.Test.Shared.Backends;
 using SocialNetwork.Backend;
 
@@ -9,15 +12,20 @@ namespace SocialNetwork.Tests.Backend;
 /// </summary>
 public sealed class FreshMemoriesBundle()
     : FreshMemoriesBundleEnvelope(
-        () => new RamSocialNetworkMemory(),
-        directory => new FileSocialNetworkMemory(directory),
+        () => new RamMemory(new SocialNetworkBlueprint()),
+        directory =>
+            new FileMemory(
+                directory,
+                new SocialNetworkBlueprint()
+            ),
         (connection, schema) =>
-            new PostgresSocialNetworkMemory(
+            new PostgresMemory(
                 connection,
                 schema,
                 documents =>
                     new AnswerVerifyingWarps(
                         new PostgresWarps(documents)
-                    )
+                    ),
+                new SocialNetworkBlueprint()
             )
     );

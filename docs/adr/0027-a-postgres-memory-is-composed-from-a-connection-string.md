@@ -41,7 +41,7 @@ Commits waiting for a new table held every connection of the pool.
 - A hand-written `IIdentity<T>` names no member. This memory refuses it with `InvalidOperationException`; Ram and File
   save it.
 - A query that reads while it streams holds two connections. The default pool carries 16 such queries.
-- Each memory holds a pool of its own: a stock server's 100 connections serve four.
+- Memories hold a pool, `PostgresContents` from a connection string another: stock servers carry four pools.
 - Behind a pooler without prepared statements: `Max Auto Prepare=0`.
 - Amends [ADR-0003](0003-memory-is-constructed.md), [ADR-0005](0005-every-backend-behaves-the-same.md),
   [ADR-0014](0014-an-id-of-all-zeroes-identifies-nothing.md) and

@@ -18,6 +18,7 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
     : MemoryEnvelope(
         new ImprintedMemory(
             warps,
+            new RamContents(),
             (identities, indexes) =>
                 StoreMemory(
                     identities,

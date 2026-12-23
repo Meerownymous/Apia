@@ -13,24 +13,24 @@ namespace Apia.Tests.Backend;
 /// <summary>Memories in the process, posts kept by a store of their own.</summary>
 public sealed class PostStoreRamMemories : IFreshMemories
 {
-    public IMemory Memory(IWarps warps) => Memory(warps, new RamContents());
+    public IMemory Memory(IWarps warps) => Memory(warps, Array.Empty<IFeature>());
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
         ExampleMemory(
             warps,
-            new RamContents(),
+            new BlobFeature(),
             PostStore()
                 .With(_ => store),
             []
         );
 
-    public IMemory Memory(IWarps warps, IContents contents) => ExampleMemory(warps, contents, PostStore(), []);
+    public IMemory Memory(IWarps warps, IContents contents) => ExampleMemory(warps, new BlobFeature(contents), PostStore(), []);
 
-    public IMemory Memory(IWarps warps, IFeature[] postFeatures) => ExampleMemory(warps, new RamContents(), PostStore(), postFeatures);
+    public IMemory Memory(IWarps warps, IFeature[] postFeatures) => ExampleMemory(warps, new BlobFeature(), PostStore(), postFeatures);
 
     private static IMemory ExampleMemory(
         IWarps warps,
-        IContents contents,
+        IFeature blobs,
         IChangeStagingStores<IWritingChangeSet> changeStagingStores,
         IFeature[] postFeatures
     ) =>
@@ -38,7 +38,7 @@ public sealed class PostStoreRamMemories : IFreshMemories
             new RamMemory(
                 warps,
                 changeStagingStores,
-                new ExampleBlueprint(contents, postFeatures)
+                new ExampleBlueprint(blobs, postFeatures)
             )
         );
 

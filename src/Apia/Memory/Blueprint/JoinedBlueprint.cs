@@ -1,5 +1,6 @@
 using Apia.Identity;
 using Apia.Indexes;
+using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Counts;
 using Apia.Memory.Store;
 
@@ -27,8 +28,8 @@ public sealed class JoinedBlueprint(params IBlueprint[] given) : IBlueprint
                 .ToArray()
         );
 
-    public IMemory Imprinted(IMemory memory) =>
-        given.Aggregate(memory, (imprinted, each) => each.Imprinted(imprinted));
+    public IMemory Imprinted(IMemory memory, IContents contents) =>
+        given.Aggregate(memory, (imprinted, each) => each.Imprinted(imprinted, contents));
 
     public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
         feature.Value

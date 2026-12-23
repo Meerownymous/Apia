@@ -710,7 +710,15 @@ indexed member gets a column of its own, so a warp counts by the index alone. De
 ### Blobs
 
 If we want to save raw data of any size, such as a picture, we create a blob. We call the entity that
-describes it the details.
+describes it the details. The blueprint says which entity has blobs, and stays the same on every backend:
+
+```csharp
+// A poster has a picture beside it.
+new EntityBlueprint<Poster>(poster => poster.PosterId)
+    .WithBlobs()
+```
+
+We save and read the picture together with its details:
 
 ```csharp
 // We save a picture together with its details.
@@ -730,8 +738,27 @@ var nightly = recall.Entities<Poster>()
     .Matching(each => each.Title == "Night");
 ```
 
-We read and search the details like every other entity. With the `BlobFeature` we say where the raw data lies. Details:
-[ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md).
+We read and search the details like every other entity. Each memory brings a place for the raw data, its contents:
+
+| Memory | Where the raw data lies |
+|---|---|
+| `RamMemory` | In the process |
+| `FileMemory` | In the folder `contents` of its directory |
+| `PostgresMemory` | In a table of its schema |
+
+If we want the raw data elsewhere, we name the contents ourselves. On Postgres we do so if many people stream
+large files at once, for each stream holds a connection of the memory:
+
+```csharp
+new EntityBlueprint<Poster>(poster => poster.PosterId)
+    .WithBlobs(
+        // Ten connections at most, in a pool of their own.
+        new PostgresContents(connection, "shop", poolSize: 10)
+    )
+```
+
+Details: [ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md),
+[ADR-0083](docs/adr/0083-a-memory-brings-the-contents-of-its-blobs.md).
 
 ### A seldom written entity is read once
 

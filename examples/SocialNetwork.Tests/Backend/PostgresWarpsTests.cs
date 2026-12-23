@@ -1,6 +1,7 @@
 using Apia;
 using Apia.Memory;
 using Apia.Memory.Scope;
+using Apia.Postgres;
 using Apia.Test.Shared.Databases;
 using Apia.Test.Shared.Seeding;
 using SocialNetwork.Backend;
@@ -19,7 +20,7 @@ public sealed class PostgresWarpsTests
     public async Task Results_AnswerTheFeedQuery_WhenRunInTheDiscussion()
     {
         var answeredQueryNames = new List<string>();
-        var memory = new PostgresSocialNetworkMemory(
+        var memory = new PostgresMemory(
             new PostgresServer()
                 .ConnectionString(),
             $"apia_{Guid.NewGuid():N}",
@@ -27,7 +28,8 @@ public sealed class PostgresWarpsTests
                 new AnsweredQueryNotingWarps(
                     new PostgresWarps(documents),
                     answeredQueryNames
-                )
+                ),
+            new SocialNetworkBlueprint()
         );
         var adaId = Guid.NewGuid();
         var graceId = Guid.NewGuid();
@@ -50,10 +52,12 @@ public sealed class PostgresWarpsTests
         var graceId = Guid.NewGuid();
         var alanId = Guid.NewGuid();
         var visiblePostId = Guid.NewGuid();
-        var memory = new PostgresSocialNetworkMemory(
+        var memory = new PostgresMemory(
             new PostgresServer()
                 .ConnectionString(),
-            $"apia_{Guid.NewGuid():N}"
+            $"apia_{Guid.NewGuid():N}",
+            documents => new PostgresWarps(documents),
+            new SocialNetworkBlueprint()
         );
         await new Scenario(
             new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
@@ -82,10 +86,12 @@ public sealed class PostgresWarpsTests
     {
         var adaId = Guid.NewGuid();
         var graceId = Guid.NewGuid();
-        var memory = new PostgresSocialNetworkMemory(
+        var memory = new PostgresMemory(
             new PostgresServer()
                 .ConnectionString(),
-            $"apia_{Guid.NewGuid():N}"
+            $"apia_{Guid.NewGuid():N}",
+            documents => new PostgresWarps(documents),
+            new SocialNetworkBlueprint()
         );
         await new Scenario(
             new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),

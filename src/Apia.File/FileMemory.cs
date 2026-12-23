@@ -20,6 +20,9 @@ public sealed class FileMemory(
     : MemoryEnvelope(
         new ImprintedMemory(
             warps,
+            new FileContents(
+                Path.Combine(directory, CONTENTS_DIRECTORY_NAME)
+            ),
             (identities, indexes) =>
                 StoreMemory(
                     directory,
@@ -34,6 +37,7 @@ public sealed class FileMemory(
 {
     private const string TURN_FILE_NAME = ".apia.turn";
     private const string VISIBLE_FILE_NAME = ".apia.visible";
+    private const string CONTENTS_DIRECTORY_NAME = "contents";
 
     /// <summary>A memory under the directory whose queries answer by themselves.</summary>
     public FileMemory(string directory, params IBlueprint[] blueprints)

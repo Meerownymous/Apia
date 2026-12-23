@@ -1,6 +1,5 @@
 using Apia.Memory.Blobs;
 using Apia.Memory.Blueprint;
-using Apia.Ram;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
 using Xunit;
@@ -92,7 +91,7 @@ public sealed class TextTests
         var branch = memories.Memory(
             new EntityBlueprint<Note>(
                 note => note.NoteId,
-                new BlobFeature(new RamContents())
+                new BlobFeature()
             )
         ).NewBranch();
 

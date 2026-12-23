@@ -1,4 +1,5 @@
 using Apia.Identity;
+using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Counts;
 using Apia.Memory.Store;
 
@@ -13,8 +14,8 @@ public sealed class JoinedFeature(params IFeature[] given) : IFeature
                 .ToArray()
         );
 
-    public IMemory Imprinted<T>(IIdentities identities, IMemory memory) =>
-        given.Aggregate(memory, (imprinted, each) => each.Imprinted<T>(identities, imprinted));
+    public IMemory Imprinted<T>(IIdentities identities, IMemory memory, IContents contents) =>
+        given.Aggregate(memory, (imprinted, each) => each.Imprinted<T>(identities, imprinted, contents));
 
     public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
         given.Length == 0

@@ -26,13 +26,14 @@ public sealed class ImprintedMemoryTests
                     .With(
                         new GivenAllPostsWarp(answer)
                     ),
+                new RamContents(),
                 (_, _) =>
                     new DeterminismVerifyingMemory(
                         new RamMemory(new ExampleBlueprint())
                     ),
                 new EntityBlueprint<Poster>(
                     poster => poster.PosterId,
-                    new BlobFeature(new RamContents())
+                    new BlobFeature()
                 )
             ).Aggregate(new AllPostsQuery())
                 .ToListAsync()
@@ -45,6 +46,7 @@ public sealed class ImprintedMemoryTests
         var statedIdentities = new List<IIdentities>();
         new ImprintedMemory(
             new EmptyWarps(),
+            new RamContents(),
             (identities, _) =>
             {
                 statedIdentities.Add(identities);
@@ -72,6 +74,7 @@ public sealed class ImprintedMemoryTests
         var statedIndexes = new List<IIndexes>();
         new ImprintedMemory(
             new EmptyWarps(),
+            new RamContents(),
             (_, indexes) =>
             {
                 statedIndexes.Add(indexes);
@@ -108,6 +111,7 @@ public sealed class ImprintedMemoryTests
         var statedIdentities = new List<IIdentities>();
         var memory = new ImprintedMemory(
             new EmptyWarps(),
+            new RamContents(),
             (identities, _) =>
             {
                 statedIdentities.Add(identities);
@@ -129,6 +133,7 @@ public sealed class ImprintedMemoryTests
         var statedIdentities = new List<IIdentities>();
         var _ = new ImprintedMemory(
             new EmptyWarps(),
+            new RamContents(),
             (identities, _) =>
             {
                 statedIdentities.Add(identities);

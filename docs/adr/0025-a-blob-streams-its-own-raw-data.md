@@ -6,6 +6,7 @@ status: accepted
 
 Amended by [ADR-0047](0047-a-type-argument-is-an-interface-or-a-record.md): a blob is saved, read and scoped as `IBlob<TDetails>`.
 Amended by [ADR-0048](0048-a-blobs-details-are-an-entity.md): the head splits into details, an entity, and the location.
+Amended by [ADR-0083](0083-a-memory-brings-the-contents-of-its-blobs.md): a memory brings the contents of its blobs.
 
 ## Decision
 

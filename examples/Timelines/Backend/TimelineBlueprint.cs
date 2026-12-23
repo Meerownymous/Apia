@@ -9,8 +9,8 @@ using Timelines.UseCases.Videos;
 
 namespace Timelines.Backend;
 
-/// <summary>The timelines, posts, tags, images and videos, with pictures and footage kept in the given contents.</summary>
-public sealed class TimelineBlueprint(IContents contents) : BlueprintEnvelope(
+/// <summary>The timelines, posts, tags, images and videos.</summary>
+public sealed class TimelineBlueprint() : BlueprintEnvelope(
     new EntityBlueprint<Timeline>(
         new TimelineIdentity(),
         new EntityIndexes<Timeline>(timeline => timeline.OwnerId)
@@ -31,10 +31,10 @@ public sealed class TimelineBlueprint(IContents contents) : BlueprintEnvelope(
     ),
     new EntityBlueprint<Image>(
         new ImageIdentity(),
-        new BlobFeature(contents)
+        new BlobFeature()
     ),
     new EntityBlueprint<Video>(
         new VideoIdentity(),
-        new BlobFeature(contents)
+        new BlobFeature()
     )
 );

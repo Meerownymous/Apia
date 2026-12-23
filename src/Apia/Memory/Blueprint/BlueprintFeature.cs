@@ -1,4 +1,5 @@
 using Apia.Identity;
+using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Counts;
 using Apia.Memory.Store;
 
@@ -9,7 +10,8 @@ public sealed class BlueprintFeature(IBlueprint blueprint) : IFeature
 {
     public IIdentities Identities<T>() => blueprint.Identities();
 
-    public IMemory Imprinted<T>(IIdentities identities, IMemory memory) => blueprint.Imprinted(memory);
+    public IMemory Imprinted<T>(IIdentities identities, IMemory memory, IContents contents) =>
+        blueprint.Imprinted(memory, contents);
 
     public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
         blueprint.Imprinted(store, reads, counts);

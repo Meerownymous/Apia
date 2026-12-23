@@ -16,12 +16,12 @@ public sealed class FreshRamMemories(IFeature[] commonPostFeatures) : IFreshMemo
     {
     }
 
-    public IMemory Memory(IWarps warps) => Memory(warps, new RamContents());
+    public IMemory Memory(IWarps warps) => Memory(warps, Array.Empty<IFeature>());
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
         ExampleMemory(
             warps,
-            new RamContents(),
+            new BlobFeature(),
             new EmptyChangeStagingStores<IWritingChangeSet>()
                 .With(_ => store),
             commonPostFeatures
@@ -30,7 +30,7 @@ public sealed class FreshRamMemories(IFeature[] commonPostFeatures) : IFreshMemo
     public IMemory Memory(IWarps warps, IContents contents) =>
         ExampleMemory(
             warps,
-            contents,
+            new BlobFeature(contents),
             new EmptyChangeStagingStores<IWritingChangeSet>(),
             commonPostFeatures
         );
@@ -38,7 +38,7 @@ public sealed class FreshRamMemories(IFeature[] commonPostFeatures) : IFreshMemo
     public IMemory Memory(IWarps warps, IFeature[] postFeatures) =>
         ExampleMemory(
             warps,
-            new RamContents(),
+            new BlobFeature(),
             new EmptyChangeStagingStores<IWritingChangeSet>(),
             new JoinedFeatures(commonPostFeatures, postFeatures)
                 .ToArray()
@@ -47,7 +47,7 @@ public sealed class FreshRamMemories(IFeature[] commonPostFeatures) : IFreshMemo
     /// <summary>A memory of the example entities in the process, its posts with the features.</summary>
     private static IMemory ExampleMemory(
         IWarps warps,
-        IContents contents,
+        IFeature blobs,
         IChangeStagingStores<IWritingChangeSet> changeStagingStores,
         IFeature[] postFeatures
     ) =>
@@ -55,7 +55,7 @@ public sealed class FreshRamMemories(IFeature[] commonPostFeatures) : IFreshMemo
             new RamMemory(
                 warps,
                 changeStagingStores,
-                new ExampleBlueprint(contents, postFeatures)
+                new ExampleBlueprint(blobs, postFeatures)
             )
         );
 }

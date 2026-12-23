@@ -1,5 +1,6 @@
 using Apia.Identity;
 using Apia.Indexes;
+using Apia.Memory.Blobs;
 using Apia.Memory.Store;
 using Apia.Memory.Branch.Counts;
 
@@ -20,7 +21,7 @@ public abstract class BlueprintEnvelope(IBlueprint inner) : IBlueprint
 
     public IIndexes Indexes() => inner.Indexes();
 
-    public IMemory Imprinted(IMemory memory) => inner.Imprinted(memory);
+    public IMemory Imprinted(IMemory memory, IContents contents) => inner.Imprinted(memory, contents);
 
     public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
         inner.Imprinted(store, reads, counts);

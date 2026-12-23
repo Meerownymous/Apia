@@ -1,4 +1,7 @@
+using Apia.File;
 using Apia.Memory;
+using Apia.Postgres;
+using Apia.Ram;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Timelines.Backend;
@@ -49,9 +52,18 @@ public sealed class TimelineSite : SiteEnvelope
     private static IMemory Kept(string[] arguments) =>
         arguments switch
         {
-            [] => new RamTimelineMemory(),
-            ["--files", var directory] => new FileTimelineMemory(directory),
-            ["--postgres", var connection] => new PostgresTimelineMemory(connection, "timelines"),
+            [] => new RamMemory(new TimelineBlueprint()),
+            ["--files", var directory] =>
+                new FileMemory(
+                    directory,
+                    new TimelineBlueprint()
+                ),
+            ["--postgres", var connection] =>
+                new PostgresMemory(
+                    connection,
+                    "timelines",
+                    new TimelineBlueprint()
+                ),
             _ => throw new ArgumentException(
                 "Start with no arguments, with --files <directory> or with --postgres <connection string>."
             )

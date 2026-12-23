@@ -73,7 +73,7 @@ the words for what objects do. The first four are standing adjectives:
 - A smart wraps. `OutcomeSmarts` alone awaits what it extends and passes one call on.
 - What a memory does for one entity beyond storing it is a feature of that entity's blueprint (`IFeature`):
   `BlobFeature`, `SeldomWrittenFeature`. A new option of a memory looks there before it adds a constructor parameter.
-- A feature has a smart that hands it to the blueprint of its entity: `.SeldomWritten()`, `.WithBlobs(contents)`. The
+- A feature has a smart that hands it to the blueprint of its entity: `.SeldomWritten()`, `.WithBlobs()`. The
   array of features in the constructor stays beside it.
 - A blueprint and a feature set a memory up: they decorate its stores and its memory, and answer nothing at run time.
   What runs is the work of the store they decorate: the store of a seldom written entity counts its own commits.
@@ -113,7 +113,8 @@ new WarpedMemory(                // answers queries through the warps
 
 ## One composition for every backend
 
-The memory of every backend is composed of the same shared parts. A backend brings its stores and its commit:
+The memory of every backend is composed of the same shared parts. A backend brings its stores, its
+commit and the contents of its blobs:
 
 ```csharp
 new AsMemory(

@@ -1,4 +1,5 @@
 using Apia.Memory;
+using Apia.Ram;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
 using System.Net;
@@ -22,7 +23,9 @@ public sealed class TimelineSiteTests
     public async Task Open_ServesThePage()
     {
         var site = new TimelineSite(
-            new DeterminismVerifyingMemory(new RamTimelineMemory()),
+            new DeterminismVerifyingMemory(
+                new RamMemory(new TimelineBlueprint())
+            ),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             "http://127.0.0.1:0"
         );
@@ -718,7 +721,9 @@ public sealed class TimelineSiteTests
     public async Task Open_SaysWhyARequestIsUnacceptable()
     {
         var site = new TimelineSite(
-            new DeterminismVerifyingMemory(new RamTimelineMemory()),
+            new DeterminismVerifyingMemory(
+                new RamMemory(new TimelineBlueprint())
+            ),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             "http://127.0.0.1:0"
         );
@@ -742,7 +747,9 @@ public sealed class TimelineSiteTests
     public async Task Open_RefusesATimelineWithoutATitle(string body)
     {
         var site = new TimelineSite(
-            new DeterminismVerifyingMemory(new RamTimelineMemory()),
+            new DeterminismVerifyingMemory(
+                new RamMemory(new TimelineBlueprint())
+            ),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             "http://127.0.0.1:0"
         );
@@ -762,7 +769,9 @@ public sealed class TimelineSiteTests
     [InlineData("\"Song\"")]
     public async Task Open_RefusesAnUnknownKindOfPost(string kind)
     {
-        var memory = new DeterminismVerifyingMemory(new RamTimelineMemory());
+        var memory = new DeterminismVerifyingMemory(
+            new RamMemory(new TimelineBlueprint())
+        );
         var timelineId = Guid.NewGuid();
         await new TravelTimeline(
             new Visitor("ada"),

@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Apia.Identity;
 using Apia.Memory;
+using Apia.Memory.Blobs;
 using Apia.Memory.Blueprint;
 using Apia.Memory.Branch.Counts;
 using Apia.Memory.Store;
@@ -12,7 +13,7 @@ public sealed class ConditionNotingFeature(List<string> askedConditions) : IFeat
 {
     public IIdentities Identities<T>() => new EmptyIdentities();
 
-    public IMemory Imprinted<T>(IIdentities identities, IMemory memory) => memory;
+    public IMemory Imprinted<T>(IIdentities identities, IMemory memory, IContents contents) => memory;
 
     public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
         new ConditionNotingStore<T>(store, askedConditions);

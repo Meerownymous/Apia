@@ -16,6 +16,10 @@ An **Entity** of opaque raw data of any size, read and written as a stream; an e
 referred to by id.
 _Avoid_: Attachment, streamable, asset, file, binary
 
+**Contents**:
+Where the raw data of **Blobs** lies: a **Memory** brings its own, and a `BlobFeature` may name others (`IContents`).
+_Avoid_: Blob store, bucket
+
 **Blueprint**:
 The plan of a **Memory**: each **Entity** with its id, its **Indexes** and its **Features** (`IBlueprint`,
 `EntityBlueprint<T>`). Every **Backend** builds its memory from the same blueprints.
