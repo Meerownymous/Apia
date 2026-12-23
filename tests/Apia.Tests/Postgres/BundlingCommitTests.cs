@@ -1,6 +1,6 @@
+using Apia.Memory.Blobs;
 using Apia.Memory.Store;
 using Apia.Postgres;
-using Apia.Ram;
 using Apia.Test.Shared.Databases;
 using Apia.Test.Shared.Seeding;
 using Apia.Tests.Entities;
@@ -55,7 +55,7 @@ public sealed class BundlingCommitTests
         var memory = new ExamplePostgresMemory(
             documents,
             new ExampleBlueprint(
-                new RamContents(),
+                new BlobFeature(),
                 [new SeldomWrittenFeature()]
             )
         );
@@ -109,7 +109,7 @@ public sealed class BundlingCommitTests
                 new ExamplePostgresMemory(
                     documents,
                     new ExampleBlueprint(
-                        new RamContents(),
+                        new BlobFeature(),
                         [new SeldomWrittenFeature()]
                     )
                 )

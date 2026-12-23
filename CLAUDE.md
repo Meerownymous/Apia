@@ -76,7 +76,7 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 
 ## One composition for every backend
 
-- The memory of every backend is composed of `AsMemory`, `AsRecall` and `StoreMemorizing`, with an `ImprintedMemory` around them. A backend brings its stores and its commit.
+- The memory of every backend is composed of `AsMemory`, `AsRecall` and `StoreMemorizing`, with an `ImprintedMemory` around them. A backend brings its stores, its commit and the contents of its blobs.
 
 ## Query
 

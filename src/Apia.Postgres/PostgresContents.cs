@@ -32,8 +32,16 @@ public sealed class PostgresContents : ContentsEnvelope
     /// <summary>The contents in the schema of the Marten store, through its connections.</summary>
     public PostgresContents(IDocumentStore store)
         : this(
-            () => store.Storage.Database.CreateConnection(),
-            () => store.Options.DatabaseSchemaName
+            new Lazy<IDocumentStore>(() => store)
+        )
+    {
+    }
+
+    /// <summary>The contents in the schema of a Marten store that is made on first use, through its connections.</summary>
+    public PostgresContents(Lazy<IDocumentStore> store)
+        : this(
+            () => store.Value.Storage.Database.CreateConnection(),
+            () => store.Value.Options.DatabaseSchemaName
         )
     {
     }

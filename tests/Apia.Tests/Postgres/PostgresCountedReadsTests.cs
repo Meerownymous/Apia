@@ -1,6 +1,6 @@
+using Apia.Memory.Blobs;
 using Apia.Memory.Store;
 using Apia.Postgres;
-using Apia.Ram;
 using Apia.Test.Shared.Databases;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -18,7 +18,7 @@ public sealed class PostgresCountedReadsTests
         var memory = new ExamplePostgresMemory(
             documents,
             new ExampleBlueprint(
-                new RamContents(),
+                new BlobFeature(),
                 [new SeldomWrittenFeature()]
             )
         );

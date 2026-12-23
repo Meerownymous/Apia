@@ -1,7 +1,7 @@
+using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Apia.Postgres;
-using Apia.Ram;
 using Apia.Tests.Identity;
 using Marten;
 
@@ -38,7 +38,7 @@ public sealed class SeldomWrittenPostCommit : CommitEnvelope
                     new ExampleIdentities(),
                     changeStagingStores,
                     new ExampleBlueprint(
-                        new RamContents(),
+                        new BlobFeature(),
                         [new SeldomWrittenFeature()]
                     ),
                     table

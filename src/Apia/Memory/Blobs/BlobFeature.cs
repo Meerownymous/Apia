@@ -12,17 +12,17 @@ namespace Apia.Memory.Blobs;
 /// </summary>
 public sealed class BlobFeature : IFeature
 {
-    private readonly Func<IContents, IContents> memoryContentsAsKept;
+    private readonly Func<IContents, IContents> givenAsBlobContents;
 
     /// <summary>The feature of blobs whose raw data lies in the contents of the memory.</summary>
-    public BlobFeature() : this(memoryContents => memoryContents) { }
+    public BlobFeature() : this(given => given) { }
 
     /// <summary>The feature of blobs whose raw data lies in the given contents.</summary>
     public BlobFeature(IContents contents) : this(_ => contents) { }
 
-    private BlobFeature(Func<IContents, IContents> memoryContentsAsKept)
+    private BlobFeature(Func<IContents, IContents> givenAsBlobContents)
     {
-        this.memoryContentsAsKept = memoryContentsAsKept;
+        this.givenAsBlobContents = givenAsBlobContents;
     }
 
     public IIdentities Identities<T>() =>
@@ -32,7 +32,7 @@ public sealed class BlobFeature : IFeature
 
     public IMemory Imprinted<T>(IIdentities identities, IMemory memory, IContents contents) =>
         new BlobMemory<T>(
-            memoryContentsAsKept(contents),
+            givenAsBlobContents(contents),
             new IdVerifyingIdentity<T>(identities),
             memory
         );

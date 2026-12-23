@@ -113,7 +113,8 @@ new WarpedMemory(                // answers queries through the warps
 
 ## One composition for every backend
 
-The memory of every backend is composed of the same shared parts. A backend brings its stores and its commit:
+The memory of every backend is composed of the same shared parts. A backend brings its stores, its
+commit and the contents of its blobs:
 
 ```csharp
 new AsMemory(

@@ -37,8 +37,9 @@ by mistake, for it is lost with the process.
 ## Consequences
 
 - An `IFeature` or `IBlueprint` of an application takes the new signature.
-- On Postgres, an open stream holds a connection of the memory's pool. Where many slow readers stream at once,
-  `new PostgresContents(connection, schema, poolSize)` gives the raw data a pool of its own.
+- On Postgres, an open stream and a long upload each hold a connection of the memory's pool. As many at once as the
+  pool is wide hold up every read and commit, and copying a stored blob takes two.
+- `new PostgresContents(connection, schema, poolSize)` gives raw data a pool of its own ([ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md)).
 - With a replica, raw data is written and read on the primary.
 
 ## Rejected

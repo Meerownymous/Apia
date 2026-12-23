@@ -249,10 +249,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                     )
                 ),
                 new MemberNotingWarps(blueprint, idMembers, indexMembers, warps),
-                new PostgresContents(
-                    () => documents.Value.Storage.Database.CreateConnection(),
-                    () => documents.Value.Options.DatabaseSchemaName
-                ),
+                new PostgresContents(documents),
                 (identities, indexes) =>
                     StoreMemory(
                         documents.Value,

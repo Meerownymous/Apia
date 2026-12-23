@@ -16,12 +16,12 @@ public sealed class FreshFileMemories(IFeature[] commonPostFeatures) : IFreshMem
     {
     }
 
-    public IMemory Memory(IWarps warps) => Memory(warps, Contents());
+    public IMemory Memory(IWarps warps) => Memory(warps, Array.Empty<IFeature>());
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
         ExampleMemory(
             warps,
-            Contents(),
+            new BlobFeature(),
             new EmptyChangeStagingStores<IFileChangeSet>()
                 .With(_ => store),
             commonPostFeatures
@@ -30,7 +30,7 @@ public sealed class FreshFileMemories(IFeature[] commonPostFeatures) : IFreshMem
     public IMemory Memory(IWarps warps, IContents contents) =>
         ExampleMemory(
             warps,
-            contents,
+            new BlobFeature(contents),
             new EmptyChangeStagingStores<IFileChangeSet>(),
             commonPostFeatures
         );
@@ -38,7 +38,7 @@ public sealed class FreshFileMemories(IFeature[] commonPostFeatures) : IFreshMem
     public IMemory Memory(IWarps warps, IFeature[] postFeatures) =>
         ExampleMemory(
             warps,
-            Contents(),
+            new BlobFeature(),
             new EmptyChangeStagingStores<IFileChangeSet>(),
             new JoinedFeatures(commonPostFeatures, postFeatures)
                 .ToArray()
@@ -47,7 +47,7 @@ public sealed class FreshFileMemories(IFeature[] commonPostFeatures) : IFreshMem
     /// <summary>A memory of the example entities in a fresh directory, its posts with the features.</summary>
     private static IMemory ExampleMemory(
         IWarps warps,
-        IContents contents,
+        IFeature blobs,
         IChangeStagingStores<IFileChangeSet> changeStagingStores,
         IFeature[] postFeatures
     ) =>
@@ -56,13 +56,8 @@ public sealed class FreshFileMemories(IFeature[] commonPostFeatures) : IFreshMem
                 Fresh(),
                 warps,
                 changeStagingStores,
-                new ExampleBlueprint(contents, postFeatures)
+                new ExampleBlueprint(blobs, postFeatures)
             )
-        );
-
-    private static IContents Contents() =>
-        new FileContents(
-            Fresh()
         );
 
     private static string Fresh() => Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");

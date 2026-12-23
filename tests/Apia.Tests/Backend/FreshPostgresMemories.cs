@@ -49,24 +49,24 @@ public sealed class FreshPostgresMemories(
     }
 
     public IMemory Memory(IWarps warps) =>
-        ExampleMemory(warps, changeStagingStores, documents => new PostgresContents(documents), commonPostFeatures);
+        ExampleMemory(warps, changeStagingStores, new BlobFeature(), commonPostFeatures);
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
         ExampleMemory(
             warps,
             changeStagingStores.With(_ => store),
-            documents => new PostgresContents(documents),
+            new BlobFeature(),
             commonPostFeatures
         );
 
     public IMemory Memory(IWarps warps, IContents contents) =>
-        ExampleMemory(warps, changeStagingStores, _ => contents, commonPostFeatures);
+        ExampleMemory(warps, changeStagingStores, new BlobFeature(contents), commonPostFeatures);
 
     public IMemory Memory(IWarps warps, IFeature[] postFeatures) =>
         ExampleMemory(
             warps,
             changeStagingStores,
-            documents => new PostgresContents(documents),
+            new BlobFeature(),
             new JoinedFeatures(commonPostFeatures, postFeatures)
                 .ToArray()
         );
@@ -75,14 +75,14 @@ public sealed class FreshPostgresMemories(
     private IMemory ExampleMemory(
         IWarps warps,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
-        Func<IDocumentStore, IContents> documentsAsContents,
+        IFeature blobs,
         IFeature[] postFeatures
     ) =>
         ExampleMemory(
             Documents(),
             warps,
             changeStagingStores,
-            documentsAsContents,
+            blobs,
             postFeatures
         );
 
@@ -91,7 +91,7 @@ public sealed class FreshPostgresMemories(
         IDocumentStore documents,
         IWarps warps,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
-        Func<IDocumentStore, IContents> documentsAsContents,
+        IFeature blobs,
         IFeature[] postFeatures
     ) =>
         new DeterminismVerifyingMemory(
@@ -103,10 +103,7 @@ public sealed class FreshPostgresMemories(
                     new SemaphoreSlim(pool, pool)
                 ),
                 changeStagingStores,
-                new ExampleBlueprint(
-                    documentsAsContents(documents),
-                    postFeatures
-                )
+                new ExampleBlueprint(blobs, postFeatures)
             )
         );
 
