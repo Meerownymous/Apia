@@ -3,7 +3,7 @@ using Apia.Test.Shared.Seeding;
 using SocialNetwork.SocialGraph;
 using SocialNetwork.SocialGraph.UseCases.Follows;
 using SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
-using SocialNetwork.Tests.Backend;
+using SocialNetwork.Tests.Memory;
 using Xunit;
 
 namespace SocialNetwork.Tests.SocialGraph.UseCases.Follows;

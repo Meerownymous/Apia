@@ -4,7 +4,7 @@ using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.Discussion.UseCases.Posts.Feed;
 using SocialNetwork.SocialGraph.UseCases.Follows;
-using SocialNetwork.Tests.Backend;
+using SocialNetwork.Tests.Memory;
 using SocialNetwork.Tests.Scenarios;
 using Xunit;
 

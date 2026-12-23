@@ -4,7 +4,7 @@ using Apia.Memory.Scope;
 using Apia.Query;
 using OneOf;
 
-namespace SocialNetwork.Tests.Backend;
+namespace SocialNetwork.Tests.Memory.Postgres;
 
 /// <summary>The given warps, noting the name of each query they answer.</summary>
 public sealed class AnsweredQueryNotingWarps(IWarps inner, ICollection<string> answeredQueryNames) : IWarps

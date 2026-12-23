@@ -1,6 +1,6 @@
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
-using Timelines.Tests.Backend;
+using Timelines.Tests.Memory;
 using Timelines.UseCases.Timelines;
 using Timelines.UseCases.Timelines.ByOwner;
 using Xunit;

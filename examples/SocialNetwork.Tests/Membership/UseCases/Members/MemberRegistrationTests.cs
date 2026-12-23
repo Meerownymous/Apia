@@ -5,7 +5,7 @@ using Apia.Test.Shared.Backends;
 using SocialNetwork.Membership;
 using SocialNetwork.Membership.UseCases.Members;
 using SocialNetwork.Membership.UseCases.Members.Registration;
-using SocialNetwork.Tests.Backend;
+using SocialNetwork.Tests.Memory;
 using SocialNetwork.Tests.Racing;
 using Xunit;
 

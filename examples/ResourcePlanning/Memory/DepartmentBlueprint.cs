@@ -4,7 +4,7 @@ using ResourcePlanning.UseCases.Employees;
 using ResourcePlanning.UseCases.Projects;
 using ResourcePlanning.UseCases.Teams;
 
-namespace ResourcePlanning.Backend;
+namespace ResourcePlanning.Memory;
 
 /// <summary>The employees, teams, projects and allocations of a department.</summary>
 public sealed class DepartmentBlueprint() : BlueprintEnvelope(

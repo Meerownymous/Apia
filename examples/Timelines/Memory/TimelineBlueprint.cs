@@ -7,7 +7,7 @@ using Timelines.UseCases.Tags;
 using Timelines.UseCases.Timelines;
 using Timelines.UseCases.Videos;
 
-namespace Timelines.Backend;
+namespace Timelines.Memory;
 
 /// <summary>The timelines, posts, tags, images and videos.</summary>
 public sealed class TimelineBlueprint() : BlueprintEnvelope(

@@ -4,7 +4,7 @@ using Apia.Test.Shared.Seeding;
 using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Comments.ByPost;
 using SocialNetwork.Discussion.UseCases.Posts;
-using SocialNetwork.Tests.Backend;
+using SocialNetwork.Tests.Memory;
 using SocialNetwork.Tests.Scenarios;
 using Xunit;
 

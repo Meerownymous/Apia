@@ -107,6 +107,8 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 ### Folders
 
 - The examples keep their entity folders under `UseCases`.
+- The examples keep their blueprint in `Memory`. What one backend alone uses has a folder of that backend beneath it:
+  `Memory/Postgres`.
 - An entity's identity has a name that ends in `Identity`.
 - A use case that changes something is named for what it does, the entity first: TimelineCreation. One that reads is named for what it hands back and by what: PostsByTimeline.
 

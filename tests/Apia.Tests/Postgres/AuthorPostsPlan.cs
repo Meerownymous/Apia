@@ -1,4 +1,4 @@
-using System.Collections;
+using Apia.Test.Shared;
 using Apia.Tests.Entities;
 using JasperFx;
 using Marten;
@@ -6,9 +6,12 @@ using Marten;
 namespace Apia.Tests.Postgres;
 
 /// <summary>The steps of the plan for the posts of the author, where a column of its own holds the author.</summary>
-public sealed class AuthorPostsPlan(string connection, string schema, Guid authorId) : IEnumerable<string>
+public sealed class AuthorPostsPlan(string connection, string schema, Guid authorId)
+    : EnumerableEnvelope<string>(
+        Steps(connection, schema, authorId)
+    )
 {
-    public IEnumerator<string> GetEnumerator()
+    private static IEnumerable<string> Steps(string connection, string schema, Guid authorId)
     {
         using var documents = new ExampleDocumentStore(
             connection,
@@ -39,6 +42,4 @@ public sealed class AuthorPostsPlan(string connection, string schema, Guid autho
         )
             yield return step;
     }
-
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
