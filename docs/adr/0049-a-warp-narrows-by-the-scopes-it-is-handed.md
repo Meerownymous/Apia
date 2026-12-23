@@ -4,8 +4,8 @@ status: accepted
 
 # A warp narrows by the scopes it is handed
 
-Amended by [ADR-0081](0081-a-scope-says-how-far-it-narrows.md): a warp may ask `ScopeNarrowing<T>`
-and read the rows in SQL.
+Amended by [ADR-0081](0081-a-scope-says-how-far-it-narrows.md): a warp in SQL reads from
+`ScopedPostgresRows<T>`.
 
 ## Decision
 

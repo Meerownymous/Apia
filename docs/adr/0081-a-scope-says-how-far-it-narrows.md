@@ -9,19 +9,19 @@ Amends [ADR-0049](0049-a-warp-narrows-by-the-scopes-it-is-handed.md) and
 
 ## Decision
 
-`IScope<T>.Condition()` answers a condition, `AllIncluded`, `NoneIncluded` or `None`. A warp asks `ScopeNarrowing<T>`,
-which answers a condition or `AllIncluded`:
+`IScope<T>.Condition()` answers a condition, `AllIncluded`, `NoneIncluded` or `None`. A warp in SQL reads from
+`ScopedPostgresRows<T>`, the rows within the scope, which stand behind `from`:
 
 ```csharp
-new ScopeNarrowing<Follow>(scopes)
-    .Condition()
-    .Match(
-        followInScope => Count(new PostgresRows<Follow>(documents, followInScope)),
-        _ => Count(new AllPostgresRows<Follow>(documents))
-    )
+new PostgresNumber(
+    documents,
+    new ScopedPostgresRows<Follow>(documents, scopes),
+    follows => $"select count(*)::int from {follows} f"
+).Value()
 ```
 
-`PostgresRows<T>` gives the rows that meet a condition as SQL, to stand behind `from`.
+`ScopeNarrowing<T>` answers a condition or `AllIncluded`. By it, the scoped rows are `PostgresRows<T>` or
+`AllPostgresRows<T>`.
 
 ## Why
 
@@ -36,11 +36,12 @@ narrows it.
 - `PostgresRows<T>` refuses a condition outside the condition language, as a store does. A warp over such an entity
   narrows in C# by `IsInScope<T>`.
 - The table of an entity exists once its rows are asked for, so a warp catches no missing table.
-- Asking for the rows may take a connection from the pool. A warp opens its own after it, or first counts in parallel
-  wait for each other until they time out.
+- Asking for the rows may take a connection from the pool. `PostgresNumber` opens its own after it, for first counts in
+  parallel would wait for each other until they time out.
 
 ## Rejected
 
+- The choice between the two rows in each warp: a wrong branch would pass the scope by.
 - `PostgresRows<T>` for every scope: a scope that includes everything would pay for the translation of a condition.
 - A translation of our own from expression to SQL: Marten has one, and the stores read by it.
 

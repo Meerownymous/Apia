@@ -301,6 +301,8 @@ var memory = new PostgresMemory(
 );
 ```
 
+A projection takes its `Terms` by `TermedProjectionQuery`, and its warp wears `ProjectionWarpEnvelope`.
+
 We change nothing in the use case. In tests, `AnswerVerifyingWarps` tells us if warp and query disagree.
 Details: [ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md),
 [ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md).
@@ -414,60 +416,26 @@ sees more than a user. For a new role, we add one line to the `switch`.
 We do not want Bob to see Ada's posts if a warp answers his query. So Apia gives each warp the scopes, and the warp
 narrows by them.
 
-In SQL, we read from the rows that the scope lets through:
+In SQL, we read from the rows that the scope lets through. Where no scope covers an entity, these are all of its rows:
 
 ```csharp
 // The warp counts the followers of a member in one statement.
 public sealed class PostgresFollowerCountWarp(IDocumentStore store)
     : ProjectionWarpEnvelope<FollowerCountQuery.Terms, int>(
         (terms, _, scopes) =>
-            new ScopeNarrowing<Follow>(scopes)
-                .Condition()
-                .Match(
-                    // The scope narrows: we count the rows within it.
-                    followInScope =>
-                        FollowerCount(
-                            store,
-                            new PostgresRows<Follow>(
-                                store,
-                                followInScope
-                            ),
-                            terms.MemberId
-                        ),
-                    // The scope lets all through: we count the table.
-                    _ =>
-                        FollowerCount(
-                            store,
-                            new AllPostgresRows<Follow>(store),
-                            terms.MemberId
-                        )
-                )
-    )
-{
-    private static async Task<int> FollowerCount(
-        IDocumentStore store,
-        IRows follows,
-        Guid memberId
-    )
-    {
-        await using var database = store.Storage.Database
-            .CreateConnection();
-        await using var command = database.CreateCommand();
-        // The rows bring their values as parameters. An indexed
-        // member has a column of its own.
-        var source = await follows.Source(command.Parameters);
-        command.CommandText =
-            $"select count(*)::int from {source} f "
-            + "where f.member_followed_id = @member";
-        command.Parameters.AddWithValue("member", memberId);
-        // The source may take a connection of its own, so
-        // this one opens after it.
-        await database.OpenAsync();
-        await using var rows = await command.ExecuteReaderAsync();
-        await rows.ReadAsync();
-        return rows.GetInt32(0);
-    }
-}
+            new PostgresNumber(
+                store,
+                // Only the follows that the scope lets through.
+                new ScopedPostgresRows<Follow>(store, scopes),
+                // Apia puts them into the statement as a subquery.
+                // An indexed id, text or number has a column there:
+                // member_ and its name in snake case.
+                follows =>
+                    $"select count(*)::int from {follows} f "
+                    + "where f.member_followed_id = @member",
+                new NpgsqlParameter("member", terms.MemberId)
+            ).Value()
+    );
 ```
 
 A warp in C# narrows by `new IsInScope<Follow>(scopes)`. Details:

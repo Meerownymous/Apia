@@ -143,7 +143,7 @@ new AsMemory(
   `NarrowFirstPostsWarp`, `GivenAllPostsWarp`. It names those `Terms`; only an abstract warp leaves them open as a
   type parameter.
 - A warp narrows every entity it reads past its recall by the scopes it is handed: `new IsInScope<Post>(scopes)`, or
-  `new ScopeNarrowing<Post>(scopes)` for a statement in SQL ([ADR-0081](adr/0081-a-scope-says-how-far-it-narrows.md)).
+  `new ScopedPostgresRows<Post>(documents, scopes)` in SQL ([ADR-0081](adr/0081-a-scope-says-how-far-it-narrows.md)).
   Its results are included, ahead of any limit. Where it asks for an entity whose scope states no condition, the query
   answers itself.
 
