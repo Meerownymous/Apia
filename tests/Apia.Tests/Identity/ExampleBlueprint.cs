@@ -26,9 +26,6 @@ public sealed class ExampleBlueprint(IFeature blobs, IFeature[] postFeatures) : 
     )
 )
 {
-    /// <summary>The blueprint of the example entities, with raw data in the given contents.</summary>
-    public ExampleBlueprint(IContents contents) : this(new BlobFeature(contents), []) { }
-
     /// <summary>The blueprint of the example entities, with raw data in the contents of its memory.</summary>
     public ExampleBlueprint() : this(new BlobFeature(), []) { }
 }
