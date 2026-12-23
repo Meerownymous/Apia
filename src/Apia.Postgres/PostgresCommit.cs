@@ -79,14 +79,12 @@ public sealed class PostgresCommit(
         // A scan of a table takes a predicate lock on all of it, and every commit that writes there then refuses this
         // one. Read through the keys, the transaction depends on the rows it reads alone.
         session.QueueSqlCommand("set local enable_seqscan = off");
-        var stores = new PostgresStores(session, identities, changeStagingStores);
-        var counts = new PostgresCommitCounts(session, table);
         // The stores of a seldom written entity queue the raise of its count into the transaction of the commit.
         var outcome = await new StoreCommit(
-            blueprint.Imprinted(
-                stores,
-                new StoreCountedReads(stores, counts),
-                counts
+            new ImprintedStores(
+                blueprint,
+                new PostgresStores(session, identities, changeStagingStores),
+                new PostgresCommitCounts(session, table)
             )
         ).Write(staged);
         // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.

@@ -1,6 +1,7 @@
 using Apia.Identity;
 using Apia.Memory.Blobs;
 using Apia.Memory.Blueprint;
+using Apia.Memory.Branch.Counts;
 using Apia.Memory.Store;
 using Apia.Ram;
 using Apia.Test.Shared.Theories;
@@ -106,6 +107,63 @@ public sealed class EntityBlueprintTests
                 )
         );
         allReads.Clear();
+        foreach (var _ in Enumerable.Range(0, 3))
+            await memory.Entities<Post>()
+                .All()
+                .ToListAsync();
+
+        Assert.Single(allReads);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Memory_ImprintsTheStoreOfAnEntityOnce_WhenReadManyTimes(ITheoryMemory backend)
+    {
+        var notedReads = new List<ICountedReads>();
+        var memory = new EntityBlueprint<Post>(
+            post => post.PostId,
+            new CountedReadsNotingFeature(notedReads)
+        ).In(backend);
+        foreach (var _ in Enumerable.Range(0, 3))
+            await memory.Entities<Post>()
+                .Entity(Guid.NewGuid());
+
+        Assert.Single(notedReads);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Memory_LeavesAFeatureAlone_WhenAnotherEntityIsRead(ITheoryMemory backend)
+    {
+        var notedReads = new List<ICountedReads>();
+        await new JoinedBlueprint(
+            new EntityBlueprint<Post>(
+                post => post.PostId,
+                new CountedReadsNotingFeature(notedReads)
+            ),
+            new EntityBlueprint<User>(user => user.UserId)
+        ).In(backend)
+            .Entities<User>()
+            .Entity(Guid.NewGuid());
+
+        Assert.Empty(notedReads);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Memory_RemembersThroughTheFeaturesOfTheBlueprintAhead(ITheoryMemory backend)
+    {
+        var allReads = new List<Type>();
+        var memory = new JoinedBlueprint(
+            new EntityBlueprint<Post>(
+                post => post.PostId,
+                new AllReadNotingFeature(allReads)
+            ),
+            new EntityBlueprint<Post>(
+                post => post.PostId,
+                new SeldomWrittenFeature()
+            )
+        ).In(backend);
         foreach (var _ in Enumerable.Range(0, 3))
             await memory.Entities<Post>()
                 .All()

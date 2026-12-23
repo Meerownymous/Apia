@@ -123,9 +123,9 @@ public sealed class FileMemory(
             )
         );
         // A read writes nothing, so its counts are never raised.
-        var verifyingStores = blueprint.Imprinted(
+        var verifyingStores = new ImprintedStores(
+            blueprint,
             readStores,
-            new StoreCountedReads(readStores, readCounts),
             readCounts
         );
         return new AsMemory(
@@ -147,9 +147,9 @@ public sealed class FileMemory(
                             changeSet,
                             new StoreCommit(
                                 // The stores of a seldom written entity raise its count in the change set of the commit.
-                                blueprint.Imprinted(
+                                new ImprintedStores(
+                                    blueprint,
                                     commitStores,
-                                    new StoreCountedReads(commitStores, commitCounts),
                                     commitCounts
                                 )
                             )

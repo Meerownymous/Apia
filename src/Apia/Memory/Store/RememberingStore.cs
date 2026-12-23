@@ -30,10 +30,10 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
             inner.Entity,
             inner.Versions,
             () =>
-                reads.Entities<T>((count, stores) =>
+                reads.Entities<T>((count, store) =>
                     All(
                         Renewed(rememberedEntities, count),
-                        stores.Store<T>(),
+                        store,
                         rememberedEntities
                     )
                 ),

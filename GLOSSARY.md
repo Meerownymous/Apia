@@ -183,4 +183,4 @@ no **Scope** covers is visible, and a scoped **Branch** refuses every change to 
 
 **Narrowing**:
 How far a **Scope** narrows the reads of a **Warp**: by a **Condition**, or not at all (`ScopeNarrowing<T>`,
-[ADR-0080](docs/adr/0080-a-scope-says-how-far-it-narrows.md)).
+[ADR-0081](docs/adr/0081-a-scope-says-how-far-it-narrows.md)).

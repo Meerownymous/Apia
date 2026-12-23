@@ -471,7 +471,7 @@ public sealed class PostgresFollowerCountWarp(IDocumentStore store)
 ```
 
 A warp in C# narrows by `new IsInScope<Follow>(scopes)`. Details:
-[ADR-0080](docs/adr/0080-a-scope-says-how-far-it-narrows.md).
+[ADR-0081](docs/adr/0081-a-scope-says-how-far-it-narrows.md).
 
 We name the warps once, where we build the memory. With `Scoped` we take them along
 ([ADR-0051](docs/adr/0051-a-memory-scopes-itself-and-takes-its-warps-along.md),

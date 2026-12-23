@@ -5,18 +5,9 @@ using Apia.Memory.Branch.Counts;
 
 namespace Apia.Memory.Blueprint;
 
-/// <summary>A blueprint that answers as the given functions do.</summary>
-public abstract class BlueprintEnvelope(
-    Func<IIdentities> identities,
-    Func<IIndexes> indexes,
-    Func<IMemory, IMemory> memoryAsImprinted,
-    Func<IStores, ICountedReads, ICommitCounts, IStores> imprintedStores
-)
-    : IBlueprint
+/// <summary>A blueprint that answers as the one given.</summary>
+public abstract class BlueprintEnvelope(IBlueprint inner) : IBlueprint
 {
-    /// <summary>The blueprint that answers as the one given.</summary>
-    public BlueprintEnvelope(IBlueprint inner) : this(inner.Identities, inner.Indexes, inner.Imprinted, inner.Imprinted) { }
-
     /// <summary>The given blueprints as one.</summary>
     public BlueprintEnvelope(params IBlueprint[] inner)
         : this(
@@ -25,12 +16,12 @@ public abstract class BlueprintEnvelope(
     {
     }
 
-    public IIdentities Identities() => identities();
+    public IIdentities Identities() => inner.Identities();
 
-    public IIndexes Indexes() => indexes();
+    public IIndexes Indexes() => inner.Indexes();
 
-    public IMemory Imprinted(IMemory memory) => memoryAsImprinted(memory);
+    public IMemory Imprinted(IMemory memory) => inner.Imprinted(memory);
 
-    public IStores Imprinted(IStores stores, ICountedReads reads, ICommitCounts counts) =>
-        imprintedStores(stores, reads, counts);
+    public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
+        inner.Imprinted(store, reads, counts);
 }

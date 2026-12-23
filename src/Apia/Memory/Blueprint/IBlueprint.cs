@@ -17,6 +17,6 @@ public interface IBlueprint
     /// <summary>The given memory, offering the features of these entities as well.</summary>
     IMemory Imprinted(IMemory memory);
 
-    /// <summary>The given stores, the store of each entity imprinted with its features.</summary>
-    IStores Imprinted(IStores stores, ICountedReads reads, ICommitCounts counts);
+    /// <summary>The given store, imprinted with the features of its entity where it is one of these.</summary>
+    IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts);
 }

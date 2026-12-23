@@ -1,6 +1,5 @@
 using System.Linq.Expressions;
 using Apia.Identity;
-using Apia.Kinds;
 using Apia.Memory;
 using Apia.Memory.Blueprint;
 using Apia.Memory.Branch.Counts;
@@ -15,22 +14,8 @@ public sealed class ConditionNotingFeature(List<string> askedConditions) : IFeat
 
     public IMemory Imprinted<T>(IIdentities identities, IMemory memory) => memory;
 
-    public IStores Imprinted<T>(IStores stores, ICountedReads reads, ICommitCounts counts) =>
-        new ConditionNotingStores<T>(stores, askedConditions);
-
-    /// <summary>The given stores, whose store of the entity notes the conditions of every narrowed read.</summary>
-    private sealed class ConditionNotingStores<TEntity>(IStores inner, List<string> askedConditions) : IStores
-    {
-        public IStore<T> Store<T>()
-        {
-            var storeKind = new ComparedOwnKind<IStore<TEntity>>();
-            return storeKind.IsOwn<IStore<T>>()
-                ? storeKind.Own<IStore<T>>(
-                    new ConditionNotingStore<TEntity>(inner.Store<TEntity>(), askedConditions)
-                )
-                : inner.Store<T>();
-        }
-    }
+    public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
+        new ConditionNotingStore<T>(store, askedConditions);
 
     /// <summary>The given store, noting the conditions of every narrowed read as one text.</summary>
     private sealed class ConditionNotingStore<T>(IStore<T> inner, List<string> askedConditions)

@@ -15,15 +15,15 @@ public sealed class PostgresCountedReads(
 )
     : ICountedReads
 {
-    public IAsyncEnumerable<T> Entities<T>(Func<long, IStores, IAsyncEnumerable<T>> entities) =>
+    public IAsyncEnumerable<T> Entities<T>(Func<long, IStore<T>, IAsyncEnumerable<T>> entities) =>
         EntitiesInTransaction(documents, sessionAsStores, table, entities);
 
-    /// <summary>The entities the stores read beside their commit count, in one transaction that closes behind them.</summary>
+    /// <summary>The entities the store reads beside their commit count, in one transaction that closes behind them.</summary>
     private static async IAsyncEnumerable<T> EntitiesInTransaction<T>(
         IDocumentStore documents,
         Func<IDocumentSession, IStores> sessionAsStores,
         ICountTable table,
-        Func<long, IStores, IAsyncEnumerable<T>> entities
+        Func<long, IStore<T>, IAsyncEnumerable<T>> entities
     )
     {
         await using var connection = documents.Storage.Database.CreateConnection();
@@ -37,6 +37,7 @@ public sealed class PostgresCountedReads(
             entities(
                 await table.Count<T>(session),
                 sessionAsStores(session)
+                    .Store<T>()
             )
         )
             yield return entity;

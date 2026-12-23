@@ -10,12 +10,17 @@ namespace Apia.Memory.Blobs;
 /// The given branch, which saves and deletes blobs as well; details saved by themselves keep their blob's raw data.
 /// </summary>
 /// <remarks>Details saved without a committed or saved blob throw InvalidOperationException.</remarks>
-public sealed class BlobBranch<TDetails>(IContents contents, IIdentity<TDetails> identity, IBranch inner)
+public sealed class BlobBranch<TDetails>(
+    Func<IRecall, IRecall> recallAsBlobRecall,
+    IContents contents,
+    IIdentity<TDetails> identity,
+    IBranch inner
+)
     : IBranch
 {
     private bool hasRead;
 
-    public IRecall Recall() => new BlobRecall<TDetails>(identity, contents, inner.Recall());
+    public IRecall Recall() => recallAsBlobRecall(inner.Recall());
 
     public Task Save<T>(T entity) =>
         // The interface is open to any entity and this class is made for one, so the type alone links the two.

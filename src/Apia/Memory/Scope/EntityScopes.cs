@@ -1,6 +1,5 @@
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
-using Apia.Kinds;
 using Apia.Memory.Blobs;
 using Apia.Memory.Entities;
 using OneOf;
@@ -54,19 +53,27 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
     {
     }
 
-    public OneOf<IScope<T>, None> Scope<T>()
-    {
-        var scopeKind = new ComparedOwnKind<IScope<TEntity>>();
-        var own = scopeKind.IsOwn<IScope<T>>();
-        // C# converts no interface to a union by itself, so the scope found takes FromT0, once for both cases.
-        return own || typeof(T).IsAssignableTo(typeof(IBlob<TEntity>))
+    public OneOf<IScope<T>, None> Scope<T>() =>
+        // Scopes are made for each request, so a map of their one value would cost more than it answers.
+        typeof(T) == typeof(TEntity)
+            // C# converts no interface to a union by itself, so the scope found takes FromT0.
             ? OneOf<IScope<T>, None>.FromT0(
-                own
-                    ? scopeKind.Own<IScope<T>>(scope)
-                    : DetailsScope<T>(scope)
+                OwnScope<T>()
             )
+            : BlobsScope<T>();
+
+    /// <summary>The scope of the entity, as that of the kind asked.</summary>
+    private IScope<T> OwnScope<T>() =>
+        // The interface is open to any entity and this class is made for one, so the type alone links the two.
+#pragma warning disable STRICT1021
+        (IScope<T>)scope;
+#pragma warning restore STRICT1021
+
+    /// <summary>The scope of the blobs of the entity, or None for any other kind.</summary>
+    private OneOf<IScope<T>, None> BlobsScope<T>() =>
+        typeof(T).IsAssignableTo(typeof(IBlob<TEntity>))
+            ? DetailsScope<T>(scope)
             : new None(typeof(T));
-    }
 
     /// <summary>The scope of a blob, which lets it be where the scope of its details lets them be.</summary>
     private static BlobScope<T> DetailsScope<T>(IScope<TEntity> details) =>
