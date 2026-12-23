@@ -6,7 +6,7 @@ using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.Membership.UseCases.Members;
 using SocialNetwork.SocialGraph.UseCases.Follows;
 
-namespace SocialNetwork.Backend;
+namespace SocialNetwork.Memory;
 
 /// <summary>The members, follows, posts, comments and likes of the social network.</summary>
 public sealed class SocialNetworkBlueprint() : BlueprintEnvelope(

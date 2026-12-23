@@ -3,10 +3,10 @@ using Apia.Postgres;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Test.Shared.Backends;
-using ResourcePlanning.Backend;
+using ResourcePlanning.Memory;
 using ResourcePlanning.Tests.UseCases.Allocations.SharedQueries;
 
-namespace ResourcePlanning.Tests.Backend;
+namespace ResourcePlanning.Tests.Memory;
 
 /// <summary>Fresh memories of a department on every backend, whose warp answers peak loads of seventy percent.</summary>
 public sealed class WarpedMemoriesBundle()

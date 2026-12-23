@@ -177,6 +177,8 @@ new AsMemory(
 ### Folders
 
 - The examples keep their entity folders under `UseCases`: `examples/Timelines/UseCases`.
+- The examples keep their blueprint in `Memory`: `examples/Timelines/Memory`. What one backend alone uses has a folder
+  of that backend beneath it: `examples/SocialNetwork/Memory/Postgres`.
 - An entity's identity has a name that ends in `Identity`.
 - A use case that changes something is named for what it does, the entity first: `TimelineCreation`, `PostTagging`.
   One that reads is named for what it hands back and by what: `PostsByTimeline`, `TimelinesByOwner`.

@@ -2,9 +2,9 @@ using Apia.File;
 using Apia.Postgres;
 using Apia.Ram;
 using Apia.Test.Shared.Backends;
-using Timelines.Backend;
+using Timelines.Memory;
 
-namespace Timelines.Tests.Backend;
+namespace Timelines.Tests.Memory;
 
 /// <summary>Fresh memories of timelines on every backend.</summary>
 public sealed class FreshMemoriesBundle()

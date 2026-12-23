@@ -3,7 +3,7 @@ using Apia.Memory.Branch;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
 using OneOf;
-using ResourcePlanning.Tests.Backend;
+using ResourcePlanning.Tests.Memory;
 using ResourcePlanning.Tests.Scenarios;
 using ResourcePlanning.UseCases;
 using ResourcePlanning.UseCases.Allocations;

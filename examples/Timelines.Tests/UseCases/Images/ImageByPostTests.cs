@@ -3,7 +3,7 @@ using Apia.Memory.Blobs;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
 using OneOf;
-using Timelines.Tests.Backend;
+using Timelines.Tests.Memory;
 using Timelines.Tests.Scenarios;
 using Timelines.UseCases;
 using Timelines.UseCases.Images;

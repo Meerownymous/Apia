@@ -3,9 +3,10 @@ using Apia.Postgres;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Test.Shared.Backends;
-using SocialNetwork.Backend;
+using SocialNetwork.Memory;
+using SocialNetwork.Memory.Postgres;
 
-namespace SocialNetwork.Tests.Backend;
+namespace SocialNetwork.Tests.Memory;
 
 /// <summary>
 /// Fresh memories of the social network on every backend, whose warps verify their answers on Postgres.

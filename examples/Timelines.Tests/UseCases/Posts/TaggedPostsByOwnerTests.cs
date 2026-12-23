@@ -1,6 +1,6 @@
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
-using Timelines.Tests.Backend;
+using Timelines.Tests.Memory;
 using Timelines.Tests.Scenarios;
 using Timelines.UseCases.Posts.TaggedByOwner;
 using Timelines.UseCases.Timelines;

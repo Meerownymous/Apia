@@ -5,7 +5,7 @@ using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Likes.CountByPost;
 using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.SocialGraph.UseCases.Follows;
-using SocialNetwork.Tests.Backend;
+using SocialNetwork.Tests.Memory;
 using SocialNetwork.Tests.Scenarios;
 using Xunit;
 

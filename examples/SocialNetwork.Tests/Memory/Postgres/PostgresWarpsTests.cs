@@ -4,15 +4,16 @@ using Apia.Memory.Scope;
 using Apia.Postgres;
 using Apia.Test.Shared.Databases;
 using Apia.Test.Shared.Seeding;
-using SocialNetwork.Backend;
 using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.Discussion.UseCases.Posts.Feed;
+using SocialNetwork.Memory;
+using SocialNetwork.Memory.Postgres;
 using SocialNetwork.SocialGraph.UseCases.Follows;
 using SocialNetwork.Tests.Scenarios;
 using Xunit;
 
-namespace SocialNetwork.Tests.Backend;
+namespace SocialNetwork.Tests.Memory.Postgres;
 
 public sealed class PostgresWarpsTests
 {

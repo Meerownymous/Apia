@@ -6,7 +6,7 @@ using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.Discussion.UseCases.Posts.Feed;
 using SocialNetwork.SocialGraph.UseCases.Follows;
 
-namespace SocialNetwork.Backend;
+namespace SocialNetwork.Memory.Postgres;
 
 /// <summary>A warp of <see cref="FeedQuery"/> that reads the feed in one statement.</summary>
 public sealed class PostgresFeedWarp(IDocumentStore documents)

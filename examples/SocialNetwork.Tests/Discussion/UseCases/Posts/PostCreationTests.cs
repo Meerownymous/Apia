@@ -3,7 +3,7 @@ using Apia.Test.Shared.Backends;
 using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.Discussion.UseCases.Posts.Creation;
-using SocialNetwork.Tests.Backend;
+using SocialNetwork.Tests.Memory;
 using Xunit;
 
 namespace SocialNetwork.Tests.Discussion.UseCases.Posts;

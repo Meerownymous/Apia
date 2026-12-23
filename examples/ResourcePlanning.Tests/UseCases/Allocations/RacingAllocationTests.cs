@@ -1,6 +1,6 @@
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
-using ResourcePlanning.Tests.Backend;
+using ResourcePlanning.Tests.Memory;
 using ResourcePlanning.Tests.Scenarios;
 using ResourcePlanning.UseCases.Allocations.Creation;
 using ResourcePlanning.UseCases.Employees;

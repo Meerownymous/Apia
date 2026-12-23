@@ -8,7 +8,7 @@ using SocialNetwork.Discussion.UseCases.Likes;
 using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.Discussion.UseCases.Posts.Liking;
 using SocialNetwork.SocialGraph.UseCases.Follows;
-using SocialNetwork.Tests.Backend;
+using SocialNetwork.Tests.Memory;
 using SocialNetwork.Tests.Racing;
 using SocialNetwork.Tests.Scenarios;
 using Xunit;
