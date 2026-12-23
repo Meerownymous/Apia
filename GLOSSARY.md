@@ -163,7 +163,7 @@ _Avoid_: View
 
 **Hot entity**:
 An **Entity** many writers decide on at once, so all but one are **Stale**. A vote, like or stock movement is an
-**Entity** of its own, and its count is a **Projection** answered through a **Warp**.
+**Entity** of its own, and its count is a **Projection**, `CountQuery`, answered through a **Warp**.
 
 **Warp**:
 A backend-specific implementation of a **Query**, chosen at composition, reaching the same answer by a
@@ -173,7 +173,8 @@ _Avoid_: Override, Boost, Speedup
 
 **Terms**:
 The values a **Query** asks with, as a record nested in it, handed to the **Warp** made for them; empty where the
-**Query** asks with no values. A **Query** that no **Warp** answers has none ([ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md)).
+**Query** asks with no values. Those of `CountQuery` stand outside it, for one **Warp** counts every **Entity**
+([ADR-0082](docs/adr/0082-a-count-needs-no-warp-of-its-own.md)). A **Query** that no **Warp** answers has none ([ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md)).
 _Avoid_: Parameters, Arguments, Wish (the request of a use case)
 
 **Scope**:

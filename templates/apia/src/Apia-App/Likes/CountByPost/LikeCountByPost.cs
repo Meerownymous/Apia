@@ -1,4 +1,5 @@
 using Apia.Memory;
+using Apia.Query;
 
 namespace Apia_App.Likes.CountByPost;
 
@@ -10,6 +11,6 @@ public sealed class LikeCountByPost(IRecall recall) : IUseCase<LikeCountByPost.W
 
     public Task<int> Run(Wish wish) =>
         recall.Projection(
-            new LikeCountQuery(wish.PostId)
+            new CountQuery<Like>(like => like.PostId == wish.PostId)
         );
 }

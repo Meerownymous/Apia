@@ -1,4 +1,5 @@
 using Apia.Memory;
+using Apia.Query;
 using SocialNetwork.UseCases;
 
 namespace SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
@@ -6,7 +7,7 @@ namespace SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
 /// <summary>Counts the followers of a member.</summary>
 public sealed class FollowerCountByMember(IRecall socialGraph) : UseCaseEnvelope<FollowerCountByMember.Wish, int>(wish =>
     socialGraph.Projection(
-        new FollowerCountQuery(wish.MemberId)
+        new CountQuery<Follow>(follow => follow.FollowedId == wish.MemberId)
     )
 )
 {

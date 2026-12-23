@@ -23,7 +23,7 @@ public sealed class PostgresNumberTests
             1,
             await new PostgresNumber(
                 documents,
-                new AllPostgresRows<Post>(documents),
+                new PostgresRows<Post>(documents),
                 source => $"select count(*)::int from {source} p where p.data ->> 'Content' = @content",
                 new NpgsqlParameter("content", "his")
             ).Value()
@@ -36,7 +36,7 @@ public sealed class PostgresNumberTests
         await using var documents = new ExampleDocumentStore(new PostgresServer());
         var number = new PostgresNumber(
             documents,
-            new AllPostgresRows<Post>(documents),
+            new PostgresRows<Post>(documents),
             source => $"select count(*)::int from {source} p where p.data ->> 'Content' = @content",
             new NpgsqlParameter("content", "his")
         );
@@ -59,7 +59,7 @@ public sealed class PostgresNumberTests
             0,
             await new PostgresNumber(
                 documents,
-                new AllPostgresRows<Post>(documents),
+                new PostgresRows<Post>(documents),
                 source => $"select count(*)::int from {source} p"
             ).Value()
         );

@@ -17,7 +17,7 @@ warp:
 await branch.Save(new Like(likeId, memberId, postId));
 
 // The count is a projection.
-await recall.Projection(new LikeCountQuery(postId));
+await recall.Projection(new CountQuery<Like>(like => like.PostId == postId));
 ```
 
 The facts answer what a bare count cannot: whether Ada liked the post already, and which like she takes back.

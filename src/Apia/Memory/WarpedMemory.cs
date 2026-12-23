@@ -10,22 +10,26 @@ namespace Apia.Memory;
 
 /// <summary>The given memory, where a query answers through its warp among the warps, or by itself.</summary>
 /// <remarks>Scoped, its warps answer within the scopes; built over a scoped memory, they read past its scopes.</remarks>
-public sealed class WarpedMemory(IWarps warps, IMemory inner)
+public sealed class WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory inner)
     : MemoryEnvelope(
         () =>
             new WarpedRecall(
-                warps,
+                recallWarps,
                 inner.Recall(),
                 (_, _) => new EmptyScopes()
             ),
-        () => new WarpedMemorizing(warps, inner.Memorizing()),
+        () => new WarpedMemorizing(branchWarps, inner.Memorizing()),
         scopes =>
             new WarpedMemory(
-                new ScopedWarps(warps, scopes),
+                new ScopedWarps(recallWarps, scopes),
+                new ScopedWarps(branchWarps, scopes),
                 inner.Scoped(scopes)
             )
     )
 {
+    /// <summary>The given memory, whose recall and branches answer through the same warps.</summary>
+    public WarpedMemory(IWarps warps, IMemory inner) : this(warps, warps, inner) { }
+
     /// <summary>The given recall, where a query answers through its warp within the scopes made for it.</summary>
     private sealed class WarpedRecall(
         IWarps warps,

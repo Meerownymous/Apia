@@ -1,5 +1,4 @@
-using Apia.Memory.Entities;
-using Apia.Memory.Scope;
+using Apia.Postgres;
 using Apia.Query;
 using Marten;
 using Npgsql;
@@ -9,76 +8,20 @@ using SocialNetwork.SocialGraph.UseCases.Follows;
 
 namespace SocialNetwork.Backend;
 
-/// <summary>A warp of <see cref="FeedQuery"/> that reads the feed in one SQL command.</summary>
+/// <summary>A warp of <see cref="FeedQuery"/> that reads the feed in one statement.</summary>
 public sealed class PostgresFeedWarp(IDocumentStore documents)
     : AggregateWarpEnvelope<FeedQuery.Terms, Post>(
         (terms, _, scopes) =>
-            Feed(
+            new PostgresResults<Post>(
                 documents,
-                terms.MemberId,
-                new IsInScope<Follow>(scopes),
-                new IsInScope<Post>(scopes)
+                new ScopedPostgresRows<Follow>(documents, scopes),
+                new ScopedPostgresRows<Post>(documents, scopes),
+                (follows, posts) =>
+                    $"select p.data from {posts} p where p.member_author_id in "
+                    + $"(select f.member_followed_id from {follows} f where f.member_follower_id = @member)",
+                new NpgsqlParameter("member", terms.MemberId)
             )
-    )
-{
-    /// <summary>
-    /// The posts by the authors the member follows, newest first, each post and follow within its scope.
-    /// </summary>
-    private static async IAsyncEnumerable<Post> Feed(
-        IDocumentStore documents,
-        Guid memberId,
-        ICondition<Follow> followInScope,
-        ICondition<Post> postInScope
-    )
-    {
-        // Both follows and posts are read past the recall, so each is narrowed by its own scope.
-        var followIncluded = followInScope.Statement()
-            .Compile();
-        var postIncluded = postInScope.Statement()
-            .Compile();
-        foreach (var post in
-            (await FollowedPosts(documents, memberId))
-                .Where(followedPost => followIncluded(followedPost.Follow) && postIncluded(followedPost.Post))
-                .Select(followedPost => followedPost.Post)
+                // Postgres keeps no column of a time, and the text of one sorts otherwise.
                 .OrderByDescending(post => post.PostedAt)
                 .ThenBy(post => post.PostId)
-        )
-            yield return post;
-    }
-
-    /// <summary>Each stored post by an author the member follows, with the follow it comes by.</summary>
-    private static async Task<IReadOnlyList<(Follow Follow, Post Post)>> FollowedPosts(
-        IDocumentStore documents,
-        Guid memberId
-    )
-    {
-        var followedPosts = new List<(Follow Follow, Post Post)>();
-        try
-        {
-            await using var database = documents.Storage.Database.CreateConnection();
-            await database.OpenAsync();
-            await using var command = new NpgsqlCommand(
-                $"select f.data, p.data from {documents.Options.Schema.For<Follow>()} f join {documents.Options.Schema.For<Post>()} p "
-                + "on (p.data ->> 'AuthorId')::uuid = (f.data ->> 'FollowedId')::uuid "
-                + "where (f.data ->> 'FollowerId')::uuid = @member",
-                database
-            );
-            command.Parameters.AddWithValue("member", memberId);
-            await using var rows = await command.ExecuteReaderAsync();
-            var serializer = documents.Options.Serializer();
-            while (await rows.ReadAsync())
-            {
-                // A reader keeps one stream open at a time, and each read closes the stream of its column.
-                var follow = await serializer.FromJsonAsync<Follow>(rows, 0);
-                followedPosts.Add(
-                    (follow, await serializer.FromJsonAsync<Post>(rows, 1))
-                );
-            }
-        }
-        // A table holds the entities of its kind from the first one stored; before that, there are none.
-        catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.UndefinedTable)
-        {
-        }
-        return followedPosts;
-    }
-}
+    );

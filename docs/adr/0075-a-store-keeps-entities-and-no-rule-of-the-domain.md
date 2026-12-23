@@ -26,7 +26,8 @@ that post, so concurrent likes compete for it again.
 
 ## Consequences
 
-- `LikeCountingStore` is gone from `examples/SocialNetwork`. `PostgresLikeCountWarp` counts the stored likes.
+- `LikeCountingStore` is gone from `examples/SocialNetwork`. `CountQuery`
+  counts the stored likes ([ADR-0082](0082-a-count-needs-no-warp-of-its-own.md)).
 - A count over many facts costs a read of their index on each query.
 - A store of our own still keeps an entity in another place, such as an audit table or another system.
 
