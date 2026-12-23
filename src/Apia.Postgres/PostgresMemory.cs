@@ -141,6 +141,22 @@ public sealed class PostgresMemory : MemoryEnvelope
     )
         : base(
             new ImprintedMemory(
+                // A statement sees no change that a branch has staged, so a branch counts what it reads.
+                warps.With(
+                    new PostgresCountWarp(
+                        recallDocuments,
+                        memorizingDocuments,
+                        new IdMemberVerifyingIdentities(
+                            recallDocuments,
+                            new IdMemberVerifyingIdentities(
+                                memorizingDocuments,
+                                new JoinedBlueprint(blueprints)
+                                    .Identities()
+                            )
+                        ),
+                        changeStagingStores
+                    )
+                ),
                 warps,
                 (identities, _) =>
                     StoreMemory(
@@ -156,7 +172,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                         changeStagingStores,
                         new JoinedBlueprint(blueprints)
                     ),
-                blueprints
+                new JoinedBlueprint(blueprints)
             )
         )
     {
@@ -185,8 +201,11 @@ public sealed class PostgresMemory : MemoryEnvelope
                 )
             ),
             // A warp runs statements of its own, so its connections are reset as the connection string says.
-            new Lazy<IDocumentStore>(() => Documents(settings.Value.ConnectionString, schema, idMembers, indexMembers)),
-            documentsAsWarps,
+            new Lazy<IWarps>(() =>
+                documentsAsWarps(
+                    Documents(settings.Value.ConnectionString, schema, idMembers, indexMembers)
+                )
+            ),
             changeStagingStores,
             idMembers,
             indexMembers,
@@ -196,14 +215,12 @@ public sealed class PostgresMemory : MemoryEnvelope
     }
 
     /// <summary>
-    /// The memory in the given Marten store, its commits as wide as the pool of the settings, and its warps made of the
-    /// other store.
+    /// The memory in the given Marten store, its commits as wide as the pool of the settings.
     /// </summary>
     private PostgresMemory(
         Lazy<NpgsqlConnectionStringBuilder> settings,
         Lazy<IDocumentStore> documents,
-        Lazy<IDocumentStore> warpDocuments,
-        Func<IDocumentStore, IWarps> documentsAsWarps,
+        Lazy<IWarps> warps,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
         IDictionary<Type, MemberInfo> idMembers,
         IDictionary<Type, IReadOnlyCollection<IReadOnlyList<MemberInfo>>> indexMembers,
@@ -211,12 +228,25 @@ public sealed class PostgresMemory : MemoryEnvelope
     )
         : base(
             new ImprintedMemory(
+                // A statement sees no change that a branch has staged, so a branch counts what it reads.
                 new MemberNotingWarps(
                     blueprint,
                     idMembers,
                     indexMembers,
-                    new Lazy<IWarps>(() => documentsAsWarps(warpDocuments.Value))
+                    new Lazy<IWarps>(() =>
+                        warps.Value.With(
+                            new PostgresCountWarp(
+                                documents.Value,
+                                documents.Value,
+                                new MemberVerifyingIdentities(
+                                    blueprint.Identities()
+                                ),
+                                changeStagingStores
+                            )
+                        )
+                    )
                 ),
+                new MemberNotingWarps(blueprint, idMembers, indexMembers, warps),
                 (identities, indexes) =>
                     StoreMemory(
                         documents.Value,

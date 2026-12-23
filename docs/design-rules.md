@@ -134,6 +134,8 @@ new AsMemory(
 ## Query
 
 - A query is a class that wears `AggregateQueryEnvelope` or `ProjectionQueryEnvelope`, and its name ends in `Query`.
+- A count is a `CountQuery`, and an app writes no warp for it. Its terms alone stand outside the query
+  ([ADR-0082](adr/0082-a-count-needs-no-warp-of-its-own.md)).
 - A warp's name ends in `Warp`: `GivenPostCountWarp`.
 - A query keeps the values it asks with private. A query that a warp answers hands them as a record named `Terms`,
   nested in the query. It hands them to the `TermedAggregateQuery` or `TermedProjectionQuery` it is made of:

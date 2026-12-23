@@ -5,20 +5,24 @@ using Marten;
 #pragma warning disable CS8714
 namespace Apia.Postgres;
 
-/// <summary>The rows of the entities that meet a condition; one outside the condition language is refused.</summary>
-public sealed class PostgresRows<T>(IDocumentStore documents, ICondition<T> condition)
+/// <summary>The rows of the entities that meet all given conditions; one outside the condition language is refused.</summary>
+public sealed class PostgresRows<T>(IDocumentStore documents, params ICondition<T>[] conditions)
     : RowsEnvelope(
         new QueryRows<T>(
             documents,
             entities =>
-                entities.Where(
-                    new EnumComparingCondition<T>(
-                        new LanguageVerifyingCondition<T>(
-                            new ValueResolvingCondition<T>(
-                                condition.Statement()
+                conditions.Aggregate(
+                    entities,
+                    (narrowedEntities, condition) =>
+                        narrowedEntities.Where(
+                            new EnumComparingCondition<T>(
+                                new LanguageVerifyingCondition<T>(
+                                    new ValueResolvingCondition<T>(
+                                        condition.Statement()
+                                    ).Statement()
+                                ).Statement()
                             ).Statement()
-                        ).Statement()
-                    ).Statement()
+                        )
                 )
         )
     );

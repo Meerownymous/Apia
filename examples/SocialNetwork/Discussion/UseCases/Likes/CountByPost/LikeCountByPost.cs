@@ -1,5 +1,6 @@
 using Apia;
 using Apia.Memory;
+using Apia.Query;
 using OneOf;
 using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.UseCases;
@@ -16,7 +17,7 @@ public sealed class LikeCountByPost(IRecall discussion)
         return !known
             ? new NoSuchPost(wish.PostId)
             : await discussion.Projection(
-                new LikeCountQuery(wish.PostId)
+                new CountQuery<Like>(like => like.PostId == wish.PostId)
             );
     })
 {

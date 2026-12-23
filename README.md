@@ -226,24 +226,32 @@ await foreach (var summary in
     Console.WriteLine(summary.Content);
 ```
 
-If we want to ask for one result, such as a count, we create a **projection**:
+If we want to ask for one result, such as a sum, we create a **projection**:
 
 ```csharp
-// We define the query: it counts the posts of one author.
-public sealed class PostCountQuery(Guid authorId)
+// We define the query: how much an author wrote.
+public sealed class LetterCountQuery(Guid authorId)
     : ProjectionQueryEnvelope<int>(
         async recall =>
             await recall.Entities<Post>()
-                .All()
-                .CountAsync(post => post.AuthorId == authorId)
+                .Matching(post => post.AuthorId == authorId)
+                .Select(post => post.Content.Length)
+                .SumAsync()
     );
+```
 
+A count is there already. On Postgres the database counts, and we write no SQL:
+
+```csharp
 // We ask it, and get one number.
 var count = await memory.Recall()
     .Projection(
-        new PostCountQuery(authorId)
+        new CountQuery<Post>(post => post.AuthorId == authorId)
     );
 ```
+
+A count in a branch includes what we saved there, so it loads the posts it counts. Details:
+[ADR-0082](docs/adr/0082-a-count-needs-no-warp-of-its-own.md).
 
 We write a query in plain C#. So we can run it on every backend, and test it in RAM.
 
@@ -419,26 +427,31 @@ narrows by them.
 In SQL, we read from the rows that the scope lets through. Where no scope covers an entity, these are all of its rows:
 
 ```csharp
-// The warp counts the followers of a member in one statement.
-public sealed class PostgresFollowerCountWarp(IDocumentStore store)
-    : ProjectionWarpEnvelope<FollowerCountQuery.Terms, int>(
+// The warp reads the feed of a member in one statement.
+public sealed class PostgresFeedWarp(IDocumentStore store)
+    : AggregateWarpEnvelope<FeedQuery.Terms, Post>(
         (terms, _, scopes) =>
-            new PostgresNumber(
+            new PostgresResults<Post>(
                 store,
-                // Only the follows that the scope lets through.
+                // Only the follows and posts the scopes let through.
                 new ScopedPostgresRows<Follow>(store, scopes),
-                // Apia puts them into the statement as a subquery.
+                new ScopedPostgresRows<Post>(store, scopes),
+                // Apia puts both into the statement as subqueries.
                 // An indexed id, text or number has a column there:
                 // member_ and its name in snake case.
-                follows =>
-                    $"select count(*)::int from {follows} f "
-                    + "where f.member_followed_id = @member",
+                (follows, posts) =>
+                    $"select p.data from {posts} p "
+                    + "where p.member_author_id in ("
+                    + $"select f.member_followed_id from {follows} f "
+                    + "where f.member_follower_id = @member)",
                 new NpgsqlParameter("member", terms.MemberId)
-            ).Value()
+            )
+                .OrderByDescending(post => post.PostedAt)
+                .ThenBy(post => post.PostId)
     );
 ```
 
-A warp in C# narrows by `new IsInScope<Follow>(scopes)`. Details:
+A warp in C# narrows by `new IsInScope<Follow>(scopes)`, and `PostgresNumber` reads one number. Details:
 [ADR-0081](docs/adr/0081-a-scope-says-how-far-it-narrows.md).
 
 We name the warps once, where we build the memory. With `Scoped` we take them along
@@ -654,7 +667,7 @@ We measured it on Postgres: likes a second on one post, against likes as facts o
 
 We lost no like either way. On the one post, 98 of 100 commits were `Stale` at 64 writers, and we ran them again. As
 facts, no commit was `Stale`, and a warp counts them 1 067 times a second.
-[`examples/SocialNetwork`](examples/SocialNetwork) shows it: we count with warps
+[`examples/SocialNetwork`](examples/SocialNetwork) shows it: we count by `CountQuery`
 ([#66](https://github.com/Meerownymous/Apia/issues/66)), and our stores keep the likes and count nothing
 ([ADR-0075](docs/adr/0075-a-store-keeps-entities-and-no-rule-of-the-domain.md)).
 

@@ -4,6 +4,8 @@ status: accepted
 
 # A scope says how far it narrows
 
+Amended by [ADR-0082](0082-a-count-needs-no-warp-of-its-own.md): `PostgresRows<T>` replaces `AllPostgresRows<T>`.
+
 Amends [ADR-0049](0049-a-warp-narrows-by-the-scopes-it-is-handed.md) and
 [ADR-0059](0059-a-scoped-recall-gives-its-scopes-to-the-warps-beneath.md).
 

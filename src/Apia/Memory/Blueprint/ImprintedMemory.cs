@@ -8,10 +8,13 @@ namespace Apia.Memory.Blueprint;
 /// The memory that the given function makes, imprinted by the blueprint, taking storable texts alone, the warps around
 /// everything else.
 /// </summary>
-public sealed class ImprintedMemory(IWarps warps, Func<IIdentities, IIndexes, IMemory> memory, IBlueprint blueprint)
+public sealed class ImprintedMemory(
+    IWarps recallWarps, IWarps branchWarps, Func<IIdentities, IIndexes, IMemory> memory, IBlueprint blueprint
+)
     : MemoryEnvelope(() =>
         new WarpedMemory(
-            warps,
+            recallWarps,
+            branchWarps,
             blueprint.Imprinted(
                 new TextVerifyingMemory(
                     memory(
@@ -28,6 +31,7 @@ public sealed class ImprintedMemory(IWarps warps, Func<IIdentities, IIndexes, IM
     /// <summary>The memory of the given blueprints as one.</summary>
     public ImprintedMemory(IWarps warps, Func<IIdentities, IIndexes, IMemory> memory, params IBlueprint[] blueprints)
         : this(
+            warps,
             warps,
             memory,
             new JoinedBlueprint(blueprints)

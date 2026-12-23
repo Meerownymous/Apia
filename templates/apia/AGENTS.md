@@ -8,7 +8,7 @@ Ask: may many people change it at once? Then all but one of the commits that ove
 
 | You have | Model it as |
 | --- | --- |
-| A count, such as likes or views | One entity for each event, and a query that counts them |
+| A count, such as likes or views | One entity for each event, and a `CountQuery` over them |
 | A limited supply, such as a stock or seats | One entity for each unit |
 | A value that one person changes | A member of the entity; suppress APIA7001 there and say why |
 
@@ -54,5 +54,5 @@ await branch.Recall()
 | `Apia.Memory.Store` | `NotFound` |
 | `Apia.Memory.Blueprint` | `EntityBlueprint`, `BlueprintEnvelope` |
 | `Apia.Indexes` | `EntityIndexes` |
-| `Apia.Query` | `ProjectionQueryEnvelope`, `AggregateQueryEnvelope` |
+| `Apia.Query` | `CountQuery`, `ProjectionQueryEnvelope`, `AggregateQueryEnvelope` |
 | `Apia.Ram`, `Apia.File`, `Apia.Postgres` | `RamMemory`, `FileMemory`, `PostgresMemory` |

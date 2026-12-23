@@ -5,13 +5,9 @@ using Apia.Test.Shared.Databases;
 using Apia.Test.Shared.Seeding;
 using SocialNetwork.Backend;
 using SocialNetwork.Discussion;
-using SocialNetwork.Discussion.UseCases.Likes;
-using SocialNetwork.Discussion.UseCases.Likes.CountByPost;
 using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.Discussion.UseCases.Posts.Feed;
-using SocialNetwork.SocialGraph;
 using SocialNetwork.SocialGraph.UseCases.Follows;
-using SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
 using SocialNetwork.Tests.Scenarios;
 using Xunit;
 
@@ -48,135 +44,60 @@ public sealed class PostgresWarpsTests
     }
 
     [SkippableFact]
-    public async Task Result_AnswersTheLikeCountQuery_WhenRunInTheDiscussion()
-    {
-        var answeredQueryNames = new List<string>();
-        var memory = new PostgresSocialNetworkMemory(
-            new PostgresServer()
-                .ConnectionString(),
-            $"apia_{Guid.NewGuid():N}",
-            documents =>
-                new AnsweredQueryNotingWarps(
-                    new PostgresWarps(documents),
-                    answeredQueryNames
-                )
-        );
-        var postId = Guid.NewGuid();
-        await new GreetingPost(
-            postId,
-            new BelongingLikes(2)
-        ).Plant(memory);
-        await memory.ScopedUseCase(
-            wish => wish.MemberId,
-            discussion => new LikeCountByPost(discussion.Recall())
-        ).Run(new(Guid.NewGuid(), postId));
-
-        Assert.Equal([nameof(LikeCountQuery)], answeredQueryNames);
-    }
-
-    [SkippableFact]
-    public async Task Result_AnswersTheFollowerCountQuery_WhenRunInTheSocialGraph()
-    {
-        var answeredQueryNames = new List<string>();
-        var memory = new PostgresSocialNetworkMemory(
-            new PostgresServer()
-                .ConnectionString(),
-            $"apia_{Guid.NewGuid():N}",
-            documents =>
-                new AnsweredQueryNotingWarps(
-                    new PostgresWarps(documents),
-                    answeredQueryNames
-                )
-        );
-        var adaId = Guid.NewGuid();
-        await new Seed<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), adaId))
-            .Plant(memory);
-        await new FollowerCountByMember(
-            memory.Scoped(new SocialGraphScopes())
-                .Recall()
-        ).Run(new(adaId));
-
-        Assert.Equal([nameof(FollowerCountQuery)], answeredQueryNames);
-    }
-
-    [SkippableFact]
-    public async Task Result_CountsTheLikesWithinTheScope_WhereItNarrows()
+    public async Task Results_StayWithinTheScopes_OfFollowsAndPosts()
     {
         var adaId = Guid.NewGuid();
-        var otherId = Guid.NewGuid();
+        var graceId = Guid.NewGuid();
+        var alanId = Guid.NewGuid();
+        var visiblePostId = Guid.NewGuid();
         var memory = new PostgresSocialNetworkMemory(
             new PostgresServer()
                 .ConnectionString(),
             $"apia_{Guid.NewGuid():N}"
         );
         await new Scenario(
-            new Seed<Like>(new(Guid.NewGuid(), adaId, otherId)),
-            new Seed<Like>(new(Guid.NewGuid(), Guid.NewGuid(), otherId))
+            new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
+            new Seed<Follow>(new(Guid.NewGuid(), adaId, alanId)),
+            new GreetingPost(visiblePostId, graceId, Audience.Everyone),
+            new GreetingPost(Guid.NewGuid(), graceId, Audience.Followers),
+            new GreetingPost(Guid.NewGuid(), alanId, Audience.Everyone)
         ).Plant(memory);
 
         Assert.Equal(
-            1,
+            [visiblePostId],
             await memory.Scoped(
-                new OwnerScopes<Like>(like => like.MemberId, adaId)
+                new EntityScopes<Follow>(follow => follow.FollowedId == graceId)
+            ).Scoped(
+                new EntityScopes<Post>(post => post.Audience == Audience.Everyone)
             ).Recall()
-                .Projection(
-                    new LikeCountQuery(otherId)
-                )
+                .Aggregate(
+                    new FeedQuery(adaId)
+                ).Select(post => post.PostId)
+                .ToListAsync()
         );
     }
 
     [SkippableFact]
-    public async Task Result_CountsTheFollowersWithinTheScope_WhereItNarrows()
+    public async Task Results_GiveAPostOnce_WhereTheMemberFollowsItsAuthorTwice()
     {
         var adaId = Guid.NewGuid();
-        var otherId = Guid.NewGuid();
+        var graceId = Guid.NewGuid();
         var memory = new PostgresSocialNetworkMemory(
             new PostgresServer()
                 .ConnectionString(),
             $"apia_{Guid.NewGuid():N}"
         );
         await new Scenario(
-            new Seed<Follow>(new(Guid.NewGuid(), adaId, otherId)),
-            new Seed<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), otherId))
+            new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
+            new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
+            new GreetingPost(Guid.NewGuid(), graceId, Audience.Everyone)
         ).Plant(memory);
 
-        Assert.Equal(
-            1,
-            await memory.Scoped(
-                new OwnerScopes<Follow>(follow => follow.FollowerId, adaId)
-            ).Recall()
-                .Projection(
-                    new FollowerCountQuery(otherId)
-                )
-        );
-    }
-
-    [SkippableFact]
-    public async Task Result_CountsTheLikesWithinTheScope_WhereItStatesNoCondition()
-    {
-        var adaId = Guid.NewGuid();
-        var postId = Guid.NewGuid();
-        var memory = new PostgresSocialNetworkMemory(
-            new PostgresServer()
-                .ConnectionString(),
-            $"apia_{Guid.NewGuid():N}"
-        );
-        await new Scenario(
-            new Seed<Like>(new(Guid.NewGuid(), adaId, postId)),
-            new Seed<Like>(new(Guid.NewGuid(), Guid.NewGuid(), postId))
-        ).Plant(memory);
-
-        Assert.Equal(
-            1,
-            await memory.Scoped(
-                new EntityScopes<Like>(
-                    like => like.MemberId == adaId,
-                    () => new None(typeof(Like))
-                )
-            ).Recall()
-                .Projection(
-                    new LikeCountQuery(postId)
-                )
+        Assert.Single(
+            await memory.Recall()
+                .Aggregate(
+                    new FeedQuery(adaId)
+                ).ToListAsync()
         );
     }
 }
