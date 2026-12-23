@@ -164,4 +164,153 @@ public sealed class ShownValuesIdentityTests
             identity.Of(none)
         );
     }
+
+    [Fact]
+    public void Of_Differs_WhereAnIgnoredMemberHoldsAnotherValue()
+    {
+        var identity = new ShownValuesIdentity<RatedPicture>();
+
+        Assert.NotEqual(
+            identity.Of(
+                new RatedPicture(1, 4)
+            ),
+            identity.Of(
+                new RatedPicture(1, 5)
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_IsTheSame_WhereAnIgnoredMemberHoldsTheSameValue()
+    {
+        var identity = new ShownValuesIdentity<RatedPicture>();
+
+        Assert.Equal(
+            identity.Of(
+                new RatedPicture(1, 4)
+            ),
+            identity.Of(
+                new RatedPicture(1, 4)
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_WhereAnIgnoredCollectionHoldsAnotherValue()
+    {
+        var identity = new ShownValuesIdentity<RatedPictures>();
+
+        Assert.NotEqual(
+            identity.Of(
+                new RatedPictures([1], [4])
+            ),
+            identity.Of(
+                new RatedPictures([1], [5])
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_IsTheSame_WhereAnIgnoredCollectionHoldsTheSameValues()
+    {
+        var identity = new ShownValuesIdentity<RatedPictures>();
+
+        Assert.Equal(
+            identity.Of(
+                new RatedPictures([1], [4])
+            ),
+            identity.Of(
+                new RatedPictures([1], [4])
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_WhereAConverterLeavesTheChangeOut()
+    {
+        var identity = new ShownValuesIdentity<WeighedPicture>();
+
+        Assert.NotEqual(
+            identity.Of(
+                new WeighedPicture(1, new Weight(1200))
+            ),
+            identity.Of(
+                new WeighedPicture(1, new Weight(1300))
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_WhereTheConverterOfAMemberLeavesTheChangeOut()
+    {
+        var identity = new ShownValuesIdentity<RoundedPicture>();
+
+        Assert.NotEqual(
+            identity.Of(
+                new RoundedPicture(1, 610)
+            ),
+            identity.Of(
+                new RoundedPicture(1, 620)
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_IsTheSame_WhereAMemberWithAConverterHoldsTheSameValue()
+    {
+        var identity = new ShownValuesIdentity<RoundedPicture>();
+
+        Assert.Equal(
+            identity.Of(
+                new RoundedPicture(1, 610)
+            ),
+            identity.Of(
+                new RoundedPicture(1, 610)
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_WhereAPrivateFieldHoldsAnotherValue()
+    {
+        var identity = new ShownValuesIdentity<ViewedPicture>();
+
+        Assert.NotEqual(
+            identity.Of(
+                new ViewedPicture(1, 0)
+            ),
+            identity.Of(
+                new ViewedPicture(1, 7)
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_WhereACollectionKeepsAnotherValueBesideItsElements()
+    {
+        var identity = new ShownValuesIdentity<IEnumerable<int>>();
+
+        Assert.NotEqual(
+            identity.Of(
+                new PictureNumbers([1], 2)
+            ),
+            identity.Of(
+                new PictureNumbers([1], 3)
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_EachTime_ForAResultThatLeadsBackToItself()
+    {
+        var identity = new ShownValuesIdentity<LinkedPicture>();
+        var links = new List<Picture>();
+        var picture = new LinkedPicture(1, links);
+        links.Add(picture);
+
+        Assert.NotEqual(
+            identity.Of(picture),
+            identity.Of(picture)
+        );
+    }
 }

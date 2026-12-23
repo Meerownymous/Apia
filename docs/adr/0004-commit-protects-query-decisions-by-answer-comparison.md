@@ -8,6 +8,7 @@ Amended by [ADR-0009](0009-the-one-commit-step-is-the-mediums-own.md): reads by 
 Amended by [ADR-0038](0038-a-decision-rests-on-the-revisions-of-its-entities.md): the commit counters are revisions, entities the commit rests on.
 Amended by [ADR-0039](0039-a-query-its-warp-answers-is-a-question-too.md): a Postgres warp is asked again ahead of the commit's transaction.
 Amended by [ADR-0071](0071-a-commit-counts-the-commits-of-each-entity.md): a commit counts the commits of each entity.
+Amended by [ADR-0084](0084-an-answer-compares-by-all-a-caller-reads.md): answers compare by every value a caller can read.
 
 ## Decision
 
