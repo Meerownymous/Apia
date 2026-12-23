@@ -12,8 +12,6 @@ namespace Timelines.Web;
 /// <summary>The timelines of the memory as a website at the given URL, which takes every visitor's name on trust.</summary>
 public sealed class TimelineSite : SiteEnvelope
 {
-    private const string SCHEMA = "timelines";
-
     /// <summary>The timelines at the given URL, built when the site opens.</summary>
     public TimelineSite(IMemory memory, Func<DateTime> now, string url)
         : this(
@@ -54,26 +52,17 @@ public sealed class TimelineSite : SiteEnvelope
     private static IMemory Kept(string[] arguments) =>
         arguments switch
         {
-            [] =>
-                new RamMemory(
-                    new TimelineBlueprint(new RamContents())
-                ),
+            [] => new RamMemory(new TimelineBlueprint()),
             ["--files", var directory] =>
                 new FileMemory(
                     directory,
-                    new TimelineBlueprint(
-                        new FileContents(
-                            Path.Combine(directory, "contents")
-                        )
-                    )
+                    new TimelineBlueprint()
                 ),
             ["--postgres", var connection] =>
                 new PostgresMemory(
                     connection,
-                    SCHEMA,
-                    new TimelineBlueprint(
-                        new PostgresContents(connection, SCHEMA)
-                    )
+                    "timelines",
+                    new TimelineBlueprint()
                 ),
             _ => throw new ArgumentException(
                 "Start with no arguments, with --files <directory> or with --postgres <connection string>."

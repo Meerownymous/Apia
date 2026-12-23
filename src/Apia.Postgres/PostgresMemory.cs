@@ -158,6 +158,8 @@ public sealed class PostgresMemory : MemoryEnvelope
                     )
                 ),
                 warps,
+                // A branch writes raw data, so it lies on the primary, as every change does.
+                new PostgresContents(memorizingDocuments),
                 (identities, _) =>
                     StoreMemory(
                         recallDocuments,
@@ -247,6 +249,10 @@ public sealed class PostgresMemory : MemoryEnvelope
                     )
                 ),
                 new MemberNotingWarps(blueprint, idMembers, indexMembers, warps),
+                new PostgresContents(
+                    () => documents.Value.Storage.Database.CreateConnection(),
+                    () => documents.Value.Options.DatabaseSchemaName
+                ),
                 (identities, indexes) =>
                     StoreMemory(
                         documents.Value,

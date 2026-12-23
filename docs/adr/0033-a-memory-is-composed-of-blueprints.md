@@ -4,6 +4,8 @@ status: accepted
 
 # A memory is composed of blueprints
 
+Amended by [ADR-0083](0083-a-memory-brings-the-contents-of-its-blobs.md): a memory brings the contents of its blobs.
+
 ## Decision
 
 A memory takes one `EntityBlueprint<T>` for each entity. The blueprint names the entity's id and its features.

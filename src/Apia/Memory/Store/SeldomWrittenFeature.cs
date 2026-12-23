@@ -1,4 +1,5 @@
 using Apia.Identity;
+using Apia.Memory.Blobs;
 using Apia.Memory.Blueprint;
 using Apia.Memory.Branch.Counts;
 
@@ -12,7 +13,7 @@ public sealed class SeldomWrittenFeature : IFeature
 {
     public IIdentities Identities<T>() => new EmptyIdentities();
 
-    public IMemory Imprinted<T>(IIdentities identities, IMemory memory) => memory;
+    public IMemory Imprinted<T>(IIdentities identities, IMemory memory, IContents contents) => memory;
 
     public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
         new RememberingStore<T>(store, reads, counts);

@@ -1,3 +1,4 @@
+using Apia.Memory.Blobs;
 using System.Linq.Expressions;
 using Apia.Identity;
 using Apia.Indexes;
@@ -10,7 +11,7 @@ namespace Apia.Memory.Blueprint;
 
 /// <summary>
 /// A blueprint of one entity: <c>new EntityBlueprint&lt;Follow&gt;(follow => follow.FollowId, new
-/// EntityIndexes&lt;Follow&gt;(follow => follow.FollowedId)).WithBlobs(contents)</c>.
+/// EntityIndexes&lt;Follow&gt;(follow => follow.FollowedId)).WithBlobs()</c>.
 /// </summary>
 public sealed class EntityBlueprint<TEntity> : IBlueprint
 {
@@ -79,7 +80,8 @@ public sealed class EntityBlueprint<TEntity> : IBlueprint
 
     public IIndexes Indexes() => indexes;
 
-    public IMemory Imprinted(IMemory memory) => feature.Imprinted<TEntity>(identities, memory);
+    public IMemory Imprinted(IMemory memory, IContents contents) =>
+        feature.Imprinted<TEntity>(identities, memory, contents);
 
     public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
         imprints.KeptValue<Func<IStore<T>, ICountedReads, ICommitCounts, IStore<T>>>()

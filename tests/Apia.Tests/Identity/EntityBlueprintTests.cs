@@ -178,7 +178,7 @@ public sealed class EntityBlueprintTests
     {
         var memory = new EntityBlueprint<Poster>(
             new AsIdentity<Poster>(poster => poster.PosterId),
-            new BlobFeature(new RamContents())
+            new BlobFeature()
         ).In(backend);
         var night = new Poster(Guid.NewGuid(), "Night");
         var branch = memory.NewBranch();
@@ -198,5 +198,62 @@ public sealed class EntityBlueprintTests
                 .Entity(night.PosterId)
                 .Match(found => found.Details(), _ => throw new InvalidOperationException("NotFound"))
         );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Memory_KeepsTheRawDataOfABlob_WhereItsSmartNamesNoContents(ITheoryMemory backend)
+    {
+        var memory = new EntityBlueprint<Poster>(poster => poster.PosterId)
+            .WithBlobs()
+            .In(backend);
+        var night = new Poster(Guid.NewGuid(), "Night");
+        await memory.CommitOrThrow(
+            branch =>
+                branch.Save<IBlob<Poster>>(
+                    new AsBlob<Poster>(
+                        night,
+                        new GivenContent(
+                            new MemoryStream([1])
+                        )
+                    )
+                )
+        );
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .Entity(night.PosterId)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var stream = await blob.Stream();
+
+        Assert.Equal(1, stream.ReadByte());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(DurableTheoryMemoryBundle))]
+    public async Task Memory_HoldsTheRawData_ThatAnEarlierMemoryAtItsLocationCommitted(ITheoryMemory backend)
+    {
+        var blueprint = new EntityBlueprint<Poster>(
+            poster => poster.PosterId,
+            new BlobFeature()
+        );
+        var night = new Poster(Guid.NewGuid(), "Night");
+        await blueprint.In(backend)
+            .CommitOrThrow(
+                branch =>
+                    branch.Save<IBlob<Poster>>(
+                        new AsBlob<Poster>(
+                            night,
+                            new GivenContent(
+                                new MemoryStream([1])
+                            )
+                        )
+                    )
+            );
+        var blob = await blueprint.In(backend)
+            .Entities<IBlob<Poster>>()
+            .Entity(night.PosterId)
+            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+        await using var stream = await blob.Stream();
+
+        Assert.Equal(1, stream.ReadByte());
     }
 }

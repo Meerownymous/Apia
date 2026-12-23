@@ -56,7 +56,7 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 
 - A smart wraps. `OutcomeSmarts` alone awaits what it extends and passes one call on.
 - What a memory does for one entity beyond storing it is a feature of that entity's blueprint (`IFeature`): `BlobFeature`, `SeldomWrittenFeature`. A new option of a memory looks there before it adds a constructor parameter.
-- A feature has a smart that hands it to the blueprint of its entity: `.SeldomWritten()`, `.WithBlobs(contents)`. The array of features in the constructor stays beside it.
+- A feature has a smart that hands it to the blueprint of its entity: `.SeldomWritten()`, `.WithBlobs()`. The array of features in the constructor stays beside it.
 - A blueprint and a feature set a memory up: they decorate its stores and its memory, and answer nothing at run time. What runs is the work of the store they decorate: the store of a seldom written entity counts its own commits.
 - A decorator, a scope or a test fixture that a second project would write again stands once, in the library or in `tests/Apia.Test.Shared`: `CommitDelayingMemorizing`, `OwnerScopes`, `ChangeForbiddingScopes`, `Apia.Test.Shared.Backends`. A project keeps what speaks its own domain.
 

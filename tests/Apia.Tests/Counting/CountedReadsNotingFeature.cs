@@ -1,4 +1,5 @@
 using Apia.Identity;
+using Apia.Memory.Blobs;
 using Apia.Memory;
 using Apia.Memory.Blueprint;
 using Apia.Memory.Store;
@@ -11,7 +12,7 @@ public sealed class CountedReadsNotingFeature(List<ICountedReads> notedReads) : 
 {
     public IIdentities Identities<T>() => new EmptyIdentities();
 
-    public IMemory Imprinted<T>(IIdentities identities, IMemory memory) => memory;
+    public IMemory Imprinted<T>(IIdentities identities, IMemory memory, IContents contents) => memory;
 
     public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts)
     {

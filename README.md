@@ -730,8 +730,10 @@ var nightly = recall.Entities<Poster>()
     .Matching(each => each.Title == "Night");
 ```
 
-We read and search the details like every other entity. With the `BlobFeature` we say where the raw data lies. Details:
-[ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md).
+We read and search the details like every other entity. With the `BlobFeature` the memory
+keeps the raw data beside its entities, and `new BlobFeature(contents)` keeps it elsewhere. Details:
+[ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md),
+[ADR-0083](docs/adr/0083-a-memory-brings-the-contents-of-its-blobs.md).
 
 ### A seldom written entity is read once
 

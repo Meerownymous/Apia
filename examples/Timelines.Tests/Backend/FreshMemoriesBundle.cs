@@ -9,25 +9,16 @@ namespace Timelines.Tests.Backend;
 /// <summary>Fresh memories of timelines on every backend.</summary>
 public sealed class FreshMemoriesBundle()
     : FreshMemoriesBundleEnvelope(
-        () =>
-            new RamMemory(
-                new TimelineBlueprint(new RamContents())
-            ),
+        () => new RamMemory(new TimelineBlueprint()),
         directory =>
             new FileMemory(
                 directory,
-                new TimelineBlueprint(
-                    new FileContents(
-                        Path.Combine(directory, "contents")
-                    )
-                )
+                new TimelineBlueprint()
             ),
         (connection, schema) =>
             new PostgresMemory(
                 connection,
                 schema,
-                new TimelineBlueprint(
-                    new PostgresContents(connection, schema)
-                )
+                new TimelineBlueprint()
             )
     );

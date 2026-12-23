@@ -24,9 +24,7 @@ public sealed class TimelineSiteTests
     {
         var site = new TimelineSite(
             new DeterminismVerifyingMemory(
-                new RamMemory(
-                    new TimelineBlueprint(new RamContents())
-                )
+                new RamMemory(new TimelineBlueprint())
             ),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             "http://127.0.0.1:0"
@@ -724,9 +722,7 @@ public sealed class TimelineSiteTests
     {
         var site = new TimelineSite(
             new DeterminismVerifyingMemory(
-                new RamMemory(
-                    new TimelineBlueprint(new RamContents())
-                )
+                new RamMemory(new TimelineBlueprint())
             ),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             "http://127.0.0.1:0"
@@ -752,9 +748,7 @@ public sealed class TimelineSiteTests
     {
         var site = new TimelineSite(
             new DeterminismVerifyingMemory(
-                new RamMemory(
-                    new TimelineBlueprint(new RamContents())
-                )
+                new RamMemory(new TimelineBlueprint())
             ),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             "http://127.0.0.1:0"
@@ -776,9 +770,7 @@ public sealed class TimelineSiteTests
     public async Task Open_RefusesAnUnknownKindOfPost(string kind)
     {
         var memory = new DeterminismVerifyingMemory(
-            new RamMemory(
-                new TimelineBlueprint(new RamContents())
-            )
+            new RamMemory(new TimelineBlueprint())
         );
         var timelineId = Guid.NewGuid();
         await new TravelTimeline(
