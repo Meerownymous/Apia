@@ -34,11 +34,12 @@ public sealed class PostgresFollowerCountWarp(IDocumentStore documents)
     private static async Task<int> FollowerCount(IDocumentStore documents, IRows follows, Guid memberId)
     {
         await using var database = documents.Storage.Database.CreateConnection();
-        await database.OpenAsync();
         await using var command = database.CreateCommand();
         command.CommandText =
             $"select count(*)::int from {await follows.Source(command.Parameters)} f where f.member_followed_id = @member";
         command.Parameters.AddWithValue("member", memberId);
+        // The source may take a connection of its own, so this one opens after it.
+        await database.OpenAsync();
         await using var rows = await command.ExecuteReaderAsync();
         await rows.ReadAsync();
         return rows.GetInt32(0);

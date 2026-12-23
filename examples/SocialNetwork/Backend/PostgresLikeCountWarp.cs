@@ -36,11 +36,12 @@ public sealed class PostgresLikeCountWarp(IDocumentStore documents)
     private static async Task<int> LikeCount(IDocumentStore documents, IRows likes, Guid postId)
     {
         await using var database = documents.Storage.Database.CreateConnection();
-        await database.OpenAsync();
         await using var command = database.CreateCommand();
         command.CommandText =
             $"select count(*)::int from {await likes.Source(command.Parameters)} l where l.member_post_id = @post";
         command.Parameters.AddWithValue("post", postId);
+        // The source may take a connection of its own, so this one opens after it.
+        await database.OpenAsync();
         await using var rows = await command.ExecuteReaderAsync();
         await rows.ReadAsync();
         return rows.GetInt32(0);

@@ -149,4 +149,56 @@ public sealed class PostgresWarpsTests
                 )
         );
     }
+
+    [SkippableFact]
+    public async Task Result_CountsTheLikes_WhereThePoolHoldsOneConnection()
+    {
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var postId = Guid.NewGuid();
+        await new Seed<Like>(new(Guid.NewGuid(), Guid.NewGuid(), postId))
+            .Plant(
+                new PostgresSocialNetworkMemory(
+                    new PostgresServer()
+                        .ConnectionString(),
+                    schema
+                )
+            );
+
+        Assert.Equal(
+            1,
+            await new PostgresSocialNetworkMemory(
+                $"{new PostgresServer().ConnectionString()};Maximum Pool Size=1;Timeout=3",
+                schema
+            ).Recall()
+                .Projection(
+                    new LikeCountQuery(postId)
+                )
+        );
+    }
+
+    [SkippableFact]
+    public async Task Result_CountsTheFollowers_WhereThePoolHoldsOneConnection()
+    {
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var memberId = Guid.NewGuid();
+        await new Seed<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), memberId))
+            .Plant(
+                new PostgresSocialNetworkMemory(
+                    new PostgresServer()
+                        .ConnectionString(),
+                    schema
+                )
+            );
+
+        Assert.Equal(
+            1,
+            await new PostgresSocialNetworkMemory(
+                $"{new PostgresServer().ConnectionString()};Maximum Pool Size=1;Timeout=3",
+                schema
+            ).Recall()
+                .Projection(
+                    new FollowerCountQuery(memberId)
+                )
+        );
+    }
 }

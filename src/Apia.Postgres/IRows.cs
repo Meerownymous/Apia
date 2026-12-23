@@ -8,5 +8,6 @@ public interface IRows
     /// <summary>
     /// The rows as they stand behind <c>from</c>, each column of the table included; their values join the parameters.
     /// </summary>
+    /// <remarks>It may take a connection from the pool.</remarks>
     Task<string> Source(NpgsqlParameterCollection parameters);
 }

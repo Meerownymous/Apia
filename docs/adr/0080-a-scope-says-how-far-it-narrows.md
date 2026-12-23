@@ -36,6 +36,8 @@ narrows it.
 - `PostgresRows<T>` refuses a condition outside the condition language, as a store does. A warp over such an entity
   narrows in C# by `IsInScope<T>`.
 - The table of an entity exists once its rows are asked for, so a warp catches no missing table.
+- Asking for the rows may take a connection from the pool. A warp opens its own after it, or first counts in parallel
+  wait for each other until they time out.
 
 ## Rejected
 
