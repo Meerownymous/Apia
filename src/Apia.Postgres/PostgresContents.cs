@@ -14,6 +14,7 @@ namespace Apia.Postgres;
 public sealed class PostgresContents : ContentsEnvelope
 {
     private const int PART_BYTES = 64 * 1024;
+    private const int DEFAULT_POOL_SIZE = 20;
 
     /// <summary>The contents in a schema, through the connections that the function gives.</summary>
     public PostgresContents(Func<NpgsqlConnection> connection, Func<string> schema)
@@ -38,11 +39,15 @@ public sealed class PostgresContents : ContentsEnvelope
     }
 
     /// <summary>
-    /// The contents in the given schema of the database at the connection string, with a pool of their own.
+    /// The contents in a schema of the database, with a pool of the given size where the connection string names none.
     /// </summary>
-    public PostgresContents(string connection, string schema)
+    public PostgresContents(string connection, string schema, int poolSize = DEFAULT_POOL_SIZE)
         : this(
-            new Lazy<NpgsqlDataSource>(() => NpgsqlDataSource.Create(connection)),
+            new Lazy<NpgsqlDataSource>(() =>
+                NpgsqlDataSource.Create(
+                    Pooled(connection, poolSize)
+                )
+            ),
             schema
         )
     {
@@ -63,6 +68,15 @@ public sealed class PostgresContents : ContentsEnvelope
             locations => locations.Count == 0 ? Task.CompletedTask : Remove(table, locations)
         )
     {
+    }
+
+    /// <summary>The connection string with a pool of the given size, wherever it names none.</summary>
+    private static string Pooled(string connection, int poolSize)
+    {
+        var settings = new NpgsqlConnectionStringBuilder(connection);
+        if (!settings.ShouldSerialize("Maximum Pool Size"))
+            settings.MaxPoolSize = Math.Max(poolSize, settings.MinPoolSize);
+        return settings.ConnectionString;
     }
 
     /// <summary>Writes the raw data under the location, part by part.</summary>

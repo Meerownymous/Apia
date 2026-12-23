@@ -2,7 +2,6 @@ using Apia.File;
 using Apia.Memory;
 using Apia.Postgres;
 using Apia.Ram;
-using Npgsql;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Timelines.Backend;
@@ -14,7 +13,6 @@ namespace Timelines.Web;
 public sealed class TimelineSite : SiteEnvelope
 {
     private const string SCHEMA = "timelines";
-    private const int POOL_SIZE = 12;
 
     /// <summary>The timelines at the given URL, built when the site opens.</summary>
     public TimelineSite(IMemory memory, Func<DateTime> now, string url)
@@ -71,23 +69,16 @@ public sealed class TimelineSite : SiteEnvelope
                 ),
             ["--postgres", var connection] =>
                 new PostgresMemory(
-                    Pooled(connection),
+                    connection,
                     SCHEMA,
                     new TimelineBlueprint(
-                        new PostgresContents(
-                            Pooled(connection),
-                            SCHEMA
-                        )
+                        new PostgresContents(connection, SCHEMA)
                     )
                 ),
             _ => throw new ArgumentException(
                 "Start with no arguments, with --files <directory> or with --postgres <connection string>."
             )
         };
-
-    /// <summary>The connection string with a bounded pool.</summary>
-    private static string Pooled(string connection) =>
-        new NpgsqlConnectionStringBuilder(connection) { MaxPoolSize = POOL_SIZE }.ConnectionString;
 
     private static WebApplication Application(IMemory memory, Func<DateTime> now, string url)
     {
