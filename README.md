@@ -301,6 +301,8 @@ var memory = new PostgresMemory(
 );
 ```
 
+A projection takes its `Terms` by `TermedProjectionQuery`, and its warp wears `ProjectionWarpEnvelope`.
+
 We change nothing in the use case. In tests, `AnswerVerifyingWarps` tells us if warp and query disagree.
 Details: [ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md),
 [ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md).
@@ -413,6 +415,31 @@ sees more than a user. For a new role, we add one line to the `switch`.
 
 We do not want Bob to see Ada's posts if a warp answers his query. So Apia gives each warp the scopes, and the warp
 narrows by them.
+
+In SQL, we read from the rows that the scope lets through. Where no scope covers an entity, these are all of its rows:
+
+```csharp
+// The warp counts the followers of a member in one statement.
+public sealed class PostgresFollowerCountWarp(IDocumentStore store)
+    : ProjectionWarpEnvelope<FollowerCountQuery.Terms, int>(
+        (terms, _, scopes) =>
+            new PostgresNumber(
+                store,
+                // Only the follows that the scope lets through.
+                new ScopedPostgresRows<Follow>(store, scopes),
+                // Apia puts them into the statement as a subquery.
+                // An indexed id, text or number has a column there:
+                // member_ and its name in snake case.
+                follows =>
+                    $"select count(*)::int from {follows} f "
+                    + "where f.member_followed_id = @member",
+                new NpgsqlParameter("member", terms.MemberId)
+            ).Value()
+    );
+```
+
+A warp in C# narrows by `new IsInScope<Follow>(scopes)`. Details:
+[ADR-0081](docs/adr/0081-a-scope-says-how-far-it-narrows.md).
 
 We name the warps once, where we build the memory. With `Scoped` we take them along
 ([ADR-0051](docs/adr/0051-a-memory-scopes-itself-and-takes-its-warps-along.md),

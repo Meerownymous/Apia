@@ -1,4 +1,3 @@
-using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using ResourcePlanning.UseCases.Allocations;
 using ResourcePlanning.UseCases.Teams;
@@ -11,9 +10,7 @@ public sealed class ManagerScopes(IReadOnlyCollection<Team> teams) : ScopesEnvel
         _ => true,
         allocation => Covers(teams, allocation),
         allocation => Covers(teams, allocation),
-        () =>
-            new AlwaysTrue<Allocation>()
-                .Statement()
+        () => new AllIncluded(typeof(Allocation))
     )
 )
 {

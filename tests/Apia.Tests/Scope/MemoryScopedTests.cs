@@ -151,13 +151,13 @@ public sealed class MemoryScopedTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_GivesTheWarpTheConstantTrue_WhenTwoScopingsIncludeEveryPost(IFreshMemories memories)
+    public async Task Aggregate_TellsTheWarpThatNothingIsNarrowed_WhenTwoScopingsIncludeEveryPost(IFreshMemories memories)
     {
-        var statements = new List<Expression<Func<Post, bool>>>();
+        var narrowed = new List<bool>();
         await memories.Memory(
             new EmptyWarps()
                 .With(
-                    new StatementNotingPostsWarp(statements)
+                    new NarrowingNotingPostsWarp(narrowed)
                 )
         ).Scoped(
             new EntityScopes<Post>(
@@ -170,13 +170,7 @@ public sealed class MemoryScopedTests
         ).Aggregate(new AllPostsQuery())
             .ToListAsync();
 
-        // System.Linq.Expressions tells its nodes apart by their class alone.
-#pragma warning disable STRICT1022
-        Assert.All(
-            statements,
-            statement => Assert.True(statement.Body is ConstantExpression { Value: true })
-        );
-#pragma warning restore STRICT1022
+        Assert.Equal([false], narrowed.Distinct());
     }
 
     [SkippableTheory]

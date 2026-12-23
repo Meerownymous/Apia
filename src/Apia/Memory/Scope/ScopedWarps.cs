@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Linq.Expressions;
+using Apia.Memory.Entities;
 using Apia.Query;
 using OneOf;
 
@@ -117,12 +118,12 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                 : this(
                     first,
                     second,
-                    new Lazy<OneOf<Expression<Func<T, bool>>, None>>(() => JoinedCondition(first, second))
+                    new Lazy<OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>>(() => JoinedCondition(first, second))
                 )
             {
             }
 
-            private JoinedScope(IScope<T> first, IScope<T> second, Lazy<OneOf<Expression<Func<T, bool>>, None>> condition)
+            private JoinedScope(IScope<T> first, IScope<T> second, Lazy<OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>> condition)
                 : base(
                     entity => first.CanRead(entity) && second.CanRead(entity),
                     entity => first.CanWrite(entity) && second.CanWrite(entity),
@@ -132,27 +133,43 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             {
             }
 
-            /// <summary>The condition an entity meets where it meets both, or None where a scope has none.</summary>
-            private static OneOf<Expression<Func<T, bool>>, None> JoinedCondition(IScope<T> first, IScope<T> second) =>
-                first.Condition() is { Value: Expression<Func<T, bool>> firstStatement }
-                && second.Condition() is { Value: Expression<Func<T, bool>> secondStatement }
-                    ? JoinedStatement(firstStatement, secondStatement)
-                    : new None(typeof(T));
-
-            /// <summary>The statement that an entity meets where it meets both, a constant where either is one.</summary>
-            private static Expression<Func<T, bool>> JoinedStatement(
-                Expression<Func<T, bool>> firstStatement,
-                Expression<Func<T, bool>> secondStatement
+            /// <summary>What both scopes include, or None where only a scope without a condition could tell.</summary>
+            private static OneOf<ICondition<T>, AllIncluded, NoneIncluded, None> JoinedCondition(
+                IScope<T> first,
+                IScope<T> second
             ) =>
-                // A warp reads a constant as a shortcut: true lets it count in the store, false lets it read nothing.
-                // System.Linq.Expressions tells its nodes apart by their class alone.
-#pragma warning disable STRICT1022
-                firstStatement.Body is ConstantExpression { Value: true } || secondStatement.Body is ConstantExpression { Value: false }
-                    ? secondStatement
-                    : secondStatement.Body is ConstantExpression { Value: true } || firstStatement.Body is ConstantExpression { Value: false }
-                        ? firstStatement
-                        : Conjunction(firstStatement, secondStatement);
-#pragma warning restore STRICT1022
+                first.Condition()
+                    .Match(
+                        condition => Narrowed(condition, second),
+                        _ => second.Condition(),
+                        noneIncluded => noneIncluded,
+                        none =>
+                            second.Condition() is { Value: NoneIncluded noneIncluded }
+                                ? noneIncluded
+                                : OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>.FromT3(none)
+                    );
+
+            /// <summary>The condition, narrowed by that of the scope.</summary>
+            private static OneOf<ICondition<T>, AllIncluded, NoneIncluded, None> Narrowed(
+                ICondition<T> condition,
+                IScope<T> scope
+            ) =>
+                scope.Condition()
+                    .Match(
+                        // A condition is an interface, which becomes a union only through FromT0.
+                        narrowing =>
+                            OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>.FromT0(
+                                new AsCondition<T>(
+                                    Conjunction(
+                                        condition.Statement(),
+                                        narrowing.Statement()
+                                    )
+                                )
+                            ),
+                        _ => OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>.FromT0(condition),
+                        noneIncluded => noneIncluded,
+                        none => none
+                    );
 
             /// <summary>The statement that an entity meets where it meets both, as one expression.</summary>
             private static Expression<Func<T, bool>> Conjunction(
@@ -195,6 +212,8 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                         scope.Condition()
                             .Match(
                                 _ => OneOf<IScope<T>, None>.FromT0(scope),
+                                _ => OneOf<IScope<T>, None>.FromT0(scope),
+                                _ => OneOf<IScope<T>, None>.FromT0(scope),
                                 _ => Forbidding<T>(unconditionedEntities)
                             ),
                     none => none
@@ -208,11 +227,4 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             return new ForbiddingScope<T>();
         }
     }
-
-    /// <summary>A scope that no entity is in.</summary>
-    private sealed class ForbiddingScope<T>()
-        : ScopeEnvelope<T>(
-            _ => false,
-            () => (Expression<Func<T, bool>>)(_ => false)
-        );
 }

@@ -142,4 +142,25 @@ public sealed class ScopedWarpsTests
                 )
         );
     }
+
+    [Fact]
+    public async Task Result_IsTheWarpAnswer_WhenOneOfTwoScopesIncludesNoEntityAndTheOtherHasNoCondition() =>
+        Assert.Equal(
+            41,
+            await new ScopedWarps(
+                new EmptyWarps()
+                    .With(
+                        new GivenPostCountWarp(41)
+                    ),
+                new AuthorScopes(Guid.NewGuid())
+            ).Result(
+                new PostCountQuery(Guid.NewGuid()),
+                new DeterminismVerifyingMemory(
+                    new RamMemory(new ExampleBlueprint())
+                ).Recall(),
+                new EntityScopes<Post>(
+                    new ForbiddingScope<Post>()
+                )
+            ).Match(result => result, _ => Task.FromResult(-1))
+        );
 }

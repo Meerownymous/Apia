@@ -68,10 +68,13 @@ public sealed class FollowerScopesTests
             ).Condition()
                 .Match(
                     condition =>
-                        condition.Compile()(
-                            new GreetingPostExample(Guid.NewGuid(), Audience.Followers)
-                                .Entity()
-                        ),
+                        condition.Statement()
+                            .Compile()(
+                                new GreetingPostExample(Guid.NewGuid(), Audience.Followers)
+                                    .Entity()
+                            ),
+                    _ => true,
+                    _ => true,
                     _ => true
                 )
         );
