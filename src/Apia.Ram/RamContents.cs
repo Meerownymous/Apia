@@ -10,9 +10,7 @@ public sealed class RamContents : ContentsEnvelope
 
     /// <summary>Contents that hold nothing yet.</summary>
     public RamContents()
-        : this(
-            new ConcurrentDictionary<Guid, MemoryStream>()
-        )
+        : this(new ConcurrentDictionary<Guid, MemoryStream>())
     {
     }
 
@@ -27,9 +25,7 @@ public sealed class RamContents : ContentsEnvelope
             },
             location =>
                 held.TryGetValue(location, out var raw)
-                    ? Task.FromResult<Stream>(
-                        new MemoryStream(raw.GetBuffer(), 0, (int)raw.Length, writable: false)
-                    )
+                    ? Task.FromResult<Stream>(new MemoryStream(raw.GetBuffer(), 0, (int)raw.Length, writable: false))
                     : throw new InvalidOperationException(
                         $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
                         + "since that blob was read. Read the blob again."

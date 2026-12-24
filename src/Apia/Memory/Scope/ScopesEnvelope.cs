@@ -7,9 +7,7 @@ public abstract class ScopesEnvelope(IScopes inner) : IScopes
 {
     /// <summary>The given scopes as one, where the first that covers an entity decides.</summary>
     public ScopesEnvelope(params IScopes[] scopes)
-        : this(
-            new JoinedScopes(scopes)
-        )
+        : this(new JoinedScopes(scopes))
     {
     }
 

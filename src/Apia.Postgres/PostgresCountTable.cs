@@ -21,11 +21,7 @@ public sealed class PostgresCountTable : ICountTable
 
     /// <summary>The table in the schema of the Marten store.</summary>
     public PostgresCountTable(IDocumentStore store)
-        : this(
-            store,
-            new SemaphoreSlim(1, 1),
-            new StrongBox<bool>(false)
-        )
+        : this(store, new SemaphoreSlim(1, 1), new StrongBox<bool>(false))
     {
     }
 
@@ -56,12 +52,7 @@ public sealed class PostgresCountTable : ICountTable
     {
         // A raise of a missing table would end the transaction in its batch, and Marten would send the batch again.
         if (!standing.Value)
-            throw new PostgresException(
-                $"The table {QualifiedName(store)} was not seen standing yet.",
-                "ERROR",
-                "ERROR",
-                PostgresErrorCodes.UndefinedTable
-            );
+            throw new PostgresException($"The table {QualifiedName(store)} was not seen standing yet.", "ERROR", "ERROR", PostgresErrorCodes.UndefinedTable);
         session.QueueSqlCommand(
             $"insert into {QualifiedName(store)} as counted (entity, part, count) values (?, ?, 1) "
             + "on conflict (entity, part) do update set count = counted.count + 1",

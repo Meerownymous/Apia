@@ -14,26 +14,20 @@ public sealed class EqualAnswersQueryTests
     public async Task Result_IsTheDecision_WhenTheSecondAnswerAloneMayHideAValue(bool decision) =>
         Assert.Equal(
             decision,
-            await new EqualAnswersQuery<IEnumerable<int>>(
-                [new List<int> { 1 }],
-                [new PictureNumbers([1], 2)],
-                () => decision
-            ).Result(
-                new VerifiedRamMemory()
-                    .Recall()
-            )
+            await new EqualAnswersQuery<IEnumerable<int>>([new List<int> { 1 }], [new PictureNumbers([1], 2)], () => decision)
+                .Result(
+                    new VerifiedRamMemory()
+                        .Recall()
+                )
         );
 
     [Fact]
     public async Task Result_IsFalse_WhenNeitherAnswerHidesAValueAndOneDiffers() =>
         Assert.False(
-            await new EqualAnswersQuery<RatedPicture>(
-                [new RatedPicture(1, 4)],
-                [new RatedPicture(1, 5)],
-                () => true
-            ).Result(
-                new VerifiedRamMemory()
-                    .Recall()
-            )
+            await new EqualAnswersQuery<RatedPicture>([new RatedPicture(1, 4)], [new RatedPicture(1, 5)], () => true)
+                .Result(
+                    new VerifiedRamMemory()
+                        .Recall()
+                )
         );
 }

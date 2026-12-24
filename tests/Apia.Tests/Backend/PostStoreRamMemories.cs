@@ -35,19 +35,10 @@ public sealed class PostStoreRamMemories : IFreshMemories
         IFeature[] postFeatures
     ) =>
         new DeterminismVerifyingMemory(
-            new RamMemory(
-                warps,
-                changeStagingStores,
-                new ExampleBlueprint(blobs, postFeatures)
-            )
+            new RamMemory(warps, changeStagingStores, new ExampleBlueprint(blobs, postFeatures))
         );
 
     private static IChangeStagingStores<IWritingChangeSet> PostStore() =>
         new EmptyChangeStagingStores<IWritingChangeSet>()
-            .With(changeSet =>
-                new RamStore<Post>(
-                    new IdVerifyingIdentity<Post>(new ExampleIdentities()),
-                    changeSet
-                )
-            );
+            .With(changeSet => new RamStore<Post>(new IdVerifyingIdentity<Post>(new ExampleIdentities()), changeSet));
 }

@@ -17,10 +17,7 @@ public sealed class RememberingStoreTests
     public async Task All_AsksTheInnerStoreOnce_WhenReadManyTimes(IFreshMemories memories)
     {
         var allReads = new List<Type>();
-        var memory = new SeldomWrittenPostMemory(
-            memories,
-            new AllReadNotingFeature(allReads)
-        );
+        var memory = new SeldomWrittenPostMemory(memories, new AllReadNotingFeature(allReads));
         await new AnyPost()
             .Plant(memory);
         allReads.Clear();
@@ -37,11 +34,7 @@ public sealed class RememberingStoreTests
     public async Task All_AsksTheInnerStoreAgain_InAnotherMemoryWithTheSameFeatures(IFreshMemories memories)
     {
         var allReads = new List<Type>();
-        IFeature[] postFeatures =
-        [
-            new AllReadNotingFeature(allReads),
-            new SeldomWrittenFeature()
-        ];
+        IFeature[] postFeatures = [new AllReadNotingFeature(allReads), new SeldomWrittenFeature()];
         var firstMemory = memories.Memory(new EmptyWarps(), postFeatures);
         foreach (var _ in Enumerable.Range(0, 2))
             await firstMemory.Entities<Post>()
@@ -60,10 +53,7 @@ public sealed class RememberingStoreTests
     public async Task All_AsksTheInnerStoreAgain_AfterACommitWroteAnotherPost(IFreshMemories memories)
     {
         var allReads = new List<Type>();
-        var memory = new SeldomWrittenPostMemory(
-            memories,
-            new AllReadNotingFeature(allReads)
-        );
+        var memory = new SeldomWrittenPostMemory(memories, new AllReadNotingFeature(allReads));
         await new AnyPost()
             .Plant(memory);
         allReads.Clear();
@@ -84,22 +74,14 @@ public sealed class RememberingStoreTests
     public async Task All_AsksTheInnerStoreOnce_AfterACommitWroteAUser(IFreshMemories memories)
     {
         var allReads = new List<Type>();
-        var memory = new SeldomWrittenPostMemory(
-            memories,
-            new AllReadNotingFeature(allReads)
-        );
+        var memory = new SeldomWrittenPostMemory(memories, new AllReadNotingFeature(allReads));
         await new AnyPost()
             .Plant(memory);
         allReads.Clear();
         await memory.Entities<Post>()
             .All()
             .ToListAsync();
-        await memory.Commit(
-            branch =>
-                branch.Save(
-                    new User(Guid.NewGuid(), "Ralph")
-                )
-        );
+        await memory.Commit(branch => branch.Save(new User(Guid.NewGuid(), "Ralph")));
         await memory.Entities<Post>()
             .All()
             .ToListAsync();
@@ -111,10 +93,7 @@ public sealed class RememberingStoreTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task All_HoldsTheRewrittenEntity_AfterACommitRewroteIt(IFreshMemories memories)
     {
-        var memory = new SeldomWrittenPostMemory(
-            memories,
-            new AllReadNotingFeature([])
-        );
+        var memory = new SeldomWrittenPostMemory(memories, new AllReadNotingFeature([]));
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
         await memory.Commit(branch => branch.Save(post));
         await memory.Entities<Post>()
@@ -138,10 +117,7 @@ public sealed class RememberingStoreTests
     public async Task Entity_AsksTheInnerStoreEachTime_WhenReadManyTimes(IFreshMemories memories)
     {
         var askedIds = new List<IReadOnlyCollection<Guid>>();
-        var memory = new SeldomWrittenPostMemory(
-            memories,
-            new IdNotingFeature(askedIds)
-        );
+        var memory = new SeldomWrittenPostMemory(memories, new IdNotingFeature(askedIds));
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
         await memory.Commit(branch => branch.Save(post));
         askedIds.Clear();
@@ -159,10 +135,7 @@ public sealed class RememberingStoreTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task All_HoldsTheSavedEntity_AfterACommitSavedIt(IFreshMemories memories)
     {
-        var memory = new SeldomWrittenPostMemory(
-            memories,
-            new AllReadNotingFeature([])
-        );
+        var memory = new SeldomWrittenPostMemory(memories, new AllReadNotingFeature([]));
         await new AnyPost()
             .Plant(memory);
         await memory.Entities<Post>()

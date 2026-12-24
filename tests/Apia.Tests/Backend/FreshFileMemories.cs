@@ -28,12 +28,7 @@ public sealed class FreshFileMemories(IFeature[] commonPostFeatures) : IFreshMem
         );
 
     public IMemory Memory(IWarps warps, IContents contents) =>
-        ExampleMemory(
-            warps,
-            new BlobFeature(contents),
-            new EmptyChangeStagingStores<IFileChangeSet>(),
-            commonPostFeatures
-        );
+        ExampleMemory(warps, new BlobFeature(contents), new EmptyChangeStagingStores<IFileChangeSet>(), commonPostFeatures);
 
     public IMemory Memory(IWarps warps, IFeature[] postFeatures) =>
         ExampleMemory(
@@ -52,12 +47,7 @@ public sealed class FreshFileMemories(IFeature[] commonPostFeatures) : IFreshMem
         IFeature[] postFeatures
     ) =>
         new DeterminismVerifyingMemory(
-            new FileMemory(
-                Fresh(),
-                warps,
-                changeStagingStores,
-                new ExampleBlueprint(blobs, postFeatures)
-            )
+            new FileMemory(Fresh(), warps, changeStagingStores, new ExampleBlueprint(blobs, postFeatures))
         );
 
     private static string Fresh() => Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");

@@ -25,12 +25,8 @@ public sealed class ConditionLanguageTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), author, "mine", 7, DateTime.UnixEpoch)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "theirs", 7, DateTime.UnixEpoch)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), author, "mine", 7, DateTime.UnixEpoch));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "theirs", 7, DateTime.UnixEpoch));
         await branch.Commit();
 
         Assert.Equal(
@@ -50,12 +46,8 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch));
         await branch.Commit();
 
         Assert.Equal(
@@ -75,12 +67,8 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 1, DateTime.UnixEpoch)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 1, DateTime.UnixEpoch));
         await branch.Commit();
 
         Assert.Equal(
@@ -101,15 +89,9 @@ public sealed class ConditionLanguageTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), author, "mine, liked", 7, DateTime.UnixEpoch)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), author, "mine, unliked", 1, DateTime.UnixEpoch)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "theirs, liked", 9, DateTime.UnixEpoch)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), author, "mine, liked", 7, DateTime.UnixEpoch));
+        await branch.Save(new Post(Guid.NewGuid(), author, "mine, unliked", 1, DateTime.UnixEpoch));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "theirs, liked", 9, DateTime.UnixEpoch));
         await branch.Commit();
 
         Assert.Equal(
@@ -129,15 +111,9 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "named", 0, DateTime.UnixEpoch)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "neither", 0, DateTime.UnixEpoch)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "named", 0, DateTime.UnixEpoch));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "neither", 0, DateTime.UnixEpoch));
         await branch.Commit();
 
         Assert.Equal(
@@ -158,12 +134,8 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 1, DateTime.UnixEpoch)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 1, DateTime.UnixEpoch));
         await branch.Commit();
 
         Assert.Equal(
@@ -183,12 +155,8 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "wanted", 1, DateTime.UnixEpoch)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "wanted", 1, DateTime.UnixEpoch));
         await branch.Commit();
 
         Assert.Equal(
@@ -208,12 +176,8 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "wanted", 1, DateTime.UnixEpoch)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "wanted", 1, DateTime.UnixEpoch));
         await branch.Commit();
 
         Assert.Equal(
@@ -233,12 +197,8 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "wanted", 1, DateTime.UnixEpoch)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "wanted", 1, DateTime.UnixEpoch));
         await branch.Commit();
 
         Assert.Equal(
@@ -259,12 +219,8 @@ public sealed class ConditionLanguageTests
         var memory = memories.Memory(new EmptyWarps());
         var wantedId = Guid.NewGuid();
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), wantedId, "wanted", 7, DateTime.UnixEpoch)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "unwanted", 7, DateTime.UnixEpoch)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), wantedId, "wanted", 7, DateTime.UnixEpoch));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unwanted", 7, DateTime.UnixEpoch));
         await branch.Commit();
 
         Assert.Equal(
@@ -378,9 +334,8 @@ public sealed class ConditionLanguageTests
             Assert.Throws<InvalidOperationException>(
                 () =>
                     memories.Memory(new EmptyWarps())
-                        .Scoped(
-                            new MethodCallingAuthorScopes(Guid.NewGuid())
-                        ).Entities<Post>()
+                        .Scoped(new MethodCallingAuthorScopes(Guid.NewGuid()))
+                        .Entities<Post>()
                         .All()
             ).Message
         );
@@ -394,12 +349,8 @@ public sealed class ConditionLanguageTests
         var memory = memories.Memory(new EmptyWarps());
         long liked = 7;
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch));
         await branch.Commit();
 
         Assert.Equal(
@@ -420,12 +371,8 @@ public sealed class ConditionLanguageTests
         var memory = memories.Memory(new EmptyWarps());
         var sharedId = Guid.NewGuid();
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(sharedId, sharedId, "its own author", 0, DateTime.UnixEpoch)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone's", 0, DateTime.UnixEpoch)
-        );
+        await branch.Save(new Post(sharedId, sharedId, "its own author", 0, DateTime.UnixEpoch));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone's", 0, DateTime.UnixEpoch));
         await branch.Commit();
 
         Assert.Equal(
@@ -474,21 +421,15 @@ public sealed class ConditionLanguageTests
         var wantedIds = new List<Guid> { author };
         var alsoWanted = new HashSet<Guid> { author };
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), author, "wanted", 0, DateTime.UnixEpoch)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "unwanted", 0, DateTime.UnixEpoch)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), author, "wanted", 0, DateTime.UnixEpoch));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unwanted", 0, DateTime.UnixEpoch));
         await branch.Commit();
 
         Assert.Equal(
             new[] { "wanted" },
             await memory.Entities<Post>()
-                .Matching(
-                    post => wantedIds.Contains(post.AuthorId),
-                    post => alsoWanted.Contains(post.AuthorId)
-                ).Select(post => post.Content)
+                .Matching(post => wantedIds.Contains(post.AuthorId), post => alsoWanted.Contains(post.AuthorId))
+                .Select(post => post.Content)
                 .ToListAsync()
         );
     }
@@ -526,25 +467,10 @@ public sealed class ConditionLanguageTests
         var wantedIds = new HashSet<Guid> { trackId };
         var branch = memory.NewBranch();
         await branch.Save(
-            new Album(
-                Guid.NewGuid(),
-                "wanted",
-                [
-                    new Track(Guid.NewGuid(), "Dusk"),
-                    new Track(trackId, "Dawn")
-                ],
-                DayOfWeek.Friday
-            )
+            new Album(Guid.NewGuid(), "wanted", [new Track(Guid.NewGuid(), "Dusk"), new Track(trackId, "Dawn")], DayOfWeek.Friday)
         );
         await branch.Save(
-            new Album(
-                Guid.NewGuid(),
-                "unwanted",
-                [
-                    new Track(Guid.NewGuid(), "Dawn")
-                ],
-                DayOfWeek.Friday
-            )
+            new Album(Guid.NewGuid(), "unwanted", [new Track(Guid.NewGuid(), "Dawn")], DayOfWeek.Friday)
         );
         await branch.Commit();
 
@@ -567,23 +493,9 @@ public sealed class ConditionLanguageTests
         var names = new[] { "Dawn" };
         var branch = memory.NewBranch();
         await branch.Save(
-            new Album(
-                Guid.NewGuid(),
-                "holding",
-                [
-                    new Track(Guid.NewGuid(), "Dawn")
-                ],
-                DayOfWeek.Friday
-            )
+            new Album(Guid.NewGuid(), "holding", [new Track(Guid.NewGuid(), "Dawn")], DayOfWeek.Friday)
         );
-        await branch.Save(
-            new Album(
-                Guid.NewGuid(),
-                "empty",
-                [],
-                DayOfWeek.Friday
-            )
-        );
+        await branch.Save(new Album(Guid.NewGuid(), "empty", [], DayOfWeek.Friday));
         await branch.Commit();
 
         Assert.Equal(
@@ -636,22 +548,8 @@ public sealed class ConditionLanguageTests
         var memory = memories.Memory(new EmptyWarps());
         var days = new HashSet<DayOfWeek> { DayOfWeek.Friday, DayOfWeek.Sunday };
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Album(
-                Guid.NewGuid(),
-                "friday",
-                [],
-                DayOfWeek.Friday
-            )
-        );
-        await branch.Save(
-            new Album(
-                Guid.NewGuid(),
-                "monday",
-                [],
-                DayOfWeek.Monday
-            )
-        );
+        await branch.Save(new Album(Guid.NewGuid(), "friday", [], DayOfWeek.Friday));
+        await branch.Save(new Album(Guid.NewGuid(), "monday", [], DayOfWeek.Monday));
         await branch.Commit();
 
         Assert.Equal(
@@ -672,22 +570,8 @@ public sealed class ConditionLanguageTests
         var memory = memories.Memory(new EmptyWarps());
         var days = new HashSet<DayOfWeek> { DayOfWeek.Friday, DayOfWeek.Sunday };
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Album(
-                Guid.NewGuid(),
-                "friday",
-                [],
-                DayOfWeek.Friday
-            )
-        );
-        await branch.Save(
-            new Album(
-                Guid.NewGuid(),
-                "monday",
-                [],
-                DayOfWeek.Monday
-            )
-        );
+        await branch.Save(new Album(Guid.NewGuid(), "friday", [], DayOfWeek.Friday));
+        await branch.Save(new Album(Guid.NewGuid(), "monday", [], DayOfWeek.Monday));
         await branch.Commit();
 
         Assert.Equal(
@@ -709,9 +593,7 @@ public sealed class ConditionLanguageTests
         var instant = new DateTime(2026, 5, 1, 12, 0, 0, DateTimeKind.Utc);
         var instants = new HashSet<DateTime> { instant };
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "then", 0, instant)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "then", 0, instant));
         await branch.Save(
             new Post(
                 Guid.NewGuid(),
@@ -739,14 +621,7 @@ public sealed class ConditionLanguageTests
         var memory = memories.Memory(new EmptyWarps());
         var days = new HashSet<DayOfWeek>();
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Album(
-                Guid.NewGuid(),
-                "friday",
-                [],
-                DayOfWeek.Friday
-            )
-        );
+        await branch.Save(new Album(Guid.NewGuid(), "friday", [], DayOfWeek.Friday));
         await branch.Commit();
 
         Assert.Empty(
@@ -763,10 +638,8 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Post>(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "short", 0, DateTime.UnixEpoch),
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "a longer one", 0, DateTime.UnixEpoch)
-        ).Plant(memory);
+        await new Seeds<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "short", 0, DateTime.UnixEpoch), new Post(Guid.NewGuid(), Guid.NewGuid(), "a longer one", 0, DateTime.UnixEpoch))
+            .Plant(memory);
 
         Assert.Equal(
             ["a longer one"],
@@ -782,10 +655,8 @@ public sealed class ConditionLanguageTests
     public async Task Entities_Matching_FiltersTheEntities_WhenTheConditionCountsOnAMember(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Post>(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch),
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 1, DateTime.UnixEpoch)
-        ).Plant(memory);
+        await new Seeds<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch), new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 1, DateTime.UnixEpoch))
+            .Plant(memory);
 
         Assert.Equal(
             ["liked"],
@@ -803,10 +674,8 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Post>(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch),
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "other", 0, DateTime.UnixEpoch)
-        ).Plant(memory);
+        await new Seeds<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch), new Post(Guid.NewGuid(), Guid.NewGuid(), "other", 0, DateTime.UnixEpoch))
+            .Plant(memory);
 
         Assert.Equal(
             ["liked"],
@@ -824,10 +693,8 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Post>(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch),
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "other", 0, DateTime.UnixEpoch)
-        ).Plant(memory);
+        await new Seeds<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch), new Post(Guid.NewGuid(), Guid.NewGuid(), "other", 0, DateTime.UnixEpoch))
+            .Plant(memory);
 
         Assert.Equal(
             ["liked"],
@@ -848,10 +715,8 @@ public sealed class ConditionLanguageTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var authors = new[] { Guid.Empty, author };
-        await new Seeds<Post>(
-            new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch),
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "theirs", 0, DateTime.UnixEpoch)
-        ).Plant(memory);
+        await new Seeds<Post>(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch), new Post(Guid.NewGuid(), Guid.NewGuid(), "theirs", 0, DateTime.UnixEpoch))
+            .Plant(memory);
 
         Assert.Equal(
             ["mine"],
@@ -869,10 +734,8 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Post>(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch),
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch)
-        ).Plant(memory);
+        await new Seeds<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch), new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch))
+            .Plant(memory);
 
         Assert.Equal(
             ["liked"],
@@ -888,17 +751,14 @@ public sealed class ConditionLanguageTests
     public async Task Scoped_Entities_All_FiltersTheEntities_WhenTheScopeStatesSuchACondition(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Post>(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch),
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "theirs", 0, DateTime.UnixEpoch)
-        ).Plant(memory);
+        await new Seeds<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch), new Post(Guid.NewGuid(), Guid.NewGuid(), "theirs", 0, DateTime.UnixEpoch))
+            .Plant(memory);
 
         Assert.Equal(
             ["mine"],
             await memory
-                .Scoped(
-                    new MethodCallingAuthorScopes(Guid.NewGuid())
-                ).Entities<Post>()
+                .Scoped(new MethodCallingAuthorScopes(Guid.NewGuid()))
+                .Entities<Post>()
                 .All()
                 .Select(post => post.Content)
                 .ToListAsync()
@@ -913,22 +773,8 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory();
         await new Seeds<Album>(
-            new Album(
-                Guid.NewGuid(),
-                "holding",
-                [
-                    new Track(Guid.NewGuid(), "Dawn")
-                ],
-                DayOfWeek.Friday
-            ),
-            new Album(
-                Guid.NewGuid(),
-                "lacking",
-                [
-                    new Track(Guid.NewGuid(), "Dusk")
-                ],
-                DayOfWeek.Friday
-            )
+            new Album(Guid.NewGuid(), "holding", [new Track(Guid.NewGuid(), "Dawn")], DayOfWeek.Friday),
+            new Album(Guid.NewGuid(), "lacking", [new Track(Guid.NewGuid(), "Dusk")], DayOfWeek.Friday)
         ).Plant(memory);
 
         Assert.Equal(
@@ -948,28 +794,9 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory();
         await new Seeds<Album>(
-            new Album(
-                Guid.NewGuid(),
-                "Dawn",
-                [
-                    new Track(Guid.NewGuid(), "Dusk")
-                ],
-                DayOfWeek.Friday
-            ),
-            new Album(
-                Guid.NewGuid(),
-                "Dawn",
-                [],
-                DayOfWeek.Friday
-            ),
-            new Album(
-                Guid.NewGuid(),
-                "Noon",
-                [
-                    new Track(Guid.NewGuid(), "Dusk")
-                ],
-                DayOfWeek.Friday
-            )
+            new Album(Guid.NewGuid(), "Dawn", [new Track(Guid.NewGuid(), "Dusk")], DayOfWeek.Friday),
+            new Album(Guid.NewGuid(), "Dawn", [], DayOfWeek.Friday),
+            new Album(Guid.NewGuid(), "Noon", [new Track(Guid.NewGuid(), "Dusk")], DayOfWeek.Friday)
         ).Plant(memory);
 
         Assert.Equal(
@@ -988,9 +815,8 @@ public sealed class ConditionLanguageTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(0, 12)
-            .Select(index =>
-                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post number {index}", index, DateTime.UnixEpoch)
-            ).ToArray();
+            .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post number {index}", index, DateTime.UnixEpoch))
+            .ToArray();
         await new Seeds<Post>(posts)
             .Plant(memory);
 
@@ -1012,15 +838,11 @@ public sealed class ConditionLanguageTests
         var memory = memories.Memory(new EmptyWarps());
         var stored = new Post(Guid.NewGuid(), Guid.NewGuid(), "a stored long one", 0, DateTime.UnixEpoch);
         var staged = new Post(Guid.NewGuid(), Guid.NewGuid(), "a staged long one", 0, DateTime.UnixEpoch);
-        await new Seeds<Post>(
-            stored,
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "short", 0, DateTime.UnixEpoch)
-        ).Plant(memory);
+        await new Seeds<Post>(stored, new Post(Guid.NewGuid(), Guid.NewGuid(), "short", 0, DateTime.UnixEpoch))
+            .Plant(memory);
         var branch = memory.NewBranch();
         await branch.Save(staged);
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "tiny", 0, DateTime.UnixEpoch)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "tiny", 0, DateTime.UnixEpoch));
 
         Assert.Equal(
             new[] { stored, staged }
@@ -1045,21 +867,14 @@ public sealed class ConditionLanguageTests
             .Matching(post => post.Content.Length > 5)
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
-        await meddlingBranch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "a long thought", 0, DateTime.UnixEpoch)
-        );
+        await meddlingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "a long thought", 0, DateTime.UnixEpoch));
         await meddlingBranch.Commit();
-        await askingBranch.Save(
-            new User(Guid.NewGuid(), "Ada")
-        );
+        await askingBranch.Save(new User(Guid.NewGuid(), "Ada"));
 
         Assert.Equal(
             "MatchingEntitiesQuery { Entity = Apia.Tests.Entities.Post, Conditions = [post => (post.Content.Length > 5)] }",
             await askingBranch.Commit()
-                .Match(
-                    _ => "Committed",
-                    stale => stale.Answers.Single().Query
-                )
+                .Match(_ => "Committed", stale => stale.Answers.Single().Query)
         );
     }
 
@@ -1072,20 +887,12 @@ public sealed class ConditionLanguageTests
         var askedConditions = new List<string>();
         var author = Guid.NewGuid();
         await memories
-            .Memory(
-                new EmptyWarps(),
-                [
-                    new ConditionNotingFeature(askedConditions),
-                    new UnwarpedFilteringFeature()
-                ]
-            ).Entities<Post>()
+            .Memory(new EmptyWarps(), [new ConditionNotingFeature(askedConditions), new UnwarpedFilteringFeature()])
+            .Entities<Post>()
             .Matching(post => post.AuthorId == author && post.Content.Length > 100)
             .ToListAsync();
 
-        Assert.Equal(
-            [$"post => (post.AuthorId == {author})"],
-            askedConditions.Distinct()
-        );
+        Assert.Equal([$"post => (post.AuthorId == {author})"], askedConditions.Distinct());
     }
 
     [SkippableTheory]
@@ -1094,13 +901,8 @@ public sealed class ConditionLanguageTests
     {
         var allReads = new List<Type>();
         await memories
-            .Memory(
-                new EmptyWarps(),
-                [
-                    new AllReadNotingFeature(allReads),
-                    new UnwarpedFilteringFeature()
-                ]
-            ).Entities<Post>()
+            .Memory(new EmptyWarps(), [new AllReadNotingFeature(allReads), new UnwarpedFilteringFeature()])
+            .Entities<Post>()
             .Matching(post => post.Content.Length > 100)
             .ToListAsync();
 

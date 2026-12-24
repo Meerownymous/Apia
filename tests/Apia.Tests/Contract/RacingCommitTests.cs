@@ -25,9 +25,8 @@ public sealed class RacingCommitTests
             await seedingBranch.Save(user);
             await seedingBranch.Commit();
             var racingMemorizing = Enumerable.Range(0, 8)
-                .Select(_ =>
-                    memory.NewBranch()
-                ).ToList();
+                .Select(_ => memory.NewBranch())
+                .ToList();
             foreach (var branch in racingMemorizing)
             {
                 await branch.Entities<User>()
@@ -63,9 +62,8 @@ public sealed class RacingCommitTests
         {
             var user = new User(Guid.NewGuid(), $"round-{round}");
             var racingMemorizing = Enumerable.Range(0, 8)
-                .Select(_ =>
-                    memory.NewBranch()
-                ).ToList();
+                .Select(_ => memory.NewBranch())
+                .ToList();
             foreach (var branch in racingMemorizing)
             {
                 await branch.Entities<User>()
@@ -99,13 +97,10 @@ public sealed class RacingCommitTests
         foreach (var round in Enumerable.Range(0, 20))
         {
             var racingMemorizing = Enumerable.Range(0, 8)
-                .Select(_ =>
-                    memory.NewBranch()
-                ).ToList();
+                .Select(_ => memory.NewBranch())
+                .ToList();
             foreach (var branch in racingMemorizing)
-                await branch.Save(
-                    new User(Guid.NewGuid(), $"round-{round}")
-                );
+                await branch.Save(new User(Guid.NewGuid(), $"round-{round}"));
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             // Held in a variable: the commits have to be scheduled and waiting
             // before the gate opens, or they start one after another and never race at all.
@@ -136,9 +131,8 @@ public sealed class RacingCommitTests
         foreach (var round in Enumerable.Range(0, 20))
         {
             var racingMemorizing = Enumerable.Range(0, 8)
-                .Select(_ =>
-                    memory.NewBranch()
-                ).ToList();
+                .Select(_ => memory.NewBranch())
+                .ToList();
             foreach (var branch in racingMemorizing)
             {
                 var user = new User(Guid.NewGuid(), $"round-{round}");
@@ -182,8 +176,8 @@ public sealed class RacingCommitTests
             foreach (var user in users)
                 await seedingBranch.Save(user);
             await seedingBranch.Commit();
-            var racingMemorizing = users.Select(user => (Branch: memory.NewBranch(), User: user
-            )).ToList();
+            var racingMemorizing = users.Select(user => (Branch: memory.NewBranch(), User: user))
+                .ToList();
             foreach (var (branch, user) in racingMemorizing)
             {
                 await branch.Entities<User>()
@@ -264,11 +258,8 @@ public sealed class RacingCommitTests
             await seedingBranch.Commit();
             // Half of the branches also race for one entity, so that some of them come back stale for a reason.
             var racingMemorizing = Enumerable.Range(0, 8)
-                .Select(index => (
-                    Branch: memory.NewBranch(),
-                    Own: new User(Guid.NewGuid(), "own"),
-                    Contesting: index % 2 == 0
-                )).ToList();
+                .Select(index => (Branch: memory.NewBranch(), Own: new User(Guid.NewGuid(), "own"), Contesting: index % 2 == 0))
+                .ToList();
             foreach (var (branch, own, contesting) in racingMemorizing)
             {
                 await branch.Entities<User>()
@@ -312,28 +303,19 @@ public sealed class RacingCommitTests
         {
             var venue = Guid.NewGuid();
             var seedingBranch = memory.NewBranch();
-            await seedingBranch.Save(
-                new Post(Guid.NewGuid(), venue, $"round-{round} seat 1", 0, DateTime.UtcNow)
-            );
-            await seedingBranch.Save(
-                new Post(Guid.NewGuid(), venue, $"round-{round} seat 2", 0, DateTime.UtcNow)
-            );
+            await seedingBranch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 1", 0, DateTime.UtcNow));
+            await seedingBranch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 2", 0, DateTime.UtcNow));
             await seedingBranch.Commit();
             var racingMemorizing = Enumerable
                 .Range(0, 8)
-                .Select(_ =>
-                    memory.NewBranch()
-                ).ToList();
+                .Select(_ => memory.NewBranch())
+                .ToList();
             foreach (var branch in racingMemorizing)
             {
                 var postCount = await branch.Recall()
-                    .Projection(
-                        new PostCountQuery(venue)
-                    );
+                    .Projection(new PostCountQuery(venue));
                 if (postCount < 3)
-                    await branch.Save(
-                        new Post(Guid.NewGuid(), venue, $"round-{round} seat 3", 0, DateTime.UtcNow)
-                    );
+                    await branch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 3", 0, DateTime.UtcNow));
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             // Held in a variable: the commits have to be scheduled and waiting
@@ -361,9 +343,7 @@ public sealed class RacingCommitTests
         var memory = memories.Memory(new EmptyWarps());
         var warpedMemory = new WarpedMemory(
             new EmptyWarps()
-                .With(
-                    new MemoryWideCountWarp(memory)
-                ),
+                .With(new MemoryWideCountWarp(memory)),
             memory
         );
         var commitCounts = new List<int>();
@@ -371,28 +351,19 @@ public sealed class RacingCommitTests
         {
             var venue = Guid.NewGuid();
             var seedingBranch = memory.NewBranch();
-            await seedingBranch.Save(
-                new Post(Guid.NewGuid(), venue, $"round-{round} seat 1", 0, DateTime.UtcNow)
-            );
-            await seedingBranch.Save(
-                new Post(Guid.NewGuid(), venue, $"round-{round} seat 2", 0, DateTime.UtcNow)
-            );
+            await seedingBranch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 1", 0, DateTime.UtcNow));
+            await seedingBranch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 2", 0, DateTime.UtcNow));
             await seedingBranch.Commit();
             var racingMemorizing = Enumerable
                 .Range(0, 8)
-                .Select(_ =>
-                    warpedMemory.NewBranch()
-                ).ToList();
+                .Select(_ => warpedMemory.NewBranch())
+                .ToList();
             foreach (var branch in racingMemorizing)
             {
                 var postCount = await branch.Recall()
-                    .Projection(
-                        new PostCountQuery(venue)
-                    );
+                    .Projection(new PostCountQuery(venue));
                 if (postCount < 3)
-                    await branch.Save(
-                        new Post(Guid.NewGuid(), venue, $"round-{round} seat 3", 0, DateTime.UtcNow)
-                    );
+                    await branch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 3", 0, DateTime.UtcNow));
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             // Held in a variable: the commits have to be scheduled and waiting
@@ -431,9 +402,8 @@ public sealed class RacingCommitTests
                 await seedingBranch.Save(user);
             await seedingBranch.Commit();
             var racingMemorizing = Enumerable.Range(0, 2)
-                .Select(_ =>
-                    memory.NewBranch()
-                ).ToList();
+                .Select(_ => memory.NewBranch())
+                .ToList();
             foreach (var user in users)
                 await racingMemorizing[0].Save(user);
             foreach (var user in Enumerable.Reverse(users))
@@ -478,9 +448,8 @@ public sealed class RacingCommitTests
                 await seedingBranch.Save(user);
             await seedingBranch.Commit();
             var racingMemorizing = Enumerable.Range(0, 2)
-                .Select(_ =>
-                    memory.NewBranch()
-                ).ToList();
+                .Select(_ => memory.NewBranch())
+                .ToList();
             foreach (var user in firstUsers)
             {
                 await racingMemorizing[0].Save(user);

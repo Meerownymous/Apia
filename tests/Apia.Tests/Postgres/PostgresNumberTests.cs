@@ -13,20 +13,13 @@ public sealed class PostgresNumberTests
     {
         await using var documents = new ExampleDocumentStore(new PostgresServer());
         await using var session = documents.LightweightSession();
-        session.Store(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "hers", 0, DateTime.UnixEpoch),
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "his", 0, DateTime.UnixEpoch)
-        );
+        session.Store(new Post(Guid.NewGuid(), Guid.NewGuid(), "hers", 0, DateTime.UnixEpoch), new Post(Guid.NewGuid(), Guid.NewGuid(), "his", 0, DateTime.UnixEpoch));
         await session.SaveChangesAsync();
 
         Assert.Equal(
             1,
-            await new PostgresNumber(
-                documents,
-                new PostgresRows<Post>(documents),
-                source => $"select count(*)::int from {source} p where p.data ->> 'Content' = @content",
-                new NpgsqlParameter("content", "his")
-            ).Value()
+            await new PostgresNumber(documents, new PostgresRows<Post>(documents), source => $"select count(*)::int from {source} p where p.data ->> 'Content' = @content", new NpgsqlParameter("content", "his"))
+                .Value()
         );
     }
 
@@ -34,12 +27,7 @@ public sealed class PostgresNumberTests
     public async Task Value_IsReadAnew_WhenAskedAgain()
     {
         await using var documents = new ExampleDocumentStore(new PostgresServer());
-        var number = new PostgresNumber(
-            documents,
-            new PostgresRows<Post>(documents),
-            source => $"select count(*)::int from {source} p where p.data ->> 'Content' = @content",
-            new NpgsqlParameter("content", "his")
-        );
+        var number = new PostgresNumber(documents, new PostgresRows<Post>(documents), source => $"select count(*)::int from {source} p where p.data ->> 'Content' = @content", new NpgsqlParameter("content", "his"));
         await number.Value();
         await using var session = documents.LightweightSession();
         session.Store(new Post(Guid.NewGuid(), Guid.NewGuid(), "his", 0, DateTime.UnixEpoch));
@@ -51,17 +39,12 @@ public sealed class PostgresNumberTests
     [SkippableFact]
     public async Task Value_IsRead_WhereThePoolHoldsOneConnection()
     {
-        await using var documents = new ExampleDocumentStore(
-            $"{new PostgresServer().ConnectionString()};Maximum Pool Size=1;Timeout=3"
-        );
+        await using var documents = new ExampleDocumentStore($"{new PostgresServer().ConnectionString()};Maximum Pool Size=1;Timeout=3");
 
         Assert.Equal(
             0,
-            await new PostgresNumber(
-                documents,
-                new PostgresRows<Post>(documents),
-                source => $"select count(*)::int from {source} p"
-            ).Value()
+            await new PostgresNumber(documents, new PostgresRows<Post>(documents), source => $"select count(*)::int from {source} p")
+                .Value()
         );
     }
 }

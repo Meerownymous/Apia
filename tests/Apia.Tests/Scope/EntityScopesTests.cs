@@ -36,13 +36,7 @@ public sealed class EntityScopesTests
         Assert.True(
             new EntityScopes<Scan>(scan => scan.OwnerId == owner)
                 .Scope<IBlob<Scan>>()
-                .Match(
-                    scope =>
-                        scope.CanRead(
-                            new ScanBlob(owner)
-                        ),
-                    _ => false
-                )
+                .Match(scope => scope.CanRead(new ScanBlob(owner)), _ => false)
         );
     }
 
@@ -51,12 +45,6 @@ public sealed class EntityScopesTests
         Assert.False(
             new EntityScopes<Scan>(scan => scan.OwnerId == Guid.NewGuid())
                 .Scope<IBlob<Scan>>()
-                .Match(
-                    scope =>
-                        scope.CanRead(
-                            new ScanBlob(Guid.NewGuid())
-                        ),
-                    _ => true
-                )
+                .Match(scope => scope.CanRead(new ScanBlob(Guid.NewGuid())), _ => true)
         );
 }

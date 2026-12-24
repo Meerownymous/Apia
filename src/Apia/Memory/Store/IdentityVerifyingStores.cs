@@ -13,14 +13,7 @@ public sealed class IdentityVerifyingStores(IIdentities identities, IStores inne
     private readonly KeptKindValues verifyingStores = new();
 
     public IStore<T> Store<T>() =>
-        verifyingStores.Value(
-            (identities, inner),
-            static parts =>
-                new IdentityVerifyingStore<T>(
-                    new KnownIdentity<T>(parts.identities),
-                    parts.inner.Store<T>()
-                )
-        );
+        verifyingStores.Value((identities, inner), static parts => new IdentityVerifyingStore<T>(new KnownIdentity<T>(parts.identities), parts.inner.Store<T>()));
 
     /// <summary>
     /// The given store, whose reads and writes throw InvalidOperationException for an entity without an identity; a

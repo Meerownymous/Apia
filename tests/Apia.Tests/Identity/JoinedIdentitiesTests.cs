@@ -34,10 +34,7 @@ public sealed class JoinedIdentitiesTests
         Assert.Equal(
             comment.CommentId,
             new IdVerifyingIdentity<Comment>(
-                new JoinedIdentities(
-                    new EntityIdentities<Comment>(each => each.PostId),
-                    new EntityIdentities<Comment>(each => each.CommentId)
-                )
+                new JoinedIdentities(new EntityIdentities<Comment>(each => each.PostId), new EntityIdentities<Comment>(each => each.CommentId))
             ).Of(comment)
         );
     }
@@ -47,10 +44,7 @@ public sealed class JoinedIdentitiesTests
     {
         var askedEntities = new List<Type>();
         new JoinedIdentities(
-            new RequestNotingIdentities(
-                new EntityIdentities<User>(user => user.UserId),
-                askedEntities
-            ),
+            new RequestNotingIdentities(new EntityIdentities<User>(user => user.UserId), askedEntities),
             new EntityIdentities<Post>(post => post.PostId)
         ).Identity<Post>();
 

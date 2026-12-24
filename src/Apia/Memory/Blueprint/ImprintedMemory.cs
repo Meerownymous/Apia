@@ -22,12 +22,7 @@ public sealed class ImprintedMemory(
             branchWarps,
             blueprint.Imprinted(
                 new TextVerifyingMemory(
-                    memory(
-                        new RememberingIdentities(
-                            blueprint.Identities()
-                        ),
-                        blueprint.Indexes()
-                    )
+                    memory(new RememberingIdentities(blueprint.Identities()), blueprint.Indexes())
                 ),
                 contents
             )
@@ -38,13 +33,7 @@ public sealed class ImprintedMemory(
     public ImprintedMemory(
         IWarps warps, IContents contents, Func<IIdentities, IIndexes, IMemory> memory, params IBlueprint[] blueprints
     )
-        : this(
-            warps,
-            warps,
-            contents,
-            memory,
-            new JoinedBlueprint(blueprints)
-        )
+        : this(warps, warps, contents, memory, new JoinedBlueprint(blueprints))
     {
     }
 }

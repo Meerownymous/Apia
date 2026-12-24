@@ -25,10 +25,8 @@ public sealed class TimelineReposting(IMemorizing memorizing, Func<DateTime> now
             .Require(
                 foundPost.Match(post => true, _ => false),
                 () => new NoSuchPost(wish.PostId)
-            ).Require(
-                contents.Length > 0,
-                () => new Unacceptable("Only a post that shows an image or a video can be posted again.")
-            ).Then(async () =>
+            ).Require(contents.Length > 0, () => new Unacceptable("Only a post that shows an image or a video can be posted again."))
+            .Then(async () =>
             {
                 // The commit stands on the read of the source post: deleting it, which takes its blobs along when no
                 // other post shows them, makes this commit stale.

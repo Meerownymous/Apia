@@ -27,9 +27,7 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
                 static parts =>
                     Noted(
                         parts.changesAndCopies,
-                        new KeyedStaging<T>(
-                            new IdVerifyingIdentity<T>(parts.identities)
-                        )
+                        new KeyedStaging<T>(new IdVerifyingIdentity<T>(parts.identities))
                     )
             );
     }
@@ -54,10 +52,7 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
     private IStaging<T> Kept<T>(IStaging<T> staging)
     {
         lock (changesAndCopies)
-            return stagings.Value(
-                (changesAndCopies, staging),
-                static kept => Noted(kept.changesAndCopies, kept.staging)
-            );
+            return stagings.Value((changesAndCopies, staging), static kept => Noted(kept.changesAndCopies, kept.staging));
     }
 
     /// <summary>The given staging, its changes and its copy noted among the others.</summary>

@@ -20,24 +20,15 @@ public sealed class EmployeesByPeakLoadTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(
-                new Employee(Guid.NewGuid(), "Ada"),
-                new BelongingAllocation(monday, friday, 20)
-            ),
-            new Seed<Employee>(
-                new Employee(Guid.NewGuid(), "Grace"),
-                new BelongingTeam(managerId),
-                new BelongingAllocation(monday, friday, 30)
-            )
+            new Seed<Employee>(new Employee(Guid.NewGuid(), "Ada"), new BelongingAllocation(monday, friday, 20)),
+            new Seed<Employee>(new Employee(Guid.NewGuid(), "Grace"), new BelongingTeam(managerId), new BelongingAllocation(monday, friday, 30))
         ).Plant(memory);
 
         Assert.Equal(
             [("Grace", 30), ("Ada", 20)],
             (
-                await memory.ScopedUseCase(
-                    wish => wish.ViewerId,
-                    scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
-                ).Run(new(managerId, monday, friday))
+                await memory.ScopedUseCase(wish => wish.ViewerId, scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall()))
+                    .Run(new(managerId, monday, friday))
             ).Select(listed => (listed.Employee.Name, listed.PeakLoad.CapacityPercent))
         );
     }
@@ -51,23 +42,15 @@ public sealed class EmployeesByPeakLoadTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(
-                new Employee(Guid.NewGuid(), "Ada")
-            ),
-            new Seed<Employee>(
-                new Employee(Guid.NewGuid(), "Grace"),
-                new BelongingTeam(managerId),
-                new BelongingAllocation(monday, friday, 30)
-            )
+            new Seed<Employee>(new Employee(Guid.NewGuid(), "Ada")),
+            new Seed<Employee>(new Employee(Guid.NewGuid(), "Grace"), new BelongingTeam(managerId), new BelongingAllocation(monday, friday, 30))
         ).Plant(memory);
 
         Assert.Equal(
             [("Grace", 30), ("Ada", 0)],
             (
-                await memory.ScopedUseCase(
-                    wish => wish.ViewerId,
-                    scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
-                ).Run(new(managerId, monday, friday))
+                await memory.ScopedUseCase(wish => wish.ViewerId, scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall()))
+                    .Run(new(managerId, monday, friday))
             ).Select(listed => (listed.Employee.Name, listed.PeakLoad.CapacityPercent))
         );
     }
@@ -81,24 +64,15 @@ public sealed class EmployeesByPeakLoadTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(
-                new Employee(Guid.NewGuid(), "Ada"),
-                new BelongingAllocation(monday, friday, 30)
-            ),
-            new Seed<Employee>(
-                new Employee(Guid.NewGuid(), "Grace"),
-                new BelongingTeam(managerId),
-                new BelongingAllocation(monday, friday, 30)
-            )
+            new Seed<Employee>(new Employee(Guid.NewGuid(), "Ada"), new BelongingAllocation(monday, friday, 30)),
+            new Seed<Employee>(new Employee(Guid.NewGuid(), "Grace"), new BelongingTeam(managerId), new BelongingAllocation(monday, friday, 30))
         ).Plant(memory);
 
         Assert.Equal(
             [("Ada", 30), ("Grace", 30)],
             (
-                await memory.ScopedUseCase(
-                    wish => wish.ViewerId,
-                    scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
-                ).Run(new(managerId, monday, friday))
+                await memory.ScopedUseCase(wish => wish.ViewerId, scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall()))
+                    .Run(new(managerId, monday, friday))
             ).Select(listed => (listed.Employee.Name, listed.PeakLoad.CapacityPercent))
         );
     }
@@ -112,24 +86,15 @@ public sealed class EmployeesByPeakLoadTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(
-                ada,
-                new BelongingAllocation(monday, friday, 60)
-            ),
-            new Seed<Employee>(
-                new Employee(Guid.NewGuid(), "Grace"),
-                new BelongingTeam(Guid.NewGuid()),
-                new BelongingAllocation(monday, friday, 30)
-            )
+            new Seed<Employee>(ada, new BelongingAllocation(monday, friday, 60)),
+            new Seed<Employee>(new Employee(Guid.NewGuid(), "Grace"), new BelongingTeam(Guid.NewGuid()), new BelongingAllocation(monday, friday, 30))
         ).Plant(memory);
 
         Assert.Equal(
             [("Ada", 60)],
             (
-                await memory.ScopedUseCase(
-                    wish => wish.ViewerId,
-                    scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
-                ).Run(new(ada.EmployeeId, monday, friday))
+                await memory.ScopedUseCase(wish => wish.ViewerId, scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall()))
+                    .Run(new(ada.EmployeeId, monday, friday))
             ).Select(listed => (listed.Employee.Name, listed.PeakLoad.CapacityPercent))
         );
     }
@@ -143,11 +108,8 @@ public sealed class EmployeesByPeakLoadTests
         var monday = new DateOnly(2026, 3, 2);
         var wednesday = monday.AddDays(2);
         var friday = monday.AddDays(4);
-        await new Seed<Employee>(
-            ada,
-            new BelongingAllocation(monday, wednesday, 30),
-            new BelongingAllocation(wednesday, friday, 40)
-        ).Plant(memory);
+        await new Seed<Employee>(ada, new BelongingAllocation(monday, wednesday, 30), new BelongingAllocation(wednesday, friday, 40))
+            .Plant(memory);
 
         Assert.Equal(
             70,
@@ -168,10 +130,8 @@ public sealed class EmployeesByPeakLoadTests
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var monday = new DateOnly(2026, 3, 2);
         var wednesday = monday.AddDays(2);
-        await new Seed<Employee>(
-            ada,
-            new BelongingAllocation(monday, wednesday, 30)
-        ).Plant(memory);
+        await new Seed<Employee>(ada, new BelongingAllocation(monday, wednesday, 30))
+            .Plant(memory);
 
         Assert.Equal(
             30,

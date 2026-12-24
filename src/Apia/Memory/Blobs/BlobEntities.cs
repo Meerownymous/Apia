@@ -50,10 +50,7 @@ public sealed class BlobEntities<TDetails>(
         IEntities<BlobLocation<TDetails>> locations,
         IContents contents
     ) =>
-        new AsBlob<TDetails>(
-            found,
-            new LocatedContent<TDetails>(id, found, location, locations, contents)
-        );
+        new AsBlob<TDetails>(found, new LocatedContent<TDetails>(id, found, location, locations, contents));
 
     /// <summary>The refusal of a read by condition.</summary>
     private static InvalidOperationException Refusal() =>

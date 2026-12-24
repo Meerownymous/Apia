@@ -5,11 +5,7 @@ namespace Apia.Identity;
 /// or an id is all zeroes.
 /// </summary>
 public sealed class IdVerifyingIdentity<T>(IIdentities identities)
-    : IdentityEnvelope<T>(() =>
-        VerifyingIdentity(
-            new KnownIdentity<T>(identities)
-        )
-    )
+    : IdentityEnvelope<T>(() => VerifyingIdentity(new KnownIdentity<T>(identities)))
 {
     /// <summary>The identity that gives the id, checking it for each entity.</summary>
     private static IIdentity<T> VerifyingIdentity(IIdentity<T> identity) =>

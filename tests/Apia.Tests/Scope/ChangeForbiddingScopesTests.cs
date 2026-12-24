@@ -13,16 +13,9 @@ public sealed class ChangeForbiddingScopesTests
         var author = Guid.NewGuid();
 
         Assert.True(
-            new ChangeForbiddingScopes(
-                new StatedAuthorScopes(author)
-            ).Scope<Post>()
-                .Match(
-                    scope =>
-                        scope.CanRead(
-                            new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch)
-                        ),
-                    _ => false
-                )
+            new ChangeForbiddingScopes(new StatedAuthorScopes(author))
+                .Scope<Post>()
+                .Match(scope => scope.CanRead(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch)), _ => false)
         );
     }
 
@@ -32,25 +25,17 @@ public sealed class ChangeForbiddingScopesTests
         var author = Guid.NewGuid();
 
         Assert.False(
-            new ChangeForbiddingScopes(
-                new StatedAuthorScopes(author)
-            ).Scope<Post>()
-                .Match(
-                    scope =>
-                        scope.CanWrite(
-                            new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch)
-                        ),
-                    _ => true
-                )
+            new ChangeForbiddingScopes(new StatedAuthorScopes(author))
+                .Scope<Post>()
+                .Match(scope => scope.CanWrite(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch)), _ => true)
         );
     }
 
     [Fact]
     public void Scope_IsNone_WhereTheGivenScopesCoverNothing() =>
         Assert.False(
-            new ChangeForbiddingScopes(
-                new EmptyScopes()
-            ).Scope<Post>()
+            new ChangeForbiddingScopes(new EmptyScopes())
+                .Scope<Post>()
                 .Match(scope => true, _ => false)
         );
 }

@@ -16,9 +16,7 @@ public sealed class LikeCountByPost(IRecall discussion)
             .Match(post => true, _ => false);
         return !known
             ? new NoSuchPost(wish.PostId)
-            : await discussion.Projection(
-                new CountQuery<Like>(like => like.PostId == wish.PostId)
-            );
+            : await discussion.Projection(new CountQuery<Like>(like => like.PostId == wish.PostId));
     })
 {
     /// <summary>A member's wish to know how many members like a post.</summary>

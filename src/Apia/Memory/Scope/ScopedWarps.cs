@@ -15,10 +15,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         return inner.Results(
             query,
             recall,
-            new UnconditionedEntityForbiddingScopes(
-                new IntersectedScopes(precedingScopes, scopes),
-                unconditionedEntities
-            )
+            new UnconditionedEntityForbiddingScopes(new IntersectedScopes(precedingScopes, scopes), unconditionedEntities)
         ).Match(
             results =>
                 OneOf<IAsyncEnumerable<T>, None>.FromT0(
@@ -38,10 +35,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         return inner.Result(
             query,
             recall,
-            new UnconditionedEntityForbiddingScopes(
-                new IntersectedScopes(precedingScopes, scopes),
-                unconditionedEntities
-            )
+            new UnconditionedEntityForbiddingScopes(new IntersectedScopes(precedingScopes, scopes), unconditionedEntities)
         ).Match(
             result =>
                 OneOf<Task<T>, None>.FromT0(
@@ -59,13 +53,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
     )
     {
         // The warp has asked its scopes once its results are in, so they are read ahead of the choice.
-        await foreach (var result in
-            Answered(
-                await warpResults.ToListAsync(),
-                unconditionedEntities,
-                queryResults
-            )
-        )
+        await foreach (var result in Answered(await warpResults.ToListAsync(), unconditionedEntities, queryResults))
             yield return result;
     }
 
@@ -115,11 +103,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         {
             /// <summary>The given scopes of one entity as one, whose condition is built once.</summary>
             public JoinedScope(IScope<T> first, IScope<T> second)
-                : this(
-                    first,
-                    second,
-                    new Lazy<OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>>(() => JoinedCondition(first, second))
-                )
+                : this(first, second, new Lazy<OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>>(() => JoinedCondition(first, second)))
             {
             }
 
@@ -139,15 +123,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                 IScope<T> second
             ) =>
                 first.Condition()
-                    .Match(
-                        condition => Narrowed(condition, second),
-                        _ => second.Condition(),
-                        noneIncluded => noneIncluded,
-                        none =>
-                            second.Condition() is { Value: NoneIncluded noneIncluded }
-                                ? noneIncluded
-                                : OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>.FromT3(none)
-                    );
+                    .Match(condition => Narrowed(condition, second), _ => second.Condition(), noneIncluded => noneIncluded, none => second.Condition() is { Value: NoneIncluded noneIncluded } ? noneIncluded : OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>.FromT3(none));
 
             /// <summary>The condition, narrowed by that of the scope.</summary>
             private static OneOf<ICondition<T>, AllIncluded, NoneIncluded, None> Narrowed(
@@ -160,10 +136,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                         narrowing =>
                             OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>.FromT0(
                                 new AsCondition<T>(
-                                    Conjunction(
-                                        condition.Statement(),
-                                        narrowing.Statement()
-                                    )
+                                    Conjunction(condition.Statement(), narrowing.Statement())
                                 )
                             ),
                         _ => OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>.FromT0(condition),
@@ -210,12 +183,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                 .Match(
                     scope =>
                         scope.Condition()
-                            .Match(
-                                _ => OneOf<IScope<T>, None>.FromT0(scope),
-                                _ => OneOf<IScope<T>, None>.FromT0(scope),
-                                _ => OneOf<IScope<T>, None>.FromT0(scope),
-                                _ => Forbidding<T>(unconditionedEntities)
-                            ),
+                            .Match(_ => OneOf<IScope<T>, None>.FromT0(scope), _ => OneOf<IScope<T>, None>.FromT0(scope), _ => OneOf<IScope<T>, None>.FromT0(scope), _ => Forbidding<T>(unconditionedEntities)),
                     none => none
                 );
 

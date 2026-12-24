@@ -43,14 +43,8 @@ public sealed class SharedNameTests
         var memory = new SharedNameBlueprint()
             .In(backend);
         var id = Guid.NewGuid();
-        var buyer = new Draft<Entities.Sales.Customer>(
-            id,
-            new Entities.Sales.Customer(Guid.NewGuid(), "Ada")
-        );
-        var recipient = new Draft<Entities.Shipping.Customer>(
-            id,
-            new Entities.Shipping.Customer(Guid.NewGuid(), "1 Main Street")
-        );
+        var buyer = new Draft<Entities.Sales.Customer>(id, new Entities.Sales.Customer(Guid.NewGuid(), "Ada"));
+        var recipient = new Draft<Entities.Shipping.Customer>(id, new Entities.Shipping.Customer(Guid.NewGuid(), "1 Main Street"));
         await memory.CommitOrThrow(async branch =>
         {
             await branch.Save(buyer);
@@ -79,14 +73,8 @@ public sealed class SharedNameTests
         await branch.Entities<Entities.Sales.Customer>()
             .All()
             .CountAsync();
-        await memory.CommitOrThrow(overtakingBranch =>
-            overtakingBranch.Save(
-                new Entities.Shipping.Customer(Guid.NewGuid(), "1 Main Street")
-            )
-        );
-        await branch.Save(
-            new Entities.Sales.Customer(Guid.NewGuid(), "Ada")
-        );
+        await memory.CommitOrThrow(overtakingBranch => overtakingBranch.Save(new Entities.Shipping.Customer(Guid.NewGuid(), "1 Main Street")));
+        await branch.Save(new Entities.Sales.Customer(Guid.NewGuid(), "Ada"));
 
         Assert.True(
             await branch.Commit()

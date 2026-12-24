@@ -11,26 +11,13 @@ public sealed class ReadableValuesTests
     {
         var knowing = new ReadableValues();
         // The first call fills what the runtime keeps for the whole process, so it counts for neither.
-        knowing.Bytes(
-            new RatedPicture(1, 4),
-            (_, _) => Guid.NewGuid()
-        );
+        knowing.Bytes(new RatedPicture(1, 4), (_, _) => Guid.NewGuid());
         var atStart = GC.GetAllocatedBytesForCurrentThread();
-        knowing.Bytes(
-            new RatedPicture(1, 4),
-            (_, _) => Guid.NewGuid()
-        );
+        knowing.Bytes(new RatedPicture(1, 4), (_, _) => Guid.NewGuid());
         var afterKnowing = GC.GetAllocatedBytesForCurrentThread();
         new ReadableValues()
-            .Bytes(
-                new RatedPicture(1, 4),
-                (_, _) => Guid.NewGuid()
-            );
+            .Bytes(new RatedPicture(1, 4), (_, _) => Guid.NewGuid());
 
-        Assert.InRange(
-            afterKnowing - atStart,
-            0,
-            (GC.GetAllocatedBytesForCurrentThread() - afterKnowing) / 2
-        );
+        Assert.InRange(afterKnowing - atStart, 0, (GC.GetAllocatedBytesForCurrentThread() - afterKnowing) / 2);
     }
 }

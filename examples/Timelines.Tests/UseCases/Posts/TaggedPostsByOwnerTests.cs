@@ -19,23 +19,12 @@ public sealed class TaggedPostsByOwnerTests
         await new Scenario(
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
-                new BelongingPost(
-                    new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
-                    "Café Central",
-                    new BelongingTags("vienna")
-                )
+                new BelongingPost(new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "Café Central", new BelongingTags("vienna"))
             ),
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Recipes"),
-                new BelongingPost(
-                    new DateTime(2026, 1, 1, 12, 2, 0, DateTimeKind.Utc),
-                    "Sachertorte",
-                    new BelongingTags("vienna")
-                ),
-                new BelongingPost(
-                    new DateTime(2026, 1, 1, 12, 3, 0, DateTimeKind.Utc),
-                    "Soup"
-                )
+                new BelongingPost(new DateTime(2026, 1, 1, 12, 2, 0, DateTimeKind.Utc), "Sachertorte", new BelongingTags("vienna")),
+                new BelongingPost(new DateTime(2026, 1, 1, 12, 3, 0, DateTimeKind.Utc), "Soup")
             )
         ).Plant(memory);
 
@@ -57,17 +46,11 @@ public sealed class TaggedPostsByOwnerTests
         await new Scenario(
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
-                new BelongingPost(
-                    "mine",
-                    new BelongingTags("x")
-                )
+                new BelongingPost("mine", new BelongingTags("x"))
             ),
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"),
-                new BelongingPost(
-                    "theirs",
-                    new BelongingTags("x")
-                )
+                new BelongingPost("theirs", new BelongingTags("x"))
             )
         ).Plant(memory);
 
@@ -86,10 +69,8 @@ public sealed class TaggedPostsByOwnerTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(
-            travel,
-            new BelongingPost(Guid.NewGuid(), "untagged")
-        ).Plant(memory);
+        await new Seed<Timeline>(travel, new BelongingPost(Guid.NewGuid(), "untagged"))
+            .Plant(memory);
 
         Assert.Empty(
             await new TaggedPostsByOwner(memory.Recall())

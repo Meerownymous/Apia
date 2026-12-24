@@ -8,8 +8,6 @@ public sealed class StatementCount(NpgsqlDataSource database, string statement) 
     public async Task<long> Number()
     {
         await using var command = database.CreateCommand(statement);
-        return Convert.ToInt64(
-            await command.ExecuteScalarAsync()
-        );
+        return Convert.ToInt64(await command.ExecuteScalarAsync());
     }
 }

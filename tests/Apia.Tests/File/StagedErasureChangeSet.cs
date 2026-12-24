@@ -10,29 +10,19 @@ public sealed class StagedErasureChangeSet : FileChangeSetEnvelope
     public StagedErasureChangeSet(string directory)
         : this(
             directory,
-            new ProcessGuard(
-                new SemaphoreSlim(1, 1)
-            )
+            new ProcessGuard(new SemaphoreSlim(1, 1))
         )
     {
     }
 
     /// <summary>The change set of the directory, publishing in the turn of the given guard.</summary>
     public StagedErasureChangeSet(string directory, IGuard visibilityGuard)
-        : this(
-            new Lazy<IFileChangeSet>(() => Staged(directory, visibilityGuard))
-        )
+        : this(new Lazy<IFileChangeSet>(() => Staged(directory, visibilityGuard)))
     {
     }
 
     private StagedErasureChangeSet(Lazy<IFileChangeSet> inner)
-        : base(
-            steps => inner.Value.Stage(steps),
-            () => inner.Value.Publish(),
-            () => inner.Value.Discard(),
-            () => inner.Value.Resume(),
-            () => inner.Value.LogState()
-        )
+        : base(steps => inner.Value.Stage(steps), () => inner.Value.Publish(), () => inner.Value.Discard(), () => inner.Value.Resume(), () => inner.Value.LogState())
     {
     }
 
@@ -40,19 +30,10 @@ public sealed class StagedErasureChangeSet : FileChangeSetEnvelope
     {
         var keptPath = Path.Combine(directory, "kept");
         System.IO.File.WriteAllText(keptPath, "visible secret");
-        var changeSet = new DirectoryFileChangeSet(
-            directory,
-            visibilityGuard,
-            new FileCommitLog(directory)
-        );
+        var changeSet = new DirectoryFileChangeSet(directory, visibilityGuard, new FileCommitLog(directory));
         changeSet.Stage(
             [
-                new Erasure(
-                    keptPath,
-                    8,
-                    6,
-                    new Readers(directory, "Kept", 1)
-                )
+                new Erasure(keptPath, 8, 6, new Readers(directory, "Kept", 1))
             ]
         );
         return changeSet;

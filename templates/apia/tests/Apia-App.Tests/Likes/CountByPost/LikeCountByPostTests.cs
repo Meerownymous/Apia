@@ -14,15 +14,9 @@ public sealed class LikeCountByPostTests
         var postId = Guid.NewGuid();
         var memory = new RamMemory(new ApplicationBlueprint());
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Like(Guid.NewGuid(), postId, Guid.NewGuid())
-        );
-        await branch.Save(
-            new Like(Guid.NewGuid(), postId, Guid.NewGuid())
-        );
-        await branch.Save(
-            new Like(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid())
-        );
+        await branch.Save(new Like(Guid.NewGuid(), postId, Guid.NewGuid()));
+        await branch.Save(new Like(Guid.NewGuid(), postId, Guid.NewGuid()));
+        await branch.Save(new Like(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()));
         await branch.CommitOrThrow();
         Assert.Equal(
             2,

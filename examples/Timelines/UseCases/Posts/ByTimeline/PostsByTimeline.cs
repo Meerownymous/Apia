@@ -16,9 +16,7 @@ public sealed class PostsByTimeline(IRecall recall)
         return !known
             ? new NoSuchTimeline(wish.TimelineId)
             : await recall.Aggregate(
-                new PostsAndLabelsQuery(
-                    new PostsByTimelineQuery(wish.TimelineId)
-                )
+                new PostsAndLabelsQuery(new PostsByTimelineQuery(wish.TimelineId))
             ).ToListAsync();
     })
 {

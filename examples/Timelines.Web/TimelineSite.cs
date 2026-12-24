@@ -14,9 +14,7 @@ public sealed class TimelineSite : SiteEnvelope
 {
     /// <summary>The timelines at the given URL, built when the site opens.</summary>
     public TimelineSite(IMemory memory, Func<DateTime> now, string url)
-        : this(
-            new Lazy<WebApplication>(() => Application(memory, now, url))
-        )
+        : this(new Lazy<WebApplication>(() => Application(memory, now, url)))
     {
     }
 
@@ -24,9 +22,7 @@ public sealed class TimelineSite : SiteEnvelope
         : base(
             () => application.Value.StartAsync(),
             () =>
-                new Uri(
-                    application.Value.Urls.First()
-                ),
+                new Uri(application.Value.Urls.First()),
             () => application.Value.WaitForShutdownAsync(),
             async () =>
             {
@@ -54,26 +50,15 @@ public sealed class TimelineSite : SiteEnvelope
         {
             [] => new RamMemory(new TimelineBlueprint()),
             ["--files", var directory] =>
-                new FileMemory(
-                    directory,
-                    new TimelineBlueprint()
-                ),
+                new FileMemory(directory, new TimelineBlueprint()),
             ["--postgres", var connection] =>
-                new PostgresMemory(
-                    connection,
-                    "timelines",
-                    new TimelineBlueprint()
-                ),
-            _ => throw new ArgumentException(
-                "Start with no arguments, with --files <directory> or with --postgres <connection string>."
-            )
+                new PostgresMemory(connection, "timelines", new TimelineBlueprint()),
+            _ => throw new ArgumentException("Start with no arguments, with --files <directory> or with --postgres <connection string>.")
         };
 
     private static WebApplication Application(IMemory memory, Func<DateTime> now, string url)
     {
-        var builder = WebApplication.CreateBuilder(
-            new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory }
-        );
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory });
         builder.WebHost.UseUrls(url);
         builder.Logging.SetMinimumLevel(LogLevel.Warning);
         builder.Services.ConfigureHttpJsonOptions(options => Tighten(options.SerializerOptions));
@@ -92,8 +77,6 @@ public sealed class TimelineSite : SiteEnvelope
     {
         options.RespectNullableAnnotations = true;
         options.RespectRequiredConstructorParameters = true;
-        options.Converters.Add(
-            new JsonStringEnumConverter(allowIntegerValues: false)
-        );
+        options.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
     }
 }

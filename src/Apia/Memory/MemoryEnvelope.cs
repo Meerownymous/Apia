@@ -12,11 +12,7 @@ public abstract class MemoryEnvelope(
 {
     /// <summary>A memory of the given recall and memorizing, which scopes both and brings no warps of its own.</summary>
     public MemoryEnvelope(Func<IRecall> recall, Func<IMemorizing> memorizing)
-        : this(
-            recall,
-            memorizing,
-            scopes => new UnwarpedScopedMemory(recall, memorizing, scopes)
-        )
+        : this(recall, memorizing, scopes => new UnwarpedScopedMemory(recall, memorizing, scopes))
     {
     }
 
@@ -25,18 +21,12 @@ public abstract class MemoryEnvelope(
 
     /// <summary>A memory that the given function composes on first use.</summary>
     public MemoryEnvelope(Func<IMemory> inner)
-        : this(
-            new Lazy<IMemory>(inner)
-        )
+        : this(new Lazy<IMemory>(inner))
     {
     }
 
     private MemoryEnvelope(Lazy<IMemory> inner)
-        : this(
-            () => inner.Value.Recall(),
-            () => inner.Value.Memorizing(),
-            scopes => inner.Value.Scoped(scopes)
-        )
+        : this(() => inner.Value.Recall(), () => inner.Value.Memorizing(), scopes => inner.Value.Scoped(scopes))
     {
     }
 
@@ -48,8 +38,5 @@ public abstract class MemoryEnvelope(
 
     /// <summary>A memory of the given recall and memorizing, both within the scopes, adding no warp to theirs.</summary>
     private sealed class UnwarpedScopedMemory(Func<IRecall> recall, Func<IMemorizing> memorizing, IScopes scopes)
-        : MemoryEnvelope(
-            () => new ScopedRecall(recall(), scopes),
-            () => new ScopedMemorizing(memorizing(), scopes)
-        );
+        : MemoryEnvelope(() => new ScopedRecall(recall(), scopes), () => new ScopedMemorizing(memorizing(), scopes));
 }

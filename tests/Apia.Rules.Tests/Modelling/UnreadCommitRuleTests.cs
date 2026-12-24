@@ -13,10 +13,7 @@ public sealed class UnreadCommitRuleTests
     public void Rule_ReportsACommitThatNothingReads(string statements) =>
         Assert.Equal(
             ["APIA7002"],
-            new ReportedIds(
-                new UnreadCommitRule(),
-                new CommitSnippet(statements)
-            )
+            new ReportedIds(new UnreadCommitRule(), new CommitSnippet(statements))
         );
 
     [Theory]
@@ -29,9 +26,6 @@ public sealed class UnreadCommitRuleTests
     [InlineData("await Task.CompletedTask;")]
     public void Rule_PassesACommitThatIsReadAndEveryOtherOutcome(string statements) =>
         Assert.Empty(
-            new ReportedIds(
-                new UnreadCommitRule(),
-                new CommitSnippet(statements)
-            )
+            new ReportedIds(new UnreadCommitRule(), new CommitSnippet(statements))
         );
 }

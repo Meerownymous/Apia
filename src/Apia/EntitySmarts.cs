@@ -16,8 +16,5 @@ public static class EntitySmarts
     /// <summary>The entity with the given id; an id that holds nothing throws <see cref="KeyNotFoundException"/>.</summary>
     public static Task<T> EntityOrThrow<T>(this IEntities<T> entities, Guid id) =>
         entities.Entity(id)
-            .Match(
-                entity => entity,
-                missing => throw new KeyNotFoundException($"There is no {typeof(T).Name} with the id {missing.Id}.")
-            );
+            .Match(entity => entity, missing => throw new KeyNotFoundException($"There is no {typeof(T).Name} with the id {missing.Id}."));
 }

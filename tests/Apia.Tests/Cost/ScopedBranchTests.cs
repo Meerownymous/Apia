@@ -19,10 +19,8 @@ public sealed class ScopedBranchTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch);
         var memorizing = new IdNotingStoreMemorizing(askedIds);
         await memorizing.Commit(branch => branch.Save(post));
-        var branch = new ScopedMemorizing(
-            memorizing,
-            new AuthorScopes(post.AuthorId)
-        ).NewBranch();
+        var branch = new ScopedMemorizing(memorizing, new AuthorScopes(post.AuthorId))
+            .NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
         askedIds.Clear();
@@ -38,10 +36,8 @@ public sealed class ScopedBranchTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch);
         var memorizing = new IdNotingStoreMemorizing(askedIds);
         await memorizing.Commit(branch => branch.Save(post));
-        var branch = new ScopedMemorizing(
-            memorizing,
-            new AuthorScopes(post.AuthorId)
-        ).NewBranch();
+        var branch = new ScopedMemorizing(memorizing, new AuthorScopes(post.AuthorId))
+            .NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
         askedIds.Clear();
@@ -53,17 +49,14 @@ public sealed class ScopedBranchTests
     [Fact]
     public async Task Delete_Throws_WhenTheBranchReadAnEntityOutsideTheScope()
     {
-        var memory = new DeterminismVerifyingMemory(
-            new RamMemory(new ExampleBlueprint())
-        );
+        var memory = new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch);
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
         var branch =
-            memory.Scoped(
-                new AuthorScopes(Guid.NewGuid())
-            ).NewBranch();
+            memory.Scoped(new AuthorScopes(Guid.NewGuid()))
+                .NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
 

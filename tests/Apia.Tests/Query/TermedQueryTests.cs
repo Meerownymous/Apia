@@ -21,10 +21,8 @@ public sealed class TermedQueryTests
                     new RamMemory(new ExampleBlueprint())
                         .Recall(),
                     new EmptyScopes()
-                ).Match(
-                    results => results,
-                    _ => AsyncEnumerable.Empty<UserPostSummary>()
-                ).Select(summary => summary.AuthorName)
+                ).Match(results => results, _ => AsyncEnumerable.Empty<UserPostSummary>())
+                .Select(summary => summary.AuthorName)
                 .ToArrayAsync()
         );
     }
@@ -39,10 +37,7 @@ public sealed class TermedQueryTests
                     new RamMemory(new ExampleBlueprint())
                         .Recall(),
                     new EmptyScopes()
-                ).Match(
-                    result => result,
-                    _ => Task.FromResult(-1)
-                )
+                ).Match(result => result, _ => Task.FromResult(-1))
         );
 
     [Fact]

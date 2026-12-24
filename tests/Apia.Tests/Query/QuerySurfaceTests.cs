@@ -19,10 +19,7 @@ public sealed class QuerySurfaceTests
                     declared
                         .GetConstructors()
                         .Concat<MethodBase>(
-                            declared.GetMethods(
-                                BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static |
-                                BindingFlags.DeclaredOnly
-                            )
+                            declared.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
                                 // An override of a member System.Object declares takes an object because
                                 // System.Object says so, which is not this library asking for one.
                                 .Where(member => member.GetBaseDefinition() == member)
@@ -50,9 +47,8 @@ public sealed class QuerySurfaceTests
                         .Any(answered => answered == typeof(IAggregateQuery<>) || answered == typeof(IProjectionQuery<>))
                 ).Where(declared =>
                     declared
-                        .GetMethods(
-                            BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly
-                        ).SelectMany(member =>
+                        .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                        .SelectMany(member =>
                             member
                                 .GetParameters()
                                 .Select(parameter => parameter.ParameterType)
@@ -70,12 +66,7 @@ public sealed class QuerySurfaceTests
                         ).Concat(
                             declared.GetGenericArguments()
                                 .SelectMany(asked => asked.GetGenericParameterConstraints())
-                        ).Any(signature => signature.IsGenericType &&
-                                          (
-                                              signature.GetGenericTypeDefinition() == typeof(IAggregateQuery<>) ||
-                                               signature.GetGenericTypeDefinition() == typeof(IProjectionQuery<>)
-                                          )
-                        )
+                        ).Any(signature => signature.IsGenericType && (signature.GetGenericTypeDefinition() == typeof(IAggregateQuery<>) || signature.GetGenericTypeDefinition() == typeof(IProjectionQuery<>)))
                 ).Select(declared => declared.Name)
         );
 }

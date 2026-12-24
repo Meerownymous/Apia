@@ -31,17 +31,14 @@ public sealed class AnswerVerifyingWarpsTests
         var branch = memory.NewBranch();
         await branch.Save(author);
         await branch.Save(post);
-        await branch.Save(
-            new Comment(Guid.NewGuid(), post.PostId, author.UserId, "and commented", createdAt)
-        );
+        await branch.Save(new Comment(Guid.NewGuid(), post.PostId, author.UserId, "and commented", createdAt));
         await branch.Commit();
 
         Assert.Equal(
             new UserPostSummary(post.PostId, author.Username, post.Content, post.LikeCount, 1, createdAt),
             (
-                await memory.Aggregate(
-                    new UserFeedQuery(author.UserId, 1)
-                ).ToListAsync()
+                await memory.Aggregate(new UserFeedQuery(author.UserId, 1))
+                    .ToListAsync()
             ).Single()
         );
     }
@@ -58,23 +55,15 @@ public sealed class AnswerVerifyingWarpsTests
             )
         );
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), author, "counted", 0, DateTime.UtcNow)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), author, "counted too", 0, DateTime.UtcNow)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), author, "counted", 0, DateTime.UtcNow));
+        await branch.Save(new Post(Guid.NewGuid(), author, "counted too", 0, DateTime.UtcNow));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
         await branch.Commit();
 
         Assert.Equal(
             2,
             await memory.Recall()
-                .Projection(
-                    new PostCountQuery(author)
-                )
+                .Projection(new PostCountQuery(author))
         );
     }
 
@@ -91,12 +80,8 @@ public sealed class AnswerVerifyingWarpsTests
             )
         );
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UtcNow)
-        );
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "second", 0, DateTime.UtcNow)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UtcNow));
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "second", 0, DateTime.UtcNow));
         await branch.Commit();
 
         Assert.Equal(
@@ -120,9 +105,8 @@ public sealed class AnswerVerifyingWarpsTests
                         ),
                         new ExampleBlueprint()
                     )
-                ).Aggregate(
-                    new UserFeedQuery(Guid.NewGuid(), 3)
-                ).ToListAsync()
+                ).Aggregate(new UserFeedQuery(Guid.NewGuid(), 3))
+                    .ToListAsync()
         );
 
     [Fact]
@@ -133,16 +117,12 @@ public sealed class AnswerVerifyingWarpsTests
                     new RamMemory(
                         new AnswerVerifyingWarps(
                             new EmptyWarps()
-                                .With(
-                                    new GivenPostCountWarp(41)
-                                )
+                                .With(new GivenPostCountWarp(41))
                         ),
                         new ExampleBlueprint()
                     )
                 ).Recall()
-                    .Projection(
-                        new PostCountQuery(Guid.NewGuid())
-                    )
+                    .Projection(new PostCountQuery(Guid.NewGuid()))
         );
 
     [Fact]
@@ -156,16 +136,12 @@ public sealed class AnswerVerifyingWarpsTests
                             new RamMemory(
                                 new AnswerVerifyingWarps(
                                     new EmptyWarps()
-                                        .With(
-                                            new GivenPostCountWarp(41)
-                                        )
+                                        .With(new GivenPostCountWarp(41))
                                 ),
                                 new ExampleBlueprint()
                             )
                         ).Recall()
-                            .Projection(
-                                new PostCountQuery(Guid.NewGuid())
-                            )
+                            .Projection(new PostCountQuery(Guid.NewGuid()))
                 )
             ).Message
         );
@@ -187,9 +163,7 @@ public sealed class AnswerVerifyingWarpsTests
                                 new ExampleBlueprint()
                             )
                         ).Recall()
-                            .Projection(
-                                new PostCountQuery(Guid.NewGuid())
-                            )
+                            .Projection(new PostCountQuery(Guid.NewGuid()))
                 )
             ).Message
         );
@@ -222,9 +196,8 @@ public sealed class AnswerVerifyingWarpsTests
             new AnswerVerifyingWarps(new EmptyWarps())
                 .Results(
                     new AllPostsQuery(),
-                    new DeterminismVerifyingMemory(
-                        new RamMemory(new ExampleBlueprint())
-                    ).Recall(),
+                    new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                        .Recall(),
                     new EmptyScopes()
                 ).Match(_ => false, none => true)
         );
@@ -235,9 +208,8 @@ public sealed class AnswerVerifyingWarpsTests
             new AnswerVerifyingWarps(new EmptyWarps())
                 .Result(
                     new PostCountQuery(Guid.NewGuid()),
-                    new DeterminismVerifyingMemory(
-                        new RamMemory(new ExampleBlueprint())
-                    ).Recall(),
+                    new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                        .Recall(),
                     new EmptyScopes()
                 ).Match(_ => false, none => true)
         );
@@ -247,17 +219,14 @@ public sealed class AnswerVerifyingWarpsTests
         Assert.ThrowsAsync<InvalidOperationException>(
             async () =>
                 await new ScopedMemory(
-                    new DeterminismVerifyingMemory(
-                        new RamMemory(new ExampleBlueprint())
-                    ),
+                    new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint())),
                     new AnswerVerifyingWarps(
                         new EmptyWarps()
                             .With(new BlankUserFeedWarp())
                     ),
                     new EmptyScopes()
-                ).Aggregate(
-                    new UserFeedQuery(Guid.NewGuid(), 3)
-                ).ToListAsync()
+                ).Aggregate(new UserFeedQuery(Guid.NewGuid(), 3))
+                    .ToListAsync()
         );
 
     [Fact]
@@ -268,16 +237,12 @@ public sealed class AnswerVerifyingWarpsTests
                 new RamMemory(
                     new AnswerVerifyingWarps(
                         new EmptyWarps()
-                            .With(
-                                new GivenPostCountWarp(0)
-                            )
+                            .With(new GivenPostCountWarp(0))
                     ),
                     new ExampleBlueprint()
                 )
             ).Recall()
-                .Projection(
-                    new PostCountQuery(Guid.NewGuid())
-                )
+                .Projection(new PostCountQuery(Guid.NewGuid()))
         );
 
     [SkippableTheory]
@@ -313,14 +278,11 @@ public sealed class AnswerVerifyingWarpsTests
                 memory,
                 new AnswerVerifyingWarps(
                     new EmptyWarps()
-                        .With(
-                            new LimitFirstPostsWarp(memory)
-                        )
+                        .With(new LimitFirstPostsWarp(memory))
                 ),
                 new OwnerScopes<Post>(post => post.AuthorId, reader)
-            ).Aggregate(
-                new LatestPostsQuery(10)
-            ).Select(post => post.Content)
+            ).Aggregate(new LatestPostsQuery(10))
+                .Select(post => post.Content)
                 .ToListAsync()
         );
     }
@@ -357,14 +319,11 @@ public sealed class AnswerVerifyingWarpsTests
                 memory,
                 new AnswerVerifyingWarps(
                     new EmptyWarps()
-                        .With(
-                            new LimitFirstPostsWarp(memory)
-                        )
+                        .With(new LimitFirstPostsWarp(memory))
                 ),
                 new OwnerScopes<Post>(post => post.AuthorId, reader)
-            ).Aggregate(
-                new LatestPostsQuery(1)
-            ).ToListAsync()
+            ).Aggregate(new LatestPostsQuery(1))
+                .ToListAsync()
         );
     }
 
@@ -381,11 +340,7 @@ public sealed class AnswerVerifyingWarpsTests
                         ),
                         new ExampleBlueprint()
                     ).Recall()
-                        .Projection(
-                            new AuthorPopularityQuery(
-                                Guid.NewGuid()
-                            )
-                        )
+                        .Projection(new AuthorPopularityQuery(Guid.NewGuid()))
                 )
             ).Message
         );
@@ -402,9 +357,7 @@ public sealed class AnswerVerifyingWarpsTests
                     ),
                     new ExampleBlueprint()
                 ).Recall()
-                    .Projection(
-                        new LikeLevelQuery()
-                    )
+                    .Projection(new LikeLevelQuery())
             ).Likes
         );
 
@@ -420,9 +373,7 @@ public sealed class AnswerVerifyingWarpsTests
                     ),
                     new ExampleBlueprint()
                 ).Recall()
-                    .Projection(
-                        new ViewedPictureQuery()
-                    )
+                    .Projection(new ViewedPictureQuery())
             ).Number
         );
 
@@ -436,8 +387,6 @@ public sealed class AnswerVerifyingWarpsTests
                 ),
                 new ExampleBlueprint()
             ).Recall()
-                .Projection(
-                    new ViewedPictureQuery()
-                )
+                .Projection(new ViewedPictureQuery())
         );
 }

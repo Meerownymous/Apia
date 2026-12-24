@@ -28,22 +28,14 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             new StagedSteps(
                 new List<OneOf<EntitySave, EntityRemoval>>(),
                 new List<OneOf<PendingMove, Erasure, Leftover>>(),
-                new StrongBox<SettledSteps>(
-                    new SettledSteps(-1, 0, ImmutableHashSet<string>.Empty)
-                )
+                new StrongBox<SettledSteps>(new SettledSteps(-1, 0, ImmutableHashSet<string>.Empty))
             )
         )
     {
     }
 
     private DirectoryFileChangeSet(string directory, IGuard visible, ICommitLog log, StagedSteps staged)
-        : base(
-            steps => Stage(staged, steps),
-            () => Publish(directory, visible, log, staged),
-            () => Discard(staged),
-            () => Resume(directory, visible),
-            log.State
-        )
+        : base(steps => Stage(staged, steps), () => Publish(directory, visible, log, staged), () => Discard(staged), () => Resume(directory, visible), log.State)
     {
     }
 
@@ -141,10 +133,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
                 staged.KeptSteps
                     .Concat(mergedSteps)
                     .Append(
-                        new Leftover(
-                            state.Log,
-                            new Readers(directory, LOG_READERS_PREFIX, state.Generation)
-                        )
+                        new Leftover(state.Log, new Readers(directory, LOG_READERS_PREFIX, state.Generation))
                     )
             ).Concat(
                 Unsettled(staged, state)
@@ -390,11 +379,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             .Skip(settled.FirstCount)
             .TakeWhile(settledLines.Contains)
             .Count();
-        staged.SettledSteps.Value = new SettledSteps(
-            state.Generation,
-            firstCount,
-            firstCount == state.WaitingSteps.Count ? ImmutableHashSet<string>.Empty : settledLines
-        );
+        staged.SettledSteps.Value = new SettledSteps(state.Generation, firstCount, firstCount == state.WaitingSteps.Count ? ImmutableHashSet<string>.Empty : settledLines);
     }
 
     /// <summary>
@@ -618,11 +603,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
 
     /// <summary>The steps that wait on readers, in order.</summary>
     private static IEnumerable<OneOf<Erasure, Leftover>> Later(IEnumerable<OneOf<PendingMove, Erasure, Leftover>> steps) =>
-        steps.SelectMany(step => step.Match(
-            _ => Array.Empty<OneOf<Erasure, Leftover>>(),
-            erasure => new OneOf<Erasure, Leftover>[] { erasure },
-            leftover => new OneOf<Erasure, Leftover>[] { leftover }
-        ));
+        steps.SelectMany(step => step.Match(_ => Array.Empty<OneOf<Erasure, Leftover>>(), erasure => new OneOf<Erasure, Leftover>[] { erasure }, leftover => new OneOf<Erasure, Leftover>[] { leftover }));
 
     private static IEnumerable<Erasure> Erasures(IEnumerable<OneOf<Erasure, Leftover>> steps) =>
         steps.SelectMany(step => step.Match(erasure => new[] { erasure }, _ => Array.Empty<Erasure>()));

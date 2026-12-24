@@ -54,10 +54,7 @@ public abstract class ScopeEnvelope<T>(
     }
 
     private ScopeEnvelope(Expression<Func<T, bool>> statement, Lazy<Func<T, bool>> holds)
-        : this(
-            entity => holds.Value(entity),
-            () => statement
-        )
+        : this(entity => holds.Value(entity), () => statement)
     {
     }
 
@@ -75,10 +72,7 @@ public abstract class ScopeEnvelope<T>(
     ) =>
         statement.Match(
             // A condition is an interface, which becomes a union only through FromT0.
-            stated =>
-                OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>.FromT0(
-                    new AsCondition<T>(stated)
-                ),
+            stated => OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>.FromT0(new AsCondition<T>(stated)),
             none => none
         );
 }

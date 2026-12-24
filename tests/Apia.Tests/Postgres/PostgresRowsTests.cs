@@ -15,22 +15,13 @@ public sealed class PostgresRowsTests
         var ada = Guid.NewGuid();
         await using var documents = new ExampleDocumentStore(new PostgresServer());
         await using var session = documents.LightweightSession();
-        session.Store(
-            new Post(Guid.NewGuid(), ada, "hers", 0, DateTime.UnixEpoch),
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "his", 0, DateTime.UnixEpoch)
-        );
+        session.Store(new Post(Guid.NewGuid(), ada, "hers", 0, DateTime.UnixEpoch), new Post(Guid.NewGuid(), Guid.NewGuid(), "his", 0, DateTime.UnixEpoch));
         await session.SaveChangesAsync();
         await using var connection = documents.Storage.Database.CreateConnection();
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
-        var adaRows = new PostgresRows<Post>(
-            documents,
-            new AsCondition<Post>(post => post.AuthorId == ada)
-        );
-        var hisRows = new PostgresRows<Post>(
-            documents,
-            new AsCondition<Post>(post => post.Content == "his")
-        );
+        var adaRows = new PostgresRows<Post>(documents, new AsCondition<Post>(post => post.AuthorId == ada));
+        var hisRows = new PostgresRows<Post>(documents, new AsCondition<Post>(post => post.Content == "his"));
         var adaSource = await adaRows.Source(command.Parameters);
         command.CommandText =
             $"select string_agg(a.data ->> 'Content' || ' ' || (h.data ->> 'Content'), ',') from {adaSource} a cross join {await hisRows.Source(command.Parameters)} h";
@@ -44,10 +35,8 @@ public sealed class PostgresRowsTests
         await using var documents = new ExampleDocumentStore(new PostgresServer());
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            new PostgresRows<Post>(
-                documents,
-                new AsCondition<Post>(post => post.Content.ToUpper() == "MINE")
-            ).Source(new NpgsqlCommand().Parameters)
+            new PostgresRows<Post>(documents, new AsCondition<Post>(post => post.Content.ToUpper() == "MINE"))
+                .Source(new NpgsqlCommand().Parameters)
         );
     }
 
@@ -71,10 +60,8 @@ public sealed class PostgresRowsTests
         await using var connection = documents.Storage.Database.CreateConnection();
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
-        var source = await new PostgresRows<Album>(
-            documents,
-            new AsCondition<Album>(album => album.Tracks.Any(held => wantedIds.Contains(held.TrackId)))
-        ).Source(command.Parameters);
+        var source = await new PostgresRows<Album>(documents, new AsCondition<Album>(album => album.Tracks.Any(held => wantedIds.Contains(held.TrackId))))
+            .Source(command.Parameters);
         command.CommandText = $"select string_agg(a.data ->> 'Title', ',') from {source} a";
 
         Assert.Equal("wanted", await command.ExecuteScalarAsync());

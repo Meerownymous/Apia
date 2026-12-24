@@ -7,10 +7,7 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Feed;
 
 /// <summary>Every post by an author the member follows, newest first.</summary>
 public sealed class FeedQuery(Guid memberId) : AggregateQueryEnvelope<Post>(
-    new TermedAggregateQuery<FeedQuery.Terms, Post>(
-        new Terms(memberId),
-        Feed
-    )
+    new TermedAggregateQuery<FeedQuery.Terms, Post>(new Terms(memberId), Feed)
 )
 {
     /// <summary>The member whose feed the query reads.</summary>

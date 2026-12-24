@@ -78,13 +78,7 @@ public sealed class FreshPostgresMemories(
         IFeature blobs,
         IFeature[] postFeatures
     ) =>
-        ExampleMemory(
-            Documents(),
-            warps,
-            changeStagingStores,
-            blobs,
-            postFeatures
-        );
+        ExampleMemory(Documents(), warps, changeStagingStores, blobs, postFeatures);
 
     /// <summary>A memory of the example entities in the Marten store, its posts with the features.</summary>
     private IMemory ExampleMemory(
@@ -99,9 +93,7 @@ public sealed class FreshPostgresMemories(
                 documentsAsRecallDocuments(documents),
                 documents,
                 warps,
-                new ProcessGuard(
-                    new SemaphoreSlim(pool, pool)
-                ),
+                new ProcessGuard(new SemaphoreSlim(pool, pool)),
                 changeStagingStores,
                 new ExampleBlueprint(blobs, postFeatures)
             )

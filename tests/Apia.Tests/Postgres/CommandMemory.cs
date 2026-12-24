@@ -9,14 +9,7 @@ public sealed class CommandMemory(IServer server, List<string> commands)
     : MemoryEnvelope(() =>
         new DeterminismVerifyingMemory(
             new ExamplePostgresMemory(
-                new ExampleDocumentStore(
-                    server.ConnectionString(),
-                    $"apia_{Guid.NewGuid():N}",
-                    options =>
-                        options.Logger(
-                            new RoundTripNotingLogger(commands)
-                        )
-                )
+                new ExampleDocumentStore(server.ConnectionString(), $"apia_{Guid.NewGuid():N}", options => options.Logger(new RoundTripNotingLogger(commands)))
             )
         )
     );

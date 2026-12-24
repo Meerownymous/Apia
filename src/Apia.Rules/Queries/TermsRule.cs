@@ -14,28 +14,11 @@ namespace Apia.Rules.Queries;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TermsRule : DiagnosticAnalyzer
 {
-    private readonly DiagnosticDescriptor foreignTerms = new(
-        "APIA6001",
-        "A query hands its own terms",
-        "'{0}' is handed '{1}' as its terms. A query hands its values as a record named Terms, nested in the query itself: declare 'public sealed record Terms(...)' in '{0}'.",
-        "Queries",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true
-    );
+    private readonly DiagnosticDescriptor foreignTerms = new("APIA6001", "A query hands its own terms", "'{0}' is handed '{1}' as its terms. A query hands its values as a record named Terms, nested in the query itself: declare 'public sealed record Terms(...)' in '{0}'.", "Queries", DiagnosticSeverity.Error, isEnabledByDefault: true);
 
-    private readonly DiagnosticDescriptor unhandedTerms = new(
-        "APIA6003",
-        "A query hands the terms it declares",
-        "'{0}' declares Terms and is made of no query of them, so no warp made for them ever answers. Make '{0}' of a TermedAggregateQuery or TermedProjectionQuery of its Terms.",
-        "Queries",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true
-    );
+    private readonly DiagnosticDescriptor unhandedTerms = new("APIA6003", "A query hands the terms it declares", "'{0}' declares Terms and is made of no query of them, so no warp made for them ever answers. Make '{0}' of a TermedAggregateQuery or TermedProjectionQuery of its Terms.", "Queries", DiagnosticSeverity.Error, isEnabledByDefault: true);
 
-    private readonly ImmutableHashSet<string> termedQueryNames = ImmutableHashSet.Create(
-        "Apia.Query.TermedAggregateQuery`2",
-        "Apia.Query.TermedProjectionQuery`2"
-    );
+    private readonly ImmutableHashSet<string> termedQueryNames = ImmutableHashSet.Create("Apia.Query.TermedAggregateQuery`2", "Apia.Query.TermedProjectionQuery`2");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         ImmutableArray.Create(foreignTerms, unhandedTerms);
@@ -50,10 +33,7 @@ public sealed class TermsRule : DiagnosticAnalyzer
                 var termedQueries = termedQueryNames
                     .SelectMany(name => started.Compilation.GetTypesByMetadataName(name))
                     .ToImmutableHashSet<ISymbol>(SymbolEqualityComparer.Default);
-                started.RegisterSymbolStartAction(
-                    symbol => Analyze(symbol, termedQueries),
-                    SymbolKind.NamedType
-                );
+                started.RegisterSymbolStartAction(symbol => Analyze(symbol, termedQueries), SymbolKind.NamedType);
             }
         );
     }

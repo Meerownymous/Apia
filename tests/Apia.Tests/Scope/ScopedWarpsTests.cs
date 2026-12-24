@@ -20,15 +20,12 @@ public sealed class ScopedWarpsTests
             41,
             await new ScopedWarps(
                 new EmptyWarps()
-                    .With(
-                        new GivenPostCountWarp(41)
-                    ),
+                    .With(new GivenPostCountWarp(41)),
                 new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid())
             ).Result(
                 new PostCountQuery(Guid.NewGuid()),
-                new DeterminismVerifyingMemory(
-                    new RamMemory(new ExampleBlueprint())
-                ).Recall(),
+                new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                    .Recall(),
                 new EmptyScopes()
             ).Match(result => result, _ => Task.FromResult(-1))
         );
@@ -39,15 +36,12 @@ public sealed class ScopedWarpsTests
             0,
             await new ScopedWarps(
                 new EmptyWarps()
-                    .With(
-                        new GivenPostCountWarp(41)
-                    ),
+                    .With(new GivenPostCountWarp(41)),
                 new AuthorScopes(Guid.NewGuid())
             ).Result(
                 new PostCountQuery(Guid.NewGuid()),
-                new DeterminismVerifyingMemory(
-                    new RamMemory(new ExampleBlueprint())
-                ).Recall(),
+                new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                    .Recall(),
                 new EmptyScopes()
             ).Match(result => result, _ => Task.FromResult(-1))
         );
@@ -58,16 +52,13 @@ public sealed class ScopedWarpsTests
             await new ScopedWarps(
                 new EmptyWarps()
                     .With(
-                        new GivenAllPostsWarp(
-                            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
-                        )
+                        new GivenAllPostsWarp(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow))
                     ),
                 new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid())
             ).Results(
                 new AllPostsQuery(),
-                new DeterminismVerifyingMemory(
-                    new RamMemory(new ExampleBlueprint())
-                ).Recall(),
+                new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                    .Recall(),
                 new EmptyScopes()
             ).Match(results => results, _ => AsyncEnumerable.Empty<Post>())
                 .ToListAsync()
@@ -79,16 +70,13 @@ public sealed class ScopedWarpsTests
             await new ScopedWarps(
                 new EmptyWarps()
                     .With(
-                        new GivenAllPostsWarp(
-                            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
-                        )
+                        new GivenAllPostsWarp(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow))
                     ),
                 new AuthorScopes(Guid.NewGuid())
             ).Results(
                 new AllPostsQuery(),
-                new DeterminismVerifyingMemory(
-                    new RamMemory(new ExampleBlueprint())
-                ).Recall(),
+                new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                    .Recall(),
                 new EmptyScopes()
             ).Match(
                 results => results,
@@ -107,9 +95,8 @@ public sealed class ScopedWarpsTests
                 new AuthorScopes(Guid.NewGuid())
             ).Results(
                 new UserFeedQuery(Guid.NewGuid(), 3),
-                new DeterminismVerifyingMemory(
-                    new RamMemory(new ExampleBlueprint())
-                ).Recall(),
+                new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                    .Recall(),
                 new EmptyScopes()
             ).Match(results => results, _ => AsyncEnumerable.Empty<UserPostSummary>())
                 .CountAsync()
@@ -122,24 +109,19 @@ public sealed class ScopedWarpsTests
         var author = Guid.NewGuid();
         await new ScopedWarps(
             new EmptyWarps()
-                .With(
-                    new StatementNotingPostsWarp(statements)
-                ),
+                .With(new StatementNotingPostsWarp(statements)),
             new AuthorScopes(author)
         ).Results(
             new AllPostsQuery(),
-            new DeterminismVerifyingMemory(
-                new RamMemory(new ExampleBlueprint())
-            ).Recall(),
+            new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                .Recall(),
             new EmptyScopes()
         ).Match(results => results, _ => AsyncEnumerable.Empty<Post>())
             .ToListAsync();
 
         Assert.False(
             statements.Single()
-                .Compile()(
-                    new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)
-                )
+                .Compile()(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow))
         );
     }
 
@@ -149,18 +131,13 @@ public sealed class ScopedWarpsTests
             41,
             await new ScopedWarps(
                 new EmptyWarps()
-                    .With(
-                        new GivenPostCountWarp(41)
-                    ),
+                    .With(new GivenPostCountWarp(41)),
                 new AuthorScopes(Guid.NewGuid())
             ).Result(
                 new PostCountQuery(Guid.NewGuid()),
-                new DeterminismVerifyingMemory(
-                    new RamMemory(new ExampleBlueprint())
-                ).Recall(),
-                new EntityScopes<Post>(
-                    new ForbiddingScope<Post>()
-                )
+                new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                    .Recall(),
+                new EntityScopes<Post>(new ForbiddingScope<Post>())
             ).Match(result => result, _ => Task.FromResult(-1))
         );
 }

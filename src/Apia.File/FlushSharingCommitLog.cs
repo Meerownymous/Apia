@@ -8,13 +8,7 @@ public sealed class FlushSharingCommitLog : CommitLogEnvelope
 {
     /// <summary>The given log, flushed in turns of the guard.</summary>
     public FlushSharingCommitLog(IGuard guard, ICommitLog inner)
-        : this(
-            guard,
-            inner,
-            new object(),
-            [Task.CompletedTask],
-            new StrongBox<bool>()
-        )
+        : this(guard, inner, new object(), [Task.CompletedTask], new StrongBox<bool>())
     {
     }
 

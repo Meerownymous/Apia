@@ -13,9 +13,8 @@ public sealed class PlannableEmployee(
             new Seed<Project>(project),
             new Seed<Employee>(
                 employee,
-                belongings.Prepend(
-                    new BelongingTeam(managerId)
-                ).ToArray()
+                belongings.Prepend(new BelongingTeam(managerId))
+                    .ToArray()
             )
         )
     );

@@ -39,16 +39,8 @@ public sealed class RacingAllocationTests
                 await new RacingAllocation(memory)
                     .Run(
                         managerIds
-                            .Select(managerId =>
-                                new AllocationCreation.Wish(
-                                    managerId,
-                                    ada.EmployeeId,
-                                    relaunch.ProjectId,
-                                    new DateOnly(2026, 3, 2),
-                                    new DateOnly(2026, 3, 6),
-                                    60
-                                )
-                            ).ToList()
+                            .Select(managerId => new AllocationCreation.Wish(managerId, ada.EmployeeId, relaunch.ProjectId, new DateOnly(2026, 3, 2), new DateOnly(2026, 3, 6), 60))
+                            .ToList()
                     )
             );
         }
@@ -73,27 +65,15 @@ public sealed class RacingAllocationTests
                 .ToList();
             await new Scenario(
                 employees
-                    .Select(employee =>
-                        new Seed<Employee>(
-                            employee,
-                            new BelongingTeam(managerId)
-                        )
-                    ).ToArray<IPlantable>()
+                    .Select(employee => new Seed<Employee>(employee, new BelongingTeam(managerId)))
+                    .ToArray<IPlantable>()
             ).Plant(memory);
             plannedCounts.Add(
                 await new RacingAllocation(memory)
                     .Run(
                         employees
-                            .Select(employee =>
-                                new AllocationCreation.Wish(
-                                    managerId,
-                                    employee.EmployeeId,
-                                    relaunch.ProjectId,
-                                    new DateOnly(2026, 3, 2),
-                                    new DateOnly(2026, 3, 6),
-                                    60
-                                )
-                            ).ToList()
+                            .Select(employee => new AllocationCreation.Wish(managerId, employee.EmployeeId, relaunch.ProjectId, new DateOnly(2026, 3, 2), new DateOnly(2026, 3, 6), 60))
+                            .ToList()
                     )
             );
         }

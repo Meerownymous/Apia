@@ -9,9 +9,7 @@ public abstract class ProjectionQueryEnvelope<T>(IProjectionQuery<T> inner) : IP
 {
     /// <summary>A query that answers as the given function does; no warp answers it.</summary>
     public ProjectionQueryEnvelope(Func<IRecall, Task<T>> recallAsResult)
-        : this(
-            new WarplessQuery(recallAsResult)
-        ) { }
+        : this(new WarplessQuery(recallAsResult)) { }
 
     public Task<T> Result(IRecall recall) => inner.Result(recall);
 

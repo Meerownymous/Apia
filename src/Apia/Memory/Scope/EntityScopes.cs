@@ -11,17 +11,13 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
 {
     /// <summary>Scopes of one entity whose entities may be read, saved and removed where they meet the statement.</summary>
     public EntityScopes(Expression<Func<TEntity, bool>> statement)
-        : this(
-            new GivenScope(statement)
-        )
+        : this(new GivenScope(statement))
     {
     }
 
     /// <summary>Scopes of one entity whose entities may be read, saved and removed alike.</summary>
     public EntityScopes(Func<TEntity, bool> holds, Func<OneOf<Expression<Func<TEntity, bool>>, None>> condition)
-        : this(
-            new GivenScope(holds, condition)
-        )
+        : this(new GivenScope(holds, condition))
     {
     }
 
@@ -32,9 +28,7 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
         Func<TEntity, bool> canDelete,
         Func<OneOf<ICondition<TEntity>, AllIncluded, NoneIncluded, None>> condition
     )
-        : this(
-            new GivenScope(canRead, canWrite, canDelete, condition)
-        )
+        : this(new GivenScope(canRead, canWrite, canDelete, condition))
     {
     }
 
@@ -47,9 +41,7 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
         Func<TEntity, bool> canDelete,
         Func<OneOf<Expression<Func<TEntity, bool>>, None>> condition
     )
-        : this(
-            new GivenScope(canRead, canWrite, canDelete, condition)
-        )
+        : this(new GivenScope(canRead, canWrite, canDelete, condition))
     {
     }
 
@@ -57,9 +49,7 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
         // Scopes are made for each request, so a map of their one value would cost more than it answers.
         typeof(T) == typeof(TEntity)
             // C# converts no interface to a union by itself, so the scope found takes FromT0.
-            ? OneOf<IScope<T>, None>.FromT0(
-                OwnScope<T>()
-            )
+            ? OneOf<IScope<T>, None>.FromT0(OwnScope<T>())
             : BlobsScope<T>();
 
     /// <summary>The scope of the entity, as that of the kind asked.</summary>

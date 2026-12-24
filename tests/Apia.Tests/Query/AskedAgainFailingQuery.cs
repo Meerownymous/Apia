@@ -8,7 +8,5 @@ public sealed class AskedAgainFailingQuery(List<int> askings) : ProjectionQueryE
     askings.Add(askings.Count + 1);
     return askings.Count == 1
         ? Task.FromResult(1)
-        : Task.FromException<int>(
-            new InvalidOperationException("asked again")
-        );
+        : Task.FromException<int>(new InvalidOperationException("asked again"));
 });

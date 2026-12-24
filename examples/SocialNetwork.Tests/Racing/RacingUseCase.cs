@@ -38,13 +38,9 @@ public sealed class RacingUseCase<TWish, TOutcome>(
         IReadOnlyCollection<TWish> wishes
     )
     {
-        var useCase = memorizingAsUseCase(
-            new CommitHoldingMemorizing(memorizing, wishes.Count)
-        );
+        var useCase = memorizingAsUseCase(new CommitHoldingMemorizing(memorizing, wishes.Count));
         return await Task.WhenAll(
-            wishes.Select(wish =>
-                Task.Run(() => useCase.Run(wish))
-            )
+            wishes.Select(wish => Task.Run(() => useCase.Run(wish)))
         );
     }
 
@@ -55,19 +51,12 @@ public sealed class RacingUseCase<TWish, TOutcome>(
 
         /// <summary>The given memorizing, no commit of which has come yet.</summary>
         public CommitHoldingMemorizing(IMemorizing inner, int count)
-            : this(
-                inner,
-                count,
-                new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously),
-                new StrongBox<int>()
-            )
+            : this(inner, count, new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously), new StrongBox<int>())
         {
         }
 
         private CommitHoldingMemorizing(IMemorizing inner, int count, TaskCompletionSource gate, StrongBox<int> arrivals)
-            : base(
-                new CommitDelayingMemorizing(inner, () => Arrival(count, gate, arrivals))
-            )
+            : base(new CommitDelayingMemorizing(inner, () => Arrival(count, gate, arrivals)))
         {
         }
 

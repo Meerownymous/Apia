@@ -8,14 +8,6 @@ namespace Timelines.Tests.Scenarios;
 public sealed class BelongingShowingPost(Guid postId, string caption, params PostContent[] contents)
     : BelongingEnvelope<Timeline>(timeline =>
         new Seed<Post>(
-            new Post(
-                postId,
-                timeline.TimelineId,
-                timeline.OwnerId,
-                PostKind.Text,
-                caption,
-                new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
-                contents
-            )
+            new Post(postId, timeline.TimelineId, timeline.OwnerId, PostKind.Text, caption, new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), contents)
         )
     );

@@ -58,9 +58,8 @@ public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
     private static async Task<int> PeakPercent(IBranch branch, Wish wish) =>
         (
             await branch
-                .Aggregate(
-                    new PeakLoadsQuery([wish.EmployeeId], wish.FirstDay, wish.LastDay)
-                ).SingleAsync()
+                .Aggregate(new PeakLoadsQuery([wish.EmployeeId], wish.FirstDay, wish.LastDay))
+                .SingleAsync()
         ).CapacityPercent + wish.CapacityPercent;
 
     /// <summary>The allocation the wish asks for.</summary>

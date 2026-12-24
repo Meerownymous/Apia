@@ -15,8 +15,5 @@ public sealed class AsRecall(IAllEntities all) : IRecall
     public Task<T> Projection<T>(IProjectionQuery<T> query) => query.Result(this);
 
     public IEntities<T> Entities<T>() =>
-        resolvingEntities.Value<IEntities<T>, IAllEntities>(
-            all,
-            static entities => new ConditionResolvingEntities<T>(entities.Entities<T>())
-        );
+        resolvingEntities.Value<IEntities<T>, IAllEntities>(all, static entities => new ConditionResolvingEntities<T>(entities.Entities<T>()));
 }

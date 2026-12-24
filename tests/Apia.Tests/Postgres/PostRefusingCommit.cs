@@ -9,9 +9,7 @@ public sealed class PostRefusingCommit(ICommit inner, Guid postId)
     : CommitEnvelope(staged =>
         staged.Changes(new ReadOnlyStores())
             .Writes()
-            .Contains(
-                new Changed(typeof(Post), postId)
-            )
+            .Contains(new Changed(typeof(Post), postId))
                 ? throw new InvalidOperationException($"The post {postId} is refused.")
                 : inner.Write(staged)
     );

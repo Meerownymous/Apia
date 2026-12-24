@@ -11,9 +11,7 @@ public sealed class NestedAskingQuery(int depth, List<int> askings) : Projection
             ? Task.FromResult(
                 LowestAnswerNotingAsk(askings)
             )
-            : recall.Projection(
-                new NestedAskingQuery(depth - 1, askings)
-            )
+            : recall.Projection(new NestedAskingQuery(depth - 1, askings))
 )
 {
     private const int LOWEST_ANSWER = 0;

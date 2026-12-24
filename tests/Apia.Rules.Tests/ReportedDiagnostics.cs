@@ -20,9 +20,8 @@ public sealed class ReportedDiagnostics(DiagnosticAnalyzer rule, ISnippet snippe
             .GetAllDiagnosticsAsync()
             .GetAwaiter()
             .GetResult()
-            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error ||
-                                 rule.SupportedDiagnostics.Any(known => known.Id == diagnostic.Id)
-            ).GetEnumerator();
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error || rule.SupportedDiagnostics.Any(known => known.Id == diagnostic.Id))
+            .GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 

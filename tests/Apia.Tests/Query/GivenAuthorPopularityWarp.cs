@@ -12,8 +12,6 @@ public sealed class GivenAuthorPopularityWarp(int likes)
             // It stands for a statement over posts, so it asks their scope.
             new IsInScope<Post>(scopes)
                 .Statement();
-            return Task.FromResult(
-                new AuthorPopularity(terms.AuthorId, likes)
-            );
+            return Task.FromResult(new AuthorPopularity(terms.AuthorId, likes));
         }
     );

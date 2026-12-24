@@ -15,9 +15,7 @@ public sealed class TemporaryPostgresDatabaseTests
         Environment.SetEnvironmentVariable(variable, connection);
         var database = new TemporaryPostgresDatabase(variable);
         database.Create();
-        using var source = NpgsqlDataSource.Create(
-            $"{new EnvironmentVariables().GetValueOrDefault(variable, "")};Pooling=false"
-        );
+        using var source = NpgsqlDataSource.Create($"{new EnvironmentVariables().GetValueOrDefault(variable, "")};Pooling=false");
         using var command = source.CreateCommand("select current_database()");
         var databaseName = command.ExecuteScalar();
         database.Drop();

@@ -7,9 +7,7 @@ public sealed class SystemTextEntityJson<T> : EntityJsonEnvelope<T>
 {
     /// <summary>The JSON whose names are read in capitals and small letters alike.</summary>
     public SystemTextEntityJson()
-        : this(
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-        )
+        : this(new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
     {
     }
 
@@ -29,9 +27,7 @@ public sealed class SystemTextEntityJson<T> : EntityJsonEnvelope<T>
         // System.Text.Json answers null for the JSON literal null.
 #pragma warning disable STRICT1016
         entity == null
-            ? throw new InvalidOperationException(
-                $"A line of the file holding {typeof(T).Name} entities held no entity at all."
-            )
+            ? throw new InvalidOperationException($"A line of the file holding {typeof(T).Name} entities held no entity at all.")
             : entity;
 #pragma warning restore STRICT1016
 }

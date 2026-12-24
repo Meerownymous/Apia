@@ -9,10 +9,7 @@ public sealed class ChangeForbiddingScopes(IScopes inner) : IScopes
         inner.Scope<T>()
             .Match(
                 // A scope is an interface, which becomes a union only through FromT0.
-                scope =>
-                    OneOf<IScope<T>, None>.FromT0(
-                        new ChangeForbiddingScope<T>(scope)
-                    ),
+                scope => OneOf<IScope<T>, None>.FromT0(new ChangeForbiddingScope<T>(scope)),
                 none => none
             );
 }

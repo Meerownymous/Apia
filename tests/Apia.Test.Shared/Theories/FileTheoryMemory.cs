@@ -9,36 +9,23 @@ public sealed class FileTheoryMemory : TheoryMemoryEnvelope
 {
     /// <summary>A theory memory whose memories answer every query by its own implementation.</summary>
     public FileTheoryMemory()
-        : this(
-            new Lazy<string>(Fresh)
-        )
+        : this(new Lazy<string>(Fresh))
     {
     }
 
     /// <summary>A theory memory whose memories answer through the given warps.</summary>
     public FileTheoryMemory(IWarps warps)
-        : this(
-            new Lazy<string>(Fresh),
-            warps
-        )
+        : this(new Lazy<string>(Fresh), warps)
     {
     }
 
     private FileTheoryMemory(Lazy<string> directory)
-        : base(blueprints =>
-            new DeterminismVerifyingMemory(
-                new FileMemory(directory.Value, blueprints)
-            )
-        )
+        : base(blueprints => new DeterminismVerifyingMemory(new FileMemory(directory.Value, blueprints)))
     {
     }
 
     private FileTheoryMemory(Lazy<string> directory, IWarps warps)
-        : base(blueprints =>
-            new DeterminismVerifyingMemory(
-                new FileMemory(directory.Value, warps, blueprints)
-            )
-        )
+        : base(blueprints => new DeterminismVerifyingMemory(new FileMemory(directory.Value, warps, blueprints)))
     {
     }
 

@@ -59,11 +59,7 @@ public sealed class FilteringByConditionStore<T>(IStore<T> inner)
     ) =>
         conditions.SelectMany(condition =>
             PartBodies(condition.Body)
-                .Select(part =>
-                    part == condition.Body
-                        ? condition
-                        : Expression.Lambda<Func<T, bool>>(part, condition.Parameters)
-                )
+                .Select(part => part == condition.Body ? condition : Expression.Lambda<Func<T, bool>>(part, condition.Parameters))
         );
 
     /// <summary>The parts of a body that an &amp;&amp; at its top joins, the body itself where none does.</summary>

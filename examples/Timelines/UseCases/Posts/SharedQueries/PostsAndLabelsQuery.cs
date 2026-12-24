@@ -6,9 +6,7 @@ using Timelines.UseCases.Tags;
 namespace Timelines.UseCases.Posts.SharedQueries;
 
 /// <summary>The posts the given query finds, with their labels, newest first.</summary>
-public sealed class PostsAndLabelsQuery(IAggregateQuery<Post> posts) : AggregateQueryEnvelope<PostAndLabels>(
-    recall => Labelled(posts, recall)
-)
+public sealed class PostsAndLabelsQuery(IAggregateQuery<Post> posts) : AggregateQueryEnvelope<PostAndLabels>(recall => Labelled(posts, recall))
 {
     private static async IAsyncEnumerable<PostAndLabels> Labelled(IAggregateQuery<Post> posts, IRecall recall)
     {

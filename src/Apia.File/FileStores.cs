@@ -18,15 +18,5 @@ public sealed class FileStores(
     private readonly KeptKindValues stores = new();
 
     public IStore<T> Store<T>() =>
-        stores.Value(
-            (directory, identities, indexes, changeSet, guard),
-            static parts =>
-                new FileStore<T>(
-                    new IdVerifyingIdentity<T>(parts.identities),
-                    parts.indexes.Of<T>(),
-                    parts.changeSet,
-                    parts.guard,
-                    new IndexedEntityFiles<T>(parts.directory, new SystemTextEntityJson<T>())
-                )
-        );
+        stores.Value((directory, identities, indexes, changeSet, guard), static parts => new FileStore<T>(new IdVerifyingIdentity<T>(parts.identities), parts.indexes.Of<T>(), parts.changeSet, parts.guard, new IndexedEntityFiles<T>(parts.directory, new SystemTextEntityJson<T>())));
 }

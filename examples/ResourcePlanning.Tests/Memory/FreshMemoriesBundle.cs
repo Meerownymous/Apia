@@ -6,6 +6,4 @@ namespace ResourcePlanning.Tests.Memory;
 
 /// <summary>Fresh memories of a department on every backend.</summary>
 public sealed class FreshMemoriesBundle()
-    : EnumerableEnvelope<object[]>(
-        new FreshMemoriesPerBackend(new DepartmentBlueprint())
-    );
+    : EnumerableEnvelope<object[]>(new FreshMemoriesPerBackend(new DepartmentBlueprint()));

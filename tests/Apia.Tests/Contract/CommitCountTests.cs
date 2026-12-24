@@ -19,10 +19,7 @@ public sealed class CommitCountTests
     public async Task Count_CountsEachCommitThatWroteTheEntity(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
-        var memory = new SeldomWrittenPostMemory(
-            memories,
-            new CountedReadsNotingFeature(notedReads)
-        );
+        var memory = new SeldomWrittenPostMemory(memories, new CountedReadsNotingFeature(notedReads));
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
         await memory.Commit(branch => branch.Save(post));
         await memory.Commit(branch => branch.Save(post with { Content = "rewritten" }));
@@ -40,10 +37,8 @@ public sealed class CommitCountTests
     public async Task Count_IsZero_BeforeTheFirstCommit(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
-        await new SeldomWrittenPostMemory(
-            memories,
-            new CountedReadsNotingFeature(notedReads)
-        ).Entities<Post>()
+        await new SeldomWrittenPostMemory(memories, new CountedReadsNotingFeature(notedReads))
+            .Entities<Post>()
             .Entity(Guid.NewGuid());
 
         Assert.Equal(
@@ -58,10 +53,7 @@ public sealed class CommitCountTests
     public async Task Count_StandsStill_WhenACommitWritesNothing(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
-        var memory = new SeldomWrittenPostMemory(
-            memories,
-            new CountedReadsNotingFeature(notedReads)
-        );
+        var memory = new SeldomWrittenPostMemory(memories, new CountedReadsNotingFeature(notedReads));
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
         await memory.Commit(branch => branch.Save(post));
         await memory.Commit(
@@ -82,18 +74,10 @@ public sealed class CommitCountTests
     public async Task Count_StandsStill_WhenACommitWritesAnotherEntity(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
-        var memory = new SeldomWrittenPostMemory(
-            memories,
-            new CountedReadsNotingFeature(notedReads)
-        );
+        var memory = new SeldomWrittenPostMemory(memories, new CountedReadsNotingFeature(notedReads));
         await new AnyPost()
             .Plant(memory);
-        await memory.Commit(
-            branch =>
-                branch.Save(
-                    new User(Guid.NewGuid(), "Ralph")
-                )
-        );
+        await memory.Commit(branch => branch.Save(new User(Guid.NewGuid(), "Ralph")));
 
         Assert.Equal(
             1,
@@ -107,15 +91,8 @@ public sealed class CommitCountTests
     public async Task Count_StandsStill_WhenACommitWritesAnEntityThatIsNotSeldomWritten(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
-        await new SeldomWrittenPostMemory(
-            memories,
-            new CountedReadsNotingFeature(notedReads)
-        ).Commit(
-            branch =>
-                branch.Save(
-                    new User(Guid.NewGuid(), "Ralph")
-                )
-        );
+        await new SeldomWrittenPostMemory(memories, new CountedReadsNotingFeature(notedReads))
+            .Commit(branch => branch.Save(new User(Guid.NewGuid(), "Ralph")));
 
         Assert.Equal(
             0,
@@ -129,10 +106,7 @@ public sealed class CommitCountTests
     public async Task Count_StandsStill_WhenTheCommitIsStale(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
-        var memory = new SeldomWrittenPostMemory(
-            memories,
-            new CountedReadsNotingFeature(notedReads)
-        );
+        var memory = new SeldomWrittenPostMemory(memories, new CountedReadsNotingFeature(notedReads));
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
         await memory.Commit(branch => branch.Save(post));
         var staleBranch = memory.NewBranch();
@@ -155,14 +129,10 @@ public sealed class CommitCountTests
     {
         const int RACING_BRANCHES = 8;
         var notedReads = new List<ICountedReads>();
-        var memory = new SeldomWrittenPostMemory(
-            memories,
-            new CountedReadsNotingFeature(notedReads)
-        );
+        var memory = new SeldomWrittenPostMemory(memories, new CountedReadsNotingFeature(notedReads));
         var racingBranches = Enumerable.Range(0, RACING_BRANCHES)
-            .Select(_ =>
-                memory.NewBranch()
-            ).ToList();
+            .Select(_ => memory.NewBranch())
+            .ToList();
         foreach (var branch in racingBranches)
             await new AnyPost()
                 .Stage(branch);

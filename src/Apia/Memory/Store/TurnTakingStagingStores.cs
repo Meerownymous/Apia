@@ -8,11 +8,5 @@ public sealed class TurnTakingStagingStores<TChangeSet>(IGuard guard, IChangeSta
 {
     public OneOf<IStore<T>, None> Store<T>(TChangeSet changeSet) =>
         inner.Store<T>(changeSet)
-            .Match(
-                store =>
-                    OneOf<IStore<T>, None>.FromT0(
-                        new TurnTakingStore<T>(guard, store)
-                    ),
-                none => none
-            );
+            .Match(store => OneOf<IStore<T>, None>.FromT0(new TurnTakingStore<T>(guard, store)), none => none);
 }

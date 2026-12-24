@@ -21,31 +21,20 @@ public sealed class WarpedAnswerComparisonTests
         var author = Guid.NewGuid();
         var askingBranch = new WarpedMemory(
             new EmptyWarps()
-                .With(
-                    new MemoryWideCountWarp(memory)
-                ),
+                .With(new MemoryWideCountWarp(memory)),
             memory
         ).NewBranch();
         await askingBranch.Recall()
-            .Projection(
-                new PostCountQuery(author)
-            );
+            .Projection(new PostCountQuery(author));
         var meddlingBranch = memory.NewBranch();
-        await meddlingBranch.Save(
-            new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
-        );
+        await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
         await meddlingBranch.Commit();
-        await askingBranch.Save(
-            new User(author, "Ada")
-        );
+        await askingBranch.Save(new User(author, "Ada"));
 
         Assert.Equal(
             new[] { new ChangedAnswer($"{new PostCountQuery(author)}") },
             await askingBranch.Commit()
-                .Match(
-                    _ => Array.Empty<ChangedAnswer>(),
-                    stale => stale.Answers
-                )
+                .Match(_ => Array.Empty<ChangedAnswer>(), stale => stale.Answers)
         );
     }
 
@@ -56,29 +45,20 @@ public sealed class WarpedAnswerComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var askingBranch = new WarpedMemory(
             new EmptyWarps()
-                .With(
-                    new MemoryWidePostsWarp(memory)
-                ),
+                .With(new MemoryWidePostsWarp(memory)),
             memory
         ).NewBranch();
         await askingBranch.Aggregate(new AllPostsQuery())
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
-        await meddlingBranch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow)
-        );
+        await meddlingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow));
         await meddlingBranch.Commit();
-        await askingBranch.Save(
-            new User(Guid.NewGuid(), "Ada")
-        );
+        await askingBranch.Save(new User(Guid.NewGuid(), "Ada"));
 
         Assert.Equal(
             new[] { new ChangedAnswer($"{new AllPostsQuery()}") },
             await askingBranch.Commit()
-                .Match(
-                    _ => Array.Empty<ChangedAnswer>(),
-                    stale => stale.Answers
-                )
+                .Match(_ => Array.Empty<ChangedAnswer>(), stale => stale.Answers)
         );
     }
 
@@ -93,25 +73,16 @@ public sealed class WarpedAnswerComparisonTests
         var author = Guid.NewGuid();
         var askingBranch = memory.NewBranch();
         await askingBranch.Recall()
-            .Projection(
-                new PostCountQuery(author)
-            );
+            .Projection(new PostCountQuery(author));
         var meddlingBranch = memory.NewBranch();
-        await meddlingBranch.Save(
-            new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
-        );
+        await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
         await meddlingBranch.Commit();
-        await askingBranch.Save(
-            new User(author, "Ada")
-        );
+        await askingBranch.Save(new User(author, "Ada"));
 
         Assert.Equal(
             new[] { new ChangedAnswer($"{new PostCountQuery(author)}") },
             await askingBranch.Commit()
-                .Match(
-                    _ => Array.Empty<ChangedAnswer>(),
-                    stale => stale.Answers
-                )
+                .Match(_ => Array.Empty<ChangedAnswer>(), stale => stale.Answers)
         );
     }
 
@@ -124,32 +95,21 @@ public sealed class WarpedAnswerComparisonTests
         var askingBranch = new ScopedMemory(
             memory,
             new EmptyWarps()
-                .With(
-                    new MemoryWidePostsWarp(memory)
-                ),
+                .With(new MemoryWidePostsWarp(memory)),
             new JoinedScopes(
                 new OwnerScopes<Post>(post => post.AuthorId, author),
                 // The branch saves a user as well.
-                new EntityScopes<User>(
-                    new UnrestrictedScope<User>()
-                )
+                new EntityScopes<User>(new UnrestrictedScope<User>())
             )
         ).NewBranch();
         await askingBranch.Aggregate(new AllPostsQuery())
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
-        await meddlingBranch.Save(
-            new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
-        );
+        await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
         await meddlingBranch.Commit();
-        await askingBranch.Save(
-            new User(author, "Ada")
-        );
+        await askingBranch.Save(new User(author, "Ada"));
 
-        Assert.IsType<Stale>(
-            (await askingBranch.Commit())
-                .Value
-        );
+        Assert.IsType<Stale>((await askingBranch.Commit()).Value);
     }
 
     [SkippableTheory]
@@ -161,32 +121,21 @@ public sealed class WarpedAnswerComparisonTests
         var askingBranch = new ScopedMemory(
             memory,
             new EmptyWarps()
-                .With(
-                    new MemoryWidePostsWarp(memory)
-                ),
+                .With(new MemoryWidePostsWarp(memory)),
             new JoinedScopes(
                 new OwnerScopes<Post>(post => post.AuthorId, author),
                 // The branch saves a user as well.
-                new EntityScopes<User>(
-                    new UnrestrictedScope<User>()
-                )
+                new EntityScopes<User>(new UnrestrictedScope<User>())
             )
         ).NewBranch();
         await askingBranch.Aggregate(new AllPostsQuery())
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
-        await meddlingBranch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
-        );
+        await meddlingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
         await meddlingBranch.Commit();
-        await askingBranch.Save(
-            new User(author, "Ada")
-        );
+        await askingBranch.Save(new User(author, "Ada"));
 
-        Assert.IsType<Committed>(
-            (await askingBranch.Commit())
-                .Value
-        );
+        Assert.IsType<Committed>((await askingBranch.Commit()).Value);
     }
 
     [SkippableTheory]
@@ -197,28 +146,17 @@ public sealed class WarpedAnswerComparisonTests
         var author = Guid.NewGuid();
         var askingBranch = new WarpedMemory(
             new EmptyWarps()
-                .With(
-                    new MemoryWideCountWarp(memory)
-                ),
+                .With(new MemoryWideCountWarp(memory)),
             memory
         ).NewBranch();
         await askingBranch.Recall()
-            .Projection(
-                new PostCountQuery(author)
-            );
+            .Projection(new PostCountQuery(author));
         var otherBranch = memory.NewBranch();
-        await otherBranch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
-        );
+        await otherBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
         await otherBranch.Commit();
-        await askingBranch.Save(
-            new User(author, "Ada")
-        );
+        await askingBranch.Save(new User(author, "Ada"));
 
-        Assert.IsType<Committed>(
-            (await askingBranch.Commit())
-                .Value
-        );
+        Assert.IsType<Committed>((await askingBranch.Commit()).Value);
     }
 
     [SkippableTheory]
@@ -229,28 +167,17 @@ public sealed class WarpedAnswerComparisonTests
         var author = Guid.NewGuid();
         var askingBranch = new WarpedMemory(
             new EmptyWarps()
-                .With(
-                    new MemoryWideCountWarp(memory)
-                ),
+                .With(new MemoryWideCountWarp(memory)),
             memory
         ).NewBranch();
         await askingBranch.Recall()
-            .Projection(
-                new PostCountQuery(author)
-            );
+            .Projection(new PostCountQuery(author));
         var otherBranch = memory.NewBranch();
-        await otherBranch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
-        );
+        await otherBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
         await otherBranch.Commit();
-        await askingBranch.Save(
-            new Post(Guid.NewGuid(), author, "counted from now on", 0, DateTime.UtcNow)
-        );
+        await askingBranch.Save(new Post(Guid.NewGuid(), author, "counted from now on", 0, DateTime.UtcNow));
 
-        Assert.IsType<Committed>(
-            (await askingBranch.Commit())
-                .Value
-        );
+        Assert.IsType<Committed>((await askingBranch.Commit()).Value);
     }
 
     [SkippableTheory]
@@ -263,15 +190,11 @@ public sealed class WarpedAnswerComparisonTests
                 .With(new BlankUserFeedWarp())
         ).NewBranch();
         await askingBranch
-            .Aggregate(
-                new UserFeedQuery(user.UserId, 3)
-            ).ToListAsync();
+            .Aggregate(new UserFeedQuery(user.UserId, 3))
+            .ToListAsync();
         await askingBranch.Save(user);
 
-        Assert.IsType<Committed>(
-            (await askingBranch.Commit())
-                .Value
-        );
+        Assert.IsType<Committed>((await askingBranch.Commit()).Value);
     }
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
@@ -281,28 +204,17 @@ public sealed class WarpedAnswerComparisonTests
         var author = Guid.NewGuid();
         var askingBranch = new WarpedMemory(
             new EmptyWarps()
-                .With(
-                    new MemoryWideCountWarp(memory)
-                ),
+                .With(new MemoryWideCountWarp(memory)),
             memory
         ).NewBranch();
         await askingBranch.Delete<Post>(Guid.Empty);
         await askingBranch.Recall()
-            .Projection(
-                new PostCountQuery(author)
-            );
+            .Projection(new PostCountQuery(author));
         var meddlingBranch = memory.NewBranch();
-        await meddlingBranch.Save(
-            new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
-        );
+        await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
         await meddlingBranch.Commit();
-        await askingBranch.Save(
-            new User(author, "Ada")
-        );
+        await askingBranch.Save(new User(author, "Ada"));
 
-        Assert.IsType<Stale>(
-            (await askingBranch.Commit())
-                .Value
-        );
+        Assert.IsType<Stale>((await askingBranch.Commit()).Value);
     }
 }

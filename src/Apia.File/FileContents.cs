@@ -4,11 +4,7 @@ namespace Apia.File;
 
 /// <summary>Contents in one file per location under the given directory.</summary>
 public sealed class FileContents(string directory)
-    : ContentsEnvelope(
-        (location, raw) => Write(directory, location, raw),
-        location => Stream(directory, location),
-        locations => Remove(directory, locations)
-    )
+    : ContentsEnvelope((location, raw) => Write(directory, location, raw), location => Stream(directory, location), locations => Remove(directory, locations))
 {
     private const int CHUNK_BYTES = 80 * 1024;
 

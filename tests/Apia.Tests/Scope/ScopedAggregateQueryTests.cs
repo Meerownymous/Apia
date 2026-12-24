@@ -9,8 +9,5 @@ public sealed class ScopedAggregateQueryTests
 {
     [Fact]
     public void ToString_IsTheGivenQuery() =>
-        Assert.Equal(
-            $"{new AllPostsQuery()}",
-            $"{new ScopedAggregateQuery<Post>(new AllPostsQuery(), new EmptyScopes())}"
-        );
+        Assert.Equal($"{new AllPostsQuery()}", $"{new ScopedAggregateQuery<Post>(new AllPostsQuery(), new EmptyScopes())}");
 }

@@ -13,94 +13,62 @@ public sealed class TextTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Branch_Save_Fails_ForATextHoldingANul(ITheoryMemory memories)
     {
-        var branch = memories.Memory(
-            new EntityBlueprint<Note>(note => note.NoteId)
-        ).NewBranch();
+        var branch = memories.Memory(new EntityBlueprint<Note>(note => note.NoteId))
+            .NewBranch();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(async () => await
-            branch.Save(
-                new Note(Guid.NewGuid(), "a\0b")
-            )
-        );
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await branch.Save(new Note(Guid.NewGuid(), "a\0b")));
     }
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Branch_Save_Fails_ForATextHoldingHalfASurrogatePair(ITheoryMemory memories)
     {
-        var branch = memories.Memory(
-            new EntityBlueprint<Note>(note => note.NoteId)
-        ).NewBranch();
+        var branch = memories.Memory(new EntityBlueprint<Note>(note => note.NoteId))
+            .NewBranch();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(async () => await
-            branch.Save(
-                new Note(Guid.NewGuid(), "a\ud800b")
-            )
-        );
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await branch.Save(new Note(Guid.NewGuid(), "a\ud800b")));
     }
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Branch_Save_Fails_ForASurrogatePairInReverse(ITheoryMemory memories)
     {
-        var branch = memories.Memory(
-            new EntityBlueprint<Note>(note => note.NoteId)
-        ).NewBranch();
+        var branch = memories.Memory(new EntityBlueprint<Note>(note => note.NoteId))
+            .NewBranch();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(async () => await
-            branch.Save(
-                new Note(Guid.NewGuid(), "a\udc00\ud800b")
-            )
-        );
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await branch.Save(new Note(Guid.NewGuid(), "a\udc00\ud800b")));
     }
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Branch_Save_Fails_ForALetterThatIsANul(ITheoryMemory memories)
     {
-        var branch = memories.Memory(
-            new EntityBlueprint<Sign>(sign => sign.SignId)
-        ).NewBranch();
+        var branch = memories.Memory(new EntityBlueprint<Sign>(sign => sign.SignId))
+            .NewBranch();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(async () => await
-            branch.Save(
-                new Sign(Guid.NewGuid(), '\0', new Dictionary<string, string>())
-            )
-        );
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await branch.Save(new Sign(Guid.NewGuid(), '\0', new Dictionary<string, string>())));
     }
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Branch_Save_Fails_ForAKeyHoldingANul(ITheoryMemory memories)
     {
-        var branch = memories.Memory(
-            new EntityBlueprint<Sign>(sign => sign.SignId)
-        ).NewBranch();
+        var branch = memories.Memory(new EntityBlueprint<Sign>(sign => sign.SignId))
+            .NewBranch();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(async () => await
-            branch.Save(
-                new Sign(Guid.NewGuid(), 'A', new Dictionary<string, string> { ["a\0b"] = "alpha" })
-            )
-        );
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await branch.Save(new Sign(Guid.NewGuid(), 'A', new Dictionary<string, string> { ["a\0b"] = "alpha" })));
     }
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Branch_Save_Fails_ForABlobWhoseDetailsHoldANul(ITheoryMemory memories)
     {
-        var branch = memories.Memory(
-            new EntityBlueprint<Note>(
-                note => note.NoteId,
-                new BlobFeature()
-            )
-        ).NewBranch();
+        var branch = memories.Memory(new EntityBlueprint<Note>(note => note.NoteId, new BlobFeature()))
+            .NewBranch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
             branch.Save<IBlob<Note>>(
-                new AsBlob<Note>(
-                    new Note(Guid.NewGuid(), "a\0b"),
-                    new GivenContent(new MemoryStream())
-                )
+                new AsBlob<Note>(new Note(Guid.NewGuid(), "a\0b"), new GivenContent(new MemoryStream()))
             )
         );
     }
@@ -109,18 +77,13 @@ public sealed class TextTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Branch_Save_NamesTheText_ThatItRefuses(ITheoryMemory memories)
     {
-        var branch = memories.Memory(
-            new EntityBlueprint<Note>(note => note.NoteId)
-        ).NewBranch();
+        var branch = memories.Memory(new EntityBlueprint<Note>(note => note.NoteId))
+            .NewBranch();
 
         Assert.Contains(
             "The Note holds a text at $.Text",
             (
-                await Assert.ThrowsAsync<InvalidOperationException>(async () => await
-                    branch.Save(
-                        new Note(Guid.NewGuid(), "a\0b")
-                    )
-                )
+                await Assert.ThrowsAsync<InvalidOperationException>(async () => await branch.Save(new Note(Guid.NewGuid(), "a\0b")))
             ).Message
         );
     }
@@ -129,9 +92,7 @@ public sealed class TextTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Entities_Entity_ReturnsTheText_WithASurrogatePair(ITheoryMemory memories)
     {
-        var memory = memories.Memory(
-            new EntityBlueprint<Note>(note => note.NoteId)
-        );
+        var memory = memories.Memory(new EntityBlueprint<Note>(note => note.NoteId));
         var smile = new Note(Guid.NewGuid(), "a\U0001F600b");
         var branch = memory.NewBranch();
         await branch.Save(smile);
@@ -149,9 +110,7 @@ public sealed class TextTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Entities_Matching_Fails_ForATextHoldingANul(ITheoryMemory memories)
     {
-        var memory = memories.Memory(
-            new EntityBlueprint<Note>(note => note.NoteId)
-        );
+        var memory = memories.Memory(new EntityBlueprint<Note>(note => note.NoteId));
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
             memory.Entities<Note>()
@@ -164,9 +123,7 @@ public sealed class TextTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Entities_Matching_Fails_ForATextToContainHoldingHalfASurrogatePair(ITheoryMemory memories)
     {
-        var memory = memories.Memory(
-            new EntityBlueprint<Note>(note => note.NoteId)
-        );
+        var memory = memories.Memory(new EntityBlueprint<Note>(note => note.NoteId));
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
             memory.Entities<Note>()
@@ -179,9 +136,7 @@ public sealed class TextTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Entities_Matching_Fails_ForOneOfSeveralTextsHoldingANul(ITheoryMemory memories)
     {
-        var memory = memories.Memory(
-            new EntityBlueprint<Note>(note => note.NoteId)
-        );
+        var memory = memories.Memory(new EntityBlueprint<Note>(note => note.NoteId));
         var texts = new[] { "hello", "a\0b" };
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await

@@ -13,9 +13,8 @@ public sealed class QueryAskingTests
     [Fact]
     public async Task Aggregate_GivesWhatTheBranchHolds()
     {
-        var branch = new DeterminismVerifyingMemory(
-            new RamMemory(new ExampleBlueprint())
-        ).NewBranch();
+        var branch = new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+            .NewBranch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "staged", 0, DateTime.UnixEpoch);
         await branch.Save(post);
 
@@ -29,29 +28,23 @@ public sealed class QueryAskingTests
     [Fact]
     public async Task Projection_CountsWhatTheBranchHolds()
     {
-        var branch = new DeterminismVerifyingMemory(
-            new RamMemory(new ExampleBlueprint())
-        ).NewBranch();
+        var branch = new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+            .NewBranch();
         var author = Guid.NewGuid();
-        await branch.Save(
-            new Post(Guid.NewGuid(), author, "staged", 0, DateTime.UnixEpoch)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), author, "staged", 0, DateTime.UnixEpoch));
 
         Assert.Equal(
             1,
             await branch.Recall()
-                .Projection(
-                    new PostCountQuery(author)
-                )
+                .Projection(new PostCountQuery(author))
         );
     }
 
     [Fact]
     public async Task Aggregate_GivesNothingOfAnEmptyMemory() =>
         Assert.Empty(
-            await new DeterminismVerifyingMemory(
-                new RamMemory(new ExampleBlueprint())
-            ).Aggregate(new AllPostsQuery())
+            await new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                .Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
 
@@ -59,11 +52,8 @@ public sealed class QueryAskingTests
     public async Task Projection_CountsNothingInAnEmptyMemory() =>
         Assert.Equal(
             0,
-            await new DeterminismVerifyingMemory(
-                new RamMemory(new ExampleBlueprint())
-            ).Recall()
-                .Projection(
-                    new PostCountQuery(Guid.NewGuid())
-                )
+            await new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                .Recall()
+                .Projection(new PostCountQuery(Guid.NewGuid()))
         );
 }

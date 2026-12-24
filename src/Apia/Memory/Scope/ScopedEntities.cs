@@ -11,29 +11,17 @@ public sealed class ScopedEntities<T>(IEntities<T> inner, IScope<T> scope)
     : EntitiesEnvelope<T>(
         async id => await
             inner.Entity(id)
-                .Match(
-                    OneOf<T, NotFound> (entity) => scope.CanRead(entity) ? entity : new NotFound(id),
-                    missing => missing
-                ),
+                .Match(OneOf<T, NotFound> (entity) => scope.CanRead(entity) ? entity : new NotFound(id), missing => missing),
         () =>
             scope.Condition()
-                .Match(
-                    condition =>
-                        inner.Matching(
-                            condition.Statement()
-                        ),
-                    _ => inner.All(),
-                    _ => AsyncEnumerable.Empty<T>(),
-                    _ => IncludedEntities(scope, inner.All())
-                ),
+                .Match(condition => inner.Matching(condition.Statement()), _ => inner.All(), _ => AsyncEnumerable.Empty<T>(), _ => IncludedEntities(scope, inner.All())),
         conditions =>
             scope.Condition()
                 .Match(
                     condition =>
                         inner.Matching(
-                            conditions.Append(
-                                condition.Statement()
-                            ).ToArray()
+                            conditions.Append(condition.Statement())
+                                .ToArray()
                         ),
                     _ => inner.Matching(conditions),
                     _ => AsyncEnumerable.Empty<T>(),

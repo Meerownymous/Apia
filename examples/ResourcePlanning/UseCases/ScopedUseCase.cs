@@ -23,12 +23,8 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
             wishAsEmployeeId(wish)
         );
         return await useCase(
-            new AsMemory(
-                memory.Recall(),
-                new AsMemorizing(branch)
-            ).Scoped(
-                scopes
-            ),
+            new AsMemory(memory.Recall(), new AsMemorizing(branch))
+                .Scoped(scopes),
             scopes
         ).Run(wish);
     })
@@ -37,9 +33,8 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
     private static async Task<IScopes> EmployeeScopes(IBranch branch, Guid employeeId)
     {
         // Asked of the branch the use case commits, which protects the answer.
-        var teams = await branch.Aggregate(
-            new TeamsByManagerQuery(employeeId)
-        ).ToListAsync();
+        var teams = await branch.Aggregate(new TeamsByManagerQuery(employeeId))
+            .ToListAsync();
         return teams.Count > 0
             ? new ManagerScopes(teams)
             : OwnAllocationScopes(employeeId);
@@ -48,11 +43,7 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
     /// <summary>Scopes that show the employee, their allocations and every team and project, and forbid every change.</summary>
     private static IScopes OwnAllocationScopes(Guid employeeId) =>
         new JoinedScopes(
-            new ChangeForbiddingScopes(
-                new OwnerScopes<Employee>(employee => employee.EmployeeId, employeeId)
-            ),
-            new ChangeForbiddingScopes(
-                new OwnerScopes<Allocation>(allocation => allocation.EmployeeId, employeeId)
-            )
+            new ChangeForbiddingScopes(new OwnerScopes<Employee>(employee => employee.EmployeeId, employeeId)),
+            new ChangeForbiddingScopes(new OwnerScopes<Allocation>(allocation => allocation.EmployeeId, employeeId))
         );
 }

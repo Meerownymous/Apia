@@ -32,9 +32,7 @@ public sealed class BatchCommittingTransformOperation : IStorageOperation, IExce
         builder.Append("select 1");
         builder.StartNewCommand();
         // A division by zero is a refusal that SQL states in an expression, and Postgres skips the commit behind it.
-        builder.Append(
-            $"select 1 / case current_setting('{MOVED_READ_SETTING}', true) when 'yes' then 0 else 1 end"
-        );
+        builder.Append($"select 1 / case current_setting('{MOVED_READ_SETTING}', true) when 'yes' then 0 else 1 end");
         builder.StartNewCommand();
         builder.Append("commit");
     }

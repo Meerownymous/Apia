@@ -11,9 +11,7 @@ public sealed class IdNotingStoreMemorizing : MemorizingEnvelope
 {
     /// <summary>A memorizing of the example entities, noting the asked ids one entry per read.</summary>
     public IdNotingStoreMemorizing(List<IReadOnlyCollection<Guid>> askedIds)
-        : this(
-            new Lazy<IMemorizing>(() => Memorizing(askedIds))
-        )
+        : this(new Lazy<IMemorizing>(() => Memorizing(askedIds)))
     {
     }
 
@@ -24,22 +22,14 @@ public sealed class IdNotingStoreMemorizing : MemorizingEnvelope
         var identities = new ExampleBlueprint()
             .Identities();
         var changeSet = new RamWritingChangeSet();
-        var stores = new IdNotingStores(
-            new RamStores(identities, changeSet),
-            askedIds
-        );
-        var guard = new ProcessGuard(
-            new SemaphoreSlim(1, 1)
-        );
+        var stores = new IdNotingStores(new RamStores(identities, changeSet), askedIds);
+        var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
         return new StoreMemorizing(
             new TurnTakingStores(guard, stores),
             identities,
             new TurnTakingCommit(
                 guard,
-                new WritingPublishingCommit(
-                    changeSet,
-                    new StoreCommit(stores)
-                )
+                new WritingPublishingCommit(changeSet, new StoreCommit(stores))
             )
         );
     }

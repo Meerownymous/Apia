@@ -13,9 +13,8 @@ public sealed class IdentitiesWithTests
         Assert.False(
             new EmptyIdentities()
                 .With<Post>(post => post.AuthorId)
-                .With(
-                    new AsIdentity<Post>(post => post.PostId)
-                ).Identity<Post>()
+                .With(new AsIdentity<Post>(post => post.PostId))
+                .Identity<Post>()
                 .Match(stated => stated.Expression.Body.NodeType == ExpressionType.MemberAccess, none => true)
         );
 

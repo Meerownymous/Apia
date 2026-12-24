@@ -13,9 +13,7 @@ public abstract class PlantableEnvelope(Func<IBranch, Task> stage) : IPlantable
 
     /// <summary>A plantable that the given function composes on first use.</summary>
     public PlantableEnvelope(Func<IPlantable> inner)
-        : this(
-            new Lazy<IPlantable>(inner)
-        )
+        : this(new Lazy<IPlantable>(inner))
     {
     }
 

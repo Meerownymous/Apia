@@ -25,20 +25,14 @@ public sealed class VideoByPostTests
         var videoId = Guid.NewGuid();
         await new Scenario(
             new Mp4Video(videoId, travel.OwnerId, 1, 2, 3),
-            new Seed<Timeline>(
-                travel,
-                new BelongingVideoPost(postId, videoId, "Vienna at night")
-            )
+            new Seed<Timeline>(travel, new BelongingVideoPost(postId, videoId, "Vienna at night"))
         ).Plant(memory);
 
         Assert.Equal(
             videoId,
             await new VideoByPost(memory.Recall())
                 .Run(new(travel.OwnerId, postId))
-                .Match(
-                    found => found.Details().VideoId,
-                    _ => throw new InvalidOperationException("NotShown")
-                )
+                .Match(found => found.Details().VideoId, _ => throw new InvalidOperationException("NotShown"))
         );
     }
 
@@ -52,17 +46,12 @@ public sealed class VideoByPostTests
         var videoId = Guid.NewGuid();
         await new Scenario(
             new Mp4Video(videoId, travel.OwnerId, 1, 2, 3),
-            new Seed<Timeline>(
-                travel,
-                new BelongingVideoPost(postId, videoId, "Vienna at night")
-            )
+            new Seed<Timeline>(travel, new BelongingVideoPost(postId, videoId, "Vienna at night"))
         ).Plant(memory);
 
         Assert.True(
-            await memory.OwnedUseCase(
-                wish => wish.OwnerId,
-                owned => new VideoByPost(owned.Recall())
-            ).Run(new(Guid.NewGuid(), postId))
+            await memory.OwnedUseCase(wish => wish.OwnerId, owned => new VideoByPost(owned.Recall()))
+                .Run(new(Guid.NewGuid(), postId))
                 .Match(_ => false, noSuchVideo => true)
         );
     }
@@ -74,10 +63,8 @@ public sealed class VideoByPostTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
-            travel,
-            new BelongingPost(postId, "just words")
-        ).Plant(memory);
+        await new Seed<Timeline>(travel, new BelongingPost(postId, "just words"))
+            .Plant(memory);
 
         Assert.True(
             await new VideoByPost(memory.Recall())

@@ -6,12 +6,7 @@ namespace ResourcePlanning.UseCases;
 
 /// <summary>The scopes of a manager: every allocation visible, those of the given teams' members changeable.</summary>
 public sealed class ManagerScopes(IReadOnlyCollection<Team> teams) : ScopesEnvelope(
-    new EntityScopes<Allocation>(
-        _ => true,
-        allocation => Covers(teams, allocation),
-        allocation => Covers(teams, allocation),
-        () => new AllIncluded(typeof(Allocation))
-    )
+    new EntityScopes<Allocation>(_ => true, allocation => Covers(teams, allocation), allocation => Covers(teams, allocation), () => new AllIncluded(typeof(Allocation)))
 )
 {
     /// <summary>Whether the allocation is one of a member of the teams.</summary>

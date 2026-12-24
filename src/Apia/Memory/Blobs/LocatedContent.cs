@@ -19,12 +19,7 @@ public sealed class LocatedContent<TDetails>(
         Stream opened;
         try
         {
-            opened = await Opened(
-                id,
-                details,
-                contents,
-                await location()
-            );
+            opened = await Opened(id, details, contents, await location());
         }
         catch (InvalidOperationException)
         {
@@ -58,7 +53,5 @@ public sealed class LocatedContent<TDetails>(
 
     /// <summary>The refusal of raw data that belongs to other details than the blob with the given id holds.</summary>
     private static InvalidOperationException Outdated(Guid id) =>
-        new(
-            $"The blob {id} was replaced or deleted by a commit since it was read. Read the blob again."
-        );
+        new($"The blob {id} was replaced or deleted by a commit since it was read. Read the blob again.");
 }

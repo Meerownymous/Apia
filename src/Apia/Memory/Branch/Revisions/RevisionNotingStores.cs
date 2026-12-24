@@ -17,14 +17,6 @@ public sealed class RevisionNotingStores(IStores inner, IIdentities identities, 
             (identities, inner, stagings),
             static parts =>
                 parts.identities.Identity<Revision<T>>()
-                    .Match<IStore<T>>(
-                        _ =>
-                            new RevisionNotingStore<T>(
-                                parts.inner.Store<T>(),
-                                parts.inner.Store<Revision<T>>(),
-                                parts.stagings.Staging<Revision<T>>()
-                            ),
-                        _ => parts.inner.Store<T>()
-                    )
+                    .Match<IStore<T>>(_ => new RevisionNotingStore<T>(parts.inner.Store<T>(), parts.inner.Store<Revision<T>>(), parts.stagings.Staging<Revision<T>>()), _ => parts.inner.Store<T>())
         );
 }

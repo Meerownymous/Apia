@@ -9,19 +9,12 @@ public sealed class OneFrameCommitLog : CommitLogEnvelope
 {
     /// <summary>The commit log of the directory, whose one frame holds the line.</summary>
     public OneFrameCommitLog(string directory, string line)
-        : this(
-            new Lazy<ICommitLog>(() => Written(directory, line))
-        )
+        : this(new Lazy<ICommitLog>(() => Written(directory, line)))
     {
     }
 
     private OneFrameCommitLog(Lazy<ICommitLog> inner)
-        : base(
-            () => inner.Value.State(),
-            (basis, changes, waitingSteps) => inner.Value.Append(basis, changes, waitingSteps),
-            () => inner.Value.Flush(),
-            (basis, sequence) => inner.Value.Successor(basis, sequence)
-        )
+        : base(() => inner.Value.State(), (basis, changes, waitingSteps) => inner.Value.Append(basis, changes, waitingSteps), () => inner.Value.Flush(), (basis, sequence) => inner.Value.Successor(basis, sequence))
     {
     }
 

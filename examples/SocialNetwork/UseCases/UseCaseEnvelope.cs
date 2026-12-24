@@ -8,12 +8,7 @@ public abstract class UseCaseEnvelope<TRequest, TOutcome>(Func<TRequest, Task<TO
 
     /// <summary>A use case that answers through an answer nothing has refused.</summary>
     public UseCaseEnvelope(Func<TRequest, IAnswer<TOutcome>, Task<TOutcome>> outcome)
-        : this(request =>
-            outcome(
-                request,
-                new UnrefusedAnswer<TOutcome>()
-            )
-        ) { }
+        : this(request => outcome(request, new UnrefusedAnswer<TOutcome>())) { }
 
     public async Task<TOutcome> Run(TRequest request) => await requestAsOutcome(request);
 }

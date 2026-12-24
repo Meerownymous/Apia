@@ -14,9 +14,7 @@ public sealed class FlushSharingCommitLogTests
         var firstFlushLeaves = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var firstFlushRuns = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var log = new FlushSharingCommitLog(
-            new ProcessGuard(
-                new SemaphoreSlim(1, 1)
-            ),
+            new ProcessGuard(new SemaphoreSlim(1, 1)),
             new FlushCountCommitLog(flushes, firstFlushRuns, firstFlushLeaves)
         );
         var runningFlush = log.Flush();
@@ -38,9 +36,7 @@ public sealed class FlushSharingCommitLogTests
         var firstFlushLeaves = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var firstFlushRuns = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var log = new FlushSharingCommitLog(
-            new ProcessGuard(
-                new SemaphoreSlim(1, 1)
-            ),
+            new ProcessGuard(new SemaphoreSlim(1, 1)),
             new FlushCountCommitLog(flushes, firstFlushRuns, firstFlushLeaves)
         );
         var runningFlush = log.Flush();

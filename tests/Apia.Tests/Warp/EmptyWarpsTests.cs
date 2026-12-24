@@ -17,9 +17,8 @@ public sealed class EmptyWarpsTests
             new EmptyWarps()
                 .Results(
                     new AllPostsQuery(),
-                    new DeterminismVerifyingMemory(
-                        new RamMemory(new ExampleBlueprint())
-                    ).Recall(),
+                    new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                        .Recall(),
                     new EmptyScopes()
                 ).Match(_ => false, none => true)
         );
@@ -30,9 +29,8 @@ public sealed class EmptyWarpsTests
             new EmptyWarps()
                 .Result(
                     new PostCountQuery(Guid.NewGuid()),
-                    new DeterminismVerifyingMemory(
-                        new RamMemory(new ExampleBlueprint())
-                    ).Recall(),
+                    new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                        .Recall(),
                     new EmptyScopes()
                 ).Match(_ => false, none => true)
         );

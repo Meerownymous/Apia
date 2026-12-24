@@ -12,9 +12,7 @@ public sealed class IdentifiedMemoryTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Entities_Entity_ReturnsTheEntity_UnderTheIdItsMemberHolds(ITheoryMemory memories)
     {
-        var memory = memories.Memory(
-            new EntityBlueprint<User>(user => user.UserId)
-        );
+        var memory = memories.Memory(new EntityBlueprint<User>(user => user.UserId));
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = memory.NewBranch();
         await branch.Save(ada);
@@ -32,17 +30,8 @@ public sealed class IdentifiedMemoryTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Entities_Entity_ReturnsTheEntity_WhenEveryEntitysIdentityIsListed(ITheoryMemory memories)
     {
-        var memory = memories.Memory(
-            new EntityBlueprint<User>(user => user.UserId),
-            new EntityBlueprint<Post>(post => post.PostId)
-        );
-        var post = new Post(
-            Guid.NewGuid(),
-            Guid.NewGuid(),
-            "hello",
-            0,
-            new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
-        );
+        var memory = memories.Memory(new EntityBlueprint<User>(user => user.UserId), new EntityBlueprint<Post>(post => post.PostId));
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         var branch = memory.NewBranch();
         await branch.Save(post);
         await branch.Commit();
@@ -59,9 +48,7 @@ public sealed class IdentifiedMemoryTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Entities_Entity_ReturnsTheEntity_UnderAMemberItsBaseDeclares(ITheoryMemory memories)
     {
-        var memory = memories.Memory(
-            new EntityBlueprint<Photo>(photo => photo.MediumId)
-        );
+        var memory = memories.Memory(new EntityBlueprint<Photo>(photo => photo.MediumId));
         var photo = new Photo(Guid.NewGuid());
         var branch = memory.NewBranch();
         await branch.Save(photo);
@@ -79,9 +66,7 @@ public sealed class IdentifiedMemoryTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Branch_Commit_IsStale_WhenAnotherBranchWroteWhatItRead(ITheoryMemory memories)
     {
-        var memory = memories.Memory(
-            new EntityBlueprint<User>(user => user.UserId)
-        );
+        var memory = memories.Memory(new EntityBlueprint<User>(user => user.UserId));
         var ada = new User(Guid.NewGuid(), "Ada");
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(ada);
@@ -104,18 +89,15 @@ public sealed class IdentifiedMemoryTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Branch_Commit_Fails_ForAnEntityNoIdentityWasGivenFor(ITheoryMemory memories)
     {
-        var branch = memories.Memory(
-            new EntityBlueprint<User>(user => user.UserId)
-        ).NewBranch();
+        var branch = memories.Memory(new EntityBlueprint<User>(user => user.UserId))
+            .NewBranch();
 
         Assert.Contains(
             "No identity was given for Note",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
                 {
-                    await branch.Save(
-                        new Note(Guid.NewGuid(), "nobody gave an identity")
-                    );
+                    await branch.Save(new Note(Guid.NewGuid(), "nobody gave an identity"));
                     await branch.Commit();
                 })
             ).Message
@@ -126,9 +108,7 @@ public sealed class IdentifiedMemoryTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Entities_Entity_Fails_ForAnEntityNoIdentityWasGivenFor(ITheoryMemory memories)
     {
-        var memory = memories.Memory(
-            new EntityBlueprint<User>(user => user.UserId)
-        );
+        var memory = memories.Memory(new EntityBlueprint<User>(user => user.UserId));
 
         Assert.Contains(
             "No identity was given for Note",
@@ -145,9 +125,7 @@ public sealed class IdentifiedMemoryTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Entities_Matching_Fails_ForAnEntityNoIdentityWasGivenFor(ITheoryMemory memories)
     {
-        var memory = memories.Memory(
-            new EntityBlueprint<User>(user => user.UserId)
-        );
+        var memory = memories.Memory(new EntityBlueprint<User>(user => user.UserId));
 
         Assert.Contains(
             "No identity was given for Note",
@@ -165,9 +143,7 @@ public sealed class IdentifiedMemoryTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Branch_Entity_Fails_ForAnEntityNoIdentityWasGivenFor(ITheoryMemory memories)
     {
-        var memory = memories.Memory(
-            new EntityBlueprint<User>(user => user.UserId)
-        );
+        var memory = memories.Memory(new EntityBlueprint<User>(user => user.UserId));
 
         Assert.Contains(
             "No identity was given for Note",
@@ -185,9 +161,7 @@ public sealed class IdentifiedMemoryTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Branch_Delete_Fails_ForAnEntityNoIdentityWasGivenFor(ITheoryMemory memories)
     {
-        var memory = memories.Memory(
-            new EntityBlueprint<User>(user => user.UserId)
-        );
+        var memory = memories.Memory(new EntityBlueprint<User>(user => user.UserId));
 
         Assert.Contains(
             "No identity was given for Note",

@@ -22,18 +22,12 @@ public abstract class BranchEnvelope(
 
     /// <summary>A branch that the given function makes on first use.</summary>
     public BranchEnvelope(Func<IBranch> inner)
-        : this(
-            new Lazy<IBranch>(inner)
-        )
+        : this(new Lazy<IBranch>(inner))
     {
     }
 
     private BranchEnvelope(Lazy<IBranch> inner)
-        : this(
-            () => inner.Value,
-            () => inner.Value.Recall(),
-            () => inner.Value.Commit()
-        )
+        : this(() => inner.Value, () => inner.Value.Recall(), () => inner.Value.Commit())
     {
     }
 

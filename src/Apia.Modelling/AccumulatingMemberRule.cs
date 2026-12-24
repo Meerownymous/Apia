@@ -14,16 +14,7 @@ namespace Apia.Modelling;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
 {
-    private readonly DiagnosticDescriptor descriptor = new(
-        "APIA7001",
-        "An entity that many change at once is many entities",
-        "'{0}.{1}' is made from its own old value, so of two branches that change it at once one is Stale. Where many may change it at once, save one entity for each event and count them with a query. A limited supply is one entity for each unit. Where one writer owns it, suppress this warning and say why.",
-        "Modelling",
-        DiagnosticSeverity.Warning,
-        isEnabledByDefault: true,
-        helpLinkUri: "https://github.com/Meerownymous/Apia#hot-entities",
-        customTags: WellKnownDiagnosticTags.CompilationEnd
-    );
+    private readonly DiagnosticDescriptor descriptor = new("APIA7001", "An entity that many change at once is many entities", "'{0}.{1}' is made from its own old value, so of two branches that change it at once one is Stale. Where many may change it at once, save one entity for each event and count them with a query. A limited supply is one entity for each unit. Where one writer owns it, suppress this warning and say why.", "Modelling", DiagnosticSeverity.Warning, isEnabledByDefault: true, helpLinkUri: "https://github.com/Meerownymous/Apia#hot-entities", customTags: WellKnownDiagnosticTags.CompilationEnd);
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
@@ -41,14 +32,8 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
         {
             var savedEntities = new ConcurrentDictionary<ITypeSymbol, bool>(SymbolEqualityComparer.Default);
             var accumulations = new ConcurrentQueue<ISimpleAssignmentOperation>();
-            context.RegisterOperationAction(
-                callContext => NoteSavedEntity(callContext, branch, savedEntities),
-                OperationKind.Invocation
-            );
-            context.RegisterOperationAction(
-                changeContext => NoteAccumulations(changeContext, accumulations),
-                OperationKind.With
-            );
+            context.RegisterOperationAction(callContext => NoteSavedEntity(callContext, branch, savedEntities), OperationKind.Invocation);
+            context.RegisterOperationAction(changeContext => NoteAccumulations(changeContext, accumulations), OperationKind.With);
             context.RegisterCompilationEndAction(endContext => ReportAccumulations(endContext, savedEntities, accumulations));
         }
     }

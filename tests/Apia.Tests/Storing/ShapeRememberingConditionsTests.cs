@@ -27,15 +27,8 @@ public sealed class ShapeRememberingConditionsTests
         Assert.Equal(
             2500,
             Enumerable.Range(0, 5000)
-                .Select(index =>
-                    new Comment(
-                        Guid.NewGuid(),
-                        index % 2 == 0 ? posts[1] : Guid.NewGuid(),
-                        Guid.NewGuid(),
-                        "text",
-                        DateTime.UnixEpoch
-                    )
-                ).ToList()
+                .Select(index => new Comment(Guid.NewGuid(), index % 2 == 0 ? posts[1] : Guid.NewGuid(), Guid.NewGuid(), "text", DateTime.UnixEpoch))
+                .ToList()
                 .Count(
                     new ShapeRememberingConditions<Comment>()
                         .Compiled(comment => posts.Contains(comment.PostId))
@@ -52,9 +45,7 @@ public sealed class ShapeRememberingConditionsTests
         conditions.Compiled(comment => comment.PostId == firstPost);
 
         Assert.True(
-            conditions.Compiled(comment => comment.PostId == secondPost)(
-                new Comment(Guid.NewGuid(), secondPost, Guid.NewGuid(), "text", DateTime.UnixEpoch)
-            )
+            conditions.Compiled(comment => comment.PostId == secondPost)(new Comment(Guid.NewGuid(), secondPost, Guid.NewGuid(), "text", DateTime.UnixEpoch))
         );
     }
 
@@ -66,9 +57,7 @@ public sealed class ShapeRememberingConditionsTests
         conditions.Compiled(comment => comment.PostId == post);
 
         Assert.False(
-            conditions.Compiled(comment => comment.AuthorId == post)(
-                new Comment(Guid.NewGuid(), post, Guid.NewGuid(), "text", DateTime.UnixEpoch)
-            )
+            conditions.Compiled(comment => comment.AuthorId == post)(new Comment(Guid.NewGuid(), post, Guid.NewGuid(), "text", DateTime.UnixEpoch))
         );
     }
 
@@ -79,9 +68,7 @@ public sealed class ShapeRememberingConditionsTests
 
         Assert.True(
             new ShapeRememberingConditions<Comment>()
-                .Compiled(comment => posts.Contains(comment.PostId))(
-                    new Comment(Guid.NewGuid(), posts[1], Guid.NewGuid(), "text", DateTime.UnixEpoch)
-                )
+                .Compiled(comment => posts.Contains(comment.PostId))(new Comment(Guid.NewGuid(), posts[1], Guid.NewGuid(), "text", DateTime.UnixEpoch))
         );
     }
 
@@ -92,9 +79,7 @@ public sealed class ShapeRememberingConditionsTests
 
         Assert.True(
             new ShapeRememberingConditions<Comment>()
-                .Compiled(comment => posts.Contains(comment.PostId))(
-                    new Comment(Guid.NewGuid(), posts[1], Guid.NewGuid(), "text", DateTime.UnixEpoch)
-                )
+                .Compiled(comment => posts.Contains(comment.PostId))(new Comment(Guid.NewGuid(), posts[1], Guid.NewGuid(), "text", DateTime.UnixEpoch))
         );
     }
 
@@ -123,9 +108,7 @@ public sealed class ShapeRememberingConditionsTests
         var author = Guid.NewGuid();
 
         Assert.True(
-            conditions.Compiled(written => written.PostId == post && written.AuthorId == author)(
-                new Comment(Guid.NewGuid(), post, author, "text", DateTime.UnixEpoch)
-            )
+            conditions.Compiled(written => written.PostId == post && written.AuthorId == author)(new Comment(Guid.NewGuid(), post, author, "text", DateTime.UnixEpoch))
         );
     }
 }

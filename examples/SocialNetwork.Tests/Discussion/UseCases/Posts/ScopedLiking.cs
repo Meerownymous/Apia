@@ -13,8 +13,5 @@ namespace SocialNetwork.Tests.Discussion.UseCases.Posts;
 public sealed class ScopedLiking(IRecall recall, IMemorizing memorizing)
     : UseCaseEnvelope<PostLiking.Wish, OneOf<Like, NoSuchPost, AlreadyLiked>>(
         new AsMemory(recall, memorizing)
-            .ScopedUseCase(
-                wish => wish.MemberId,
-                discussion => new PostLiking(discussion.Memorizing())
-            )
+            .ScopedUseCase(wish => wish.MemberId, discussion => new PostLiking(discussion.Memorizing()))
     );

@@ -7,12 +7,7 @@ namespace Apia.Tests.Backend;
 /// <summary>
 /// Memories in Postgres on the given server, whose recall reads through connections that only read.
 /// </summary>
-public sealed class ReadOnlyRecallMemories(IServer server) : FreshMemoriesEnvelope(
-    new FreshPostgresMemories(
-        server,
-        documents => ReadOnlyDocuments(server, documents)
-    )
-)
+public sealed class ReadOnlyRecallMemories(IServer server) : FreshMemoriesEnvelope(new FreshPostgresMemories(server, documents => ReadOnlyDocuments(server, documents)))
 {
     /// <summary>The connections of the recall's pool at most.</summary>
     private const int RECALL_POOL_SIZE = 4;
@@ -34,9 +29,6 @@ public sealed class ReadOnlyRecallMemories(IServer server) : FreshMemoriesEnvelo
             options.DatabaseSchemaName = documents.Options.DatabaseSchemaName;
             foreach (var mapped in documents.Options.AllKnownDocumentTypes())
                 options.RegisterDocumentType(mapped.DocumentType);
-            options.Policies.ForAllDocuments(mapping =>
-                mapping.IdMember = documents.Options.FindOrResolveDocumentType(mapping.DocumentType)
-                    .IdMember
-            );
+            options.Policies.ForAllDocuments(mapping => mapping.IdMember = documents.Options.FindOrResolveDocumentType(mapping.DocumentType).IdMember);
         });
 }

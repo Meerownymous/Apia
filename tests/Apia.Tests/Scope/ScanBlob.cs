@@ -8,8 +8,6 @@ public sealed class ScanBlob(Guid ownerId)
     : BlobEnvelope<Scan>(
         new AsBlob<Scan>(
             new Scan(Guid.NewGuid(), ownerId),
-            new GivenContent(
-                new MemoryStream([1])
-            )
+            new GivenContent(new MemoryStream([1]))
         )
     );

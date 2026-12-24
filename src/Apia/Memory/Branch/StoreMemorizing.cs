@@ -17,20 +17,11 @@ public sealed class StoreMemorizing(
     IEnumerable<Guid> revisionIds,
     IShownValues shownValues
 )
-    : MemorizingEnvelope(() =>
-        new StoreBranch(stores, identities, guard, commit, revisionIds, shownValues)
-    )
+    : MemorizingEnvelope(() => new StoreBranch(stores, identities, guard, commit, revisionIds, shownValues))
 {
     /// <summary>The branches, each renewing the next revision in turn.</summary>
     public StoreMemorizing(IStores stores, IIdentities identities, IGuard guard, ICommit commit)
-        : this(
-            stores,
-            identities,
-            guard,
-            commit,
-            new RotatedRevisionIds(new RevisionIds()),
-            new ReadableValues()
-        )
+        : this(stores, identities, guard, commit, new RotatedRevisionIds(new RevisionIds()), new ReadableValues())
     {
     }
 
@@ -39,9 +30,7 @@ public sealed class StoreMemorizing(
         : this(
             stores,
             identities,
-            new ProcessGuard(
-                new SemaphoreSlim(1, 1)
-            ),
+            new ProcessGuard(new SemaphoreSlim(1, 1)),
             commit
         )
     {

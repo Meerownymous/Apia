@@ -9,9 +9,7 @@ public sealed class BlobSeed<TDetails>(TDetails details, byte[] rawData)
         branch.Save<IBlob<TDetails>>(
             new AsBlob<TDetails>(
                 details,
-                new GivenContent(
-                    new MemoryStream(rawData)
-                )
+                new GivenContent(new MemoryStream(rawData))
             )
         )
     );

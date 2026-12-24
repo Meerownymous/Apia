@@ -102,12 +102,7 @@ public sealed class FileStore<T>(
         await changeSet.Resume();
         Refuse(
             reads,
-            await guard.Run(async () =>
-                await files.Versions(
-                    new ReadIds(reads),
-                    await changeSet.LogState()
-                )
-            )
+            await guard.Run(async () => await files.Versions(new ReadIds(reads), await changeSet.LogState()))
         );
         if (saved.Count == 0 && removed.Count == 0)
             return;

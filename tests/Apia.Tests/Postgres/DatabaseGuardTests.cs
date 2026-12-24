@@ -22,22 +22,17 @@ public sealed class DatabaseGuardTests
         var memory = new GuardedUserMemory(
             connection,
             schema,
-            new WorkCountNotingGuard(
-                new DatabaseGuard(database, $"commits-{Guid.NewGuid():N}", 2),
-                notedCounts
-            )
+            new WorkCountNotingGuard(new DatabaseGuard(database, $"commits-{Guid.NewGuid():N}", 2), notedCounts)
         );
-        await new Seed<User>(
-            new User(Guid.NewGuid(), "seed")
-        ).Plant(memory);
+        await new Seed<User>(new User(Guid.NewGuid(), "seed"))
+            .Plant(memory);
         await new InsertionDelayingTrigger(database, schema, "mt_doc_user", delayMs: 50)
             .Create();
         await Task.WhenAll(
             Enumerable.Range(0, 16)
                 .Select(index =>
-                    new Seed<User>(
-                        new User(Guid.NewGuid(), $"user-{index}")
-                    ).Plant(memory)
+                    new Seed<User>(new User(Guid.NewGuid(), $"user-{index}"))
+                        .Plant(memory)
                 )
         );
 
@@ -58,39 +53,24 @@ public sealed class DatabaseGuardTests
         var firstMemory = new GuardedUserMemory(
             connection,
             schema,
-            new WorkCountNotingGuard(
-                new DatabaseGuard(firstDatabase, name, 2),
-                notedCounts,
-                insideCount
-            )
+            new WorkCountNotingGuard(new DatabaseGuard(firstDatabase, name, 2), notedCounts, insideCount)
         );
         var secondMemory = new GuardedUserMemory(
             connection,
             schema,
-            new WorkCountNotingGuard(
-                new DatabaseGuard(secondDatabase, name, 2),
-                notedCounts,
-                insideCount
-            )
+            new WorkCountNotingGuard(new DatabaseGuard(secondDatabase, name, 2), notedCounts, insideCount)
         );
-        await new Seed<User>(
-            new User(Guid.NewGuid(), "first seed")
-        ).Plant(firstMemory);
-        await new Seed<User>(
-            new User(Guid.NewGuid(), "second seed")
-        ).Plant(secondMemory);
+        await new Seed<User>(new User(Guid.NewGuid(), "first seed"))
+            .Plant(firstMemory);
+        await new Seed<User>(new User(Guid.NewGuid(), "second seed"))
+            .Plant(secondMemory);
         await new InsertionDelayingTrigger(firstDatabase, schema, "mt_doc_user", delayMs: 50)
             .Create();
         await Task.WhenAll(
             Enumerable.Range(0, 16)
                 .Select(index =>
-                    new Seed<User>(
-                        new User(Guid.NewGuid(), $"user-{index}")
-                    ).Plant(
-                        index % 2 == 0
-                            ? firstMemory
-                            : secondMemory
-                    )
+                    new Seed<User>(new User(Guid.NewGuid(), $"user-{index}"))
+                        .Plant(index % 2 == 0 ? firstMemory : secondMemory)
                 )
         );
 
@@ -116,19 +96,12 @@ public sealed class DatabaseGuardTests
                 return 0;
             });
         await taken.Task;
-        await using (var stopping = database.CreateCommand(
-            $"select pg_terminate_backend(pid) from pg_stat_activity where application_name = '{holder}'"
-        ))
+        await using (var stopping = database.CreateCommand($"select pg_terminate_backend(pid) from pg_stat_activity where application_name = '{holder}'"))
             await stopping.ExecuteNonQueryAsync();
-        var outcome = await new Seed<User>(
-            new User(Guid.NewGuid(), "Ada")
-        ).Plant(
-            new GuardedUserMemory(
-                connection,
-                $"apia_{Guid.NewGuid():N}",
-                new DatabaseGuard(database, name, 1)
-            )
-        );
+        var outcome = await new Seed<User>(new User(Guid.NewGuid(), "Ada"))
+            .Plant(
+                new GuardedUserMemory(connection, $"apia_{Guid.NewGuid():N}", new DatabaseGuard(database, name, 1))
+            );
         stopped.SetResult();
         await Record.ExceptionAsync(() => holding);
 
@@ -161,9 +134,7 @@ public sealed class DatabaseGuardTests
         await Task.WhenAll(
             taken.Select(each => each.Task)
         );
-        await using var counting = database.CreateCommand(
-            $"select count(*) from pg_stat_activity where application_name = '{holder}'"
-        );
+        await using var counting = database.CreateCommand($"select count(*) from pg_stat_activity where application_name = '{holder}'");
         await using var rows = await counting.ExecuteReaderAsync();
         await rows.ReadAsync();
         var connections = rows.GetInt64(0);

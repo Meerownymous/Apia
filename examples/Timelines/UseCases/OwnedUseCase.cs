@@ -27,11 +27,5 @@ public sealed class OwnedUseCase<TWish, TOutcome>(
 {
     /// <summary>Timelines, posts, tags, images and videos, each visible and writable for this owner alone.</summary>
     private static IScopes OwnerScopes(Guid ownerId) =>
-        new JoinedScopes(
-            new OwnerScopes<Timeline>(timeline => timeline.OwnerId, ownerId),
-            new OwnerScopes<Post>(post => post.OwnerId, ownerId),
-            new OwnerScopes<Tag>(tag => tag.OwnerId, ownerId),
-            new OwnerScopes<Image>(image => image.OwnerId, ownerId),
-            new OwnerScopes<Video>(video => video.OwnerId, ownerId)
-        );
+        new JoinedScopes(new OwnerScopes<Timeline>(timeline => timeline.OwnerId, ownerId), new OwnerScopes<Post>(post => post.OwnerId, ownerId), new OwnerScopes<Tag>(tag => tag.OwnerId, ownerId), new OwnerScopes<Image>(image => image.OwnerId, ownerId), new OwnerScopes<Video>(video => video.OwnerId, ownerId));
 }

@@ -8,9 +8,7 @@ namespace Apia.Memory.Scope;
 public sealed class ScopedAggregateQuery<T>(IAggregateQuery<T> query, IScopes scopes) : IAggregateQuery<T>
 {
     public IAsyncEnumerable<T> Results(IRecall recall) =>
-        query.Results(
-            new ScopedRecall(recall, scopes)
-        );
+        query.Results(new ScopedRecall(recall, scopes));
 
     public OneOf<IAsyncEnumerable<T>, None> Results<TTerms>(
         IAggregateWarp<TTerms, T> warp,
@@ -21,11 +19,7 @@ public sealed class ScopedAggregateQuery<T>(IAggregateQuery<T> query, IScopes sc
             new EmptyWarps()
                 .With(warp),
             scopes
-        ).Results(
-            query,
-            new ScopedRecall(recall, scopes),
-            precedingScopes
-        );
+        ).Results(query, new ScopedRecall(recall, scopes), precedingScopes);
 
     public override string ToString() => $"{query}";
 }

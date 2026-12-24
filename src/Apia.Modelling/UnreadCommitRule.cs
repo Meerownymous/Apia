@@ -10,15 +10,7 @@ namespace Apia.Modelling;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class UnreadCommitRule : DiagnosticAnalyzer
 {
-    private readonly DiagnosticDescriptor descriptor = new(
-        "APIA7002",
-        "The outcome of a commit is read",
-        "This commit may be Stale, and then nothing was written. Answer it with Match, or leave it to an exception with CommitOrThrow.",
-        "Modelling",
-        DiagnosticSeverity.Warning,
-        isEnabledByDefault: true,
-        helpLinkUri: "https://github.com/Meerownymous/Apia#let-two-people-write-at-once"
-    );
+    private readonly DiagnosticDescriptor descriptor = new("APIA7002", "The outcome of a commit is read", "This commit may be Stale, and then nothing was written. Answer it with Match, or leave it to an exception with CommitOrThrow.", "Modelling", DiagnosticSeverity.Warning, isEnabledByDefault: true, helpLinkUri: "https://github.com/Meerownymous/Apia#let-two-people-write-at-once");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
@@ -33,10 +25,7 @@ public sealed class UnreadCommitRule : DiagnosticAnalyzer
     private void AnalyzeCompilation(CompilationStartAnalysisContext context)
     {
         if (context.Compilation.GetTypeByMetadataName("Apia.Memory.Branch.Commit.Stale") is { } stale)
-            context.RegisterOperationAction(
-                statementContext => ReportUnreadCommit(statementContext, stale),
-                OperationKind.ExpressionStatement
-            );
+            context.RegisterOperationAction(statementContext => ReportUnreadCommit(statementContext, stale), OperationKind.ExpressionStatement);
     }
 
     /// <summary>Reports the statement where it awaits a commit that may be Stale, and drops its outcome.</summary>

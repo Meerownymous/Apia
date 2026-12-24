@@ -212,10 +212,8 @@ public sealed class MemberRegistrationTests
                     .Memorizing()
                     .RacingUseCase(memorizing => new MemberRegistration(memorizing))
                     .Run(round =>
-                        Enumerable.Repeat(
-                            new MemberRegistration.Wish($"ada-{round}"),
-                            RACERS
-                        ).ToList()
+                        Enumerable.Repeat(new MemberRegistration.Wish($"ada-{round}"), RACERS)
+                            .ToList()
                     )
             ).Select(outcomes => outcomes.Count(outcome => outcome.Match(member => true, _ => false, _ => false)))
                 .Distinct()
@@ -236,10 +234,8 @@ public sealed class MemberRegistrationTests
                     .Memorizing()
                     .RacingUseCase(memorizing => new MemberRegistration(memorizing))
                     .Run(round =>
-                        Enumerable.Repeat(
-                            new MemberRegistration.Wish($"ada-{round}"),
-                            RACERS
-                        ).ToList()
+                        Enumerable.Repeat(new MemberRegistration.Wish($"ada-{round}"), RACERS)
+                            .ToList()
                     )
             ).Select(outcomes => outcomes.Count(outcome => outcome.Match(_ => false, _ => false, usernameTaken => true)))
                 .Distinct()
@@ -256,14 +252,7 @@ public sealed class MemberRegistrationTests
                     .Scoped(new MembershipScopes())
                     .Memorizing()
                     .RacingUseCase(memorizing => new MemberRegistration(memorizing))
-                    .Run(round =>
-                        [
-                            new($"ada-{round}"),
-                            new($"ADA-{round}"),
-                            new($" Ada-{round}"),
-                            new($"aDa-{round} ")
-                        ]
-                    )
+                    .Run(round => [new($"ada-{round}"), new($"ADA-{round}"), new($" Ada-{round}"), new($"aDa-{round} ")])
             ).Select(outcomes => outcomes.Count(outcome => outcome.Match(member => true, _ => false, _ => false)))
                 .Distinct()
         );
@@ -276,14 +265,7 @@ public sealed class MemberRegistrationTests
             .Scoped(new MembershipScopes());
         var outcomes = await membership.Memorizing()
             .RacingUseCase(memorizing => new MemberRegistration(memorizing))
-            .Run(round =>
-                [
-                    new($"ada-{round}"),
-                    new($"ADA-{round}"),
-                    new($" Ada-{round}"),
-                    new($"aDa-{round} ")
-                ]
-            );
+            .Run(round => [new($"ada-{round}"), new($"ADA-{round}"), new($" Ada-{round}"), new($"aDa-{round} ")]);
 
         Assert.Equal(
             outcomes

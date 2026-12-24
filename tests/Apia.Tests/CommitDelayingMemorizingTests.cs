@@ -12,9 +12,7 @@ public sealed class CommitDelayingMemorizingTests
     [Fact]
     public async Task Commit_IsStale_WhenTheWorkChangesWhatTheBranchRead()
     {
-        var memory = new RamMemory(
-            new ExampleBlueprint()
-        );
+        var memory = new RamMemory(new ExampleBlueprint());
         var ada = new User(Guid.NewGuid(), "ada");
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(ada);
@@ -41,9 +39,7 @@ public sealed class CommitDelayingMemorizingTests
     [Fact]
     public async Task Commit_KeepsTheSave_WhenTheWorkLeavesTheBranchAlone()
     {
-        var memory = new RamMemory(
-            new ExampleBlueprint()
-        );
+        var memory = new RamMemory(new ExampleBlueprint());
         var ada = new User(Guid.NewGuid(), "ada");
         var branch = new CommitDelayingMemorizing(memory.Memorizing(), () => Task.CompletedTask)
             .NewBranch();

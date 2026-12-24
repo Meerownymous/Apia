@@ -46,9 +46,7 @@ public sealed class PostgresResults<T>(
         command.CommandText = sourcesAsStatement(sources);
         // A parameter belongs to one command, so each reading takes copies.
         foreach (var parameter in parameters)
-            command.Parameters.Add(
-                parameter.Clone()
-            );
+            command.Parameters.Add(parameter.Clone());
         // A source may take a connection from the pool, so this one opens after them.
         await using var connection = documents.Storage.Database.CreateConnection();
         await connection.OpenAsync(cancellationToken);

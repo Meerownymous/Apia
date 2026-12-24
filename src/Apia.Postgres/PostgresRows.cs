@@ -17,9 +17,8 @@ public sealed class PostgresRows<T>(IDocumentStore documents, params ICondition<
                         narrowedEntities.Where(
                             new EnumComparingCondition<T>(
                                 new LanguageVerifyingCondition<T>(
-                                    new ValueResolvingCondition<T>(
-                                        condition.Statement()
-                                    ).Statement()
+                                    new ValueResolvingCondition<T>(condition.Statement())
+                                        .Statement()
                                 ).Statement()
                             ).Statement()
                         )

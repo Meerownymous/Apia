@@ -19,9 +19,8 @@ public sealed class PostgresCountWarpTests
     {
         var commands = new List<string>();
         var memory = new CommandMemory(new PostgresServer(), commands);
-        await new Seeds<Post>(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch)
-        ).Plant(memory);
+        await new Seeds<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch))
+            .Plant(memory);
         commands.Clear();
         await memory.Recall()
             .Projection(new CountQuery<Post>());
@@ -38,18 +37,15 @@ public sealed class PostgresCountWarpTests
             .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new IndexedPostMemory(connection, schema);
-        await new Seeds<Post>(
-            new Post(Guid.NewGuid(), author, "post", 0, DateTime.UnixEpoch)
-        ).Plant(memory);
+        await new Seeds<Post>(new Post(Guid.NewGuid(), author, "post", 0, DateTime.UnixEpoch))
+            .Plant(memory);
         await new PostTimeDamage(connection, schema)
             .Happen();
 
         Assert.Equal(
             1,
             await memory.Recall()
-                .Projection(
-                    new CountQuery<Post>(post => post.AuthorId == author)
-                )
+                .Projection(new CountQuery<Post>(post => post.AuthorId == author))
         );
     }
 
@@ -61,17 +57,15 @@ public sealed class PostgresCountWarpTests
             .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new IndexedPostMemory(connection, schema);
-        await new Seeds<Post>(
-            new Post(Guid.NewGuid(), author, "post", 0, DateTime.UnixEpoch)
-        ).Plant(memory);
+        await new Seeds<Post>(new Post(Guid.NewGuid(), author, "post", 0, DateTime.UnixEpoch))
+            .Plant(memory);
         await new PostTimeDamage(connection, schema)
             .Happen();
 
         Assert.Equal(
             1,
-            await memory.Scoped(
-                new OwnerScopes<Post>(post => post.AuthorId, author)
-            ).Recall()
+            await memory.Scoped(new OwnerScopes<Post>(post => post.AuthorId, author))
+                .Recall()
                 .Projection(new CountQuery<Post>())
         );
     }

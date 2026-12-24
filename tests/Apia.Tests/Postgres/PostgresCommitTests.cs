@@ -24,11 +24,7 @@ public sealed class PostgresCommitTests
         var connection = new PostgresServer()
             .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
-        var memory = new PostgresMemory(
-            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            schema,
-            new EntityBlueprint<Post>(post => post.PostId)
-        );
+        var memory = new PostgresMemory($"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1", schema, new EntityBlueprint<Post>(post => post.PostId));
         await new AnyPost()
             .Plant(memory);
 
@@ -50,11 +46,7 @@ public sealed class PostgresCommitTests
         var connection = new PostgresServer()
             .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
-        var memory = new PostgresMemory(
-            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
-            schema,
-            new EntityBlueprint<Post>(post => post.PostId)
-        );
+        var memory = new PostgresMemory($"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1", schema, new EntityBlueprint<Post>(post => post.PostId));
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         await new Seed<Post>(post)
             .Plant(memory);
@@ -93,10 +85,7 @@ public sealed class PostgresCommitTests
                     new TimeoutSettingStore(
                         session,
                         timeouts,
-                        new PostgresStore<Post>(
-                            session,
-                            new AsIdentity<Post>(post => post.PostId)
-                        )
+                        new PostgresStore<Post>(session, new AsIdentity<Post>(post => post.PostId))
                     )
                 ),
             new EntityBlueprint<Post>(post => post.PostId)
@@ -124,16 +113,12 @@ public sealed class PostgresCommitTests
             $"apia_{Guid.NewGuid():N}",
             documents =>
                 new EmptyWarps()
-                    .With(
-                        new SessionTimeoutWarp(documents, timeouts)
-                    ),
+                    .With(new SessionTimeoutWarp(documents, timeouts)),
             new EntityBlueprint<Post>(post => post.PostId)
         );
         foreach (var _ in Enumerable.Range(0, TURNS))
             await memory.Recall()
-                .Projection(
-                    new PostCountQuery(Guid.NewGuid())
-                );
+                .Projection(new PostCountQuery(Guid.NewGuid()));
 
         Assert.Equal(
             Enumerable.Repeat("0", TURNS),
@@ -156,10 +141,7 @@ public sealed class PostgresCommitTests
                     new FailingLockTakingStore(
                         session,
                         LOCK_KEY,
-                        new PostgresStore<Post>(
-                            session,
-                            new AsIdentity<Post>(post => post.PostId)
-                        )
+                        new PostgresStore<Post>(session, new AsIdentity<Post>(post => post.PostId))
                     )
                 ),
             new EntityBlueprint<Post>(post => post.PostId)
@@ -177,10 +159,8 @@ public sealed class PostgresCommitTests
 
         Assert.Equal(
             0,
-            await new StatementCount(
-                database,
-                $"select count(*) from pg_locks where locktype = 'advisory' and objid = {LOCK_KEY}"
-            ).Number()
+            await new StatementCount(database, $"select count(*) from pg_locks where locktype = 'advisory' and objid = {LOCK_KEY}")
+                .Number()
         );
     }
 }

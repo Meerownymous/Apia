@@ -19,20 +19,14 @@ public sealed class DapperPosts(NpgsqlDataSource database) : IPosts
     public async Task<bool> Save(Post post)
     {
         await using var connection = await database.OpenConnectionAsync();
-        return await connection.ExecuteAsync(
-            "insert into dapper_posts values (@PostId, @AuthorId, @Content, @LikeCount, @CreatedAt)",
-            post
-        ) == 1;
+        return await connection.ExecuteAsync("insert into dapper_posts values (@PostId, @AuthorId, @Content, @LikeCount, @CreatedAt)", post) == 1;
     }
 
     public async Task<bool> Like(Guid postId)
     {
         var row = await Row(postId);
         await using var connection = await database.OpenConnectionAsync();
-        return await connection.ExecuteAsync(
-            "update dapper_posts set like_count = @likes where post_id = @postId and xmin::text::bigint = @version",
-            new { likes = row.LikeCount + 1, postId, version = row.Version }
-        ) == 1;
+        return await connection.ExecuteAsync("update dapper_posts set like_count = @likes where post_id = @postId and xmin::text::bigint = @version", new { likes = row.LikeCount + 1, postId, version = row.Version }) == 1;
     }
 
     public async Task<int> Count()
@@ -44,10 +38,7 @@ public sealed class DapperPosts(NpgsqlDataSource database) : IPosts
     public async Task<int> CountOf(Guid authorId)
     {
         await using var connection = await database.OpenConnectionAsync();
-        return await connection.ExecuteScalarAsync<int>(
-            "select count(*)::int from dapper_posts where author_id = @authorId",
-            new { authorId }
-        );
+        return await connection.ExecuteScalarAsync<int>("select count(*)::int from dapper_posts where author_id = @authorId", new { authorId });
     }
 
     private async Task<PostRow> Row(Guid postId)

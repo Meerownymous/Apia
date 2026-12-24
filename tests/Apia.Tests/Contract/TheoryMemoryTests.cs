@@ -57,8 +57,6 @@ public sealed class TheoryMemoryTests
             await new EntityBlueprint<Post>(post => post.PostId)
                 .In(backend)
                 .Recall()
-                .Projection(
-                    new PostCountQuery(Guid.NewGuid())
-                )
+                .Projection(new PostCountQuery(Guid.NewGuid()))
         );
 }

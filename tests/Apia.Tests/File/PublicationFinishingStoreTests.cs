@@ -60,9 +60,7 @@ public sealed class PublicationFinishingStoreTests
         // More users than the log holds, so the commit merges them into the index and records its moves.
         var mergingBranch = memory.NewBranch();
         foreach (var number in Enumerable.Range(0, 1100))
-            await mergingBranch.Save(
-                new User(Guid.NewGuid(), $"user {number}")
-            );
+            await mergingBranch.Save(new User(Guid.NewGuid(), $"user {number}"));
         var commit = mergingBranch.Commit();
 
         Assert.Equal(
@@ -108,9 +106,7 @@ public sealed class PublicationFinishingStoreTests
         );
         var seedingBranch = memory.NewBranch();
         foreach (var number in Enumerable.Range(0, 2))
-            await seedingBranch.Save(
-                new Post(Guid.NewGuid(), Guid.NewGuid(), $"seeded {number}", 0, DateTime.UnixEpoch)
-            );
+            await seedingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"seeded {number}", 0, DateTime.UnixEpoch));
         await seedingBranch.Commit();
         // The read holds its first post and reads on only once the commit has gone out.
         var reading = memory.Entities<Post>()
@@ -124,9 +120,7 @@ public sealed class PublicationFinishingStoreTests
         // readers wait.
         var mergingBranch = memory.NewBranch();
         foreach (var number in Enumerable.Range(0, 1100))
-            await mergingBranch.Save(
-                new User(Guid.NewGuid(), $"user {number}")
-            );
+            await mergingBranch.Save(new User(Guid.NewGuid(), $"user {number}"));
         var commit = mergingBranch.Commit();
         var finished = await Task.WhenAny(
             commit,

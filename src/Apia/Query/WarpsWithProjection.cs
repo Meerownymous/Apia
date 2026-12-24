@@ -20,9 +20,6 @@ public sealed class WarpsWithProjection<TTerms, TResult>(
         warp is IProjectionWarp<TTerms, T> fittingWarp
 #pragma warning restore STRICT1022
             ? query.Result(fittingWarp, recall, scopes)
-                .Match(
-                    OneOf<Task<T>, None>.FromT0,
-                    _ => inner.Result(query, recall, scopes)
-                )
+                .Match(OneOf<Task<T>, None>.FromT0, _ => inner.Result(query, recall, scopes))
             : inner.Result(query, recall, scopes);
 }

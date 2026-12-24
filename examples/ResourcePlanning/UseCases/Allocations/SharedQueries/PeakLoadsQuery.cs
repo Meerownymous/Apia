@@ -7,11 +7,7 @@ namespace ResourcePlanning.UseCases.Allocations.SharedQueries;
 /// <summary>The peak load of each of the employees from the first day through the last, both included.</summary>
 public sealed class PeakLoadsQuery(IReadOnlyCollection<Guid> employeeIds, DateOnly firstDay, DateOnly lastDay)
     : AggregateQueryEnvelope<PeakLoad>(
-        new TermedAggregateQuery<PeakLoadsQuery.Terms, PeakLoad>(
-            new Terms(employeeIds, firstDay, lastDay),
-            (terms, recall) =>
-                PeakLoads(recall, terms.EmployeeIds.ToHashSet(), terms.FirstDay, terms.LastDay)
-        )
+        new TermedAggregateQuery<PeakLoadsQuery.Terms, PeakLoad>(new Terms(employeeIds, firstDay, lastDay), (terms, recall) => PeakLoads(recall, terms.EmployeeIds.ToHashSet(), terms.FirstDay, terms.LastDay))
     )
 {
     /// <summary>The employees whose peak loads the query answers, and the first and last day of the period.</summary>
@@ -23,11 +19,8 @@ public sealed class PeakLoadsQuery(IReadOnlyCollection<Guid> employeeIds, DateOn
     {
         var allocations = await recall
             .Entities<Allocation>()
-            .Matching(
-                allocation => employeeIds.Contains(allocation.EmployeeId),
-                allocation => allocation.FirstDay <= lastDay,
-                allocation => allocation.LastDay >= firstDay
-            ).ToLookupAsync(allocation => allocation.EmployeeId);
+            .Matching(allocation => employeeIds.Contains(allocation.EmployeeId), allocation => allocation.FirstDay <= lastDay, allocation => allocation.LastDay >= firstDay)
+            .ToLookupAsync(allocation => allocation.EmployeeId);
         foreach (var employeeId in employeeIds)
             yield return new PeakLoad(
                 employeeId,

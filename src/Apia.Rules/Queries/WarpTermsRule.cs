@@ -15,14 +15,7 @@ namespace Apia.Rules.Queries;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class WarpTermsRule : DiagnosticAnalyzer
 {
-    private readonly DiagnosticDescriptor descriptor = new(
-        "APIA6002",
-        "A warp is made for the terms of its query",
-        "'{0}' is made for '{1}', {2}. A warp is made for the record named Terms nested in a query of its own result.",
-        "Queries",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true
-    );
+    private readonly DiagnosticDescriptor descriptor = new("APIA6002", "A warp is made for the terms of its query", "'{0}' is made for '{1}', {2}. A warp is made for the record named Terms nested in a query of its own result.", "Queries", DiagnosticSeverity.Error, isEnabledByDefault: true);
 
     // Each warp interface with the name of the query interface its terms belong to, both as metadata spells them.
     private readonly ImmutableDictionary<string, string> queryNameByWarp =
@@ -55,10 +48,7 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
                                 )
                         )
                     );
-                started.RegisterSymbolAction(
-                    symbol => Analyze(symbol, queryInterfacesByWarp),
-                    SymbolKind.NamedType
-                );
+                started.RegisterSymbolAction(symbol => Analyze(symbol, queryInterfacesByWarp), SymbolKind.NamedType);
             }
         );
     }

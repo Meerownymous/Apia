@@ -20,16 +20,11 @@ public sealed class StoreMemorizingTests
         var askedResults = new List<object?>();
         var identities = new ExampleBlueprint()
             .Identities();
-        var stores = new RamStores(
-            identities,
-            new RamWritingChangeSet()
-        );
+        var stores = new RamStores(identities, new RamWritingChangeSet());
         var memorizing = new StoreMemorizing(
             stores,
             identities,
-            new ProcessGuard(
-                new SemaphoreSlim(1, 1)
-            ),
+            new ProcessGuard(new SemaphoreSlim(1, 1)),
             new StoreCommit(stores),
             new RevisionIds(),
             new ResultNotingShownValues(new ReadableValues(), askedResults)
@@ -37,9 +32,7 @@ public sealed class StoreMemorizingTests
         foreach (var _ in Enumerable.Range(0, 2))
             await memorizing.NewBranch()
                 .Recall()
-                .Projection(
-                    new PostCountQuery(Guid.NewGuid())
-                );
+                .Projection(new PostCountQuery(Guid.NewGuid()));
 
         Assert.Equal([0, 0], askedResults);
     }

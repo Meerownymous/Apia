@@ -29,9 +29,7 @@ public sealed class TimelinePostingTests
         Assert.Equal(
             (PostKind.Place, "Café Central, Vienna"),
             await memory.Aggregate(
-                new PostsAndLabelsQuery(
-                    new PostsByTimelineQuery(travel.TimelineId)
-                )
+                new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId))
             ).Select(listed => (listed.Post.Kind, listed.Post.Text))
                 .SingleAsync()
         );
@@ -51,9 +49,7 @@ public sealed class TimelinePostingTests
         Assert.Equal(
             (PostKind.Link, "https://example.org/article"),
             await memory.Aggregate(
-                new PostsAndLabelsQuery(
-                    new PostsByTimelineQuery(travel.TimelineId)
-                )
+                new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId))
             ).Select(listed => (listed.Post.Kind, listed.Post.Text))
                 .SingleAsync()
         );
@@ -73,9 +69,7 @@ public sealed class TimelinePostingTests
         Assert.Equal(
             (PostKind.Text, "Two eggs, one pinch of salt"),
             await memory.Aggregate(
-                new PostsAndLabelsQuery(
-                    new PostsByTimelineQuery(travel.TimelineId)
-                )
+                new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId))
             ).Select(listed => (listed.Post.Kind, listed.Post.Text))
                 .SingleAsync()
         );
@@ -96,9 +90,7 @@ public sealed class TimelinePostingTests
             new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             (
                 await memory.Aggregate(
-                    new PostsAndLabelsQuery(
-                        new PostsByTimelineQuery(travel.TimelineId)
-                    )
+                    new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId))
                 ).SingleAsync()
             ).Post.PostedAt
         );
@@ -178,10 +170,8 @@ public sealed class TimelinePostingTests
             .Plant(memory);
 
         Assert.True(
-            await memory.OwnedUseCase(
-                wish => wish.OwnerId,
-                owned => new TimelinePosting(owned.Memorizing(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
-            ).Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "Not mine"))
+            await memory.OwnedUseCase(wish => wish.OwnerId, owned => new TimelinePosting(owned.Memorizing(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc)))
+                .Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "Not mine"))
                 .Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
         );
     }
@@ -224,10 +214,8 @@ public sealed class TimelinePostingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        await memory.OwnedUseCase(
-            wish => wish.OwnerId,
-            owned => new TimelinePosting(owned.Memorizing(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
-        ).Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "theirs"));
+        await memory.OwnedUseCase(wish => wish.OwnerId, owned => new TimelinePosting(owned.Memorizing(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc)))
+            .Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "theirs"));
 
         Assert.Empty(
             await memory.Entities<Post>()

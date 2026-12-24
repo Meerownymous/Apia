@@ -16,10 +16,7 @@ public sealed class AccumulatingMemberRuleTests
     public void Rule_ReportsANumberMadeFromItsOldValue(string changedPost) =>
         Assert.Equal(
             ["APIA7001"],
-            new ReportedIds(
-                new AccumulatingMemberRule(),
-                new SaveSnippet(changedPost)
-            )
+            new ReportedIds(new AccumulatingMemberRule(), new SaveSnippet(changedPost))
         );
 
     [Theory]
@@ -33,10 +30,7 @@ public sealed class AccumulatingMemberRuleTests
     public void Rule_ReportsACollectionMadeFromItsOldValue(string changedPost) =>
         Assert.Equal(
             ["APIA7001"],
-            new ReportedIds(
-                new AccumulatingMemberRule(),
-                new SaveSnippet(changedPost)
-            )
+            new ReportedIds(new AccumulatingMemberRule(), new SaveSnippet(changedPost))
         );
 
     [Theory]
@@ -55,10 +49,7 @@ public sealed class AccumulatingMemberRuleTests
     [InlineData("post with { Likes = new Post().Likes + 1 }")]
     public void Rule_PassesAMemberMadeOfNewValues(string changedPost) =>
         Assert.Empty(
-            new ReportedIds(
-                new AccumulatingMemberRule(),
-                new SaveSnippet(changedPost)
-            )
+            new ReportedIds(new AccumulatingMemberRule(), new SaveSnippet(changedPost))
         );
 
     [Theory]
@@ -106,13 +97,7 @@ public sealed class AccumulatingMemberRuleTests
     public void Rule_ReportsAValueKeptInALocal(string body) =>
         Assert.Equal(
             ["APIA7001"],
-            new ReportedIds(
-                new AccumulatingMemberRule(),
-                new SaveSnippet(
-                    "post",
-                    $$"""public sealed class Counting(IBranch branch) { public async Task Run(Post post) { {{body}} } }"""
-                )
-            )
+            new ReportedIds(new AccumulatingMemberRule(), new SaveSnippet("post", $$"""public sealed class Counting(IBranch branch) { public async Task Run(Post post) { {{body}} } }"""))
         );
 
     [Fact]
@@ -175,10 +160,8 @@ public sealed class AccumulatingMemberRuleTests
     public void Rule_NamesTheEntityAndTheMember() =>
         Assert.StartsWith(
             "'Post.Likes' is made from its own old value",
-            new ReportedDiagnostics(
-                new AccumulatingMemberRule(),
-                new SaveSnippet("post with { Likes = post.Likes + 1 }")
-            ).Single()
+            new ReportedDiagnostics(new AccumulatingMemberRule(), new SaveSnippet("post with { Likes = post.Likes + 1 }"))
+                .Single()
                 .GetMessage()
         );
 }

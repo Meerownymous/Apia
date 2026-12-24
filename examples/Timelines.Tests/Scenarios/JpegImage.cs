@@ -10,9 +10,7 @@ public sealed class JpegImage(Guid imageId, Guid ownerId, params byte[] raw)
         new Seed<IBlob<Image>>(
             new AsBlob<Image>(
                 new Image(imageId, ownerId, "image/jpeg"),
-                new GivenContent(
-                    new MemoryStream(raw)
-                )
+                new GivenContent(new MemoryStream(raw))
             )
         )
     );

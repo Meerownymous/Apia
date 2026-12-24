@@ -23,12 +23,6 @@ public sealed class BlankUserFeedWarp() : AggregateWarpEnvelope<UserFeedQuery.Te
     private static IAsyncEnumerable<UserPostSummary> BlankSummaries(UserFeedQuery.Terms terms) =>
         Enumerable
             .Range(0, terms.Limit)
-            .Select(_ => new UserPostSummary(
-                PostId: Guid.Empty,
-                AuthorName: terms.UserId.ToString(),
-                Content: string.Empty,
-                LikeCount: 0,
-                CommentCount: 0,
-                CreatedAt: DateTime.UnixEpoch
-            )).ToAsyncEnumerable();
+            .Select(_ => new UserPostSummary(PostId: Guid.Empty, AuthorName: terms.UserId.ToString(), Content: string.Empty, LikeCount: 0, CommentCount: 0, CreatedAt: DateTime.UnixEpoch))
+            .ToAsyncEnumerable();
 }

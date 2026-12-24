@@ -7,20 +7,13 @@ public sealed class FormatVerifyingIdIndex : IdIndexEnvelope
     public FormatVerifyingIdIndex(string directory, string earlierFileName, IIdIndex inner)
         : this(
             // A directory once found clean stays so, and one that was refused is looked at again.
-            new Lazy<IIdIndex>(
-                () => Verified(directory, earlierFileName, inner),
-                LazyThreadSafetyMode.PublicationOnly
-            )
+            new Lazy<IIdIndex>(() => Verified(directory, earlierFileName, inner), LazyThreadSafetyMode.PublicationOnly)
         )
     {
     }
 
     private FormatVerifyingIdIndex(Lazy<IIdIndex> verifiedIndex)
-        : base(
-            ids => verifiedIndex.Value.Places(ids),
-            () => verifiedIndex.Value.Entities(),
-            (changes, sequence, waitingSequence) => verifiedIndex.Value.MergeSteps(changes, sequence, waitingSequence)
-        )
+        : base(ids => verifiedIndex.Value.Places(ids), () => verifiedIndex.Value.Entities(), (changes, sequence, waitingSequence) => verifiedIndex.Value.MergeSteps(changes, sequence, waitingSequence))
     {
     }
 

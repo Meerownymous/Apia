@@ -12,9 +12,7 @@ public sealed class RememberingIdentitiesTests
     public void Identity_AsksOnceForAnEntity()
     {
         var askedEntities = new List<Type>();
-        var identities = new RememberingIdentities(
-            new RequestNotingIdentities(new ExampleIdentities(), askedEntities)
-        );
+        var identities = new RememberingIdentities(new RequestNotingIdentities(new ExampleIdentities(), askedEntities));
         identities.Identity<User>();
         identities.Identity<User>();
 
@@ -24,9 +22,7 @@ public sealed class RememberingIdentitiesTests
     [Fact]
     public void Identity_TellsEntitiesApart()
     {
-        var identities = new RememberingIdentities(
-            new EntityIdentities<User>(user => user.UserId)
-        );
+        var identities = new RememberingIdentities(new EntityIdentities<User>(user => user.UserId));
         identities.Identity<User>();
 
         Assert.Equal(

@@ -26,10 +26,8 @@ public sealed class PostLikingTests
         var graceId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(memory);
-        await memory.ScopedUseCase(
-            wish => wish.MemberId,
-            discussion => new PostLiking(discussion.Memorizing())
-        ).Run(new(graceId, postId));
+        await memory.ScopedUseCase(wish => wish.MemberId, discussion => new PostLiking(discussion.Memorizing()))
+            .Run(new(graceId, postId));
 
         Assert.Equal(
             [(graceId, postId)],
@@ -48,16 +46,12 @@ public sealed class PostLikingTests
         var adaId = Guid.NewGuid();
         var graceId = Guid.NewGuid();
         var postId = Guid.NewGuid();
-        await new Scenario(
-            new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
-            new GreetingPost(postId, graceId, Audience.Followers)
-        ).Plant(memory);
+        await new Scenario(new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)), new GreetingPost(postId, graceId, Audience.Followers))
+            .Plant(memory);
 
         Assert.True(
-            await memory.ScopedUseCase(
-                wish => wish.MemberId,
-                discussion => new PostLiking(discussion.Memorizing())
-            ).Run(new(adaId, postId))
+            await memory.ScopedUseCase(wish => wish.MemberId, discussion => new PostLiking(discussion.Memorizing()))
+                .Run(new(adaId, postId))
                 .Match(like => true, _ => false, _ => false)
         );
     }
@@ -72,10 +66,8 @@ public sealed class PostLikingTests
             .Plant(memory);
 
         Assert.True(
-            await memory.ScopedUseCase(
-                wish => wish.MemberId,
-                discussion => new PostLiking(discussion.Memorizing())
-            ).Run(new(Guid.NewGuid(), postId))
+            await memory.ScopedUseCase(wish => wish.MemberId, discussion => new PostLiking(discussion.Memorizing()))
+                .Run(new(Guid.NewGuid(), postId))
                 .Match(_ => false, noSuchPost => true, _ => false)
         );
     }
@@ -88,15 +80,8 @@ public sealed class PostLikingTests
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(memory);
-        var liking = new AsMemory(
-            memory.Recall(),
-            new QuestionForbiddingMemorizing(
-                memory.Memorizing()
-            )
-        ).ScopedUseCase(
-            wish => wish.MemberId,
-            discussion => new PostLiking(discussion.Memorizing())
-        );
+        var liking = new AsMemory(memory.Recall(), new QuestionForbiddingMemorizing(memory.Memorizing()))
+            .ScopedUseCase(wish => wish.MemberId, discussion => new PostLiking(discussion.Memorizing()));
         var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
         await liking.Run(wish);
 
@@ -114,10 +99,7 @@ public sealed class PostLikingTests
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(memory);
-        var liking = memory.ScopedUseCase(
-            wish => wish.MemberId,
-            discussion => new PostLiking(discussion.Memorizing())
-        );
+        var liking = memory.ScopedUseCase(wish => wish.MemberId, discussion => new PostLiking(discussion.Memorizing()));
         var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
         await liking.Run(wish);
         await liking.Run(wish);
@@ -137,15 +119,10 @@ public sealed class PostLikingTests
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
         var otherPostId = Guid.NewGuid();
-        await new Scenario(
-            new GreetingPost(postId),
-            new GreetingPost(otherPostId)
-        ).Plant(memory);
+        await new Scenario(new GreetingPost(postId), new GreetingPost(otherPostId))
+            .Plant(memory);
         var graceId = Guid.NewGuid();
-        var liking = memory.ScopedUseCase(
-            wish => wish.MemberId,
-            discussion => new PostLiking(discussion.Memorizing())
-        );
+        var liking = memory.ScopedUseCase(wish => wish.MemberId, discussion => new PostLiking(discussion.Memorizing()));
         await liking.Run(new(graceId, postId));
 
         Assert.True(
@@ -159,10 +136,8 @@ public sealed class PostLikingTests
     public async Task Run_AnswersNoSuchPost_WhenThereIsNone(IFreshMemories memories) =>
         Assert.True(
             await memories.Memory()
-                .ScopedUseCase(
-                    wish => wish.MemberId,
-                    discussion => new PostLiking(discussion.Memorizing())
-                ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
+                .ScopedUseCase(wish => wish.MemberId, discussion => new PostLiking(discussion.Memorizing()))
+                .Run(new(Guid.NewGuid(), Guid.NewGuid()))
                 .Match(_ => false, noSuchPost => true, _ => false)
         );
 
@@ -171,10 +146,8 @@ public sealed class PostLikingTests
     public async Task Run_LeavesNoLike_WhenThereIsNoPost(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        await memory.ScopedUseCase(
-            wish => wish.MemberId,
-            discussion => new PostLiking(discussion.Memorizing())
-        ).Run(new(Guid.NewGuid(), Guid.NewGuid()));
+        await memory.ScopedUseCase(wish => wish.MemberId, discussion => new PostLiking(discussion.Memorizing()))
+            .Run(new(Guid.NewGuid(), Guid.NewGuid()));
 
         Assert.Empty(
             await memory.Entities<Like>()
@@ -199,10 +172,8 @@ public sealed class PostLikingTests
                 await memory.Memorizing()
                     .RacingUseCase(memorizing => new ScopedLiking(memory.Recall(), memorizing))
                     .Run(_ =>
-                        Enumerable.Repeat(
-                            new PostLiking.Wish(Guid.NewGuid(), postId),
-                            RACERS
-                        ).ToList()
+                        Enumerable.Repeat(new PostLiking.Wish(Guid.NewGuid(), postId), RACERS)
+                            .ToList()
                     )
             ).Select(outcomes => outcomes.Count(outcome => outcome.Match(like => true, _ => false, _ => false)))
                 .Distinct()

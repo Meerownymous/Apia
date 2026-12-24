@@ -11,9 +11,7 @@ public abstract class BlueprintEnvelope(IBlueprint inner) : IBlueprint
 {
     /// <summary>The given blueprints as one.</summary>
     public BlueprintEnvelope(params IBlueprint[] inner)
-        : this(
-            new JoinedBlueprint(inner)
-        )
+        : this(new JoinedBlueprint(inner))
     {
     }
 

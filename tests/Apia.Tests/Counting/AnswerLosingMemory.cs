@@ -6,19 +6,9 @@ using OneOf;
 namespace Apia.Tests.Counting;
 
 /// <summary>The given memory, whose commits go through and then throw an IOException.</summary>
-public sealed class AnswerLosingMemory(IMemory inner) : MemoryEnvelope(
-    inner.Recall,
-    () =>
-        new AnswerLosingMemorizing(
-            inner.Memorizing()
-        )
-)
+public sealed class AnswerLosingMemory(IMemory inner) : MemoryEnvelope(inner.Recall, () => new AnswerLosingMemorizing(inner.Memorizing()))
 {
-    private sealed class AnswerLosingMemorizing(IMemorizing inner) : MemorizingEnvelope(() =>
-        new AnswerLosingBranch(
-            inner.NewBranch()
-        )
-    );
+    private sealed class AnswerLosingMemorizing(IMemorizing inner) : MemorizingEnvelope(() => new AnswerLosingBranch(inner.NewBranch()));
 
     private sealed class AnswerLosingBranch(IBranch inner)
         : BranchEnvelope(

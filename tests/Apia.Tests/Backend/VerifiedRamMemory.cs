@@ -7,7 +7,5 @@ namespace Apia.Tests.Backend;
 /// <summary>A memory of the example entities in the process, which asks each query twice.</summary>
 public sealed class VerifiedRamMemory()
     : MemoryEnvelope(
-        new DeterminismVerifyingMemory(
-            new RamMemory(new ExampleBlueprint())
-        )
+        new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
     );

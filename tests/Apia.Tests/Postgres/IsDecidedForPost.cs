@@ -11,9 +11,7 @@ public sealed class IsDecidedForPost(Action<StoreOptions> configured)
         // The session stores without a connection, so no database is asked.
         var session = new ExampleDocumentStore("Host=localhost", "public", configured)
             .LightweightSession();
-        session.Store(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch)
-        );
+        session.Store(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch));
         return new IsDecidedByDatabase(session)
             .Holds();
     });

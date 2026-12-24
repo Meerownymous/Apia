@@ -19,27 +19,14 @@ public sealed class IndexedMemoryTests
         const int SEEDED_POSTS = 300;
         const int AUTHORS = 7;
         var memory = memories.Memory(
-            new EntityBlueprint<Post>(
-                post => post.PostId,
-                new EntityIndexes<Post>(
-                    post => post.AuthorId,
-                    post => new { post.Content, post.LikeCount }
-                )
-            )
+            new EntityBlueprint<Post>(post => post.PostId, new EntityIndexes<Post>(post => post.AuthorId, post => new { post.Content, post.LikeCount }))
         );
         var authors = Enumerable.Range(1, AUTHORS)
             .Select(index => Guid.ParseExact($"{index:x32}", "N"))
             .ToList();
         var posts = Enumerable.Range(1, SEEDED_POSTS)
-            .Select(index =>
-                new Post(
-                    Guid.NewGuid(),
-                    authors[index % AUTHORS],
-                    index % 2 == 0 ? "even" : "odd",
-                    index % 5,
-                    DateTime.UnixEpoch
-                )
-            ).ToArray();
+            .Select(index => new Post(Guid.NewGuid(), authors[index % AUTHORS], index % 2 == 0 ? "even" : "odd", index % 5, DateTime.UnixEpoch))
+            .ToArray();
         await new Seeds<Post>(posts)
             .Plant(memory);
         // A read before the later commits lets an index that keeps what it has found keep it.
@@ -82,9 +69,8 @@ public sealed class IndexedMemoryTests
             scannedIds.Add(
                 await memory.Entities<Post>()
                     .All()
-                    .Where(
-                        condition.Compile()
-                    ).Select(post => post.PostId)
+                    .Where(condition.Compile())
+                    .Select(post => post.PostId)
                     .OrderBy(id => id)
                     .ToListAsync()
             );
@@ -105,10 +91,7 @@ public sealed class IndexedMemoryTests
     public async Task Entities_Matching_Throws_ForAnIndexThatIsNoMember(ITheoryMemory memories) => await
         Assert.ThrowsAsync<ArgumentException>(async () =>
             await memories.Memory(
-                new EntityBlueprint<Post>(
-                    post => post.PostId,
-                    new EntityIndexes<Post>(post => post.Content.Length)
-                )
+                new EntityBlueprint<Post>(post => post.PostId, new EntityIndexes<Post>(post => post.Content.Length))
             ).Entities<Post>()
                 .Matching(post => post.LikeCount == 1)
                 .ToListAsync()

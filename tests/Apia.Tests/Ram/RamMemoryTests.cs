@@ -25,10 +25,7 @@ public sealed class RamMemoryTests
                 new EmptyWarps(),
                 new GatedStore<Post>(
                     gate.Task,
-                    new RamStore<Post>(
-                        new IdVerifyingIdentity<Post>(new ExampleIdentities()),
-                        new RamWritingChangeSet()
-                    )
+                    new RamStore<Post>(new IdVerifyingIdentity<Post>(new ExampleIdentities()), new RamWritingChangeSet())
                 )
             );
         var user = new User(Guid.NewGuid(), "Ada");
@@ -61,10 +58,7 @@ public sealed class RamMemoryTests
     public async Task Entities_Matching_ReturnsWholeCommits_WhereManyWentByUnread()
     {
         var memory = new RamMemory(
-            new EntityBlueprint<Post>(
-                post => post.PostId,
-                new EntityIndexes<Post>(post => post.AuthorId)
-            )
+            new EntityBlueprint<Post>(post => post.PostId, new EntityIndexes<Post>(post => post.AuthorId))
         );
         var authorId = Guid.NewGuid();
         var committing = Task.Run(async () =>
@@ -92,9 +86,7 @@ public sealed class RamMemoryTests
     [Fact]
     public async Task Entities_All_ReturnsTheSavedText_AfterSeveralStreamsOfTheStateBefore()
     {
-        var memory = new RamMemory(
-            new EntityBlueprint<User>(user => user.UserId)
-        );
+        var memory = new RamMemory(new EntityBlueprint<User>(user => user.UserId));
         var user = new User(Guid.NewGuid(), "Ada");
         await new Seed<User>(user)
             .Plant(memory);
@@ -117,13 +109,10 @@ public sealed class RamMemoryTests
     [Fact]
     public async Task Entities_All_ReturnsEveryEntity_WhereManyCommitsWentByUnread()
     {
-        var memory = new RamMemory(
-            new EntityBlueprint<Post>(post => post.PostId)
-        );
+        var memory = new RamMemory(new EntityBlueprint<Post>(post => post.PostId));
         foreach (var _ in Enumerable.Range(0, 3_000))
-            await new PostPair(
-                Guid.NewGuid()
-            ).Plant(memory);
+            await new PostPair(Guid.NewGuid())
+                .Plant(memory);
 
         Assert.Equal(
             6_000,

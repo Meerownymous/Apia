@@ -19,30 +19,20 @@ public sealed class PostgresContents : ContentsEnvelope
     /// <summary>The contents in a schema, through the connections that the function gives.</summary>
     public PostgresContents(Func<NpgsqlConnection> connection, Func<string> schema)
         : this(
-            new ContentsTable(
-                connection,
-                schema,
-                new SemaphoreSlim(1, 1),
-                new StrongBox<bool>()
-            )
+            new ContentsTable(connection, schema, new SemaphoreSlim(1, 1), new StrongBox<bool>())
         )
     {
     }
 
     /// <summary>The contents in the schema of the Marten store, through its connections.</summary>
     public PostgresContents(IDocumentStore store)
-        : this(
-            new Lazy<IDocumentStore>(() => store)
-        )
+        : this(new Lazy<IDocumentStore>(() => store))
     {
     }
 
     /// <summary>The contents in the schema of a Marten store that is made on first use, through its connections.</summary>
     public PostgresContents(Lazy<IDocumentStore> store)
-        : this(
-            () => store.Value.Storage.Database.CreateConnection(),
-            () => store.Value.Options.DatabaseSchemaName
-        )
+        : this(() => store.Value.Storage.Database.CreateConnection(), () => store.Value.Options.DatabaseSchemaName)
     {
     }
 
@@ -62,19 +52,12 @@ public sealed class PostgresContents : ContentsEnvelope
     }
 
     private PostgresContents(Lazy<NpgsqlDataSource> database, string schema)
-        : this(
-            () => database.Value.CreateConnection(),
-            () => schema
-        )
+        : this(() => database.Value.CreateConnection(), () => schema)
     {
     }
 
     private PostgresContents(ContentsTable table)
-        : base(
-            (location, raw) => Write(table, location, raw),
-            location => SeekableStream(table, location),
-            locations => locations.Count == 0 ? Task.CompletedTask : Remove(table, locations)
-        )
+        : base((location, raw) => Write(table, location, raw), location => SeekableStream(table, location), locations => locations.Count == 0 ? Task.CompletedTask : Remove(table, locations))
     {
     }
 
@@ -97,12 +80,7 @@ public sealed class PostgresContents : ContentsEnvelope
         // Raw data of one part takes one insert; longer raw data streams through one copy statement.
         // Every raw data holds a first part, so empty raw data reads back apart from raw data that is gone.
         if (filledBytes < PART_BYTES)
-            await Insert(
-                table,
-                connection,
-                location,
-                new ArraySegment<byte>(buffer, 0, filledBytes)
-            );
+            await Insert(table, connection, location, new ArraySegment<byte>(buffer, 0, filledBytes));
         else
             await Copy(table, connection, location, raw, buffer);
     }
@@ -112,11 +90,7 @@ public sealed class PostgresContents : ContentsEnvelope
     {
         // The first part comes with the length, so opening raw data takes one round trip.
         var first = await Streamed(table, location, 0);
-        return new SeekableRawDataStream(
-            first.Length,
-            first.Data,
-            async part => (await Streamed(table, location, part)).Data
-        );
+        return new SeekableRawDataStream(first.Length, first.Data, async part => (await Streamed(table, location, part)).Data);
     }
 
     /// <summary>Removes the raw data under the locations, as far as the database lets go of it.</summary>
@@ -166,16 +140,11 @@ public sealed class PostgresContents : ContentsEnvelope
             await rows.DisposeAsync();
             throw MissingRawData(location);
         }
-        var pipe = new Pipe(
-            new PipeOptions(pauseWriterThreshold: 4 * PART_BYTES, resumeWriterThreshold: 2 * PART_BYTES)
-        );
+        var pipe = new Pipe(new PipeOptions(pauseWriterThreshold: 4 * PART_BYTES, resumeWriterThreshold: 2 * PART_BYTES));
         // Read in the order of its columns, the length ahead of the bytes.
         var length = rows.GetInt64(0);
         _ = Pump(connection, rows, pipe.Writer);
-        return new RawDataPart(
-            length,
-            pipe.Reader.AsStream()
-        );
+        return new RawDataPart(length, pipe.Reader.AsStream());
     }
 
     /// <summary>The refusal that no raw data lies under the location.</summary>
@@ -244,9 +213,7 @@ public sealed class PostgresContents : ContentsEnvelope
     {
         var insertion = new NpgsqlCommand($"insert into {Table(table)} (id, part, data) values (@id, 0, @data)", connection);
         insertion.Parameters.AddWithValue("id", location);
-        insertion.Parameters.Add(
-            new NpgsqlParameter<ArraySegment<byte>>("data", NpgsqlDbType.Bytea) { TypedValue = data }
-        );
+        insertion.Parameters.Add(new NpgsqlParameter<ArraySegment<byte>>("data", NpgsqlDbType.Bytea) { TypedValue = data });
         await insertion.ExecuteNonQueryAsync();
     }
 
@@ -256,9 +223,7 @@ public sealed class PostgresContents : ContentsEnvelope
     /// </summary>
     private static async Task Copy(ContentsTable table, NpgsqlConnection connection, Guid location, Stream raw, byte[] buffer)
     {
-        await using var import = await connection.BeginBinaryImportAsync(
-            $"copy {Table(table)} (id, part, data) from stdin (format binary)"
-        );
+        await using var import = await connection.BeginBinaryImportAsync($"copy {Table(table)} (id, part, data) from stdin (format binary)");
         var part = 0;
         var filledBytes = buffer.Length;
         while (filledBytes > 0)
@@ -266,10 +231,7 @@ public sealed class PostgresContents : ContentsEnvelope
             await import.StartRowAsync();
             await import.WriteAsync(location, NpgsqlDbType.Uuid);
             await import.WriteAsync(part++, NpgsqlDbType.Integer);
-            await import.WriteAsync(
-                new ArraySegment<byte>(buffer, 0, filledBytes),
-                NpgsqlDbType.Bytea
-            );
+            await import.WriteAsync(new ArraySegment<byte>(buffer, 0, filledBytes), NpgsqlDbType.Bytea);
             filledBytes = filledBytes == buffer.Length ? await Filled(raw, buffer) : 0;
         }
         await import.CompleteAsync();

@@ -5,19 +5,14 @@ using Apia.Tests.Entities;
 namespace Apia.Tests.Query;
 
 /// <summary>A warp of <see cref="UserFeedQuery"/> picking the user's posts by a condition, through its recall.</summary>
-public sealed class ConditionedUserFeedWarp() : AggregateWarpEnvelope<UserFeedQuery.Terms, UserPostSummary>(
-    (terms, recall, _) => Feed(terms, recall)
-)
+public sealed class ConditionedUserFeedWarp() : AggregateWarpEnvelope<UserFeedQuery.Terms, UserPostSummary>((terms, recall, _) => Feed(terms, recall))
 {
     private static async IAsyncEnumerable<UserPostSummary> Feed(UserFeedQuery.Terms terms, IRecall recall)
     {
         await foreach (var summary in
             await recall.Entities<User>()
                 .Entity(terms.UserId)
-                .Match(
-                    author => Summaries(author, terms.Limit, recall),
-                    _ => AsyncEnumerable.Empty<UserPostSummary>()
-                )
+                .Match(author => Summaries(author, terms.Limit, recall), _ => AsyncEnumerable.Empty<UserPostSummary>())
         )
             yield return summary;
     }

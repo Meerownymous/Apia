@@ -29,21 +29,12 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         var key = new StringBuilder();
         var lifted = new List<Lifted>();
         var refusal = new StrongBox<bool>(false);
-        new ShapeNotingVisitor(
-            key,
-            lifted,
-            new Dictionary<ParameterExpression, int>(),
-            refusal
-        ).Visit(condition);
+        new ShapeNotingVisitor(key, lifted, new Dictionary<ParameterExpression, int>(), refusal)
+            .Visit(condition);
         return refusal.Value
             ? condition.Compile()
             : Tested(
-                Shaped(
-                    shapes,
-                    condition,
-                    key.ToString(),
-                    lifted
-                ),
+                Shaped(shapes, condition, key.ToString(), lifted),
                 lifted
             );
     }
@@ -76,10 +67,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
     /// </summary>
     private static Shape<T> NewShape(Expression<Func<T, bool>> condition, IReadOnlyList<Lifted> lifted)
     {
-        var values = Expression.Parameter(
-            typeof(object[]),
-            "values"
-        );
+        var values = Expression.Parameter(typeof(object[]), "values");
         var prepared = lifted.Select((each, index) => Prepared(values, each, index))
             .ToList();
         var test = Expression.Lambda<Func<object?[], T, bool>>(
@@ -246,10 +234,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             NoteKind(node.Type);
             foreach (var parameter in node.Parameters)
             {
-                parameters.TryAdd(
-                    parameter,
-                    parameters.Count
-                );
+                parameters.TryAdd(parameter, parameters.Count);
                 NoteKind(parameter.Type);
             }
             Visit(node.Body);
@@ -289,9 +274,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         protected override Expression VisitMethodCall(MethodCallExpression node)
         {
             var searches = SearchesValues(node);
-            key.Append(
-                searches ? "S(" : "K("
-            );
+            key.Append(searches ? "S(" : "K(");
             NoteMember(node.Method);
             foreach (var argument in node.Method.GetGenericArguments())
                 NoteKind(argument);
@@ -366,9 +349,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         private void Lift(ConstantExpression constant, bool searched)
         {
             refusal.Value = refusal.Value || lifted.Any(each => each.Constant == constant);
-            lifted.Add(
-                new Lifted(constant, searched)
-            );
+            lifted.Add(new Lifted(constant, searched));
         }
 
         /// <summary>Notes the kind of a value in the key.</summary>

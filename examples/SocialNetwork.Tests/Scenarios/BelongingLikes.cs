@@ -9,10 +9,7 @@ public sealed class BelongingLikes(int count)
     : BelongingEnvelope<Post>(post =>
         new Scenario(
             Enumerable.Range(0, count)
-                .Select(_ =>
-                    new Seed<Like>(
-                        new Like(Guid.NewGuid(), Guid.NewGuid(), post.PostId)
-                    )
-                ).ToArray<IPlantable>()
+                .Select(_ => new Seed<Like>(new Like(Guid.NewGuid(), Guid.NewGuid(), post.PostId)))
+                .ToArray<IPlantable>()
         )
     );

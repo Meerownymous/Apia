@@ -16,10 +16,7 @@ public static class UseCaseSmarts
         Func<TWish, Guid> wishAsEmployeeId,
         Func<IMemory, IUseCase<TWish, TOutcome>> memoryAsUseCase
     ) =>
-        memory.ScopedUseCase(
-            wishAsEmployeeId,
-            (scopedMemory, _) => memoryAsUseCase(scopedMemory)
-        );
+        memory.ScopedUseCase(wishAsEmployeeId, (scopedMemory, _) => memoryAsUseCase(scopedMemory));
 
     /// <summary>The use case, run in this memory as the employee the wish names sees it, and handed their scopes.</summary>
     public static IUseCase<TWish, TOutcome> ScopedUseCase<TWish, TOutcome>(

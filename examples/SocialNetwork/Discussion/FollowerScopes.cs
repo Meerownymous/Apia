@@ -27,14 +27,7 @@ public sealed class FollowerScopes : ScopesEnvelope
     }
 
     private FollowerScopes(Guid memberId, Expression<Func<Post, bool>> seenByMember, Lazy<Func<Post, bool>> seen)
-        : base(
-            new EntityScopes<Post>(
-                post => seen.Value(post),
-                post => post.AuthorId == memberId,
-                post => post.AuthorId == memberId,
-                () => seenByMember
-            )
-        )
+        : base(new EntityScopes<Post>(post => seen.Value(post), post => post.AuthorId == memberId, post => post.AuthorId == memberId, () => seenByMember))
     {
     }
 

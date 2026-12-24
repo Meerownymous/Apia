@@ -48,11 +48,7 @@ public sealed class PostgresRowAgreementTests
         );
         await overwriting.SaveChangesAsync();
         await new PostgresStore<Booking>(overwriting, new BookingIdentity())
-            .Write(
-                changed,
-                [],
-                new Reads(new Dictionary<Guid, Guid>(), [])
-            );
+            .Write(changed, [], new Reads(new Dictionary<Guid, Guid>(), []));
         await overwriting.SaveChangesAsync();
         var overwritten = await new StoredRows<Booking>(overwriting)
             .ToArrayAsync();
@@ -105,11 +101,7 @@ public sealed class PostgresRowAgreementTests
         );
         await overwriting.SaveChangesAsync();
         await new PostgresStore<Booking>(overwriting, new BookingIdentity())
-            .Write(
-                changed,
-                [],
-                new Reads(new Dictionary<Guid, Guid>(), [])
-            );
+            .Write(changed, [], new Reads(new Dictionary<Guid, Guid>(), []));
         await overwriting.SaveChangesAsync();
         var overwritten = await new StoredRows<Booking>(overwriting)
             .ToArrayAsync();
@@ -135,11 +127,7 @@ public sealed class PostgresRowAgreementTests
             new PostgresServer(),
             options =>
                 options.Schema.For<Post>()
-                    .PartitionOn(
-                        post => post.AuthorId,
-                        partitions =>
-                            partitions.ByHash("first", "second")
-                    )
+                    .PartitionOn(post => post.AuthorId, partitions => partitions.ByHash("first", "second"))
         );
         var changed = Enumerable.Range(0, savedCount)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
@@ -151,11 +139,7 @@ public sealed class PostgresRowAgreementTests
         );
         await overwriting.SaveChangesAsync();
         await new PostgresStore<Post>(overwriting, new PostIdentity())
-            .Write(
-                changed,
-                [],
-                new Reads(new Dictionary<Guid, Guid>(), [])
-            );
+            .Write(changed, [], new Reads(new Dictionary<Guid, Guid>(), []));
         await overwriting.SaveChangesAsync();
         var overwritten = await new StoredRows<Post>(overwriting)
             .ToArrayAsync();
@@ -197,11 +181,7 @@ public sealed class PostgresRowAgreementTests
         );
         await overwriting.SaveChangesAsync();
         await new PostgresStore<Post>(overwriting, new PostIdentity())
-            .Write(
-                changed,
-                [],
-                new Reads(new Dictionary<Guid, Guid>(), [])
-            );
+            .Write(changed, [], new Reads(new Dictionary<Guid, Guid>(), []));
         await overwriting.SaveChangesAsync();
         var overwritten = await new StoredRows<Post>(overwriting)
             .ToArrayAsync();

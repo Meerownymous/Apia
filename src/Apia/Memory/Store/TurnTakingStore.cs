@@ -21,13 +21,7 @@ public sealed class TurnTakingStore<T>(IGuard guard, IStore<T> inner)
     /// <summary>The entities, read to their end within one turn.</summary>
     private static async IAsyncEnumerable<T> Settled(IGuard guard, Func<IAsyncEnumerable<T>> entities)
     {
-        foreach (var entity in
-            await guard.Run(() =>
-                Settled(
-                    entities()
-                )
-            )
-        )
+        foreach (var entity in await guard.Run(() => Settled(entities())))
             yield return entity;
     }
 

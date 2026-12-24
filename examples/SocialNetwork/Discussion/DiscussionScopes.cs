@@ -9,7 +9,4 @@ namespace SocialNetwork.Discussion;
 /// The discussion as a member sees it: the posts their follows show, comments and likes to change, every other entity
 /// to read.
 /// </summary>
-public sealed class DiscussionScopes(Guid memberId, IReadOnlyCollection<Guid> followedIds) : ScopesEnvelope(
-    new FollowerScopes(memberId, followedIds),
-    new ContextScopes(typeof(Comment), typeof(Like))
-);
+public sealed class DiscussionScopes(Guid memberId, IReadOnlyCollection<Guid> followedIds) : ScopesEnvelope(new FollowerScopes(memberId, followedIds), new ContextScopes(typeof(Comment), typeof(Like)));

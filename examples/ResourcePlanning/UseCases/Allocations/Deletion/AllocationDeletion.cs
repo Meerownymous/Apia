@@ -21,10 +21,7 @@ public sealed class AllocationDeletion(IMemorizing memorizing, IScopes scopes)
                 allocation.Match(foundAllocation => true, _ => false),
                 () => new NoSuchAllocation(wish.AllocationId)
             ).Require(
-                allocation.Match(
-                    new EntityScope<Allocation>(scopes).CanDelete,
-                    _ => false
-                ),
+                allocation.Match(new EntityScope<Allocation>(scopes).CanDelete, _ => false),
                 () => new NotInTeam(employeeId)
             ).Then(async () =>
             {

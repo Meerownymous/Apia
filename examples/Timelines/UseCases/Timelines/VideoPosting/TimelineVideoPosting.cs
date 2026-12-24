@@ -41,22 +41,11 @@ public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> 
 
     /// <summary>The post the wish asks for, showing the video and posted at this moment.</summary>
     private static Post NewPost(Wish wish, Guid videoId, Func<DateTime> now) =>
-        new(
-            Guid.NewGuid(),
-            wish.TimelineId,
-            wish.OwnerId,
-            PostKind.Text,
-            wish.Caption,
-            now(),
-            new PostContent(ContentKind.Video, videoId)
-        );
+        new(Guid.NewGuid(), wish.TimelineId, wish.OwnerId, PostKind.Text, wish.Caption, now(), new PostContent(ContentKind.Video, videoId));
 
     /// <summary>The video of the wish, its footage the given one.</summary>
     private static IBlob<Video> NewVideo(Wish wish, IContent footage) =>
-        new AsBlob<Video>(
-            new Video(Guid.NewGuid(), wish.OwnerId, wish.MediaType),
-            footage
-        );
+        new AsBlob<Video>(new Video(Guid.NewGuid(), wish.OwnerId, wish.MediaType), footage);
 
     /// <summary>Whether the raw data is in a media type of a video that a browser plays without running anything.</summary>
     private static bool Acceptable(Wish wish) =>

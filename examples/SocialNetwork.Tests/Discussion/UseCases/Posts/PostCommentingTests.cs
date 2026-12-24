@@ -22,10 +22,8 @@ public sealed class PostCommentingTests
         var graceId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(memory);
-        await memory.ScopedUseCase(
-            wish => wish.AuthorId,
-            discussion => new PostCommenting(discussion.Memorizing(), () => noon)
-        ).Run(new(graceId, postId, "Welcome"));
+        await memory.ScopedUseCase(wish => wish.AuthorId, discussion => new PostCommenting(discussion.Memorizing(), () => noon))
+            .Run(new(graceId, postId, "Welcome"));
 
         Assert.Equal(
             [(postId, graceId, "Welcome", noon)],
@@ -41,13 +39,8 @@ public sealed class PostCommentingTests
     public async Task Run_AnswersNoSuchPost_WhenThereIsNone(IFreshMemories memories) =>
         Assert.True(
             await memories.Memory()
-                .ScopedUseCase(
-                    wish => wish.AuthorId,
-                    discussion => new PostCommenting(
-                        discussion.Memorizing(),
-                        () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
-                    )
-                ).Run(new(Guid.NewGuid(), Guid.NewGuid(), "Welcome"))
+                .ScopedUseCase(wish => wish.AuthorId, discussion => new PostCommenting(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)))
+                .Run(new(Guid.NewGuid(), Guid.NewGuid(), "Welcome"))
                 .Match(_ => false, noSuchPost => true, _ => false, _ => false)
         );
 
@@ -61,13 +54,8 @@ public sealed class PostCommentingTests
             .Plant(memory);
 
         Assert.True(
-            await memory.ScopedUseCase(
-                wish => wish.AuthorId,
-                discussion => new PostCommenting(
-                    discussion.Memorizing(),
-                    () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
-                )
-            ).Run(new(Guid.NewGuid(), postId, "Welcome"))
+            await memory.ScopedUseCase(wish => wish.AuthorId, discussion => new PostCommenting(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)))
+                .Run(new(Guid.NewGuid(), postId, "Welcome"))
                 .Match(_ => false, noSuchPost => true, _ => false, _ => false)
         );
     }
@@ -77,13 +65,8 @@ public sealed class PostCommentingTests
     public async Task Run_LeavesNoComment_WhenThereIsNoPost(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        await memory.ScopedUseCase(
-            wish => wish.AuthorId,
-            discussion => new PostCommenting(
-                discussion.Memorizing(),
-                () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
-            )
-        ).Run(new(Guid.NewGuid(), Guid.NewGuid(), "Welcome"));
+        await memory.ScopedUseCase(wish => wish.AuthorId, discussion => new PostCommenting(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)))
+            .Run(new(Guid.NewGuid(), Guid.NewGuid(), "Welcome"));
 
         Assert.Empty(
             await memory.Entities<Comment>()
@@ -102,13 +85,8 @@ public sealed class PostCommentingTests
             .Plant(memory);
 
         Assert.True(
-            await memory.ScopedUseCase(
-                wish => wish.AuthorId,
-                discussion => new PostCommenting(
-                    discussion.Memorizing(),
-                    () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
-                )
-            ).Run(new(Guid.NewGuid(), postId, " "))
+            await memory.ScopedUseCase(wish => wish.AuthorId, discussion => new PostCommenting(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)))
+                .Run(new(Guid.NewGuid(), postId, " "))
                 .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
@@ -121,13 +99,8 @@ public sealed class PostCommentingTests
         var postId = Guid.NewGuid();
         await new GreetingPost(postId)
             .Plant(memory);
-        await memory.ScopedUseCase(
-            wish => wish.AuthorId,
-            discussion => new PostCommenting(
-                discussion.Memorizing(),
-                () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
-            )
-        ).Run(new(Guid.NewGuid(), postId, " "));
+        await memory.ScopedUseCase(wish => wish.AuthorId, discussion => new PostCommenting(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)))
+            .Run(new(Guid.NewGuid(), postId, " "));
 
         Assert.Empty(
             await memory.Entities<Comment>()

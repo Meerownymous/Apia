@@ -22,15 +22,12 @@ public sealed class ScopedMatchingTests
         var askedConditions = new List<IReadOnlyCollection<Expression<Func<Post, bool>>>>();
         new ScopedEntities<Post>(
             new ConditionNotingEntities<Post>(
-                new DeterminismVerifyingMemory(
-                    new RamMemory(new ExampleBlueprint())
-                ).Recall()
+                new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                    .Recall()
                     .Entities<Post>(),
                 askedConditions
             ),
-            new EntityScope<Post>(
-                new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid())
-            )
+            new EntityScope<Post>(new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid()))
         ).Matching(post => post.LikeCount > 3);
 
         Assert.Equal(2, askedConditions.Single().Count);

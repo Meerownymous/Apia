@@ -34,14 +34,10 @@ public sealed class PostgresCommitRoundTripTests
                         options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
                         options.Schema.For<Post>()
                             .Identity(post => post.PostId);
-                        options.Logger(
-                            new RoundTripNotingLogger(statements)
-                        );
+                        options.Logger(new RoundTripNotingLogger(statements));
                     }),
                     new EmptyWarps(),
-                    new ProcessGuard(
-                        new SemaphoreSlim(4, 4)
-                    ),
+                    new ProcessGuard(new SemaphoreSlim(4, 4)),
                     new ExampleBlueprint()
                 )
             );
@@ -80,14 +76,10 @@ public sealed class PostgresCommitRoundTripTests
                     options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
                     options.Schema.For<Post>()
                         .Identity(post => post.PostId);
-                    options.Logger(
-                        new RoundTripNotingLogger(statements)
-                    );
+                    options.Logger(new RoundTripNotingLogger(statements));
                 }),
                 new EmptyWarps(),
-                new ProcessGuard(
-                    new SemaphoreSlim(4, 4)
-                ),
+                new ProcessGuard(new SemaphoreSlim(4, 4)),
                 new ExampleBlueprint()
             )
         );
@@ -122,29 +114,21 @@ public sealed class PostgresCommitRoundTripTests
                         .Identity(post => post.PostId);
                     options.Schema.For<Comment>()
                         .Identity(comment => comment.CommentId);
-                    options.Logger(
-                        new RoundTripNotingLogger(statements)
-                    );
+                    options.Logger(new RoundTripNotingLogger(statements));
                 }),
                 new EmptyWarps(),
-                new ProcessGuard(
-                    new SemaphoreSlim(4, 4)
-                ),
+                new ProcessGuard(new SemaphoreSlim(4, 4)),
                 new ExampleBlueprint()
             )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
-        await seedingBranch.Save(
-            new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "first", DateTime.UnixEpoch)
-        );
+        await seedingBranch.Save(new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "first", DateTime.UnixEpoch));
         await seedingBranch.Commit();
         var branch = memory.NewBranch();
         await branch.Save(post with { Content = "rewritten" });
-        await branch.Save(
-            new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "second", DateTime.UnixEpoch)
-        );
+        await branch.Save(new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "second", DateTime.UnixEpoch));
         statements.Clear();
         await branch.Commit();
 
@@ -168,14 +152,10 @@ public sealed class PostgresCommitRoundTripTests
                         .Identity(post => post.PostId);
                     options.Schema.For<Comment>()
                         .Identity(comment => comment.CommentId);
-                    options.Logger(
-                        new RoundTripNotingLogger(statements)
-                    );
+                    options.Logger(new RoundTripNotingLogger(statements));
                 }),
                 new EmptyWarps(),
-                new ProcessGuard(
-                    new SemaphoreSlim(4, 4)
-                ),
+                new ProcessGuard(new SemaphoreSlim(4, 4)),
                 new ExampleBlueprint()
             )
         );
@@ -213,14 +193,10 @@ public sealed class PostgresCommitRoundTripTests
                     options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
                     options.Schema.For<Post>()
                         .Identity(post => post.PostId);
-                    options.Logger(
-                        new RoundTripNotingLogger(statements)
-                    );
+                    options.Logger(new RoundTripNotingLogger(statements));
                 }),
                 new EmptyWarps(),
-                new ProcessGuard(
-                    new SemaphoreSlim(4, 4)
-                ),
+                new ProcessGuard(new SemaphoreSlim(4, 4)),
                 new ExampleBlueprint()
             )
         );
@@ -256,14 +232,10 @@ public sealed class PostgresCommitRoundTripTests
                 options.DatabaseSchemaName = schema;
                 options.Schema.For<Post>()
                     .Identity(post => post.PostId);
-                options.Logger(
-                    new RoundTripNotingLogger(statements)
-                );
+                options.Logger(new RoundTripNotingLogger(statements));
             }),
             new EmptyWarps(),
-            new ProcessGuard(
-                new SemaphoreSlim(4, 4)
-            ),
+            new ProcessGuard(new SemaphoreSlim(4, 4)),
             new ExampleBlueprint()
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);

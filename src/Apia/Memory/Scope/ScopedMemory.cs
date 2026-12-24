@@ -14,16 +14,10 @@ public sealed class ScopedMemory(
     IScopes scopes
 )
     : MemoryEnvelope(
-        new WarpedMemory(
-            new ScopedWarps(warps, scopes),
-            new UnwarpedMemory(inner, scopes)
-        )
+        new WarpedMemory(new ScopedWarps(warps, scopes), new UnwarpedMemory(inner, scopes))
     )
 {
     /// <summary>The given memory within the scopes, adding no warp to its own.</summary>
     private sealed class UnwarpedMemory(IMemory inner, IScopes scopes)
-        : MemoryEnvelope(
-            () => new ScopedRecall(inner.Recall(), scopes),
-            () => new ScopedMemorizing(inner.Memorizing(), scopes)
-        );
+        : MemoryEnvelope(() => new ScopedRecall(inner.Recall(), scopes), () => new ScopedMemorizing(inner.Memorizing(), scopes));
 }

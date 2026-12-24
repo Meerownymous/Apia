@@ -15,9 +15,7 @@ public sealed class KeptKindValuesTests
             madeValues,
             static made =>
             {
-                made.Add(
-                    new Uri("https://apia.example/")
-                );
+                made.Add(new Uri("https://apia.example/"));
                 return made[^1];
             }
         );
@@ -25,9 +23,7 @@ public sealed class KeptKindValuesTests
             madeValues,
             static made =>
             {
-                made.Add(
-                    new Uri("https://apia.example/")
-                );
+                made.Add(new Uri("https://apia.example/"));
                 return made[^1];
             }
         );

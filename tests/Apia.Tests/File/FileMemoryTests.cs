@@ -65,16 +65,10 @@ public sealed class FileMemoryTests
         // A commit of more than 1024 entities merges the log into the files of the entities.
         await memory.CommitOrThrow(async branch =>
         {
-            await branch.Save(
-                new Entities.Sales.Customer(id, "Ada")
-            );
-            await branch.Save(
-                new Entities.Shipping.Customer(id, "1 Main Street")
-            );
+            await branch.Save(new Entities.Sales.Customer(id, "Ada"));
+            await branch.Save(new Entities.Shipping.Customer(id, "1 Main Street"));
             foreach (var index in Enumerable.Range(0, 1024))
-                await branch.Save(
-                    new Entities.Sales.Customer(Guid.NewGuid(), $"customer {index}")
-                );
+                await branch.Save(new Entities.Sales.Customer(Guid.NewGuid(), $"customer {index}"));
         });
         var reopenedMemory = new FileMemory(directory, new SharedNameBlueprint());
         var buyer = await reopenedMemory.Entities<Entities.Sales.Customer>()
@@ -103,9 +97,7 @@ public sealed class FileMemoryTests
                 new ExampleBlueprint()
             )
         ).NewBranch();
-        await branch.Save(
-            new Measurement(Guid.NewGuid(), double.NaN)
-        );
+        await branch.Save(new Measurement(Guid.NewGuid(), double.NaN));
 
         await Assert.ThrowsAnyAsync<ArgumentException>(async () => await branch.Commit());
     }
@@ -124,9 +116,7 @@ public sealed class FileMemoryTests
         await earlierBranch.Save(measuredMeasurement);
         await earlierBranch.Commit();
         var laterBranch = memory.NewBranch();
-        await laterBranch.Save(
-            new Measurement(Guid.NewGuid(), double.NaN)
-        );
+        await laterBranch.Save(new Measurement(Guid.NewGuid(), double.NaN));
         try { await laterBranch.Commit(); } catch (ArgumentException) { }
 
         Assert.Equal(
@@ -149,9 +139,7 @@ public sealed class FileMemoryTests
         var user = new User(Guid.NewGuid(), "Ada");
         var branch = memory.NewBranch();
         await branch.Save(user);
-        await branch.Save(
-            new Measurement(Guid.NewGuid(), double.NaN)
-        );
+        await branch.Save(new Measurement(Guid.NewGuid(), double.NaN));
         try { await branch.Commit(); } catch (ArgumentException) { }
 
         Assert.True(
@@ -165,15 +153,11 @@ public sealed class FileMemoryTests
     public async Task Commit_LeavesTheStoredFormOfAnUntouchedEntityAsItWas()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new DeterminismVerifyingMemory(
-            new FileMemory(directory, new ExampleBlueprint())
-        );
+        var memory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var touchedUser = new User(Guid.NewGuid(), "touched");
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(touchedUser);
-        await seedingBranch.Save(
-            new User(Guid.NewGuid(), "untouched")
-        );
+        await seedingBranch.Save(new User(Guid.NewGuid(), "untouched"));
         await seedingBranch.Commit();
         // The untouched entity's bytes are spoiled where they lie: a commit that rewrote them would have to
         // parse them first and fail, or write them back in a form that no longer holds the mark.
@@ -202,15 +186,11 @@ public sealed class FileMemoryTests
     public async Task Commit_LeavesTheStoredFormOfAnUntouchedEntityAsItWas_WhenItsLogIsCompacted()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new DeterminismVerifyingMemory(
-            new FileMemory(directory, new ExampleBlueprint())
-        );
+        var memory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var touchedUser = new User(Guid.NewGuid(), "touched");
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(touchedUser);
-        await seedingBranch.Save(
-            new User(Guid.NewGuid(), "untouched")
-        );
+        await seedingBranch.Save(new User(Guid.NewGuid(), "untouched"));
         await seedingBranch.Commit();
         foreach (var stored in Directory.EnumerateFiles(directory))
             await System.IO.File.WriteAllTextAsync(
@@ -229,9 +209,7 @@ public sealed class FileMemoryTests
             var touchingBranch = memory.NewBranch();
             await touchingBranch.Save(touchedUser with { Username = $"touched in round {round}" });
             foreach (var id in otherIds)
-                await touchingBranch.Save(
-                    new User(id, $"beside in round {round}")
-                );
+                await touchingBranch.Save(new User(id, $"beside in round {round}"));
             await touchingBranch.Commit();
         }
 
@@ -250,17 +228,13 @@ public sealed class FileMemoryTests
     public async Task Commit_LeavesNoTraceOfADeletedEntity()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new DeterminismVerifyingMemory(
-            new FileMemory(directory, new ExampleBlueprint())
-        );
+        var memory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var deletedUser = new User(Guid.NewGuid(), "a name to forget");
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(deletedUser);
         // The entities that stay outweigh the deleted one, so their file is not copied afresh.
         foreach (var number in Enumerable.Range(0, 10))
-            await seedingBranch.Save(
-                new User(Guid.NewGuid(), $"a name that stays, number {number}")
-            );
+            await seedingBranch.Save(new User(Guid.NewGuid(), $"a name that stays, number {number}"));
         await seedingBranch.Commit();
         var deletingBranch = memory.NewBranch();
         await deletingBranch.Delete<User>(deletedUser.UserId);
@@ -281,17 +255,13 @@ public sealed class FileMemoryTests
     public async Task Commit_LeavesNoTraceOfTheEarlierStateOfAChangedEntity()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new DeterminismVerifyingMemory(
-            new FileMemory(directory, new ExampleBlueprint())
-        );
+        var memory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var changedUser = new User(Guid.NewGuid(), "a name to forget");
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(changedUser);
         // The entities that stay outweigh the earlier state, so their file is not copied afresh.
         foreach (var number in Enumerable.Range(0, 10))
-            await seedingBranch.Save(
-                new User(Guid.NewGuid(), $"a name that stays, number {number}")
-            );
+            await seedingBranch.Save(new User(Guid.NewGuid(), $"a name that stays, number {number}"));
         await seedingBranch.Commit();
         var changingBranch = memory.NewBranch();
         await changingBranch.Save(changedUser with { Username = "a name to keep" });
@@ -322,9 +292,7 @@ public sealed class FileMemoryTests
         {
             var branch = memory.NewBranch();
             await branch.Save(user with { Username = $"round {round}" });
-            await branch.Save(
-                new User(Guid.NewGuid(), $"beside round {round}")
-            );
+            await branch.Save(new User(Guid.NewGuid(), $"beside round {round}"));
             await branch.Commit();
         }
 
@@ -351,9 +319,7 @@ public sealed class FileMemoryTests
             .ToDictionary(index => Guid.ParseExact($"{2 * index + 2:x32}", "N"), index => $"seeded {index}");
         var seedingBranch = memory.NewBranch();
         foreach (var (id, name) in users)
-            await seedingBranch.Save(
-                new User(id, name)
-            );
+            await seedingBranch.Save(new User(id, name));
         await seedingBranch.Commit();
         var changingBranch = memory.NewBranch();
         foreach (var index in new[] { 0, 4095, 4096, 8191, 9999 })
@@ -413,9 +379,7 @@ public sealed class FileMemoryTests
             .ToDictionary(index => Guid.ParseExact($"{2 * index + 2:x32}", "N"), index => $"seeded {index}");
         var seedingBranch = memory.NewBranch();
         foreach (var (id, name) in users)
-            await seedingBranch.Save(
-                new User(id, name)
-            );
+            await seedingBranch.Save(new User(id, name));
         await seedingBranch.Commit();
         var changingBranch = memory.NewBranch();
         foreach (var index in new[] { 0, 4095, 4096, 8191, 9999 })
@@ -491,9 +455,7 @@ public sealed class FileMemoryTests
         {
             var writingBranch = memory.NewBranch();
             foreach (var (id, name) in users)
-                await writingBranch.Save(
-                    new User(id, $"{name}{round}")
-                );
+                await writingBranch.Save(new User(id, $"{name}{round}"));
             await writingBranch.Commit();
         }
         var changingBranch = memory.NewBranch();
@@ -557,9 +519,7 @@ public sealed class FileMemoryTests
     public async Task Entities_All_HandsOutTheFirstEntitiesBeforeReadingTheLast()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new DeterminismVerifyingMemory(
-            new FileMemory(directory, new ExampleBlueprint())
-        );
+        var memory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var seedingBranch = memory.NewBranch();
         foreach (var (index, name) in new[] { (1, "first"), (2, "second"), (3, "third") })
             await seedingBranch.Save(
@@ -679,16 +639,12 @@ public sealed class FileMemoryTests
     public async Task Commit_LeavesNoTraceOfADeletedEntity_OnceTheReadersOfItsStateHaveFinished()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new DeterminismVerifyingMemory(
-            new FileMemory(directory, new ExampleBlueprint())
-        );
+        var memory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var deletedUser = new User(Guid.NewGuid(), "a name to forget");
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(deletedUser);
         foreach (var number in Enumerable.Range(0, 10))
-            await seedingBranch.Save(
-                new User(Guid.NewGuid(), $"a name that stays, number {number}")
-            );
+            await seedingBranch.Save(new User(Guid.NewGuid(), $"a name that stays, number {number}"));
         await seedingBranch.Commit();
         await using (var reading = memory.Entities<User>()
             .All()
@@ -701,9 +657,7 @@ public sealed class FileMemoryTests
             await deletingBranch.Commit();
         }
         var next = memory.NewBranch();
-        await next.Save(
-            new User(Guid.NewGuid(), "a later entity")
-        );
+        await next.Save(new User(Guid.NewGuid(), "a later entity"));
         await next.Commit();
 
         Assert.DoesNotContain(
@@ -721,16 +675,12 @@ public sealed class FileMemoryTests
     public async Task Commit_LeavesNoTraceOfADeletedEntity_WhenAMemoryOverTheDirectoryStartsAfresh()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new DeterminismVerifyingMemory(
-            new FileMemory(directory, new ExampleBlueprint())
-        );
+        var memory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var deletedUser = new User(Guid.NewGuid(), "a name to forget");
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(deletedUser);
         foreach (var number in Enumerable.Range(0, 10))
-            await seedingBranch.Save(
-                new User(Guid.NewGuid(), $"a name that stays, number {number}")
-            );
+            await seedingBranch.Save(new User(Guid.NewGuid(), $"a name that stays, number {number}"));
         await seedingBranch.Commit();
         await using (var reading = memory.Entities<User>()
             .All()
@@ -743,12 +693,9 @@ public sealed class FileMemoryTests
             await deletingBranch.Commit();
         }
         // A fresh memory knows nothing of the first one: the erasure it owes stands in the directory alone.
-        var next = new DeterminismVerifyingMemory(
-            new FileMemory(directory, new ExampleBlueprint())
-        ).NewBranch();
-        await next.Save(
-            new User(Guid.NewGuid(), "a later entity")
-        );
+        var next = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
+            .NewBranch();
+        await next.Save(new User(Guid.NewGuid(), "a later entity"));
         await next.Commit();
 
         Assert.DoesNotContain(
@@ -772,23 +719,15 @@ public sealed class FileMemoryTests
             )
         );
         var earlierBranch = memory.NewBranch();
-        await earlierBranch.Save(
-            new User(Guid.NewGuid(), "before")
-        );
+        await earlierBranch.Save(new User(Guid.NewGuid(), "before"));
         await earlierBranch.Commit();
         // The failing commit writes a user before it reaches the unserialisable measurement.
         var failingBranch = memory.NewBranch();
-        await failingBranch.Save(
-            new User(Guid.NewGuid(), "failed")
-        );
-        await failingBranch.Save(
-            new Measurement(Guid.NewGuid(), double.NaN)
-        );
+        await failingBranch.Save(new User(Guid.NewGuid(), "failed"));
+        await failingBranch.Save(new Measurement(Guid.NewGuid(), double.NaN));
         try { await failingBranch.Commit(); } catch (ArgumentException) { }
         var laterBranch = memory.NewBranch();
-        await laterBranch.Save(
-            new User(Guid.NewGuid(), "after")
-        );
+        await laterBranch.Save(new User(Guid.NewGuid(), "after"));
         await laterBranch.Commit();
 
         Assert.Equal(
@@ -807,9 +746,8 @@ public sealed class FileMemoryTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var user = new User(Guid.NewGuid(), "seeded");
-        var seedingBranch = new DeterminismVerifyingMemory(
-            new FileMemory(directory, new ExampleBlueprint())
-        ).NewBranch();
+        var seedingBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
+            .NewBranch();
         await seedingBranch.Save(user);
         await seedingBranch.Commit();
         var commitCounts = new List<int>();
@@ -817,9 +755,8 @@ public sealed class FileMemoryTests
         {
             var racingMemorizing = Enumerable.Range(0, 4)
                 .Select(_ =>
-                    new DeterminismVerifyingMemory(
-                        new FileMemory(directory, new ExampleBlueprint())
-                    ).NewBranch()
+                    new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
+                        .NewBranch()
                 ).ToList();
             foreach (var branch in racingMemorizing)
             {
@@ -850,25 +787,17 @@ public sealed class FileMemoryTests
     public async Task Commit_IsReadByOtherMemories_WhenItsMemoryStoodIdleThroughTwoMerges()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var idleMemory = new DeterminismVerifyingMemory(
-            new FileMemory(directory, new ExampleBlueprint())
-        );
-        var busyMemory = new DeterminismVerifyingMemory(
-            new FileMemory(directory, new ExampleBlueprint())
-        );
+        var idleMemory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
+        var busyMemory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var earlyBranch = idleMemory.NewBranch();
-        await earlyBranch.Save(
-            new User(Guid.NewGuid(), "early")
-        );
+        await earlyBranch.Save(new User(Guid.NewGuid(), "early"));
         await earlyBranch.Commit();
         // A commit of more than 1024 entities merges the log at once, so each round starts a log of its own.
         foreach (var round in Enumerable.Range(0, 2))
         {
             var mergingBranch = busyMemory.NewBranch();
             foreach (var index in Enumerable.Range(0, 1025))
-                await mergingBranch.Save(
-                    new User(Guid.NewGuid(), $"round {round} {index}")
-                );
+                await mergingBranch.Save(new User(Guid.NewGuid(), $"round {round} {index}"));
             await mergingBranch.Commit();
         }
         var lateUser = new User(Guid.NewGuid(), "late");
@@ -878,9 +807,8 @@ public sealed class FileMemoryTests
 
         Assert.Equal(
             lateUser,
-            await new DeterminismVerifyingMemory(
-                new FileMemory(directory, new ExampleBlueprint())
-            ).Entities<User>()
+            await new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
+                .Entities<User>()
                 .Entity(lateUser.UserId)
                 .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
@@ -890,12 +818,8 @@ public sealed class FileMemoryTests
     public async Task Entities_Entity_ReturnsWhatAnotherMemoryCommitted_WhenItStoodIdleThroughTwoMerges()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var idleMemory = new DeterminismVerifyingMemory(
-            new FileMemory(directory, new ExampleBlueprint())
-        );
-        var busyMemory = new DeterminismVerifyingMemory(
-            new FileMemory(directory, new ExampleBlueprint())
-        );
+        var idleMemory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
+        var busyMemory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var user = new User(Guid.NewGuid(), "early");
         var earlyBranch = idleMemory.NewBranch();
         await earlyBranch.Save(user);
@@ -905,9 +829,7 @@ public sealed class FileMemoryTests
             var mergingBranch = busyMemory.NewBranch();
             await mergingBranch.Save(user with { Username = $"changed in round {round}" });
             foreach (var index in Enumerable.Range(0, 1024))
-                await mergingBranch.Save(
-                    new User(Guid.NewGuid(), $"round {round} {index}")
-                );
+                await mergingBranch.Save(new User(Guid.NewGuid(), $"round {round} {index}"));
             await mergingBranch.Commit();
         }
 
@@ -928,9 +850,7 @@ public sealed class FileMemoryTests
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"),
             new ExampleBlueprint()
         ).Recall()
-            .Projection(
-                new TimesAskedQuery(askings)
-            );
+            .Projection(new TimesAskedQuery(askings));
 
         Assert.Equal([1], askings);
     }
@@ -952,9 +872,7 @@ public sealed class FileMemoryTests
             await memory.CommitOrThrow(async branch =>
             {
                 foreach (var index in Enumerable.Range(0, userCount))
-                    await branch.Save(
-                        new User(Guid.NewGuid(), $"user {index}")
-                    );
+                    await branch.Save(new User(Guid.NewGuid(), $"user {index}"));
             });
             counts.Add(
                 await new FileMemory(directory, new ExampleBlueprint())
@@ -964,9 +882,6 @@ public sealed class FileMemoryTests
             );
         }
 
-        Assert.Equal(
-            new[] { 10, 1110, 1120 },
-            counts
-        );
+        Assert.Equal(new[] { 10, 1110, 1120 }, counts);
     }
 }

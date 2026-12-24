@@ -18,13 +18,5 @@ public sealed class RamStores(IIdentities identities, IIndexes indexes, IWriting
     }
 
     public IStore<T> Store<T>() =>
-        stores.Value(
-            (identities, indexes, changeSet),
-            static parts =>
-                new RamStore<T>(
-                    new IdVerifyingIdentity<T>(parts.identities),
-                    parts.indexes.Of<T>(),
-                    parts.changeSet
-                )
-        );
+        stores.Value((identities, indexes, changeSet), static parts => new RamStore<T>(new IdVerifyingIdentity<T>(parts.identities), parts.indexes.Of<T>(), parts.changeSet));
 }

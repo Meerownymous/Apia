@@ -34,15 +34,7 @@ public sealed class PostgresCommit(
         OneOf<Committed, Stale> published;
         try
         {
-            published = await Published(
-                store,
-                connection,
-                identities,
-                new PresenceNotingStagingStores(changeStagingStores, addedStores),
-                blueprint,
-                table,
-                staged
-            );
+            published = await Published(store, connection, identities, new PresenceNotingStagingStores(changeStagingStores, addedStores), blueprint, table, staged);
         }
         finally
         {
@@ -81,17 +73,10 @@ public sealed class PostgresCommit(
         session.QueueSqlCommand("set local enable_seqscan = off");
         // The stores of a seldom written entity queue the raise of its count into the transaction of the commit.
         var outcome = await new StoreCommit(
-            new ImprintedStores(
-                blueprint,
-                new PostgresStores(session, identities, changeStagingStores),
-                new PostgresCommitCounts(session, table)
-            )
+            new ImprintedStores(blueprint, new PostgresStores(session, identities, changeStagingStores), new PostgresCommitCounts(session, table))
         ).Write(staged);
         // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.
-        return await outcome.Match(
-            committed => Publish(session, connection, transaction, committed),
-            stale => Task.FromResult<OneOf<Committed, Stale>>(stale)
-        );
+        return await outcome.Match(committed => Publish(session, connection, transaction, committed), stale => Task.FromResult<OneOf<Committed, Stale>>(stale));
     }
 
     /// <summary>Puts the session of the connection back as it was opened.</summary>
@@ -118,11 +103,7 @@ public sealed class PostgresCommit(
         // Asking for the changes notes each kind of document. Naming them throws for an entity no id can be read
         // from, ahead of anything Marten would say about it.
         staged.Changes(
-            new PostgresStores(
-                session,
-                identities,
-                new AbsenceNotingStagingStores(changeStagingStores, documents)
-            )
+            new PostgresStores(session, identities, new AbsenceNotingStagingStores(changeStagingStores, documents))
         ).Writes();
         foreach (var document in documents)
             await store.Storage.Database.EnsureStorageExistsAsync(document);
@@ -141,9 +122,7 @@ public sealed class PostgresCommit(
             .Holds();
         // Marten repeats a batch that failed with a deadlock inside the transaction the deadlock has aborted, and throws
         // what comes of that.
-        session.QueueOperation(
-            commitsInBatch ? new BatchCommittingTransformOperation() : new DeadlockTransformOperation()
-        );
+        session.QueueOperation(commitsInBatch ? new BatchCommittingTransformOperation() : new DeadlockTransformOperation());
         try
         {
             await session.SaveChangesAsync();
@@ -166,10 +145,7 @@ public sealed class PostgresCommit(
                 Forget(connection);
             throw;
         }
-        await outcome.Match(
-            _ => commitsInBatch ? Task.CompletedTask : transaction.CommitAsync(),
-            _ => Task.CompletedTask
-        );
+        await outcome.Match(_ => commitsInBatch ? Task.CompletedTask : transaction.CommitAsync(), _ => Task.CompletedTask);
         return outcome;
     }
 

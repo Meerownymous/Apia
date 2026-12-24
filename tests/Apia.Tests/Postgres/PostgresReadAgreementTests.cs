@@ -76,9 +76,7 @@ public sealed class PostgresReadAgreementTests
         var branch = memory.NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "answer", 0, DateTime.UnixEpoch)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "answer", 0, DateTime.UnixEpoch));
         await memory.CommitOrThrow(deleting => deleting.Delete<Post>(post.PostId));
 
         Assert.Equal(
@@ -200,11 +198,7 @@ public sealed class PostgresReadAgreementTests
             await session.SaveChangesAsync();
         }
         await new PostgresStore<Post>(restoring, new PostIdentity())
-            .Write(
-                [post],
-                [],
-                new Reads(new Dictionary<Guid, Guid>(), [])
-            );
+            .Write([post], [], new Reads(new Dictionary<Guid, Guid>(), []));
         await restoring.SaveChangesAsync();
 
         Assert.Equal(
@@ -219,9 +213,7 @@ public sealed class PostgresReadAgreementTests
     [SkippableFact]
     public async Task Entity_IsNotFound_UnderTheIdOfASiblingSubclass()
     {
-        var memory = new MediaPostgresMemory(
-            new PostgresServer()
-        );
+        var memory = new MediaPostgresMemory(new PostgresServer());
         var clip = new Clip(Guid.NewGuid());
         await new Seed<Clip>(clip)
             .Plant(memory);
@@ -238,9 +230,7 @@ public sealed class PostgresReadAgreementTests
     [SkippableFact]
     public async Task Entity_GivesTheStoredSubclass_WhenReadAsItsBase()
     {
-        var memory = new MediaPostgresMemory(
-            new PostgresServer()
-        );
+        var memory = new MediaPostgresMemory(new PostgresServer());
         var clip = new Clip(Guid.NewGuid());
         await new Seed<Clip>(clip)
             .Plant(memory);
@@ -256,9 +246,7 @@ public sealed class PostgresReadAgreementTests
     [SkippableFact]
     public async Task Commit_NamesTheSubclassItRead_WhenAnotherBranchHasWrittenIt()
     {
-        var memory = new MediaPostgresMemory(
-            new PostgresServer()
-        );
+        var memory = new MediaPostgresMemory(new PostgresServer());
         var photo = new Photo(Guid.NewGuid());
         await new Seed<Photo>(photo)
             .Plant(memory);
@@ -279,9 +267,7 @@ public sealed class PostgresReadAgreementTests
     [SkippableFact]
     public async Task Commit_IsStale_WhenASiblingSubclassTookTheIdItRead()
     {
-        var memory = new MediaPostgresMemory(
-            new PostgresServer()
-        );
+        var memory = new MediaPostgresMemory(new PostgresServer());
         var photo = new Photo(Guid.NewGuid());
         await new Seed<Photo>(photo)
             .Plant(memory);
@@ -289,13 +275,10 @@ public sealed class PostgresReadAgreementTests
         await branch.Entities<Photo>()
             .Entity(photo.MediumId);
         await branch.Save(photo);
-        await new Seed<Clip>(
-            new Clip(photo.MediumId)
-        ).Plant(memory);
+        await new Seed<Clip>(new Clip(photo.MediumId))
+            .Plant(memory);
 
-        Assert.IsType<Stale>(
-            (await branch.Commit()).Value
-        );
+        Assert.IsType<Stale>((await branch.Commit()).Value);
     }
 
     [SkippableFact]
@@ -354,11 +337,7 @@ public sealed class PostgresReadAgreementTests
         await branch.Save(user);
         await branch.Delete<Post>(post.PostId);
 
-        Assert.IsType<Committed>(
-            (
-                await branch.Commit()
-            ).Value
-        );
+        Assert.IsType<Committed>((await branch.Commit()).Value);
     }
 
     [SkippableFact]
@@ -419,11 +398,7 @@ public sealed class PostgresReadAgreementTests
         restoring.DeleteWhere<Post>(_ => true);
         await restoring.SaveChangesAsync();
         await new PostgresStore<Post>(restoring, new PostIdentity())
-            .Write(
-                changed,
-                [],
-                new Reads(new Dictionary<Guid, Guid>(), [])
-            );
+            .Write(changed, [], new Reads(new Dictionary<Guid, Guid>(), []));
         await restoring.SaveChangesAsync();
         var restored = await new StoredRows<Post>(restoring)
             .ToArrayAsync();
@@ -465,11 +440,7 @@ public sealed class PostgresReadAgreementTests
         restoring.DeleteWhere<Rental>(_ => true);
         await restoring.SaveChangesAsync();
         await new PostgresStore<Rental>(restoring, new RentalIdentity())
-            .Write(
-                changed,
-                [],
-                new Reads(new Dictionary<Guid, Guid>(), [])
-            );
+            .Write(changed, [], new Reads(new Dictionary<Guid, Guid>(), []));
         await restoring.SaveChangesAsync();
         var restored = await new StoredRows<Rental>(restoring)
             .ToArrayAsync();
@@ -513,11 +484,7 @@ public sealed class PostgresReadAgreementTests
         restoring.DeleteWhere<Medium>(_ => true);
         await restoring.SaveChangesAsync();
         await new PostgresStore<Reel>(restoring, new ReelIdentity())
-            .Write(
-                changed,
-                [],
-                new Reads(new Dictionary<Guid, Guid>(), [])
-            );
+            .Write(changed, [], new Reads(new Dictionary<Guid, Guid>(), []));
         await restoring.SaveChangesAsync();
         var restored = await new StoredRows<Reel>(restoring)
             .ToArrayAsync();
@@ -561,11 +528,7 @@ public sealed class PostgresReadAgreementTests
         restoring.DeleteWhere<Post>(_ => true);
         await restoring.SaveChangesAsync();
         await new PostgresStore<Post>(restoring, new PostIdentity())
-            .Write(
-                changed,
-                [],
-                new Reads(new Dictionary<Guid, Guid>(), [])
-            );
+            .Write(changed, [], new Reads(new Dictionary<Guid, Guid>(), []));
         await restoring.SaveChangesAsync();
         var restored = await new StoredRows<Post>(restoring)
             .ToArrayAsync();
@@ -605,11 +568,7 @@ public sealed class PostgresReadAgreementTests
             session.Delete(photo);
         await session.SaveChangesAsync();
         await new PostgresStore<Photo>(session, new PhotoIdentity())
-            .Write(
-                photos,
-                [],
-                new Reads(new Dictionary<Guid, Guid>(), [])
-            );
+            .Write(photos, [], new Reads(new Dictionary<Guid, Guid>(), []));
         await session.SaveChangesAsync();
 
         Assert.Equal(
@@ -643,17 +602,11 @@ public sealed class PostgresReadAgreementTests
         var branch = new ExamplePostgresMemory(documents)
             .NewBranch();
         foreach (var post in posts)
-            await branch.Save(
-                new Comment(Guid.NewGuid(), post.PostId, user.UserId, "comment", DateTime.UnixEpoch)
-            );
+            await branch.Save(new Comment(Guid.NewGuid(), post.PostId, user.UserId, "comment", DateTime.UnixEpoch));
         foreach (var post in posts)
             await branch.Save(post);
         await branch.Save(user);
 
-        Assert.IsType<Committed>(
-            (
-                await branch.Commit()
-            ).Value
-        );
+        Assert.IsType<Committed>((await branch.Commit()).Value);
     }
 }

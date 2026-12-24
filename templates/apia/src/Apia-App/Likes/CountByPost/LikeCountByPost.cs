@@ -10,7 +10,5 @@ public sealed class LikeCountByPost(IRecall recall) : IUseCase<LikeCountByPost.W
     public sealed record Wish(Guid PostId);
 
     public Task<int> Run(Wish wish) =>
-        recall.Projection(
-            new CountQuery<Like>(like => like.PostId == wish.PostId)
-        );
+        recall.Projection(new CountQuery<Like>(like => like.PostId == wish.PostId));
 }

@@ -16,11 +16,7 @@ public sealed class DirectoryFileChangeSetTests
         ).FullName;
         var changeSet = new DirectoryFileChangeSet(
             directory,
-            new DirectoryGuard(
-                directory,
-                ".apia.visible",
-                new SemaphoreSlim(1, 1)
-            ),
+            new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1)),
             new FileCommitLog(directory)
         );
         var firstPath = Path.Combine(directory, "first.pending");
@@ -39,11 +35,7 @@ public sealed class DirectoryFileChangeSetTests
                 )
             ]
         );
-        changeSet.Stage(
-            [
-                new PendingMove(secondPath, blockedPath)
-            ]
-        );
+        changeSet.Stage([new PendingMove(secondPath, blockedPath)]);
         try { await changeSet.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         // Discarded, as after a commit that fails.
         await changeSet.Discard();
@@ -64,11 +56,7 @@ public sealed class DirectoryFileChangeSetTests
         ).FullName;
         var changeSet = new DirectoryFileChangeSet(
             directory,
-            new DirectoryGuard(
-                directory,
-                ".apia.visible",
-                new SemaphoreSlim(1, 1)
-            ),
+            new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1)),
             new FileCommitLog(directory)
         );
         var keptPath = Path.Combine(directory, "kept");
@@ -79,19 +67,10 @@ public sealed class DirectoryFileChangeSetTests
         ).FullName;
         await System.IO.File.WriteAllTextAsync(keptPath, "visible secret");
         await System.IO.File.WriteAllTextAsync(pendingPath, "next");
+        changeSet.Stage([new PendingMove(pendingPath, blockedPath)]);
         changeSet.Stage(
             [
-                new PendingMove(pendingPath, blockedPath)
-            ]
-        );
-        changeSet.Stage(
-            [
-                new Erasure(
-                    keptPath,
-                    8,
-                    6,
-                    new Readers(directory, "Kept", 1)
-                )
+                new Erasure(keptPath, 8, 6, new Readers(directory, "Kept", 1))
             ]
         );
         try { await changeSet.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
@@ -192,11 +171,7 @@ public sealed class DirectoryFileChangeSetTests
             await Assert.ThrowsAnyAsync<UnauthorizedAccessException>(() =>
                 new DirectoryFileChangeSet(
                     directory,
-                    new DirectoryGuard(
-                        directory,
-                        ".apia.visible",
-                        new SemaphoreSlim(1, 1)
-                    ),
+                    new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1)),
                     new FileCommitLog(directory)
                 ).Resume()
             );
@@ -225,9 +200,7 @@ public sealed class DirectoryFileChangeSetTests
         await Assert.ThrowsAsync<InvalidOperationException>(
             new DirectoryFileChangeSet(
                 directory,
-                new ProcessGuard(
-                    new SemaphoreSlim(1, 1)
-                ),
+                new ProcessGuard(new SemaphoreSlim(1, 1)),
                 new FileCommitLog(directory)
             ).Resume
         );
@@ -248,9 +221,7 @@ public sealed class DirectoryFileChangeSetTests
         await Record.ExceptionAsync(
             new DirectoryFileChangeSet(
                 directory,
-                new ProcessGuard(
-                    new SemaphoreSlim(1, 1)
-                ),
+                new ProcessGuard(new SemaphoreSlim(1, 1)),
                 new FileCommitLog(directory)
             ).Resume
         );
@@ -277,9 +248,7 @@ public sealed class DirectoryFileChangeSetTests
         );
         await new DirectoryFileChangeSet(
             directory,
-            new ProcessGuard(
-                new SemaphoreSlim(1, 1)
-            ),
+            new ProcessGuard(new SemaphoreSlim(1, 1)),
             new FileCommitLog(directory)
         ).Resume();
 
@@ -302,23 +271,14 @@ public sealed class DirectoryFileChangeSetTests
         );
         var changeSet = new DirectoryFileChangeSet(
             directory,
-            new ProcessGuard(
-                new SemaphoreSlim(1, 1)
-            ),
+            new ProcessGuard(new SemaphoreSlim(1, 1)),
             new FileCommitLog(directory)
         );
         // One change goes into the log, and more than it holds are merged.
         changeSet.Stage(
             Enumerable.Range(0, changeCount)
-                .Select<int, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(_ =>
-                    new EntitySave(
-                        directory,
-                        "Post",
-                        Guid.NewGuid(),
-                        Guid.NewGuid(),
-                        [(byte)'1']
-                    )
-                ).ToList()
+                .Select<int, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(_ => new EntitySave(directory, "Post", Guid.NewGuid(), Guid.NewGuid(), [(byte)'1']))
+                .ToList()
         );
         await Record.ExceptionAsync(changeSet.Publish);
 
@@ -343,23 +303,14 @@ public sealed class DirectoryFileChangeSetTests
         );
         var changeSet = new DirectoryFileChangeSet(
             directory,
-            new ProcessGuard(
-                new SemaphoreSlim(1, 1)
-            ),
+            new ProcessGuard(new SemaphoreSlim(1, 1)),
             new FileCommitLog(directory)
         );
         // One change goes into the log, and more than it holds are merged.
         changeSet.Stage(
             Enumerable.Range(0, changeCount)
-                .Select<int, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(_ =>
-                    new EntitySave(
-                        directory,
-                        "Post",
-                        Guid.NewGuid(),
-                        Guid.NewGuid(),
-                        [(byte)'1']
-                    )
-                ).ToList()
+                .Select<int, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(_ => new EntitySave(directory, "Post", Guid.NewGuid(), Guid.NewGuid(), [(byte)'1']))
+                .ToList()
         );
 
         await Assert.ThrowsAsync<InvalidOperationException>(changeSet.Publish);

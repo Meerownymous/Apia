@@ -8,97 +8,65 @@ public sealed class WarpTermsRuleTests
     [Fact]
     public void Rule_PassesAWarpMadeForTheTermsOfAQueryOfItsResult() =>
         Assert.Empty(
-            new ReportedIds(
-                new WarpTermsRule(),
-                new WarpSnippet("public sealed class FeedWarp() : Apia.Query.AggregateWarpEnvelope<FeedQuery.Terms, string>();")
-            )
+            new ReportedIds(new WarpTermsRule(), new WarpSnippet("public sealed class FeedWarp() : Apia.Query.AggregateWarpEnvelope<FeedQuery.Terms, string>();"))
         );
 
     [Fact]
     public void Rule_ReportsAWarpMadeForAQuery() =>
         Assert.Contains(
             "APIA6002",
-            new ReportedIds(
-                new WarpTermsRule(),
-                new WarpSnippet("public sealed class AllWarp() : Apia.Query.AggregateWarpEnvelope<AllQuery, string>();")
-            )
+            new ReportedIds(new WarpTermsRule(), new WarpSnippet("public sealed class AllWarp() : Apia.Query.AggregateWarpEnvelope<AllQuery, string>();"))
         );
 
     [Fact]
     public void Rule_PassesAWarpMadeForTheEmptyTermsOfAQuery() =>
         Assert.Empty(
-            new ReportedIds(
-                new WarpTermsRule(),
-                new WarpSnippet("public sealed class CountWarp() : Apia.Query.ProjectionWarpEnvelope<CountQuery.Terms, int>();")
-            )
+            new ReportedIds(new WarpTermsRule(), new WarpSnippet("public sealed class CountWarp() : Apia.Query.ProjectionWarpEnvelope<CountQuery.Terms, int>();"))
         );
 
     [Fact]
     public void Rule_ReportsAWarpOfAnotherResultThanItsQuery() =>
         Assert.Contains(
             "APIA6002",
-            new ReportedIds(
-                new WarpTermsRule(),
-                new WarpSnippet("public sealed class FeedWarp() : Apia.Query.AggregateWarpEnvelope<FeedQuery.Terms, int>();")
-            )
+            new ReportedIds(new WarpTermsRule(), new WarpSnippet("public sealed class FeedWarp() : Apia.Query.AggregateWarpEnvelope<FeedQuery.Terms, int>();"))
         );
 
     [Fact]
     public void Rule_ReportsAWarpMadeForAQueryThatDeclaresTerms() =>
         Assert.Contains(
             "APIA6002",
-            new ReportedIds(
-                new WarpTermsRule(),
-                new WarpSnippet("public sealed class FeedWarp() : Apia.Query.AggregateWarpEnvelope<FeedQuery, string>();")
-            )
+            new ReportedIds(new WarpTermsRule(), new WarpSnippet("public sealed class FeedWarp() : Apia.Query.AggregateWarpEnvelope<FeedQuery, string>();"))
         );
 
     [Fact]
     public void Rule_ReportsAWarpMadeForValuesOfNoQuery() =>
         Assert.Contains(
             "APIA6002",
-            new ReportedIds(
-                new WarpTermsRule(),
-                new WarpSnippet("public sealed class LimitWarp() : Apia.Query.AggregateWarpEnvelope<int, string>();")
-            )
+            new ReportedIds(new WarpTermsRule(), new WarpSnippet("public sealed class LimitWarp() : Apia.Query.AggregateWarpEnvelope<int, string>();"))
         );
 
     [Fact]
     public void Rule_ReportsAProjectionWarpMadeForTheTermsOfAnAggregate() =>
         Assert.Contains(
             "APIA6002",
-            new ReportedIds(
-                new WarpTermsRule(),
-                new WarpSnippet("public sealed class FeedWarp() : Apia.Query.ProjectionWarpEnvelope<FeedQuery.Terms, string>();")
-            )
+            new ReportedIds(new WarpTermsRule(), new WarpSnippet("public sealed class FeedWarp() : Apia.Query.ProjectionWarpEnvelope<FeedQuery.Terms, string>();"))
         );
 
     [Fact]
     public void Rule_PassesTheEnvelopeOfEveryWarp() =>
-        Assert.Empty(
-            new ReportedIds(
-                new WarpTermsRule(),
-                new WarpSnippet()
-            )
-        );
+        Assert.Empty(new ReportedIds(new WarpTermsRule(), new WarpSnippet()));
 
     [Fact]
     public void Rule_ReportsAWarpThatLeavesItsTermsOpen() =>
         Assert.Contains(
             "APIA6002",
-            new ReportedIds(
-                new WarpTermsRule(),
-                new WarpSnippet("public sealed class AnyWarp<TTerms>() : Apia.Query.AggregateWarpEnvelope<TTerms, string>();")
-            )
+            new ReportedIds(new WarpTermsRule(), new WarpSnippet("public sealed class AnyWarp<TTerms>() : Apia.Query.AggregateWarpEnvelope<TTerms, string>();"))
         );
 
     [Fact]
     public void Rule_PassesAnAbstractWarpThatLeavesItsTermsOpen() =>
         Assert.Empty(
-            new ReportedIds(
-                new WarpTermsRule(),
-                new WarpSnippet("public abstract class StringWarp<TTerms>() : Apia.Query.AggregateWarpEnvelope<TTerms, string>();")
-            )
+            new ReportedIds(new WarpTermsRule(), new WarpSnippet("public abstract class StringWarp<TTerms>() : Apia.Query.AggregateWarpEnvelope<TTerms, string>();"))
         );
 
     [Fact]
@@ -117,9 +85,6 @@ public sealed class WarpTermsRuleTests
     [Fact]
     public void Rule_PassesAGenericWarpMadeForTheTermsOfAGenericQuery() =>
         Assert.Empty(
-            new ReportedIds(
-                new WarpTermsRule(),
-                new WarpSnippet("public sealed class EntitiesWarp<T>() : Apia.Query.AggregateWarpEnvelope<EntitiesQuery<T>.Terms, T>();")
-            )
+            new ReportedIds(new WarpTermsRule(), new WarpSnippet("public sealed class EntitiesWarp<T>() : Apia.Query.AggregateWarpEnvelope<EntitiesQuery<T>.Terms, T>();"))
         );
 }

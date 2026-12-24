@@ -14,16 +14,7 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
 {
     /// <summary>A staging by the given identity, with nothing staged.</summary>
     public KeyedStaging(IIdentity<T> identity)
-        : this(
-            identity,
-            new StagedState(
-                new Dictionary<Guid, T>(),
-                new HashSet<Guid>(),
-                new Dictionary<Guid, Guid>(),
-                new HashSet<Guid>()
-            ),
-            new ShapeRememberingConditions<T>()
-        )
+        : this(identity, new StagedState(new Dictionary<Guid, T>(), new HashSet<Guid>(), new Dictionary<Guid, Guid>(), new HashSet<Guid>()), new ShapeRememberingConditions<T>())
     {
     }
 
@@ -213,9 +204,7 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
         private static async Task<IReadOnlyCollection<Changed>> StaleReads(Reads reads, IStore<T> store) =>
             new StaleIds(
                 reads,
-                await store.Versions(
-                    new ReadIds(reads)
-                )
+                await store.Versions(new ReadIds(reads))
             ).Select(id => new Changed(typeof(T), id))
                 .ToList();
     }

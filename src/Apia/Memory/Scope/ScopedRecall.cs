@@ -8,14 +8,10 @@ namespace Apia.Memory.Scope;
 public sealed class ScopedRecall(IRecall inner, IScopes scopes) : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
-        inner.Aggregate(
-            new ScopedAggregateQuery<T>(query, scopes)
-        );
+        inner.Aggregate(new ScopedAggregateQuery<T>(query, scopes));
 
     public Task<T> Projection<T>(IProjectionQuery<T> query) =>
-        inner.Projection(
-            new ScopedProjectionQuery<T>(query, scopes)
-        );
+        inner.Projection(new ScopedProjectionQuery<T>(query, scopes));
 
     public IEntities<T> Entities<T>() =>
         scopes.Scope<T>() is { Value: IScope<T> scope }

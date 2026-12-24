@@ -13,9 +13,7 @@ public sealed class WarpedTheoryMemoryBundle : TheoryData<ITheoryMemory>
         foreach (var memory in
             new TheoryMemoryBundle(
                 new EmptyWarps()
-                    .With(
-                        new GivenPostCountWarp(7)
-                    )
+                    .With(new GivenPostCountWarp(7))
             ).AsEnumerable<ITheoryMemory>()
         )
             Add(memory);

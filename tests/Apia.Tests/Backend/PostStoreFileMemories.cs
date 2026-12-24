@@ -52,12 +52,5 @@ public sealed class PostStoreFileMemories : IFreshMemories
 
     /// <summary>The given change staging stores, extended by a file store of posts in their own folder, read beside each other.</summary>
     private static IChangeStagingStores<IFileChangeSet> WithPostStore(string folder, IChangeStagingStores<IFileChangeSet> changeStagingStores) =>
-        changeStagingStores.With(changeSet =>
-            new FileStore<Post>(
-                new IdVerifyingIdentity<Post>(new ExampleIdentities()),
-                changeSet,
-                new SharedDirectoryGuard(folder, ".posts.readers"),
-                new IndexedEntityFiles<Post>(folder, new SystemTextEntityJson<Post>())
-            )
-        );
+        changeStagingStores.With(changeSet => new FileStore<Post>(new IdVerifyingIdentity<Post>(new ExampleIdentities()), changeSet, new SharedDirectoryGuard(folder, ".posts.readers"), new IndexedEntityFiles<Post>(folder, new SystemTextEntityJson<Post>())));
 }

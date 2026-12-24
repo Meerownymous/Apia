@@ -10,11 +10,7 @@ namespace Apia.File;
 
 /// <summary>An index of the ids of entities, sorted and of a fixed width.</summary>
 public sealed class SortedIdIndex(string directory, string entity)
-    : IdIndexEnvelope(
-        ids => Places(directory, entity, ids),
-        () => Entities(directory, entity),
-        (changes, sequence, waitingSequence) => MergeSteps(directory, entity, changes, sequence, waitingSequence)
-    )
+    : IdIndexEnvelope(ids => Places(directory, entity, ids), () => Entities(directory, entity), (changes, sequence, waitingSequence) => MergeSteps(directory, entity, changes, sequence, waitingSequence))
 {
     // The digits of the widest long, of the widest int and of an id.
     private const int LONG_DIGITS = 19;
@@ -192,11 +188,7 @@ public sealed class SortedIdIndex(string directory, string entity)
                     var runBytes = Room(room, run.Length);
                     await Fill(entity, held, run.Offset, runBytes);
                     foreach (var (place, body) in Sliced(places, run, runBytes))
-                        yield return new StoredEntity(
-                            place.Id,
-                            new StoredPlace(bodies, place.Version, place.Offset, place.Length),
-                            body
-                        );
+                        yield return new StoredEntity(place.Id, new StoredPlace(bodies, place.Version, place.Offset, place.Length), body);
                 }
             }
         }
@@ -417,9 +409,7 @@ public sealed class SortedIdIndex(string directory, string entity)
             if (runs.Count > 0 && Adjoins(runs[^1], place.Offset, place.Length + 1))
                 runs[^1] = Extended(runs[^1], place.Length + 1);
             else
-                runs.Add(
-                    new StoredRun(place.Offset, place.Length + 1, at, 1)
-                );
+                runs.Add(new StoredRun(place.Offset, place.Length + 1, at, 1));
         return runs;
     }
 
@@ -451,10 +441,7 @@ public sealed class SortedIdIndex(string directory, string entity)
             changes.TryGetNonEnumeratedCount(out var count) ? count : 0
         );
         foreach (var change in changes)
-            change.Switch(
-                saved => latestBodies[saved.Id] = new FreshBody(saved.Id, saved.Version, saved.Body),
-                removed => latestBodies[removed.Id] = new None(typeof(FreshBody))
-            );
+            change.Switch(saved => latestBodies[saved.Id] = new FreshBody(saved.Id, saved.Version, saved.Body), removed => latestBodies[removed.Id] = new None(typeof(FreshBody)));
         // An id compares as its 32 hexadecimal digits do, so the ids sort in index order before they are spelled.
         return latestBodies
             .OrderBy(change => change.Key)
@@ -780,9 +767,7 @@ public sealed class SortedIdIndex(string directory, string entity)
     private static void Spell(string entity, Span<byte> into, [InterpolatedStringHandlerArgument(nameof(into))] ref Utf8.TryWriteInterpolatedStringHandler text)
     {
         if (!Utf8.TryWrite(into, ref text, out var writtenBytes) || writtenBytes != into.Length)
-            throw new InvalidOperationException(
-                $"A line of the index of {entity} came out at {writtenBytes} bytes where it takes {into.Length}."
-            );
+            throw new InvalidOperationException($"A line of the index of {entity} came out at {writtenBytes} bytes where it takes {into.Length}.");
     }
 
     /// <summary>Appends an entity's bytes as a line of its own.</summary>

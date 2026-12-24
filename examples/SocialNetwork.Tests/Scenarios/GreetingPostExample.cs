@@ -12,11 +12,5 @@ public sealed class GreetingPostExample(Guid postId, Guid authorId, Audience aud
     }
 
     public Post Entity() =>
-        new(
-            postId,
-            authorId,
-            "Hello",
-            new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
-            audience
-        );
+        new(postId, authorId, "Hello", new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc), audience);
 }

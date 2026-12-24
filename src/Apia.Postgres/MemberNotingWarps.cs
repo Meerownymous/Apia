@@ -22,19 +22,11 @@ public sealed class MemberNotingWarps(
 {
     // A warp reads past the stores, so its entities take their members before Marten maps them.
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>
-        inner.Value.Results(
-            query,
-            recall,
-            new MemberNotingScopes(blueprint, idMembers, indexMembers, scopes)
-        );
+        inner.Value.Results(query, recall, new MemberNotingScopes(blueprint, idMembers, indexMembers, scopes));
 
     // A warp reads past the stores, so its entities take their members before Marten maps them.
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IScopes scopes) =>
-        inner.Value.Result(
-            query,
-            recall,
-            new MemberNotingScopes(blueprint, idMembers, indexMembers, scopes)
-        );
+        inner.Value.Result(query, recall, new MemberNotingScopes(blueprint, idMembers, indexMembers, scopes));
 
     /// <summary>The given scopes, noting the id member and the index members of every entity asked for.</summary>
     private sealed class MemberNotingScopes(

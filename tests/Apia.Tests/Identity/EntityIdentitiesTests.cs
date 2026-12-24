@@ -14,9 +14,8 @@ public sealed class EntityIdentitiesTests
 
         Assert.Equal(
             user.UserId,
-            new IdVerifyingIdentity<User>(
-                new EntityIdentities<User>(each => each.UserId)
-            ).Of(user)
+            new IdVerifyingIdentity<User>(new EntityIdentities<User>(each => each.UserId))
+                .Of(user)
         );
     }
 
@@ -51,10 +50,7 @@ public sealed class EntityIdentitiesTests
     {
         var identities = new EntityIdentities<User>(user => user.UserId);
 
-        Assert.Equal(
-            identities.Identity<User>(),
-            identities.Identity<User>()
-        );
+        Assert.Equal(identities.Identity<User>(), identities.Identity<User>());
     }
 
     [Fact]

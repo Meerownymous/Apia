@@ -27,9 +27,7 @@ public sealed class EntityCountTests
         Assert.Equal(
             1,
             await memory.Recall()
-                .Projection(
-                    new CountQuery<Post>(post => post.AuthorId == author, post => post.LikeCount > 3)
-                )
+                .Projection(new CountQuery<Post>(post => post.AuthorId == author, post => post.LikeCount > 3))
         );
     }
 
@@ -91,12 +89,9 @@ public sealed class EntityCountTests
 
         Assert.Equal(
             1,
-            await memory.Scoped(
-                new OwnerScopes<Post>(post => post.AuthorId, author)
-            ).Recall()
-                .Projection(
-                    new CountQuery<Post>(post => post.LikeCount > 3)
-                )
+            await memory.Scoped(new OwnerScopes<Post>(post => post.AuthorId, author))
+                .Recall()
+                .Projection(new CountQuery<Post>(post => post.LikeCount > 3))
         );
     }
 
@@ -115,10 +110,7 @@ public sealed class EntityCountTests
         Assert.Equal(
             1,
             await memory.Scoped(
-                new EntityScopes<Post>(
-                    post => post.AuthorId == author,
-                    () => new None(typeof(Post))
-                )
+                new EntityScopes<Post>(post => post.AuthorId == author, () => new None(typeof(Post)))
             ).Recall()
                 .Projection(new CountQuery<Post>())
         );
@@ -133,9 +125,7 @@ public sealed class EntityCountTests
             branch.Save<IBlob<Poster>>(
                 new AsBlob<Poster>(
                     new Poster(Guid.NewGuid(), "Night"),
-                    new GivenContent(
-                        new MemoryStream([1, 2])
-                    )
+                    new GivenContent(new MemoryStream([1, 2]))
                 )
             )
         );
@@ -161,9 +151,7 @@ public sealed class EntityCountTests
         Assert.Equal(
             1,
             await memory.Recall()
-                .Projection(
-                    new CountQuery<Post>(post => post.Content.ToUpper() == "LIKED")
-                )
+                .Projection(new CountQuery<Post>(post => post.Content.ToUpper() == "LIKED"))
         );
     }
 
@@ -173,9 +161,7 @@ public sealed class EntityCountTests
         Assert.ThrowsAsync<InvalidOperationException>(() =>
             memories.Memory(new EmptyWarps())
                 .Recall()
-                .Projection(
-                    new CountQuery<Post>(post => post.Content.ToUpper() == "LIKED")
-                )
+                .Projection(new CountQuery<Post>(post => post.Content.ToUpper() == "LIKED"))
         );
 
     [SkippableTheory]
@@ -191,9 +177,8 @@ public sealed class EntityCountTests
 
         Assert.Equal(
             1,
-            await memory.Scoped(
-                new EntityScopes<Post>(post => post.Content.ToUpper() == "MINE")
-            ).Recall()
+            await memory.Scoped(new EntityScopes<Post>(post => post.Content.ToUpper() == "MINE"))
+                .Recall()
                 .Projection(new CountQuery<Post>())
         );
     }
@@ -203,9 +188,8 @@ public sealed class EntityCountTests
     public Task Result_ThrowsWithinAScopeOutsideTheLanguage_WhereTheEntityForbidsIt(IFreshMemories memories) =>
         Assert.ThrowsAsync<InvalidOperationException>(() =>
             memories.Memory(new EmptyWarps())
-                .Scoped(
-                    new MethodCallingAuthorScopes(Guid.NewGuid())
-                ).Recall()
+                .Scoped(new MethodCallingAuthorScopes(Guid.NewGuid()))
+                .Recall()
                 .Projection(new CountQuery<Post>())
         );
 }

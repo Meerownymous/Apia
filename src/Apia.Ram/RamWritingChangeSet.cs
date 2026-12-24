@@ -5,9 +5,7 @@ public sealed class RamWritingChangeSet : WritingChangeSetEnvelope
 {
     /// <summary>A change set with nothing staged.</summary>
     public RamWritingChangeSet()
-        : this(
-            new List<IWriting>()
-        )
+        : this(new List<IWriting>())
     {
     }
 

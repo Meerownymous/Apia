@@ -68,10 +68,8 @@ public sealed class FollowCreationTests
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
         var grace = new Member(Guid.NewGuid(), "grace");
-        await new Scenario(
-            new Seed<Member>(ada),
-            new Seed<Member>(grace)
-        ).Plant(memory);
+        await new Scenario(new Seed<Member>(ada), new Seed<Member>(grace))
+            .Plant(memory);
         var creation = new FollowCreation(
             memory.Scoped(new SocialGraphScopes())
                 .Memorizing()
@@ -188,10 +186,8 @@ public sealed class FollowCreationTests
                     .Memorizing()
                     .RacingUseCase(memorizing => new FollowCreation(memorizing))
                     .Run(_ =>
-                        Enumerable.Repeat(
-                            new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId),
-                            RACERS
-                        ).ToList()
+                        Enumerable.Repeat(new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId), RACERS)
+                            .ToList()
                     )
             ).Select(outcomes => outcomes.Count(outcome => outcome.Match(follow => true, _ => false, _ => false, _ => false)))
                 .Distinct()

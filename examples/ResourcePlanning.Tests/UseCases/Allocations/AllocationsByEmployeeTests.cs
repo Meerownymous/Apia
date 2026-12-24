@@ -20,12 +20,8 @@ public sealed class AllocationsByEmployeeTests
         var monday = new DateOnly(2026, 3, 2);
         var wednesday = monday.AddDays(2);
         var friday = monday.AddDays(4);
-        await new Seed<Employee>(
-            ada,
-            new BelongingAllocation(wednesday, friday, 20),
-            new BelongingAllocation(friday, friday, 30),
-            new BelongingAllocation(monday, friday, 10)
-        ).Plant(memory);
+        await new Seed<Employee>(ada, new BelongingAllocation(wednesday, friday, 20), new BelongingAllocation(friday, friday, 30), new BelongingAllocation(monday, friday, 10))
+            .Plant(memory);
 
         Assert.Equal(
             [monday, wednesday, friday],
@@ -45,24 +41,15 @@ public sealed class AllocationsByEmployeeTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(
-                ada,
-                new BelongingAllocation(monday, friday, 60)
-            ),
-            new Seed<Employee>(
-                new Employee(Guid.NewGuid(), "Grace"),
-                new BelongingTeam(Guid.NewGuid()),
-                new BelongingAllocation(monday, friday, 30)
-            )
+            new Seed<Employee>(ada, new BelongingAllocation(monday, friday, 60)),
+            new Seed<Employee>(new Employee(Guid.NewGuid(), "Grace"), new BelongingTeam(Guid.NewGuid()), new BelongingAllocation(monday, friday, 30))
         ).Plant(memory);
 
         Assert.Equal(
             [60],
             (
-                await memory.ScopedUseCase(
-                    wish => wish.ViewerId,
-                    scopedMemory => new AllocationsByEmployee(scopedMemory.Recall())
-                ).Run(new(ada.EmployeeId, ada.EmployeeId))
+                await memory.ScopedUseCase(wish => wish.ViewerId, scopedMemory => new AllocationsByEmployee(scopedMemory.Recall()))
+                    .Run(new(ada.EmployeeId, ada.EmployeeId))
             ).Select(allocation => allocation.CapacityPercent)
         );
     }
@@ -77,24 +64,15 @@ public sealed class AllocationsByEmployeeTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(
-                ada,
-                new BelongingAllocation(monday, friday, 60)
-            ),
-            new Seed<Employee>(
-                grace,
-                new BelongingTeam(Guid.NewGuid()),
-                new BelongingAllocation(monday, friday, 30)
-            )
+            new Seed<Employee>(ada, new BelongingAllocation(monday, friday, 60)),
+            new Seed<Employee>(grace, new BelongingTeam(Guid.NewGuid()), new BelongingAllocation(monday, friday, 30))
         ).Plant(memory);
 
         Assert.Equal(
             [],
             (
-                await memory.ScopedUseCase(
-                    wish => wish.ViewerId,
-                    scopedMemory => new AllocationsByEmployee(scopedMemory.Recall())
-                ).Run(new(ada.EmployeeId, grace.EmployeeId))
+                await memory.ScopedUseCase(wish => wish.ViewerId, scopedMemory => new AllocationsByEmployee(scopedMemory.Recall()))
+                    .Run(new(ada.EmployeeId, grace.EmployeeId))
             ).Select(allocation => allocation.CapacityPercent)
         );
     }
@@ -109,24 +87,15 @@ public sealed class AllocationsByEmployeeTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(
-                ada,
-                new BelongingAllocation(monday, friday, 60)
-            ),
-            new Seed<Employee>(
-                new Employee(Guid.NewGuid(), "Grace"),
-                new BelongingTeam(managerId),
-                new BelongingAllocation(monday, friday, 30)
-            )
+            new Seed<Employee>(ada, new BelongingAllocation(monday, friday, 60)),
+            new Seed<Employee>(new Employee(Guid.NewGuid(), "Grace"), new BelongingTeam(managerId), new BelongingAllocation(monday, friday, 30))
         ).Plant(memory);
 
         Assert.Equal(
             [60],
             (
-                await memory.ScopedUseCase(
-                    wish => wish.ViewerId,
-                    scopedMemory => new AllocationsByEmployee(scopedMemory.Recall())
-                ).Run(new(managerId, ada.EmployeeId))
+                await memory.ScopedUseCase(wish => wish.ViewerId, scopedMemory => new AllocationsByEmployee(scopedMemory.Recall()))
+                    .Run(new(managerId, ada.EmployeeId))
             ).Select(allocation => allocation.CapacityPercent)
         );
     }

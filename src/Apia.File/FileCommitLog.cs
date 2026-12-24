@@ -43,9 +43,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
             directory,
             new KnownLog(
                 new SemaphoreSlim(1, 1),
-                new StrongBox<OneOf<LogState, None>>(
-                    new None(typeof(LogState))
-                ),
+                new StrongBox<OneOf<LogState, None>>(new None(typeof(LogState))),
                 new StrongBox<(string, long)>((string.Empty, 0))
             )
         )
@@ -53,12 +51,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
     }
 
     private FileCommitLog(string directory, KnownLog known)
-        : base(
-            () => State(directory, known),
-            (basis, changes, waitingSteps) => Append(directory, known, basis, changes, waitingSteps),
-            () => Flush(directory, known),
-            (basis, sequence) => Successor(directory, basis, sequence)
-        )
+        : base(() => State(directory, known), (basis, changes, waitingSteps) => Append(directory, known, basis, changes, waitingSteps), () => Flush(directory, known), (basis, sequence) => Successor(directory, basis, sequence))
     {
     }
 
@@ -154,12 +147,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
     private static void Write(string directory, LogState basis, byte[] frame)
     {
         Directory.CreateDirectory(directory);
-        using var log = System.IO.File.OpenHandle(
-            basis.Log,
-            FileMode.OpenOrCreate,
-            FileAccess.ReadWrite,
-            FileShare.ReadWrite | FileShare.Delete
-        );
+        using var log = System.IO.File.OpenHandle(basis.Log, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
         try
         {
             // What lies behind the state is a frame that a crash has cut.
@@ -369,12 +357,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
             ? Opened(
                 bytes.AsSpan((int)at, FRAME_HEAD_BYTES),
                 at
-            ).Match(
-                frame => bytes.Length - at >= FRAME_HEAD_BYTES + frame.BodyLength + FRAME_TAIL_BYTES
-                    ? OneOf<FrameSpan, None>.FromT0(frame)
-                    : new None(typeof(FrameSpan)),
-                none => none
-            )
+            ).Match(frame => bytes.Length - at >= FRAME_HEAD_BYTES + frame.BodyLength + FRAME_TAIL_BYTES ? OneOf<FrameSpan, None>.FromT0(frame) : new None(typeof(FrameSpan)), none => none)
             : new None(typeof(FrameSpan));
 
     /// <summary>The frame a head spells at this offset, or <see cref="None"/> where the bytes spell no head.</summary>
@@ -395,19 +378,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
     /// The frame of these numbers, or <see cref="None"/> where one spells no number or the length is too great.
     /// </summary>
     private static OneOf<FrameSpan, None> Spelled(OneOf<long, None> sequence, OneOf<long, None> length, long at) =>
-        sequence.Match(
-            sequence =>
-                length.Match(
-                    bytes =>
-                        bytes <= int.MaxValue
-                            ? OneOf<FrameSpan, None>.FromT0(
-                                new FrameSpan(at, sequence, (int)bytes)
-                            )
-                            : new None(typeof(FrameSpan)),
-                    none => none
-                ),
-            none => none
-        );
+        sequence.Match(sequence => length.Match(bytes => bytes <= int.MaxValue ? OneOf<FrameSpan, None>.FromT0(new FrameSpan(at, sequence, (int)bytes)) : new None(typeof(FrameSpan)), none => none), none => none);
 
     /// <summary>Whether the checksum at the tail of this frame holds.</summary>
     private static bool ChecksumHolds(byte[] bytes, FrameSpan frame) =>
@@ -541,14 +512,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
     {
         var logs = state.EntityLogs.ToBuilder();
         foreach (var change in frame.Changes)
-            logs[Path.Combine(change.Folder, change.Name)] = Changed(
-                logs,
-                change.Folder,
-                change.Name,
-                frame.Sequence,
-                change.Id,
-                change.Entry
-            );
+            logs[Path.Combine(change.Folder, change.Name)] = Changed(logs, change.Folder, change.Name, frame.Sequence, change.Id, change.Entry);
         return state with
         {
             Sequence = frame.Sequence,
@@ -614,9 +578,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
                 removed =>
                     body.Write(
                         WithLineBreak(
-                            format.Line(
-                                ["R", removed.Directory, removed.Name, $"{removed.Id:N}"]
-                            )
+                            format.Line(["R", removed.Directory, removed.Name, $"{removed.Id:N}"])
                         )
                     )
             );

@@ -11,10 +11,8 @@ public sealed class PlantableEnvelopeTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Plant_SavesWhatTheEnvelopeWraps(ITheoryMemory backend)
     {
-        var memory = new JoinedBlueprint(
-            new EntityBlueprint<User>(user => user.UserId),
-            new EntityBlueprint<Post>(post => post.PostId)
-        ).In(backend);
+        var memory = new JoinedBlueprint(new EntityBlueprint<User>(user => user.UserId), new EntityBlueprint<Post>(post => post.PostId))
+            .In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
         await new GreetingUser(ada)
             .Plant(memory);
@@ -31,16 +29,11 @@ public sealed class PlantableEnvelopeTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Stage_LeavesTheCommitToTheCaller(ITheoryMemory backend)
     {
-        var memory = new JoinedBlueprint(
-            new EntityBlueprint<User>(user => user.UserId),
-            new EntityBlueprint<Post>(post => post.PostId)
-        ).In(backend);
+        var memory = new JoinedBlueprint(new EntityBlueprint<User>(user => user.UserId), new EntityBlueprint<Post>(post => post.PostId))
+            .In(backend);
         var userId = Guid.NewGuid();
-        await new GreetingUser(
-            new User(userId, "Ada")
-        ).Stage(
-            memory.NewBranch()
-        );
+        await new GreetingUser(new User(userId, "Ada"))
+            .Stage(memory.NewBranch());
 
         Assert.True(
             await memory.Entities<User>()

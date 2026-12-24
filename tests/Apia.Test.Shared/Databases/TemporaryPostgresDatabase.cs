@@ -26,12 +26,7 @@ public sealed class TemporaryPostgresDatabase : TemporaryDatabaseEnvelope
             () =>
             {
                 Execute(server.Value, $"create database {name.Value}");
-                Environment.SetEnvironmentVariable(
-                    variable,
-                    server.Value.Length == 0
-                        ? string.Empty
-                        : new NpgsqlConnectionStringBuilder(server.Value) { Database = name.Value }.ConnectionString
-                );
+                Environment.SetEnvironmentVariable(variable, server.Value.Length == 0 ? string.Empty : new NpgsqlConnectionStringBuilder(server.Value) { Database = name.Value }.ConnectionString);
             },
             () =>
             {
@@ -46,9 +41,7 @@ public sealed class TemporaryPostgresDatabase : TemporaryDatabaseEnvelope
     {
         if (server.Length > 0)
         {
-            using var source = NpgsqlDataSource.Create(
-                new NpgsqlConnectionStringBuilder(server) { Pooling = false }
-            );
+            using var source = NpgsqlDataSource.Create(new NpgsqlConnectionStringBuilder(server) { Pooling = false });
             using var command = source.CreateCommand(statement);
             command.ExecuteNonQuery();
         }

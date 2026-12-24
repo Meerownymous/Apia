@@ -16,10 +16,8 @@ public sealed class FollowerCountByMemberTests
     {
         var memory = memories.Memory();
         var adaId = Guid.NewGuid();
-        await new Scenario(
-            new Seed<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), adaId)),
-            new Seed<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), adaId))
-        ).Plant(memory);
+        await new Scenario(new Seed<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), adaId)), new Seed<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), adaId)))
+            .Plant(memory);
 
         Assert.Equal(
             2,

@@ -11,12 +11,7 @@ namespace Apia.Memory;
 /// entity and the text's place.
 /// </summary>
 public sealed class TextVerifyingMemory(IMemory inner)
-    : MemoryEnvelope(() =>
-        new AsMemory(
-            inner.Recall(),
-            new TextVerifyingMemorizing(inner.Memorizing())
-        )
-    )
+    : MemoryEnvelope(() => new AsMemory(inner.Recall(), new TextVerifyingMemorizing(inner.Memorizing())))
 {
     /// <summary>The given memorizing, whose branches take storable texts alone.</summary>
     private sealed class TextVerifyingMemorizing : MemorizingEnvelope

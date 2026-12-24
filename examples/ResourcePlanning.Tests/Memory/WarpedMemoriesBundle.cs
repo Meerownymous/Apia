@@ -11,9 +11,7 @@ public sealed class WarpedMemoriesBundle()
     : EnumerableEnvelope<object[]>(
         new FreshMemoriesPerBackend(
             new EmptyWarps()
-                .With(
-                    new GivenPeakLoadsWarp(WARPED_PEAK_LOAD_PERCENT)
-                ),
+                .With(new GivenPeakLoadsWarp(WARPED_PEAK_LOAD_PERCENT)),
             new DepartmentBlueprint()
         )
     )

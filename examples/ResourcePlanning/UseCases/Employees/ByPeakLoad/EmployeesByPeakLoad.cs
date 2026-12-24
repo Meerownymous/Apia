@@ -11,9 +11,8 @@ public sealed class EmployeesByPeakLoad(IRecall recall)
         var employees = await recall.Entities<Employee>()
             .All()
             .ToDictionaryAsync(employee => employee.EmployeeId);
-        return await recall.Aggregate(
-            new PeakLoadsQuery(employees.Keys, wish.FirstDay, wish.LastDay)
-        ).Select(peakLoad => new EmployeeAndPeakLoad(employees[peakLoad.EmployeeId], peakLoad))
+        return await recall.Aggregate(new PeakLoadsQuery(employees.Keys, wish.FirstDay, wish.LastDay))
+            .Select(peakLoad => new EmployeeAndPeakLoad(employees[peakLoad.EmployeeId], peakLoad))
             .OrderByDescending(loadedEmployee => loadedEmployee.PeakLoad.CapacityPercent)
             .ThenBy(loadedEmployee => loadedEmployee.Employee.Name)
             .ToListAsync();
