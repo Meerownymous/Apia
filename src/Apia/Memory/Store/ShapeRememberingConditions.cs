@@ -46,7 +46,10 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             lifted.Select(each => each.Constant.Value)
                 .ToArray()
         );
-        return entity => shape.Current.Value(values, entity);
+        // StrongBox declares its value as maybe missing, and this one always has one.
+#pragma warning disable STRICT1024
+        return entity => shape.Current.Value!(values, entity);
+#pragma warning restore STRICT1024
     }
 
     /// <summary>The shape of the condition, kept where there is room for it.</summary>
