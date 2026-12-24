@@ -16,20 +16,16 @@ container made before.
 
 ## Postgres is skipped unless a database is running
 
-`APIA_POSTGRES_CONNECTION` names the database the Postgres third of the contract suite runs against.
-Where it is unset, that third reports as skipped by name, which is the design the
-[readme's Testing section](../../README.md#testing) describes. Say which backends a local run actually
-covered.
+`APIA_POSTGRES_CONNECTION` names the server the Postgres tests run against. Where it is unset, these tests report as
+skipped, each by name. Say which backends a local run covered.
 
 Every run works in a database of its own, `apia_run_<guid>`, made on that server before the first test and
 dropped behind the last one (`OwnDatabaseTestFramework`). The user in the connection string therefore needs the right
 to create databases. A run that is killed leaves its database behind.
 
-A sandboxed session cannot start one: the docker socket is denied, and `colima start` needs to bind
-ports and create a VM. The user can, from their own terminal, and the harness asks nothing more of the
-database than a reachable server — `PostgresBackend` sets `AutoCreateSchemaObjects` and gives every
-memory a schema of its own, so a throwaway container is enough. Hand them these, which mirror CI's
-service exactly:
+A sandboxed session cannot start a server: it has no access to the docker socket, and `colima start` binds ports and
+creates a VM. The user can start one from their own terminal. A throwaway container is enough, for every memory of the
+tests creates a schema of its own. Hand the user these commands, which match the service of CI:
 
 ```bash
 colima start
@@ -43,8 +39,7 @@ docker run -d --name apia-pg -p 5432:5432 -e POSTGRES_USER=apia -e POSTGRES_PASS
 APIA_POSTGRES_CONNECTION='Host=localhost;Port=5432;Database=apia;Username=apia;Password=apia' dotnet test tests/Apia.Tests
 ```
 
-A run that reports `53300: sorry, too many clients already` has run the server out of connections.
-Every memory in the suite brings a Marten store with a pool of its own, and
-a stock `postgres:16` takes a hundred clients in all. `PostgresBackend` bounds each pool and prunes its
-idle connections within the second, which is what keeps the concurrent cases inside that budget — a new
-case that releases many branches at once is the thing to look at when the message returns.
+A run that reports `53300: sorry, too many clients already` has used up the connections of the server. A stock
+`postgres:16` takes a hundred clients, and every memory of the suite has a pool of its own. `FreshPostgresMemories`
+keeps each pool to 12 connections and closes idle ones after a second; `PostgresTheoryMemory` keeps it to 4. If the
+message returns, look first at a new test that releases many branches at once.
