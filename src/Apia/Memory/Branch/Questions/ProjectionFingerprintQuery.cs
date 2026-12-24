@@ -1,12 +1,14 @@
+using Apia.Identity;
 using Apia.Query;
 
 namespace Apia.Memory.Branch.Questions;
 
 /// <summary>A query for the fingerprint of the given query's result; it prints as that query does.</summary>
-public sealed class ProjectionFingerprintQuery<T>(IProjectionQuery<T> query)
+public sealed class ProjectionFingerprintQuery<T>(IProjectionQuery<T> query, IIdentity<T> identity)
     : ProjectionQueryEnvelope<UInt128>(recall =>
         new AggregateFingerprintQuery<T>(
-            new AsAggregateQuery<T>(_ => Single(query, recall))
+            new AsAggregateQuery<T>(_ => Single(query, recall)),
+            identity
         ).Result(recall)
     )
 {

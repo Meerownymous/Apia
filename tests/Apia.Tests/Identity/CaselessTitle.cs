@@ -1,0 +1,13 @@
+namespace Apia.Tests.Identity;
+
+/// <summary>A title that equals another one whatever the case of their letters.</summary>
+// It stands for a result an app writes with an equality of its own.
+#pragma warning disable STRICT1003, STRICT1009
+public record CaselessTitle(string Title)
+#pragma warning restore STRICT1003, STRICT1009
+{
+    public virtual bool Equals(CaselessTitle? other) =>
+        other is { } given && given.Title.Equals(Title, StringComparison.OrdinalIgnoreCase);
+
+    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Title);
+}

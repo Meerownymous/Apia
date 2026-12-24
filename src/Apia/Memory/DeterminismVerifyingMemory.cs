@@ -128,35 +128,10 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
             return (first, second);
         }
 
-        /// <summary>Whether both answers show the same values, or the first shows none.</summary>
-        private static async Task<bool> AnswersAgree<T>(List<T> first, List<T> second, IRecall recall) =>
-            AreSameInstances(first, second)
-                || await FingerprintsAgree(first, second, recall);
-
-        /// <summary>Whether both answers hold the very instances, in the same order.</summary>
-        private static bool AreSameInstances<T>(List<T> first, List<T> second) =>
-            first.Count == second.Count
-                && first
-                    .Zip(second)
-                    .All(pair => ReferenceEquals(pair.First, pair.Second));
-
-        /// <summary>
-        /// Whether the fingerprints of both answers are equal, or the first differs from its own repeat.
-        /// </summary>
-        private static async Task<bool> FingerprintsAgree<T>(List<T> first, List<T> second, IRecall recall)
-        {
-            var firstFingerprint = await Fingerprint(first, recall);
-            var secondFingerprint = await Fingerprint(second, recall);
-            // An answer that shows no values gets a fresh fingerprint each time, so one that differs from itself says nothing.
-            return firstFingerprint == secondFingerprint
-                || firstFingerprint != await Fingerprint(first, recall);
-        }
-
-        /// <summary>The fingerprint of the results, the same in whatever order they come.</summary>
-        private static Task<UInt128> Fingerprint<T>(List<T> results, IRecall recall) =>
-            new AggregateFingerprintQuery<T>(
-                new AsAggregateQuery<T>(_ => results.ToAsyncEnumerable())
-            ).Result(recall);
+        /// <summary>Whether both answers are equal, or one of them may hide a value.</summary>
+        private static Task<bool> AnswersAgree<T>(List<T> first, List<T> second, IRecall recall) =>
+            new EqualAnswersQuery<T>(first, second, () => true)
+                .Result(recall);
 
         /// <summary>The message of a query whose two answers differ.</summary>
         private static string DifferingAnswersMessage(object query) =>

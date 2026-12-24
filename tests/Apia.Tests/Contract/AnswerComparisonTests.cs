@@ -751,4 +751,106 @@ public sealed class AnswerComparisonTests
 
         Assert.All(outcomes, outcome => Assert.IsType<Stale>(outcome));
     }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStale_WhenOnlyAnIgnoredMemberOfTheAnswerChanged(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var askingBranch = memory.NewBranch();
+        await askingBranch.Recall()
+            .Projection(
+                new AuthorPopularityQuery(author)
+            );
+        var otherBranch = memory.NewBranch();
+        await otherBranch.Save(
+            new Post(Guid.NewGuid(), author, "a liked thought", 3, DateTime.UtcNow)
+        );
+        await otherBranch.Commit();
+        await askingBranch.Save(
+            new User(author, "Ada")
+        );
+
+        Assert.True(
+            await askingBranch.Commit()
+                .Match(_ => false, stale => true)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsCommitted_WhenAnIgnoredMemberOfTheAnswerStayedAsItWas(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var author = Guid.NewGuid();
+        var askingBranch = memory.NewBranch();
+        await askingBranch.Recall()
+            .Projection(
+                new AuthorPopularityQuery(author)
+            );
+        var otherBranch = memory.NewBranch();
+        await otherBranch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "a liked thought", 3, DateTime.UtcNow)
+        );
+        await otherBranch.Commit();
+        await askingBranch.Save(
+            new User(author, "Ada")
+        );
+
+        Assert.True(
+            await askingBranch.Commit()
+                .Match(committed => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsCommitted_WhenTheAnswerStayedEqualByAnEqualityOfItsOwn(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var askingBranch = memory.NewBranch();
+        await askingBranch.Recall()
+            .Projection(
+                new LikeLevelQuery()
+            );
+        var otherBranch = memory.NewBranch();
+        await otherBranch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "a liked thought", 3, DateTime.UtcNow)
+        );
+        await otherBranch.Commit();
+        await askingBranch.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+
+        Assert.True(
+            await askingBranch.Commit()
+                .Match(committed => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_ReportsStale_WhenTheAnswerChangedByAnEqualityOfItsOwn(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var askingBranch = memory.NewBranch();
+        await askingBranch.Recall()
+            .Projection(
+                new LikeLevelQuery()
+            );
+        var otherBranch = memory.NewBranch();
+        await otherBranch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "a liked thought", 30, DateTime.UtcNow)
+        );
+        await otherBranch.Commit();
+        await askingBranch.Save(
+            new User(Guid.NewGuid(), "Ada")
+        );
+
+        Assert.True(
+            await askingBranch.Commit()
+                .Match(_ => false, stale => true)
+        );
+    }
 }

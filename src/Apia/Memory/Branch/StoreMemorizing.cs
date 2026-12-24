@@ -1,5 +1,6 @@
 using Apia.Identity;
 using Apia.Memory.Branch.Commit;
+using Apia.Memory.Branch.Questions;
 using Apia.Memory.Branch.Revisions;
 using Apia.Memory.Store;
 
@@ -13,10 +14,11 @@ public sealed class StoreMemorizing(
     IIdentities identities,
     IGuard guard,
     ICommit commit,
-    IEnumerable<Guid> revisionIds
+    IEnumerable<Guid> revisionIds,
+    IShownValues shownValues
 )
     : MemorizingEnvelope(() =>
-        new StoreBranch(stores, identities, guard, commit, revisionIds)
+        new StoreBranch(stores, identities, guard, commit, revisionIds, shownValues)
     )
 {
     /// <summary>The branches, each renewing the next revision in turn.</summary>
@@ -26,7 +28,8 @@ public sealed class StoreMemorizing(
             identities,
             guard,
             commit,
-            new RotatedRevisionIds(new RevisionIds())
+            new RotatedRevisionIds(new RevisionIds()),
+            new ReadableValues()
         )
     {
     }
