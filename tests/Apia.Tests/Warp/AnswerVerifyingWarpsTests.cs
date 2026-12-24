@@ -367,4 +367,77 @@ public sealed class AnswerVerifyingWarpsTests
             ).ToListAsync()
         );
     }
+
+    [Fact]
+    public async Task Projection_Result_FailsSayingWhatJsonLeavesOut_WhenOnlyAnIgnoredMemberDiffers() =>
+        Assert.Contains(
+            "JSON leaves out",
+            (
+                await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                    new RamMemory(
+                        new AnswerVerifyingWarps(
+                            new EmptyWarps()
+                                .With(new GivenAuthorPopularityWarp(3))
+                        ),
+                        new ExampleBlueprint()
+                    ).Recall()
+                        .Projection(
+                            new AuthorPopularityQuery(
+                                Guid.NewGuid()
+                            )
+                        )
+                )
+            ).Message
+        );
+
+    [Fact]
+    public async Task Projection_Result_IsTheWarps_WhenBothAnswersAreEqualByAnEqualityOfTheirOwn() =>
+        Assert.Equal(
+            3,
+            (
+                await new RamMemory(
+                    new AnswerVerifyingWarps(
+                        new EmptyWarps()
+                            .With(new GivenLikeLevelWarp(3))
+                    ),
+                    new ExampleBlueprint()
+                ).Recall()
+                    .Projection(
+                        new LikeLevelQuery()
+                    )
+            ).Likes
+        );
+
+    [Fact]
+    public async Task Projection_Result_IsTheWarps_WhenAnswersThatHideAValueShowTheSame() =>
+        Assert.Equal(
+            1,
+            (
+                await new RamMemory(
+                    new AnswerVerifyingWarps(
+                        new EmptyWarps()
+                            .With(new GivenViewedPictureWarp(1))
+                    ),
+                    new ExampleBlueprint()
+                ).Recall()
+                    .Projection(
+                        new ViewedPictureQuery()
+                    )
+            ).Number
+        );
+
+    [Fact]
+    public async Task Projection_Result_Fails_WhenAnswersThatHideAValueShowAnother() => await
+        Assert.ThrowsAsync<InvalidOperationException>(() =>
+            new RamMemory(
+                new AnswerVerifyingWarps(
+                    new EmptyWarps()
+                        .With(new GivenViewedPictureWarp(2))
+                ),
+                new ExampleBlueprint()
+            ).Recall()
+                .Projection(
+                    new ViewedPictureQuery()
+                )
+        );
 }

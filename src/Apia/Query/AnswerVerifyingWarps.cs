@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using Apia.Memory;
+using Apia.Memory.Branch.Questions;
 using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using OneOf;
@@ -55,17 +56,17 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
     {
         var answer = await warpResults.ToListAsync();
         var openedEntities = new ConcurrentDictionary<Type, bool>();
-        Verify(
+        await Verify(
             // A query has no name but that of its class.
 #pragma warning disable STRICT1022
             query.GetType(),
 #pragma warning restore STRICT1022
-            AsSortedJson(answer),
-            AsSortedJson(
-                await query.Results(
-                    new EntityNotingRecall(recall, openedEntities)
-                ).ToListAsync()
-            ),
+            answer,
+            await query.Results(
+                new EntityNotingRecall(recall, openedEntities)
+            ).ToListAsync(),
+            AsSortedJson,
+            recall,
             UnreachedEntities(openedEntities, reachedEntities)
         );
         foreach (var result in answer)
@@ -82,28 +83,48 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
     {
         var answer = await warpResult;
         var openedEntities = new ConcurrentDictionary<Type, bool>();
-        Verify(
+        await Verify(
             // A query has no name but that of its class.
 #pragma warning disable STRICT1022
             query.GetType(),
 #pragma warning restore STRICT1022
-            AsJson(answer),
-            AsJson(
+            [answer],
+            [
                 await query.Result(
                     new EntityNotingRecall(recall, openedEntities)
                 )
-            ),
+            ],
+            AsJson,
+            recall,
             UnreachedEntities(openedEntities, reachedEntities)
         );
         return answer;
     }
 
     /// <summary>Throws where the two answers differ or where entities the warp never reached are given.</summary>
-    private static void Verify(Type query, string warpAnswer, string queryAnswer, IEnumerable<Type> unreachedEntities)
+    private static async Task Verify<T>(
+        Type query,
+        IReadOnlyList<T> warpAnswer,
+        IReadOnlyList<T> queryAnswer,
+        Func<IReadOnlyList<T>, string> answerAsJson,
+        IRecall recall,
+        IEnumerable<Type> unreachedEntities
+    )
     {
-        if (warpAnswer != queryAnswer)
+        // Answers that may hide a value are held to what JSON shows of them.
+        if (
+            !await new EqualAnswersQuery<T>(
+                warpAnswer,
+                queryAnswer,
+                () => answerAsJson(warpAnswer) == answerAsJson(queryAnswer)
+            ).Result(recall)
+        )
             throw new InvalidOperationException(
-                $"The warp of {query.Name} answers {warpAnswer} where {query.Name} itself answers {queryAnswer}."
+                DifferingAnswersMessage(
+                    query,
+                    answerAsJson(warpAnswer),
+                    answerAsJson(queryAnswer)
+                )
             );
         var names = unreachedEntities.Select(entity => $"{entity}")
             .Order(StringComparer.Ordinal)
@@ -115,6 +136,11 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             );
     }
 
+    /// <summary>The message of a query whose warp answers otherwise.</summary>
+    private static string DifferingAnswersMessage(Type query, string warpAnswer, string queryAnswer) =>
+        $"The warp of {query.Name} answers {warpAnswer} where {query.Name} itself answers {queryAnswer}."
+            + (warpAnswer == queryAnswer ? " They differ in what JSON leaves out." : "");
+
     /// <summary>The entities the query opened beyond those the warp reached.</summary>
     private static IEnumerable<Type> UnreachedEntities(
         IReadOnlyDictionary<Type, bool> openedEntities,
@@ -122,11 +148,11 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
     ) =>
         openedEntities.Keys.Where(entity => !reachedEntities.ContainsKey(entity));
 
-    /// <summary>The given value as JSON.</summary>
-    private static string AsJson<T>(T value) => JsonSerializer.Serialize(value);
+    /// <summary>The one result of the answer as JSON.</summary>
+    private static string AsJson<T>(IReadOnlyList<T> answer) => JsonSerializer.Serialize(answer[0]);
 
     /// <summary>The given results as a JSON array, ordered by each result's JSON.</summary>
-    private static string AsSortedJson<T>(IEnumerable<T> results) =>
+    private static string AsSortedJson<T>(IReadOnlyList<T> results) =>
         $"[{string.Join(",", results.Select(result => JsonSerializer.Serialize(result)).Order(StringComparer.Ordinal))}]";
 
     /// <summary>The given recall, noting every entity opened; every query answers by itself.</summary>
