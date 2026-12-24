@@ -20,7 +20,8 @@ public sealed class StoreBranch(
     IStagings revisions,
     IGuard guard,
     ICommit commit,
-    IEnumerable<Guid> revisionIds
+    IEnumerable<Guid> revisionIds,
+    IShownValues shownValues
 )
     : IBranch
 {
@@ -39,13 +40,21 @@ public sealed class StoreBranch(
             identities,
             guard,
             commit,
-            new RotatedRevisionIds(new RevisionIds())
+            new RotatedRevisionIds(new RevisionIds()),
+            new ReadableValues()
         )
     {
     }
 
     /// <summary>The branch that renews the first of the revision ids.</summary>
-    public StoreBranch(IStores stores, IIdentities identities, IGuard guard, ICommit commit, IEnumerable<Guid> revisionIds)
+    public StoreBranch(
+        IStores stores,
+        IIdentities identities,
+        IGuard guard,
+        ICommit commit,
+        IEnumerable<Guid> revisionIds,
+        IShownValues shownValues
+    )
         : this(
             stores,
             identities,
@@ -53,7 +62,8 @@ public sealed class StoreBranch(
             new KeyedStagings(identities),
             guard,
             commit,
-            revisionIds
+            revisionIds,
+            shownValues
         )
     {
     }
@@ -69,7 +79,8 @@ public sealed class StoreBranch(
             revisions,
             guard,
             commit,
-            new RotatedRevisionIds(new RevisionIds())
+            new RotatedRevisionIds(new RevisionIds()),
+            new ReadableValues()
         )
     {
     }
@@ -79,6 +90,7 @@ public sealed class StoreBranch(
             new AllStoredStagedEntities(stores, staged),
             revisionNotingStores,
             staged,
+            shownValues,
             (question, snapshot) => questions.Push((question, snapshot))
         );
 

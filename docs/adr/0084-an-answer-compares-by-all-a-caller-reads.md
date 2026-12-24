@@ -30,12 +30,13 @@ likes marked `[JsonIgnore]`. Another branch added a liked post, and the commit p
 
 - An answer that compares as changed makes a commit Stale once an entity its query opened was written.
 - An unchanged ignored member leaves the commit Committed.
-- An answer that always compares as changed gets an `Equals` of its own, and a `GetHashCode` with it.
+- An answer that always compares as changed gets its own `Equals` and `GetHashCode`.
 - An `Equals` that compares ids alone lets every other change pass.
-- An `Equals` that a class inherits does not count, for it knows nothing of what the class adds.
+- An inherited `Equals` does not count, for it knows nothing of what the class adds.
 - A branch keeps the values that define `Equals` until its commit, so an app leaves them as they are.
 - An answer whose ignored members lead back to it compares as changed.
 - A `DeterminismVerifyingMemory` lets a query pass whose answer compares as changed.
+- Branches of a memory share how classes are written.
 - `AnswerVerifyingWarps` compares the answers of a warp and its query in the same way. Where one always compares as
   changed, their JSON decides.
 
@@ -46,11 +47,11 @@ likes marked `[JsonIgnore]`. Another branch added a liked post, and the commit p
 
 ## Measured
 
-Release, one fingerprint of an answer, before → after.
+Release, one fingerprint of an answer whose class the memory knows, before → after.
 
 | Answer | Time | Allocated |
 | --- | --- | --- |
-| A post | 2.8 → 6.3 µs | 4.3 → 12.1 KB |
-| 1 000 posts | 0.58 → 0.57 ms | 1.8 → 2.3 MB |
-| 1 000 results with an ignored member | 0.50 → 0.64 ms | 1.7 → 2.7 MB |
-| 1 000 results with an `Equals` of their own | 0.51 → 0.65 ms | 1.7 → 1.9 MB |
+| A post | 2.9 → 2.2 µs | 4.3 → 3.8 KB |
+| 1 000 posts | 0.55 → 0.55 ms | 1.8 → 2.3 MB |
+| 1 000 results with an ignored member | 0.48 → 0.55 ms | 1.7 → 2.5 MB |
+| 1 000 results with an `Equals` of their own | 0.57 → 0.61 ms | 1.7 → 1.9 MB |

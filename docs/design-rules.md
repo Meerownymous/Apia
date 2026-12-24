@@ -32,7 +32,7 @@ page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds, and wh
 
 - Null stays at the border of a third-party API, and is replaced there at once. The border is marked by
   `#pragma warning disable STRICT1016` around the one statement that touches it, and a comment above names the API:
-  `ShownValuesIdentity.IsAbsent`.
+  `ReadableValues.IsAbsent`.
 - Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
 - `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it.
   APIA7002 warns of a commit whose outcome nothing reads.

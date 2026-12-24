@@ -11,6 +11,7 @@ public sealed class QuestionNotingRecall(
     IAllEntities all,
     IStores stores,
     IStagings staged,
+    IShownValues shownValues,
     Action<IProjectionQuery<bool>, IStagings> note
 )
     : IRecall
@@ -22,7 +23,7 @@ public sealed class QuestionNotingRecall(
             .Results(
                 Recall(snapshot)
             ).ToListAsync();
-        var identity = new ShownValuesIdentity<T>();
+        var identity = new ShownValuesIdentity<T>(shownValues);
         await Note(
             new AggregateFingerprintQuery<T>(query, identity),
             new AggregateFingerprintQuery<T>(
@@ -41,7 +42,7 @@ public sealed class QuestionNotingRecall(
         var result = await query.Result(
             Recall(snapshot)
         );
-        var identity = new ShownValuesIdentity<T>();
+        var identity = new ShownValuesIdentity<T>(shownValues);
         await Note(
             new ProjectionFingerprintQuery<T>(query, identity),
             new ProjectionFingerprintQuery<T>(

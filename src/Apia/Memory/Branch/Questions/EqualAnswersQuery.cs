@@ -30,10 +30,10 @@ public sealed class EqualAnswersQuery<T>(
         var firstFingerprint = await Fingerprint(identity, first, recall);
         var secondFingerprint = await Fingerprint(identity, second, recall);
         // An answer that may hide a value gets a fresh fingerprint each time, so one that differs from itself says nothing.
-        var firstRepeat = await Fingerprint(identity, first, recall);
-        var secondRepeat = await Fingerprint(identity, second, recall);
-        return firstFingerprint == secondFingerprint
-            || (firstFingerprint, secondFingerprint) != (firstRepeat, secondRepeat) && undecidedAnswersEqual();
+        var agree = firstFingerprint == secondFingerprint;
+        var firstMayHide = !agree && firstFingerprint != await Fingerprint(identity, first, recall);
+        var oneMayHide = firstMayHide || !agree && secondFingerprint != await Fingerprint(identity, second, recall);
+        return agree || oneMayHide && undecidedAnswersEqual();
     }
 
     /// <summary>The fingerprint of the results, the same in whatever order they come.</summary>
