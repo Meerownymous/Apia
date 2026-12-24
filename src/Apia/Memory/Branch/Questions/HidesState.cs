@@ -6,15 +6,15 @@ namespace Apia.Memory.Branch.Questions;
 public sealed class HidesState(Type holder, IEnumerable<MemberInfo> shownMembers)
     : FactEnvelope(() =>
         Ancestry(holder)
-            .Where(IsWrittenByHand)
-            .SelectMany(Fields)
+            .Where(ancestor =>
+                new IsWrittenByHand(ancestor)
+                    .Holds()
+            ).SelectMany(Fields)
             .Except(
                 shownMembers.SelectMany(ShownFields)
             ).Any()
     )
 {
-    private const string SDK_PREFIX = "System.";
-
     /// <summary>The class and those it derives from.</summary>
     private static IEnumerable<Type> Ancestry(Type given)
     {
@@ -22,12 +22,6 @@ public sealed class HidesState(Type holder, IEnumerable<MemberInfo> shownMembers
         for (var ancestor = given; ancestor.BaseType is { } parent; ancestor = parent)
             yield return ancestor;
     }
-
-    /// <summary>Whether neither the SDK nor the compiler brings the class.</summary>
-    // The compiler begins the names of its own classes with a character that C# allows in none.
-    private static bool IsWrittenByHand(Type given) =>
-        !given.Name.StartsWith('<')
-            && !$"{given.Assembly.GetName().Name}".StartsWith(SDK_PREFIX, StringComparison.Ordinal);
 
     /// <summary>The fields the class itself declares, by class and name.</summary>
     private static IEnumerable<(Type? Holder, string Name)> Fields(Type given) =>

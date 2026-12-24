@@ -12,10 +12,14 @@ A commit compares two answers by every value their caller can read. JSON writes 
 
 | What an answer holds | How it compares |
 | --- | --- |
+| A class or record that defines `Equals` itself | by that equality, ahead of every other row |
 | A member JSON ignores, or one with a converter of its own | by the value of the member |
+| An object or an app's collection of another class | as changed, whatever it holds |
 | A class with a converter of its own | as changed |
 | A field that no readable member shows | as changed |
-| A collection of an app with a field of its own | as changed |
+| A collection or a union of an app with a field of its own | as changed |
+| An object of the SDK, such as a `BigInteger` | by its `IEquatable`, else as changed; pairs and tuples by their members |
+| An object derived from one of the SDK | as changed |
 
 ## Why
 
@@ -26,6 +30,10 @@ likes marked `[JsonIgnore]`. Another branch added a liked post, and the commit p
 
 - An answer that compares as changed makes a commit Stale once an entity its query opened was written.
 - An unchanged ignored member leaves the commit Committed.
+- An answer that always compares as changed gets an `Equals` of its own, and a `GetHashCode` with it.
+- An `Equals` that compares ids alone lets every other change pass.
+- An `Equals` that a class inherits does not count, for it knows nothing of what the class adds.
+- A branch keeps the values that define `Equals` until its commit, so an app leaves them as they are.
 - An answer whose ignored members lead back to it compares as changed.
 - A `DeterminismVerifyingMemory` lets a query pass whose answer compares as changed.
 
@@ -40,6 +48,7 @@ Release, one fingerprint of an answer, before → after.
 
 | Answer | Time | Allocated |
 | --- | --- | --- |
-| A post | 3.0 → 6.8 µs | 4.5 → 8.3 KB |
-| 1 000 posts | 1.7 → 1.5 ms | 1.9 → 2.0 MB |
-| 1 000 results with an ignored member | 0.5 → 0.8 ms | 1.7 → 2.6 MB |
+| A post | 2.8 → 6.3 µs | 4.3 → 12.1 KB |
+| 1 000 posts | 0.58 → 0.57 ms | 1.8 → 2.3 MB |
+| 1 000 results with an ignored member | 0.50 → 0.64 ms | 1.7 → 2.7 MB |
+| 1 000 results with an `Equals` of their own | 0.51 → 0.65 ms | 1.7 → 1.9 MB |

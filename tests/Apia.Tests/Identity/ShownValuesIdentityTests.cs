@@ -1,3 +1,8 @@
+using System.Collections.Specialized;
+using System.Net.Mail;
+using System.Numerics;
+using System.Text;
+using System.Xml;
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Questions;
 using Apia.Tests.Entities;
@@ -311,6 +316,276 @@ public sealed class ShownValuesIdentityTests
         Assert.NotEqual(
             identity.Of(picture),
             identity.Of(picture)
+        );
+    }
+
+    [Fact]
+    public void Of_IsTheSame_WhereResultsAreEqualByAnEqualityOfTheirOwn()
+    {
+        var identity = new ShownValuesIdentity<CaselessTitle>();
+
+        Assert.Equal(
+            identity.Of(
+                new CaselessTitle("Dawn")
+            ),
+            identity.Of(
+                new CaselessTitle("DAWN")
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_WhereResultsAreUnequalByAnEqualityOfTheirOwn()
+    {
+        var identity = new ShownValuesIdentity<CaselessTitle>();
+
+        Assert.NotEqual(
+            identity.Of(
+                new CaselessTitle("Dawn")
+            ),
+            identity.Of(
+                new CaselessTitle("Dusk")
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_IsTheSame_WhereTheElementsAreEqualByAnEqualityOfTheirOwn()
+    {
+        var identity = new ShownValuesIdentity<IReadOnlyList<CaselessTitle>>();
+
+        Assert.Equal(
+            identity.Of(
+                [new CaselessTitle("Dawn")]
+            ),
+            identity.Of(
+                [new CaselessTitle("DAWN")]
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_WhereAnInheritedEqualityLeavesTheChangeOut()
+    {
+        var identity = new ShownValuesIdentity<CaselessTitle>();
+
+        Assert.NotEqual(
+            identity.Of(
+                new NumberedTitle("Dawn", 1)
+            ),
+            identity.Of(
+                new NumberedTitle("Dawn", 2)
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_WhereAnotherClassHoldsTheSameValues()
+    {
+        var identity = new ShownValuesIdentity<Picture>();
+
+        Assert.NotEqual(
+            identity.Of(
+                new DrawnPicture(1)
+            ),
+            identity.Of(
+                new PaintedPicture(1)
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_WhereTheConverterOfAnOptionalMemberLeavesTheChangeOut()
+    {
+        var identity = new ShownValuesIdentity<MeasuredPicture>();
+
+        Assert.NotEqual(
+            identity.Of(
+                new MeasuredPicture(1, new Length(120))
+            ),
+            identity.Of(
+                new MeasuredPicture(1, new Length(130))
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_WhereAUnionKeepsAnotherValueBesideItsOutcome()
+    {
+        var identity = new ShownValuesIdentity<IOneOf>();
+
+        Assert.NotEqual(
+            identity.Of(
+                new NumberOrTitle(1, 2)
+            ),
+            identity.Of(
+                new NumberOrTitle(1, 3)
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_ForAnotherBigNumber()
+    {
+        var identity = new ShownValuesIdentity<BigInteger>();
+
+        Assert.NotEqual(
+            identity.Of(
+                new BigInteger(3)
+            ),
+            identity.Of(
+                new BigInteger(5)
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_IsTheSame_ForTheSameBigNumber()
+    {
+        var identity = new ShownValuesIdentity<BigInteger>();
+
+        Assert.Equal(
+            identity.Of(
+                new BigInteger(3)
+            ),
+            identity.Of(
+                new BigInteger(3)
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_WhereAClassOfTheSdkHidesTheChange()
+    {
+        var identity = new ShownValuesIdentity<StringBuilder>();
+
+        Assert.NotEqual(
+            identity.Of(
+                new StringBuilder("Dawn")
+            ),
+            identity.Of(
+                new StringBuilder("Dusk")
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_WhereANamedValueChanged()
+    {
+        var identity = new ShownValuesIdentity<NameValueCollection>();
+
+        Assert.NotEqual(
+            identity.Of(
+                new NameValueCollection { { "title", "Dawn" } }
+            ),
+            identity.Of(
+                new NameValueCollection { { "title", "Dusk" } }
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_IsTheSame_ForTuplesOfEqualLists()
+    {
+        var identity = new ShownValuesIdentity<Tuple<int, IReadOnlyList<int>>>();
+
+        Assert.Equal(
+            identity.Of(
+                new Tuple<int, IReadOnlyList<int>>(1, [2])
+            ),
+            identity.Of(
+                new Tuple<int, IReadOnlyList<int>>(1, [2])
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_WhereAnHeirDefinesAnEqualityThatTellsTheChange()
+    {
+        var identity = new ShownValuesIdentity<IReadOnlyList<CaselessTitle>>();
+
+        Assert.NotEqual(
+            identity.Of(
+                [new CaselessTitle("Dawn"), new DatedTitle("Dawn", 1)]
+            ),
+            identity.Of(
+                [new CaselessTitle("Dawn"), new DatedTitle("Dawn", 2)]
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_WhereAnAttributeOfXmlChanged()
+    {
+        var identity = new ShownValuesIdentity<XmlNode>();
+
+        Assert.NotEqual(
+            identity.Of(
+                new XmlDocument { InnerXml = "<title year='1'/>" }
+            ),
+            identity.Of(
+                new XmlDocument { InnerXml = "<title year='2'/>" }
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_WhereABaseClassOfTheSdkHidesTheChange()
+    {
+        var identity = new ShownValuesIdentity<HttpContent>();
+
+        Assert.NotEqual(
+            identity.Of(
+                new TitleContent("Dawn")
+            ),
+            identity.Of(
+                new TitleContent("Dusk")
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_WhereAnotherCollectionHoldsTheSameElements()
+    {
+        var identity = new ShownValuesIdentity<IReadOnlyList<int>>();
+
+        Assert.NotEqual(
+            identity.Of(
+                new FramedNumbers([1])
+            ),
+            identity.Of(
+                new SoldNumbers([1])
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_IsTheSame_WhereARequiredIgnoredMemberHoldsTheSameValue()
+    {
+        var identity = new ShownValuesIdentity<GradedPicture>();
+
+        Assert.Equal(
+            identity.Of(
+                new GradedPicture(1) { Grade = 2 }
+            ),
+            identity.Of(
+                new GradedPicture(1) { Grade = 2 }
+            )
+        );
+    }
+
+    [Fact]
+    public void Of_Differs_WhereAnEqualityOfTheSdkLeavesTheChangeOut()
+    {
+        var identity = new ShownValuesIdentity<MailAddress>();
+
+        Assert.NotEqual(
+            identity.Of(
+                new LabelledAddress("ada@example.com", "home")
+            ),
+            identity.Of(
+                new LabelledAddress("ada@example.com", "work")
+            )
         );
     }
 }

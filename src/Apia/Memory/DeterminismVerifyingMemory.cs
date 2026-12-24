@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Apia.Identity;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Questions;
@@ -145,17 +146,19 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
         /// </summary>
         private static async Task<bool> FingerprintsAgree<T>(List<T> first, List<T> second, IRecall recall)
         {
-            var firstFingerprint = await Fingerprint(first, recall);
-            var secondFingerprint = await Fingerprint(second, recall);
+            var identity = new ShownValuesIdentity<T>();
+            var firstFingerprint = await Fingerprint(identity, first, recall);
+            var secondFingerprint = await Fingerprint(identity, second, recall);
             // An answer that shows no values gets a fresh fingerprint each time, so one that differs from itself says nothing.
             return firstFingerprint == secondFingerprint
-                || firstFingerprint != await Fingerprint(first, recall);
+                || firstFingerprint != await Fingerprint(identity, first, recall);
         }
 
         /// <summary>The fingerprint of the results, the same in whatever order they come.</summary>
-        private static Task<UInt128> Fingerprint<T>(List<T> results, IRecall recall) =>
+        private static Task<UInt128> Fingerprint<T>(IIdentity<T> identity, List<T> results, IRecall recall) =>
             new AggregateFingerprintQuery<T>(
-                new AsAggregateQuery<T>(_ => results.ToAsyncEnumerable())
+                new AsAggregateQuery<T>(_ => results.ToAsyncEnumerable()),
+                identity
             ).Result(recall);
 
         /// <summary>The message of a query whose two answers differ.</summary>

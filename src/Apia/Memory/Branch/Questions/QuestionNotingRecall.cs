@@ -22,10 +22,12 @@ public sealed class QuestionNotingRecall(
             .Results(
                 Recall(snapshot)
             ).ToListAsync();
+        var identity = new ShownValuesIdentity<T>();
         await Note(
-            new AggregateFingerprintQuery<T>(query),
+            new AggregateFingerprintQuery<T>(query, identity),
             new AggregateFingerprintQuery<T>(
-                new AsAggregateQuery<T>(_ => results.ToAsyncEnumerable())
+                new AsAggregateQuery<T>(_ => results.ToAsyncEnumerable()),
+                identity
             ),
             snapshot
         );
@@ -39,10 +41,12 @@ public sealed class QuestionNotingRecall(
         var result = await query.Result(
             Recall(snapshot)
         );
+        var identity = new ShownValuesIdentity<T>();
         await Note(
-            new ProjectionFingerprintQuery<T>(query),
+            new ProjectionFingerprintQuery<T>(query, identity),
             new ProjectionFingerprintQuery<T>(
-                new AsProjectionQuery<T>(_ => Task.FromResult(result))
+                new AsProjectionQuery<T>(_ => Task.FromResult(result)),
+                identity
             ),
             snapshot
         );

@@ -1,9 +1,11 @@
 using System.Buffers;
 using System.Collections;
 using System.Collections.Concurrent;
+using System.Collections.Specialized;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Apia.Identity;
@@ -12,27 +14,29 @@ using OneOf;
 namespace Apia.Memory.Branch.Questions;
 
 /// <summary>
-/// An identity of results by all the values a caller can read; a result that may hide one gets a fresh id each time.
+/// An identity of results by their own equality, else by all a caller can read; one that may hide a value gets fresh ids.
 /// </summary>
+// It alone knows the ids it gave to equal values, so two answers are compared by one identity.
 public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
 {
-    /// <summary>An identity of results by all the values a caller can read.</summary>
+    /// <summary>An identity of results by their own equality, else by all a caller can read.</summary>
     public ShownValuesIdentity()
         : this(
-            new Lazy<JsonSerializerOptions>(JsonOptions),
-            new ConcurrentDictionary<Type, Action<Utf8JsonWriter, object>>()
+            new KnownWritings(
+                new Lazy<JsonSerializerOptions>(JsonOptions),
+                new Lazy<JsonSerializerOptions>(NothingRequiringOptions),
+                new ConcurrentDictionary<Type, Action<Utf8JsonWriter, object>>()
+            )
         )
     {
     }
 
-    private ShownValuesIdentity(
-        Lazy<JsonSerializerOptions> jsonOptions, ConcurrentDictionary<Type, Action<Utf8JsonWriter, object>> writings
-    )
+    private ShownValuesIdentity(KnownWritings known)
         : base(
             new AsIdentity<T>(result =>
                 new BytesIdentity()
                     .Of(
-                        ShownValues(jsonOptions, writings, result)
+                        ShownValues(known, result)
                     )
             )
         )
@@ -48,10 +52,43 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
         return options;
     }
 
+    /// <summary>The same options, by which no class requires a member.</summary>
+    private static JsonSerializerOptions NothingRequiringOptions()
+    {
+        var options = new JsonSerializerOptions
+        {
+            IncludeFields = true,
+            TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { RequireNoMember } }
+        };
+        options.MakeReadOnly();
+        return options;
+    }
+
+    private static void RequireNoMember(JsonTypeInfo shape)
+    {
+        foreach (var member in shape.Properties)
+            member.IsRequired = false;
+    }
+
+    /// <summary>The shape by which JSON writes a class.</summary>
+    private static JsonTypeInfo Shape(KnownWritings known, Type given)
+    {
+        JsonTypeInfo shape;
+        try
+        {
+            shape = known.JsonOptions.Value.GetTypeInfo(given);
+        }
+        catch (InvalidOperationException)
+        {
+            // System.Text.Json refuses a class that requires a member it ignores. Options with a resolver of their own
+            // share none of its cache and take longer, so they serve such a class alone.
+            shape = known.NothingRequiringOptions.Value.GetTypeInfo(given);
+        }
+        return shape;
+    }
+
     /// <summary>The values the result shows.</summary>
-    private static byte[] ShownValues(
-        Lazy<JsonSerializerOptions> jsonOptions, ConcurrentDictionary<Type, Action<Utf8JsonWriter, object>> writings, object? result
-    )
+    private static byte[] ShownValues(KnownWritings known, object? result)
     {
         var shownValues = new ArrayBufferWriter<byte>();
         byte[] values;
@@ -59,7 +96,7 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
         {
             // The writer throws past a depth of 1 000, so a result that leads back to itself ends here.
             using (var json = new Utf8JsonWriter(shownValues))
-                WriteValue(jsonOptions, writings, json, result);
+                WriteValue(known, json, result);
             values = shownValues.WrittenSpan.ToArray();
         }
         catch (Exception)
@@ -70,37 +107,51 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
         return values;
     }
 
-    /// <summary>Writes the value: a union as the outcome it holds, any other as its class is written.</summary>
-    private static void WriteValue(
-        Lazy<JsonSerializerOptions> jsonOptions, ConcurrentDictionary<Type, Action<Utf8JsonWriter, object>> writings, Utf8JsonWriter json, object? value
-    )
+    /// <summary>Writes the value as its class is written.</summary>
+    private static void WriteValue(KnownWritings known, Utf8JsonWriter json, object? value)
     {
-        // The value comes as an object, so its class alone tells what it is.
-#pragma warning disable STRICT1022
         if (IsAbsent(value))
             json.WriteNullValue();
-        else if (value is IOneOf union)
-            WriteElements(jsonOptions, writings, json, new[] { union.Index, union.Value });
         else
-            writings.GetOrAdd(
+            known.ByClass.GetOrAdd(
+                // The value comes as an object, so its class alone tells what it is.
+#pragma warning disable STRICT1022
                 value.GetType(),
-                given =>
-                    Writing(
-                        jsonOptions,
-                        writings,
-                        jsonOptions.Value.GetTypeInfo(given)
-                    )
-            )(json, value);
 #pragma warning restore STRICT1022
+                given => Writing(known, given)
+            )(json, value);
     }
+
+    /// <summary>What writes the values of a class: by the equality it defines, as a union, or by its shape.</summary>
+    private static Action<Utf8JsonWriter, object> Writing(KnownWritings known, Type given) =>
+        new DefinesEquality(given)
+            .Holds()
+                ? SharedIdWriting(given)
+                : given.IsAssignableTo(typeof(IOneOf))
+                    ? UnionWriting(known, given)
+                    : ShapeWriting(
+                        known,
+                        Shape(known, given)
+                    );
+
+    /// <summary>What writes unions, each as the outcome it holds.</summary>
+    private static Action<Utf8JsonWriter, object> UnionWriting(KnownWritings known, Type given) =>
+        new HidesState(given, [])
+            .Holds()
+                ? FreshWriting()
+                : NamedWriting(
+                    given,
+                    // The class of the value is one of the unions.
+#pragma warning disable STRICT1021
+                    (json, value) => WriteUnion(known, json, (IOneOf)value)
+#pragma warning restore STRICT1021
+                );
 
     /// <summary>
     /// What writes values of this shape: objects by their members, collections by their elements, those that may hide
     /// something as fresh values.
     /// </summary>
-    private static Action<Utf8JsonWriter, object> Writing(
-        Lazy<JsonSerializerOptions> jsonOptions, ConcurrentDictionary<Type, Action<Utf8JsonWriter, object>> writings, JsonTypeInfo shape
-    )
+    private static Action<Utf8JsonWriter, object> ShapeWriting(KnownWritings known, JsonTypeInfo shape)
     {
         var members = shape.Properties
             .SelectMany(member => ReadableMembers(shape.Type, member))
@@ -109,27 +160,94 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
             shape.Type,
             members.Select(member => member.Source)
         );
-        return IsPlain(shape, hidesState, jsonOptions.Value)
-            ? (json, value) => JsonSerializer.Serialize(json, value, shape)
-            : shape.Kind == JsonTypeInfoKind.None
-                || IsGrouping(shape.Type)
-                || shape.Kind == JsonTypeInfoKind.Object && members.Count == 0
-                || hidesState.Holds()
-                ? (json, _) => WriteFreshValue(json)
-                : shape.Kind == JsonTypeInfoKind.Object
-                    ? (json, value) => WriteMembers(jsonOptions, writings, json, value, members)
-                    // System.Text.Json reads every other kind as an IEnumerable.
+        return IsSdkObject(shape)
+            ? SdkObjectWriting(shape.Type)
+            : IsPlain(known, shape, hidesState)
+                ? NamedWriting(
+                    shape.Type,
+                    (json, value) => JsonSerializer.Serialize(json, value, shape)
+                )
+                : shape.Kind == JsonTypeInfoKind.None
+                    || (shape.Kind == JsonTypeInfoKind.Object ? members.Count == 0 : LeavesOutValues(shape.Type))
+                    || hidesState.Holds()
+                    ? FreshWriting()
+                    : shape.Kind == JsonTypeInfoKind.Object
+                        ? NamedWriting(
+                            shape.Type,
+                            (json, value) => WriteMembers(known, json, value, members)
+                        )
+                        // A value that streams its elements refuses the cast, and so gets a fresh id.
 #pragma warning disable STRICT1021
-                    : (json, value) => WriteElements(jsonOptions, writings, json, (IEnumerable)value);
+                        : ElementsWriting(
+                            shape.Type,
+                            (json, value) => WriteElements(known, json, (IEnumerable)value)
+                        );
 #pragma warning restore STRICT1021
     }
 
+    /// <summary>What writes collections: those of an app by their class too, for a query may pick any of the SDK.</summary>
+    private static Action<Utf8JsonWriter, object> ElementsWriting(Type given, Action<Utf8JsonWriter, object> inner) =>
+        new IsWrittenByHand(given)
+            .Holds()
+                ? NamedWriting(given, inner)
+                : inner;
+
+    /// <summary>What writes objects of the SDK by their equality, and others or those derived from one as fresh.</summary>
+    // Their members may leave out what they hold, and an equality of the SDK knows nothing of what an app adds.
+    private static Action<Utf8JsonWriter, object> SdkObjectWriting(Type given) =>
+        new IsFromSdk(given)
+            .Holds()
+            && given.GetInterfaces()
+                .Any(shape =>
+                    shape.IsGenericType
+                        && shape.GetGenericTypeDefinition() == typeof(IEquatable<>)
+                        && shape.GetGenericArguments()[0] == given
+                )
+                ? SharedIdWriting(given)
+                : FreshWriting();
+
+    /// <summary>What writes the name of the class ahead of each value, for a caller can tell two classes apart.</summary>
+    private static Action<Utf8JsonWriter, object> NamedWriting(Type given, Action<Utf8JsonWriter, object> inner)
+    {
+        var name = JsonEncodedText.Encode($"{given}");
+        return (json, value) =>
+        {
+            json.WriteStartArray();
+            json.WriteStringValue(name);
+            inner(json, value);
+            json.WriteEndArray();
+        };
+    }
+
+    /// <summary>What writes the one id that all equal values of the class share.</summary>
+    private static Action<Utf8JsonWriter, object> SharedIdWriting(Type given)
+    {
+        // Each class has ids of its own, for a base class may call its heirs equal that differ by their own equality.
+        var ids = new ConcurrentDictionary<object, Guid>();
+        return NamedWriting(
+            given,
+            (json, value) =>
+                json.WriteStringValue(
+                    ids.GetOrAdd(
+                        value,
+                        _ => Guid.NewGuid()
+                    )
+                )
+        );
+    }
+
+    /// <summary>What writes each value as one that equals none.</summary>
+    private static Action<Utf8JsonWriter, object> FreshWriting() =>
+        (json, _) =>
+            json.WriteStringValue(
+                Guid.NewGuid()
+            );
+
+    private static void WriteUnion(KnownWritings known, Utf8JsonWriter json, IOneOf union) =>
+        WriteElements(known, json, new[] { union.Index, union.Value });
+
     private static void WriteMembers(
-        Lazy<JsonSerializerOptions> jsonOptions,
-        ConcurrentDictionary<Type, Action<Utf8JsonWriter, object>> writings,
-        Utf8JsonWriter json,
-        object value,
-        IReadOnlyList<ReadableMember> members
+        KnownWritings known, Utf8JsonWriter json, object value, IReadOnlyList<ReadableMember> members
     )
     {
         json.WriteStartObject();
@@ -137,22 +255,19 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
         {
             json.WritePropertyName(member.Source.Name);
             WriteValue(
-                jsonOptions,
-                writings,
+                known,
                 json,
-                member.HolderAsValue(value)
+                member.HolderAsMemberValue(value)
             );
         }
         json.WriteEndObject();
     }
 
-    private static void WriteElements(
-        Lazy<JsonSerializerOptions> jsonOptions, ConcurrentDictionary<Type, Action<Utf8JsonWriter, object>> writings, Utf8JsonWriter json, IEnumerable elements
-    )
+    private static void WriteElements(KnownWritings known, Utf8JsonWriter json, IEnumerable elements)
     {
         json.WriteStartArray();
         foreach (var element in elements)
-            WriteValue(jsonOptions, writings, json, element);
+            WriteValue(known, json, element);
         json.WriteEndArray();
     }
 
@@ -161,12 +276,6 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
 #pragma warning disable STRICT1016
     private static bool IsAbsent([NotNullWhen(false)] object? value) => value is null;
 #pragma warning restore STRICT1016
-
-    /// <summary>Writes a value that equals none.</summary>
-    private static void WriteFreshValue(Utf8JsonWriter json) =>
-        json.WriteStringValue(
-            Guid.NewGuid()
-        );
 
     /// <summary>The member where a caller can read it, one that JSON ignores included.</summary>
     // System.Text.Json gives no getter for a member it ignores, and names a member by a wider interface.
@@ -205,21 +314,24 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
     }
 
     /// <summary>Whether JSON writes all that every such value holds, as its members are declared.</summary>
-    private static bool IsPlain(JsonTypeInfo shape, IFact hidesState, JsonSerializerOptions options) =>
+    private static bool IsPlain(KnownWritings known, JsonTypeInfo shape, IFact hidesState) =>
         IsSingleValue(shape)
             || shape.Kind == JsonTypeInfoKind.Object
                 && shape.Properties.Count > 0
-                && shape.Properties.All(member => IsWrittenWhole(member, options))
+                && shape.Properties.All(member => IsWrittenWhole(known, member))
                 && !hidesState.Holds();
 
     /// <summary>Whether JSON always writes the member, as one value that shows all it holds.</summary>
     // System.Text.Json marks a member without a getter, a converter or a condition by null.
 #pragma warning disable STRICT1016
-    private static bool IsWrittenWhole(JsonPropertyInfo member, JsonSerializerOptions options) =>
+    private static bool IsWrittenWhole(KnownWritings known, JsonPropertyInfo member) =>
         member is { Get: not null, CustomConverter: null, ShouldSerialize: null }
             && member.PropertyType.IsSealed
             && IsSingleValue(
-                options.GetTypeInfo(member.PropertyType)
+                Shape(
+                    known,
+                    WithoutNullable(member.PropertyType)
+                )
             );
 #pragma warning restore STRICT1016
 
@@ -231,12 +343,53 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
             && shape.Converter.GetType().Assembly == typeof(JsonSerializer).Assembly;
 #pragma warning restore STRICT1022
 
-    /// <summary>Whether such a value keeps a key beside its elements, which enumerating them leaves out.</summary>
-    private static bool IsGrouping(Type given) =>
-        given
-            .GetInterfaces()
-            .Any(shape => shape.IsGenericType && shape.GetGenericTypeDefinition() == typeof(IGrouping<,>));
+    /// <summary>The class of the value where it may be left out, or the class itself.</summary>
+    // System.Text.Json writes such a value by the converter of its class, yet names a converter of its own.
+    private static Type WithoutNullable(Type given) =>
+        given.IsGenericType && given.GetGenericTypeDefinition() == typeof(Nullable<>)
+            ? given.GetGenericArguments()[0]
+            : given;
+
+    /// <summary>
+    /// Whether the SDK brings the object or a class it derives from, save pairs and tuples, whose members show all.
+    /// </summary>
+    private static bool IsSdkObject(JsonTypeInfo shape) =>
+        shape.Kind == JsonTypeInfoKind.Object
+            && HasSdkPart(shape.Type)
+            && !shape.Type.IsAssignableTo(typeof(ITuple))
+            && shape.Type != typeof(DictionaryEntry)
+            && !(shape.Type.IsGenericType && shape.Type.GetGenericTypeDefinition() == typeof(KeyValuePair<,>));
+
+    /// <summary>Whether the SDK brings the class or one it derives from, save those that every class derives from.</summary>
+    // System.Type answers null for the base of object.
+    private static bool HasSdkPart(Type given) =>
+        given.BaseType is { } parent
+            && given != typeof(ValueType)
+            && (
+                new IsFromSdk(given)
+                    .Holds()
+                    || HasSdkPart(parent)
+            );
+
+    /// <summary>Whether such a collection keeps values beside its elements: a key, attributes, or named values.</summary>
+    // A collection without a count and without a class for its elements, such as a node of XML, is more than a list.
+    private static bool LeavesOutValues(Type given) =>
+        given.IsAssignableTo(typeof(NameObjectCollectionBase))
+            || !given.IsAssignableTo(typeof(ICollection))
+                && !given
+                    .GetInterfaces()
+                    .Any(shape => shape.IsGenericType && shape.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+            || given
+                .GetInterfaces()
+                .Any(shape => shape.IsGenericType && shape.GetGenericTypeDefinition() == typeof(IGrouping<,>));
 
     /// <summary>A member a caller can read, and what reads it of an object.</summary>
-    private sealed record ReadableMember(MemberInfo Source, Func<object, object?> HolderAsValue);
+    private sealed record ReadableMember(MemberInfo Source, Func<object, object?> HolderAsMemberValue);
+
+    /// <summary>What an identity found out so far: how each class is written.</summary>
+    private sealed record KnownWritings(
+        Lazy<JsonSerializerOptions> JsonOptions,
+        Lazy<JsonSerializerOptions> NothingRequiringOptions,
+        ConcurrentDictionary<Type, Action<Utf8JsonWriter, object>> ByClass
+    );
 }

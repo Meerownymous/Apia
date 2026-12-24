@@ -545,4 +545,27 @@ public sealed class DeterminismVerifyingMemoryTests
                 )
         );
     }
+
+    [Fact]
+    public async Task Recall_Projection_AnswersTheFirstAnswer_WhenBothAreEqualByAnEqualityOfTheirOwn()
+    {
+        var titles = new Queue<string>(["Dawn", "DAWN"]);
+
+        Assert.Equal(
+            "Dawn",
+            (
+                await new VerifiedRamMemory()
+                    .Recall()
+                    .Projection(
+                        new AsProjectionQuery<CaselessTitle>(_ =>
+                            Task.FromResult(
+                                new CaselessTitle(
+                                    titles.Dequeue()
+                                )
+                            )
+                        )
+                    )
+            ).Title
+        );
+    }
 }
