@@ -100,8 +100,9 @@ the words for what objects do. The first four are standing adjectives:
 ```csharp
 new WarpedMemory(                // answers queries through the warps
     warps,
-    blueprint.Memory(            // adds what the features of the entities bring
-        identitiesAsMemory(blueprint.Identities())
+    blueprint.Imprinted(         // adds what the features of the entities bring
+        memory(blueprint.Identities(), blueprint.Indexes()),
+        contents
     )
 )
 ```
@@ -287,7 +288,9 @@ A single place passes behind a pragma, and a comment above it gives the reason:
 | Rule | What passes | Why |
 | --- | --- | --- |
 | [STRICT1002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1002.md) | an operation of Marten that translates failures too | Marten asks the operations of a failed batch to translate its failure. |
+| [STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md), [STRICT1009](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1009.md), [STRICT1010](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1010.md) | a result in the tests that stands for one of an app, such as one with an equality of its own | An app may write its results in another way than we do. |
 | [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md) | a statement at the border of a third-party API | The API answers null: [Null](#null). |
+| [STRICT1018](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1018.md) | the member of an entity that `DirectUpsertOperation` reads | .NET reads a member known at run time through reflection alone. |
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md) | the value that `KeptKindValues` keeps under its kind, and the own scope that `EntityScopes` hands over as the kind asked | C# ties neither the key of a map to its value nor an interface open to any entity to one. Scopes are made for each request, and a map in each made an ask 28 % slower. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | an object made for one entity behind an interface open to any | The type alone links the two. |
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | a node of an expression, a failure, an operation of Marten, a member, a value handed over as an object | Its class alone tells what it is. |
