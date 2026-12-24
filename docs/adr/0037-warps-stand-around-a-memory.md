@@ -4,6 +4,9 @@ status: accepted
 
 # Warps stand around a memory
 
+Amended by [ADR-0051](0051-a-memory-scopes-itself-and-takes-its-warps-along.md): a memory scopes itself, and its warps
+answer within the scopes.
+
 ## Decision
 
 `WarpedMemory` is a memory whose recall and branches answer a query through the warps. Every backend lays it around

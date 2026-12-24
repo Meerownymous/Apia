@@ -11,7 +11,7 @@ holds for every class of the code, abstract ones included. The classes of packag
 the build to it.
 
 ```csharp
-var found = await recall.Entity<IBlob<Poster>>(posterId);   // where AsBlob<Poster> stood
+var found = await recall.Entities<IBlob<Poster>>().Entity(posterId);   // where AsBlob<Poster> stood
 await branch.Save<IBlob<Poster>>(new AsBlob<Poster>(poster, new GivenContent(picture)));
 ```
 

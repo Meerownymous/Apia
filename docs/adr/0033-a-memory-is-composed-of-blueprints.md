@@ -6,6 +6,8 @@ status: accepted
 
 Amended by [ADR-0083](0083-a-memory-brings-the-contents-of-its-blobs.md): a memory brings the contents of its blobs.
 
+Amended by [ADR-0080](0080-a-feature-decorates-the-store-of-its-entity.md): a feature decorates the store of its entity.
+
 ## Decision
 
 A memory takes one `EntityBlueprint<T>` for each entity. The blueprint names the entity's id and its features.
@@ -36,7 +38,7 @@ memory asked for the warps twice, for the identity of `BlobHead<T>` and for one 
 - A class wearing `BlueprintEnvelope` lists the blueprints of an application for every backend.
 - Blueprints stand last, behind the warps and the added stores.
 - The details of a blob hold its id, as every entity does.
-- `RamContents` beside a durable memory lose the raw data with the process, and the heads that name it stay.
+- `RamContents` beside a durable memory lose the raw data with the process, and the entities that name it stay.
 - A feature decorates the store of its entity alone
   ([ADR-0080](0080-a-feature-decorates-the-store-of-its-entity.md)).
 - Amends [ADR-0003](0003-memory-is-constructed.md),

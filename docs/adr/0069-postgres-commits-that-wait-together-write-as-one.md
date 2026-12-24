@@ -7,8 +7,8 @@ status: accepted
 ## Decision
 
 A Postgres memory writes the commits that wait at the same time in one serializable transaction, a bundle. A commit
-that finds no bundle under way leads one at once, so a lone writer waits for nobody. A second and a third bundle start
-once three commits wait.
+that finds no bundle under way starts one at once, so a lone writer waits for nobody. A second and a third bundle start
+once three commits wait. The commits of a bundle are its members.
 
 A commit writes alone where:
 
@@ -31,7 +31,7 @@ A commit costs Postgres a transaction, a revision and a round trip. Eight writer
 - `BundlingCommitTests` holds each case on the real database, and fails without the rule it holds.
 - A moved read costs the bundle a round trip, and every member a second transaction.
 - A lone writer passes the queue: 3 % fewer decisions that count before they save.
-- `BundlingCommit` is public, with a constructor that takes the leads.
+- `BundlingCommit` is public, with a constructor that takes how many bundles run at once.
 
 ## Rejected
 

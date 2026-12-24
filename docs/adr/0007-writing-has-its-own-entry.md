@@ -4,6 +4,8 @@ status: accepted
 
 # Writing has its own entry
 
+Amended by [ADR-0050](0050-a-memory-memorizes-through-new-branches.md): the entry is `IMemorizing`.
+
 ## Decision
 
 The memory is composed once and has two sides. The recall reads. The entry starts a writing. A writing use case gets

@@ -10,7 +10,7 @@ Several tasks may read, save and delete through one branch at once, on every bac
 done.
 
 ```csharp
-await Task.WhenAll(ids.Select(id => branch.Entity<Post>(id)));
+await Task.WhenAll(ids.Select(id => branch.Entities<Post>().Entity(id)));
 ```
 
 ## Why

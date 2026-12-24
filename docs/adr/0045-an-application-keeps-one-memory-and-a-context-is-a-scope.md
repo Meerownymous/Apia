@@ -4,6 +4,8 @@ status: accepted
 
 # An application keeps one memory, and a bounded context is a scope over it
 
+Amended by [ADR-0051](0051-a-memory-scopes-itself-and-takes-its-warps-along.md): the memory scopes itself, `memory.Scoped(scopes)`.
+
 ## Decision
 
 An application composes one memory whose blueprints name all its entities. A bounded context is a `ScopedMemory` over
@@ -15,8 +17,8 @@ public sealed class SocialGraphScopes() : ScopesEnvelope(
 );
 
 new FollowCreation(
-    new ScopedMemory(memory, new EmptyWarps(), new SocialGraphScopes())
-        .Branches()
+    memory.Scoped(new SocialGraphScopes())
+        .Memorizing()
 );
 ```
 

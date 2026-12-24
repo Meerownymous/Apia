@@ -9,13 +9,15 @@ status: accepted
 Each file declares the namespace its folder spells. So the namespace of a class leads to its file.
 
 ```
-Apia                      (has None)
+Apia                      (with None and the smarts)
 Apia.Identity
+Apia.Indexes
+Apia.Kinds
 Apia.Query
 Apia.Memory
 Apia.Memory.Blobs
 Apia.Memory.Blueprint
-Apia.Memory.Branch        (with Commit, Questions and Revisions)
+Apia.Memory.Branch        (with Commit, Counts, Questions and Revisions)
 Apia.Memory.Entities
 Apia.Memory.Scope
 Apia.Memory.Store

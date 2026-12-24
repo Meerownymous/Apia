@@ -8,7 +8,7 @@ status: accepted
 
 A store keeps a blob as two entities of the same id:
 
-- its details, stored as themselves: read with `Entity<Poster>`, searched with `Matching<Poster>`, scoped by an
+- its details, stored as themselves: read and searched through `Entities<Poster>()`, scoped by an
   `IScope<Poster>`;
 - its location, `BlobLocation<T>(Id, Location, DetailsFingerprint)`: where the raw data lies, and the hash of the
   details' JSON.
@@ -27,7 +27,7 @@ alone. Stored as themselves, the details carry a condition.
 - A location saved with other details than the blob holds throws: "Read the blob again".
 - A scope over the details holds for their blobs.
 - Several blobs hang on one entity through details that name it.
-- `Matching<IBlob<T>>` throws.
+- `Matching` on `Entities<IBlob<T>>()` throws.
 - Amends [ADR-0025](0025-a-blob-streams-its-own-raw-data.md).
 
 ## Rejected

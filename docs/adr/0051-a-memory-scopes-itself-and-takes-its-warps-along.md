@@ -7,6 +7,9 @@ status: accepted
 Amends [ADR-0037](0037-warps-stand-around-a-memory.md): the memory lays its own warps around what the scopes let
 through.
 
+Amended by [ADR-0059](0059-a-scoped-recall-gives-its-scopes-to-the-warps-beneath.md): the warps beneath a
+scoped recall get its scopes.
+
 ## Decision
 
 `IMemory` has a third member, `Scoped(scopes)`. It gives the memory within the scopes, and the warps of the memory
@@ -17,7 +20,7 @@ var scoped = memory.Scoped(scopes);
 ```
 
 `WarpedMemory` hands its warps the scopes and scopes what it stands around. Every other memory scopes its recall and
-its memorizing. `ScopedMemory` stays for a memory that is handed warps of its own.
+memorizing. `ScopedMemory` stays for a memory that is handed warps of its own.
 
 ## Why
 
@@ -26,15 +29,15 @@ places. Every example handed `new EmptyWarps()`, so no warp ran within a scope.
 
 A warp answers its own query and narrows by the scopes it is handed
 ([ADR-0049](0049-a-warp-narrows-by-the-scopes-it-is-handed.md)). So every warp of a memory holds within every scope,
-and nothing is left to choose.
+and no choice is left.
 
 ## Consequences
 
 - A warp of a memory runs within its scopes. Before, it ran only where the scoped memory was handed it again.
 - A memory scoped twice keeps both scopes.
-- `MemoryEnvelope` takes a function that scopes. A wearer that states recall and memorizing alone is scoped around both.
+- `MemoryEnvelope` takes a function that scopes. One that states recall and memorizing alone is scoped around both.
 - A memory built from a running branch, `new AsMemory(recall, new AsMemorizing(branch))`, answers through the warps
-  beneath its recall within its scopes ([ADR-0059](0059-a-scoped-recall-gives-its-scopes-to-the-warps-beneath.md)).
+  beneath its recall within its scopes.
 
 ## Rejected
 
